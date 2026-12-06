@@ -32,3 +32,15 @@ Quartus routed and assembled the four-worker ProRes base and separate ProRes and
 | ProRes implementation | 62,003.2 | 148 | 130 |
 | HEVC implementation | 6,502.0 | 132 | 4 |
 | Reserved region capacity | 113,710 | 929 | 911 |
+
+## Four-worker base replay
+
+The four-worker PR base booted its ProRes persona at generation 1. It replayed the same six held-out UHD pictures through BAR0 and returned all 11,676 exact 1080p AV1 bytes. Both SFP+ ports passed the 50-sample link check. The campaign restored the clock profile and native SRAM image and verified that the farm PCIe state matched its initial snapshot. [Four-worker per-picture results](physical-four-worker-bar0.json)
+
+| Boundary | Prior two-worker timing-fix image | Four-worker PR base |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 573.363–575.121 ms | 580.759–589.026 ms |
+| Submission to fenced status | 27.720–27.781 ms | 25.400–25.436 ms |
+| Output fetch and release | 1.138–1.167 ms | 1.155–1.173 ms |
+
+The mean of the four-worker fenced service time corresponds to 39.34 fps for that interval. The sum of the three serial stages corresponds to 1.63 fps, with H2C payload transfer at 1.66 MB/s. This was an unpaced diagnostic with PCIe PIO. The integrated image has −3.172 ns codec, −2.819 ns Bank A and −7.409 ns Bank B same-clock setup slack. Timing sign-off, bulk PCIe payload transfers, sustained cadence and physical persona switching remain open. [Hardware acceptance criteria](../../docs/hawkeye-hardware-demo-plan.md#pass-criteria-and-demo-evidence)

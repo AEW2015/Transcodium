@@ -8,7 +8,7 @@ All nine routes have software references. Joined RTL runs compressed input throu
 
 | Wave | Route | Current evidence | First HawkEye demo |
 | --- | --- | --- | --- |
-| 1 | ProRes 422 Standard → AV1 | Joined RTL, routed diagnostic PR image, and two exact six-picture BAR0 runs on full images | Replay the six held-out UHD camera pictures to 1080p on the timing-qualified base. Use the flat image results as the control. |
+| 1 | ProRes 422 Standard → AV1 | Three exact six-picture BAR0 runs, including the full four-worker PR base at about 1.63 fps across serial PIO stages | Replay the six held-out UHD camera pictures to 1080p on the timing-qualified base. Use the diagnostic results as the control. |
 | 1 | HEVC → AV1 | Joined RTL for restricted Main 8-bit I/P and a routed diagnostic PR image | Replay at least six supported UHD pictures from complete closed GOPs to 1080p. Demonstrate a ProRes → HEVC → ProRes input switch with AV1 output throughout. |
 | 2 | ProRes 422 Standard → AVC | Staged RTL for all-intra and restricted IDR/P | Feed the existing UHD camera fixture through the scaler to the AVC encoder. Check SPS/PPS and both all-intra and low-delay outputs. |
 | 2 | ProRes 422 Standard → HEVC | Staged RTL for all-intra and restricted IDR/P | Reuse the camera fixture with the HEVC encoder. Check VPS/SPS/PPS and both all-intra and low-delay outputs. |
