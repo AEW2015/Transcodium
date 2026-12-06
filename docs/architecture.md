@@ -31,6 +31,16 @@ Tightly packed 8-bit NV12 occupies 12.4416 MB per UHD surface and 3.1104 MB per 
 4. Include the hard or soft memory controller, PCIe, clocks, resets, CDC, queue and debug logic in the integrated budget. On larger devices, test NoC, hardened video engines or AI Engines as distinct implementations with their own evidence.
 5. Compare compile-time variants first. Add runtime controls where they fit the same bounded datapath. Measure full-image or partial reconfiguration, memory/state handoff and downtime on the targeted board before choosing a switching design.
 
+### Results that affect the next implementation
+
+| Decision | Evidence | What to measure on the next target |
+| --- | --- | --- |
+| Pair short ProRes run and level codes | The paired path saved 4.06% of coefficient cycles on the archived continuous input. Its single-seed Agilex 5 standalone fit reached 106.83 MHz versus 109.40 MHz for the control. [Kernel and replay](../codecs/prores/README.md) | Compare elapsed time at each routed clock on the same high-detail clips. Count pair hits and fallback codes. |
+| Forward the returning HEVC reference word | The unit test saved 2,775 cycles for the same 2,783 AXI reads. It checks address order, clipped samples, downstream stalls and canceled refills. [Runnable reference reader](../codecs/hevc/reference-window/README.md) | Measure the AXI data-to-result timing path and the change in P-picture reconstruction time. |
+| Keep frequent HEVC fractional phases resident | The Agilex 5 can compute adjacent luma sums using the two columns of one tensor block. Three resident fractional phases reduce weight reloads on mixed-phase traffic. [Scalar and tensor regressions](../rtl/vendor/agilex5/README.md) | Compare useful outputs per cycle, DSP occupancy, reload cycles and reference traffic on the real phase trace. |
+
+For the selectable HawkEye transcode routes, the partial-reconfiguration design can keep PCIe, memory controllers, SFP+ clocking and the control interface static. Place the selected decoder, scaler and encoder in one region. Two streams can share that persona if their reference pictures, entropy state, ownership and timestamps remain independent. Test a switch after draining both streams and outstanding memory responses, then check a fresh random-access input and first output keyframe. Report interruption time separately from active processing rate.
+
 ## Software boundary
 
 Linux owns discovery, DMA mapping, queue lifetimes, timestamps, drain, reset, cancellation and container handling. The device performs decode, pixel processing and encode in a compressed-to-compressed loadout. Host reference codecs serve bring-up and independent verification. FFmpeg integration should expose a versioned capability contract containing legal modes, buffers, errors, telemetry and operating limits. Ethernet video streaming and embedded control can reuse the job model. Boards may expose AXI4 for memory, AXI4-Lite for controls and AXI4-Stream for data, or adapt to Avalon equivalents.
