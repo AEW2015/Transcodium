@@ -75,15 +75,23 @@ The measured serial stages give **0.521 fps**. The roughly 3.15 MB AVC access un
 
 An additional two-worker image registers the packet-cache request and the native AXI read-range decision. The board returned all 11,676 expected AV1 bytes from the same six camera pictures and restored its starting clocks, SRAM image and PCIe state. Submit-to-fence was **27.836–27.906 ms**, and the three serial stages correspond to **1.64 fps**. The retime improved setup slack to −0.341 ns at the codec clock and −0.814 ns at Bank A. Bank B was −0.188 ns, PCIe was −0.038 ns and worst hold was +0.015 ns. [Retimed per-picture results](physical-retimed-bar0.json)
 
-## ProRes to AVC and HEVC first board attempts
+## ProRes to AVC and HEVC board diagnostics
 
 Both standalone PCM images booted as expected and accepted the first held-out ProRes access unit through BAR0. Both returned status `0x94`, which maps to a ProRes coefficient-token range error, with zero encoded pictures. The images had approximately −4.95 ns worst setup slack and −1.04 ns worst hold slack. The campaign restored the original clock profile, SRAM image and farm PCIe state. [Failed replay receipts](physical-prores-pcm-first-attempt.json)
 
-The next HEVC candidate reuses the registered ProRes packet reader and DDR span check from the retimed AV1 board image. Joined RTL with that packet reader reproduced all six held-out PCM outputs for both codecs. The update still needs a new fit and board replay to determine whether it resolves the failure.
+The retimed HEVC image reuses the registered ProRes packet reader and DDR span check from the AV1 board image. It returned all six held-out 1080p HEVC I_PCM pictures through BAR0, for 18,899,160 exact bytes. FFmpeg and libde265 reconstructed the same visible pixels from the matched oracle. The clocks, SRAM image and farm PCIe state were restored. TimeQuest reported worst setup and hold slack of −2.948 ns and −1.028 ns. [Retimed HEVC per-picture results](physical-prores-hevc-bar0.json)
+
+| Boundary | Range | Mean |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 573.269–582.607 ms | 580.833 ms |
+| Submission to fenced status | 45.390–45.439 ms | 45.419 ms |
+| Output fetch and release | 1,806.849–1,849.838 ms | 1,829.719 ms |
+
+The three serial stages give **0.407 fps**. The codec service interval corresponds to **22.02 fps**. A 3.15 MB access unit requires about 101 MB/s of output payload at 32 fps. The observed BAR0 fetch was 1.72 MB/s.
 
 ## Native payload fit
 
-Quartus routed and assembled the fenced PCIe payload candidate. The 250 MHz PCIe core missed setup by **2.031 ns** on the path from the H2C upload byte counter to the asynchronous write FIFO input. A follow-up candidate registers that payload. It passed the transfer and fault-recovery simulations, and its routed timing is pending. Physical bulk transfer testing requires a timing-qualified image. [Native payload fit receipt](native-payload-fit.json)
+Quartus routed and assembled two fenced PCIe payload candidates. The first missed 250 MHz PCIe setup by **2.031 ns** from the H2C byte counter to the asynchronous write FIFO. Registering the H2C write reduced that miss to **1.427 ns**. The worst PCIe path now runs from the host source address to completion payload storage. The retime also reported −1.531 ns on Bank A setup and +0.015 ns worst hold. Physical bulk transfer testing requires a timing-qualified image. [First fit](native-payload-fit.json) · [Retimed fit](native-payload-retimed-fit.json)
 
 ## Two-slot ProRes to AV1 pacing model
 

@@ -1,0 +1,47 @@
+{
+  "scope": "Routed and assembled diagnostic RTL for fenced native PCIe payloads with a registered H2C DDR write. Setup failed. Physical DMA qualification remains pending.",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "image_sha256": "1c8585148cb1977930471947a0aa1ca0c68bfa3c4de6e752da6bde207fe9399b",
+  "image_bytes": 19407672,
+  "fit_summary_sha256": "abda773a6e2c91bea0806cda7e5977b2b0cb582f757cfadc35bc8ab94e0c7c92",
+  "sta_summary_sha256": "8bcad452bcfe16bd030f74a91d9e8311b5b625b970b21fce5845fc9697e4ddf2",
+  "quartus_log_sha256": "f64fdf89745bb040d71a82ad9c48c5da60c13b264b3ea186137d65ac78b3b255",
+  "fitted_resources": {
+    "alms": 46558,
+    "registers": 78179,
+    "ram_blocks": 177,
+    "dsp_blocks": 66
+  },
+  "setup": {
+    "pcie_core": {
+      "worst_slack_ns": -1.427,
+      "total_negative_slack_ns": -1713.774
+    },
+    "bank_a": {
+      "worst_slack_ns": -1.531,
+      "total_negative_slack_ns": -814.895
+    },
+    "bank_b": {
+      "worst_slack_ns": -0.034,
+      "total_negative_slack_ns": -0.044
+    },
+    "codec": {
+      "worst_slack_ns": -0.68,
+      "total_negative_slack_ns": -344.67
+    }
+  },
+  "worst_hold_slack_ns": 0.015,
+  "pcie_worst_path": {
+    "from": "H2C next host source address duplicate next_source[1]",
+    "to": "H2C completion payload storage payload[1][62]",
+    "required_period_ns": 4.0,
+    "data_delay_ns": 5.329
+  },
+  "bank_a_worst_path": {
+    "from": "Bank A read window response ID M20K output",
+    "to": "ProRes surface FIFO write Gray pointer w_gray[6]",
+    "required_period_ns": 5.0,
+    "data_delay_ns": 6.726
+  }
+}
