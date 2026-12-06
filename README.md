@@ -15,7 +15,8 @@ The first HawkEye deployment target is **ProRes 422 Standard → AV1** at UHD40 
 
 | Capability | Status | Scope |
 | --- | --- | --- |
-| HawkEye board support | **Hardware tested** | Pinned reference projects for clocking, DDR4, SFP+ and PCIe Gen3 ×8. Physical DMA payload integrity and video acceleration are open. |
+| HawkEye board support | **Hardware tested** | Pinned reference projects for clocking, DDR4, SFP+ and PCIe Gen3 ×8. Physical DMA payload integrity remains open. |
+| HawkEye ProRes 422 Standard → AV1 | **Hardware diagnostic passed** | Six held-out UHD camera pictures matched all 11,676 expected AV1 bytes through BAR0. The integrated image has setup timing violations. [Capture and timing evidence](benchmarks/hawkeye/README.md) |
 | Agilex 5 Modular ES, HEVC → AV1 | **Hardware tested** | A synthetic UHD → HD stream averaged 30 fps over 18,000 pictures via PIO. Nine pictures missed their deadlines. All 600 met their deadlines in the separate staged DMA run. [Measurements and fixture](benchmarks/agilex5/README.md) |
 | Agilex 5 Modular ES, ProRes 422 Standard → AV1 | **Hardware tested** | Two six-picture segments produced 11,093 and 11,676 bytes. Both AV1 decoders verified the pictures. Sustained frame rate remains unmeasured. [Board guide](boards/agilex5/README.md) |
 | SCU200 HEVC → AV1 | **Hardware tested** | One 3840×2160p30 to 1920×1080p30 stream on separate natural-color HEVC Main IDR and restricted IDR/skip-P builds. Each sustained 18,000 pictures. |
@@ -78,7 +79,7 @@ The Agilex 5 guide covers Quartus project recreation and Linux capture. The join
 
 ## Development roadmap
 
-1. **HawkEye.** Replay exact camera pictures through native BAR0, qualify the ProRes and HEVC AV1 paths and their partial-reconfiguration handoff, then measure bulk-transfer cadence on the target board.
+1. **HawkEye.** Close timing after the exact BAR0 camera replay, qualify the ProRes and HEVC AV1 paths and their partial-reconfiguration handoff, then measure bulk-transfer cadence on the target board.
 2. **Agilex 5 Modular ES.** Extend the zero-late staged HEVC DMA run to the endurance length and apply the same pacing and exact-output checks to ProRes camera and high-detail clips.
 3. **SCU200.** Qualify routed images from the imported source against the historical board controls. Close the large-packet ProRes and matched-rate AV1 quality gaps.
 
