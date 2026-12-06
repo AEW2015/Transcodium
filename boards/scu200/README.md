@@ -88,18 +88,6 @@ SHA-256 receipts identify historical PDIs. Build data and receipts are in the SC
 - **HEVC fit.** BRAM and path timing limit straightforward duplication of the integrated IDR/skip-P image. Try retained DDR and local strips before duplicating engines. Qualify nonzero-motion reconstruction, residuals and normal closed GOPs on the integrated path.
 - **Comparison target.** The commercial MA35D adds broad codec coverage, polyphase downscaling and many more simultaneous streams. Preserve measured SCU200 codec, rate, power and quality boundaries if benchmarking against AMD's published operating points. [MA35D data sheet](https://docs.amd.com/r/en-US/ds1010-ma35d/Product-Details) · [AMA SDK performance tables](https://amd.github.io/ama-sdk/latest/specs_and_features.html#performance-tables)
 
-## Reproduction in the SCU200 lab workspace
+## Source and reproduction
 
-This initial Transcodium tree carries the evidence and build inventory. The existing SCU200 lab workspace supplies RTL, host drivers, vendor IP, fixtures and build scripts. Use its actual revision and artifacts for a replay. Start with the lab source map and the relevant build or host guide. Run the corresponding simulation before routing and then compare the native capture with the applicable baseline. [Lab source map](../../benchmarks/scu200/README.md#lab-source-map)
-
-```bash
-cd "${SCU200_WORKSPACE:?Set SCU200_WORKSPACE to the SCU200 lab checkout}"
-./run.sh scu200 check-vivado
-av1-encode-sim/pixel-encode/sim/adaptive/run.sh
-av1-encode-sim/sizing/run.sh sim
-video-scale/sim/run.sh
-pcie-lite-dma/sim/run.sh
-pcie-lite-dma/sim/qemu/run.sh
-```
-
-For a native replay, use the lab's signed image, known driver and host launcher for the selected codec and fixture. Verify the image receipt, endpoint and ABI during preflight. Serialize access to the shared bench and keep only one major Vivado build active with the lab's memory cap. Capture the measured clocks, counters, latency and both stock decoder results. Public build export is a separate milestone that needs a source and license inventory.
+The [SCU200 source tree](source/README.md) contains common transport and AV1 RTL, the HEVC and ProRes codec profiles, Vivado generation Tcl, a Linux driver and fixture-driven tests. The [lab source map](../../benchmarks/scu200/README.md#lab-source-map) identifies the original inputs and builds behind the historical measurements. The consolidated source tree has its own validation record.

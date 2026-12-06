@@ -1,0 +1,131 @@
+`timescale 1ns/1ps
+
+// Progressive UHD ProRes 422 -> HD AV1. Compressed pictures arrive
+// over the byte stream. Pitched surfaces remain on the separate AXI port.
+module prores_transcode_axi #(
+    parameter logic [63:0] FRAME_BASE = 64'h84000000,
+    parameter int READ_BURST_BEATS = 16,
+    parameter int WRITE_GATHER_LINES = 16,
+    parameter int DECODER_LANES = 2
+) (
+    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
+       X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
+    input logic clk,
+    (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 reset RST",
+       X_INTERFACE_PARAMETER = "XIL_INTERFACENAME reset, POLARITY ACTIVE_HIGH" *)
+    input logic reset,
+    input logic soft_reset,
+    output logic soft_reset_done,
+
+    input logic in_valid, in_last,
+    input logic [7:0] in_data,
+    output logic in_ready,
+    output logic picture_committed,
+    output logic [3:0] decoder_status_code,
+    output logic byte_valid,
+    input logic byte_ready,
+    output logic [7:0] byte_data,
+    output logic byte_last, keyframe, error,
+    output logic decoded_accept,
+    output logic [31:0] decoded_data,
+    output logic scaled_accept,
+    output logic [15:0] scaled_data,
+
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARVALID" *)
+    output logic arvalid,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARREADY" *)
+    input logic arready,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARADDR",
+       X_INTERFACE_PARAMETER = "XIL_INTERFACENAME M_AXI, PROTOCOL AXI4, ADDR_WIDTH 64, DATA_WIDTH 256, NUM_READ_OUTSTANDING 1, NUM_WRITE_OUTSTANDING 8, MAX_BURST_LENGTH 32, SUPPORTS_NARROW_BURST 0" *)
+    output logic [63:0] araddr,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARLEN" *)
+    output logic [7:0] arlen,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARSIZE" *)
+    output logic [2:0] arsize,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARBURST" *)
+    output logic [1:0] arburst,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI RVALID" *)
+    input logic rvalid,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI RREADY" *)
+    output logic rready,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI RDATA" *)
+    input logic [255:0] rdata,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI RRESP" *)
+    input logic [1:0] rresp,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI RLAST" *)
+    input logic rlast,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWVALID" *)
+    output logic awvalid,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWREADY" *)
+    input logic awready,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWADDR" *)
+    output logic [63:0] awaddr,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWLEN" *)
+    output logic [7:0] awlen,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWSIZE" *)
+    output logic [2:0] awsize,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWBURST" *)
+    output logic [1:0] awburst,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI WVALID" *)
+    output logic wvalid,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI WREADY" *)
+    input logic wready,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI WDATA" *)
+    output logic [255:0] wdata,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI WSTRB" *)
+    output logic [31:0] wstrb,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI WLAST" *)
+    output logic wlast,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI BVALID" *)
+    input logic bvalid,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI BREADY" *)
+    output logic bready,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI BRESP" *)
+    input logic [1:0] bresp
+);
+    logic picture_valid, picture_ready, sample_valid, sample_ready;
+    logic [15:0] picture_width, picture_height;
+    logic [1:0] sample_plane;
+    logic [12:0] sample_x, sample_y;
+    logic [79:0] sample_data;
+    logic [7:0] sample_keep;
+    logic owned, frame_status_valid, frame_status_ready, result_ready;
+    logic decoder_error, video_error;
+
+    wire pipeline_reset = reset || soft_reset;
+    assign frame_status_ready = owned ? result_ready : 1'b1;
+    assign picture_committed = !pipeline_reset && owned && frame_status_valid &&
+                               result_ready && decoder_status_code == 0;
+    assign error = decoder_error || video_error;
+
+    always_ff @(posedge clk) begin
+        if (pipeline_reset) begin
+            owned <= 0;
+            decoder_error <= 0;
+        end else begin
+            if (picture_valid && picture_ready) owned <= 1;
+            if (frame_status_valid && frame_status_ready) begin
+                owned <= 0;
+                if (decoder_status_code != 0 || !owned) decoder_error <= 1;
+            end
+        end
+    end
+
+    prores_packet_decode_split #(.LANES(DECODER_LANES), .INTERLEAVED_IDCT(1'b1), .READ_CLEAR(1'b1), .STREAM_CAPTURE(1'b1)) decoder (
+        .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready,
+        .frame_valid(picture_valid), .frame_ready(picture_ready),
+        .width(picture_width), .height(picture_height), .slice_count(),
+        .color_primaries(), .transfer_characteristics(), .matrix_coefficients(),
+        .out_valid(sample_valid), .out_ready(sample_ready), .out_plane(sample_plane),
+        .out_x(sample_x), .out_y(sample_y), .out_slice(),
+        .out_pixel(sample_data), .out_keep(sample_keep), .status_valid(frame_status_valid),
+        .status_ready(frame_status_ready), .status(decoder_status_code)
+    );
+
+    prores_scale_encode_axi #(
+        .FRAME_BASE(FRAME_BASE), .READ_BURST_BEATS(READ_BURST_BEATS), .WRITE_GATHER_LINES(WRITE_GATHER_LINES)
+    ) video (
+        .result_valid(frame_status_valid && owned), .result_supported(decoder_status_code == 0),
+        .error(video_error), .*
+    );
+endmodule

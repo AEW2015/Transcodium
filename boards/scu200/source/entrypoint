@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+mkdir -p "$HOME"
+if [[ -n ${VIVADO_ROOT:-} ]]; then
+    if [[ ! -r $VIVADO_ROOT/settings64.sh || ! -x $VIVADO_ROOT/bin/vivado ]]; then
+        echo "Vivado is missing at $VIVADO_ROOT" >&2
+        exit 2
+    fi
+    # shellcheck disable=SC1091
+    source "$VIVADO_ROOT/settings64.sh"
+    export XILINX_VIVADO="$VIVADO_ROOT"
+fi
+
+exec "$@"
