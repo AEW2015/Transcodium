@@ -1,0 +1,295 @@
+{
+  "hevc-neutral-18k": {
+    "cadence_source_relative_to_work_transcode_demo": "native-endurance/demo-native-queued-neutral16/cadence.json",
+    "verification_source_relative_to_work_transcode_demo": "native-endurance/demo-native-queued-neutral16/verification.json",
+    "verification": {
+      "result": "PASS",
+      "frames": 18000,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "input_sha256": "14345c4dc752de5ce58e0401f733611cd501b24002e96e09531425f30616e49a",
+      "source_frames": 4,
+      "source_loops": 4500.0
+    },
+    "cadence_result": "PASS",
+    "paced": {
+      "output_fps": 29.999953093350747,
+      "steady_output_fps": 30.000027081213666,
+      "steady_backlog_growth_ms": -0.541473,
+      "bytes": 34785000,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 48.146905,
+        "95": 48.413258,
+        "99": 48.474712
+      },
+      "warmup_pictures": 4,
+      "max_submit_lateness_ms": 0.359637,
+      "first_completion_latency_ms": 46.987033,
+      "worst_completion_gap_ms": 35.523913,
+      "missed_next_frame_deadlines": 18000,
+      "bitrate_bits_per_second": 463800.0
+    }
+  },
+  "hevc-natural-idr-18k": {
+    "cadence_source_relative_to_work_transcode_demo": "native-endurance/overnight-natural-200-read32-mixed/cadence.json",
+    "verification_source_relative_to_work_transcode_demo": "native-endurance/overnight-natural-200-read32-mixed/verification.json",
+    "verification": {
+      "result": "PASS",
+      "frames": 18000,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "input_sha256": "1aaa8d4efb8f30371a72475a8c16fd149f984631c63c6e313d22f9e914b64637",
+      "av1_keyframes": 9000,
+      "source_frames": 4,
+      "source_loops": 4500.0
+    },
+    "cadence_result": "PASS",
+    "paced": {
+      "output_fps": 30.000453819160086,
+      "steady_output_fps": 30.000464792324596,
+      "steady_backlog_growth_ms": -9.29312,
+      "bytes": 125217000,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 59.424643,
+        "95": 65.132037,
+        "99": 65.184403
+      },
+      "warmup_pictures": 4,
+      "max_submit_lateness_ms": 0.502935,
+      "first_completion_latency_ms": 63.513067,
+      "worst_completion_gap_ms": 43.254481,
+      "missed_next_frame_deadlines": 18000,
+      "bitrate_bits_per_second": 1669560.0
+    }
+  },
+  "hevc-idr-skip-p-18k": {
+    "cadence_source_relative_to_work_transcode_demo": "native-endurance/dec05-hevc-ip-read32-18k/cadence.json",
+    "verification_source_relative_to_work_transcode_demo": "native-endurance/dec05-hevc-ip-read32-18k/verification.json",
+    "verification": {
+      "result": "PASS",
+      "frames": 18000,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "input_sha256": "80177839261df7a16947dc74be9790ac5e13c937c3ec5aa3d0b968a7dd11d537",
+      "av1_keyframes": 1,
+      "source_frames": 2,
+      "source_loops": 9000.0
+    },
+    "cadence_result": "PASS",
+    "paced": {
+      "output_fps": 30.000198701088273,
+      "steady_output_fps": 30.000246876927406,
+      "steady_backlog_growth_ms": -4.936675,
+      "bytes": 53998386,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 62.42035,
+        "95": 66.051335,
+        "99": 66.125509
+      },
+      "warmup_pictures": 2,
+      "max_submit_lateness_ms": 1.438848,
+      "first_completion_latency_ms": 64.953862,
+      "worst_completion_gap_ms": 39.533615,
+      "missed_next_frame_deadlines": 18000,
+      "bitrate_bits_per_second": 719978.48
+    }
+  },
+  "prores-directed-18k": {
+    "cadence_source_relative_to_work_transcode_demo": "native-endurance/overnight-prores200-small-18000/capture/cadence.json",
+    "verification_source_relative_to_work_transcode_demo": "native-endurance/overnight-prores200-small-18000/capture/verification.json",
+    "verification": {
+      "result": "PASS",
+      "frames": 18000,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "av1_sha256": "a4eb9ab377c282e37929e664b5e56863328237891c322da085318937c8fca944",
+      "av1_keyframes": 18000,
+      "input_packet_sizes": [
+        91559,
+        91491
+      ]
+    },
+    "cadence_result": "PASS",
+    "paced": {
+      "output_fps": 29.99996222108208,
+      "steady_output_fps": 30.000036623898687,
+      "steady_backlog_growth_ms": -0.732355,
+      "bytes": 52335000,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 56.854739,
+        "95": 56.95361,
+        "99": 56.998143
+      },
+      "warmup_pictures": 2,
+      "max_submit_lateness_ms": 2.773421,
+      "first_completion_latency_ms": 55.431844,
+      "worst_completion_gap_ms": 36.391826,
+      "missed_next_frame_deadlines": 18000
+    }
+  },
+  "prores-tears-q48-18k": {
+    "cadence_source_relative_to_work_transcode_demo": "native-endurance/overnight-prores200-real-tears-q48/capture/cadence.json",
+    "verification_source_relative_to_work_transcode_demo": "native-endurance/overnight-prores200-real-tears-q48/capture/verification.json",
+    "verification": {
+      "result": "PASS",
+      "frames": 18000,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "av1_sha256": "fccc60df538bb18290e181cd1c04a5bd2c879e0c4aedafe855c34749855c5b91",
+      "av1_keyframes": 1,
+      "input_packet_sizes": [
+        187144,
+        187528
+      ]
+    },
+    "cadence_result": "PASS",
+    "paced": {
+      "output_fps": 29.999955127607535,
+      "steady_output_fps": 30.00002730207519,
+      "steady_backlog_growth_ms": -0.54595,
+      "bytes": 64219469,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 59.862514,
+        "95": 60.000911,
+        "99": 60.097119
+      },
+      "warmup_pictures": 2,
+      "max_submit_lateness_ms": 0.403205,
+      "first_completion_latency_ms": 58.417259,
+      "worst_completion_gap_ms": 35.002853,
+      "missed_next_frame_deadlines": 18000
+    }
+  },
+  "prores-tears-18k": {
+    "cadence_source_relative_to_work_transcode_demo": "native-endurance/dec05-prores-reread-tears-18k/cadence.json",
+    "verification_source_relative_to_work_transcode_demo": "native-endurance/dec05-prores-reread-tears-18k/capture/verification.json",
+    "verification": {
+      "result": "PASS",
+      "frames": 18000,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "av1_sha256": "d1d76e4688aebf3c7b6dc7b2b1492365136e744219498211fdd98ea69be50ef5",
+      "av1_keyframes": 1
+    },
+    "cadence_result": "PASS",
+    "paced": {
+      "output_fps": 29.99998402560437,
+      "steady_output_fps": 30.000019827317654,
+      "steady_backlog_growth_ms": -0.39648,
+      "bytes": 62257561,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 64.221493,
+        "95": 64.69511,
+        "99": 64.804162
+      },
+      "warmup_pictures": 2,
+      "max_submit_lateness_ms": 1.722252,
+      "first_completion_latency_ms": 63.345921,
+      "worst_completion_gap_ms": 35.468059,
+      "missed_next_frame_deadlines": 18000,
+      "bitrate_bits_per_second": 830100.8133333334
+    }
+  },
+  "prores-tears-120": {
+    "cadence_source_relative_to_work_transcode_demo": "native-smoke/dec05-prores-reread-tears/cadence.json",
+    "verification_source_relative_to_work_transcode_demo": "native-smoke/dec05-prores-reread-tears/paced/verification.json",
+    "verification": {
+      "result": "PASS",
+      "frames": 120,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "av1_sha256": "39433a7d557f0c348fb8328cf9cc507faafe329eb0946c9f487d0ac7a2deeceb",
+      "av1_keyframes": 1
+    },
+    "cadence_result": "PASS",
+    "paced": {
+      "output_fps": 29.997194438027392,
+      "steady_output_fps": 30.00189385031732,
+      "steady_backlog_growth_ms": -0.246185,
+      "bytes": 419581,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 64.303764,
+        "95": 64.628686,
+        "99": 64.730946
+      },
+      "warmup_pictures": 2,
+      "max_submit_lateness_ms": 1.458965,
+      "first_completion_latency_ms": 63.324241,
+      "worst_completion_gap_ms": 34.903373,
+      "missed_next_frame_deadlines": 120,
+      "bitrate_bits_per_second": 839162.0
+    },
+    "unpaced": {
+      "output_fps": 30.9574690304439,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 64.393291,
+        "95": 64.70599,
+        "99": 64.770699
+      }
+    }
+  },
+  "prores-grain-120": {
+    "cadence_source_relative_to_work_transcode_demo": "native-smoke/dec05-prores-reread-grain/cadence.json",
+    "verification_source_relative_to_work_transcode_demo": "native-smoke/dec05-prores-reread-grain/paced/verification.json",
+    "verification": {
+      "result": "PASS",
+      "frames": 120,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "av1_sha256": "83a4465961df488c3741c971a32ea5a6b6276841a8aeca6775c2231e24220b55",
+      "av1_keyframes": 1
+    },
+    "cadence_result": "FAIL",
+    "paced": {
+      "output_fps": 23.15382864598957,
+      "steady_output_fps": 23.153456526064037,
+      "steady_backlog_growth_ms": 1153.241181,
+      "bytes": 558910,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 85.918807,
+        "95": 86.347792,
+        "99": 86.484494
+      },
+      "warmup_pictures": 2,
+      "max_submit_lateness_ms": 1172.728808,
+      "first_completion_latency_ms": 83.972122,
+      "worst_completion_gap_ms": 49.897664,
+      "missed_next_frame_deadlines": 120,
+      "bitrate_bits_per_second": 1117820.0
+    },
+    "unpaced": {
+      "output_fps": 23.232253910046268,
+      "max_inflight": 2,
+      "latency_ms": {
+        "50": 85.593305,
+        "95": 86.255481,
+        "99": 86.416508
+      }
+    }
+  }
+}
