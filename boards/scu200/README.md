@@ -1,6 +1,6 @@
 # SCU200 prototype build and evidence inventory
 
-**Evidence snapshot · December 6, 2026.** The latest qualified native runs were recorded December 5. The target is the AMD SCU200 Rev B, part `xcsu200p-sbva1024-2-e`, with 4 GiB LPDDR5X and Vivado 2026.2. The bench host negotiated PCIe Gen4 ×4. Qualified codec images use a 200 MHz codec domain and an independent 250 MHz PCIe domain.
+**Evidence snapshot · December 6, 2026.** The consolidated ProRes rebuild passed its 18,000-picture pacing gate on Geto. The target is the AMD SCU200 Rev B, part `xcsu200p-sbva1024-2-e`, with 4 GiB LPDDR5X and Vivado 2026.2. The bench host negotiated PCIe Gen4 ×4. Qualified codec images use a 200 MHz codec domain and an independent 250 MHz PCIe domain. [Consolidated build and replay](source/README.md#recreate-the-board-project)
 
 The FPGA accepts compressed pictures, decodes them, downscales to 1080p, encodes AV1 and returns compressed bytes over PCIe. Linux supplies packet data, timestamps and controls, and collects output and telemetry. Software decoding is used to verify the capture. The qualified HEVC and ProRes designs are **separate FPGA images**.
 
