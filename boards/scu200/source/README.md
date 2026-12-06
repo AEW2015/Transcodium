@@ -50,7 +50,11 @@ vivado/run.sh hevc wire
 # Replace wire with route to run synthesis, implementation and timing checks.
 ```
 
-Each run starts in a fresh directory under `work/`. The implementation uses the common transport with a profile-specific codec and packet limits. The HEVC profile uses the shared requester from the newer ProRes build. The lab capture rates and image hashes in the [build inventory](../README.md) belong to their original routed images. This consolidated tree has simulation and wiring checks. Both profiles passed the Vivado 2026.2 wiring flow. Vivado reported AXI USER-width warnings at the SmartConnect-to-LPDDR boundaries. This tree's routed timing, throughput and board replay still require qualification.
+Each run starts in a fresh directory under `work/`. The implementation uses the common transport with a profile-specific codec and packet limits. The HEVC profile uses the shared requester from the newer ProRes build. The lab capture rates and image hashes in the [build inventory](../README.md) belong to their original routed images. Both consolidated profiles passed the Vivado 2026.2 wiring flow, which reported AXI USER-width warnings at the SmartConnect-to-LPDDR boundaries.
+
+The December 6 ProRes route from the consolidated source produced a PDI with SHA-256 `8ff2dccefea48a6dc574c83d5232fd7f4533e8e2e22fed399b7822769e9cc934`. The routed design used 38,728 LUTs, 51,399 FFs, 94.5 BRAM tiles and 48 DSPs. Whole-image setup and hold slack were +0.080 ns and +0.010 ns. The 200 MHz codec domain had +0.110 ns setup slack. The CDC report flagged one critical crossing inside the MicroBlaze debug IP. Board replay and throughput qualification remain open for this build. The consolidated HEVC profile has wiring evidence.
+
+The [standalone AVC UART test](tests/codec-coverage/board/README.md) has a separate PDI and build command.
 
 ## Replay on a configured board
 

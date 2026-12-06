@@ -30,3 +30,5 @@ tests/codec-coverage/run.sh hevc-to-avc /path/to/boat-idr-skip-p.hevc
 ```
 
 The final command repeats the natural-footage investigation given the original fixture. The tested two-picture Annex B input has SHA-256 `80177839261df7a16947dc74be9790ac5e13c937c3ec5aa3d0b968a7dd11d537`. In the lab workspace, the fixture is `work/transcode-demo/overnight-2026-12-04/hevc-main-closed-gop-audit/uhd-ip/fixture/input.hevc`. [Lab source map](../../../../../benchmarks/scu200/README.md#lab-source-map) For exact synthetic case provenance and output comparison, retain each run's `outputs.sha256` and the compact pass summaries. The input rasters and encoded streams regenerate in the output directory.
+
+The standalone SCU200 image runs the AVC encoder and decoder together and returns a byte count and CRC32 over UARTB. [Build and board test](board/README.md)
