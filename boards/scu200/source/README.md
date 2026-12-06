@@ -7,6 +7,7 @@ This implements two selectable UHD-to-1080p paths with shared PCIe transport, LP
 | [`rtl/common`](rtl/common) | Queued PCIe and DDR transport, clock crossing, NV12 scaler, AV1 |
 | [`rtl/hevc`](rtl/hevc) | Restricted HEVC syntax, reference replay and reconstruction |
 | [`rtl/prores`](rtl/prores) | ProRes parser, slice entropy, inverse transform and 4:2:2 conversion |
+| [`rtl/avc`](rtl/avc) | Fixed-profile AVC I_PCM encoder, decoder and self-test |
 | [`vivado`](vivado) | PCIe and LPDDR generation, wiring, constraints and timing checks |
 | [`host`](host) | Linux driver, UAPI and compressed-packet capture |
 | [`tests`](tests) | Deterministic input generators, scoreboards and reference decoders |
@@ -56,7 +57,7 @@ The December 6 ProRes route from the consolidated source produced a PDI with SHA
 
 On Geto, the rebuilt ProRes image completed 120 pictures of the ordinary UHD *Tears of Steel* fixture over PCIe Gen4 ×4. The one-stream, 30 fps paced replay measured 30.014 fps after the first two pictures and −1.781 ms of steady backlog change. The retained control measured 30.009 fps on the same replay. Both images returned the same 419,581 AV1 bytes and libdav1d and libaom verified all 120 pictures against the independent reconstruction model. The 18,000-picture endurance result belongs to the retained control.
 
-The [standalone AVC UART test](tests/codec-coverage/board/README.md) has a separate PDI and build command.
+The [AVC hardware diagnostic](tests/codec-coverage/board/README.md) can run over standalone UART or as an optional read-only PCIe test in the codec shell.
 
 ## Replay on a configured board
 

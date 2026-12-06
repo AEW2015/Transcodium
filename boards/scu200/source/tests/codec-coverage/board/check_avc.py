@@ -1,6 +1,8 @@
 """Read the SCU200 AVC1 self-test record and verify its Annex B byte count and CRC."""
 
 import argparse
+import ctypes
+import fcntl
 import os
 from pathlib import Path
 import select
@@ -11,8 +13,10 @@ import time
 import tty
 import zlib
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+board = Path(__file__).resolve().parent
+sys.path[:0] = [str(board.parent), str(board.parents[2] / "host")]
 from avc_fixture import COLUMNS, ROWS, escape, headers, packed, ue
+from capture import ioctl_number
 
 
 def expected_record():
@@ -25,7 +29,7 @@ def expected_record():
     return struct.pack("<4sBII", b"AVC1", 1, len(data), zlib.crc32(data))
 
 
-def read_reply(path, timeout):
+def read_uart(path, timeout):
     result = bytearray()
     fd = os.open(path, os.O_RDWR | os.O_NOCTTY)
     with os.fdopen(fd, "r+b", buffering=0) as serial:
@@ -53,17 +57,42 @@ def read_reply(path, timeout):
             termios.tcsetattr(fd, termios.TCSANOW, settings)
 
 
+def read_pcie(path, timeout):
+    result = bytearray(12)
+    request = ioctl_number(2, 0x57, ctypes.c_uint32 * 3)
+    deadline = time.monotonic() + timeout
+    with path.open("rb", buffering=0) as device:
+        while True:
+            try:
+                fcntl.ioctl(device.fileno(), request, result, True)
+                status, length, crc = struct.unpack("=III", result)
+                return struct.pack("<4sBII", b"AVC1", status, length, crc)
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("SCU200 PCIe AVC self-test did not finish") from None
+                time.sleep(0.01)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("uart", nargs="?", type=Path, help="SCU200 UARTB device")
+    parser.add_argument("--pcie", type=Path, help="SCU200 codec character device")
     args = parser.parse_args()
     expected = expected_record()
-    if args.uart is not None:
-        reply = read_reply(args.uart, 5)
-        if reply != expected:
-            raise SystemExit(f"AVC UART mismatch: got {reply.hex()}, expected {expected.hex()}")
+    if args.uart is not None and args.pcie is not None:
+        parser.error("select one device")
+    if args.pcie is not None:
+        reply = read_pcie(args.pcie, 5)
+        label = "SCU200_AVC_PCIE_PASS"
+    elif args.uart is not None:
+        reply = read_uart(args.uart, 5)
+        label = "SCU200_AVC_UART_PASS"
+    else:
+        reply = expected
+        label = "SCU200_AVC_UART_EXPECT"
+    if reply != expected:
+        raise SystemExit(f"AVC self-test mismatch: got {reply.hex()}, expected {expected.hex()}")
     name, status, length, crc = struct.unpack("<4sBII", expected)
-    label = "SCU200_AVC_UART_PASS" if args.uart is not None else "SCU200_AVC_UART_EXPECT"
     print(f"{label} format={name.decode()} status={status} bytes={length} crc32={crc:08x}")
 
 

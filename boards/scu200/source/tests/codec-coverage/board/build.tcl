@@ -2,7 +2,7 @@ lassign $argv root constraints
 set top avc_pcm_uart
 set here $root/tests/codec-coverage/board
 set_param general.maxThreads 1
-read_verilog -sv [list $here/../avc_pcm.sv $here/avc_pcm_selftest.sv $here/uart_bytes.sv $here/avc_pcm_uart.sv]
+read_verilog -sv [list $root/rtl/avc/avc_pcm.sv $root/rtl/avc/avc_pcm_selftest.sv $here/uart_bytes.sv $here/avc_pcm_uart.sv]
 read_xdc $constraints
 synth_design -top $top -part xcsu200p-sbva1024-2-e
 opt_design

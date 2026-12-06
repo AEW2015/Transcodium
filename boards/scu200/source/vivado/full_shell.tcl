@@ -8,8 +8,9 @@ set original_top [get_files -of_objects [get_filesets sources_1] *xilinx_pcie4_u
 if {[llength $original_app] != 1 || [llength $original_top] != 1} {
     error "Expected one copy of the lean application and hard PCIe top"
 }
-lassign $argv profile jobs stage
+lassign $argv profile jobs stage variant
 if {$profile ni {hevc prores} || $stage ni {wire route}} {error "Expected hevc|prores, jobs and wire|route"}
+if {$variant ni {{} avc-selftest}} {error "Unknown shell variant '$variant'"}
 set physical_pcie [get_ips scu200_pcie]
 if {[llength $physical_pcie] != 1} {error "Expected one cloned PCIe IP"}
 set physical_xci [file normalize [get_property IP_FILE $physical_pcie]]

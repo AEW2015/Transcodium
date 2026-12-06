@@ -27,6 +27,7 @@ enum codec_queue_register {
     SQ_TAIL = 0x10, CQ_TAIL = 0x14, CQ_HEAD = 0x18, QUEUE_RESET = 0x1c,
     QUEUE_CAPACITY = 0x20, QUEUE_INPUT_CAPACITY = 0x24, QUEUE_INPUT_FORMAT = 0x28,
     SQ_BASE = 0x40, CQ_BASE = 0x100, SLOT_STRIDE = 0x40,
+    AVC_SIGNATURE = 0x180, AVC_STATUS = 0x184, AVC_BYTES = 0x188, AVC_CRC = 0x18c,
 };
 
 #define CODEC_BUSY BIT(0)
@@ -307,6 +308,28 @@ invalid:
     return -EPROTO;
 }
 
+static int codec_avc_selftest(struct codec_card *card, void __user *arg)
+{
+    struct scu200_avc_selftest result;
+    u32 signature;
+
+    if (pci_resource_len(card->pdev, 0) < AVC_CRC + sizeof(u32))
+        return -EOPNOTSUPP;
+    signature = readl(card->bar + AVC_SIGNATURE);
+    if (signature == U32_MAX)
+        return -ENODEV;
+    if (signature != 0x31435641U) /* ASCII AVC1 */
+        return -EOPNOTSUPP;
+    result.status = readl(card->bar + AVC_STATUS);
+    if (!result.status)
+        return -EAGAIN;
+    if (result.status != SCU200_AVC_SELFTEST_PASS && result.status != SCU200_AVC_SELFTEST_FAIL)
+        return -EIO;
+    result.encoded_bytes = readl(card->bar + AVC_BYTES);
+    result.crc32 = readl(card->bar + AVC_CRC);
+    return copy_to_user(arg, &result, sizeof(result)) ? -EFAULT : 0;
+}
+
 static long codec_ioctl(struct file *file, unsigned int op, unsigned long user_arg)
 {
     struct codec_card *card = file->private_data;
@@ -334,6 +357,8 @@ static long codec_ioctl(struct file *file, unsigned int op, unsigned long user_a
         ret = copy_to_user(arg, &limits, sizeof(limits)) ? -EFAULT : 0;
     else if (op == SCU200_CODEC_INPUT_FORMAT)
         ret = copy_to_user(arg, &card->input_format, sizeof(card->input_format)) ? -EFAULT : 0;
+    else if (op == SCU200_CODEC_AVC_SELFTEST && queued)
+        ret = codec_avc_selftest(card, arg);
     else if (op == SCU200_CODEC_RESET)
         ret = queued ? codec_queue_reset(card) : codec_reset(card);
     else if (op == SCU200_CODEC_JOB && !queued)

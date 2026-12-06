@@ -21,7 +21,7 @@ build_avc() {
     if [[ $direction == decode ]]; then flags=(-CFLAGS -DAVC_DECODE); fi
     verilator --cc --exe --build -j 2 -Wno-fatal --assert \
         --top-module "avc_pcm_$direction" --Mdir "obj_avc_$direction" "${flags[@]}" \
-        "$here/avc_pcm.sv" "$here/avc_tb.cpp" > "build-avc-$direction.log" 2>&1
+        "$root/rtl/avc/avc_pcm.sv" "$here/avc_tb.cpp" > "build-avc-$direction.log" 2>&1
 }
 
 decode_to_avc() {
