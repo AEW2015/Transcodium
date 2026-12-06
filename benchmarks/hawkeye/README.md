@@ -1,4 +1,6 @@
-# HawkEye ProRes to AV1 BAR0 diagnostic
+# HawkEye hardware replay evidence
+
+## ProRes to AV1 BAR0 diagnostic
 
 On December 6, 2026, a Gidel HawkEye PCB 5B23 with Arria 10 GX `10AX048E4F29E3SG` accepted six progressive 3840×2160 10-bit 4:2:2 ProRes 422 Standard camera packets and returned 11,676 exact AV1 bytes. The flat, two-worker image ran one stream through DDR4 Bank A and native PCIe Gen3 ×8 BAR0. The host checked the running persona, generation, completion tags and timestamps. The matched six-picture 1920×1080 I420 stream decoded to the same SHA-256 with dav1d and libaom. The fixture hashes identify the lab input without redistributing its camera media. [Per-picture capture and timing data](physical-bar0.json)
 
@@ -44,3 +46,15 @@ The four-worker PR base booted its ProRes persona at generation 1. It replayed t
 | Output fetch and release | 1.138–1.167 ms | 1.155–1.173 ms |
 
 The mean of the four-worker fenced service time corresponds to 39.34 fps for that interval. The sum of the three serial stages corresponds to 1.63 fps, with H2C payload transfer at 1.66 MB/s. This was an unpaced diagnostic with PCIe PIO. The integrated image has −3.172 ns codec, −2.819 ns Bank A and −7.409 ns Bank B same-clock setup slack. Timing sign-off, bulk PCIe payload transfers, sustained cadence and physical persona switching remain open. [Hardware acceptance criteria](../../docs/hawkeye-hardware-demo-plan.md#pass-criteria-and-demo-evidence)
+
+## HEVC to AV1 flat-image replay
+
+The standalone HEVC image booted persona 2 at generation 1. Fifteen synthetic UHD Main 8-bit access units in five closed I/P/P GOPs returned all 33,602 expected 1080p AV1 bytes. The source exercised five distinct pixel reconstructions. Fenced completion tags and timestamps matched. The identical AV1 oracle reconstructed the same I420 bytes in dav1d and libaom. The bench restored the initial clock profile and verified the native SRAM and PCIe state. [HEVC per-picture results](physical-hevc-av1-bar0.json)
+
+| Boundary | Range | Mean |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 0.122–10.996 ms | 1.333 ms |
+| Submission to fenced status | 37.392–40.168 ms | 38.764 ms |
+| Output fetch and release | 0.227–3.061 ms | 1.313 ms |
+
+The sum of the serial stages gives **24.15 fps** on the small synthetic access units. The codec service time alone corresponds to **25.80 fps**. TimeQuest reported worst codec setup and hold slack of −1.995 ns and −1.048 ns. For this workload, codec service itself exceeds the 31.25 ms release interval. Natural-camera access units and the common PR persona still need board qualification. [Hardware demo plan](../../docs/hawkeye-hardware-demo-plan.md)
