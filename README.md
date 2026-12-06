@@ -9,7 +9,7 @@
 
 Transcodium is an open-source framework for building application-specific FPGA video encoders, decoders, and transcoders. It shares codec contracts, host interfaces, reference models, and tests across targets. Each hardware implementation can use the arithmetic, memories, clocking, and I/O of its FPGA and board.
 
-The first development target is **ProRes 422 on the Arria 10 HawkEye**, progressing from a verified decoder to an encoder and a ProRes-to-ProRes round trip. ProRes 4444, AVC/H.264, HEVC/H.265, and AV1 are separate codec milestones. The existing AMD SCU200 lab work provides an on-board reference for compressed input, downscaling, and AV1 output.
+The first HawkEye deployment target is **ProRes 422 Standard → AV1** at UHD40 input and 1080p40 output. The Agilex 5 Modular ES and SCU200 runs provide board reference points for compressed input, scaling, and AV1 output. ProRes encoding and a ProRes-to-ProRes round trip remain distinct codec milestones. [Development roadmap](docs/roadmap.md)
 
 ## Current evidence
 
@@ -78,12 +78,11 @@ The Agilex 5 guide covers Quartus project recreation and Linux capture. The join
 
 ## Development roadmap
 
-1. **Bring up HawkEye video transport.** Verify host DMA payload integrity on a VFIO-capable host, complete PCIe constraints, measure DDR service, and establish one bounded compressed-packet interface.
-2. **Implement ProRes 422 decode and encode.** Reference and verify parser, entropy, inverse transform and color planes. Close a 1080p single-stream loadout, then qualify UHD30 and compare reconstruction and quality with software. Treat LT, Proxy, HQ, 4444 and alpha as independent profile work.
-3. **Extend the SCU200 prototype.** Keep the verified 30 FPS runs as controls. Improve AV1 quality at matched bitrate, finish unrestricted inputs in steps, close the large-packet ProRes gap, and put the fractional scaler on native DMA.
-4. **Add delivery codec coverage.** Qualify each AVC, HEVC and AV1 input/output direction separately. Use the same software oracles, frame interfaces and measurement boundaries across boards.
-5. **Measure two streams and higher cadences.** Report each stream under concurrent load and qualify 30, 60 and 120 FPS as separate operating points. Measure CPU, power, latency and quality at the required rate.
-6. **Decide the physical accelerator.** Use simulation and integrated board results to size FPGA resources, memory and PCIe. Compare power, thermal margin, tooling and cost per qualified stream before selecting any M.2 PCB configuration.
+1. **HawkEye.** Replay exact camera pictures through native BAR0, qualify the ProRes and HEVC AV1 paths and their partial-reconfiguration handoff, then measure bulk-transfer cadence on the target board.
+2. **Agilex 5 Modular ES.** Extend the zero-late staged HEVC DMA run to the endurance length and apply the same pacing and exact-output checks to ProRes camera and high-detail clips.
+3. **SCU200.** Qualify routed images from the imported source against the historical board controls. Close the large-packet ProRes and matched-rate AV1 quality gaps.
+
+The [development roadmap](docs/roadmap.md) records the baseline and acceptance criteria for each target.
 
 ## Repository layout
 
@@ -92,7 +91,7 @@ The Agilex 5 guide covers Quartus project recreation and Linux capture. The join
 | [`boards/arria10-hawkeye-20g-48/`](https://github.com/AEW2015/Arria10-HawkEye-20G-48/blob/49d37093b6e02e3611ddf518ebff62ae66f8ff28/README.md) | Pinned HawkEye board submodule |
 | [`boards/scu200/`](boards/scu200/README.md) | SCU200 RTL, tests, build inventory and measured evidence |
 | [`benchmarks/scu200/`](benchmarks/scu200/README.md) | SCU200 cadence and decoder verification records |
-| [`docs/`](docs/architecture.md) | Architecture, platform survey and literature review starter |
+| [`docs/`](docs/architecture.md) | Architecture, platform survey, development roadmap and literature review |
 | [Agilex 5 codec board and host](boards/agilex5/README.md) | Modular ES board integration, PCIe PIO client and capture instructions |
 | [HEVC reference window](codecs/hevc/reference-window/README.md) · [ProRes coefficients](codecs/prores/README.md) | AXI refill and entropy decoder regressions |
 | [Agilex 5 tensor DSP](rtl/vendor/agilex5/README.md) | HEVC interpolation kernels, simulation and native DSP IP generation |
