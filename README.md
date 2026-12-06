@@ -16,6 +16,8 @@ The first development target is **ProRes 422 on the Arria 10 HawkEye**, progress
 | Capability | Status | Scope |
 | --- | --- | --- |
 | HawkEye board support | **Hardware tested** | Pinned reference projects for clocking, DDR4, SFP+ and PCIe Gen3 ×8. Physical DMA payload integrity and video acceleration are open. |
+| Agilex 5 Modular ES, HEVC → AV1 | **Hardware tested** | A synthetic UHD → HD stream averaged 30 fps over 18,000 pictures via PIO. Nine pictures missed their deadlines. All 600 met their deadlines in the separate staged DMA run. [Measurements and fixture](benchmarks/agilex5/README.md) |
+| Agilex 5 Modular ES, ProRes 422 Standard → AV1 | **Hardware tested** | Two six-picture segments produced 11,093 and 11,676 bytes. Both AV1 decoders verified the pictures. Sustained frame rate remains unmeasured. [Board guide](boards/agilex5/README.md) |
 | SCU200 HEVC → AV1 | **Hardware tested** | One 3840×2160p30 to 1920×1080p30 stream on separate natural-color HEVC Main IDR and restricted IDR/skip-P builds. Each sustained 18,000 pictures. |
 | SCU200 ProRes 422 Standard → AV1 | **Hardware tested** | Same geometry and cadence on a separate FPGA image. The ordinary 2.08 MB Tears of Steel pair sustained 18,000 pictures at 30 FPS. The 4.11 MB grain pair reached 23.153 FPS in a short paced run. |
 | SCU200 raw NV12 1080p → 720p AV1 | **Simulated and routed out of context** | Exact joined RTL replay and a 200 MHz scaler-wrapper route. Native PCIe integration is open. |
@@ -58,7 +60,7 @@ Start with compile-time profiles, lane counts and buffer widths. Use runtime con
 | Board | FPGA family | Project focus |
 | --- | --- | --- |
 | Gidel HawkEye-20G-48 | Altera Arria 10 GX | First ProRes loadout and PCIe board bring-up |
-| Agilex 5 E-Series 065B Modular | Altera Agilex 5 | DSP and memory architecture comparison |
+| Agilex 5 E-Series 065B Modular | Altera Agilex 5 | Restricted HEVC and ProRes to AV1 on the Modular ES, plus a separate HEVC tensor DSP filter |
 | AMD SCU200 Rev B | Spartan UltraScale+ | Compact compressed-to-compressed prototype |
 | AMD VEK385 | Versal AI Edge Gen 2 | NoC, heterogeneous processing and higher bandwidth |
 | Lattice Avant-E Evaluation Board | Lattice Avant-AT-E | Power and arithmetic-packing exploration |
@@ -71,6 +73,8 @@ cd Transcodium
 ```
 
 For an existing clone, use `git submodule update --init --recursive`. The [HawkEye board submodule](https://github.com/AEW2015/Arria10-HawkEye-20G-48/blob/49d37093b6e02e3611ddf518ebff62ae66f8ff28/README.md) has Quartus preparation and replay instructions. The SCU200 build inventory records results from the existing lab workspace. Its historical build commands require that workspace and the Vivado environment.
+
+The Agilex 5 guide covers Quartus project recreation and Linux capture. The joined Verilator replay uses the board codec RTL and compares its output with the checked-in capture. [Quartus project](boards/agilex5/quartus/README.md) · [RTL replay](loadouts/agilex5-hevc-av1/README.md)
 
 ## Development roadmap
 
@@ -89,8 +93,10 @@ For an existing clone, use `git submodule update --init --recursive`. The [HawkE
 | [`boards/scu200/`](boards/scu200/README.md) | SCU200 build inventory, measured evidence and replay paths |
 | [`benchmarks/scu200/`](benchmarks/scu200/README.md) | SCU200 cadence and decoder verification records |
 | [`docs/`](docs/architecture.md) | Architecture, platform survey and literature review starter |
-| Future `codecs/`, `rtl/shared/`, `rtl/vendor/` | Codec contracts, models and optimized kernel implementations |
-| Future `devices/`, `loadouts/`, `host/`, `verification/`, `tools/` | Device descriptions, build profiles, Linux integration, tests and build automation |
+| [Agilex 5 codec board and host](boards/agilex5/README.md) | Modular ES board integration, PCIe PIO client and capture instructions |
+| [HEVC reference window](codecs/hevc/reference-window/README.md) · [ProRes coefficients](codecs/prores/README.md) | AXI refill and entropy decoder regressions |
+| [Agilex 5 tensor DSP](rtl/vendor/agilex5/README.md) | HEVC interpolation kernels, simulation and native DSP IP generation |
+| Future `devices/`, `host/`, `verification/`, `tools/` | Device descriptions, build profiles, Linux integration, tests and build automation |
 
 See [contribution and evidence requirements](CONTRIBUTING.md) and [standards, software and papers](docs/references.md).
 
