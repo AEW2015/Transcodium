@@ -1,5 +1,6 @@
 """Compare captured device hashes with codec references, offline."""
 import csv
+import json
 import math
 from pathlib import Path
 import subprocess
