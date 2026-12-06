@@ -1,0 +1,46 @@
+{
+  "scope": "Full SRAM Arria 10 diagnostic attempts with sequential native PCIe Gen3 \u00d78 BAR0. Both first frames completed with a decoder error and no encoded output.",
+  "campaign_started_utc": "2026-12-06T22:31:29Z",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 build 114",
+  "output_size": [
+    1920,
+    1080
+  ],
+  "input": "UHD ProRes 422 Standard held-out camera",
+  "generation": 1,
+  "sram_clock_and_pcie_restore_verified": true,
+  "campaign_log_sha256": "4134dbe5c6d1b5a12436064b8a7d53d81f97aa740fc064cdc90dede639b2833d",
+  "attempts": [
+    {
+      "route": "ProRes 422 Standard \u2192 HEVC",
+      "persona_id": 4,
+      "image_sha256": "6c9bf0b6d9ac03d3acacd8b615cb4427dca2889f5eaae0a37c5259aceeb4d51d",
+      "input_access_unit_bytes": 971369,
+      "input_access_unit_sha256": "1b7a6042dd915b73772bbce2edba96109d86e62f62cc657025481eeea8dca4d6",
+      "manifest_sha256": "a82b617bc230692cac136d278673d98cf0bc7a6999f54e39c000b1bdbf6818f5",
+      "farm_smoke_log_sha256": "47b46ffd6017bb97058e154a0c0c8f7b57c9153d385949a738a8b74383794cac",
+      "timing_summary_sha256": "d94881586556bed7220cc83bd3a3b5c46f59c4a86bea1626b96dd20e211fb09a",
+      "worst_setup_slack_ns": -4.94,
+      "worst_hold_slack_ns": -1.038,
+      "completion_status": "0x94",
+      "completion_status_decoded": "ProRes coefficient token range check failure",
+      "pictures_exact": 0
+    },
+    {
+      "route": "ProRes 422 Standard \u2192 AVC",
+      "persona_id": 3,
+      "image_sha256": "ec4a6c1192c3bdb3b43c15d0e302460ca041a4e80ef7756edc82490ea58c9d91",
+      "input_access_unit_bytes": 971369,
+      "input_access_unit_sha256": "1b7a6042dd915b73772bbce2edba96109d86e62f62cc657025481eeea8dca4d6",
+      "manifest_sha256": "d6d3ea8426d744f2eb58ee322e2c9e119074ba182d402ed837804ffde5e26f05",
+      "farm_smoke_log_sha256": "c8609eee6c54f0a5b8137d860d0dbde0eb22315728783060ad6b9bd919b6cbcb",
+      "timing_summary_sha256": "f7fdd8856f5aa733fad71eaf3eb9dbb86d493092f0ad59e0b6a4ed12cea6941e",
+      "worst_setup_slack_ns": -4.955,
+      "worst_hold_slack_ns": -1.066,
+      "completion_status": "0x94",
+      "completion_status_decoded": "ProRes coefficient token range check failure",
+      "pictures_exact": 0
+    }
+  ]
+}

@@ -63,6 +63,12 @@ The sum of the serial stages gives **24.15 fps** on the small synthetic access u
 
 An additional two-worker image registers the packet-cache request and the native AXI read-range decision. The board returned all 11,676 expected AV1 bytes from the same six camera pictures and restored its starting clocks, SRAM image and PCIe state. Submit-to-fence was **27.836–27.906 ms**, and the three serial stages correspond to **1.64 fps**. The retime improved setup slack to −0.341 ns at the codec clock and −0.814 ns at Bank A. Bank B was −0.188 ns, PCIe was −0.038 ns and worst hold was +0.015 ns. [Retimed per-picture results](physical-retimed-bar0.json)
 
+## ProRes to AVC and HEVC first board attempts
+
+Both standalone PCM images booted as expected and accepted the first held-out ProRes access unit through BAR0. Both returned status `0x94`, which maps to a ProRes coefficient-token range error, with zero encoded pictures. The images had approximately −4.95 ns worst setup slack and −1.04 ns worst hold slack. The campaign restored the original clock profile, SRAM image and farm PCIe state. [Failed replay receipts](physical-prores-pcm-first-attempt.json)
+
+The next HEVC candidate reuses the registered ProRes packet reader and DDR span check from the retimed AV1 board image. Joined RTL with that packet reader reproduced all six held-out PCM outputs for both codecs. The update still needs a new fit and board replay to determine whether it resolves the failure.
+
 ## Larger-raster joined RTL
 
 The 1440p and UHD AV1 encoders accept four planar bytes per codec cycle. Joined simulations started from compressed access units and checked the fenced AV1 bytes and independently decoded planes. The HEVC cases used six access units from two closed I/P/P GOPs. The AVC case used six distinct native 1440p I_PCM IDRs. Both ProRes runs used six distinct UHD camera pictures and verified the intermediate native planar surface. The following timings use a 125 MHz codec and 200 MHz DDR model with 300 ns read and 80 ns write visibility. [Larger-raster model receipts](wide-av1-joined-rtl.json)
