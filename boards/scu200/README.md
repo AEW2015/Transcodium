@@ -91,3 +91,5 @@ SHA-256 receipts identify historical PDIs. Build data and receipts are in the SC
 ## Source and reproduction
 
 The [SCU200 source tree](source/README.md) contains common transport and AV1 RTL, the HEVC and ProRes codec profiles, Vivado generation Tcl, a Linux driver and fixture-driven tests. The [lab source map](../../benchmarks/scu200/README.md#lab-source-map) identifies the original inputs and builds behind the historical measurements. The consolidated source tree has its own validation record.
+
+The [SCU200 hardware demo plan](../../docs/scu200-hardware-demo-plan.md) defines the next two-route board demo and the later codec, resolution, cadence, and switching gates.
