@@ -58,3 +58,19 @@ The standalone HEVC image booted persona 2 at generation 1. Fifteen synthetic UH
 | Output fetch and release | 0.227–3.061 ms | 1.313 ms |
 
 The sum of the serial stages gives **24.15 fps** on the small synthetic access units. The codec service time alone corresponds to **25.80 fps**. TimeQuest reported worst codec setup and hold slack of −1.995 ns and −1.048 ns. For this workload, codec service itself exceeds the 31.25 ms release interval. Natural-camera access units and the common PR persona still need board qualification. [Hardware demo plan](../../docs/hawkeye-hardware-demo-plan.md)
+
+## Retimed ProRes replay
+
+An additional two-worker image registers the packet-cache request and the native AXI read-range decision. The board returned all 11,676 expected AV1 bytes from the same six camera pictures and restored its starting clocks, SRAM image and PCIe state. Submit-to-fence was **27.836–27.906 ms**, and the three serial stages correspond to **1.64 fps**. The retime improved setup slack to −0.341 ns at the codec clock and −0.814 ns at Bank A. Bank B was −0.188 ns, PCIe was −0.038 ns and worst hold was +0.015 ns. [Retimed per-picture results](physical-retimed-bar0.json)
+
+## Larger-raster joined RTL
+
+The 1440p and UHD AV1 encoders accept four planar bytes per codec cycle. Joined simulations started from compressed access units and checked the fenced AV1 bytes and independently decoded planes. The HEVC cases used six access units from two closed I/P/P GOPs. The AVC case used six distinct native 1440p I_PCM IDRs. The following timings use a 125 MHz codec and 200 MHz DDR model with 300 ns read and 80 ns write visibility. [Larger-raster model receipts](wide-av1-joined-rtl.json)
+
+| Route | Output | Worst modeled submission to fence | Reciprocal of worst service time |
+| --- | --- | ---: | ---: |
+| HEVC → AV1 | 2560 × 1440 | 39.496 ms | 25.32 fps |
+| HEVC → AV1 | 3840 × 2160 | 53.940 ms | 18.54 fps |
+| AVC → AV1 | 2560 × 1440 | 59.892 ms | 16.70 fps |
+
+Use these results to size decode, surface-read and encoder overlap. The 1440p and UHD hardware cadence remains open.

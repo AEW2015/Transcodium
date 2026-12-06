@@ -1,0 +1,134 @@
+{
+  "scope": "Single-stream unpaced BAR0 PIO hardware diagnostic",
+  "persona_id": 1,
+  "codec": {
+    "input": "prores",
+    "output": "obu"
+  },
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "base_build_id": "6b32327baef13a97b787b1d9b357fa46216ef61005b05a752d0a8cd34c48f7a6",
+  "image_sha256": "bff7580cc62b8b9dc4e761d3b6c518da15edc80292b0ec5f277a08bd1790db04",
+  "project_receipt_sha256": "3d916caca67ab32c7919050163232677400beb2ebd6f4cc971d5bceb811817d3",
+  "manifest_sha256": "cae00625f9eb68437e00130172790e8510cf9816f1eb2789167db428c75b8713",
+  "farm_smoke_log_sha256": "53736326956dca8bc4147f22fc46287c84b4fb43995f2729a2845812dde261fe",
+  "jtag_campaign_log_sha256": "1177c471a2865f159f484a517bb164dbefb80d8825be8b20a7994f393020421f",
+  "rtl_oracle_receipt_sha256": "037499ecfedd9077ffc9e3b199f390d59ba033af6cf9336af310af08a643b648",
+  "pictures_exact": 6,
+  "capture_bytes": 11676,
+  "matched_oracle_capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+  "matched_oracle_i420_sha256": null,
+  "worst_slack": {
+    "setup": {
+      "slack_ns": -0.814,
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk"
+    },
+    "hold": {
+      "slack_ns": 0.015,
+      "clock": "altera_reserved_tck"
+    }
+  },
+  "restoration_verified": true,
+  "summary": {
+    "upload_and_stage_ns": {
+      "minimum": 574465641,
+      "mean": 579143974,
+      "maximum": 594143094
+    },
+    "submit_to_fenced_status_ns": {
+      "minimum": 27836274,
+      "mean": 27878967,
+      "maximum": 27905731
+    },
+    "fetch_and_release_ns": {
+      "minimum": 1142175,
+      "mean": 1150060,
+      "maximum": 1180381
+    },
+    "serial_stages_rate_fps": 1.6443,
+    "codec_service_reciprocal_fps": 35.8693,
+    "h2c_payload_mb_per_second": 1.6798,
+    "c2h_payload_mb_per_second": 1.6921
+  },
+  "frames": [
+    {
+      "sequence": 0,
+      "pts": 0,
+      "input_bytes": 971369,
+      "input_sha256": "1b7a6042dd915b73772bbce2edba96109d86e62f62cc657025481eeea8dca4d6",
+      "output_bytes": 1965,
+      "output_sha256": "da0887c85858a6d8e0c2e5f9b43ad3fcc57838d0b29ca1c05b046b9a2f18538f",
+      "keyframe": true,
+      "upload_and_stage_ns": 582171857,
+      "submit_to_fenced_status_ns": 27836274,
+      "fetch_and_release_ns": 1180381
+    },
+    {
+      "sequence": 1,
+      "pts": 1000,
+      "input_bytes": 973710,
+      "input_sha256": "02cd1913e3326520cac974d0ed4835022647cc3de71a354e6f3a4d28e28abef8",
+      "output_bytes": 1939,
+      "output_sha256": "366372b8f9cd3374f4ed9ad883e1e77b21bfdf3761a070c55c18c6d9a4a295c1",
+      "keyframe": false,
+      "upload_and_stage_ns": 574892895,
+      "submit_to_fenced_status_ns": 27892308,
+      "fetch_and_release_ns": 1142701
+    },
+    {
+      "sequence": 2,
+      "pts": 2000,
+      "input_bytes": 973356,
+      "input_sha256": "d064371d79dad1c35cd3059fc2386aa7cb741bab73b55de95f75c3841acf6b14",
+      "output_bytes": 1942,
+      "output_sha256": "820545e9cdcfd36fa3fcc8a77deb7e62e391d5e4351aea7272fb453f8f5432f0",
+      "keyframe": false,
+      "upload_and_stage_ns": 574465641,
+      "submit_to_fenced_status_ns": 27870618,
+      "fetch_and_release_ns": 1144176
+    },
+    {
+      "sequence": 3,
+      "pts": 3000,
+      "input_bytes": 973544,
+      "input_sha256": "c62d95f82987e26ffd2d53edd73d0be2a320f635bdaf86c19175f608a04b2957",
+      "output_bytes": 1955,
+      "output_sha256": "43a7935ceba45ac822368810b856be3e1e3caea4d0169937f98c53083d3f2322",
+      "keyframe": true,
+      "upload_and_stage_ns": 574665356,
+      "submit_to_fenced_status_ns": 27874250,
+      "fetch_and_release_ns": 1148190
+    },
+    {
+      "sequence": 4,
+      "pts": 4000,
+      "input_bytes": 972034,
+      "input_sha256": "54f7eeba1e597b237613f7f62c324cbbcd50875cc9160f3db43f2c508ee55bd5",
+      "output_bytes": 1939,
+      "output_sha256": "ca4defcc7cfa319c220417dc662ad9939d27cb90f45c1141f64c7f206b3b430a",
+      "keyframe": false,
+      "upload_and_stage_ns": 594143094,
+      "submit_to_fenced_status_ns": 27894619,
+      "fetch_and_release_ns": 1142740
+    },
+    {
+      "sequence": 5,
+      "pts": 5000,
+      "input_bytes": 973205,
+      "input_sha256": "44038eadf429310ca0004cb3e4f15beddd40751174031ba9d57fd1a7c4ff0ab5",
+      "output_bytes": 1936,
+      "output_sha256": "fdf387805a29fa777a8b85fbe2289137987f41e47defe14bdb7d8f253d92ce9b",
+      "keyframe": false,
+      "upload_and_stage_ns": 574524998,
+      "submit_to_fenced_status_ns": 27905731,
+      "fetch_and_release_ns": 1142175
+    }
+  ],
+  "date_utc": "2026-12-06",
+  "board": "Gidel HawkEye PCB 5B23",
+  "timing_signoff": "FAIL",
+  "configured_clocks_hz": {
+    "codec": 125000000,
+    "ddr_user": 200000000
+  }
+}
