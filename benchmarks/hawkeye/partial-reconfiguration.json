@@ -1,0 +1,185 @@
+{
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 build 114",
+  "interface_version": 1,
+  "streams": 1,
+  "configured_clocks_hz": {
+    "codec": 125000000,
+    "ddr_user": 200000000,
+    "pr": 62500000
+  },
+  "base_id": "0f3db84af1cc078404691efbde86b5d66294eeffed8a34183ee1e165c0f62fc4",
+  "base_sof": {
+    "name": "hawkeye_prores_av1_fit.sof",
+    "bytes": 19419017,
+    "sha256": "5973313289538893bd0c3aeee32720422599c6a8e55ec39daa1a95376cbb9f49"
+  },
+  "static_qdb": {
+    "name": "pr_static.qdb",
+    "bytes": 19668363,
+    "sha256": "949841b1fd22045e030d59b44b9592b9a77efd8e7614d151e46ec584d2f8f5e3"
+  },
+  "static_mask": {
+    "name": "hawkeye_prores_av1_fit.static.msf",
+    "bytes": 1005684,
+    "sha256": "2c0fca3a4afd1107269ac43fde2365d62c0e6fd4d4b78a0101264dcf4ef48faa"
+  },
+  "place_region": [
+    12,
+    12,
+    145,
+    116
+  ],
+  "route_region": [
+    11,
+    11,
+    146,
+    117
+  ],
+  "build_verification": "Quartus Assembler accepted the common base partition and static masks for both implementation revisions",
+  "timing_signoff": "FAIL",
+  "live_pr_replay": "pending timing closure",
+  "revisions": {
+    "base": {
+      "revision": "hawkeye_prores_av1_fit",
+      "persona_id": 1,
+      "bitstream_id": "0xF21D9776",
+      "partial": {
+        "name": "hawkeye_prores_av1_fit.codec_partition.rbf",
+        "bytes": 46516516,
+        "sha256": "c141d2e86db30c0043753f8ca9b8b29ed4284075be92052236e78db463f69125"
+      },
+      "partition_mask": {
+        "name": "hawkeye_prores_av1_fit.codec_partition.pmsf",
+        "bytes": 5327932,
+        "sha256": "46d3ed3838e7673616f356dd6ecf0cd56f495eadce19d4b8fd8cdb57a3f32a7b"
+      },
+      "floorplan_used_available": {
+        "alms_needed": [
+          61611.1,
+          113710
+        ],
+        "m20ks": [
+          148,
+          929
+        ],
+        "dsp_blocks_needed": [
+          130,
+          911
+        ]
+      },
+      "worst_routed_slack": {
+        "setup": {
+          "slack_ns": -7.409,
+          "path_type": "Setup 'ddr|bank_b_emif|bank_b_emif_core_usr_clk'"
+        },
+        "hold": {
+          "slack_ns": -5.584,
+          "path_type": "Hold 'pr_clock_pll|hawkeye_pr_iopll|outclk0'"
+        },
+        "recovery": {
+          "slack_ns": -3.808,
+          "path_type": "Recovery 'ddr|bank_a_emif|bank_b_emif_core_usr_clk'"
+        },
+        "removal": {
+          "slack_ns": 0.154,
+          "path_type": "Removal 'ddr|bank_b_emif|bank_b_emif_core_usr_clk'"
+        }
+      }
+    },
+    "prores": {
+      "revision": "prores_av1_impl",
+      "persona_id": 1,
+      "bitstream_id": "0xF21D9776",
+      "partial": {
+        "name": "prores_av1_impl.codec_partition.rbf",
+        "bytes": 46561876,
+        "sha256": "3c9e5da81dc3d4558a3916c2c08d13000bae55aef32c1ca237e1ffaa823515e9"
+      },
+      "partition_mask": {
+        "name": "prores_av1_impl.codec_partition.pmsf",
+        "bytes": 5251338,
+        "sha256": "52e553c08acdfb0d1613bc4a9981ba491a13bbaabd14d813df60f8e575417657"
+      },
+      "floorplan_used_available": {
+        "alms_needed": [
+          62003.2,
+          113710
+        ],
+        "m20ks": [
+          148,
+          929
+        ],
+        "dsp_blocks_needed": [
+          130,
+          911
+        ]
+      },
+      "worst_routed_slack": {
+        "setup": {
+          "slack_ns": -7.41,
+          "path_type": "Setup 'ddr|bank_b_emif|bank_b_emif_core_usr_clk'"
+        },
+        "hold": {
+          "slack_ns": -5.584,
+          "path_type": "Hold 'pr_clock_pll|hawkeye_pr_iopll|outclk0'"
+        },
+        "recovery": {
+          "slack_ns": -3.808,
+          "path_type": "Recovery 'ddr|bank_a_emif|bank_b_emif_core_usr_clk'"
+        },
+        "removal": {
+          "slack_ns": 0.154,
+          "path_type": "Removal 'ddr|bank_b_emif|bank_b_emif_core_usr_clk'"
+        }
+      }
+    },
+    "hevc": {
+      "revision": "hevc_av1_impl",
+      "persona_id": 2,
+      "bitstream_id": "0xF21D9776",
+      "partial": {
+        "name": "hevc_av1_impl.codec_partition.rbf",
+        "bytes": 45494404,
+        "sha256": "43230f975626ebe59cac81bd1473d87af19223a257b11a2918dd8d9d559fc742"
+      },
+      "partition_mask": {
+        "name": "hevc_av1_impl.codec_partition.pmsf",
+        "bytes": 2597298,
+        "sha256": "896e64816650f45e69008093009c5a5624b7dfd2be78f7c5ba47302ffe797f56"
+      },
+      "floorplan_used_available": {
+        "alms_needed": [
+          6502.0,
+          113710
+        ],
+        "m20ks": [
+          132,
+          929
+        ],
+        "dsp_blocks_needed": [
+          4,
+          911
+        ]
+      },
+      "worst_routed_slack": {
+        "setup": {
+          "slack_ns": -7.412,
+          "path_type": "Setup 'ddr|bank_b_emif|bank_b_emif_core_usr_clk'"
+        },
+        "hold": {
+          "slack_ns": -5.584,
+          "path_type": "Hold 'pr_clock_pll|hawkeye_pr_iopll|outclk0'"
+        },
+        "recovery": {
+          "slack_ns": -3.808,
+          "path_type": "Recovery 'ddr|bank_a_emif|bank_b_emif_core_usr_clk'"
+        },
+        "removal": {
+          "slack_ns": 0.154,
+          "path_type": "Removal 'ddr|bank_b_emif|bank_b_emif_core_usr_clk'"
+        }
+      }
+    }
+  }
+}

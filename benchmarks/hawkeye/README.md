@@ -21,3 +21,14 @@ A second image registers the ProRes cache-miss calculation, the native DDR comma
 | DDR Bank B user, 200 MHz | −1.572 ns | −0.114 ns |
 
 The timing-fix image used 43,558 ALMs, 159 RAM blocks and 66 DSP blocks. Its remaining setup violations include the packet-cache response path, the Bank A read-window command check, and −0.027 ns on the PCIe core clock. The codec hold slack was +0.015 ns.
+
+## Partial-reconfiguration artifacts
+
+Quartus routed and assembled the four-worker ProRes base and separate ProRes and restricted HEVC implementations. It verified the two implementation images against the same static QDB, partition mask, static mask and base SRAM image. All three reported PR bitstream ID `0xF21D9776`. The worst integrated setup slack was approximately −7.41 ns. Timing closure and the on-board ProRes → HEVC → ProRes swap remain open. [Artifact hashes and routed timing](partial-reconfiguration.json)
+
+| Persona region | ALMs needed | M20Ks | DSP blocks needed |
+| --- | ---: | ---: | ---: |
+| ProRes base | 61,611.1 | 148 | 130 |
+| ProRes implementation | 62,003.2 | 148 | 130 |
+| HEVC implementation | 6,502.0 | 132 | 4 |
+| Reserved region capacity | 113,710 | 929 | 911 |
