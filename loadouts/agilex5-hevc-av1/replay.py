@@ -13,7 +13,7 @@ import zlib
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "benchmarks/agilex5/fixtures"
-BOARD_RTL = ROOT / "boards/agilex5/quartus/v4/codec"
+BOARD_RTL = ROOT / "boards/agilex5/quartus/design/codec"
 
 
 def check(actual, expected, detail):
@@ -83,14 +83,12 @@ def main():
                 offset += length
         check(offset, len(source_data), "HEVC playlist length")
         source_oracle(args.ffmpeg, source, raw, frames)
-        # Use the exact shared board RTL for the parser, arithmetic tables and range writer.
-        variant = HERE / "rtl"
-        sources = sorted(variant.rglob("*.sv"))
-        sources.extend(BOARD_RTL / name for name in ("hevc_annexb.sv", "av1_tile_range_writer.sv"))
         obj = work / "obj"
+        # Match the codec instance in uhd_ddr_transcode.sv. Resolve child modules
+        # and includes from the same board source directory as the top.
         subprocess.run([args.verilator, "--cc", "--exe", "--build", "-j", "2", "--top-module", "uhd_transcode",
-                        "-GSPATIAL_CTU=1'b1", "-CFLAGS", "-std=c++17", "--Mdir", obj, f"-I{BOARD_RTL}",
-                        *sources, HERE / "replay_tb.cpp"], check=True)
+                        "-GSPATIAL_CTU=1'b1", "-GPLANAR_BYTES=8", "-CFLAGS", "-std=c++17", "--Mdir", obj,
+                        f"-I{BOARD_RTL}", BOARD_RTL / "uhd_transcode.sv", HERE / "replay_tb.cpp"], check=True)
         subprocess.run([obj / "Vuhd_transcode", jobs, source, raw, capture, recon,
                         "nostall" if args.no_stalls else "stall"], check=True)
         simulated = capture.read_bytes()

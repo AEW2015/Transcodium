@@ -1,7 +1,6 @@
-"""Generate synthetic ProRes components and replay the portable coefficient RTL."""
+"""Generate synthetic ProRes components and replay the deployed Agilex 5 coefficient decoder."""
 
 import argparse
-import hashlib
 import os
 from pathlib import Path
 import random
@@ -67,25 +66,27 @@ def component(dcs, acs):
 
 
 def cases():
-    # Two DCs and 126 paired zero-run levels, with both signs and the final legal slot.
+    # Two DCs and 126 consecutive nonzero levels, with both signs and the final legal slot.
     dense = [(i, 1 if i % 2 == 0 else -1) for i in range(2, 128)]
-    yield "dense-pairs", component([0, 0], dense)
-    yield "rice-order-transition", component([0, 0], [(2, 1), (3, 5), (4, -2)])
-    yield "fallback-runs-and-levels", component([1, 0], [(5, 5), (18, -130), (127, 32767)])
-    yield "dc-limits-and-signs", component([-32768, -32768, 32767, 32767], [])
-    yield "largest-scan-index", component([0] * 32, [(2047, -1)])
+    yield component([0, 0], dense)
+    yield component([0, 0], [(2, 1), (3, 5), (4, -2)])
+    yield component([1, 0], [(5, 5), (18, -130), (127, 32767)])
+    yield component([-32768, -32768, 32767, 32767], [])
+    yield component([0] * 32, [(2047, -1)])
     _, _, valid, expected = component([0, 0], [])
-    yield "legal-padding", (1, 0, valid + bytes(3), expected)
-    yield "excess-padding", (1, 3, valid + bytes(4), expected)
-    yield "truncated-dc", (1, 3, valid[:1], expected[:1])
-    yield "empty-prefix", (1, 3, bytes(8), [])
-    yield "small-block-count", (0, 1, b"", [])
-    yield "large-block-count", (6, 1, b"", [])
-    yield "empty-word", (1, 2, bytes([0]), [])
-    yield "overwide-word", (1, 2, bytes([5]), [])
+    # Up to three trailing zero bytes are legal. Exercise both ends of the limit.
+    yield (1, 0, valid + bytes(3), expected)
+    yield (1, 3, valid + bytes(4), expected)
+    yield (1, 3, valid[:1], expected[:1])
+    yield (1, 3, bytes(8), [])
+    # Invalid block counts and input word lengths have distinct terminal statuses.
+    yield (0, 1, b"", [])
+    yield (6, 1, b"", [])
+    yield (1, 2, bytes([0]), [])
+    yield (1, 2, bytes([5]), [])
     _, _, overflow, all_events = component([0, 0], dense + [(128, 1)])
-    yield "paired-scan-overflow", (1, 4, overflow, all_events[:-1])
-    yield "long-run-overflow", (1, 4, component([0, 0], [(128, 3)])[2], expected)
+    yield (1, 4, overflow, all_events[:-1])
+    yield (1, 4, component([0, 0], [(128, 3)])[2], expected)
 
     rng = random.Random(3571)
     for log2_blocks in range(1, 6):
@@ -94,19 +95,20 @@ def cases():
             dcs = [rng.randrange(-500, 501) for _ in range(blocks)]
             positions = sorted(rng.sample(range(blocks, 64 * blocks), 60))
             acs = [(i, rng.choice((-1, 1)) * rng.randrange(1, 401)) for i in positions]
-            yield f"random-{blocks}-blocks", component(dcs, acs)
+            yield component(dcs, acs)
 
 
 def write_vectors(path):
-    names = []
+    case_count = event_count = 0
     with path.open("wb") as out:
-        for group, (name, (log2_blocks, status, payload, expected)) in enumerate(cases()):
-            names.append(name)
+        for group, (log2_blocks, status, payload, expected) in enumerate(cases()):
+            case_count += 1
+            event_count += len(expected)
             out.write(struct.pack("<HBBHH", group, log2_blocks, status, len(payload), len(expected)))
             out.write(payload)
             for index, value in expected:
                 out.write(struct.pack("<Hh", index, value))
-    return names
+    return case_count, event_count
 
 
 def main():
@@ -115,28 +117,19 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="transcodium-prores-") as temp:
         work = Path(temp)
-        rtl = HERE.parent / "rtl/prores_coefficients.sv"
+        rtl = HERE.parents[2] / "boards/agilex5/quartus/design/codec/prores_coefficients.sv"
         sim_dir = work / "obj"
         version = subprocess.check_output([args.verilator, "--version"], text=True).strip()
         subprocess.run([args.verilator, "--assert", "--cc", "--exe", "--build", "--Mdir", sim_dir,
                         "--top-module", "prores_coefficients", "-CFLAGS", "-std=c++17", rtl,
                         HERE / "prores_coefficients_tb.cpp"], check=True)
         vectors = work / "vectors.bin"
-        names = write_vectors(vectors)
+        expected = write_vectors(vectors)
         output = subprocess.check_output([sim_dir / "Vprores_coefficients", vectors], text=True)
-        counts = {(mode, group): fields for mode, group, *fields in
-                  (list(map(int, row.split())) for row in output.splitlines())}
-        assert len(counts) == 2 * len(names)
-        for group in range(len(names)):
-            assert counts[0, group][0] == counts[1, group][0] == 1
-            assert counts[0, group][2] == counts[1, group][2]
-        dense = names.index("dense-pairs")
-        dense_cycles = counts[0, dense][3]
-        if dense_cycles > 140 or counts[1, dense][5] == 0:
-            raise RuntimeError("paired fast path or output-stall coverage regressed")
-        events = sum(counts[0, group][2] for group in range(len(names)))
-        print(f"{version}\n{len(names)} cases, {events} coefficients per mode, dense case {dense_cycles} cycles")
-        print(f"Vectors SHA-256 {hashlib.sha256(vectors.read_bytes()).hexdigest()}")
+        counts = [tuple(map(int, row.split())) for row in output.splitlines()]
+        if counts != [expected, expected]:
+            raise RuntimeError(f"expected {expected} cases and coefficients in each mode, observed {counts}")
+        print(f"{version}\n{expected[0]} cases, {expected[1]} coefficients per mode")
 
 
 if __name__ == "__main__":

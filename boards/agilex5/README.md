@@ -2,18 +2,18 @@
 
 The physical codec runs used **engineering-sample kit `MK-A5E065BB32AES1`, device `A5ED065BB32AE6SR0`**, the GTS PCIe Gen3 ×4 endpoint and fabric DDR4 Bank 2B. The production Modular kit has a different FPGA ordering code and board project. Match the silicon, memory pinout, IP and clocks before porting a loadout. [Platform survey](../../docs/platforms.md) · [Altera ES kit](https://www.altera.com/products/devkit/po-3001/agilex-5-fpga-and-soc-e-series-modular-development-kit-es)
 
-Linux supplies compressed access units and timestamps. The FPGA decodes, downsizes UHD to HD, encodes restricted 8-bit 4:2:0 AV1 and returns the compressed picture. The HEVC endurance input contains five synthetic IDR/P/P patterns. ProRes 422 Standard used 10-bit 4:2:2 pictures from two six-picture camera-derived segments. The tensor HEVC interpolation check exercised a separate physical image. The archived HEVC host timelines and ProRes receipts identify each image and workload. [Physical and simulated results](../../benchmarks/agilex5/README.md)
+Linux supplies compressed access units and timestamps. The FPGA decodes, downsizes UHD to HD, encodes restricted 8-bit 4:2:0 AV1 and returns the compressed picture. The HEVC endurance input contains five synthetic IDR/P/P patterns. ProRes 422 Standard used 10-bit 4:2:2 pictures from two six-picture camera-derived segments. The tensor HEVC interpolation check exercised a separate physical image. The results table identifies the tested FPGA images and the workloads used to measure them. [Physical and simulated results](../../benchmarks/agilex5/README.md)
 
 ## Replay from this repository
 
-The first command recomputes the 18,000-picture PIO and 600-picture DMA cadence and capture hashes with Python alone. The second adds picture checks using an FFmpeg build that includes the HEVC, dav1d and libaom AV1 decoders. The checked-in media are one synthetic loop, also usable for testing a new implementation.
+The first command checks the compressed input and captured output for one 15-picture synthetic loop. The second checks the decoded pictures with FFmpeg’s HEVC decoder and both the dav1d and libaom AV1 decoders.
 
 ```sh
 python3 benchmarks/agilex5/verify.py
 python3 benchmarks/agilex5/verify.py --ffmpeg ffmpeg
 ```
 
-The portable ProRes entropy decoder and HEVC reference reader each have a synthetic, self-checking Verilator regression. The HEVC interpolation regression compares the scalar implementation and both simulated tensor configurations to the same arithmetic oracle. The tensor directory includes the Quartus commands to generate the native IP for this ES device. [ProRes coefficient decoder](../../codecs/prores/README.md) · [HEVC reference reader](../../codecs/hevc/reference-window/README.md) · [Agilex 5 tensor filters](../../rtl/vendor/agilex5/README.md)
+The board ProRes coefficient decoder and the standalone HEVC reference reader each have a synthetic, self-checking Verilator regression. The HEVC interpolation regression compares the scalar implementation and both simulated tensor configurations to the same arithmetic oracle. The tensor directory includes the Quartus commands to generate the native IP for this ES device. [ProRes coefficient decoder](../../codecs/prores/README.md) · [HEVC reference reader](../../codecs/hevc/reference-window/README.md) · [Agilex 5 tensor filters](../../rtl/vendor/agilex5/README.md)
 
 To regenerate the 15 pictures from compressed input, run the joined HEVC decoder, 2:1 scaler and restricted AV1 encoder in Verilator. It checks every UHD and HD sample and compares the emitted bytes with the physical loop. [Joined RTL loadout](../../loadouts/agilex5-hevc-av1/README.md)
 
@@ -23,7 +23,7 @@ python3 loadouts/agilex5-hevc-av1/replay.py
 
 ## Build and capture on a matching bench
 
-The V4 Quartus package contains the board integration RTL, clock constraints, project files and a content-addressed manifest. Its staging command combines the checked-in design with matching generated GTS/EMIF and board support files from the original ES archive. The offline loadout above runs from a clean clone with Verilator and FFmpeg. [V4 project and dependencies](quartus/README.md)
+The Quartus recipe assembles the ES project in a separate build directory. The project guide lists the inputs, generation commands and Quartus version for the GTS endpoint and Bank 2B DDR4. The codec RTL is shared with the offline replay. [Quartus project guide](quartus/README.md)
 
 The Linux PIO client is the source used for the lab's HEVC captures. It probes the codec BAR signature and ABI, posts each compressed access unit and checks sequence, PTS, output byte count and termination. To exercise all eight combinations of pacing, host profiling and idle polling with a mock transport and clock, run `python3 boards/agilex5/host/pio_pacing_test.py`.
 
@@ -39,7 +39,7 @@ python3 -c 'import json; print(*(f["input_bytes"] for f in json.load(open("bench
 cmp "$capture_dir/output.obu" benchmarks/agilex5/fixtures/spatial-15.obu
 ```
 
-The separate staged DMA tests used matched Linux drivers and image revisions. Their published timings and capture hashes are in the benchmark inventory.
+The separate staged DMA tests used matched Linux drivers and image revisions. The benchmark table records the measured cadence and image identifiers.
 
 ## Area and timing of the six-picture ProRes image
 
@@ -53,4 +53,4 @@ The native V4 image used Quartus Prime Pro 26.3 build 114 and preliminary ES tim
 | DSP blocks | 36 / 846 |
 | GTS transceiver channels | 4 / 24 |
 
-The 100 MHz codec clock had +0.333 ns setup and +0.032 ns hold slack. The PCIe core clock had +0.003 ns setup. These margins describe the archived V4 placement. Fitting a faster entropy kernel or adding another stream changes the timing question. The lab reports `codec_pio.fit.summary` and `codec_pio.sta.summary` have SHA-256 `ced36531526501a3d332091f90faf3e51dcda86b530bbad5854169da42510b9b` and `5f6a4993abc1b9a159ae1614eb1a8c1d1631740e0126ff25a23c814040026cd9`, respectively. [Image and capture receipts](../../benchmarks/agilex5/native-captures.json)
+The 100 MHz codec clock had +0.333 ns setup and +0.032 ns hold slack. The PCIe core clock had +0.003 ns setup slack. These margins describe the archived V4 placement. A new fit needs its own timing report. [Historical hardware results](../../benchmarks/agilex5/README.md)

@@ -20,4 +20,4 @@ The deterministic bench checks clipped edges, crossing a 32-byte line or 4 KiB b
 | AXI reads | 2,783 | 2,783 |
 | Cycles | 42,129 | 39,354 |
 
-The 6.59% cycle saving is for this cache test. In the archived 12-picture camera RTL replay the P-picture reconstruction count fell a further 4.15% over the sparse-transform control, with identical AV1 output. The new AXI data-to-registered-result path still requires target timing closure. The source and bench originate in the Agilex 5 demo's `work/hevc/au9-reference-refill-next`; the comparison records both RTL hashes and the bench hash. [Unit trace fingerprints](comparison.json) · [Full-replay evidence](../../../benchmarks/agilex5/README.md)
+The 6.59% cycle saving is for this cache test. In the archived 12-picture camera RTL replay the P-picture reconstruction count fell a further 4.15% over the sparse-transform control, with identical AV1 output. The new AXI data-to-registered-result path still requires target timing closure. The source and bench originate in the Agilex 5 demo's `work/hevc/au9-reference-refill-next`; the comparison records both RTL hashes and the bench hash. [Unit trace fingerprints](comparison.json)

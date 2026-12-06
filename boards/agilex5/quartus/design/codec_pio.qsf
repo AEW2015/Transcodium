@@ -25,8 +25,6 @@ set_global_assignment -name SYSTEMVERILOG_FILE codec/planar_box2_packed.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/gts_codec_application.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/packet_cdc.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/nv12_down2.sv
-set_global_assignment -name SYSTEMVERILOG_FILE codec/ctu_transcode.sv
-set_global_assignment -name SYSTEMVERILOG_FILE codec/av1_dc_intra8.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/av1_tile_range_writer.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/hevc_horizontal_reference.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/hevc_ctu_color_map.sv
@@ -49,7 +47,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/gts_shadow_bridge.sv
 set_global_assignment -name SYSTEMVERILOG_FILE vendor/rst_ctrl.sv
 set_global_assignment -name SYSTEMVERILOG_FILE vendor/fim_resync.sv
 set_global_assignment -name VERILOG_MACRO "INCLUDE_PCIE_SS=1"
-# Run scripts/generate.sh before compiling. QIP files live in generated trees.
+# project.py create generates these QIP files in the build directory.
 set_global_assignment -name QIP_FILE src/ip/pcie_hip/pcie_hip.qip
 set_global_assignment -name QIP_FILE src/ip/pcie_syspll/pcie_syspll.qip
 set_global_assignment -name QIP_FILE src/ip/reset_release/reset_release.qip
@@ -112,15 +110,12 @@ set_instance_assignment -name WEAK_PULL_DOWN ON -to perst_aux_n
 source bank2b/memory-pins.tcl
 set_global_assignment -name QIP_FILE bank2b/test_system_emif/test_system_emif.qip
 set_global_assignment -name QIP_FILE bank2b/test_system_calibration/test_system_calibration.qip
-set_global_assignment -name SYSTEMVERILOG_FILE bank2b/alt_hiconnect_clock_crosser.v
-set_global_assignment -name SYSTEMVERILOG_FILE bank2b/alt_hiconnect_pipeline_base.v
 set_global_assignment -name SYSTEMVERILOG_FILE bank2b/altera_reset_synchronizer.v
 set_global_assignment -name SYSTEMVERILOG_FILE bank2b/altera_std_synchronizer_nocut.v
 set_global_assignment -name SDC_FILE pcie_dma.sdc
 set_global_assignment -name LAST_QUARTUS_VERSION "26.3.0 Pro Edition"
 set_global_assignment -name SYSTEMVERILOG_FILE codec/bank2b_prores_owner.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/bank2b_staged_codec_owner.sv
-set_global_assignment -name SYSTEMVERILOG_FILE codec/nv12_axi_scaler.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/nv12_axi_scaler_paired.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/prores_av1_egress_writer.sv
 set_global_assignment -name SYSTEMVERILOG_FILE codec/prores_av1_output_stage.sv

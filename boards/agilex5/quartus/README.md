@@ -1,31 +1,30 @@
-# Modular ES dual-codec V4 Quartus project
+# Agilex 5 Modular ES codec project
 
-This is the frozen hardware configuration that accepted compressed ProRes 422 Standard pictures or restricted HEVC pictures and emitted 1080p AV1. It uses the Modular ES `A5ED065BB32AE6SR0` device, Gen3 ×4 GTS endpoint, Bank 2B DDR4, a 100 MHz codec clock, and staged PCIe DMA. Two independent six-picture ProRes captures on this image produced 11,093 and 11,676 bytes. The integrated Quartus 26.3 fit used 36,636 ALMs, 283 M20K blocks and 36 DSP blocks. Other codec experiments and the long-duration HEVC benchmarks have their own image identities. [Board evidence and verification](../../../benchmarks/agilex5/README.md)
+The design targets the Modular **engineering-sample** device `A5ED065BB32AE6SR0`. A Gen3 ×4 GTS PCIe endpoint feeds either the restricted HEVC decoder or the progressive ProRes 422 Standard decoder. Both paths use Bank 2B DDR4 and emit 1080p AV1. The V4 hardware measurements apply to the original lab image. The source here keeps its active codec, board constraints and host ABI. [Board results](../../../benchmarks/agilex5/README.md)
 
-The [V4 sources](v4) contain all 59 codec RTL files, six endpoint RTL files, the original QPF/QSF, timing constraints and the ProRes clock crossing constraints. They preserve the exact source bytes used for the archived hardware run. The port's source manifest also covers 538 local board or vendor inputs. Obtain those inputs from the matching lab archive, under `work/platform/pcie-es-uhd-ddr-prores-dual-v4/` in the Agilex 5 HEVC-to-AV1 workspace. Quartus and the applicable vendor IP/device licenses are required for compilation. [Endpoint license and vendor notices](ENDPOINT_LICENSE)
+## Recreate the project
 
-| External input in the archive | Content |
-| --- | --- |
-| `src/` | Configured and generated GTS PCIe hard IP, system PLL, reset sequencer and Reset Release |
-| `bank2b/` | Matched ES Bank 2B pin assignments, EMIF, calibration and clock-crossing support |
-| `vendor/` | Reset control and resynchronizer from the Quartus installation, with the lab provenance record |
-
-## Verify and stage
-
-Run from the Transcodium root. Python 3 performs all file checks. The repository stores the original source manifest and pins its SHA-256. `list` reports the source location and expected hash for every entry. Bare `verify` checks the published RTL and constraints directly from a clone. Supplying the archive checks all 607 inputs. `--image` also checks the optional archived SOF against the hash recorded by the board test.
+Use Python 3.8+ and a licensed Quartus Prime Pro 26.3 installation with Platform Designer, Agilex 5 ES device support, GTS PCIe and DDR4 EMIF IP. Run from the repository root in the Quartus shell. Set `QUARTUS_ROOTDIR` to the installation's `quartus` directory, for example `/opt/altera/quartus`.
 
 ```sh
 tool=boards/agilex5/quartus/project.py
-archive=/path/to/agilex5-hevc-av1/work/platform/pcie-es-uhd-ddr-prores-dual-v4
-python3 "$tool" list
+build=boards/agilex5/build/codec_pio
 python3 "$tool" verify
-python3 "$tool" verify "$archive" --image
-build=$(mktemp -d)
-python3 "$tool" stage "$archive" "$build/v4"
-python3 "$tool" verify "$build/v4"
-(cd "$build/v4" && quartus_sh --flow compile codec_pio)
+python3 "$tool" create "$build"
+python3 "$tool" verify "$build"
 ```
 
-Staging takes the 69 published inputs from this repository and the remaining inputs from the three archive directories. It verifies the bytes written to the fresh project and publishes the directory only after all 607 files pass. Existing destinations are preserved. The result starts without a Quartus database or programming image. On the freshly staged project, `quartus_syn --analysis_and_elaboration codec_pio` completed under Quartus Prime Pro 26.3 with zero errors. Design Assistant reported one medium-severity and two low-severity rules with violations. A reroute requires its own TimeQuest checks. The historical image hash identifies the board-tested SOF supplied with the original archive.
+Open `boards/agilex5/build/codec_pio/codec_pio.qpf` in Quartus. For a full compile, run `quartus_sh --flow compile codec_pio` from the created directory and review that fit's TimeQuest results. Each `create` invocation takes a fresh destination and keeps deployment and generation logs under `logs/` there.
 
-The archived configuration predates the paired ProRes entropy optimization. Its pinned `v4/codec/prores_coefficients.sv` preserves the deployed decoder for A/B testing newer designs. Clock-domain constraints and project source order are part of the same hash check.
+## Build inputs
+
+| Input | Source |
+| --- | --- |
+| Codec and endpoint RTL, QPF/QSF, timing and Bank 2B pin assignments | [Editable project source](design), including the memory pin mapping for the 8 GiB ×32 DDR4-1600 ES interface |
+| GTS PCIe, System PLL, Reset Release and GTS Reset Sequencer | Four catalog components in [ip-config.json](ip-config.json), including the 128-bit Gen3 ×4 configuration, 4 KiB BAR0 and 250 MHz PLD clock |
+| DDR4 EMIF and AXI-Lite calibration driver | Two catalog components in [ip-config.json](ip-config.json), including physical lane swizzle, DDR4 timing, 800 MHz memory clock and 150 MHz reference clock |
+| PCIe reset controller and resynchronizer, two clock-domain synchronization primitives | Installed vendor HDL from `ip/altera/` beside `QUARTUS_ROOTDIR`. `python3 "$tool" list` prints exact paths. [Endpoint license and vendor notices](ENDPOINT_LICENSE) |
+
+`create` copies the authored design and four installed library files, invokes `ip-deploy` and `qsys-generate` for each catalog IP, and writes all products in the build directory. The command reads back the configured parameters from each IP. The project check validates its QSF source list, HDL and timing includes, the six generated QIPs, their synthesis wrappers and the local files referenced by them. Git tracks the design inputs and ignores the entire build directory, including generated HDL, QIPs, databases, reports and programming images.
+
+Quartus Prime Pro 26.3 build 114 selected DDR4 EMIF IP 4.3.1. The archived board image used 4.3.0. Across all six IPs, the recreated configurations match the archive on 1,584 module parameters and 179 top-level ports, including their directions and widths. Rebuilding with the newer IP requires a fresh fit and board validation before claiming the archived timing or cadence.

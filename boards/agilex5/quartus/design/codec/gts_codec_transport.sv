@@ -92,7 +92,7 @@ module gts_codec_transport #(parameter bit MANAGE_MEMORY_OWNER=1, PACKED_EGRESS=
         .rx_valid(ingress_valid),.rx_ready(ingress_ready),.*
     );
 
-    gts_codec_application #(.UHD_PROFILE(1),.EXTERNAL_CODEC(1),.DMA_EXTENSION(1),.PACKED_EGRESS(PACKED_EGRESS),.STAGED_CODEC(1)) bar (
+    gts_codec_application #(.DMA_EXTENSION(1),.PACKED_EGRESS(PACKED_EGRESS),.STAGED_CODEC(1)) bar (
         .busy(pio_busy),
         .rx_data(client_rx_data),.rx_keep(client_rx_keep),.rx_valid(bar_rx_valid),
         .rx_last(client_rx_last),.rx_ready(bar_rx_ready),

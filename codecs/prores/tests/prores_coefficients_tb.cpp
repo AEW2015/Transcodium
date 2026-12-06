@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
-#include <map>
 #include <optional>
 #include <random>
 #include <stdexcept>
@@ -21,8 +20,7 @@ struct Trial {
 };
 
 struct Counts {
-    uint64_t planes = 0, accepted_words = 0, coefficients = 0, cycles = 0, stalls = 0;
-    unsigned longest_component_cycles = 0;
+    unsigned cases = 0, coefficients = 0, stalls = 0;
 };
 
 static void require(bool value, const char* description) {
@@ -123,14 +121,13 @@ static void replay(Decoder& dut, const Trial& trial, bool stalled, std::mt19937&
         if (offer && dut.in_ready) {
             position += bytes;
             offer = false;
-            ++totals.accepted_words;
         }
         const Coefficient visible = {dut.coeff_index, int16_t(dut.coeff_value)};
         if (held) require(dut.coeff_valid && *held == visible, "coefficient changed under backpressure");
         if (dut.coeff_valid) {
             require(output < trial.expected.size(), "extra coefficient");
             if (trial.expected[output] != visible) {
-                std::cerr << "group " << trial.group << " plane " << totals.planes << " entry " << output
+                std::cerr << "group " << trial.group << " entry " << output
                           << " received " << visible.first << ':' << visible.second << " expected "
                           << trial.expected[output].first << ':' << trial.expected[output].second << '\n';
                 throw std::runtime_error("VLC coefficient differs");
@@ -146,7 +143,7 @@ static void replay(Decoder& dut, const Trial& trial, bool stalled, std::mt19937&
         if (wait_done) require(dut.done_valid, "completion withdrawn under backpressure");
         if (dut.done_valid) {
             if (dut.done_status != trial.status) {
-                std::cerr << "group " << trial.group << " plane " << totals.planes
+                std::cerr << "group " << trial.group
                           << " received status " << unsigned(dut.done_status)
                           << " expected " << trial.status << '\n';
                 throw std::runtime_error("wrong completion status");
@@ -156,10 +153,8 @@ static void replay(Decoder& dut, const Trial& trial, bool stalled, std::mt19937&
             ++wait_done;
             if (dut.done_ready) {
                 tick(dut);
-                ++totals.planes;
+                ++totals.cases;
                 totals.coefficients += output;
-                totals.cycles += cycle;
-                totals.longest_component_cycles = std::max(totals.longest_component_cycles, cycle);
                 return;
             }
         }
@@ -177,15 +172,13 @@ int main(int argc, char** argv) try {
         std::ifstream vectors(argv[1], std::ios::binary);
         require(vectors.good(), "could not open cases");
         std::mt19937 rng(109);
-        std::map<unsigned, Counts> counts;
+        Counts counts;
         while (vectors.peek() != EOF) {
             const Trial trial = read_case(vectors);
-            replay(dut, trial, stalled, rng, counts[trial.group]);
+            replay(dut, trial, stalled, rng, counts);
         }
-        for (const auto& [group, result] : counts)
-            std::cout << stalled << ' ' << group << ' ' << result.planes << ' ' << result.accepted_words
-                      << ' ' << result.coefficients << ' ' << result.cycles << ' '
-                      << result.longest_component_cycles << ' ' << result.stalls << '\n';
+        require(!stalled || counts.stalls > 0, "stalled mode never held an output coefficient");
+        std::cout << counts.cases << ' ' << counts.coefficients << '\n';
     }
     return 0;
 } catch (const std::exception& error) {

@@ -1,9 +1,6 @@
 // Native GTS PF0 BAR0 diagnostic. Only host memory requests are accepted;
 // all TX packets are read completions. Bus mastering is unnecessary.
 module gts_codec_application #(
-    parameter bit TWO_CTU_ROWS=0,
-    parameter bit UHD_PROFILE=0,
-    parameter bit EXTERNAL_CODEC=0,
     parameter bit DMA_EXTENSION=0,
     parameter bit PACKED_EGRESS=0,
     parameter bit STAGED_CODEC=0
@@ -15,7 +12,7 @@ module gts_codec_application #(
     output wire rx_ready,output logic [127:0] tx_data,output wire [15:0] tx_keep,
     output wire tx_valid,tx_last,input wire tx_ready,
     output logic busy,done,bad_data,bad_tlp,
-    // The optional backend shares cfg_clk. A link reset flushes its session
+    // The external backend shares cfg_clk. A link reset flushes its session
     // without resetting the external memory controller or clock crossing.
     output wire codec_flush, codec_s_valid, codec_s_last,
     output wire [7:0] codec_s_data,
@@ -122,8 +119,9 @@ module gts_codec_application #(
             12'h010: register_data=ingress_count;
             12'h014: register_data=egress_count;
             12'h018: register_data=completion_count;
-            12'h01c: register_data={8'd1,8'b0,STAGED_CODEC,PACKED_EGRESS,DMA_EXTENSION,EXTERNAL_CODEC,EXTERNAL_CODEC,
-                                    1'b1,UHD_PROFILE,TWO_CTU_ROWS,8'h01};
+            // Profile bits [12:8]: DDR stats, external surfaces, word ingress, UHD, two CTU rows.
+            12'h01c: register_data={8'd1,8'b0,STAGED_CODEC,PACKED_EGRESS,DMA_EXTENSION,
+                                    5'b11110,8'h01};
             12'h020: register_data=seq;
             12'h024: register_data=pts_lo;
             12'h028: register_data=pts_hi;
@@ -181,12 +179,13 @@ module gts_codec_application #(
         .host_done_valid(have_event),.host_done_ready(retire_event),.host_done_data(host_packet)
     );
     assign codec_flush=!codec_active;
-    assign codec_s_valid=EXTERNAL_CODEC && core_valid;
+    assign codec_s_valid=core_valid;
     assign codec_s_last=core_input[8];
     assign codec_s_data=core_input[7:0];
-    assign codec_byte_ready=EXTERNAL_CODEC && enc_ready;
-    assign codec_done_ready=EXTERNAL_CODEC && terminal_ready;
-    generate if (EXTERNAL_CODEC) begin : external_backend
+    assign codec_byte_ready=enc_ready;
+    assign codec_done_ready=terminal_ready;
+    // The diagnostic clock-domain constraints reference this named scope.
+    generate begin : external_backend
         logic [5:0] reset_hold;
         logic stats_pending;
         logic [31:0] stats_snapshot;
@@ -223,29 +222,7 @@ module gts_codec_application #(
         assign enc_byte=codec_byte_data;
         assign terminal_valid=codec_done_valid;
         assign codec_status=codec_done_status;
-    end else begin : inline_backend
-        assign codec_stats_index=0;
-        assign stats_ready=0;
-        assign stats_valid=0;
-        assign stats_data=0;
-        assign soft_flush=0;
-    if (UHD_PROFILE) begin : native_uhd
-        uhd_transcode codec (
-            .clk(cfg_clk),.rst(!codec_active),.s_valid(core_valid),.s_last(core_input[8]),
-            .s_data(core_input[7:0]),.s_ready(core_ready),.byte_valid(enc_valid),.byte_last(enc_last),
-            .byte_ready(enc_ready),.byte_data(enc_byte),.done_valid(terminal_valid),
-            .done_ready(terminal_ready),.status(codec_status),.recon_sb('0),.recon_y(),.recon_u(),.recon_v(),
-            .decoded_fire(),.scaled_fire(),.decoded_addr(),.decoded_pixels(),.scaled_pixel(),
-            .external_ref_sample('0),.external_ref_valid(1'b0),.external_write_ready(1'b0),
-            .external_ref_ready(),.external_write_valid(),.external_ref_addr());
-    end else begin : tiny
-    ctu_transcode #(.TWO_CTU_ROWS(TWO_CTU_ROWS)) codec (
-        .clk(cfg_clk),.rst(!codec_active),.s_valid(core_valid),.s_last(core_input[8]),
-        .s_data(core_input[7:0]),.s_ready(core_ready),.byte_valid(enc_valid),.byte_last(enc_last),
-        .byte_ready(enc_ready),.byte_data(enc_byte),.done_valid(terminal_valid),
-        .done_ready(terminal_ready),.status(codec_status),.recon_y(),.recon_u(),.recon_v(),
-        .verified_pixel_valid(),.verified_pixel_addr(),.verified_pixel_data());
-    end end endgenerate
+    end endgenerate
 
     always_ff @(posedge clk) begin
         if(!host_active) begin

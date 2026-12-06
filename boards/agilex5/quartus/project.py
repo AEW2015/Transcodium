@@ -1,90 +1,172 @@
 #!/usr/bin/env python3
-"""Verify or reconstruct the Modular ES dual-codec V4 Quartus project."""
+"""Recreate the Agilex 5 Modular ES codec project from HDL and IP parameters."""
 
 import argparse
-import hashlib
 import json
+import os
 from pathlib import Path
+import re
 import shutil
+import subprocess
 import sys
-import tempfile
+import xml.etree.ElementTree as ET
 
 
 HERE = Path(__file__).resolve().parent
-MANIFEST = HERE / "source-manifest.json"
-MANIFEST_SHA256 = "8ed3ef932b1a8d3f5746c5cebdb675b9878f6a8bb8006aedb31338bba87f7246"
-IMAGE_SHA256 = "c8c779ccc76bb9b1ccb23c980cbf8529b9af46df1099f13ec2d9501b72d21f9f"
+SOURCE = HERE / "design"
+PART = "A5ED065BB32AE6SR0"
+# Relative to the licensed Quartus installation's ip/altera directory.
+LIBRARIES = {
+    "vendor/rst_ctrl.sv": "intel_pcie/sm/tbed/rtl/rst_ctrl.sv",
+    "vendor/fim_resync.sv": "intel_pcie/sm/tbed/rtl/fim_resync.sv",
+    "bank2b/altera_reset_synchronizer.v": "merlin/altera_reset_controller/altera_reset_synchronizer.v",
+    "bank2b/altera_std_synchronizer_nocut.v": "primitives/altera_std_synchronizer/altera_std_synchronizer_nocut.v",
+}
+SOURCE_LINE = re.compile(r"(?:set_global_assignment -name (?:SYSTEMVERILOG_FILE|VERILOG_FILE|SDC_FILE|QIP_FILE)|source) (\S+)$")
 
 
-def verify_file(path, expected):
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    if digest.hexdigest() != expected:
-        raise ValueError(f"SHA-256 mismatch for {path}: expected {expected}, got {digest.hexdigest()}")
+def source_list(root, instances):
+    """Resolve this project's explicit QSF assignments and its HDL/SDC includes."""
+    qsf = root / "codec_pio.qsf"
+    refs = {m[1] for line in qsf.read_text().splitlines() if (m := SOURCE_LINE.fullmatch(line.strip()))}
+    qips = {str(Path(stem) / (Path(stem).name + ".qip")) for stem in instances}
+    if {name for name in refs if name.endswith(".qip")} != qips:
+        raise ValueError("QSF IP assignments and ip-config.json disagree")
+    if not set(LIBRARIES).issubset(refs):
+        raise ValueError("QSF lacks a required Quartus library assignment")
+    sources = refs - qips - LIBRARIES.keys() | {"codec_pio.qpf", "codec_pio.qsf"}
+    for name in sorted(sources):
+        path = root / name
+        content = path.read_text()
+        if path.suffix in (".sv", ".v"):
+            for header in re.findall(r'^\s*`include "([^"]+)"', content, re.M):
+                sources.add(str(Path(name).parent / header))
+        elif path.suffix == ".sdc":
+            for script in re.findall(r'^source \[file join \[file dirname \[info script\]\] ([^\]]+)\]', content, re.M):
+                sources.add(str(Path(name).parent / script))
+    for name in sources:
+        if not (root / name).is_file():
+            raise ValueError(f"missing project source: {root / name}")
+    return sources, qips
 
 
-def is_external(name):
-    return name.startswith(("bank2b/", "src/", "vendor/"))
+def installed_tool(quartus, name):
+    tool = quartus.parent / "qsys/bin" / name
+    if not tool.is_file():
+        raise ValueError(f"missing Platform Designer CLI: {tool}")
+    return str(tool)
 
 
-def stage(archive, destination, manifest):
-    if destination.exists() or destination.is_symlink():
-        raise ValueError(f"choose a new destination: {destination}")
-    with tempfile.TemporaryDirectory(dir=destination.parent) as scratch:
-        project = Path(scratch) / "project"
-        project.mkdir()
-        for name, digest in manifest.items():
-            source = (archive if is_external(name) else HERE / "v4") / name
-            target = project / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
-            verify_file(target, digest)
-        shutil.copyfile(MANIFEST, project / MANIFEST.name)
-        # Reserve this destination exclusively. A concurrent stage keeps its own tree.
-        destination.mkdir()
-        try:
-            project.replace(destination)
-        except OSError:
-            destination.rmdir()
-            raise
+def run_tool(command, directory, log):
+    print(f"Running {Path(command[0]).name} ({log.name})", flush=True)
+    with log.open("w") as output:
+        result = subprocess.run(command, cwd=directory, stdout=output, stderr=subprocess.STDOUT)
+    error = r"^(?:[0-9.:]+\s+)?(?:Fatal |Internal )?Error(?:\s*\([0-9]+\))?:"
+    if result.returncode or re.search(error, log.read_text(errors="replace"), re.M | re.I):
+        raise ValueError(f"Quartus command failed, see {log}")
+
+
+def verify_parameters(ip_file, expected):
+    model = ET.parse(ip_file)
+    params = {p.attrib["parameterId"]: p.findtext("{*}value", "") for p in
+              model.findall(".//{*}altera_module_parameters/{*}parameters/{*}parameter")}
+
+    for key, value in expected.items():
+        if params.get(key) != value:
+            raise ValueError(f"{ip_file.name}: requested {key}={value!r}, resolved {params.get(key)!r}")
+
+
+def verify_project(root, instances):
+    sources, qips = source_list(root, instances)
+    for name in set(LIBRARIES) | qips:
+        if not (root / name).is_file() or (root / name).stat().st_size == 0:
+            raise ValueError(f"missing generated or library input: {root / name}")
+    for stem, config in instances.items():
+        base = root / stem
+        verify_parameters(base.with_suffix(".ip"), config["parameters"])
+        qip = base / (base.name + ".qip")
+        assignments = qip.read_text()
+        component = f'-name IP_TOP_LEVEL_COMPONENT_NAME "{config["component"]}"'
+        if component not in assignments or '-name IP_TARGETED_DEVICE_FAMILY "Agilex 5"' not in assignments:
+            raise ValueError(f"unexpected catalog component or family in {qip}")
+        targets = re.findall(r'-name IP_TARGETED_PART_TRAIT "DEVICE::([^"]+)"', assignments)
+        if any(part != PART for part in targets):
+            raise ValueError(f"unexpected target part in {qip}: {targets}")
+        assets = re.findall(r'\[file join \$::quartus\(qip_path\) "([^"]+)"\]', assignments)
+        if not any(asset in {f"synth/{base.name}.v", f"synth/{base.name}.sv"} for asset in assets):
+            raise ValueError(f"missing synthesis wrapper assignment in {qip}")
+        for asset in set(assets):
+            if not (base / asset).is_file():
+                raise ValueError(f"missing asset referenced by {qip}: {asset}")
+    print(f"Verified {len(sources)} project sources, {len(LIBRARIES)} library files and {len(qips)} configured IPs.")
+
+
+def create(destination, quartus, instances):
+    sources, _ = source_list(SOURCE, instances)
+    library = quartus.parent / "ip/altera"
+    for name in LIBRARIES.values():
+        if not (library / name).is_file():
+            raise ValueError(f"missing Quartus library source: {library / name}")
+    deploy = installed_tool(quartus, "ip-deploy")
+    generate = installed_tool(quartus, "qsys-generate")
+    # Reserve a fresh path. Leave diagnostics there if a vendor command fails.
+    destination.mkdir(parents=True, exist_ok=False)
+    inputs = {name: SOURCE / name for name in sources}
+    inputs.update({name: library / origin for name, origin in LIBRARIES.items()})
+    for name, origin in sorted(inputs.items()):
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(origin, target)
+    logs = destination / "logs"
+    logs.mkdir()
+    for stem, config in instances.items():
+        path = destination / stem
+        path.parent.mkdir(parents=True, exist_ok=True)
+        command = [deploy, f"--component-name={config['component']}", f"--output-name={path.name}",
+                   f"--output-directory={path.parent}", f"--part={PART}"]
+        command.extend(f"--component-parameter={key}={value}" for key, value in config["parameters"].items())
+        run_tool(command, destination, logs / f"{path.name}-deploy.log")
+        ip_file = path.with_suffix(".ip")
+        verify_parameters(ip_file, config["parameters"])
+        run_tool([generate, str(ip_file), "--synthesis=VERILOG", f"--part={PART}", "--bypass-quartus-project"],
+                 destination, logs / f"{path.name}-generate.log")
+    verify_project(destination, instances)
+    print(f"Created {destination / 'codec_pio.qpf'}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("list", help="list every input, its source and its qualified SHA-256")
-    verify = commands.add_parser("verify", help="verify the published sources or a complete archive")
-    verify.add_argument("archive", type=Path, nargs="?", help="optional full archived project")
-    verify.add_argument("--image", action="store_true", help="also check the archived board-tested SOF")
-    build = commands.add_parser("stage", help="assemble a verified project in a new directory")
-    build.add_argument("archive", type=Path, help="board/IP inputs under bank2b/, src/ and vendor/")
-    build.add_argument("destination", type=Path, help="new directory under an existing parent")
+    commands.add_parser("list", help="list the project sources, catalog IP and installed HDL")
+    verify = commands.add_parser("verify", help="check the source checkout or a recreated project")
+    verify.add_argument("directory", nargs="?", type=Path)
+    build = commands.add_parser("create", help="deploy and generate the six IPs in a fresh build directory")
+    build.add_argument("destination", type=Path)
+    build.add_argument("--quartus-rootdir", default=os.environ.get("QUARTUS_ROOTDIR"), type=Path,
+                       help="Quartus installation's quartus directory (defaults to QUARTUS_ROOTDIR)")
     args = parser.parse_args()
-    verify_file(MANIFEST, MANIFEST_SHA256)
-    manifest = json.loads(MANIFEST.read_bytes())
-    if args.command == "list":
-        for name, digest in manifest.items():
-            print("archive" if is_external(name) else "repo", digest, name, sep="\t")
-    elif args.command == "verify":
-        if args.image and args.archive is None:
-            verify.error("--image requires an archive directory")
-        root = args.archive or HERE / "v4"
-        inputs = manifest if args.archive else {n: h for n, h in manifest.items() if not is_external(n)}
-        for name, digest in inputs.items():
-            verify_file(root / name, digest)
-        print(f"Verified {len(inputs)} project inputs in {root}.")
-        if args.image:
-            verify_file(args.archive / "output_files/codec_pio.sof", IMAGE_SHA256)
-            print(f"Verified archived V4 image {IMAGE_SHA256}.")
+    instances = json.loads((HERE / "ip-config.json").read_text())
+    if args.command == "create":
+        if not args.quartus_rootdir:
+            build.error("set QUARTUS_ROOTDIR or provide --quartus-rootdir")
+        create(args.destination.resolve(), args.quartus_rootdir.resolve(), instances)
+    elif args.command == "verify" and args.directory:
+        verify_project(args.directory, instances)
     else:
-        stage(args.archive, args.destination, manifest)
-        print(f"Staged and verified {len(manifest)} project inputs in {args.destination}.")
+        sources, _ = source_list(SOURCE, instances)
+        if args.command == "list":
+            for name in sorted(sources):
+                print(f"source\t{name}")
+            for name, origin in LIBRARIES.items():
+                print(f"library\t{name}\t{origin}")
+            for name, config in instances.items():
+                print(f"catalog\t{name}\t{config['component']}")
+        else:
+            print(f"Verified {len(sources)} project source files and {len(instances)} IP assignments.")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, ET.ParseError) as error:
         sys.exit(str(error))
