@@ -40,7 +40,7 @@ tests/codec-coverage/board/sim_pcie.sh
 
 The XSim test drives the PCIe completer and BAR front end. It checks the disabled and enabled register maps, completion backpressure, two platform resets, and the independent AVC byte count and CRC. It also confirms that BAR writes and queue resets preserve the latched result.
 
-Vivado 2026.2 validated the ProRes block design with the diagnostic enabled. In matched out-of-context implementations of the BAR block, the diagnostic added 251 LUTs and 281 registers, with no BRAM or DSP use. The enabled BAR block routed at 250 MHz with +0.970 ns setup and +0.032 ns hold slack.
+Vivado 2026.2 validated the ProRes block design and completed full-shell synthesis with the diagnostic enabled. In matched out-of-context implementations of the BAR block, the diagnostic added 251 LUTs and 281 registers, with no BRAM or DSP use. The enabled BAR block routed at 250 MHz with +0.970 ns setup and +0.032 ns hold slack. Full-shell route and native readback remain pending.
 
 After loading the routed image and a reviewed codec driver that includes `SCU200_CODEC_AVC_SELFTEST`, read the status through the codec device node.
 
