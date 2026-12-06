@@ -1,0 +1,75 @@
+# SCU200 source and tests
+
+This implements two selectable UHD-to-1080p paths with shared PCIe transport, LPDDR packet and surface stores, scaling, and restricted AV1 output. The HEVC path accepts the scoped Main IDR/skip-P subset. The ProRes path uses two entropy lanes and a shared inverse transform for progressive ProRes 422 Standard. Both use one stream with two in-flight jobs.
+
+| Directory | Source |
+| --- | --- |
+| [`rtl/common`](rtl/common) | Queued PCIe and DDR transport, clock crossing, NV12 scaler, AV1 |
+| [`rtl/hevc`](rtl/hevc) | Restricted HEVC syntax, reference replay and reconstruction |
+| [`rtl/prores`](rtl/prores) | ProRes parser, slice entropy, inverse transform and 4:2:2 conversion |
+| [`vivado`](vivado) | PCIe and LPDDR generation, wiring, constraints and timing checks |
+| [`host`](host) | Linux driver, UAPI and compressed-packet capture |
+| [`tests`](tests) | Deterministic input generators, scoreboards and reference decoders |
+
+## Run the tests
+
+Install Icarus Verilog, Verilator, GNU Make, a C++ compiler, Python 3 and FFmpeg with `prores_ks`, libaom and libdav1d. Run from this directory.
+
+```sh
+tests/run.sh
+```
+
+The test runner generates the inputs locally. Its logs and generated media go under `work/test`. Set `SCU200_TEST_OUT` to use another output directory. The Dockerfile provides the same open-source simulation tools on a clean system.
+
+```sh
+docker build -t scu200-fpga:2026.2 .
+mkdir -p work/test
+docker run --rm --network none --memory 4g --cpus 2 \
+  --user "$(id -u):$(id -g)" -v "$PWD:/src:ro" -v "$PWD/work/test:/results" \
+  -e SCU200_TEST_OUT=/results scu200-fpga:2026.2 bash /src/tests/run.sh
+```
+
+| Test | Expected result |
+| --- | --- |
+| Compressed packet store | 129 directed cases across six configurations covering stalls, 4 KiB splits, packet tails, malformed responses, and abort drain |
+| HEVC CABAC | 320 segments, 23,569 bins and 16,384 context-initialization checks |
+| ProRes reconstruction | 18,432 ten-bit samples match stock FFmpeg on the generated 144×64 picture. Directed malformed packets are rejected and a clean packet then reconstructs correctly. |
+| UHD NV12 → HD AV1 | Three frames and 6,357 bytes match the independent models. Libdav1d and libaom verify all reconstructed pictures. |
+| Codec RTL elaboration | Both decoder-to-AV1 tops elaborate with the shared pixel pipeline. |
+
+## Recreate the board project
+
+Use Vivado 2026.2 with the SCU200 Rev B preset `xilinx.com:scu200_p:part0:1.1` and the MicroBlaze V preset example. Supply the authorized Rev B endpoint XDC for the PCIe reference clock and PERST. The Tcl regenerates AMD IP locally from the installed catalog. A local license can be mounted via `VIVADO_LICENSE_PATH`, or passed through with `XILINXD_LICENSE_FILE`. Set `FPGA_HOST_NETWORK=1` if the license uses the host NIC or a floating server.
+
+```sh
+export VIVADO_HOST_PATH=/path/to/2026.2/Vivado
+export SCU200_PCIE_BOARD_XDC=/path/to/rev-b-endpoint.xdc
+
+vivado/run.sh prores wire
+vivado/run.sh hevc wire
+# Replace wire with route to run synthesis, implementation and timing checks.
+```
+
+Each run starts in a fresh directory under `work/`. The implementation uses the common transport with a profile-specific codec and packet limits. The HEVC profile uses the shared requester from the newer ProRes build. The lab capture rates and image hashes in the [build inventory](../README.md) belong to their original routed images. This consolidated tree has simulation and wiring checks. Both profiles passed the Vivado 2026.2 wiring flow. Vivado reported AXI USER-width warnings at the SmartConnect-to-LPDDR boundaries. This tree's routed timing, throughput and board replay still require qualification.
+
+## Replay on a configured board
+
+Build the driver with the running kernel's headers and matching compiler.
+
+```sh
+make -C "/lib/modules/$(uname -r)/build" M="$PWD/host" W=1 modules
+```
+
+Load it on a lab host with the corresponding codec image and a configured SCU200 device node. Use a small closed UHD test playlist. For ProRes, supply a 10-bit 4:2:2 Standard MOV. For HEVC, supply raw Annex B Main 8-bit IDR/skip-P input with the restricted tools described in the [board report](../README.md). Stock decode and fixed-point scaling generate the picture oracle.
+
+```sh
+python3 tests/prepare_capture.py prores sample.mov work/fixture
+python3 host/capture.py "$SCU200_CODEC_DEVICE" work/fixture/input.bin \
+  work/fixture/manifest.json work/capture --frames 120
+python3 tests/check_hd.py work/fixture/scaled.nv12 work/capture/capture.obu \
+  "$(python3 -c 'import json; print(len(json.load(open("work/fixture/manifest.json"))["access_units"]))')" \
+  --spatial --spatial-exact --input-manifest work/fixture/manifest.json \
+  --capture-dir work/capture --continuous-reference --report work/capture/verification.json
+```
+
+The driver and UAPI preserve their SPDX notices. [GPL-2.0 text](host/COPYING)

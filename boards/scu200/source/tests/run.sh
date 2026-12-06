@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+out="${SCU200_TEST_OUT:-$root/work/test}"
+mkdir -p "$out"
+cd "$out"
+
+for config in '1 1 0' '4 1 0' '4 4 0' '4 4 4000' '4 4 4032' '4 4 4064'; do
+    read -r writes reads offset <<< "$config"
+    iverilog -g2012 -s packet_ddr_buffer_tb -o packet.vvp \
+        -P "packet_ddr_buffer_tb.WRITE_BURST_BEATS=$writes" \
+        -P "packet_ddr_buffer_tb.READ_BURST_BEATS=$reads" \
+        -P "packet_ddr_buffer_tb.PAGE_OFFSET=$offset" \
+        "$root/rtl/common/packet_ddr_buffer.sv" "$root/tests/packet_ddr_buffer_tb.sv"
+    timeout 20s vvp packet.vvp | tee "packet-$writes-$reads-$offset.log"
+    grep -q "^PACKET_REREAD_UNIT_PASS write=$writes read=$reads offset=$offset " "packet-$writes-$reads-$offset.log"
+done
+
+for profile in hevc prores; do
+    if [[ $profile == hevc ]]; then
+        top=hevc_natural_scale_encode_axi
+    else
+        top=prores_transcode_axi
+    fi
+    verilator --lint-only --top-module "$top" -Wno-fatal \
+        "$root"/rtl/common/*.sv "$root"/rtl/"$profile"/*.sv > "$profile-elaboration.log" 2>&1
+    printf 'SCU200_CODEC_ELABORATION_PASS profile=%s\n' "$profile"
+done
+
+python3 "$root/tests/cabac_vectors.py"
+verilator --binary --timing --assert -j 2 -Wno-fatal --top-module cabac_tb \
+    --Mdir obj_cabac "$root"/rtl/hevc/{cabac,context_init}.sv "$root/tests/cabac_tb.sv" > cabac-build.log 2>&1
+timeout 30s ./obj_cabac/Vcabac_tb | tee cabac.log
+grep -q '^HEVC_CABAC_PASS ' cabac.log
+
+python3 "$root/tests/make_prores.py"
+verilator --cc --exe --build -j 2 -Wno-fatal --top-module prores_packet_decode_split \
+    --Mdir obj_prores -GLANES=2 -GINTERLEAVED_IDCT=1 -GREAD_CLEAR=1 -GSTREAM_CAPTURE=1 \
+    "$root"/rtl/prores/*.sv "$root/tests/prores_picture.cpp" > prores-build.log 2>&1
+./obj_prores/Vprores_packet_decode_split prores 144 64 negative | tee prores.log
+grep -q '^PRORES_FULL_PICTURE_PASS ' prores.log
+
+python3 "$root/tests/make_raster.py"
+verilator --cc --exe --build -j 2 -Wno-fatal --top-module scale_encode_hd \
+    "$root"/rtl/common/{scale_encode_hd,nv12_down2,color_hd_spatial,tile_size_counter,entropy_step,tile_bytes}.sv \
+    "$root/tests/scale_encode_hd.cpp" > scaler-build.log 2>&1
+./obj_dir/Vscale_encode_hd input.nv12 scaled.nv12 3 --packed-luma | tee scaler.log
+python3 "$root/tests/check_hd.py" scaled.nv12 rtl.obu 3 --spatial --spatial-exact --report quality.json

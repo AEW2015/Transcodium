@@ -1,0 +1,68 @@
+`timescale 1ns/1ps
+
+// One compressed ProRes VLC from an MSB-first lookahead. The caller owns
+// buffering, consumption, codebook history and the end-of-plane decision.
+module prores_word_peek (
+    input logic [31:0] lookahead,
+    input logic [5:0] valid_bits,
+    input logic [7:0] codebook,
+    output logic word_valid, invalid_word,
+    output logic [5:0] word_bits,
+    output logic [30:0] word_code
+);
+    logic [7:0] nibble_has_one;
+    logic [7:0][1:0] nibble_prefix;
+    logic [5:0] prefix;
+    wire [1:0] switch_bits = codebook[1:0];
+    wire [2:0] rice_order = codebook[7:5];
+    wire [2:0] exp_order = codebook[4:2];
+    wire is_exp = prefix > 6'(switch_bits);
+    wire [6:0] exp_length_bias = 7'(exp_order) - 7'(switch_bits);
+    wire [6:0] exp_length = {prefix, 1'b0} + exp_length_bias;
+    wire [6:0] rice_length = 7'(prefix) + 7'(rice_order) + 1;
+    wire [6:0] full_length = is_exp ? exp_length : rice_length;
+    wire [5:0] length = 6'(full_length);
+    wire [31:0] encoded = lookahead >> (6'd32 - length);
+    wire [31:0] rice_mask = (32'd1 << rice_order) - 1;
+    wire [30:0] exp_code_bias = ((31'(switch_bits) + 1) << rice_order) - (31'd1 << exp_order);
+
+    // Find the first nonzero nibble and the first one within it in parallel.
+    for (genvar group = 0; group < 8; group++) begin : leading_nibble
+        wire [3:0] nibble = lookahead[4*group+:4];
+        assign nibble_has_one[group] = |nibble;
+        assign nibble_prefix[group] = {~(|nibble[3:2]), !(nibble[3] || (!nibble[2] && nibble[1]))};
+    end
+
+    always_comb begin
+        casez (nibble_has_one)
+            8'b1???????: prefix = {4'd0, nibble_prefix[7]};
+            8'b01??????: prefix = {4'd1, nibble_prefix[6]};
+            8'b001?????: prefix = {4'd2, nibble_prefix[5]};
+            8'b0001????: prefix = {4'd3, nibble_prefix[4]};
+            8'b00001???: prefix = {4'd4, nibble_prefix[3]};
+            8'b000001??: prefix = {4'd5, nibble_prefix[2]};
+            8'b0000001?: prefix = {4'd6, nibble_prefix[1]};
+            8'b00000001: prefix = {4'd7, nibble_prefix[0]};
+            default:     prefix = 6'd32;
+        endcase
+    end
+
+    always_comb begin
+        word_valid = 0;
+        invalid_word = 0;
+        word_bits = 0;
+        word_code = 0;
+        if (prefix < valid_bits) begin
+            if (full_length > 31)
+                invalid_word = 1;
+            else if (length <= valid_bits) begin
+                word_valid = 1;
+                word_bits = length;
+                word_code = is_exp
+                    ? 31'(encoded) + exp_code_bias
+                    : (31'(prefix) << rice_order) | 31'(encoded & rice_mask);
+            end
+        end else if (valid_bits >= 31)
+            invalid_word = 1;
+    end
+endmodule

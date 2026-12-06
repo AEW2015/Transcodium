@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -z ${XILINX_VIVADO:-} ]]; then
+    echo 'Set VIVADO_HOST_PATH to the installed Vivado 2026.2 directory.' >&2
+    exit 2
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+timeout --kill-after=5s 120s vivado -mode batch -nolog -nojournal -notrace -source /usr/local/share/scu200/check-parts.tcl
+
+cat > smoke.sv <<'SV'
+module smoke;
+  reg clk = 0;
+  reg sampled = 0;
+  always #5 clk = ~clk;
+  always @(posedge clk) sampled <= 1;
+  initial begin
+    #6;
+    if (sampled !== 1'b1) $fatal(1, "Clock edge missed");
+    $display("XSIM_SMOKE_PASS");
+    $finish;
+  end
+endmodule
+SV
+xvlog -sv smoke.sv
+xelab smoke -s smoke
+xsim smoke -runall
+grep -Fxq XSIM_SMOKE_PASS xsim.log
