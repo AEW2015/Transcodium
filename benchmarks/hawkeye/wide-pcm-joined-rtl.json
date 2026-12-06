@@ -1,0 +1,71 @@
+{
+  "scope": "Compressed input to fenced all-IDR I_PCM output in joined RTL. Hardware timing, host transport and level conformance are pending.",
+  "output_geometry": [
+    2560,
+    1440
+  ],
+  "clock_model_mhz": {
+    "codec": 125,
+    "ddr": 200
+  },
+  "ddr_delay_ns": {
+    "read": 300,
+    "write": 80
+  },
+  "runs": [
+    {
+      "route": "ProRes 422 Standard \u2192 AVC",
+      "input_profile": "UHD ProRes 422 Standard camera-derived fixture",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_bytes": 33350706,
+      "capture_sha256": "621a7bf256645ae9a4a877bdcbc31fbaf4f7dfe1ed04fd770d8145c29a60a784",
+      "independent_reconstruction_sha256": {
+        "ffmpeg": "aa8139a8fa93468a0bf0aa113fef64ee6a535f55bca37b67be7c3e9546de747b"
+      },
+      "worst_model_submission_to_fence_ms": 150.71892,
+      "lab_receipt_sha256": "21ca31e515a7e050e0ffae9d6cbdc750f491fac8535da5ae614eea2f3bd8ce9a"
+    },
+    {
+      "route": "ProRes 422 Standard \u2192 HEVC",
+      "input_profile": "UHD ProRes 422 Standard camera-derived fixture",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_bytes": 33350988,
+      "capture_sha256": "128b33cc917f325aa32a9c64a37265ebf77477c397b80313996201be92df1692",
+      "independent_reconstruction_sha256": {
+        "ffmpeg": "aa8139a8fa93468a0bf0aa113fef64ee6a535f55bca37b67be7c3e9546de747b",
+        "libde265": "aa8139a8fa93468a0bf0aa113fef64ee6a535f55bca37b67be7c3e9546de747b"
+      },
+      "worst_model_submission_to_fence_ms": 150.71892,
+      "lab_receipt_sha256": "00649ebb0785fdb0c982ce8c0bfbd8b65797381fe019d5f86b182ebdff98a61c"
+    },
+    {
+      "route": "AVC \u2192 AVC",
+      "input_profile": "Native 1440p AVC Constrained Baseline I_PCM IDRs",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_bytes": 33350706,
+      "capture_sha256": "031699affbfe054aeb3a2c3360ef42816bb793a466bd90e4064e0ffb033dc4f5",
+      "independent_reconstruction_sha256": {
+        "ffmpeg": "ab687451d81981bd0d8dc0e9b2c6ddcd48ea82d9218bbb5a8189f35a325ae271"
+      },
+      "worst_model_submission_to_fence_ms": 153.940696,
+      "lab_receipt_sha256": "85bb89e972662e24a17064c1c9f3c6610391fe26f5d1a63c645ffa44cef91260"
+    },
+    {
+      "route": "AVC \u2192 HEVC",
+      "input_profile": "Native 1440p AVC Constrained Baseline I_PCM IDRs",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_bytes": 33350988,
+      "capture_sha256": "5c17ebd981f02055b1b510ef7e6c51453d57decd903d856f9eb051e0c9c9caa9",
+      "independent_reconstruction_sha256": {
+        "ffmpeg": "ab687451d81981bd0d8dc0e9b2c6ddcd48ea82d9218bbb5a8189f35a325ae271",
+        "libde265": "ab687451d81981bd0d8dc0e9b2c6ddcd48ea82d9218bbb5a8189f35a325ae271"
+      },
+      "worst_model_submission_to_fence_ms": 153.94072,
+      "lab_receipt_sha256": "1edc997ce884b0165d36bdfff30051b21df79f66ee7f7d9b51f82245b9a888c0"
+    }
+  ]
+}

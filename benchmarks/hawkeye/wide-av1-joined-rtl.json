@@ -56,6 +56,86 @@
       "worst_descriptor_to_fence_ms": 59.891776,
       "worst_service_reciprocal_fps": 16.6968,
       "lab_receipt_sha256": "20b081becd23a93b18681b10904301ae9c4b2b3ed5ae8cb86550c16ae5bd97bf"
+    },
+    {
+      "route": "ProRes 422 Standard \u2192 AV1",
+      "input_profile": "UHD ProRes 422 Standard camera-derived fixture",
+      "output": "2560\u00d71440",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_sha256": "c96c7419f873522d27a8f9cc94af2ece9d68ee460fea52fb9fd491ea89b365af",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "a84fac8fac48e0703ecc61a59b357a2801ecb2548230d39c346de5ec7ceca061",
+        "libaom-av1": "a84fac8fac48e0703ecc61a59b357a2801ecb2548230d39c346de5ec7ceca061"
+      },
+      "worst_descriptor_to_fence_cycles": 5686445,
+      "worst_descriptor_to_fence_ms": 45.49156,
+      "worst_service_reciprocal_fps": 21.9821,
+      "lab_receipt_sha256": "ba65ac0c7c6825a399ed3f07b44b0ba3f022063f84ffef029e43a36d186b40d1"
+    },
+    {
+      "route": "ProRes 422 Standard \u2192 AV1",
+      "input_profile": "UHD ProRes 422 Standard camera-derived fixture",
+      "output": "3840\u00d72160",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_sha256": "00c8a79a78d0688b8694c9e8ec4c3395e104d708ff0b5bf5eb92483d7a905e96",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "1b4ae4bf1225efdc169c3fd38671daa80a6c32dd493be526ffc0c7486e6cb38e",
+        "libaom-av1": "1b4ae4bf1225efdc169c3fd38671daa80a6c32dd493be526ffc0c7486e6cb38e"
+      },
+      "worst_descriptor_to_fence_cycles": 7190472,
+      "worst_descriptor_to_fence_ms": 57.523776,
+      "worst_service_reciprocal_fps": 17.3841,
+      "lab_receipt_sha256": "f0a5edad0cd3870f42a7ee4d5f3f08637432912a9631e622fc6e093f82956a24"
+    }
+  ],
+  "paced_overlap_runs": [
+    {
+      "route": "HEVC \u2192 AV1",
+      "input_profile": "UHD restricted Main I/P/P",
+      "output": "2560\u00d71440",
+      "fixture_pictures": 24,
+      "distinct_source_pictures": 8,
+      "preloaded_input_slots": 2,
+      "encoder_planar_bytes_per_cycle": 8,
+      "scheduled_fps": 32,
+      "model_first_to_last_fence_fps": 31.7949,
+      "max_model_release_to_fence_ms": 35.08056,
+      "max_model_fence_gap_ms": 40.352936,
+      "output_lease_hold_ms": 1.60256,
+      "playout_deadline_ms": 50,
+      "deadline_misses": 0,
+      "capture_sha256": "3c5371e0daad5d7c7c4cfaeb3a4e0a5d6dd7e7f6787909977329361edc86fa43",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "74ac97883a3d81139179d270316185433499810d79ffcaa2d28c2b88ce1138c1",
+        "libaom-av1": "74ac97883a3d81139179d270316185433499810d79ffcaa2d28c2b88ce1138c1"
+      },
+      "lab_receipt_sha256": "f5f79be63722d4933e964466c440f178b039e72f5a7855c168ef14e4eb0ed831",
+      "replay_pictures": 48
+    },
+    {
+      "route": "HEVC \u2192 AV1",
+      "input_profile": "UHD restricted Main I/P/P",
+      "output": "3840\u00d72160",
+      "fixture_pictures": 24,
+      "distinct_source_pictures": 8,
+      "preloaded_input_slots": 2,
+      "encoder_planar_bytes_per_cycle": 8,
+      "scheduled_fps": 32,
+      "model_first_to_last_fence_fps": 31.7896,
+      "max_model_release_to_fence_ms": 42.402856,
+      "max_model_fence_gap_ms": 40.3976,
+      "output_lease_hold_ms": 1.60256,
+      "playout_deadline_ms": 50,
+      "deadline_misses": 0,
+      "capture_sha256": "37c321d2f921ad5c1a3a5f4d8a8a8143f9905b721435658779223bc15fa66b0a",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "e23402d1d7b1a3ad6f4ffa7c20f5f499292cb51145a9c18c4873762a5d232088",
+        "libaom-av1": "e23402d1d7b1a3ad6f4ffa7c20f5f499292cb51145a9c18c4873762a5d232088"
+      },
+      "lab_receipt_sha256": "1fe2ac1be46d73ce4f71feb1037e68daaa1a7331a12a658f60899a2be65d90f6",
+      "replay_pictures": 48
     }
   ]
 }

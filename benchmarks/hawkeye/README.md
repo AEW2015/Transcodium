@@ -65,12 +65,18 @@ An additional two-worker image registers the packet-cache request and the native
 
 ## Larger-raster joined RTL
 
-The 1440p and UHD AV1 encoders accept four planar bytes per codec cycle. Joined simulations started from compressed access units and checked the fenced AV1 bytes and independently decoded planes. The HEVC cases used six access units from two closed I/P/P GOPs. The AVC case used six distinct native 1440p I_PCM IDRs. The following timings use a 125 MHz codec and 200 MHz DDR model with 300 ns read and 80 ns write visibility. [Larger-raster model receipts](wide-av1-joined-rtl.json)
+The 1440p and UHD AV1 encoders accept four planar bytes per codec cycle. Joined simulations started from compressed access units and checked the fenced AV1 bytes and independently decoded planes. The HEVC cases used six access units from two closed I/P/P GOPs. The AVC case used six distinct native 1440p I_PCM IDRs. Both ProRes runs used six distinct UHD camera pictures and verified the intermediate native planar surface. The following timings use a 125 MHz codec and 200 MHz DDR model with 300 ns read and 80 ns write visibility. [Larger-raster model receipts](wide-av1-joined-rtl.json)
 
 | Route | Output | Worst modeled submission to fence | Reciprocal of worst service time |
 | --- | --- | ---: | ---: |
 | HEVC → AV1 | 2560 × 1440 | 39.496 ms | 25.32 fps |
 | HEVC → AV1 | 3840 × 2160 | 53.940 ms | 18.54 fps |
 | AVC → AV1 | 2560 × 1440 | 59.892 ms | 16.70 fps |
+| ProRes → AV1 | 2560 × 1440 | 45.492 ms | 21.98 fps |
+| ProRes → AV1 | 3840 × 2160 | 57.524 ms | 17.38 fps |
 
-Use these results to size decode, surface-read and encoder overlap. The 1440p and UHD hardware cadence remains open.
+A separate HEVC experiment preloaded two compressed input slots and overlapped decoding with an eight-byte-per-cycle encoder feed. The same 125/200 MHz model replayed 48 access units from eight distinct source pictures at a 32 fps release schedule. Both output streams matched their encoded oracle and decoded identically in dav1d and libaom. The 1440p run delivered **31.79 fps** between first and last fence with a maximum release-to-fence delay of **35.08 ms**. UHD delivered **31.79 fps** with a maximum of **42.40 ms**. Both met all 48 modeled 50 ms deadlines. Host transfers, routed timing and sustained board cadence remain open. [Overlap receipts](wide-av1-joined-rtl.json)
+
+## 1440p PCM joined RTL
+
+Four additional models replayed six distinct compressed inputs to fenced 2560 × 1440 AVC or HEVC I_PCM output. The ProRes routes used UHD camera inputs and a planar 3:2 scaler. The AVC routes took native 1440p Constrained Baseline I_PCM and used the decoder's fenced planar output directly. All four streams matched a separate encoder oracle byte for byte and decoded to the expected pixels with FFmpeg. Libde265 independently matched both HEVC streams. The worst modeled submission-to-fence time was 150.719 ms for the two ProRes routes and 153.941 ms for the two AVC routes. PCM coding-unit reads and encoding took about 109.434 ms. [PCM model receipts](wide-pcm-joined-rtl.json)
