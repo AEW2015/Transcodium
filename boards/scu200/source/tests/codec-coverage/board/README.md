@@ -15,11 +15,11 @@ tests/codec-coverage/board/sim.sh
 
 The expected reply is `status=1 bytes=3549630 crc32=c2c31d2e`. The simulation checks two consecutive transactions against the host model.
 
-Vivado 2026.2 routed the 100 MHz image with +7.349 ns setup slack, +0.032 ns hold slack, 283 LUTs, 269 registers, and zero BRAM or DSP blocks. Physical UART replay remains open.
+Vivado 2026.2 routed the 100 MHz image with +7.349 ns setup slack, +0.032 ns hold slack, 283 LUTs, 269 registers, and zero BRAM or DSP blocks. On December 6, the SCU200 Rev B on Geto returned the expected record on both consecutive physical UARTB requests after a volatile JTAG load.
 
 ## Hardware smoke test
 
-Use the standalone PDI via volatile JTAG on the SCU200 Rev B. The image exposes UARTB. It replaces the PCIe personality while loaded, so idle and detach the existing SCU200 PCIe driver using the bench procedure before programming a card installed in a live host. Keep the known-good native image available for restoration. Confirm the board and cable identity before programming.
+Use the standalone PDI via volatile JTAG on an independently powered SCU200 Rev B with PCIe disconnected. The image exposes UARTB and drops the PCIe link. On Geto, both UART requests passed with the PCIe driver detached and bus mastering disabled. Subsequent JTAG loads of the HEVC and LPDDR5X bring-up images failed during the configuration end command. The previously verified PCIe-only image recovered the Gen4 ×4 link. Confirm the board and cable identity before programming.
 
 After the program completes, invoke the UART checker with the board's UARTB device.
 

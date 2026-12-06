@@ -52,7 +52,9 @@ vivado/run.sh hevc wire
 
 Each run starts in a fresh directory under `work/`. The implementation uses the common transport with a profile-specific codec and packet limits. The HEVC profile uses the shared requester from the newer ProRes build. The lab capture rates and image hashes in the [build inventory](../README.md) belong to their original routed images. Both consolidated profiles passed the Vivado 2026.2 wiring flow, which reported AXI USER-width warnings at the SmartConnect-to-LPDDR boundaries.
 
-The December 6 ProRes route from the consolidated source produced a PDI with SHA-256 `8ff2dccefea48a6dc574c83d5232fd7f4533e8e2e22fed399b7822769e9cc934`. The routed design used 38,728 LUTs, 51,399 FFs, 94.5 BRAM tiles and 48 DSPs. Whole-image setup and hold slack were +0.080 ns and +0.010 ns. The 200 MHz codec domain had +0.110 ns setup slack. The CDC report flagged one critical crossing inside the MicroBlaze debug IP. Board replay and throughput qualification remain open for this build. The consolidated HEVC profile has wiring evidence.
+The December 6 ProRes route from the consolidated source produced a PDI with SHA-256 `8ff2dccefea48a6dc574c83d5232fd7f4533e8e2e22fed399b7822769e9cc934`. The routed design used 38,728 LUTs, 51,399 FFs, 94.5 BRAM tiles and 48 DSPs. Whole-image setup and hold slack were +0.080 ns and +0.010 ns. The 200 MHz codec domain had +0.110 ns setup slack. The CDC report flagged one critical crossing inside the MicroBlaze debug IP. The consolidated HEVC profile has wiring evidence.
+
+On Geto, the rebuilt ProRes image completed 120 pictures of the ordinary UHD *Tears of Steel* fixture over PCIe Gen4 ×4. The one-stream, 30 fps paced replay measured 30.014 fps after the first two pictures and −1.781 ms of steady backlog change. The retained control measured 30.009 fps on the same replay. Both images returned the same 419,581 AV1 bytes and libdav1d and libaom verified all 120 pictures against the independent reconstruction model. The 18,000-picture endurance result belongs to the retained control.
 
 The [standalone AVC UART test](tests/codec-coverage/board/README.md) has a separate PDI and build command.
 
