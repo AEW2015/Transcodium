@@ -59,6 +59,18 @@ The standalone HEVC image booted persona 2 at generation 1. Fifteen synthetic UH
 
 The sum of the serial stages gives **24.15 fps** on the small synthetic access units. The codec service time alone corresponds to **25.80 fps**. TimeQuest reported worst codec setup and hold slack of −1.995 ns and −1.048 ns. For this workload, codec service itself exceeds the 31.25 ms release interval. Natural-camera access units and the common PR persona still need board qualification. [Hardware demo plan](../../docs/hawkeye-hardware-demo-plan.md)
 
+## AVC to AV1 flat-image replay
+
+The banked-memory AVC image accepted seven distinct native 1080p Constrained Baseline I_PCM IDRs and returned all 27,225 expected 1080p AV1 bytes through PCIe Gen3 ×8 BAR0. The byte-exact oracle decoded to the same visible I420 pixels with dav1d and libaom. The campaign verified restoration of the clocks, SRAM image and farm PCIe state. [Per-picture AVC receipt](physical-avc-av1-bar0.json)
+
+| Boundary | Range | Mean |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 1,852.397–1,890.697 ms | 1,879.292 ms |
+| Submission to fenced status | 38.144–39.117 ms | 38.967 ms |
+| Output fetch and release | 0.250–2.643 ms | 2.286 ms |
+
+The measured serial stages give **0.521 fps**. The roughly 3.15 MB AVC access units need about 101 MB/s of H2C payload at the 32 fps release schedule. The fenced interval also exceeds 31.25 ms in this run. Bulk ingress and codec overlap both need hardware qualification. TimeQuest reported worst setup and hold slack of −2.509 ns and −1.044 ns.
+
 ## Retimed ProRes replay
 
 An additional two-worker image registers the packet-cache request and the native AXI read-range decision. The board returned all 11,676 expected AV1 bytes from the same six camera pictures and restored its starting clocks, SRAM image and PCIe state. Submit-to-fence was **27.836–27.906 ms**, and the three serial stages correspond to **1.64 fps**. The retime improved setup slack to −0.341 ns at the codec clock and −0.814 ns at Bank A. Bank B was −0.188 ns, PCIe was −0.038 ns and worst hold was +0.015 ns. [Retimed per-picture results](physical-retimed-bar0.json)
@@ -72,6 +84,10 @@ The next HEVC candidate reuses the registered ProRes packet reader and DDR span 
 ## Native payload fit
 
 Quartus routed and assembled the fenced PCIe payload candidate. The 250 MHz PCIe core missed setup by **2.031 ns** on the path from the H2C upload byte counter to the asynchronous write FIFO input. A follow-up candidate registers that payload. It passed the transfer and fault-recovery simulations, and its routed timing is pending. Physical bulk transfer testing requires a timing-qualified image. [Native payload fit receipt](native-payload-fit.json)
+
+## Two-slot ProRes to AV1 pacing model
+
+The four-worker 1080p model replayed 12 exact held-out frames on a 32 fps schedule. At modeled 125 MHz codec and 200 MHz DDR clocks, the first-to-last completion rate was **31.994 fps**. All 12 met a 50 ms deadline. The replay checked concurrent upload and codec work, submission during an existing output lease, and rejection of stale releases. It used bounded DDR upload service and an immediate checked fetch followed by a 25 ms output lease. PCIe calibration and physical pacing remain open. [Two-slot model receipt](prores-av1-two-slot-rtl.json)
 
 ## Larger-raster joined RTL
 

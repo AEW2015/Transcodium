@@ -1,0 +1,154 @@
+{
+  "scope": "Four-worker 1080p ProRes to AV1, guarded two-slot host seam, bounded DDR model",
+  "codec_mhz": 125,
+  "ddr_mhz": 200,
+  "paced_fps": 32,
+  "deadline_ms": 50,
+  "host_prefetch_ms": [
+    2,
+    16
+  ],
+  "modeled_output_lease_hold_ms": 25,
+  "h2d_model": "up to one 32-byte beat per four DDR cycles and 80 ns final fence",
+  "d2h_model": "immediate checked fetch at completion pop, followed by a held lease",
+  "deadline_misses": 0,
+  "max_pts_to_fetch_ms": 25.257448,
+  "max_output_gap_ms": 31.30668,
+  "first_to_last_output_fps": 31.994420731472506,
+  "capture_sha256": "8c1f96ebda7745986bf843450d7d260c7cd2e7160b2fa00117ac41b44dc19ed1",
+  "decoders": {
+    "libdav1d": "a3f56b835df47f7e75bcf7067c7372d5a027c4c7e86759f1dcf233cedea9a0ee",
+    "libaom-av1": "a3f56b835df47f7e75bcf7067c7372d5a027c4c7e86759f1dcf233cedea9a0ee"
+  },
+  "frames": [
+    {
+      "picture": 0,
+      "arrival": 250014,
+      "upload_start": 14,
+      "upload_fence": 75913,
+      "admitted": 250014,
+      "issued": 250015,
+      "fenced": 3397766,
+      "fetched": 3397768
+    },
+    {
+      "picture": 1,
+      "arrival": 4156264,
+      "upload_start": 2156264,
+      "upload_fence": 2234005,
+      "admitted": 4156264,
+      "issued": 4156265,
+      "fenced": 7311101,
+      "fetched": 7311103
+    },
+    {
+      "picture": 2,
+      "arrival": 8062514,
+      "upload_start": 7812514,
+      "upload_fence": 7888568,
+      "admitted": 8062514,
+      "issued": 8062515,
+      "fenced": 11216418,
+      "fetched": 11216420
+    },
+    {
+      "picture": 3,
+      "arrival": 11968764,
+      "upload_start": 10436104,
+      "upload_fence": 10512173,
+      "admitted": 11968764,
+      "issued": 11968765,
+      "fenced": 15121934,
+      "fetched": 15121936
+    },
+    {
+      "picture": 4,
+      "arrival": 15875014,
+      "upload_start": 15625014,
+      "upload_fence": 15700965,
+      "admitted": 15875014,
+      "issued": 15875015,
+      "fenced": 19032193,
+      "fetched": 19032195
+    },
+    {
+      "picture": 5,
+      "arrival": 19781264,
+      "upload_start": 18246937,
+      "upload_fence": 18322978,
+      "admitted": 19781264,
+      "issued": 19781265,
+      "fenced": 22936488,
+      "fetched": 22936490
+    },
+    {
+      "picture": 6,
+      "arrival": 23687514,
+      "upload_start": 23437514,
+      "upload_fence": 23513413,
+      "admitted": 23687514,
+      "issued": 23687515,
+      "fenced": 26835272,
+      "fetched": 26835274
+    },
+    {
+      "picture": 7,
+      "arrival": 27593764,
+      "upload_start": 26061491,
+      "upload_fence": 26137573,
+      "admitted": 27593764,
+      "issued": 27593765,
+      "fenced": 30748606,
+      "fetched": 30748608
+    },
+    {
+      "picture": 8,
+      "arrival": 31500014,
+      "upload_start": 31250014,
+      "upload_fence": 31326068,
+      "admitted": 31500014,
+      "issued": 31500015,
+      "fenced": 34653988,
+      "fetched": 34653990
+    },
+    {
+      "picture": 9,
+      "arrival": 35406264,
+      "upload_start": 33873609,
+      "upload_fence": 33949678,
+      "admitted": 35406264,
+      "issued": 35406265,
+      "fenced": 38559376,
+      "fetched": 38559378
+    },
+    {
+      "picture": 10,
+      "arrival": 39312514,
+      "upload_start": 39062514,
+      "upload_fence": 39138465,
+      "admitted": 39312514,
+      "issued": 39312515,
+      "fenced": 42469673,
+      "fetched": 42469675
+    },
+    {
+      "picture": 11,
+      "arrival": 43218764,
+      "upload_start": 41684379,
+      "upload_fence": 41760420,
+      "admitted": 43218764,
+      "issued": 43218765,
+      "fenced": 46374009,
+      "fetched": 46374011
+    }
+  ],
+  "ownership_checks": {
+    "pictures": 12,
+    "upload_while_codec_active": 6,
+    "upload_while_output_leased": 5,
+    "admission_while_output_leased": 11,
+    "stale_releases": 12
+  },
+  "model_receipt_sha256": "30b437b31285a38b2f964a270b43817df589042f0bd904d22c461ed710305f5e",
+  "staged_sources_sha256": "cf25bb6e604affdd2121fbee2392f676da4e281b2e58b025c2198073b4f1c266"
+}
