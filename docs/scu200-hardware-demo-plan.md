@@ -8,15 +8,17 @@ Recreate the SCU200 Rev B project from Transcodium and qualify one progressive 3
 | --- | --- | --- | --- |
 | 1 | ProRes 422 Standard → AV1 | Historical four-beat packet write and reread image sustained 18,000 pictures at 30 fps on the ordinary 2.08 MB Tears pair. The 4.11 MB grain pair delivered 23.153 fps over 120 pictures. The repository's two-lane decoder and shared shell passed simulation and Vivado wiring. | Route the repository source, test six or more distinct UHD pictures, then repeat the ordinary Tears endurance gate. Use the grain pair to qualify greater packet overlap and sustained 30 fps. |
 | 1 | HEVC → AV1 | Historical natural-color Main IDR and IDR/skip-P images each sustained 18,000 pictures at 30 fps. The repository codec and shared shell passed elaboration and Vivado wiring. | Route and verify the consolidated image using the exact historical controls. Replay at least six distinct supported UHD pictures in complete closed GOPs. Add nonzero motion and residual tools as separate qualification steps. |
-| 2 | ProRes 422 Standard → AVC | ProRes ingress and 2:1 scaling have physical evidence. SCU200 AVC encode is open. | Join a restricted 1080p AVC encoder and validate SPS/PPS, IDR, and low-delay P output on stock decode. |
+| 2 | ProRes 422 Standard → AVC | ProRes ingress and 2:1 scaling have physical evidence. Staged RTL now matches stock decode on two generated UHD pictures using diagnostic AVC I_PCM. | Join a delivery-capable 1080p AVC encoder and validate SPS/PPS, IDR, and low-delay P output on stock decode. |
 | 2 | ProRes 422 Standard → HEVC | ProRes ingress and 2:1 scaling have physical evidence. SCU200 HEVC encode is open. | Join a restricted 1080p HEVC encoder and validate VPS/SPS/PPS and independent reconstruction. |
-| 2 | AVC → AV1 | AVC input decode and a native-size pass-through are open on SCU200. | Start at native 1080p with a declared Constrained Baseline PCM/skip subset. Connect decoded surfaces to the AV1 encoder and validate reference ownership and restart. |
-| 3 | HEVC → AVC | Restricted HEVC ingress has physical evidence. The joined route is open. | Reuse the qualified AVC encoder. Check HEVC reference updates and stock-decode the new AVC GOP. |
+| 2 | AVC → AV1 | Staged RTL passes three native 1080p I_PCM inputs. | Integrate the native-size pass-through, then extend toward a declared Constrained Baseline PCM/skip subset. Connect decoded surfaces to the AV1 encoder and validate reference ownership and restart. |
+| 3 | HEVC → AVC | Staged RTL passes the synthetic UHD IDR/skip-P pair. The Boat pair failed the decoded-raster check. | Resolve the natural-footage difference and reuse the qualified AVC encoder. Check HEVC reference updates and stock-decode the new AVC GOP. |
 | 3 | HEVC → HEVC | Restricted HEVC ingress has physical evidence. The joined route is open. | Reuse the qualified HEVC encoder. Generate new output parameter sets and maintain separate decode and encode references. |
-| 3 | AVC → AVC | Both codec stages require SCU200 qualification. | Join the wave 2 blocks. Exercise changed and skipped P pictures, sequence boundaries and independent references. |
-| 3 | AVC → HEVC | Both codec stages require SCU200 qualification. | Join the wave 2 blocks and qualify 1080p before extending AVC input to larger rasters. |
+| 3 | AVC → AVC | Staged RTL exactly regenerates the three I_PCM input access units. | Join the wave 2 blocks. Exercise changed and skipped P pictures, sequence boundaries and independent references. |
+| 3 | AVC → HEVC | AVC decode RTL and software HEVC encode passed a lossless reference replay. | Add HEVC encode RTL and qualify 1080p before extending AVC input to larger rasters. |
 
 The nine routes match the HawkEye demo matrix. AV1 input, ProRes output, other ProRes profiles, and production AVC/HEVC/AV1 tool coverage require independent milestones. Use footage with declared source provenance, a changing-picture held-out playlist and a packet stress vector. Record each fixture's distinct picture count and exact coding subset. [SCU200 native capture records](../benchmarks/scu200/native-captures.json)
+
+The staged simulation results cover shared codec blocks and their surface formats. See the diagnostic profiles, exact checks and reproduction commands in the [codec coverage simulation](../boards/scu200/source/tests/codec-coverage/README.md).
 
 ## Output resolution and cadence requirements
 
