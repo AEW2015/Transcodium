@@ -139,5 +139,88 @@
     "clock_profile_restored": true,
     "farm_pcie_snapshot_matches": true,
     "gen3_x8_good_samples": 30
+  },
+  "timing_fix_replay": {
+    "full_image_sha256": "1112a8e4bf7cd6dfc53cfb2ba5e8e7ef33e577fcc8fab8e87e45dbcf9f2992a1",
+    "project_receipt_sha256": "559f98f5c09b056dcf7c02d18680072899a4e7e9b2ae4211134ce3885e0add3a",
+    "changes": [
+      "split ProRes cache-miss setup",
+      "pipeline EMIF commands, returns and write verification",
+      "analyze the Bank A clock-domain crossings with their CDC bounds"
+    ],
+    "pictures_exact": 6,
+    "integrated_resources": {
+      "alms": 43558,
+      "registers": 72859,
+      "ram_blocks": 159,
+      "dsp_blocks": 66
+    },
+    "timing_signoff": {
+      "result": "FAIL",
+      "same_clock_codec_setup_slack_ns": -0.858,
+      "same_clock_codec_hold_slack_ns": 0.015,
+      "same_clock_bank_a_setup_slack_ns": -1.066,
+      "same_clock_bank_b_setup_slack_ns": -0.114,
+      "pcie_core_clock_setup_slack_ns": -0.027
+    },
+    "frames": [
+      {
+        "sequence": 0,
+        "output_sha256": "da0887c85858a6d8e0c2e5f9b43ad3fcc57838d0b29ca1c05b046b9a2f18538f",
+        "upload_and_stage_ns": 573421392,
+        "submit_to_fenced_status_ns": 27720165,
+        "fetch_and_release_ns": 1166641
+      },
+      {
+        "sequence": 1,
+        "output_sha256": "366372b8f9cd3374f4ed9ad883e1e77b21bfdf3761a070c55c18c6d9a4a295c1",
+        "upload_and_stage_ns": 575120902,
+        "submit_to_fenced_status_ns": 27773749,
+        "fetch_and_release_ns": 1142980
+      },
+      {
+        "sequence": 2,
+        "output_sha256": "820545e9cdcfd36fa3fcc8a77deb7e62e391d5e4351aea7272fb453f8f5432f0",
+        "upload_and_stage_ns": 574165318,
+        "submit_to_fenced_status_ns": 27750082,
+        "fetch_and_release_ns": 1144272
+      },
+      {
+        "sequence": 3,
+        "output_sha256": "43a7935ceba45ac822368810b856be3e1e3caea4d0169937f98c53083d3f2322",
+        "upload_and_stage_ns": 574328188,
+        "submit_to_fenced_status_ns": 27745473,
+        "fetch_and_release_ns": 1153274
+      },
+      {
+        "sequence": 4,
+        "output_sha256": "ca4defcc7cfa319c220417dc662ad9939d27cb90f45c1141f64c7f206b3b430a",
+        "upload_and_stage_ns": 573362846,
+        "submit_to_fenced_status_ns": 27765950,
+        "fetch_and_release_ns": 1142177
+      },
+      {
+        "sequence": 5,
+        "output_sha256": "fdf387805a29fa777a8b85fbe2289137987f41e47defe14bdb7d8f253d92ce9b",
+        "upload_and_stage_ns": 574226210,
+        "submit_to_fenced_status_ns": 27780860,
+        "fetch_and_release_ns": 1137743
+      }
+    ],
+    "integrated_sfp": {
+      "good_samples": 50,
+      "samples": 50,
+      "ports": [
+        "J17",
+        "J18"
+      ],
+      "w24_measured_reference_hz": 156252160
+    },
+    "restoration": {
+      "volatile_image_sha256": "09e36359a15b78931f86d10afa7df67ea8441f85c68e274f9e423f3d15454c67",
+      "clock_profile_restored": true,
+      "farm_pcie_snapshot_matches": true,
+      "gen3_x8_good_samples": 30
+    }
   }
 }

@@ -9,3 +9,15 @@ On December 6, 2026, a Gidel HawkEye PCB 5B23 with Arria 10 GX `10AX048E4F29E3SG
 | Output fetch and buffer release | 1.128–1.159 ms |
 
 The clocks were configured for 125 MHz codec and 200 MHz DDR user logic. Quartus Prime Pro 26.3 build 114 fit 44,256 of 183,590 ALMs, 160 of 1,431 RAM blocks and 66 of 1,368 DSP blocks. TimeQuest reported a same-clock codec setup miss of 1.076 ns and a Bank A user-clock setup miss of 2.168 ns. The diagnostic confirms exact function on this board and fixture. Timing sign-off, sustained cadence, bulk DMA and the two-persona PR replay remain separate gates. Both SFP+ ports passed the integrated 50-sample link check. [Development roadmap](../../docs/roadmap.md#arria-10-hawkeye)
+
+## Timing-fix replay
+
+A second image registers the ProRes cache-miss calculation, the native DDR command and return boundaries, and the write verification result. It applies the explicit CDC bounds to the asynchronous Bank A crossings. The same six camera pictures again returned all 11,676 expected AV1 bytes through BAR0. Submit-to-fence time was 27.720–27.781 ms. [Per-picture comparison](physical-bar0.json)
+
+| Same-clock setup slack | First image | Timing-fix image |
+| --- | ---: | ---: |
+| Codec, 125 MHz | −1.076 ns | −0.858 ns |
+| DDR Bank A user, 200 MHz | −2.168 ns | −1.066 ns |
+| DDR Bank B user, 200 MHz | −1.572 ns | −0.114 ns |
+
+The timing-fix image used 43,558 ALMs, 159 RAM blocks and 66 DSP blocks. Its remaining setup violations include the packet-cache response path, the Bank A read-window command check, and −0.027 ns on the PCIe core clock. The codec hold slack was +0.015 ns.
