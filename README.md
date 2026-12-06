@@ -79,7 +79,7 @@ The Agilex 5 guide covers Quartus project recreation and Linux capture. The join
 
 ## Development roadmap
 
-1. **HawkEye.** Close timing after the exact BAR0 camera replay, bring up the ProRes and HEVC AV1 paths and their partial-reconfiguration handoff, then demonstrate all nine codec routes and measure bulk-transfer cadence. [Hardware demo plan](docs/hawkeye-hardware-demo-plan.md)
+1. **HawkEye.** Close timing and qualify bulk PCIe transfers and partial reconfiguration. Demonstrate all nine routes at 32 fps for 1080p output and verify 1440p output on each route. Benchmark UHD output feasibility for ProRes → AV1 and HEVC → AV1. [Hardware demo plan](docs/hawkeye-hardware-demo-plan.md)
 2. **Agilex 5 Modular ES.** Extend the zero-late staged HEVC DMA run to the endurance length and apply the same pacing and exact-output checks to ProRes camera and high-detail clips.
 3. **SCU200.** Qualify routed images from the imported source against the historical board controls. Close the large-packet ProRes and matched-rate AV1 quality gaps.
 
