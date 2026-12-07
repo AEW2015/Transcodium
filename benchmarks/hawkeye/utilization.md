@@ -22,14 +22,16 @@ The cells show **ALMs (percentage of device) / M20Ks / DSP blocks**. The 1080p H
 
 ## Additional fitted images
 
-The instrumented trace ran on the board. The fitted native DMA candidates and both common PR images have setup violations.
+The instrumented trace ran on the board. The fitted native DMA candidates and the listed common PR images have setup violations.
 
 | Image | ALMs | M20Ks | DSP blocks |
 | --- | ---: | ---: | ---: |
 | [1080p HEVC → AVC instrumented trace](physical-hevc-avc-1080-first-au-trace-jtag.json) | 42,475 (23.1%) | 143 (10.0%) | 2 (0.1%) |
 | [1080p ProRes → AV1 native DMA](prores-av1-1080-native-pio-offer-fit.json) | 69,516 (37.9%) | 231 (16.1%) | 129 (9.4%) |
+| [1080p ProRes → AV1 with registered Bank A read head](prores-av1-1080-native-read-head-fit.json) | 69,379 (37.8%) | 229 (16.0%) | 129 (9.4%) |
 | [1080p ProRes → AVC native DMA](prores-avc-1080-native-combined-fit.json) | 71,391 (38.9%) | 217 (15.2%) | 128 (9.4%) |
 | [1080p HEVC → AV1 native DMA](hevc-av1-1080-native-early-w-h2c-phy-fit.json) | 13,337 (7.3%) | 197 (13.8%) | 2 (0.1%) |
+| [1080p HEVC → AV1 with registered lease retirement and Bank A address check](hevc-av1-1080-native-lease-address-fit.json) | 13,331 (7.3%) | 197 (13.8%) | 2 (0.1%) |
 | [UHD ProRes → AV1 native DMA](prores-av1-uhd-native-row-retime-fit.json) | 31,988 (17.4%) | 194 (13.6%) | 34 (2.5%) |
 | [Common PR V13 with its boot persona](pr-common-v13-fit.json) | 42,657 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V14 with its boot persona](pr-common-v14-fit.json) | 42,686 (23.3%) | 154 (10.8%) | 66 (4.8%) |
