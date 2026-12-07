@@ -70,3 +70,26 @@ python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py hevc \
 The octet replay delivered 32.051336 modeled fps with 44.730216 ms worst release-to-ACK. FFmpeg and libde265 matched the pinned I420. Absolute and release-relative timing events matched the registered-row P9 control. [Matched P9 replay and inactive Bank B guard](../../quartus/hevc-hevc-1080p-native-duplex-octet-read/model-comparison.json)
 
 The candidate still needs its own RAM inference, routed timing and physical results.
+
+## P8 explicit M20K variant
+
+The `explicit-m20k` profile preserves the P8 octet datapath, one-bank transport and fixed firmware ABI. The HDL declares the Arria 10 mixed-width memory directly. The registered 128×32 write port and 512×8 byte read port share the Bank A clock. The isolated reader synthesized 16 M20Ks with this geometry. The inferred packed-index and grouped-byte controls did not infer the row memories on the same Quartus version. [Isolated memory and vendor-model proof](../../quartus/hevc-avc-1080p-native-duplex-explicit-m20k/isolated-memory-proof.json)
+
+The included simulation-only port model implements the exact primitive parameters. It passed the same directed octet test as the installed vendor model. The reader scoreboard compares its data, addresses and cycle events against the registered-row reader. Pass the installed `altera_mf.v` to Icarus to independently check the hardware model.
+
+```sh
+iverilog -g2012 -s exact_primitive_tb -o "$SCRATCH/m20k.vvp" "$ALTERA_MF_V" \
+    loadouts/hawkeye/tests/hevc-pcm-native-replay/rtl/exact_primitive_shared_clock_tb.sv
+vvp "$SCRATCH/m20k.vvp"
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/reader_directed.py explicit-m20k "$SCRATCH/p8-explicit-reader"
+
+python3 loadouts/hawkeye/quartus/prepare.py "$HAWKEYE_ASSETS" "$SCRATCH/p8-explicit" \
+    --profile hevc-avc-1080p-native-duplex-explicit-m20k
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py avc \
+    "$SCRATCH/p8-explicit" "$P8_PCM_ORACLES" "$SCRATCH/p8-explicit-model" \
+    --variant explicit-m20k --ldecod "$JM_DECODER" --compare-control "$SCRATCH/p8-model/result.json"
+```
+
+The full native replay produced 24 exact outputs at 32.051375 modeled fps with 44.807976 ms maximum release-to-ACK, two waiting pictures and zero 50 ms misses. FFmpeg and JM matched the pinned I420. The receipt records absolute and release-relative phase deltas and the inactive Bank B checks. [Full P8 comparison](../../quartus/hevc-avc-1080p-native-duplex-explicit-m20k/model-comparison.json)
+
+The complete image still needs its own routed timing and physical evidence.

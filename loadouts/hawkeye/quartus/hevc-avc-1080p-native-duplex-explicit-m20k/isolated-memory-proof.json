@@ -1,0 +1,54 @@
+{
+  "base_id": "bfb8ea204cff1c1493be81f1c1f5ba5e174f87579f1e62b999327449587d8eeb",
+  "source_seal_sha256": "421133b05a93cc4cfcafa1a046da31712cceccd4d59bf3feada2f6b4abf70274",
+  "unchanged_qsf_sha256": "c516dc99b034403a543eed370424ace141e63e444230eeb395e2db5465b8623d",
+  "reader_sha256": "4eb8290dea7f308a2564ffb5c006e02132688be48f4d5b48694886044ab4bc29",
+  "direct_input_pins": 130,
+  "shared_qip_inputs": 7,
+  "other_external_inputs": 15,
+  "new_qip_count": 0,
+  "isolated_synthesis": {
+    "packed-read-control": {
+      "correct_m20k_rows": 0,
+      "registers": 49651,
+      "source_sha256": "dec43f22ec4a2b552be8fb08ab9b6c98e07b5eae9f009a66122ab7ce40a9e1f0",
+      "syn_rpt_sha256": "7ae0a773db55e8c496f9353c37d25a6867f2842aabb347cfb4a5e4c70f00950e"
+    },
+    "grouped-byte-address": {
+      "correct_m20k_rows": 0,
+      "registers": 49652,
+      "source_sha256": "984ec6fca6214146419cefb12b2b82ccdc2a97b5a7575108829ff0f363b242dd",
+      "syn_rpt_sha256": "678d870cad401edbd01ae848b9aba8cc884010c7b3439474125c3e59b19fabf7"
+    },
+    "explicit-primitive-shared-clock": {
+      "correct_m20k_rows": 16,
+      "registers": 372,
+      "source_sha256": "4eb8290dea7f308a2564ffb5c006e02132688be48f4d5b48694886044ab4bc29",
+      "syn_rpt_sha256": "29f272e71cde70eec0187d49ce0a14b5ff1f8748df4e6539d4c24c47358d5f96"
+    }
+  },
+  "vendor_simulation": {
+    "log_sha256": "e3f24cd2c58db3325298b6ac5e36c19b8c27e057ccb26cca66349d3d6963452d",
+    "vendor_library_sha256": "86b22efdf30ab008cd576083699b87850545d534a76173fdf4edbe4e2780f3b5",
+    "testbench_sha256": "32f6c647138d9e5db24c65a13f457737c57bc819c18d7a765eb7b9d62518223f",
+    "marker": "P8_PRIMITIVE_EXACT_PASS octets=512 simultaneous_disjoint_rw=512 stalled_reads=31 reset_and_side_cancel=2"
+  },
+  "verilator_confirmed": {
+    "model_source_sha256": "bc63fa5b9b114b6b28dff9ba1f64e675fddf23d24d758216d0ae09b0e11460e6",
+    "synthesis_leaf_sha256": "4eb8290dea7f308a2564ffb5c006e02132688be48f4d5b48694886044ab4bc29",
+    "actual_vendor_test_trace_sha256": "e3f24cd2c58db3325298b6ac5e36c19b8c27e057ccb26cca66349d3d6963452d",
+    "verilator_port_model_trace_sha256": "33afd9ccc26fc2bde6c3b93653681b7494bf5b1a654a302eb5c2651239514d26",
+    "full_reader_directed_sha256": "9996e173d7dec81959337d5eb43e7773b8d190b4f9c18c8f547d25e10e7223a5",
+    "actual_reader_plus_port_model_sha256": "d949997a091109c8307814ad42d703fa59334e388b695326c78201d6fb51c0f2",
+    "model_matches_vendor_same_cycle_test": true,
+    "model_matches_exact_reader_address_samples_and_cycles": true,
+    "scope": "leaf and reader-only tests, no whole-board replay"
+  },
+  "full_board_top_lint": {
+    "exit": 0,
+    "log_sha256": "0b5754259ddd200c1c5cfa3334a6f1469830cc87ab0ab95b93e52d8a91ed5413"
+  },
+  "native_model_waits_for_slot": true,
+  "candidate_fit_dispatched": false,
+  "physical_hardware_verified": false
+}

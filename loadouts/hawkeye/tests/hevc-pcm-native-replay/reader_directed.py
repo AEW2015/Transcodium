@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from replay import RECIPES, P8_VARIANTS, ROW_PIN, checked, digest, helper, identity
+from replay import RECIPES, P8_VARIANTS, ROW_PIN, checked, digest, explicit_ram_model, helper, identity
 
 
 HERE = Path(__file__).resolve().parent
@@ -15,15 +15,16 @@ MODULE = "hevc_uhd_cu_reader_pack4"
 MODES = ("clean", "rresp", "rlast", "descriptor", "reset-cancel")
 
 
-def compare(verilator, baseline, candidate, output):
+def compare(verilator, baseline, candidate, output, ram_models):
     output.mkdir()
     case = checked(HERE / "rtl/reader_tb.cpp", "3276d78fb61d75e0e596ac89b3bc7953267b8dedbe3f20d9884d2cadd2234574")
     record = {}
     for variant, source in (("baseline", baseline), ("row_memory", candidate)):
         work = output / variant
         work.mkdir()
+        models = [] if variant == "baseline" else ram_models
         build = [str(verilator), "--cc", "--exe", "--build", "--assert", "-j", "1", "-Wno-fatal",
-                 "--top-module", MODULE, "--Mdir", str(work / "obj"), str(source), str(case)]
+                 "--top-module", MODULE, "--Mdir", str(work / "obj"), str(source), *map(str, models), str(case)]
         helper.run_logged(build, work, work / "compile.log", helper.verilator_environment(verilator))
         app = work / "obj" / f"V{MODULE}"
         record[variant] = {"source_sha256": digest(source), "binary_sha256": digest(app), "cases": {}}
@@ -57,4 +58,5 @@ if __name__ == "__main__":
     relative = f"codec-rtl/{MODULE}.sv"
     baseline = checked(RECIPES / (prefix + "row-register") / relative, ROW_PIN)
     candidate = checked(RECIPES / (prefix + args.variant) / relative, identity("avc", args.variant)[1])
-    compare(helper.resolve_tool(args.verilator), baseline, candidate, args.output.resolve())
+    compare(helper.resolve_tool(args.verilator), baseline, candidate, args.output.resolve(),
+            explicit_ram_model(args.variant))

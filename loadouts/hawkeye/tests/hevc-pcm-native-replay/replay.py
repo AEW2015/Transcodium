@@ -23,6 +23,8 @@ COMMON_PINS = {"ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a
                "arria10_pr_avmm_bfm.sv": "5a8e2cc16b4d28e0cddbd5ee04dc74cd7a98c60e386ab6d9af61faff3d8b786c"}
 ROW_PIN = "d15583d00eea28ced947a954f78e5ee64673c55665fe7f20459a9d72e4d6a958"
 P8_VARIANTS = {
+    "explicit-m20k": ("bfb8ea204cff1c1493be81f1c1f5ba5e174f87579f1e62b999327449587d8eeb",
+                        "4eb8290dea7f308a2564ffb5c006e02132688be48f4d5b48694886044ab4bc29"),
     "row-memory": ("096654c473297f242bdb03c88016176c82369d3ca3401ddac4c6bff2f7085189",
                    "c5c6eb04ffe723d48bcee6fa3f79dabd131ba20877c6799c151acb29018fa0de"),
     "octet-read": ("75170877ada9f1ab5ba5c1c2dc5662a381e3f0488bd430dd10b95a7c40244d33",
@@ -32,6 +34,7 @@ P9_VARIANTS = {
     "octet-read": ("60a0061168f41f74764e24192eda586058c2f4470d809ae389e0076968b4d5cb",
                    "dec43f22ec4a2b552be8fb08ab9b6c98e07b5eae9f009a66122ab7ce40a9e1f0"),
 }
+BANK_B_VARIANTS = {"octet-read", "explicit-m20k"}
 BANK_B_PROBE_PIN = "4d37f0014d7e2283ad10279e136c7fe8ed3e0889d1f726a7ae41e8593e7e0ce7"
 BANK_B_MARKER = "NATIVE_P{persona}_INACTIVE_BANK_PASS pio_read=1 pio_write=1 h2c=7 c2h=7"
 I420_SHA = "de543fc514c039e090542f15bb4b45b41aeddeb3ef6f9924c0e2aabdb9da84e0"
@@ -120,6 +123,13 @@ def fixture(route, oracles):
     return pins
 
 
+def explicit_ram_model(variant):
+    if variant == "explicit-m20k":
+        return [checked(HERE / "rtl/altsyncram_row_model.sv",
+                        "bc63fa5b9b114b6b28dff9ba1f64e675fddf23d24d758216d0ae09b0e11460e6")]
+    return []
+
+
 def prepare_model(output, route, oracles, rows, variant="row-register"):
     persona, _, extension, _ = BASES[route]
     output.mkdir(parents=True)
@@ -144,7 +154,7 @@ def prepare_model(output, route, oracles, rows, variant="row-register"):
             require(source.count(old) == 1, "fixed board harness text differs")
             source = source.replace(old, new)
     require(f"HEVC_DUPLEX_IDENTIFIED persona={persona}" in source, "fixture persona differs from model")
-    if variant == "octet-read":
+    if variant in BANK_B_VARIANTS:
         probe = checked(HERE / "rtl/bank_b_probe.svh", BANK_B_PROBE_PIN).read_text()
         anchor = "        posts_before = payload_posts;\n        reads_before = read_requests;\n"
         marker = BANK_B_MARKER.format(persona=8)
@@ -159,7 +169,7 @@ def score(transcript, capture, rows, route, ffmpeg, dec265, ldecod=None, variant
     text = transcript.read_text()
     persona, _, extension, fixture_pin = BASES[route]
     base, _ = identity(route, variant)
-    if variant == "octet-read":
+    if variant in BANK_B_VARIANTS:
         helper.one_match(rf"^{BANK_B_MARKER.format(persona=persona)}$", text)
     helper.one_match(rf"^HEVC_DUPLEX_IDENTIFIED persona={persona} ns=\d+$", text)
     helper.one_match(r"^HAWKEYE_HEVC_NATIVE_DUPLEX_EXACT frames=24 read_tlps=\d+ payload_posts=\d+ transactions=\d+$", text)
@@ -215,7 +225,7 @@ def score(transcript, capture, rows, route, ffmpeg, dec265, ldecod=None, variant
             "maximum_c2h_fetch_ack_ns": phase_max(events["C2H_START"], exact), "maximum_waiting_at_release": backlog,
             "misses_50ms": misses, "modeled_pace_pass": fps > 30 and misses == 0 and backlog <= 2,
             "old_lease_overlap": overlap, "stock_i420_sha256": stock,
-            "inactive_bank_rejection_checked": variant == "octet-read",
+            "inactive_bank_rejection_checked": variant in BANK_B_VARIANTS,
             "absolute_time_ns": events | {"RELEASE": releases}}
 
 
@@ -256,6 +266,7 @@ def main():
         project, out, oracles, recipes = [path.resolve() for path in (args.project, args.output, args.oracles, args.recipes)]
         sources, recipe_pin = check_project(project, recipes, args.route, args.variant)
         rows = fixture(args.route, oracles)
+        ram_models = explicit_ram_model(args.variant)
         staged = prepare_model(out, args.route, oracles, rows, args.variant)
         if args.verify_only:
             print(out / "board_tb.sv")
@@ -266,7 +277,7 @@ def main():
         memory = checked(HERE / "rtl/memory.sv", "4c1fad013e0883f77385c87f07c8e4f57eb1bd6931a619e08b2ff2c9c31e70de")
         command = [str(tool), "--binary", "-j", str(args.jobs), "--timing", "--assert", "-Wno-fatal",
                    "--top-module", "hawkeye_pio_replay_tb", "--Mdir", str(obj), "-CFLAGS", "-O2", f"-I{out}",
-                   *sources, str(other[0]), str(memory), str(other[1]), str(out / "board_tb.sv")]
+                   *sources, *map(str, ram_models), str(other[0]), str(memory), str(other[1]), str(out / "board_tb.sv")]
         helper.run_logged(command, project, out / "build.log", helper.verilator_environment(tool))
         capture = out / ("capture." + BASES[args.route][2])
         transcript = out / "run.log"
