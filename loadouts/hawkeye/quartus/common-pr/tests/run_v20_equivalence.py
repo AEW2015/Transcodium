@@ -40,7 +40,7 @@ def run(args):
     with tempfile.TemporaryDirectory(prefix='hawkeye-v20-equivalence-') as temporary:
         scratch = Path(temporary)
         mailbox = 'hawkeye_native_dma_mailbox.sv'
-        baseline = source('v19', mailbox).read_text()
+        baseline = source('v20-r4' if candidate == 'v20-r5' else 'v19', mailbox).read_text()
         reference = scratch / 'application_reference.sv'
         reference.write_text(rename_once(baseline, 'module hawkeye_native_dma_mailbox (',
                                          'module hawkeye_native_dma_mailbox_v19 ('))
@@ -49,12 +49,17 @@ def run(args):
                    '-o', str(program)]
         if args.ivl:
             compile += ['-B', str(args.ivl.resolve(strict=True))]
-        tb = 'v20_r4_capture_equivalence_tb.sv' if candidate == 'v20-r4' else 'v20_capture_equivalence_tb.sv'
+        if candidate in ('v20-r4', 'v20-r5'):
+            tb = candidate.replace('-', '_') + '_capture_equivalence_tb.sv'
+        else:
+            tb = 'v20_capture_equivalence_tb.sv'
         files = (TESTS / tb, reference, source(candidate, mailbox),
                  source(candidate, 'prepared/pcie/native_sg_writer.sv'))
         execute(compile + list(map(str, files)), scratch)
         output = execute([args.vvp, str(program)], scratch)
         coverage = COVERAGE.replace('RX103,', 'RX101,RX103,') if candidate == 'v20-r4' else COVERAGE
+        if candidate == 'v20-r5':
+            coverage = 'V20_CAPTURE_BITS_BOTH_VALUES RX101,RX103,RX107,RX131,RX133,RX134,RX142,RX145'
         if not REPLAY.search(output) or coverage not in output:
             raise ValueError('V20 capture coverage differs from the checked replay')
         print('\n'.join(line for line in output.splitlines() if line.startswith('V20_')))
@@ -62,7 +67,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', choices=('v20', 'v20-r2', 'v20-r3', 'v20-r4'), default='v20')
+    parser.add_argument('--profile', choices=('v20', 'v20-r2', 'v20-r3', 'v20-r4', 'v20-r5'), default='v20')
     parser.add_argument('--shared-repo', type=Path, default=REPOSITORY)
     parser.add_argument('--iverilog', default='iverilog')
     parser.add_argument('--vvp', default='vvp')

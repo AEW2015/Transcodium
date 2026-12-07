@@ -15,6 +15,7 @@ These source profiles target HawkEye PCB 5B23 with Arria 10 FPGA `10AX048E4F29E3
 | `v20-r2` | `26152833f258dbe74afbc19208bc5d4e812deef51815dad3b4dcfb9ec5db1516` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 | `v20-r3` | `99ba55b99dc574cb0f3c1be0fd06de7151e93b24698be064c8d72e22d8299ee1` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 | `v20-r4` | `a69d216d1702235c02a61cc54326d3eeb681fd94b17be1fa5c9cd1483410c973` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
+| `v20-r5` | `64829d491b9ee97c13d1db75246f5ee6e6de876a98d5784303b68e95ce9f2ce7` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 
 The Quartus revisions are `hawkeye_prores_av1_fit`, `prores_av1_impl`, `hevc_av1_impl` and `hevc_av1_1440_impl`. V13 registers all four. The default V14 through V20 projects register the static base and both 1080p implementations. `--geometry-1440` adds the matching 1440p implementation. All seven optional 1440p implementations have been materialized and linted. The V15 base assembled with −0.225 ns worst setup slack. The V16 source stages the Bank A raster token and moves PCIe captures at bits 145 and 154. The V17 source narrows ProRes LEVEL feedback and places eleven PCIe RX capture registers. The V18 source updates four PCIe capture positions and preserves the V17 data path and SDC. V19 isolates the Bank A PIO read payload register from host admission and updates four PCIe captures. V20 updates seven PCIe capture locations and preserves the V19 Bank A reply logic and timing constraints. A timing-qualified base and its newly exported static QDB and masks are required before assembling matched partial images. [V13 fit receipt](../../../../benchmarks/hawkeye/pr-common-v13-fit.json) · [V14 fit receipt](../../../../benchmarks/hawkeye/pr-common-v14-fit.json) · [V15 fit receipt](../../../../benchmarks/hawkeye/pr-common-v15-fit.json) · [V16 source audit](../../../../benchmarks/hawkeye/pr-common-v16-source-audit.json)
 
@@ -200,4 +201,26 @@ python3 tests/run_v20_r4_mailbox_equivalence.py \
   "$V20_R3_BUILD/inputs/common/shell/hawkeye_control_mailbox.sv" \
   "$V20_R4_BUILD/inputs/common/shell/hawkeye_control_mailbox.sv" \
   "$V20_R4_BUILD/inputs/common/hawkeye_frame_pkg.sv"
+```
+
+## V20 R5 PCIe capture follow-up
+
+R4 removed the static mailbox timing path, and its RX101 and LTSSM0
+captures passed. R5 moves RX142, RX145, and RX131 to measured donor sites.
+It gives RX107 one capture register with replication disabled, so both
+consumers use the same sampled bit on the same cycle. The source proof
+checks all 4,096 BAR offsets in both TLP formats, normal and malformed
+SG writes, TX stalls, and offline and link-loss behavior.
+[R4 routed evidence](../../../../benchmarks/hawkeye/pr-common-v20-r4-fit.json)
+[R5 donor evidence](v20-r5/donor-ledger.json)
+
+R5 requires a new fit and its own static export. Check actual postroute
+capture pins and every alias, including RX145, whose donor measurements
+changed with the packed endpoint pin.
+
+```sh
+python3 prepare.py v20-r5 "$ASSETS" "$V20_R5_BUILD"
+python3 prepare.py v20-r5 "$ASSETS" "$V20_R5_P10_BUILD" --geometry-1440
+python3 tests/check_geometry_profile.py "$ASSETS" --profile v20-r5
+python3 tests/run_v20_equivalence.py --profile v20-r5
 ```
