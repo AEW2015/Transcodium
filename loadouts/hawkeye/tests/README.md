@@ -15,6 +15,7 @@ Add `--assets "$ASSETS"` and provide Verilator to run the exact fitted P1 PIO-of
 | 1080p and UHD HEVC → AV1 native models | [Full-board HEVC RTL replay and capture scorer](hevc-native-replay/README.md) | Exact 24-picture synthetic GOP inputs and output oracles, timestamp checks and independent AV1 decoding |
 | 1080p HEVC → AVC and HEVC native models | [Registered Bank A row replay](hevc-pcm-native-replay/README.md) | Exact 24-picture PCM outputs, matched DDR and PCIe timing boundaries, and stock decode against pinned local PCM oracles |
 | ProRes → AVC native model | [Mixed-camera and fault replays](p3-native-replay/README.md) | Byte-exact mixed outputs and same-slot recovery with locally supplied, checked camera fixtures |
+| AVC → AV1 camera replay | [Local camera model runner](run_avc_camera_replay.py) | Twelve distinct 1080p AVC I_PCM inputs derived from camera video, exact AV1 model comparison and decoded quality |
 | Common PR static shell | [V13–V18 source builds and SG, BAR and ProRes comparisons](../quartus/common-pr/README.md) | Preserved per-revision inputs, 18,150 V17 capture comparison cycles and 145 checked ProRes vectors |
 | Common PR 1440p HEVC to AV1 | [V14–V18 persona 10 source materialization and test](../quartus/common-pr/README.md#materialize-a-source-project) | 11 vendor asset hashes and the 1440p route, CABAC include and AV1 ROM pins |
 | Physical JTAG and serial BAR0 | [Portable board replay](board/README.md) | Explicit endpoint and image selection, exact encoded receipts, board lock and optional SRAM restoration |
@@ -47,6 +48,18 @@ python3 "$REPO/loadouts/hawkeye/tests/run_hevc_quality_baseline.py" \
 The same baseline command accepts a single 24-picture GOP group from a new HEVC → AV1 board or model capture. Keep the committed baselines fixed for timing, transport and refactor changes. When an intentional codec change alters the reference, publish the new decoded hashes, source-relative scores and bitrate on the same fixtures. [Physical quality baselines](../../../benchmarks/hawkeye/physical-output-quality-diagnostics.json)
 
 For the 40 Hz ProRes → AV1 development replay, verify the complete capture with `p1-native-replay/run.py score`. Take its first six pictures, which occupy 26,854 bytes in the frozen high-detail fixture. Decode those bytes with dav1d and libaom. Use `scaled.i420` from the high-detail fixture generator as the reference, and pass `--fps 40 --elementary-bytes 26854` to the scorer. The receipt pins the capture, reference and both decoded results. [ProRes replay commands](p1-native-replay/README.md) · [Reference generator](../transcoder/codec/detail_fixture.py) · [Measured development baseline](../../../benchmarks/hawkeye/prores-av1-1080-native-high-detail-model-quality.json)
+
+### Local AVC camera replay
+
+Use `run_avc_camera_replay.py` with the archived P5 native Verilator model and standalone AV1 encoder executable. The runner checks their hashes, selects 12 display-order source pictures, scales them to limited-range 1080p I420, and packages them as AVC Constrained Baseline I_PCM. It verifies that this input adaptation preserves every normalized sample. The P5 model checks the restricted AV1 bytes against the standalone oracle at a 32 Hz release cadence. The receipt includes the decoded quality metrics and hashes for both independent AV1 decoders. Keep the source and derived media in the local working directory. [Archived P5 model provenance](../../../benchmarks/hawkeye/avc-av1-1080-native-p-skip-rtl.json)
+
+```sh
+python3 "$REPO/loadouts/hawkeye/tests/run_avc_camera_replay.py" \
+  "$CAMERA_VIDEO" "$NEW_OUTPUT" --frame-step 36 --ffmpeg "$FFMPEG" --verilator "$VERILATOR" \
+  --native-model "$P5_NATIVE_MODEL" --av1-oracle "$STANDALONE_AV1_MODEL"
+```
+
+The Sony direct-ingress probe separately uses the untouched 4K H.264 access unit to verify unsupported-header handling and recovery with an accepted control. [Original camera parser test](p5-avc-ingress/README.md) · [Sony model receipt](../../../benchmarks/hawkeye/sony-a7c-avc-av1-1080-model-quality.json)
 
 Audit the archived AVC and HEVC PCM fixtures with FFmpeg's `trace_headers` filter. The fixture root contains the original manifest and output packet bundles. The audit checks packet and stream hashes, reports SPS and VUI signaling, and calculates VCL and Annex B rates at the stated picture cadences. Omit `--fixture` to audit all twelve bundles. [Recorded cadence audit](../../../benchmarks/hawkeye/pcm-annexb-cadence.json)
 
