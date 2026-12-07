@@ -1,7 +1,7 @@
 {
   "bad_asset_rejected_before_output": true,
   "hardware_run": false,
-  "manifest_sha256": "ef85c8801c44de20379f394940bdfbccc215e1354b0ac5aed3675bc92e050c40",
+  "manifest_sha256": "fb38e215e49ad9932e48c699921556d9af513a00cb11022f04cf86a9a2da7027",
   "ordered_source_reconciliation": {
     "v13:hawkeye_prores_av1_fit": {
       "implicit_source_pins_checked": 1,
@@ -207,6 +207,64 @@
         "original_qsf_sha256": "8143307fc4e08e482ce9ccd256a1bb700b4b8d377562b3009ac88232c5ee0f07",
         "relocated_operands": 69,
         "whole_top_stub_lint_sha256": "64dfc0fef2c1bf69b2ef3b71be8946f10ffce3889ce904dde40da04e3dec079e"
+      }
+    }
+  },
+  "v17_portable": {
+    "all_external_vendor_assets_verified": 11,
+    "bad_asset_rejected_before_output": true,
+    "base_id": "93e359295686649845de5913cd1344df28aaf1943531d33e6d0e0b670abcb30d",
+    "hardware_run": false,
+    "qualified_qdb_imported": false,
+    "scope": "Exact V17 portable static plus three implementation revisions, source-only and vendor-stub whole-top lint",
+    "source_audit_sha256": "4d9a382024cbe8cbc83160a96e060c60233b45919dab92abf8b06d133d47ca65",
+    "source_seal_sha256": "bfffa56007b5288bb9ef5ba9b93d0f14ab209aaa50bce0cbbc3c516cebfc3486",
+    "timing_measured": false,
+    "unchanged_prior_materializations": [
+      "v13",
+      "v14",
+      "v14-p10",
+      "v15",
+      "v15-p10",
+      "v16",
+      "v16-p10"
+    ],
+    "verified_revisions": {
+      "hawkeye_prores_av1_fit": {
+        "matching_file_operands": 91,
+        "ordered_qsf_lines": 529,
+        "original_direct_pins": 93,
+        "original_qsf_sha256": "710c2837290ffa03ce9866ac01b92e7db21c4c21d9d1449913e5a58cf737e302",
+        "portable_qsf_sha256": "2ea673f3c2085f5401e1382a9a7001fd1de7fcf3533f0b3b05ed2431967264cf",
+        "relocated_operands": 69,
+        "whole_top_stub_lint_sha256": "2b607ff4745f4d7707c8c0f8793b90a2ecf4563ac97767937911b99d2f7128f5"
+      },
+      "hevc_av1_1440_impl": {
+        "matching_file_operands": 70,
+        "ordered_qsf_lines": 509,
+        "original_direct_pins": 74,
+        "original_qsf_sha256": "08bdf8a97cff272383cde2775e702af9c9bcdca4bf1729b0dedbfef749c8cab6",
+        "portable_qsf_sha256": "a17d26b24da125c0e390b4bf865a78c898388e82ba3a0ce79a63254dcda9018c",
+        "relocated_operands": 30,
+        "whole_top_stub_lint_sha256": "5cbc984f42fbd3211979240612f5df1bd1a447133097fb69fd514ab810388aaa"
+      },
+      "hevc_av1_impl": {
+        "matching_file_operands": 70,
+        "ordered_qsf_lines": 509,
+        "original_direct_pins": 73,
+        "original_qsf_sha256": "bc494012714a66b36526b7da6394d82d8dece169775c681f82e584b3dc4f1eb5",
+        "portable_qsf_sha256": "9b7f4d899a0715fcb5e950b086883e2b8023597de5cd22d7872cfadff339d4f6",
+        "relocated_operands": 55,
+        "whole_top_stub_lint_sha256": "5dd5402a6a08c43e7fac69a9de211db7bea8464b12cc54c3d29ca6f9ff3924f9"
+      },
+      "prores_av1_impl": {
+        "matching_file_operands": 91,
+        "ordered_qsf_lines": 529,
+        "original_direct_pins": 93,
+        "original_qsf_sha256": "d87780a27bf722223d2fc7fcbd29bf23b10733b7ab8cbf829b65c358962fceb7",
+        "portable_qsf_sha256": "db97da46939251fc5285ba069777a01e60d43840ee1280f1db998c33619934fe",
+        "relocated_operands": 69,
+        "whole_top_stub_lint_sha256": "ecba4541a58f1e06fecc59b9445cddf52b0a13ec4689046f050edc3caab238b6"
       }
     }
   }
