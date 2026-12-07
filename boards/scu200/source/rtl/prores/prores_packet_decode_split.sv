@@ -12,6 +12,7 @@ module prores_packet_decode_split #(
     parameter bit PARALLEL_PASSES = 0,
     parameter bit BUFFER_PAYLOAD = 0,
     parameter bit TRACE_BLOCK = 0,
+    parameter bit TRACE_SLICE = 0,
     parameter bit PROFILE_ACTIVITY = 0
 ) (
     input logic clk, reset,
@@ -35,7 +36,8 @@ module prores_packet_decode_split #(
     input logic [5:0] trace_index,
     output logic [31:0] trace_word,
     output logic [1:0] trace_seen,
-    output wire [4:0] profile_activity
+    output wire [4:0] profile_activity,
+    output logic [255:0] slice_fault
 );
     localparam int LANE_BITS = LANES > 1 ? $clog2(LANES) : 1;
     localparam int COUNT_BITS = $clog2(2*LANES+1);
@@ -185,11 +187,45 @@ module prores_packet_decode_split #(
         .transform_status, .transform_release_valid(release_valid), .transform_release_ready(release_ready)
     );
 
+    wire [LANES-1:0][127:0] lane_io_trace;
+    if (TRACE_SLICE) begin : first_failed_slice
+        slice_t descriptor [LANES];
+        logic [LANES-1:0] failed;
+        for (genvar lane = 0; lane < LANES; lane++) begin : observe_lane
+            assign failed[lane] = lane_done_valid[lane] && lane_status[lane] != 0;
+            always_ff @(posedge clk)
+                if (lane_start_valid[lane] && lane_start_ready[lane])
+                    descriptor[lane] <= slice_t'(lane_desc[lane]);
+        end
+
+        always_ff @(posedge clk) begin
+            if (reset || (frame_valid && frame_ready)) begin
+                slice_fault <= '0;
+            end else if (!slice_fault[31]) begin
+                // Higher-priority assignment wins if two workers fail simultaneously.
+                for (int lane = LANES - 1; lane >= 0; lane--) begin
+                    if (failed[lane]) begin
+                        slice_fault[31:0] <= {1'b1, 2'(lane), lane_status[lane], 11'd0,
+                                              descriptor[lane].slice_index};
+                        slice_fault[63:32] <= {2'd0, descriptor[lane].mb_width,
+                                               descriptor[lane].mb_y, descriptor[lane].mb_x};
+                        slice_fault[95:64] <= {descriptor[lane].cr_bytes, 6'd0,
+                                               descriptor[lane].qscale};
+                        slice_fault[127:96] <= {descriptor[lane].cb_bytes, descriptor[lane].y_bytes};
+                        slice_fault[255:128] <= lane_io_trace[lane];
+                    end
+                end
+            end
+        end
+    end else begin : no_failed_slice
+        assign slice_fault = '0;
+    end
+
     for (genvar lane = 0; lane < LANES; lane++) begin : worker
         wire slice_t desc = slice_t'(lane_desc[lane]);
         prores_buffered_coeff_slice #(
             .BUFFER_BYTES(BUFFER_BYTES), .READ_CLEAR(READ_CLEAR),
-            .STREAM_CAPTURE(STREAM_CAPTURE), .DIRECT_STREAM(DIRECT_STREAM)
+            .STREAM_CAPTURE(STREAM_CAPTURE), .DIRECT_STREAM(DIRECT_STREAM), .TRACE_SLICE(TRACE_SLICE)
         ) entropy (
             .clk, .reset(sub_reset), .start_valid(lane_start_valid[lane]), .start_ready(lane_start_ready[lane]),
             .start_bank(lane_bank[lane]), .mb_width(desc.mb_width),
@@ -198,7 +234,8 @@ module prores_packet_decode_split #(
             .in_last(worker_end), .in_data(worker_data), .in_ready(lane_in_ready[lane]),
             .status_valid(lane_done_valid[lane]), .status_ready(lane_done_ready[lane]), .status(lane_status[lane]),
             .read_enable(transform_read && active_lane == LANE_BITS'(lane)),
-            .read_bank(transform_read_bank), .read_row(transform_row), .read_levels(lane_levels[lane])
+            .read_bank(transform_read_bank), .read_row(transform_row), .read_levels(lane_levels[lane]),
+            .slice_io_trace(lane_io_trace[lane])
         );
     end
 

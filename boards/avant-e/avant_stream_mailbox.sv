@@ -9,6 +9,7 @@ module avant_stream_mailbox #(
     parameter int INPUT_BYTES = 8192,
     parameter bit TRACE_BLOCK = 0,
     parameter bit PROFILE = 0,
+    parameter int PROFILE_WORDS = 10,
     parameter int USB_PACKET_WORDS = 128,
     parameter int MAX_PICTURE_BYTES = 0
 ) (
@@ -170,7 +171,7 @@ module avant_stream_mailbox #(
                         flags <= {1'b0, codec_online, 3'b0};
                         state <= TRACE;
                     end else if (descriptor_ok && profile_request) begin
-                        output_count <= 14'd40;
+                        output_count <= 14'(PROFILE_WORDS * 4);
                         flags <= {1'b0, codec_online, 3'b0};
                         state <= STATS;
                     end else if (descriptor_ok && rx_data[17]) begin
@@ -225,7 +226,7 @@ module avant_stream_mailbox #(
                     end
                 end
                 TRACE: if (send && tx_at == 64) state <= PAD;
-                STATS: if (send && tx_at == 9) state <= PAD;
+                STATS: if (send && tx_at == 12'(PROFILE_WORDS - 1)) state <= PAD;
                 PAD: if (send) begin
                     output_word <= 0;
                     if (tx_at == 12'(PAYLOAD_WORDS - 1)) state <= FOOTER;

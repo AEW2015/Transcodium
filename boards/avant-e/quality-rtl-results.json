@@ -1045,5 +1045,123 @@
       ]
     },
     "status_encoding": "The packet decoder prefixes worker status bits with binary 10. Packet status 10 is worker status 2. Packet status 11 is worker status 3."
+  },
+  "av11_first_slice_trace": {
+    "command": "AVANT_AV11_SLOW_LINK=1 bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_buffered3_diag FIXTURE OUTPUT",
+    "simulation": {
+      "exact_generated_frames": 3,
+      "exact_camera_frames": 24,
+      "camera_av1_sha256": "2aca66371c224706df59d32998ff578a3217b1ab7c868257fa7070f56c1c57e2",
+      "camera_decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "injected_slice_fault": {
+        "index": 0,
+        "written": 445,
+        "read_requests": 320,
+        "entropy_bytes": 318,
+        "prefix_crcs_match": true
+      },
+      "descriptor_and_prefix_reference_checks": {
+        "generated": 4050,
+        "Boat": 4050
+      }
+    },
+    "timing": {
+      "profile": "prores_av1_buffered3_diag",
+      "system_clock_mhz": 100,
+      "worst_setup_slack_ns": 0.104,
+      "worst_hold_slack_ns": 0.016,
+      "timing_errors_by_corner": [
+        0,
+        0,
+        0
+      ],
+      "constraint_coverage_percent": 99.7379
+    },
+    "hardware": {
+      "sram_load_verified": true,
+      "image_sha256": "527ac9a731423c54bb3bde6dc5dd8fe7dedd21703651c945b19bfa30f72c79d8",
+      "link_mbps": 5000,
+      "generated": {
+        "replays": 3,
+        "packet_and_write_prefix_crc_matches": 3,
+        "entropy_prefix_crc_mismatches": 3,
+        "slice_worker_status_counts": {
+          "3": 1,
+          "2": 2
+        },
+        "first_picture": {
+          "input_crc32": "82b4de8a",
+          "index": 0,
+          "lane": 0,
+          "worker_status": 3,
+          "mb_x": 0,
+          "mb_y": 0,
+          "mb_width": 8,
+          "qscale": 5,
+          "plane_bytes": [
+            7,
+            4,
+            4
+          ],
+          "written_bytes": 15,
+          "read_requests": 6,
+          "entropy_bytes": 4,
+          "write_crc32": "30bc5cad",
+          "entropy_crc32": "b05db415",
+          "write_reference_crc32": "30bc5cad",
+          "write_matches_source": true,
+          "entropy_reference_crc32": "2845c70f",
+          "entropy_matches_source": false,
+          "descriptor_matches_source": true,
+          "entropy_prefix_hex_from_crc32": "00008fff",
+          "reference_prefix_hex": "041f8fff"
+        }
+      },
+      "camera": {
+        "replays": 24,
+        "packet_and_write_prefix_crc_matches": 24,
+        "entropy_prefix_crc_mismatches": 24,
+        "slice_worker_status_counts": {
+          "2": 16,
+          "3": 8
+        },
+        "first_picture": {
+          "input_crc32": "d3b626f2",
+          "index": 8,
+          "lane": 2,
+          "worker_status": 2,
+          "mb_x": 64,
+          "mb_y": 0,
+          "mb_width": 8,
+          "qscale": 10,
+          "plane_bytes": [
+            9,
+            4,
+            5
+          ],
+          "written_bytes": 18,
+          "read_requests": 11,
+          "entropy_bytes": 9,
+          "write_crc32": "663103d2",
+          "entropy_crc32": "02fb1d55",
+          "write_reference_crc32": "663103d2",
+          "write_matches_source": true,
+          "entropy_reference_crc32": "3bf28af1",
+          "entropy_matches_source": false,
+          "descriptor_matches_source": true
+        }
+      },
+      "restored_avc_control": {
+        "first_programming_attempt": "CRAM verification failed",
+        "retry_sram_load_verified": true,
+        "image_sha256": "a55beee99bc8aff03311bc567953b65898f372baecf860de9161e4ee94967189",
+        "truncated_rejected": true,
+        "exact_outputs": 2,
+        "verified_visible_samples": 6220800
+      }
+    }
   }
 }

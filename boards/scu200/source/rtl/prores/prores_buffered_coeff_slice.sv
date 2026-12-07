@@ -9,6 +9,7 @@ module prores_buffered_coeff_slice #(
     parameter bit READ_CLEAR = 0,
     parameter bit STREAM_CAPTURE = 0,
     parameter bit DIRECT_STREAM = 0,
+    parameter bit TRACE_SLICE = 0,
     localparam int BANK_BITS = BANKS > 1 ? $clog2(BANKS) : 1
 ) (
     input logic clk, reset,
@@ -26,7 +27,8 @@ module prores_buffered_coeff_slice #(
     input logic read_enable,
     input logic [BANK_BITS-1:0] read_bank,
     input logic [8:0] read_row,
-    output logic [7:0][15:0] read_levels
+    output logic [7:0][15:0] read_levels,
+    output wire [127:0] slice_io_trace
 );
     localparam int ADDR_BITS = $clog2(BUFFER_BYTES);
     typedef enum logic [2:0] {IDLE, CAPTURE, START, DECODE, DRAIN, RESULT} state_t;
@@ -62,8 +64,57 @@ module prores_buffered_coeff_slice #(
         : capture_open && write_cursor < slice_bytes;
     assign status_valid = state == RESULT;
 
+    wire write_byte = accept_byte && state != DRAIN;
+    wire entropy_take = state == DECODE && (spill_valid || read_valid) && entropy_in_ready;
+    wire [7:0] entropy_byte = spill_valid ? spill_byte : read_byte;
+
+    if (TRACE_SLICE) begin : slice_io
+        function automatic logic [31:0] crc_byte(input logic [31:0] crc, input logic [7:0] data);
+            logic [31:0] value;
+            value = crc ^ 32'(data);
+            for (int bit_index = 0; bit_index < 8; bit_index++)
+                value = (value >> 1) ^ (value[0] ? 32'hedb88320 : 32'd0);
+            return value;
+        endfunction
+
+        logic write_pending, read_pending;
+        logic [7:0] write_data, read_data;
+        logic [31:0] write_crc, read_crc;
+        logic [15:0] written, consumed;
+        // Include any byte captured on the cycle that produced the lane error.
+        wire [31:0] write_result = write_pending ? crc_byte(write_crc, write_data) : write_crc;
+        wire [31:0] read_result = read_pending ? crc_byte(read_crc, read_data) : read_crc;
+        assign slice_io_trace = {~read_result, ~write_result, 16'd0, consumed, 16'(read_cursor), written};
+
+        always_ff @(posedge clk) begin
+            if (reset || (start_valid && start_ready)) begin
+                write_crc <= '1;
+                read_crc <= '1;
+                write_pending <= 0;
+                read_pending <= 0;
+                written <= 0;
+                consumed <= 0;
+            end else begin
+                write_pending <= write_byte;
+                read_pending <= entropy_take;
+                write_crc <= write_result;
+                read_crc <= read_result;
+                if (write_byte) begin
+                    write_data <= in_data;
+                    written <= written + 1'b1;
+                end
+                if (entropy_take) begin
+                    read_data <= entropy_byte;
+                    consumed <= consumed + 1'b1;
+                end
+            end
+        end
+    end else begin : no_slice_io
+        assign slice_io_trace = '0;
+    end
+
     always_ff @(posedge clk) begin
-        if (accept_byte && state != DRAIN)
+        if (write_byte)
             compressed[write_cursor[ADDR_BITS-1:0]] <= in_data;
         if (request_byte)
             read_byte <= compressed[read_cursor[ADDR_BITS-1:0]];
@@ -76,7 +127,7 @@ module prores_buffered_coeff_slice #(
         .y_bytes(saved_y), .cb_bytes(saved_cb), .cr_bytes(saved_cr),
         .in_valid(DIRECT_STREAM ? feed_entropy && in_valid : state == DECODE && (spill_valid || read_valid)),
         .in_last(DIRECT_STREAM ? in_last : (spill_valid ? spill_last : read_last)),
-        .in_data(DIRECT_STREAM ? in_data : (spill_valid ? spill_byte : read_byte)),
+        .in_data(DIRECT_STREAM ? in_data : entropy_byte),
         .in_ready(entropy_in_ready),
         .status_valid(entropy_status_valid), .status_ready(1'b1), .status(entropy_status),
         .read_enable, .read_bank, .read_row, .read_levels

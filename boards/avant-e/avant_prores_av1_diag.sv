@@ -6,6 +6,7 @@ module avant_prores_av1_diag (
     input logic [7:0] in_data,
     input logic [3:0] decoder_status_code,
     input logic [27:0] decoder_diagnostics,
+    input logic [255:0] slice_fault,
     input logic [3:0] profile_index,
     output logic [31:0] profile_word,
     output logic fault_locked
@@ -97,6 +98,7 @@ module avant_prores_av1_diag (
             4: profile_word = {8'd0, geometry};
             5: profile_word = first_word;
             6: profile_word = second_word;
+            8, 9, 10, 11, 12, 13, 14, 15: profile_word = slice_fault[32*profile_index[2:0]+:32];
             default: profile_word = 0;
         endcase
     end

@@ -102,9 +102,10 @@ module avant_prores_stream #(
     wire picture_committed;
     wire [3:0] decoder_status_code;
     wire [27:0] decoder_diagnostics;
+    wire [255:0] slice_fault;
     avant_stream_mailbox #(
         .ROUTE(AV1 ? 32'h31315641 : 32'h31525641), // AV11 / AVR1
-        .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE || AV1_DIAG),
+        .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE || AV1_DIAG), .PROFILE_WORDS(AV1_DIAG ? 16 : 10),
         .USB_PACKET_WORDS(SUPERSPEED || PRORES_AV1_SUPERSPEED || BUFFERED_AV1 ? 256 : 128),
         .MAX_PICTURE_BYTES(AV1 ? 5*1024*1024 : 0)
     ) stream_mailbox (
@@ -120,11 +121,11 @@ module avant_prores_stream #(
         .FRAME_BASE(0), .DIRECT_STREAM(!BUFFERED_AV1), .READ_CLEAR(0), .PARALLEL_PASSES(1),
         .EARLY_SCALE(AV1), .DIRECT_SUM(AV1),
         .AVC_PCM_OUTPUT(!AV1), .AVC_STRIPS(!AV1), .AVC_WIDE(WIDE), .TRACE_BLOCK(WIDE),
-        .DECODER_LANES(DECODER_LANES), .PROFILE_ACTIVITY(PROFILE)
+        .DECODER_LANES(DECODER_LANES), .PROFILE_ACTIVITY(PROFILE), .TRACE_SLICE(AV1_DIAG)
     ) codec (
         .clk, .reset(rst), .soft_reset(flush), .soft_reset_done(flush_done),
         .in_valid(s_valid), .in_last(s_last), .in_data(s_data), .in_ready(s_ready),
-        .picture_committed, .decoder_status_code, .decoder_diagnostics, .trace_index, .trace_word, .trace_seen,
+        .picture_committed, .decoder_status_code, .decoder_diagnostics, .slice_fault, .trace_index, .trace_word, .trace_seen,
         .profile_activity, .error,
         .byte_valid(raw_valid), .byte_ready(raw_ready), .byte_data(raw_data), .byte_last(raw_last), .keyframe(),
         .decoded_accept(), .decoded_data(), .scaled_accept(), .scaled_data(),
@@ -150,7 +151,7 @@ module avant_prores_stream #(
         avant_prores_av1_diag diagnostic_regs (
             .clk, .reset(rst || flush), .accept(s_valid && s_ready), .in_data(s_data), .in_last(s_last),
             .output_last(packed_valid && packed_ready && packed_last), .picture_committed,
-            .decoder_status_code, .decoder_diagnostics, .profile_index, .profile_word,
+            .decoder_status_code, .decoder_diagnostics, .slice_fault, .profile_index, .profile_word,
             .fault_locked(profile_fault_latched)
         );
     end else if (PROFILE) begin : profile_counters

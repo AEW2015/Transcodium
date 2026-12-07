@@ -7,6 +7,7 @@
 #include <iostream>
 #include <iterator>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -36,6 +37,18 @@ uint32_t crc32(const std::vector<uint8_t>& data) {
             crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
     }
     return ~crc;
+}
+
+std::pair<size_t, size_t> first_slice_payload(const std::vector<uint8_t>& input) {
+    const size_t picture = 8 + (size_t(input.at(8)) << 8) + input.at(9);
+    const size_t table = picture + 8;
+    const size_t slice_mb = size_t{1} << ((input.at(picture + 7) >> 4) & 3);
+    const size_t start = table + 2 * (240 / slice_mb) * 135;
+    const size_t payload = start + (input.at(start) >> 3);
+    const size_t end = start + (size_t(input.at(table)) << 8) + input.at(table + 1);
+    if (payload >= end || end > input.size())
+        throw std::runtime_error("invalid AV11 first-slice test fixture");
+    return {payload, end};
 }
 #endif
 
@@ -123,14 +136,15 @@ struct Bench {
     }
 
 #ifdef AV1_DIAG_TEST
-    void verify_diagnostics(const std::vector<uint8_t>& input, unsigned expected_status) {
+    void verify_diagnostics(const std::vector<uint8_t>& input, unsigned expected_status, bool worker_fault = false) {
         const auto reply = request({}, profile);
-        if (reply.flags != online || reply.payload.size() != 40 ||
+        if (reply.flags != online || reply.payload.size() != 64 ||
             reported_word(reply.payload, 0) != 0x31445641)
             throw std::runtime_error("missing AV11 diagnostic reply");
         const uint32_t status = reported_word(reply.payload, 3);
         const uint32_t required_flags = expected_status == 0 ? 0x3c0 : 0x150;
-        if ((status & 15) != expected_status ||
+        const auto actual_status = status & 15;
+        if ((worker_fault ? actual_status != 10 && actual_status != 11 : actual_status != expected_status) ||
             (status & required_flags) != required_flags ||
             (expected_status == 0 && (status & 0x30)) ||
             (expected_status != 0 && (status & 0x80)))
@@ -147,7 +161,24 @@ struct Bench {
             if (repeated.flags != online || repeated.payload != reply.payload)
                 throw std::runtime_error("AV11 fault snapshot changed without reset");
         }
-        std::cout << "AV11 diagnostics status=" << expected_status << " flags=" << status
+        const auto slice = reported_word(reply.payload, 8);
+        if (bool(slice >> 31) != worker_fault)
+            throw std::runtime_error("unexpected first slice fault availability");
+        if (worker_fault) {
+            const auto [payload, end] = first_slice_payload(input);
+            const size_t bytes = end - payload;
+            const size_t written = reported_word(reply.payload, 12) & 0xffff;
+            const size_t consumed = reported_word(reply.payload, 13) & 0xffff;
+            if ((slice & 0xffff) != 0 || ((slice >> 27) & 3) != (actual_status & 3) ||
+                written != bytes || consumed > written || consumed == 0 ||
+                reported_word(reply.payload, 14) != crc32({input.begin()+payload, input.begin()+payload+written}) ||
+                reported_word(reply.payload, 15) != crc32({input.begin()+payload, input.begin()+payload+consumed}))
+                throw std::runtime_error("first slice trace does not match accepted and consumed prefixes");
+            std::cout << "AV11 slice fault index=0 written=" << written
+                      << " requests=" << (reported_word(reply.payload, 12) >> 16)
+                      << " consumed=" << consumed << '\n';
+        }
+        std::cout << "AV11 diagnostics status=" << actual_status << " flags=" << status
                   << " bytes=" << input.size() << " crc32=" << crc32(input) << '\n';
     }
 #endif
@@ -228,6 +259,14 @@ int main(int argc, char** argv) try {
     bench.verify_diagnostics(truncated, 6); // BAD_LENGTH
 #endif
     bench.flush();
+#ifdef AV1_DIAG_TEST
+    auto invalid_entropy = read_file(argv[2]);
+    const auto [payload, end_slice] = first_slice_payload(invalid_entropy);
+    std::fill(invalid_entropy.begin() + payload, invalid_entropy.begin() + end_slice, 0xff);
+    bench.picture(invalid_entropy, true);
+    bench.verify_diagnostics(invalid_entropy, 10, true);
+    bench.flush();
+#endif
     for (int i = 2; i < argc; i += 2) {
         const auto input = read_file(argv[i]);
         const auto output = bench.picture(input);

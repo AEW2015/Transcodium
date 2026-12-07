@@ -13,10 +13,10 @@ from stream_replay import CodecRejected, Mailbox, ONLINE, PRORES_CHUNK, load_fix
 
 def diagnostics(mailbox):
     flags, payload = mailbox.exchange(profile=True)
-    if flags != ONLINE or len(payload) != 40 or payload[:4] != b"AVD1":
+    if flags != ONLINE or len(payload) not in (40, 64) or payload[:4] != b"AVD1":
         raise RuntimeError(f"Invalid AV11 diagnostic reply ({flags:#x}, {len(payload)} bytes)")
     count, crc, status, geometry = struct.unpack_from("<IIII", payload, 4)
-    return {
+    report = {
         "decoder_status": status & 15,
         "decoder_error": bool(status & 0x10),
         "video_error": bool(status & 0x20),
@@ -30,6 +30,73 @@ def diagnostics(mailbox):
         "accepted_crc32": f"{crc:08x}",
         "accepted_prefix": payload[20:20 + min(count, 8)].hex(),
     }
+
+
+    if len(payload) == 64:
+        fault, position, chroma_v, planes, io, consumed, write_crc, read_crc = struct.unpack_from(
+            "<8I", payload, 32
+        )
+        if fault >> 31:
+            report["slice_fault"] = {
+                "index": fault & 0xffff,
+                "lane": (fault >> 29) & 3,
+                "worker_status": (fault >> 27) & 3,
+                "mb_x": position & 0x1fff,
+                "mb_y": (position >> 13) & 0x1fff,
+                "mb_width": (position >> 26) & 15,
+                "qscale": chroma_v & 0x3ff,
+                "plane_bytes": [planes & 0xffff, planes >> 16, chroma_v >> 16],
+                "written_bytes": io & 0xffff,
+                "read_requests": io >> 16,
+                "entropy_bytes": consumed,
+                "write_crc32": f"{write_crc:08x}",
+                "entropy_crc32": f"{read_crc:08x}",
+            }
+    return report
+
+
+def compare_slice(packet, fault):
+    def be(offset, length):
+        return int.from_bytes(packet[offset:offset + length], "big")
+
+    picture = 8 + be(8, 2)
+    if packet[4:8] != b"icpf" or picture + 8 > len(packet) or packet[picture] >> 3 != 8:
+        raise ValueError("Unsupported ProRes trace fixture header")
+    width, height = be(16, 2), be(18, 2)
+    slice_mb = 1 << ((packet[picture + 7] >> 4) & 3)
+    mb_width = (width + 15) // 16
+    if (width, height) != (3840, 2160) or mb_width % slice_mb:
+        raise ValueError("Unsupported ProRes trace fixture geometry")
+    columns = mb_width // slice_mb
+    count = columns * ((height + 15) // 16)
+    index = fault["index"]
+    table = picture + 8
+    if index >= count or table + 2 * count > len(packet):
+        raise ValueError("Slice index is outside the reference table")
+    sizes = [be(table + 2 * entry, 2) for entry in range(index + 1)]
+    start = table + 2 * count + sum(sizes[:-1])
+    end = start + sizes[-1]
+    if not start + 6 <= end <= len(packet) or packet[start] >> 3 not in (6, 8):
+        raise ValueError("Invalid reference slice span")
+    payload_start = start + (packet[start] >> 3)
+    if payload_start >= end:
+        raise ValueError("Missing reference slice payload")
+    payload = packet[payload_start:end]
+    y, u = be(start + 2, 2), be(start + 4, 2)
+    qscale = packet[start + 1]
+    expected = {
+        "mb_x": (index % columns) * slice_mb, "mb_y": index // columns, "mb_width": slice_mb,
+        "qscale": (qscale - 96) * 4 if qscale > 128 else qscale,
+        "plane_bytes": [y, u, len(payload) - y - u],
+    }
+    for count_key, crc_key, name in [
+        ("written_bytes", "write_crc32", "write"), ("entropy_bytes", "entropy_crc32", "entropy"),
+    ]:
+        prefix = fault[count_key]
+        crc = f"{zlib.crc32(payload[:prefix]):08x}"
+        fault[f"{name}_reference_crc32"] = crc
+        fault[f"{name}_matches_source"] = prefix <= len(payload) and crc == fault[crc_key]
+    fault["descriptor_matches_source"] = all(fault[key] == value for key, value in expected.items())
 
 
 def main():
@@ -60,6 +127,11 @@ def main():
             else:
                 result = {"output_bytes": len(output), "exact": output == expected}
             result.update(diagnostics(mailbox))
+            if "slice_fault" in result:
+                try:
+                    compare_slice(source, result["slice_fault"])
+                except ValueError as error:
+                    result["slice_reference_error"] = str(error)
             result.update(index=index, input_bytes=len(source), input_crc32=f"{zlib.crc32(source):08x}",
                           input_prefix=source[:8].hex())
             print(json.dumps(result), flush=True)
