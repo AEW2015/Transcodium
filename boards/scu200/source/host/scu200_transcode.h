@@ -26,6 +26,12 @@ struct scu200_codec_limits {
     __u32 output_capacity;
 };
 
+struct scu200_avc_selftest {
+    __u32 status;
+    __u32 encoded_bytes;
+    __u32 crc32;
+};
+
 struct scu200_codec_job {
     __aligned_u64 input;
     __aligned_u64 output;
@@ -53,6 +59,10 @@ struct scu200_codec_job {
 #define SCU200_CODEC_REAP _IOWR('V', 0x54, struct scu200_codec_job)
 #define SCU200_CODEC_LIMITS _IOR('V', 0x55, struct scu200_codec_limits)
 #define SCU200_CODEC_INPUT_FORMAT _IOR('V', 0x56, __u32)
+/* Optional diagnostic. EAGAIN means pending, EOPNOTSUPP means absent. */
+#define SCU200_CODEC_AVC_SELFTEST _IOR('V', 0x57, struct scu200_avc_selftest)
+#define SCU200_AVC_SELFTEST_PASS 1U
+#define SCU200_AVC_SELFTEST_FAIL 2U
 #define SCU200_CODEC_INPUT_PRORES 0x66706369U /* FourCC "icpf" */
 
 #endif

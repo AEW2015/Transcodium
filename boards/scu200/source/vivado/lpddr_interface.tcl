@@ -2,6 +2,9 @@
 set prores [expr {$profile eq "prores"}]
 set rtl [file join $platform .. rtl]
 add_files [concat [glob $rtl/common/*.sv] [glob $rtl/$profile/*.sv]]
+if {$variant eq "avc-selftest"} {
+    add_files [list $rtl/avc/avc_pcm.sv $rtl/avc/avc_pcm_selftest.sv]
+}
 set_property BOARD_PART xilinx.com:scu200_p:part0:1.1 [current_project]
 set_property XPM_LIBRARIES {XPM_CDC XPM_MEMORY XPM_FIFO} [current_project]
 update_compile_order -fileset sources_1
@@ -9,6 +12,9 @@ update_compile_order -fileset sources_1
 source $outputs/../preset/build/block-design.tcl
 current_bd_design microblaze_v_preset
 set mover [create_bd_cell -type module -reference pcie_queued_codec_transport user_application]
+if {$variant eq "avc-selftest"} {
+    set_property CONFIG.AVC_SELFTEST 1 $mover
+}
 if {$prores} {
     set_property -dict [list CONFIG.INPUT_BASE 2147483648 CONFIG.INPUT_CAPACITY_BEATS 131072 \
         CONFIG.INPUT_SLOT_STRIDE 4194304 CONFIG.RESULT_BASE 2155872256 CONFIG.CAPACITY_BEATS 6144 \

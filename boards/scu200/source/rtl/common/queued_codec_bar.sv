@@ -4,7 +4,8 @@
 module queued_codec_bar #(
     parameter int MAX_PACKET_BYTES = 196608,
     parameter int MAX_INPUT_PACKET_BYTES = MAX_PACKET_BYTES,
-    parameter logic [31:0] INPUT_FOURCC = 32'd0
+    parameter logic [31:0] INPUT_FOURCC = 32'd0,
+    parameter bit AVC_SELFTEST = 0
 ) (
     input logic clk, reset,
     input logic platform_ready, codec_needs_independent,
@@ -46,6 +47,38 @@ module queued_codec_bar #(
     logic [63:0] now, dispatched_at [2];
     logic reset_pending, reset_counted, reset_seen, queue_error;
     logic [31:0] read_value;
+    logic [31:0] avc_status, avc_bytes, avc_crc;
+
+    if (AVC_SELFTEST) begin : avc_diagnostic
+        logic started, done, passed;
+        logic [31:0] encoded_bytes, encoded_crc;
+
+        avc_pcm_selftest test (
+            .clk, .reset, .start(!started), .busy(), .done, .passed,
+            .encoded_bytes, .encoded_crc
+        );
+
+        // The result survives queue resets. A platform reset reruns the test.
+        always_ff @(posedge clk) begin
+            if (reset) begin
+                started <= 0;
+                avc_status <= 0;
+                avc_bytes <= 0;
+                avc_crc <= 0;
+            end else begin
+                started <= 1;
+                if (done) begin
+                    avc_status <= passed ? 32'd1 : 32'd2;
+                    avc_bytes <= encoded_bytes;
+                    avc_crc <= encoded_crc;
+                end
+            end
+        end
+    end else begin : no_avc_diagnostic
+        assign avc_status = 0;
+        assign avc_bytes = 0;
+        assign avc_crc = 0;
+    end
 
     wire draining = reset_request || scheduler_quiesce;
     wire running = !reset && platform_ready && !draining;
@@ -107,6 +140,10 @@ module queued_codec_bar #(
             12'h024: read_value = MAX_INPUT_PACKET_BYTES == MAX_PACKET_BYTES ?
                                  32'd0 : 32'(MAX_INPUT_PACKET_BYTES);
             12'h028: read_value = INPUT_FOURCC;
+            12'h180: read_value = AVC_SELFTEST ? 32'h31435641 : 32'd0;
+            12'h184: read_value = avc_status;
+            12'h188: read_value = avc_bytes;
+            12'h18c: read_value = avc_crc;
             default: begin
                 if (cq_address && mmio_address[1:0] == 0 && cq_visible && word_index < 4'(CQ_WORDS))
                     read_value = cq[cq_slot][word_index];

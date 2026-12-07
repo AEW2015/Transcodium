@@ -7,6 +7,7 @@ This implements two selectable UHD-to-1080p paths with shared PCIe transport, LP
 | [`rtl/common`](rtl/common) | Queued PCIe and DDR transport, clock crossing, NV12 scaler, AV1 |
 | [`rtl/hevc`](rtl/hevc) | Restricted HEVC syntax, reference replay and reconstruction |
 | [`rtl/prores`](rtl/prores) | ProRes parser, slice entropy, inverse transform and 4:2:2 conversion |
+| [`rtl/avc`](rtl/avc) | Fixed-profile AVC I_PCM encoder, decoder and self-test |
 | [`vivado`](vivado) | PCIe and LPDDR generation, wiring, constraints and timing checks |
 | [`host`](host) | Linux driver, UAPI and compressed-packet capture |
 | [`tests`](tests) | Deterministic input generators, scoreboards and reference decoders |
@@ -50,7 +51,15 @@ vivado/run.sh hevc wire
 # Replace wire with route to run synthesis, implementation and timing checks.
 ```
 
-Each run starts in a fresh directory under `work/`. The implementation uses the common transport with a profile-specific codec and packet limits. The HEVC profile uses the shared requester from the newer ProRes build. The lab capture rates and image hashes in the [build inventory](../README.md) belong to their original routed images. This consolidated tree has simulation and wiring checks. Both profiles passed the Vivado 2026.2 wiring flow. Vivado reported AXI USER-width warnings at the SmartConnect-to-LPDDR boundaries. This tree's routed timing, throughput and board replay still require qualification.
+Each run starts in a fresh directory under `work/`. The implementation uses the common transport with a profile-specific codec and packet limits. The HEVC profile uses the shared requester from the newer ProRes build. The lab capture rates and image hashes in the [build inventory](../README.md) belong to their original routed images. Both consolidated profiles passed the Vivado 2026.2 wiring flow, which reported AXI USER-width warnings at the SmartConnect-to-LPDDR boundaries.
+
+The December 6 ProRes route from the consolidated source produced a PDI with SHA-256 `8ff2dccefea48a6dc574c83d5232fd7f4533e8e2e22fed399b7822769e9cc934`. The routed design used 38,728 LUTs, 51,399 FFs, 94.5 BRAM tiles and 48 DSPs. Whole-image setup and hold slack were +0.080 ns and +0.010 ns. The 200 MHz codec domain had +0.110 ns setup slack. The CDC report flagged one critical crossing inside the MicroBlaze debug IP. The consolidated HEVC profile has wiring evidence.
+
+On Geto, the rebuilt ProRes image completed the ordinary UHD *Tears of Steel* fixture over PCIe Gen4 ×4. A CPU-pinned, single-stream run passed the pacing gate across 18,000 pictures with 30.00010 fps after the first two pictures, −1.983 ms of steady backlog change, and 28.511 ms peak host submission lateness. Every picture was host-readable within the proposed 100 ms playout budget, with a maximum of 94.815 ms from scheduled release. It returned the same 62,257,561 AV1 bytes as the retained image and the first rebuilt run. Libdav1d and libaom verified every picture of that identical stream against the independent reconstruction model. The first rebuilt run had a 913 ms gap between host-observed completions and failed the submission-lateness gate.
+
+On the 4.11 MB grain stress fixture, the rebuild sustained 23.139 fps over 120 pictures and fell short of the 30 fps cadence target. Both stock decoders verified all 558,910 bytes, which matched the retained control.
+
+The [AVC hardware diagnostic](tests/codec-coverage/board/README.md) can run over standalone UART or as an optional read-only PCIe test in the codec shell.
 
 ## Replay on a configured board
 

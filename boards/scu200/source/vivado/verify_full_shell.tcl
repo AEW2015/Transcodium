@@ -5,6 +5,10 @@ set decoder [expr {$profile eq "prores" ? "prores_packet_decode_split" : "hevc_n
 if {[llength [get_cells -quiet -hier -filter "REF_NAME == $decoder || ORIG_REF_NAME == $decoder"]] != 1} {
     error "Missing routed $profile decoder"
 }
+if {$variant eq "avc-selftest" &&
+    [llength [get_cells -quiet -hier -filter {REF_NAME == avc_pcm_selftest || ORIG_REF_NAME == avc_pcm_selftest}]] != 1} {
+    error "Missing routed AVC self-test"
+}
 report_timing_summary -report_unconstrained -file timing.rpt
 report_utilization -hierarchical -file hierarchy.rpt
 report_route_status -file route_status.rpt

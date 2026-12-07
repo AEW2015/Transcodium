@@ -13,7 +13,8 @@ module pcie_queued_codec_transport #(
     parameter logic [63:0] INPUT_SLOT_STRIDE = SLOT_STRIDE,
     parameter logic [31:0] INPUT_FOURCC = 32'd0,
     parameter int MAX_RX_REQUEST = 128,
-    parameter int INPUT_WRITE_BURST_BEATS = 1
+    parameter int INPUT_WRITE_BURST_BEATS = 1,
+    parameter bit AVC_SELFTEST = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset, FREQ_HZ 250000000" *)
@@ -322,7 +323,7 @@ module pcie_queued_codec_transport #(
     queued_codec_cq_cc completer (.reset(reset || requester_link_reset), .quiesce(force_stop), .*);
     queued_codec_bar #(
         .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES),
-        .INPUT_FOURCC(INPUT_FOURCC)
+        .INPUT_FOURCC(INPUT_FOURCC), .AVC_SELFTEST(AVC_SELFTEST)
     ) bar (
         .platform_ready(bme && memory_ready && codec_link_ready),
         .scheduler_quiesce(quiesce),
