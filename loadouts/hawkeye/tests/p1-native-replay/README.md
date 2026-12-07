@@ -40,6 +40,8 @@ python3 "$REPO/loadouts/hawkeye/tests/p1-native-replay/level_only.py" \
 
 The [V5 model receipt](../../quartus/prores-av1-1080p-native-write-admission-v5/model-comparison.json) records the transport results. The [LEVEL test receipt](../../quartus/prores-av1-1080p-native-write-admission-v5/level-proof.json) and [link-site measurements](../../quartus/prores-av1-1080p-native-write-admission-v5/link-placement-witnesses.json) identify the tested logic and donor fit.
 
+Prepare `prores-av1-1080p-native-write-range-v6` and select `--profile write-range-v6` to test write range validation after address capture. The optional unit suite compares V6 against the previous 910-cycle DDR interface trace. Its 24-picture replay matched V5 on encoded output, reconstruction and all 72 timestamps. [V6 model receipt](../../quartus/prores-av1-1080p-native-write-range-v6/model-comparison.json)
+
 V3 passed the named BAR completion and Bank A write-ID timing checks. The worst Bank A setup path missed by 0.505 ns in readback verification, and PCIe receive capture missed by 0.215 ns. Run the named audit from the fitted project to examine these scopes separately. [V3 routed timing](../../../../benchmarks/hawkeye/prores-av1-1080-native-bar-write-id-v3-fit.json)
 
 ```sh

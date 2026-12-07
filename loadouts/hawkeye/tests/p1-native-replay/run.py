@@ -51,6 +51,12 @@ PROFILES = {
         base_id="a86424d6110a50a560b67609bc09d16bd9a4ccbb831a997559cd15c7c2260de4",
         recipe_sha256="5f22bc31439f8abcda48a71c9768b6fd8762b2153a8ff5d87b831a4e6c630327",
     ),
+    "write-range-v6": SimpleNamespace(
+        recipe="prores-av1-1080p-native-write-range-v6",
+        persona=1,
+        base_id="9415647db451a29198114993ef3ace045db24ff429e7e00c9d2ac1a9aa758dab",
+        recipe_sha256="a5f38a496fddfb2db9c1a80e0f099e687821a04a06fe79744534e31e2544d5b0",
+    ),
 }
 FIXTURE_SHA256 = "bef5ec999a31ca4914abf542a5ea31cab10334b4877d95bcddf25d0febd9d88c"
 TIMESTAMPS_SHA256 = "18fdf94a7d76d5c3dc5ace297b37e831ccbf782b2dee585e8ee94ec482660847"

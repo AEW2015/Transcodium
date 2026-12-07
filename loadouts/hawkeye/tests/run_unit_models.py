@@ -153,6 +153,7 @@ def main():
         p1_v2, p1_v3 = output / "prores-link-pio-v2", output / "prores-bar-write-id-v3"
         p1_v4 = output / "prores-readback-verify-v4"
         p1_v5 = output / "prores-write-admission-v5"
+        p1_v6 = output / "prores-write-range-v6"
         for profile, destination in (
             ("prores-av1-1080p-native-pio-offer", pio),
             ("hevc-av1-1080p-native-phy-launch", hevc),
@@ -163,6 +164,7 @@ def main():
             ("prores-av1-1080p-native-bar-write-id-v3", p1_v3),
             ("prores-av1-1080p-native-readback-verify-v4", p1_v4),
             ("prores-av1-1080p-native-write-admission-v5", p1_v5),
+            ("prores-av1-1080p-native-write-range-v6", p1_v6),
         ):
             logged([sys.executable, "-B", str(prepare), "--profile", profile,
                     str(args.assets.resolve(strict=True)), str(destination)], output / f"{profile}.prepare.log", output)
@@ -214,7 +216,7 @@ def main():
         logged(bar_command, native_timing / "p1-bar-completion.log", output)
         print("PASS p1_bar_completion", flush=True)
         readback_traces = []
-        for project in (p1_v3, p1_v4, p1_v5):
+        for project in (p1_v3, p1_v4, p1_v5, p1_v6):
             evidence = native_timing / project.name
             evidence.mkdir()
             batch = SHELL / "hawkeye_emif_batch_tb.sv"
