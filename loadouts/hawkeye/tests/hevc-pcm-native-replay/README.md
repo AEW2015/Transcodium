@@ -2,7 +2,7 @@
 
 The P8 and P9 row-register recipes change only the Bank A packed raster reader and the literal board identity. The candidate snapshots four adjacent samples before averaging, including the trailing word and read-error state. The existing native 16-write Bank A bridge, read-window scheduling, PCIe H2C and C2H ownership, input and output apertures, and timing constraints retain their original source bytes. These are source-only recipes.
 
-The model releases the pinned 24-picture HEVC fixture on an absolute 32 Hz grid. It covers eight closed I/P/P GOPs with eight distinct decoded pictures. The native endpoint and DDR models check input fencing, slot ownership, both parities, result order, write completion, exact all-IDR output, older output lease overlap and the negative completion quarantine. It verifies every captured packet and reconstructs the output with FFmpeg and, for HEVC output, libde265. The receipt records whether any modeled frame exceeds the declared 50 ms budget or backlog limit of two.
+The model releases the pinned 24-picture HEVC fixture on an absolute 32 Hz grid. It covers eight closed I/P/P GOPs with eight distinct decoded pictures. The native endpoint and DDR models check input fencing, slot ownership, both parities, result order, write completion, exact all-IDR output, older output lease overlap and the negative completion quarantine. It verifies every captured packet and reconstructs the output with FFmpeg. Supply JM using `--ldecod` for the second AVC decode. The HEVC replay also verifies libde265. The receipt records whether any modeled frame exceeds the declared 50 ms budget or backlog limit of two.
 
 The compressed HEVC inputs are reused from the existing checked-in fixture. Supply the external independent PCM output oracles as `output-0.h264` through `output-23.h264` for AVC and `output-0.hevc` through `output-23.hevc` for HEVC. The respective fixtures in this directory pin every byte of all 24 output packets and the raw fixtures. No encoded PCM oracles or generated Quartus IP are included.
 
@@ -10,7 +10,7 @@ The compressed HEVC inputs are reused from the existing checked-in fixture. Supp
 python3 loadouts/hawkeye/quartus/prepare.py "$HAWKEYE_ASSETS" "$SCRATCH/p8-row" \
     --profile hevc-avc-1080p-native-duplex-row-register
 python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py avc \
-    "$SCRATCH/p8-row" "$P8_PCM_ORACLES" "$SCRATCH/p8-model"
+    "$SCRATCH/p8-row" "$P8_PCM_ORACLES" "$SCRATCH/p8-model" --ldecod "$JM_DECODER"
 
 python3 loadouts/hawkeye/quartus/prepare.py "$HAWKEYE_ASSETS" "$SCRATCH/p9-row" \
     --profile hevc-hevc-1080p-native-duplex-row-register

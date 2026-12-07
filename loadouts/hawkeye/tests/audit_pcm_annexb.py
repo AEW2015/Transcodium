@@ -103,11 +103,21 @@ def digest(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
+def verify_jm(ldecod, original, expected_bytes, checksum):
+    with TemporaryDirectory(prefix="hawkeye-jm-decode-") as scratch:
+        directory = Path(scratch)
+        decoded = directory / "jm.i420"
+        subprocess.run([str(ldecod), "-d", str(ldecod.with_name("decoder.cfg")),
+                        "-p", f'InputFile="{original}"', "-p", f'OutputFile="{decoded}"', "-p", 'RefFile=""'],
+                       cwd=directory, check=True, capture_output=True)
+        require(decoded.stat().st_size == expected_bytes and digest(decoded) == checksum,
+                "JM reconstruction differs from the FFmpeg visible samples")
+
+
 def verify_avc_decoders(ffmpeg, ldecod, paths, manifest, visible_size):
     with TemporaryDirectory(prefix="hawkeye-avc-decode-") as scratch:
         directory = Path(scratch)
         original = directory / "capture.h264"
-        decoded = directory / "jm.i420"
         with original.open("wb") as output:
             for path in paths:
                 with path.open("rb") as encoded:
@@ -119,13 +129,9 @@ def verify_avc_decoders(ffmpeg, ldecod, paths, manifest, visible_size):
              "-c:v", "rawvideo", "-f", "hash", "-hash", "sha256", "-"], text=True).strip()
         checksum = manifest["i420_sha256"]["ffmpeg"]
         require(ffmpeg_hash == f"SHA256={checksum}", "FFmpeg reconstruction differs from the frozen hash")
-        subprocess.run([str(ldecod), "-d", str(ldecod.with_name("decoder.cfg")),
-                        "-p", f'InputFile="{original}"', "-p", f'OutputFile="{decoded}"', "-p", 'RefFile=""'],
-                       cwd=directory, check=True, capture_output=True)
         width, height = visible_size
         expected_bytes = len(paths) * width * height * 3 // 2
-        require(decoded.stat().st_size == expected_bytes and digest(decoded) == checksum,
-                "JM reconstruction differs from the FFmpeg visible samples")
+        verify_jm(ldecod, original, expected_bytes, checksum)
         return {"ffmpeg_sha256": checksum, "jm_sha256": checksum, "visible_i420_bytes": expected_bytes}
 
 

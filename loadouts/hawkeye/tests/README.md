@@ -23,6 +23,8 @@ Add `--assets "$ASSETS"` and provide Verilator to run the exact fitted P1 PIO-of
 | Linux native DMA module | [Source profile preparation](../transcoder/bench/native_dma/profiles/README.md) | Hash-checked module C sources and firmware identity |
 | Decoded output quality | [PSNR, SSIM and VMAF scorer](score_output_quality.py) and [HEVC baseline replay](run_hevc_quality_baseline.py) | Matched 1080p, 1440p and UHD I420 pairs, frame-level scores, playback bitrate and regression checks |
 
+## Decoded output quality
+
 After capture, align the decoded output and the source-derived reference in presentation order. Export both as visible-plane, tightly packed 8-bit I420 with matching frame counts and geometry. Run the scorer with FFmpeg built with libvmaf. The byte count is the encoded elementary stream size for exactly the pictures measured. Use `--fps` to convert bytes to bitrate at the evaluated cadence. Record header timing and presentation timestamps separately.
 
 ```sh

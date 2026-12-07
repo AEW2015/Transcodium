@@ -127,7 +127,7 @@ def prepare_model(output, route, oracles, rows):
     return staged
 
 
-def score(transcript, capture, rows, route, ffmpeg, dec265):
+def score(transcript, capture, rows, route, ffmpeg, dec265, ldecod=None):
     text = transcript.read_text()
     persona, base, extension, fixture_pin = BASES[route]
     helper.one_match(rf"^HEVC_DUPLEX_IDENTIFIED persona={persona} ns=\d+$", text)
@@ -169,6 +169,11 @@ def score(transcript, capture, rows, route, ffmpeg, dec265):
                           capture.with_name("libde265.log"))
         checked(output, I420_SHA)
         stock["libde265"] = I420_SHA
+    elif ldecod is not None:
+        audit = load_module("hawkeye_pcm_audit", HERE.parent / "audit_pcm_annexb.py")
+        executable = helper.resolve_tool(str(ldecod))
+        audit.verify_jm(executable, capture.resolve(), COUNT * 1920 * 1080 * 3 // 2, I420_SHA)
+        stock["jm"] = I420_SHA
     return {"scope": "whole board native PCIe and DDR RTL model", "base_id": base, "persona_id": persona,
             "pictures": COUNT, "distinct_decoded_pictures": 8, "scheduled_hz": RATE, "modeled_clock_mhz": [125, 200, 250],
             "fixture_manifest_sha256": fixture_pin, "capture_sha256": DATASETS[route], "trace_sha256": digest(transcript),
@@ -193,10 +198,12 @@ def main():
     parser.add_argument("--verilator", default="verilator")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--dec265", default="dec265")
+    parser.add_argument("--ldecod", type=Path, help="JM reference decoder for the AVC output with adjacent decoder.cfg")
     parser.add_argument("--verify-only", action="store_true", help="check profile and fixture inputs, and stage the model")
     args = parser.parse_args()
     try:
         require(args.jobs > 0, "--jobs must be positive")
+        require(args.ldecod is None or args.route == "avc", "--ldecod requires the AVC output route")
         project, out, oracles, recipes = [path.resolve() for path in (args.project, args.output, args.oracles, args.recipes)]
         sources, recipe_pin = check_project(project, recipes, args.route)
         rows = fixture(args.route, oracles)
@@ -216,7 +223,7 @@ def main():
         transcript = out / "run.log"
         helper.run_logged([str(obj / "Vhawkeye_pio_replay_tb"), f"+fixture={staged}", f"+capture={capture}",
                            "+timeout-ns=1920000000"], project, transcript)
-        proof = score(transcript, capture, rows, args.route, args.ffmpeg, args.dec265)
+        proof = score(transcript, capture, rows, args.route, args.ffmpeg, args.dec265, args.ldecod)
         proof["prepared_recipe_sha256"] = recipe_pin
         (out / "result.json").write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n")
         print(out / "result.json")
