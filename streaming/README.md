@@ -1,0 +1,108 @@
+# Portable FPGA streaming prototypes
+
+The [qualification roadmap](../docs/streaming-roadmap.md) covers all candidate
+codecs and transports and records the seven-branch review. This directory
+contains board-independent SystemVerilog, Verilator test drivers, and an FFmpeg
+oracle for QOI. All interfaces use synchronous ready/valid handshakes.
+
+## Running
+
+Use Python 3, Verilator 5, a C++17 compiler and FFmpeg with the QOI decoder.
+
+```sh
+python3 streaming/test.py --report transport.csv --qoi-report qoi.csv --cadence-report cadence.csv
+```
+
+On Windows, use the MSYS2 UCRT64 Verilator and C++ toolchain and pass
+`--bash C:/msys64/usr/bin/bash.exe` from a shell with the UCRT64 and MSYS2
+tool directories on PATH. The runner builds models in a temporary directory.
+
+## Prototype coverage
+
+| Method | Simulated RTL boundary | Integration work for a complete endpoint |
+| --- | --- | --- |
+| RTP/UDP | Fixed RTP v2 header and caller-supplied media payload | UDP/IP/Ethernet, media fragmentation, RTCP |
+| RTSP | RTP framed on an RTSP TCP interleaved channel | RTSP session control, SDP, TCP |
+| GigE Vision | Legacy GVSP image data header and payload | GVCP, stream discovery, leader/trailer, resend |
+| USB UVC | Two-byte UVC payload header with FID and EOF | Descriptors, requests, endpoint scheduling, USB controller |
+| ST 2110-20 | One progressive 10-bit 4:2:2 RFC 4175 line segment per RTP packet | Pixel-group packing, SDP, PTP and traffic shaping |
+| ST 2110-22 | RTP header and four caller-supplied RFC 9134 JPEG XS payload-header bytes | JPEG XS encoding, picture-segment construction, fragmentation, SDP, PTP and shaping |
+| NDI | Removes row padding from a packed UYVY frame at the SDK boundary | SDK sender/receiver, discovery and network interoperability |
+| SRT | MPEG-TS packet generation for an SRT sender | SRT handshake, retransmission, timing and encryption |
+| RTMP | Format-0 video message chunk up to 128 bytes | Handshake, control messages, AMF and multi-chunk messages |
+| MPEG-TS | 188-byte packet from a bounded payload, including adaptation stuffing | PES and PSI generation, PCR and mux scheduling |
+| WebRTC | Clear RTP media framing at the SRTP boundary | Signaling, ICE, DTLS-SRTP, feedback and browser interoperability |
+| HLS | MPEG-TS packets for a segment writer | Segment/GOP selection, playlists and HTTP serving |
+| MPEG-DASH | 32-bit-size ISO BMFF `mdat` box and sample bytes | Initialization and `moof` boxes, MPD, HTTP and representation switching |
+
+Protocol field layouts are based on [RTP](https://www.rfc-editor.org/rfc/rfc3550.html),
+[RTSP interleaving](https://www.rfc-editor.org/rfc/rfc7826.html#section-14),
+[RFC 4175 raw video](https://www.rfc-editor.org/rfc/rfc4175.html),
+and [RFC 9134 JPEG XS](https://www.rfc-editor.org/rfc/rfc9134.html).
+
+`stream_framer.sv` accepts one descriptor when `request_ready` is high. A
+descriptor supplies the format, payload length and protocol metadata. The caller
+then supplies exactly the declared bytes. For NDI, length denotes row count,
+`row` denotes visible bytes per row and `offset` denotes byte stride. Supply
+complete rows including padding. The last marked output byte can precede the
+last padding byte consumed. Hold data and valid stable until ready. Reset
+discards an in-flight packet. A rejected descriptor pulses `rejected` and
+consumes zero payload bytes.
+
+- **Mode order.** RTP 0, RTSP 1, GVSP 2, UVC 3, ST 2110-20 4, ST 2110-22 5,
+  NDI 6, SRT 7, RTMP 8, MPEG-TS 9, WebRTC 10, HLS 11, DASH 12.
+- **RTP and derivatives.** The caller supplies sequence, 90 kHz timestamp,
+  SSRC, payload type and marker. For RTSP, the low byte of `extra` selects
+  the interleaved channel. ST 2110-20 takes the high sequence bits in the low
+  half of `extra`, plus line number and even pixel offset. Its payload length
+  must be a multiple of the five-byte pixel group. ST 2110-22 prepends all four
+  bytes of `extra` in network byte order.
+- **GVSP, UVC and RTMP.** GVSP uses sequence for the block ID and the low 24
+  bits of `extra` for the packet ID. UVC maps marker to EOF and `frame_id`
+  to FID. RTMP uses the stream ID and millisecond timestamp.
+- **TS profiles.** The low 13 stream-ID bits select PID. The low four sequence
+  bits select the continuity counter. Marker represents payload-unit start.
+  Accepts 1–184 payload bytes and emits one packet.
+
+`qoi_encoder.sv` implements RGB and RGBA QOI encoding with all six opcodes
+and a fixed sRGB colorspace indicator. The source supplies one RGBA pixel per
+accepted beat in R, G, B, A byte order and exactly width × height pixels per
+frame. RGB mode supplies opaque alpha internally. The Verilator driver
+generates directed RGB/RGBA fixtures that FFmpeg decodes and compares
+byte-for-byte against the source. The remaining codec targets are listed in
+the roadmap for future RTL work.
+
+## Measurement boundary
+
+The transport driver checks bytes, frame markers, invalid descriptors and reset.
+It records total cycles and bytes, per-lane final delivery cycles, and worst
+descriptor-to-last-byte cycles for 1, 2 and 4 independent lanes. It runs both
+without stalls and with deterministic source and sink stalls, and includes a
+mixed-format replay. Each lane has its own datapath and sink in this model.
+The QOI report gives frame size, encoded bytes and simulated cycles per image.
+
+The cadence driver separately sends 16 synthetic 32×12 progressive
+10-bit 4:2:2 frames per lane through the ST 2110-20 path. It reassembles
+every row and compares all component samples. It offers 30, 60 and
+120 FPS at an assumed 180 kHz simulation clock. It compares private sinks
+with a shared single-byte-per-cycle sink using fixed round-robin slots.
+Both models lose one sink cycle in thirteen. Each frame has a deadline one
+offered period after release. Late frames drain and are counted separately
+from sample errors. The CSV records modeled delivered FPS, deadline misses
+and worst release-to-completion latency for each lane.
+
+Verilator 5.024 passed all 84 transport sweeps and the paced frame checks.
+FFmpeg 7.1 independently decoded all four QOI outputs to the exact source
+pixels. The 64×19 RGBA fixture produced 5,418 bytes in 6,637 unstalled cycles
+and 8,425 stalled cycles. All four-lane raw-video scenarios also had zero
+sample mismatches.
+
+| Four-lane raw replay | Private sinks, FPS per stream | Shared sink, FPS per stream | Shared sink misses per stream |
+| --- | ---: | ---: | ---: |
+| 30 FPS offered | 30.0 | 30.0 | 0 / 16 |
+| 60 FPS offered | 60.0 | 34.6 | 16 / 16 |
+| 120 FPS offered | 120.0 | 34.6 | 16 / 16 |
+
+Use the reported cycle counts and an independently achieved hardware clock
+to budget the real interface. The roadmap defines CPU, hardware power,
+source-relative codec quality and endpoint endurance measurements.

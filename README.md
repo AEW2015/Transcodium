@@ -78,6 +78,10 @@ The Agilex 5 guide covers Quartus project recreation and Linux capture. The join
 
 ## Development roadmap
 
+See the [codec and streaming priorities](docs/streaming-roadmap.md) for the
+seven-branch review and the [portable Verilator prototypes](streaming/README.md)
+for transport framing, concurrent replay, and QOI encode verification.
+
 1. **Bring up HawkEye video transport.** Verify host DMA payload integrity on a VFIO-capable host, complete PCIe constraints, measure DDR service, and establish one bounded compressed-packet interface.
 2. **Implement ProRes 422 decode and encode.** Reference and verify parser, entropy, inverse transform and color planes. Close a 1080p single-stream loadout, then qualify UHD30 and compare reconstruction and quality with software. Treat LT, Proxy, HQ, 4444 and alpha as independent profile work.
 3. **Extend the SCU200 prototype.** Keep the verified 30 FPS runs as controls. Improve AV1 quality at matched bitrate, finish unrestricted inputs in steps, close the large-packet ProRes gap, and put the fractional scaler on native DMA.
