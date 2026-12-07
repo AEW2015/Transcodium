@@ -23,11 +23,11 @@ def verilator_command(args, *options):
     return command
 
 
-def build_model(args, top, sources, directory):
+def build_model(args, top, sources, directory, parameters=()):
     build = directory / top
     command = verilator_command(
         args, "--cc", "--exe", "--build", "--assert", "-Wall",
-        "--top-module", top, "--Mdir", build.as_posix(), "-CFLAGS", "-std=c++17",
+        "--top-module", top, "--Mdir", build.as_posix(), "-CFLAGS", "-std=c++17", *parameters,
         *(source.as_posix() for source in sources))
     subprocess.run(command, check=True, stdout=sys.stderr)
     executable = build / f"V{top}"
@@ -43,10 +43,15 @@ def score(count, errors, squared_error, max_error, depth):
             if mse else "+inf"}
 
 
-def verify_qoi(args, directory):
+def verify_qoi(args, directory, raster=False, overlap=False):
     top = "qoi_encoder"
-    executable = build_model(args, top, [HERE / f"{top}.sv", HERE / f"{top}_tb.cpp"], directory)
-    report = subprocess.check_output([str(executable), str(directory)], text=True)
+    parameters = ("-GOVERLAP_DRAIN=1",) if overlap else ()
+    executable = build_model(args, top, [HERE / f"{top}.sv", HERE / f"{top}_tb.cpp"], directory,
+                             parameters)
+    command = [str(executable), str(directory)]
+    if raster:
+        command.append("raster")
+    report = subprocess.check_output(command, text=True)
     cases = []
     for fixture in csv.DictReader(io.StringIO(report)):
         name = fixture["fixture"]
@@ -59,11 +64,15 @@ def verify_qoi(args, directory):
         width, height = int(fixture["width"]), int(fixture["height"])
         if len(reference) != width * height * 4 or len(decoded) != len(reference):
             raise ValueError(f"{encoded.name}: unexpected decoded or reference frame size")
+        exact = decoded == reference
         channels = {}
         for index, channel in enumerate(("r", "g", "b", "a")):
-            differences = [abs(a - b) for a, b in zip(decoded[index::4], reference[index::4])]
-            channels[channel] = score(len(differences), sum(value != 0 for value in differences),
-                                      sum(value * value for value in differences), max(differences), 8)
+            if exact:
+                channels[channel] = score(width * height, 0, 0, 0, 8)
+            else:
+                differences = [abs(a - b) for a, b in zip(decoded[index::4], reference[index::4])]
+                channels[channel] = score(len(differences), sum(value != 0 for value in differences),
+                                          sum(value * value for value in differences), max(differences), 8)
         cases.append({
             "fixture": name, "width": width, "height": height,
             "encoded_channels": 4 if int(fixture["rgba"]) else 3,
@@ -72,9 +81,11 @@ def verify_qoi(args, directory):
             "encoded_sha256": hashlib.sha256(encoded.read_bytes()).hexdigest(),
             "reference_rgba_sha256": hashlib.sha256(reference).hexdigest(),
             "decoded_rgba_sha256": hashlib.sha256(decoded).hexdigest(),
-            "exact": decoded == reference, "channels": channels,
+            "exact": exact, "channels": channels,
         })
-    if {case["fixture"] for case in cases} != {"single", "rgb", "rgba", "rgba_unstalled"}:
+    expected = ({"hd_flat", "hd_gradient", "hd_noise", "hd_noise_stalled"} if raster else
+                {"single", "rgb", "rgba", "rgba_unstalled"})
+    if len(cases) != len(expected) or {case["fixture"] for case in cases} != expected:
         raise ValueError("expected four QOI outputs")
     return report, cases
 

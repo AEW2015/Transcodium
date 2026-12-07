@@ -1,11 +1,13 @@
 #include "Vstream_bank.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <iostream>
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -18,9 +20,9 @@ constexpr std::array names{
 
 double sc_time_stamp() { return 0; }
 
-void require(bool condition, const std::string& message) {
+void require(bool condition, std::string_view message) {
     if (!condition)
-        throw std::runtime_error(message);
+        throw std::runtime_error(std::string(message));
 }
 
 void tick(Vstream_bank& dut) {
@@ -287,11 +289,13 @@ struct SampleScore {
     }
 };
 
-bool paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
+bool raw_video(Vstream_bank& dut, unsigned fps, int streams, bool shared,
+               unsigned width, unsigned height, unsigned frames) {
     constexpr unsigned clock_hz = 180000;
-    constexpr unsigned frames = 16, height = 12, samples_per_row = 64;
-    const unsigned period = clock_hz / fps;
-    std::array<unsigned, lanes> frame{}, row{}, input{}, output{}, first{}, last{}, misses{}, max_latency{};
+    constexpr unsigned fragment_pixels = 464;
+    const unsigned period = fps ? clock_hz / fps : 0;
+    std::array<unsigned, lanes> frame{}, row{}, column{}, input{}, output{}, first{}, last{};
+    std::array<unsigned, lanes> misses{}, max_latency{}, packets{}, rtp_bytes{};
     std::array<Bytes, lanes> data{};
     std::array<uint64_t, lanes> bits{};
     std::array<bool, lanes> active{};
@@ -309,7 +313,8 @@ bool paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
                 continue;
             if (!active[lane] && (dut.request_ready & bit) && cycle >= frame[lane] * period) {
                 Packet p{};
-                for (unsigned position = 0; position < samples_per_row; position += 4) {
+                const unsigned end = std::min(width, column[lane] + fragment_pixels);
+                for (unsigned position = 2 * column[lane]; position < 2 * end; position += 4) {
                     uint64_t packed = 0;
                     for (unsigned j = 0; j < 4; ++j)
                         packed = (packed << 10) | sample(lane, frame[lane], row[lane], position + j);
@@ -317,11 +322,13 @@ bool paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
                         p.input.push_back(packed >> (8 * byte));
                 }
                 p.row = row[lane];
+                p.offset = column[lane];
                 p.size = p.input.size();
-                p.seq = (frame[lane] * height + row[lane]) & 65535;
+                p.seq = packets[lane] & 65535;
+                p.metadata = packets[lane] >> 16;
                 p.id = 0x12346500 + lane;
-                p.stamp = frame[lane] * (90000 / fps);
-                p.marker = row[lane] + 1 == height;
+                p.stamp = frame[lane] * (90000 / (fps ? fps : 30));
+                p.marker = row[lane] + 1 == height && end == width;
                 descriptor(dut, lane, 4, p);
                 data[lane] = std::move(p.input);
                 input[lane] = output[lane] = 0;
@@ -346,13 +353,15 @@ bool paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
                 continue;
             const unsigned position = output[lane]++;
             const unsigned value = dut.output_data[lane];
+            ++rtp_bytes[lane];
             if (position == 1)
-                require(bool(value & 128) == (row[lane] + 1 == height), "RTP frame marker");
+                require(bool(value & 128) == (row[lane] + 1 == height
+                        && column[lane] + fragment_pixels >= width), "RTP frame marker");
             if (position >= 20) {
                 const unsigned packed_byte = (position - 20) % 5;
                 bits[lane] = (packed_byte == 0 ? 0 : bits[lane] << 8) | value;
                 if (packed_byte == 4) {
-                    const unsigned pos = (position - 20) / 5 * 4;
+                    const unsigned pos = 2 * column[lane] + (position - 20) / 5 * 4;
                     // RFC 4175 10-bit 4:2:2 pixel groups carry Cb, Y0, Cr, Y1.
                     constexpr std::array plane{1u, 0u, 2u, 0u};
                     for (unsigned j = 0; j < 4; ++j)
@@ -363,12 +372,18 @@ bool paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
             if (dut.output_last & bit) {
                 require(position + 1 == 20 + data[lane].size(), "paced raw length");
                 active[lane] = false;
+                ++packets[lane];
+                column[lane] += fragment_pixels;
+                if (column[lane] < width)
+                    continue;
+                column[lane] = 0;
                 if (++row[lane] == height) {
+                    const unsigned release = fps ? frame[lane] * period : last[lane];
                     last[lane] = cycle + 1;
                     if (frame[lane] == 0)
                         first[lane] = last[lane];
-                    const unsigned latency = last[lane] - frame[lane] * period;
-                    misses[lane] += latency > period;
+                    const unsigned latency = last[lane] - release;
+                    misses[lane] += fps && latency > period;
                     if (latency > max_latency[lane])
                         max_latency[lane] = latency;
                     row[lane] = 0;
@@ -378,16 +393,23 @@ bool paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
             }
         }
         tick(dut);
-        require(++cycle < 500000, "paced raw timeout");
+        require(++cycle < (fps ? 500000u : 100000000u), "raw video timeout");
     }
     bool exact = true;
     for (int lane = 0; lane < streams; ++lane) {
-        const bool should_miss = shared && fps * unsigned(streams) > 120;
-        require((misses[lane] != 0) == should_miss, "unexpected paced throughput or deadline result");
-        const auto delivered = double((frames - 1) * clock_hz) / (last[lane] - first[lane]);
         const auto& [y, cb, cr] = scores[lane];
         const unsigned errors = y.errors + cb.errors + cr.errors;
         exact = exact && errors == 0;
+        if (!fps) {
+            std::cout << width << ',' << height << ',' << streams << ',' << shared << ',' << lane << ','
+                      << frame[lane] << ',' << cycle << ',' << last[lane] << ',' << max_latency[lane]
+                      << ',' << packets[lane] << ',' << rtp_bytes[lane] << ','
+                      << y.count + cb.count + cr.count << ',' << errors << '\n';
+            continue;
+        }
+        const bool should_miss = shared && fps * unsigned(streams) > 120;
+        require((misses[lane] != 0) == should_miss, "unexpected paced throughput or deadline result");
+        const auto delivered = double((frames - 1) * clock_hz) / (last[lane] - first[lane]);
         std::cout << clock_hz << ',' << fps << ',' << streams << ',' << shared << ',' << lane << ','
                   << frame[lane] << ',' << misses[lane] << ',' << max_latency[lane] << ','
                   << delivered << ',' << errors;
@@ -399,11 +421,20 @@ bool paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
     return exact;
 }
 
-int main(int argc, char**) {
+int main(int argc, char** argv) {
     try {
         Vstream_bank dut;
         reset(dut);
-        if (argc == 2) {
+        if (argc == 2 && std::string(argv[1]) == "raster") {
+            std::cout << "width,height,lanes,shared_sink,lane,frames,run_cycles,lane_cycles,"
+                         "max_frame_cycles,packets,rtp_bytes,samples,sample_errors\n";
+            bool exact = true;
+            for (const int count : {1, 2, 4})
+                exact = raw_video(dut, 0, count, false, 1920, 1080, 2) && exact;
+            exact = raw_video(dut, 0, 4, true, 1920, 1080, 2) && exact;
+            return exact ? 0 : 1;
+        }
+        if (argc == 2 && std::string(argv[1]) == "cadence") {
             std::cout << "assumed_clock_hz,offered_fps,lanes,shared_sink,lane,decoded_frames,"
                          "deadline_misses,max_frame_latency_cycles,delivered_fps,sample_errors";
             for (const char* plane : {"y", "cb", "cr"})
@@ -414,9 +445,11 @@ int main(int argc, char**) {
             for (const unsigned fps : {30u, 60u, 120u})
                 for (const int count : {1, 2, 4})
                     for (const bool shared : {false, true})
-                        exact = paced_raw(dut, fps, count, shared) && exact;
+                        exact = raw_video(dut, fps, count, shared, 32, 12, 16) && exact;
             return exact ? 0 : 1;
         }
+        if (argc != 1)
+            return 2;
         rejection_and_abort(dut);
         std::cout << "method,lanes,stalls,packets,cycles,output_bytes,aggregate_bytes_per_cycle,"
                      "lane_last_cycles,lane_max_packet_cycles\n";

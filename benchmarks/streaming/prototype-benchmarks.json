@@ -1,0 +1,2110 @@
+{
+  "schema_version": 1,
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1-essentials_build-www.gyan.dev Copyright (c) 2000-2024 the FFmpeg developers",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "source_sha256": {
+    "stream_framer.sv": "1b5caf19678dddc677b18044a10fbbe409717f0f658088c960fecf7fbf6aeb16",
+    "stream_bank.sv": "2c7472ad0648ebd93cf1245dfc0b430d1e730cc000b8b844447cf11df385b78c",
+    "qoi_encoder.sv": "ec62f812b08dfe11e96b747cfcec016708471efd59a8c5243769e2cc6a584f87",
+    "stream_bank_tb.cpp": "60f6b2795e200647f3337affcbf2e9dbaeff8313a53bee3a07f3360985252dbf",
+    "qoi_encoder_tb.cpp": "60af25ca293b0211cd1cef4b6570cb498ccd72b88e37982eb9a42d6625a7e686",
+    "test.py": "fd54c7725402a59297786b44b3f068f2f9364bc5a1a1f485b7f9662f201cfc3c",
+    "benchmark.py": "0d67870613566ef87bac6a80fc2c6b451b1cde20b166ea750585680166ca7902"
+  },
+  "generic_synthesis": [
+    {
+      "module": "qoi_encoder",
+      "mode": "baseline",
+      "logical_memory_bits_before_mapping": 2048,
+      "lut4": {
+        "luts": 3438,
+        "ff_bits": 2223,
+        "longest_lut_path_levels": 23
+      },
+      "lut6": {
+        "luts": 2935,
+        "ff_bits": 2223,
+        "longest_lut_path_levels": 14
+      }
+    },
+    {
+      "module": "qoi_encoder",
+      "mode": "overlap-drain",
+      "logical_memory_bits_before_mapping": 2048,
+      "lut4": {
+        "luts": 3414,
+        "ff_bits": 2223,
+        "longest_lut_path_levels": 23
+      },
+      "lut6": {
+        "luts": 3074,
+        "ff_bits": 2223,
+        "longest_lut_path_levels": 14
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "runtime-selectable",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 996,
+        "ff_bits": 224,
+        "longest_lut_path_levels": 45
+      },
+      "lut6": {
+        "luts": 793,
+        "ff_bits": 224,
+        "longest_lut_path_levels": 28
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "RTP/UDP",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 258,
+        "ff_bits": 179,
+        "longest_lut_path_levels": 9
+      },
+      "lut6": {
+        "luts": 232,
+        "ff_bits": 179,
+        "longest_lut_path_levels": 8
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "RTSP",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 325,
+        "ff_bits": 195,
+        "longest_lut_path_levels": 13
+      },
+      "lut6": {
+        "luts": 254,
+        "ff_bits": 195,
+        "longest_lut_path_levels": 11
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "GigE Vision",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 145,
+        "ff_bits": 67,
+        "longest_lut_path_levels": 7
+      },
+      "lut6": {
+        "luts": 127,
+        "ff_bits": 67,
+        "longest_lut_path_levels": 6
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "USB UVC",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 101,
+        "ff_bits": 29,
+        "longest_lut_path_levels": 7
+      },
+      "lut6": {
+        "luts": 87,
+        "ff_bits": 29,
+        "longest_lut_path_levels": 6
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "ST 2110-20",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 289,
+        "ff_bits": 179,
+        "longest_lut_path_levels": 14
+      },
+      "lut6": {
+        "luts": 227,
+        "ff_bits": 179,
+        "longest_lut_path_levels": 8
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "ST 2110-22",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 254,
+        "ff_bits": 179,
+        "longest_lut_path_levels": 9
+      },
+      "lut6": {
+        "luts": 225,
+        "ff_bits": 179,
+        "longest_lut_path_levels": 8
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "NDI",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 213,
+        "ff_bits": 67,
+        "longest_lut_path_levels": 13
+      },
+      "lut6": {
+        "luts": 183,
+        "ff_bits": 67,
+        "longest_lut_path_levels": 10
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "SRT",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 184,
+        "ff_bits": 68,
+        "longest_lut_path_levels": 12
+      },
+      "lut6": {
+        "luts": 157,
+        "ff_bits": 68,
+        "longest_lut_path_levels": 10
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "RTMP",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 189,
+        "ff_bits": 99,
+        "longest_lut_path_levels": 8
+      },
+      "lut6": {
+        "luts": 154,
+        "ff_bits": 99,
+        "longest_lut_path_levels": 8
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "MPEG-TS",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 184,
+        "ff_bits": 68,
+        "longest_lut_path_levels": 12
+      },
+      "lut6": {
+        "luts": 157,
+        "ff_bits": 68,
+        "longest_lut_path_levels": 10
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "WebRTC",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 260,
+        "ff_bits": 179,
+        "longest_lut_path_levels": 9
+      },
+      "lut6": {
+        "luts": 229,
+        "ff_bits": 179,
+        "longest_lut_path_levels": 8
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "HLS",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 184,
+        "ff_bits": 68,
+        "longest_lut_path_levels": 12
+      },
+      "lut6": {
+        "luts": 157,
+        "ff_bits": 68,
+        "longest_lut_path_levels": 10
+      }
+    },
+    {
+      "module": "stream_framer",
+      "mode": "MPEG-DASH",
+      "logical_memory_bits_before_mapping": 0,
+      "lut4": {
+        "luts": 144,
+        "ff_bits": 43,
+        "longest_lut_path_levels": 8
+      },
+      "lut6": {
+        "luts": 120,
+        "ff_bits": 43,
+        "longest_lut_path_levels": 7
+      }
+    }
+  ],
+  "simulation": {
+    "transport_packet_scenarios": [
+      {
+        "method": "mixed",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 2047,
+        "output_bytes": 1983,
+        "aggregate_bytes_per_cycle": 0.968735,
+        "lane_max_packet_cycles": [
+          188
+        ]
+      },
+      {
+        "method": "mixed",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 3114,
+        "output_bytes": 1983,
+        "aggregate_bytes_per_cycle": 0.636802,
+        "lane_max_packet_cycles": [
+          306
+        ]
+      },
+      {
+        "method": "mixed",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 2456,
+        "output_bytes": 4399,
+        "aggregate_bytes_per_cycle": 1.79112,
+        "lane_max_packet_cycles": [
+          188,
+          188
+        ]
+      },
+      {
+        "method": "mixed",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 3701,
+        "output_bytes": 4399,
+        "aggregate_bytes_per_cycle": 1.1886,
+        "lane_max_packet_cycles": [
+          319,
+          296
+        ]
+      },
+      {
+        "method": "mixed",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 2502,
+        "output_bytes": 8954,
+        "aggregate_bytes_per_cycle": 3.57874,
+        "lane_max_packet_cycles": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      {
+        "method": "mixed",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 3743,
+        "output_bytes": 8954,
+        "aggregate_bytes_per_cycle": 2.3922,
+        "lane_max_packet_cycles": [
+          297,
+          309,
+          338,
+          308
+        ]
+      },
+      {
+        "method": "RTP/UDP",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1508,
+        "output_bytes": 1484,
+        "aggregate_bytes_per_cycle": 0.984085,
+        "lane_max_packet_cycles": [
+          116
+        ]
+      },
+      {
+        "method": "RTP/UDP",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 2292,
+        "output_bytes": 1484,
+        "aggregate_bytes_per_cycle": 0.647469,
+        "lane_max_packet_cycles": [
+          175
+        ]
+      },
+      {
+        "method": "RTP/UDP",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1566,
+        "output_bytes": 3026,
+        "aggregate_bytes_per_cycle": 1.93231,
+        "lane_max_packet_cycles": [
+          116,
+          122
+        ]
+      },
+      {
+        "method": "RTP/UDP",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2336,
+        "output_bytes": 3026,
+        "aggregate_bytes_per_cycle": 1.29538,
+        "lane_max_packet_cycles": [
+          182,
+          186
+        ]
+      },
+      {
+        "method": "RTP/UDP",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 1682,
+        "output_bytes": 6284,
+        "aggregate_bytes_per_cycle": 3.73603,
+        "lane_max_packet_cycles": [
+          116,
+          122,
+          121,
+          120
+        ]
+      },
+      {
+        "method": "RTP/UDP",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 2526,
+        "output_bytes": 6284,
+        "aggregate_bytes_per_cycle": 2.48773,
+        "lane_max_packet_cycles": [
+          179,
+          183,
+          183,
+          195
+        ]
+      },
+      {
+        "method": "RTSP",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1604,
+        "output_bytes": 1580,
+        "aggregate_bytes_per_cycle": 0.985037,
+        "lane_max_packet_cycles": [
+          120
+        ]
+      },
+      {
+        "method": "RTSP",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 2406,
+        "output_bytes": 1580,
+        "aggregate_bytes_per_cycle": 0.656692,
+        "lane_max_packet_cycles": [
+          190
+        ]
+      },
+      {
+        "method": "RTSP",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1662,
+        "output_bytes": 3218,
+        "aggregate_bytes_per_cycle": 1.93622,
+        "lane_max_packet_cycles": [
+          120,
+          126
+        ]
+      },
+      {
+        "method": "RTSP",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2532,
+        "output_bytes": 3218,
+        "aggregate_bytes_per_cycle": 1.27093,
+        "lane_max_packet_cycles": [
+          185,
+          203
+        ]
+      },
+      {
+        "method": "RTSP",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 1778,
+        "output_bytes": 6668,
+        "aggregate_bytes_per_cycle": 3.75028,
+        "lane_max_packet_cycles": [
+          120,
+          126,
+          125,
+          124
+        ]
+      },
+      {
+        "method": "RTSP",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 2730,
+        "output_bytes": 6668,
+        "aggregate_bytes_per_cycle": 2.44249,
+        "lane_max_packet_cycles": [
+          189,
+          181,
+          213,
+          190
+        ]
+      },
+      {
+        "method": "GigE Vision",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1412,
+        "output_bytes": 1388,
+        "aggregate_bytes_per_cycle": 0.983003,
+        "lane_max_packet_cycles": [
+          112
+        ]
+      },
+      {
+        "method": "GigE Vision",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 2189,
+        "output_bytes": 1388,
+        "aggregate_bytes_per_cycle": 0.634079,
+        "lane_max_packet_cycles": [
+          171
+        ]
+      },
+      {
+        "method": "GigE Vision",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1470,
+        "output_bytes": 2834,
+        "aggregate_bytes_per_cycle": 1.92789,
+        "lane_max_packet_cycles": [
+          112,
+          118
+        ]
+      },
+      {
+        "method": "GigE Vision",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2201,
+        "output_bytes": 2834,
+        "aggregate_bytes_per_cycle": 1.2876,
+        "lane_max_packet_cycles": [
+          183,
+          173
+        ]
+      },
+      {
+        "method": "GigE Vision",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 1586,
+        "output_bytes": 5900,
+        "aggregate_bytes_per_cycle": 3.72005,
+        "lane_max_packet_cycles": [
+          112,
+          118,
+          117,
+          116
+        ]
+      },
+      {
+        "method": "GigE Vision",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 2398,
+        "output_bytes": 5900,
+        "aggregate_bytes_per_cycle": 2.46038,
+        "lane_max_packet_cycles": [
+          186,
+          181,
+          180,
+          181
+        ]
+      },
+      {
+        "method": "USB UVC",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1268,
+        "output_bytes": 1244,
+        "aggregate_bytes_per_cycle": 0.981073,
+        "lane_max_packet_cycles": [
+          106
+        ]
+      },
+      {
+        "method": "USB UVC",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 1984,
+        "output_bytes": 1244,
+        "aggregate_bytes_per_cycle": 0.627016,
+        "lane_max_packet_cycles": [
+          184
+        ]
+      },
+      {
+        "method": "USB UVC",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1326,
+        "output_bytes": 2546,
+        "aggregate_bytes_per_cycle": 1.92006,
+        "lane_max_packet_cycles": [
+          106,
+          112
+        ]
+      },
+      {
+        "method": "USB UVC",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2057,
+        "output_bytes": 2546,
+        "aggregate_bytes_per_cycle": 1.23772,
+        "lane_max_packet_cycles": [
+          173,
+          180
+        ]
+      },
+      {
+        "method": "USB UVC",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 1442,
+        "output_bytes": 5324,
+        "aggregate_bytes_per_cycle": 3.69209,
+        "lane_max_packet_cycles": [
+          106,
+          112,
+          111,
+          110
+        ]
+      },
+      {
+        "method": "USB UVC",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 2250,
+        "output_bytes": 5324,
+        "aggregate_bytes_per_cycle": 2.36622,
+        "lane_max_packet_cycles": [
+          166,
+          178,
+          172,
+          185
+        ]
+      },
+      {
+        "method": "ST 2110-20",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 2254,
+        "output_bytes": 2230,
+        "aggregate_bytes_per_cycle": 0.989352,
+        "lane_max_packet_cycles": [
+          165
+        ]
+      },
+      {
+        "method": "ST 2110-20",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 3415,
+        "output_bytes": 2230,
+        "aggregate_bytes_per_cycle": 0.653001,
+        "lane_max_packet_cycles": [
+          259
+        ]
+      },
+      {
+        "method": "ST 2110-20",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 2254,
+        "output_bytes": 4450,
+        "aggregate_bytes_per_cycle": 1.97427,
+        "lane_max_packet_cycles": [
+          165,
+          170
+        ]
+      },
+      {
+        "method": "ST 2110-20",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 3454,
+        "output_bytes": 4450,
+        "aggregate_bytes_per_cycle": 1.28836,
+        "lane_max_packet_cycles": [
+          276,
+          258
+        ]
+      },
+      {
+        "method": "ST 2110-20",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 2384,
+        "output_bytes": 9010,
+        "aggregate_bytes_per_cycle": 3.77936,
+        "lane_max_packet_cycles": [
+          165,
+          170,
+          170,
+          160
+        ]
+      },
+      {
+        "method": "ST 2110-20",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 3608,
+        "output_bytes": 9010,
+        "aggregate_bytes_per_cycle": 2.49723,
+        "lane_max_packet_cycles": [
+          263,
+          275,
+          265,
+          245
+        ]
+      },
+      {
+        "method": "ST 2110-22",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1604,
+        "output_bytes": 1580,
+        "aggregate_bytes_per_cycle": 0.985037,
+        "lane_max_packet_cycles": [
+          120
+        ]
+      },
+      {
+        "method": "ST 2110-22",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 2406,
+        "output_bytes": 1580,
+        "aggregate_bytes_per_cycle": 0.656692,
+        "lane_max_packet_cycles": [
+          190
+        ]
+      },
+      {
+        "method": "ST 2110-22",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1662,
+        "output_bytes": 3218,
+        "aggregate_bytes_per_cycle": 1.93622,
+        "lane_max_packet_cycles": [
+          120,
+          126
+        ]
+      },
+      {
+        "method": "ST 2110-22",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2532,
+        "output_bytes": 3218,
+        "aggregate_bytes_per_cycle": 1.27093,
+        "lane_max_packet_cycles": [
+          185,
+          203
+        ]
+      },
+      {
+        "method": "ST 2110-22",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 1778,
+        "output_bytes": 6668,
+        "aggregate_bytes_per_cycle": 3.75028,
+        "lane_max_packet_cycles": [
+          120,
+          126,
+          125,
+          124
+        ]
+      },
+      {
+        "method": "ST 2110-22",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 2730,
+        "output_bytes": 6668,
+        "aggregate_bytes_per_cycle": 2.44249,
+        "lane_max_packet_cycles": [
+          189,
+          181,
+          213,
+          190
+        ]
+      },
+      {
+        "method": "NDI",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1368,
+        "output_bytes": 672,
+        "aggregate_bytes_per_cycle": 0.491228,
+        "lane_max_packet_cycles": [
+          104
+        ]
+      },
+      {
+        "method": "NDI",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 1957,
+        "output_bytes": 672,
+        "aggregate_bytes_per_cycle": 0.343383,
+        "lane_max_packet_cycles": [
+          158
+        ]
+      },
+      {
+        "method": "NDI",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1704,
+        "output_bytes": 1680,
+        "aggregate_bytes_per_cycle": 0.985915,
+        "lane_max_packet_cycles": [
+          104,
+          124
+        ]
+      },
+      {
+        "method": "NDI",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2482,
+        "output_bytes": 1680,
+        "aggregate_bytes_per_cycle": 0.676873,
+        "lane_max_packet_cycles": [
+          150,
+          178
+        ]
+      },
+      {
+        "method": "NDI",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 2376,
+        "output_bytes": 4704,
+        "aggregate_bytes_per_cycle": 1.9798,
+        "lane_max_packet_cycles": [
+          104,
+          124,
+          144,
+          164
+        ]
+      },
+      {
+        "method": "NDI",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 3489,
+        "output_bytes": 4704,
+        "aggregate_bytes_per_cycle": 1.34824,
+        "lane_max_packet_cycles": [
+          146,
+          173,
+          205,
+          231
+        ]
+      },
+      {
+        "method": "SRT",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 4536,
+        "output_bytes": 4512,
+        "aggregate_bytes_per_cycle": 0.994709,
+        "lane_max_packet_cycles": [
+          188
+        ]
+      },
+      {
+        "method": "SRT",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 6686,
+        "output_bytes": 4512,
+        "aggregate_bytes_per_cycle": 0.674843,
+        "lane_max_packet_cycles": [
+          313
+        ]
+      },
+      {
+        "method": "SRT",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 4536,
+        "output_bytes": 9024,
+        "aggregate_bytes_per_cycle": 1.98942,
+        "lane_max_packet_cycles": [
+          188,
+          188
+        ]
+      },
+      {
+        "method": "SRT",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 6832,
+        "output_bytes": 9024,
+        "aggregate_bytes_per_cycle": 1.32084,
+        "lane_max_packet_cycles": [
+          333,
+          323
+        ]
+      },
+      {
+        "method": "SRT",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 4536,
+        "output_bytes": 18048,
+        "aggregate_bytes_per_cycle": 3.97884,
+        "lane_max_packet_cycles": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      {
+        "method": "SRT",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 6807,
+        "output_bytes": 18048,
+        "aggregate_bytes_per_cycle": 2.65139,
+        "lane_max_packet_cycles": [
+          314,
+          317,
+          322,
+          320
+        ]
+      },
+      {
+        "method": "RTMP",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1635,
+        "output_bytes": 1611,
+        "aggregate_bytes_per_cycle": 0.985321,
+        "lane_max_packet_cycles": [
+          140
+        ]
+      },
+      {
+        "method": "RTMP",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 2478,
+        "output_bytes": 1611,
+        "aggregate_bytes_per_cycle": 0.650121,
+        "lane_max_packet_cycles": [
+          214
+        ]
+      },
+      {
+        "method": "RTMP",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1686,
+        "output_bytes": 3273,
+        "aggregate_bytes_per_cycle": 1.94128,
+        "lane_max_packet_cycles": [
+          140,
+          140
+        ]
+      },
+      {
+        "method": "RTMP",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2589,
+        "output_bytes": 3273,
+        "aggregate_bytes_per_cycle": 1.26419,
+        "lane_max_packet_cycles": [
+          217,
+          226
+        ]
+      },
+      {
+        "method": "RTMP",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 1788,
+        "output_bytes": 6750,
+        "aggregate_bytes_per_cycle": 3.77517,
+        "lane_max_packet_cycles": [
+          140,
+          140,
+          140,
+          140
+        ]
+      },
+      {
+        "method": "RTMP",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 2723,
+        "output_bytes": 6750,
+        "aggregate_bytes_per_cycle": 2.47888,
+        "lane_max_packet_cycles": [
+          209,
+          211,
+          226,
+          213
+        ]
+      },
+      {
+        "method": "MPEG-TS",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 4536,
+        "output_bytes": 4512,
+        "aggregate_bytes_per_cycle": 0.994709,
+        "lane_max_packet_cycles": [
+          188
+        ]
+      },
+      {
+        "method": "MPEG-TS",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 6686,
+        "output_bytes": 4512,
+        "aggregate_bytes_per_cycle": 0.674843,
+        "lane_max_packet_cycles": [
+          313
+        ]
+      },
+      {
+        "method": "MPEG-TS",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 4536,
+        "output_bytes": 9024,
+        "aggregate_bytes_per_cycle": 1.98942,
+        "lane_max_packet_cycles": [
+          188,
+          188
+        ]
+      },
+      {
+        "method": "MPEG-TS",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 6832,
+        "output_bytes": 9024,
+        "aggregate_bytes_per_cycle": 1.32084,
+        "lane_max_packet_cycles": [
+          333,
+          323
+        ]
+      },
+      {
+        "method": "MPEG-TS",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 4536,
+        "output_bytes": 18048,
+        "aggregate_bytes_per_cycle": 3.97884,
+        "lane_max_packet_cycles": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      {
+        "method": "MPEG-TS",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 6807,
+        "output_bytes": 18048,
+        "aggregate_bytes_per_cycle": 2.65139,
+        "lane_max_packet_cycles": [
+          314,
+          317,
+          322,
+          320
+        ]
+      },
+      {
+        "method": "WebRTC",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1508,
+        "output_bytes": 1484,
+        "aggregate_bytes_per_cycle": 0.984085,
+        "lane_max_packet_cycles": [
+          116
+        ]
+      },
+      {
+        "method": "WebRTC",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 2292,
+        "output_bytes": 1484,
+        "aggregate_bytes_per_cycle": 0.647469,
+        "lane_max_packet_cycles": [
+          175
+        ]
+      },
+      {
+        "method": "WebRTC",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1566,
+        "output_bytes": 3026,
+        "aggregate_bytes_per_cycle": 1.93231,
+        "lane_max_packet_cycles": [
+          116,
+          122
+        ]
+      },
+      {
+        "method": "WebRTC",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2336,
+        "output_bytes": 3026,
+        "aggregate_bytes_per_cycle": 1.29538,
+        "lane_max_packet_cycles": [
+          182,
+          186
+        ]
+      },
+      {
+        "method": "WebRTC",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 1682,
+        "output_bytes": 6284,
+        "aggregate_bytes_per_cycle": 3.73603,
+        "lane_max_packet_cycles": [
+          116,
+          122,
+          121,
+          120
+        ]
+      },
+      {
+        "method": "WebRTC",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 2526,
+        "output_bytes": 6284,
+        "aggregate_bytes_per_cycle": 2.48773,
+        "lane_max_packet_cycles": [
+          179,
+          183,
+          183,
+          195
+        ]
+      },
+      {
+        "method": "HLS",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 4536,
+        "output_bytes": 4512,
+        "aggregate_bytes_per_cycle": 0.994709,
+        "lane_max_packet_cycles": [
+          188
+        ]
+      },
+      {
+        "method": "HLS",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 6686,
+        "output_bytes": 4512,
+        "aggregate_bytes_per_cycle": 0.674843,
+        "lane_max_packet_cycles": [
+          313
+        ]
+      },
+      {
+        "method": "HLS",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 4536,
+        "output_bytes": 9024,
+        "aggregate_bytes_per_cycle": 1.98942,
+        "lane_max_packet_cycles": [
+          188,
+          188
+        ]
+      },
+      {
+        "method": "HLS",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 6832,
+        "output_bytes": 9024,
+        "aggregate_bytes_per_cycle": 1.32084,
+        "lane_max_packet_cycles": [
+          333,
+          323
+        ]
+      },
+      {
+        "method": "HLS",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 4536,
+        "output_bytes": 18048,
+        "aggregate_bytes_per_cycle": 3.97884,
+        "lane_max_packet_cycles": [
+          188,
+          188,
+          188,
+          188
+        ]
+      },
+      {
+        "method": "HLS",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 6807,
+        "output_bytes": 18048,
+        "aggregate_bytes_per_cycle": 2.65139,
+        "lane_max_packet_cycles": [
+          314,
+          317,
+          322,
+          320
+        ]
+      },
+      {
+        "method": "MPEG-DASH",
+        "lanes": 1,
+        "stalls": false,
+        "packets": 24,
+        "cycles": 1412,
+        "output_bytes": 1388,
+        "aggregate_bytes_per_cycle": 0.983003,
+        "lane_max_packet_cycles": [
+          112
+        ]
+      },
+      {
+        "method": "MPEG-DASH",
+        "lanes": 1,
+        "stalls": true,
+        "packets": 24,
+        "cycles": 2189,
+        "output_bytes": 1388,
+        "aggregate_bytes_per_cycle": 0.634079,
+        "lane_max_packet_cycles": [
+          171
+        ]
+      },
+      {
+        "method": "MPEG-DASH",
+        "lanes": 2,
+        "stalls": false,
+        "packets": 48,
+        "cycles": 1470,
+        "output_bytes": 2834,
+        "aggregate_bytes_per_cycle": 1.92789,
+        "lane_max_packet_cycles": [
+          112,
+          118
+        ]
+      },
+      {
+        "method": "MPEG-DASH",
+        "lanes": 2,
+        "stalls": true,
+        "packets": 48,
+        "cycles": 2201,
+        "output_bytes": 2834,
+        "aggregate_bytes_per_cycle": 1.2876,
+        "lane_max_packet_cycles": [
+          183,
+          173
+        ]
+      },
+      {
+        "method": "MPEG-DASH",
+        "lanes": 4,
+        "stalls": false,
+        "packets": 96,
+        "cycles": 1586,
+        "output_bytes": 5900,
+        "aggregate_bytes_per_cycle": 3.72005,
+        "lane_max_packet_cycles": [
+          112,
+          118,
+          117,
+          116
+        ]
+      },
+      {
+        "method": "MPEG-DASH",
+        "lanes": 4,
+        "stalls": true,
+        "packets": 96,
+        "cycles": 2398,
+        "output_bytes": 5900,
+        "aggregate_bytes_per_cycle": 2.46038,
+        "lane_max_packet_cycles": [
+          186,
+          181,
+          180,
+          181
+        ]
+      }
+    ],
+    "paced_raw_reference": {
+      "width": 32,
+      "height": 12,
+      "clock_hz": 180000,
+      "cases": 42,
+      "frame_deadline_misses": 160,
+      "quality_report": "quality.json"
+    },
+    "hd_st2110_20": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 1,
+        "shared_sink": false,
+        "lane": 0,
+        "frames": 2,
+        "run_cycles": 11476697,
+        "lane_cycles": 11476697,
+        "max_frame_cycles": 5738349,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.922217,
+        "fps_at_assumed_clock": {
+          "100": 17.4266,
+          "200": 34.8532
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 172.1505,
+          "60": 344.3009,
+          "120": 688.6019
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 2,
+        "shared_sink": false,
+        "lane": 0,
+        "frames": 2,
+        "run_cycles": 11476697,
+        "lane_cycles": 11476697,
+        "max_frame_cycles": 5738349,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.922217,
+        "fps_at_assumed_clock": {
+          "100": 17.4266,
+          "200": 34.8532
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 172.1505,
+          "60": 344.3009,
+          "120": 688.6019
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 2,
+        "shared_sink": false,
+        "lane": 1,
+        "frames": 2,
+        "run_cycles": 11476697,
+        "lane_cycles": 11476697,
+        "max_frame_cycles": 5738349,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.922217,
+        "fps_at_assumed_clock": {
+          "100": 17.4266,
+          "200": 34.8532
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 172.1505,
+          "60": 344.3009,
+          "120": 688.6019
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 4,
+        "shared_sink": false,
+        "lane": 0,
+        "frames": 2,
+        "run_cycles": 11476697,
+        "lane_cycles": 11476697,
+        "max_frame_cycles": 5738349,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.922217,
+        "fps_at_assumed_clock": {
+          "100": 17.4266,
+          "200": 34.8532
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 172.1505,
+          "60": 344.3009,
+          "120": 688.6019
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 4,
+        "shared_sink": false,
+        "lane": 1,
+        "frames": 2,
+        "run_cycles": 11476697,
+        "lane_cycles": 11476697,
+        "max_frame_cycles": 5738349,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.922217,
+        "fps_at_assumed_clock": {
+          "100": 17.4266,
+          "200": 34.8532
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 172.1505,
+          "60": 344.3009,
+          "120": 688.6019
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 4,
+        "shared_sink": false,
+        "lane": 2,
+        "frames": 2,
+        "run_cycles": 11476697,
+        "lane_cycles": 11476697,
+        "max_frame_cycles": 5738349,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.922217,
+        "fps_at_assumed_clock": {
+          "100": 17.4266,
+          "200": 34.8532
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 172.1505,
+          "60": 344.3009,
+          "120": 688.6019
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 4,
+        "shared_sink": false,
+        "lane": 3,
+        "frames": 2,
+        "run_cycles": 11476697,
+        "lane_cycles": 11476697,
+        "max_frame_cycles": 5738349,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.922217,
+        "fps_at_assumed_clock": {
+          "100": 17.4266,
+          "200": 34.8532
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 172.1505,
+          "60": 344.3009,
+          "120": 688.6019
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 4,
+        "shared_sink": true,
+        "lane": 0,
+        "frames": 2,
+        "run_cycles": 45864000,
+        "lane_cycles": 45863997,
+        "max_frame_cycles": 22932000,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.230769,
+        "fps_at_assumed_clock": {
+          "100": 4.3607,
+          "200": 8.7214
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 687.96,
+          "60": 1375.92,
+          "120": 2751.84
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 4,
+        "shared_sink": true,
+        "lane": 1,
+        "frames": 2,
+        "run_cycles": 45864000,
+        "lane_cycles": 45863998,
+        "max_frame_cycles": 22932000,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.230769,
+        "fps_at_assumed_clock": {
+          "100": 4.3607,
+          "200": 8.7214
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 687.96,
+          "60": 1375.92,
+          "120": 2751.84
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 4,
+        "shared_sink": true,
+        "lane": 2,
+        "frames": 2,
+        "run_cycles": 45864000,
+        "lane_cycles": 45863999,
+        "max_frame_cycles": 22932000,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.230769,
+        "fps_at_assumed_clock": {
+          "100": 4.3607,
+          "200": 8.7214
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 687.96,
+          "60": 1375.92,
+          "120": 2751.84
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "lanes": 4,
+        "shared_sink": true,
+        "lane": 3,
+        "frames": 2,
+        "run_cycles": 45864000,
+        "lane_cycles": 45864000,
+        "max_frame_cycles": 22932000,
+        "packets": 10800,
+        "rtp_bytes": 10584000,
+        "samples": 8294400,
+        "sample_errors": 0,
+        "rtp_bytes_per_cycle": 0.230769,
+        "fps_at_assumed_clock": {
+          "100": 4.3607,
+          "200": 8.7214
+        },
+        "required_mhz_from_worst_frame": {
+          "30": 687.96,
+          "60": 1375.92,
+          "120": 2751.84
+        }
+      }
+    ],
+    "hd_qoi": {
+      "baseline": [
+        {
+          "fixture": "hd_flat",
+          "width": 1920,
+          "height": 1080,
+          "encoded_channels": 3,
+          "stalls": false,
+          "cycles": 2107074,
+          "encoded_bytes": 33472,
+          "encoded_sha256": "5c3285812f4e7eb0af3676a3510a8f51a285075edc9d41bcc698005b69302c87",
+          "reference_rgba_sha256": "d5055789768a9f382aa36ac5d5dc89c49173ed28dc3fd43a4607648aa64dd539",
+          "decoded_rgba_sha256": "d5055789768a9f382aa36ac5d5dc89c49173ed28dc3fd43a4607648aa64dd539",
+          "exact": true,
+          "channels": {
+            "r": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "g": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "b": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "a": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            }
+          },
+          "pixels_per_cycle": 0.984114,
+          "encoded_bytes_per_pixel": 0.016142,
+          "fps_at_assumed_clock": {
+            "100": 47.4592,
+            "200": 94.9184
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 63.2122,
+            "60": 126.4244,
+            "120": 252.8489
+          }
+        },
+        {
+          "fixture": "hd_gradient",
+          "width": 1920,
+          "height": 1080,
+          "encoded_channels": 3,
+          "stalls": false,
+          "cycles": 4150462,
+          "encoded_bytes": 2076859,
+          "encoded_sha256": "995fcf0a8ae185637ce2bd0aa13550e2d9e1f6c8738bc359dd675c45d76cf521",
+          "reference_rgba_sha256": "3c0250547cdc81d6cb03c82444b187781564b44cea293511ae7a4176e832171f",
+          "decoded_rgba_sha256": "3c0250547cdc81d6cb03c82444b187781564b44cea293511ae7a4176e832171f",
+          "exact": true,
+          "channels": {
+            "r": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "g": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "b": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "a": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            }
+          },
+          "pixels_per_cycle": 0.499607,
+          "encoded_bytes_per_pixel": 1.001572,
+          "fps_at_assumed_clock": {
+            "100": 24.0937,
+            "200": 48.1874
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 124.5139,
+            "60": 249.0277,
+            "120": 498.0554
+          }
+        },
+        {
+          "fixture": "hd_noise",
+          "width": 1920,
+          "height": 1080,
+          "encoded_channels": 4,
+          "stalls": false,
+          "cycles": 12433559,
+          "encoded_bytes": 10359957,
+          "encoded_sha256": "af9629cb82c040d0c555398fd5c81dbd3781e975128129c1771f1077fd7eca5f",
+          "reference_rgba_sha256": "6d72cffbedd0d795df8d04ca6f9741226e0ff711df72d26cfe082accb0830363",
+          "decoded_rgba_sha256": "6d72cffbedd0d795df8d04ca6f9741226e0ff711df72d26cfe082accb0830363",
+          "exact": true,
+          "channels": {
+            "r": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "g": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "b": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "a": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            }
+          },
+          "pixels_per_cycle": 0.166774,
+          "encoded_bytes_per_pixel": 4.996121,
+          "fps_at_assumed_clock": {
+            "100": 8.0427,
+            "200": 16.0855
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 373.0068,
+            "60": 746.0135,
+            "120": 1492.0271
+          }
+        },
+        {
+          "fixture": "hd_noise_stalled",
+          "width": 1920,
+          "height": 1080,
+          "encoded_channels": 4,
+          "stalls": true,
+          "cycles": 15890802,
+          "encoded_bytes": 10359957,
+          "encoded_sha256": "af9629cb82c040d0c555398fd5c81dbd3781e975128129c1771f1077fd7eca5f",
+          "reference_rgba_sha256": "6d72cffbedd0d795df8d04ca6f9741226e0ff711df72d26cfe082accb0830363",
+          "decoded_rgba_sha256": "6d72cffbedd0d795df8d04ca6f9741226e0ff711df72d26cfe082accb0830363",
+          "exact": true,
+          "channels": {
+            "r": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "g": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "b": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "a": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            }
+          },
+          "pixels_per_cycle": 0.130491,
+          "encoded_bytes_per_pixel": 4.996121,
+          "fps_at_assumed_clock": {
+            "100": 6.2929,
+            "200": 12.5859
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 476.7241,
+            "60": 953.4481,
+            "120": 1906.8962
+          }
+        }
+      ],
+      "overlap_drain": [
+        {
+          "fixture": "hd_flat",
+          "width": 1920,
+          "height": 1080,
+          "encoded_channels": 3,
+          "stalls": false,
+          "cycles": 2073627,
+          "encoded_bytes": 33472,
+          "encoded_sha256": "5c3285812f4e7eb0af3676a3510a8f51a285075edc9d41bcc698005b69302c87",
+          "reference_rgba_sha256": "d5055789768a9f382aa36ac5d5dc89c49173ed28dc3fd43a4607648aa64dd539",
+          "decoded_rgba_sha256": "d5055789768a9f382aa36ac5d5dc89c49173ed28dc3fd43a4607648aa64dd539",
+          "exact": true,
+          "channels": {
+            "r": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "g": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "b": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "a": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            }
+          },
+          "pixels_per_cycle": 0.999987,
+          "encoded_bytes_per_pixel": 0.016142,
+          "fps_at_assumed_clock": {
+            "100": 48.2247,
+            "200": 96.4494
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 62.2088,
+            "60": 124.4176,
+            "120": 248.8352
+          }
+        },
+        {
+          "fixture": "hd_gradient",
+          "width": 1920,
+          "height": 1080,
+          "encoded_channels": 3,
+          "stalls": false,
+          "cycles": 2076862,
+          "encoded_bytes": 2076859,
+          "encoded_sha256": "995fcf0a8ae185637ce2bd0aa13550e2d9e1f6c8738bc359dd675c45d76cf521",
+          "reference_rgba_sha256": "3c0250547cdc81d6cb03c82444b187781564b44cea293511ae7a4176e832171f",
+          "decoded_rgba_sha256": "3c0250547cdc81d6cb03c82444b187781564b44cea293511ae7a4176e832171f",
+          "exact": true,
+          "channels": {
+            "r": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "g": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "b": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "a": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            }
+          },
+          "pixels_per_cycle": 0.998429,
+          "encoded_bytes_per_pixel": 1.001572,
+          "fps_at_assumed_clock": {
+            "100": 48.1496,
+            "200": 96.2991
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 62.3059,
+            "60": 124.6117,
+            "120": 249.2234
+          }
+        },
+        {
+          "fixture": "hd_noise",
+          "width": 1920,
+          "height": 1080,
+          "encoded_channels": 4,
+          "stalls": false,
+          "cycles": 10359959,
+          "encoded_bytes": 10359957,
+          "encoded_sha256": "af9629cb82c040d0c555398fd5c81dbd3781e975128129c1771f1077fd7eca5f",
+          "reference_rgba_sha256": "6d72cffbedd0d795df8d04ca6f9741226e0ff711df72d26cfe082accb0830363",
+          "decoded_rgba_sha256": "6d72cffbedd0d795df8d04ca6f9741226e0ff711df72d26cfe082accb0830363",
+          "exact": true,
+          "channels": {
+            "r": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "g": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "b": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "a": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            }
+          },
+          "pixels_per_cycle": 0.200155,
+          "encoded_bytes_per_pixel": 4.996121,
+          "fps_at_assumed_clock": {
+            "100": 9.6525,
+            "200": 19.3051
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 310.7988,
+            "60": 621.5975,
+            "120": 1243.1951
+          }
+        },
+        {
+          "fixture": "hd_noise_stalled",
+          "width": 1920,
+          "height": 1080,
+          "encoded_channels": 4,
+          "stalls": true,
+          "cycles": 13815883,
+          "encoded_bytes": 10359957,
+          "encoded_sha256": "af9629cb82c040d0c555398fd5c81dbd3781e975128129c1771f1077fd7eca5f",
+          "reference_rgba_sha256": "6d72cffbedd0d795df8d04ca6f9741226e0ff711df72d26cfe082accb0830363",
+          "decoded_rgba_sha256": "6d72cffbedd0d795df8d04ca6f9741226e0ff711df72d26cfe082accb0830363",
+          "exact": true,
+          "channels": {
+            "r": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "g": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "b": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            },
+            "a": {
+              "samples": 2073600,
+              "mismatches": 0,
+              "max_absolute_error": 0,
+              "mse": 0.0,
+              "psnr_db": "+inf"
+            }
+          },
+          "pixels_per_cycle": 0.150088,
+          "encoded_bytes_per_pixel": 4.996121,
+          "fps_at_assumed_clock": {
+            "100": 7.238,
+            "200": 14.4761
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 414.4765,
+            "60": 828.953,
+            "120": 1657.906
+          }
+        }
+      ]
+    }
+  }
+}

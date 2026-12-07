@@ -1,5 +1,7 @@
 // QOI encoder with a ready/valid RGBA pixel input and byte output.
-module qoi_encoder (
+module qoi_encoder #(
+    parameter int OVERLAP_DRAIN = 0
+) (
     input  logic        clk, rst,
     input  logic        frame_valid,
     output logic        frame_ready,
@@ -20,7 +22,7 @@ module qoi_encoder (
     logic [31:0] pixels_left, previous, pixel;
     logic [31:0] index_pixels [64];
     logic [5:0] run_length, hash;
-    logic with_alpha, flush_run;
+    logic with_alpha, flush_run, pixel_slot;
     logic signed [7:0] dr, dg, db;
     logic signed [9:0] dr_dg, db_dg;
     logic [1:0] delta_r, delta_g, delta_b;
@@ -31,7 +33,9 @@ module qoi_encoder (
     assign frame_ready = state == IDLE && !rst;
     assign pixel = with_alpha ? pixel_rgba : {pixel_rgba[31:8], 8'hff};
     assign flush_run = run_length != 0 && pixel != previous;
-    assign pixel_ready = state == PIXELS && pending_count == 0 && !flush_run && !rst;
+    assign pixel_slot = pending_count == 0
+                        || (OVERLAP_DRAIN != 0 && pending_count == 1 && byte_ready);
+    assign pixel_ready = state == PIXELS && pixel_slot && !flush_run && !rst;
     assign byte_valid = pending_count != 0 && !rst;
     assign byte_data = pending_bytes[111:104];
     assign byte_last = byte_valid && state == DRAIN && pending_count == 1;
@@ -55,7 +59,7 @@ module qoi_encoder (
             state <= IDLE;
             pending_count <= 0;
             run_length <= 0;
-        end else if (byte_valid) begin
+        end else if (byte_valid && !(state == PIXELS && pixel_slot && pixel_valid)) begin
             if (byte_ready) begin
                 pending_bytes <= pending_bytes << 8;
                 pending_count <= pending_count - 4'd1;
@@ -74,6 +78,10 @@ module qoi_encoder (
             pending_count <= 14;
             state <= PIXELS;
         end else if (state == PIXELS && pixel_valid) begin
+            // The sink accepted the old group's last byte. A new opcode below
+            // can replace it on the same edge, or a run can leave the buffer empty.
+            if (OVERLAP_DRAIN != 0)
+                pending_count <= 0;
             if (flush_run) begin
                 pending_bytes <= {run_opcode, 104'd0};
                 pending_count <= 1;

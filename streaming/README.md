@@ -107,6 +107,69 @@ Use the reported cycle counts and an independently achieved hardware clock
 to budget the real interface. The roadmap defines CPU, hardware power,
 source-relative codec quality and endpoint endurance measurements.
 
+## Full-raster benchmark and generic synthesis
+
+Run the benchmark with Verilator, FFmpeg and Yosys. The FFmpeg build must
+include a QOI decoder.
+
+```sh
+python3 streaming/benchmark.py --output prototype-benchmarks.json
+```
+
+`--yosys` also accepts YoWASP Yosys. On Windows, pass the MSYS2 Bash path
+as in the regression command. For YoWASP in a restricted Windows workspace,
+`YOWASP_MOUNT=/=.` allows the synthesizer to use the temporary working
+directory. `--clock-mhz` sets the clock assumptions for FPS projections.
+
+The [benchmark report](../benchmarks/streaming/prototype-benchmarks.json)
+records the tool versions and source hashes. The synthesis section maps
+the runtime-selectable framer, each of its 13 fixed-mode configurations,
+and two QOI variants to generic LUT4 and LUT6 networks. It reports LUTs,
+flip-flop bits, logical memory before mapping, and the longest
+combinational LUT path in levels. These are generic synthesis counts.
+Physical utilization, memory and DSP packing, and achievable clock rate
+depend on the target and its implementation flow.
+
+| Generic build | LUT4 | LUT6 | Flip-flop bits | Longest LUT6 path |
+| --- | ---: | ---: | ---: | ---: |
+| Runtime-selectable framer | 996 | 793 | 224 | 28 levels |
+| Fixed ST 2110-20 framer | 289 | 227 | 179 | 8 levels |
+| QOI baseline | 3,438 | 2,935 | 2,223 | 14 levels |
+| QOI with overlapping drain | 3,414 | 3,074 | 2,223 | 14 levels |
+
+The simulation section includes 84 packet-level cases and two 1920×1080
+frames per lane through ST 2110-20. The raw raster run sends up to 464
+pixels per RTP packet, with 10-bit 4:2:2 samples. It includes dedicated
+and fixed-slot shared sinks, each with one unavailable sink cycle in
+thirteen. RTP byte counts include RTP and RFC 4175 headers. The QOI
+runner encodes synthetic flat, gradient, and noise images and compares
+FFmpeg-decoded pixels against the source. The opt-in `OVERLAP_DRAIN`
+variant can accept the next pixel on the cycle the last byte of the
+previous opcode leaves. The benchmark requires identical encoded bytes
+between the two QOI variants. FPS at 100 and 200 MHz is
+projected from simulated cycles. The report also gives the clock
+required by the slowest observed frame at 30, 60 and 120 FPS.
+
+| 1080p ST 2110-20 sink configuration | Worst observed frame, cycles | FPS per stream at assumed 200 MHz | Clock required for 60 FPS per stream |
+| --- | ---: | ---: | ---: |
+| One, two or four private byte-wide sinks | 5,738,349 | 34.85 | 344.30 MHz |
+| Four lanes sharing one byte-wide sink | 22,932,000 | 8.72 | 1,375.92 MHz |
+
+The full-raster runs compared every reconstructed sample over 22
+frames across the lane configurations. The required clock is based on
+these observed frames and the declared backpressure model.
+
+| 1080p QOI input | Baseline FPS at assumed 200 MHz | Overlapping-drain FPS at assumed 200 MHz |
+| --- | ---: | ---: |
+| Flat RGB | 94.92 | 96.45 |
+| Gradient RGB | 48.19 | 96.30 |
+| RGBA noise | 16.09 | 19.31 |
+| RGBA noise with seeded stalls | 12.59 | 14.48 |
+
+Both QOI variants produced identical bitstreams for every fixture.
+FFmpeg reconstructed all eight images exactly. The noise cases show
+how output bytes per pixel and backpressure affect frame rate.
+
 ## Quality reporting
 
 The [baseline JSON](../benchmarks/streaming/quality.json) records the tool

@@ -1,5 +1,7 @@
 // Byte-stream framing primitives. The caller supplies one bounded payload at a time.
-module stream_framer (
+module stream_framer #(
+    parameter int FIXED_MODE = -1
+) (
     input  logic        clk, rst,
     input  logic        request_valid,
     output logic        request_ready,
@@ -27,6 +29,7 @@ module stream_framer (
     localparam logic [3:0] RTP=0, RTSP=1, GVSP=2, UVC=3, ST20=4, ST22=5,
                            NDI=6, SRT=7, RTMP=8, TS=9, WEBRTC=10, HLS=11, DASH=12;
     logic [3:0] selected;
+    logic [3:0] request_mode;
     logic active, first_byte;
     logic [15:0] remaining, payload_size, seq_number, line_number, line_offset, stride_position;
     logic [31:0] stamp, id, metadata;
@@ -37,10 +40,12 @@ module stream_framer (
     logic [31:0] box_size;
     logic valid_request, in_header, padding, final_visible_byte;
 
+    assign request_mode = FIXED_MODE < 0 ? mode : 4'(FIXED_MODE);
+
     always_comb begin
         valid_request = size != 0;
         new_header_size = 0;
-        case (mode)
+        case (request_mode)
             RTP, WEBRTC: new_header_size = 12;
             RTSP: begin
                 new_header_size = 16;
@@ -195,7 +200,7 @@ module stream_framer (
                 rejected <= !valid_request;
                 active <= valid_request;
                 first_byte <= 1;
-                selected <= mode;
+                selected <= request_mode;
                 header_size <= new_header_size;
                 index <= 0;
                 stride_position <= 0;
