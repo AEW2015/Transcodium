@@ -239,7 +239,9 @@ The serial stages give **0.256 fps**. Fetching each 5.56 MB access unit was the 
 
 The first BAR0 replay reported `0xb2` before producing the first AVC picture. The lane encodes the UHD ProRes surface writer's `0xf2` write-response fault as `0xb2`. The same input packet passed in the fitted ProRes to HEVC image. The two projects use identical ProRes and PCM RTL files, with separate top and persona configurations. The failing image missed setup by **2.547 ns** on the Bank A write-response path and **3.224 ns** on the Bank A write-data path to the PHY. The campaign restored the starting clocks, native SRAM image and farm PCIe state. [First 1440p ProRes to AVC attempt](physical-prores-avc-1440-first-attempt.json)
 
-The registered native EMIF variant reproduced `0xb2` under a corrupted write-readback response in the model and then encoded all six inputs exactly on retry. It assembled with **+0.114 ns** Bank A PHY setup slack, **−1.912 ns** Bank A core setup slack, and **−4.802 ns** worst codec setup slack. Its hardware retest awaits BAR0 access. [Registered EMIF fit and model](prores-avc-1440-write-fence-fit.json)
+The registered native EMIF variant reproduced `0xb2` under a corrupted write-readback response in the model and then encoded all six inputs exactly on retry. It assembled with **+0.114 ns** Bank A PHY setup slack, **−1.912 ns** Bank A core setup slack, and **−4.802 ns** worst codec setup slack. [Registered EMIF fit and model](prores-avc-1440-write-fence-fit.json)
+
+The hardware retest returned **33,350,706 exact AVC bytes** from six distinct UHD camera inputs. FFmpeg confirmed the **2560 × 1440** I420 reconstruction. Mean upload, fenced service and fetch took **546.970 ms**, **129.129 ms** and **3,251.864 ms**, respectively, for **0.255 fps** across the serial BAR0 stages. Both SFP+ links passed all 50 samples. The campaign verified clock and SRAM restoration, 30 samples of the native Gen3 ×8 link, and matching farm PCIe snapshots. [1440p per-picture BAR0 receipt and fixture association](physical-prores-avc-1440-bar0.json)
 
 ## AVC to AVC at 1440p on HawkEye
 
