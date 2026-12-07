@@ -155,31 +155,21 @@ On the Avant-E with FT601 negotiating USB High Speed, a 120-picture run alternat
 
 A 159,362-byte UHD ProRes packet made from a cropped and padded Boat picture matches in RTL simulation. On the board, its ingress checksum matches and the decoded UHD raster checksum differs before scaling. Camera content and the plan’s 30+ fps cadence remain open.
 
-Build a fixture from a supported MOV with the SCU200 fixture tool and the independent AV1 model. Each access unit must fit the 196,608-byte request, and each expected AV1 picture must fit the 16,372-byte payload.
+The speed-oriented profiles preserve the same `PROR` request and keyframe output. `prores_fast` downsamples the slice-ordered pixels before LPDDR4 and stores a 1080p surface. `prores_direct` sends those addressed pixels to the restricted keyframe encoder's block-sum RAMs and bypasses the external frame store. `prores_parallel` adds independent row and column IDCT datapaths to the direct profile. [Performance measurements and remaining work](prores-performance.md)
+
+The fixture script creates two deterministic UHD ProRes frames and independent scaled-NV12 and AV1 oracles. Use `--mov PATH` to prepare a supported progressive UHD ProRes 422 Standard MOV instead. Each access unit must fit the 196,608-byte request. Each expected AV1 picture must fit the 16,372-byte response payload. All generated files go in the output directories.
 
 ```sh
-fixture=/absolute/prores-fixture
-tests=boards/scu200/source/tests
-python3 "$tests/prepare_capture.py" prores /absolute/input.mov "$fixture"
-mv "$fixture/input.bin" "$fixture/input.prores"
-PYTHONPATH="$tests" python3 - "$fixture" <<'PY'
-from pathlib import Path
-import sys
-from spatial_hd_model import means_of
-from spatial_model import encode
-
-fixture = Path(sys.argv[1])
-frame_bytes = 1920 * 1080 * 3 // 2
-with (fixture / "scaled.nv12").open("rb") as source, (fixture / "expected.obu").open("xb") as output:
-    while frame := source.read(frame_bytes):
-        if len(frame) != frame_bytes:
-            raise ValueError("incomplete scaled picture")
-        packet, _ = encode(means_of(frame), 1920, 1080)
-        output.write(packet)
-PY
+python3 boards/avant-e/prores_fixture.py /tmp/avant-prores-fixture --include-uhd
+boards/avant-e/prores_sim.sh prores /tmp/avant-prores-fixture /tmp/avant-prores-baseline
+boards/avant-e/prores_sim.sh prores_fast /tmp/avant-prores-fixture /tmp/avant-prores-fast
+boards/avant-e/prores_sim.sh prores_direct /tmp/avant-prores-fixture /tmp/avant-prores-direct
+boards/avant-e/prores_sim.sh prores_parallel /tmp/avant-prores-fixture /tmp/avant-prores-parallel
 ```
 
-The command is `PROR` followed by a little-endian length and one padded ProRes access unit. The reply uses the natural profile's 16,384-byte layout and `TCV1` footer. The first `PRF1` counter contains the accepted byte count in bits 17–0 and the input CRC in bits 27–18. The second counter contains width, height, flags and decoder status in bits 31–20, 19–8, 7–4 and 3–0. The third counter contains the decoded UHD NV12 word count in bits 21–0 and its CRC in bits 31–22. The final counters report AXI write responses and AXI read beats. The host compares each returned AV1 packet with `expected.obu` and checks the decoded frame hashes with dav1d and libaom.
+For a board run, build the selected profile with `build.tcl`, check routed setup and hold in all three reported corners, and load the bitstream into SRAM as shown above. Use `natural.py --codec prores` for every profile. Set `--count 120 --fps 30` to test the 30 fps gate. The resulting CSV contains release, completion, and deadline timestamps for every verified picture.
+
+The command is `PROR` followed by a little-endian length and one padded ProRes access unit. The reply uses the natural profile's 16,384-byte layout and `TCV1` footer. The first `PRF1` counter contains the accepted byte count in bits 17–0 and the input CRC in bits 27–18. The second counter contains width, height, flags and decoder status in bits 31–20, 19–8, 7–4 and 3–0. The third counter contains the accepted pixel word count in bits 21–0 and its CRC in bits 31–22. The baseline counts UHD NV12 raster words. The early-scale profile counts HD NV12 raster words. The direct profiles count HD words in addressed planar order. The final counters report AXI write responses and AXI read beats, both zero on the direct profiles. The host compares each returned AV1 packet with `expected.obu` and checks the decoded frame hashes with dav1d and libaom.
 
 ## Simulate
 

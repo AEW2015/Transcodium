@@ -16,6 +16,12 @@ constexpr bool prores = true;
 constexpr bool prores = false;
 #endif
 
+#ifdef PRORES_DIRECT_SUM_TEST
+constexpr bool direct_sum = true;
+#else
+constexpr bool direct_sum = false;
+#endif
+
 static std::vector<uint8_t> read_file(const char *name) {
     std::ifstream file(name, std::ios::binary);
     if (!file) throw std::runtime_error(std::string("cannot open ") + name);
@@ -52,13 +58,17 @@ static unsigned crc10(const std::vector<uint8_t> &input) {
 
 int main(int argc, char **argv) try {
     if (argc < 5 || argc % 2 != 1)
-        throw std::runtime_error("usage: natural_tb UHD.nv12 capture.obu packet expected.obu [...]");
+        throw std::runtime_error("usage: natural_tb reference.nv12 capture.obu packet expected.obu [...]");
     const auto pixels = read_file(argv[1]);
     std::ofstream capture(argv[2], std::ios::binary);
     if (!capture) throw std::runtime_error("cannot open AV1 capture");
+#ifdef PRORES_EARLY_SCALE_TEST
+    constexpr size_t frame_bytes = 1920 * 1080 * 3 / 2;
+#else
     constexpr size_t frame_bytes = 3840 * 2160 * 3 / 2;
+#endif
     if (pixels.size() != frame_bytes * ((argc - 3) / 2))
-        throw std::runtime_error("wrong UHD oracle length");
+        throw std::runtime_error("wrong raster oracle length");
 
     Vgop_axi_tb dut;
     dut.clk = 0;
@@ -79,6 +89,7 @@ int main(int argc, char **argv) try {
         request.insert(request.end(), input.begin(), input.end());
         request.resize((request.size() + 3) & ~size_t(3));
         std::vector<uint8_t> result;
+        std::vector<bool> addressed_seen(direct_sum ? frame_bytes / 4 : 0);
         size_t offset = 0;
         unsigned cycles = 0;
         bool offer = false;
@@ -95,9 +106,30 @@ int main(int argc, char **argv) try {
                 offer = false;
             }
             if (dut.decoded_accept) {
-                const uint32_t expected_word = word_at(pixels, pixel_offset);
+                uint32_t expected_word = 0;
+                if (direct_sum) {
+                    constexpr size_t luma = 1920 * 1080;
+                    const size_t x = dut.decoded_x, y = dut.decoded_y, plane = dut.decoded_plane;
+                    const size_t frame_at = frame_bytes * ((arg - 3) / 2);
+                    if (plane > 2 || x % 4 || x >= (plane == 0 ? 1920 : 960) ||
+                        y >= (plane == 0 ? 1080 : 540))
+                        throw std::runtime_error("invalid addressed HD pixel");
+                    const size_t word = plane == 0 ? (y * 1920 + x) / 4 :
+                        luma / 4 + (plane - 1) * luma / 16 + (y * 960 + x) / 4;
+                    if (addressed_seen.at(word)) throw std::runtime_error("duplicate addressed HD pixel");
+                    addressed_seen[word] = true;
+                    if (plane == 0) {
+                        expected_word = word_at(pixels, frame_at + y * 1920 + x);
+                    } else {
+                        const size_t start = frame_at + luma + y * 1920 + 2 * x + plane - 1;
+                        for (size_t lane = 0; lane < 4; ++lane)
+                            expected_word |= uint32_t(pixels.at(start + 2 * lane)) << (8 * lane);
+                    }
+                } else {
+                    expected_word = word_at(pixels, pixel_offset);
+                }
                 if (dut.decoded_data != expected_word) {
-                    std::cerr << "UHD byte " << pixel_offset << " cycle " << cycles << " expected 0x"
+                    std::cerr << "raster byte " << pixel_offset << " cycle " << cycles << " expected 0x"
                               << std::hex << expected_word << ", got 0x" << dut.decoded_data << '\n';
                     throw std::runtime_error("decoded pixels differ");
                 }
@@ -120,15 +152,15 @@ int main(int argc, char **argv) try {
         const size_t profile = footer - 24;
         const uint32_t captured = word_at(result, profile + 4), surface = word_at(result, profile + 12);
         if (word_at(result, profile) != 0x31465250 || (captured & 0x3ffff) != input.size() ||
-            word_at(result, profile + 20) == 0)
+            (word_at(result, profile + 20) == 0) != direct_sum)
             throw std::runtime_error("wrong natural-color profile counts");
         if (prores) {
             const uint32_t detail = word_at(result, profile + 8);
             const auto begin = pixels.begin() + frame_bytes * ((arg - 3) / 2);
-            if (surface >> 22 != crc10(std::vector<uint8_t>(begin, begin + frame_bytes)))
-                throw std::runtime_error("wrong UHD pixel CRC");
-            std::cout << "UHD raster CRC " << (surface >> 22) << "\n";
-            if ((surface & 0x3fffff) != frame_bytes / 4 || word_at(result, profile + 16) == 0 ||
+            if (!direct_sum && surface >> 22 != crc10(std::vector<uint8_t>(begin, begin + frame_bytes)))
+                throw std::runtime_error("wrong raster CRC");
+            std::cout << "raster CRC " << (surface >> 22) << "\n";
+            if ((surface & 0x3fffff) != frame_bytes / 4 || (word_at(result, profile + 16) == 0) != direct_sum ||
                 captured >> 18 != crc10(input) || (detail >> 20) != 3840 ||
                 ((detail >> 8) & 0xfff) != 2160 || (detail & 15) != 0)
                 throw std::runtime_error("wrong ProRes profile counts");

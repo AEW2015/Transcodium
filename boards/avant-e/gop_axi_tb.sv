@@ -2,7 +2,7 @@
 // Joins the USB command parser and production AXI adapter using two modeled
 // UHD surfaces. Independent address, data and response stalls test snapshots.
 module gop_axi_tb #(
-    parameter bit NATURAL_CODEC = 0, PRORES_CODEC = 0
+    parameter bit NATURAL_CODEC = 0, PRORES_CODEC = 0, PRORES_EARLY_SCALE = 0, PRORES_PARALLEL_PASSES = 0, PRORES_DIRECT_SUM = PRORES_PARALLEL_PASSES
 ) (
     input wire clk, rst, rx_valid,
     output wire rx_ready,
@@ -13,7 +13,9 @@ module gop_axi_tb #(
     output wire [31:0] tx_data,
     output wire tx_last,
     output wire decoded_accept,
-    output wire [31:0] decoded_data
+    output wire [31:0] decoded_data,
+    output wire [1:0] decoded_plane,
+    output wire [12:0] decoded_x, decoded_y
 );
     wire flush, s_valid, s_last, s_ready, byte_valid, byte_ready, done_valid, done_ready;
     wire [7:0] s_data, byte_data, status;
@@ -42,7 +44,8 @@ module gop_axi_tb #(
     logic bvalid, rvalid, rlast;
     logic [255:0] rdata;
     if (NATURAL_PIPELINE) begin : natural_path
-        avant_natural_codec #(.PRORES_CODEC(PRORES_CODEC)) transcoder (
+        avant_natural_codec #(.PRORES_CODEC(PRORES_CODEC), .PRORES_EARLY_SCALE(PRORES_EARLY_SCALE),
+            .PRORES_DIRECT_SUM(PRORES_DIRECT_SUM), .PRORES_PARALLEL_PASSES(PRORES_PARALLEL_PASSES)) transcoder (
             .clk, .rst, .flush, .s_valid, .s_last, .s_data, .s_ready, .byte_valid, .byte_ready, .byte_data,
             .done_valid, .done_ready, .status, .perf, .decoded_accept, .decoded_data,
             .arvalid, .arready, .araddr, .arlen, .arsize, .arburst, .rvalid, .rlast, .rready, .rresp(2'b0), .rdata,
@@ -65,6 +68,16 @@ module gop_axi_tb #(
         .awvalid, .awready, .awaddr, .awlen, .awsize, .awburst, .awid(), .awlock(), .awqos(), .awprot(), .awuser(),
         .wvalid, .wready, .wdata, .wstrb, .wlast, .bvalid, .bready, .bresp(2'b0), .bid(7'b0)
     );
+    end
+
+    if (PRORES_DIRECT_SUM) begin : addressed_probe
+        assign decoded_plane = natural_path.transcoder.prores_path.codec.video.direct_sum.plane;
+        assign decoded_x = natural_path.transcoder.prores_path.codec.video.direct_sum.x;
+        assign decoded_y = natural_path.transcoder.prores_path.codec.video.direct_sum.y;
+    end else begin : no_addressed_probe
+        assign decoded_plane = 0;
+        assign decoded_x = 0;
+        assign decoded_y = 0;
     end
 
     localparam int LINES = NATURAL_PIPELINE ? 16*1024*1024 / 32 : 3840 * 2160 * 3 / 2 / 32;

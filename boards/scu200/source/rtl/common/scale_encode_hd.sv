@@ -27,6 +27,8 @@ module scale_encode_hd (
 
     color_hd_spatial #(.INTER_RESIDUALS(1), .EXACT_RATE(1)) encoder (
         .clk, .reset, .pixel_valid, .pixel_ready, .pixel_data(scaled_data), .force_key(1'b0),
+        .addressed_valid(1'b0), .addressed_end(1'b0), .addressed_ready(),
+        .addressed_plane(2'd0), .addressed_block(11'd0), .addressed_data(32'd0),
         .byte_valid, .byte_ready, .byte_data, .byte_last, .keyframe, .error,
         .recon_address(11'd0), .recon_block()
     );

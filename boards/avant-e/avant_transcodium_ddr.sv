@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 module avant_transcodium_ddr #(
-    parameter bit NATURAL_CODEC = 0, PRORES_CODEC = 0
+    parameter bit NATURAL_CODEC = 0, PRORES_PARALLEL_PASSES = 0, PRORES_DIRECT_SUM = PRORES_PARALLEL_PASSES, PRORES_EARLY_SCALE = PRORES_DIRECT_SUM, PRORES_CODEC = PRORES_EARLY_SCALE
 ) (
     input wire clk125, reset_n, ddr_refclk,
     input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
@@ -118,7 +118,8 @@ module avant_transcodium_ddr #(
         assign awid = 0;
         assign arqos = 0;
         assign awqos = 0;
-        avant_natural_codec #(.PRORES_CODEC(PRORES_CODEC)) transcoder (
+        avant_natural_codec #(.PRORES_CODEC(PRORES_CODEC), .PRORES_EARLY_SCALE(PRORES_EARLY_SCALE),
+            .PRORES_DIRECT_SUM(PRORES_DIRECT_SUM), .PRORES_PARALLEL_PASSES(PRORES_PARALLEL_PASSES)) transcoder (
             .clk(sys_clk), .rst, .flush, .s_valid, .s_last, .s_data, .s_ready,
             .byte_valid, .byte_ready, .byte_data, .done_valid, .done_ready, .status, .perf,
             .decoded_accept(), .decoded_data(),

@@ -3,7 +3,9 @@
 // Interleave row and column vectors from successive blocks on one IDCT
 // datapath. Two transpose banks and two raster banks allow overlap and
 // keep the input and output handshakes independent.
-module prores_idct8_interleaved (
+module prores_idct8_interleaved #(
+    parameter bit PARALLEL_PASSES = 0
+) (
     input logic clk, reset,
     input logic in_valid,
     output logic in_ready,
@@ -93,11 +95,67 @@ module prores_idct8_interleaved (
         return rounded[9:0];
     endfunction
 
-    assign in_ready = !issue_column && (input_row != 0 || !transpose_busy[input_bank]);
+    assign in_ready = (PARALLEL_PASSES || !issue_column) && (input_row != 0 || !transpose_busy[input_bank]);
     assign out_valid = raster_complete[raster_read_bank];
     assign out_last = out_valid && output_row == 7;
     for (genvar x = 0; x < 8; x++) begin : out_bus
         assign out_pixel[x] = raster[raster_read_bank][output_row][x];
+    end
+
+    wire column_result_valid;
+    wire column_result_bank;
+    wire [2:0] column_result_index;
+    wire [7:0][9:0] column_result;
+    if (PARALLEL_PASSES) begin : column_pass
+        logic [2:0] valid, vector_index, product_index, sum_index;
+        logic vector_bank, product_bank, sum_bank;
+        logic signed [15:0] samples [8];
+        logic signed [31:0] products [4][8];
+        logic signed [31:0] even_terms [4], odd_terms [4];
+
+        always_ff @(posedge clk) begin
+            if (reset) valid <= 0;
+            else begin
+                valid <= {valid[1:0], issue_column};
+                if (issue_column) begin
+                    vector_bank <= raster_write_bank;
+                    vector_index <= column_index;
+                    samples[0] <= transpose[column_bank][0][column_index] + 16'sd8192;
+                    for (int k=1; k<8; k++)
+                        samples[k] <= transpose[column_bank][k][column_index];
+                end
+                if (valid[0]) begin
+                    product_bank <= vector_bank;
+                    product_index <= vector_index;
+                    for (int x=0; x<4; x++)
+                        for (int k=0; k<8; k++)
+                            products[x][k] <= samples[k] * weight(x, k);
+                end
+                if (valid[1]) begin
+                    sum_bank <= product_bank;
+                    sum_index <= product_index;
+                    for (int x=0; x<4; x++) begin
+                        even_terms[x] <= (products[x][0] + products[x][2]) +
+                                         (products[x][4] + products[x][6]);
+                        odd_terms[x] <= (products[x][1] + products[x][3]) +
+                                        (products[x][5] + products[x][7]);
+                    end
+                end
+            end
+        end
+
+        assign column_result_valid = valid[2];
+        assign column_result_bank = sum_bank;
+        assign column_result_index = sum_index;
+        for (genvar x=0; x<4; x++) begin : pixels
+            assign column_result[x] = round_column(even_terms[x] + odd_terms[x]);
+            assign column_result[7-x] = round_column(even_terms[x] - odd_terms[x]);
+        end
+    end else begin : shared_pass
+        assign column_result_valid = 0;
+        assign column_result_bank = 0;
+        assign column_result_index = 0;
+        assign column_result = 0;
     end
 
     always_ff @(posedge clk) begin
@@ -118,7 +176,7 @@ module prores_idct8_interleaved (
             have_products <= 0;
             have_partials <= 0;
         end else begin
-            have_vector <= issue_row || issue_column;
+            have_vector <= issue_row || (!PARALLEL_PASSES && issue_column);
             have_products <= have_vector;
             have_partials <= have_products;
 
@@ -131,7 +189,7 @@ module prores_idct8_interleaved (
                 end
             end
 
-            if (issue_column) begin
+            if (!PARALLEL_PASSES && issue_column) begin
                 vector_index <= column_index;
                 vector_column <= 1;
                 vector_bank <= raster_write_bank;
@@ -139,6 +197,15 @@ module prores_idct8_interleaved (
                 vector[0] <= transpose[column_bank][0][column_index] + 16'sd8192;
                 for (int k = 1; k < 8; k++)
                     vector[k] <= transpose[column_bank][k][column_index];
+            end else if (issue_row) begin
+                vector_index <= input_row;
+                vector_column <= 0;
+                vector_bank <= input_bank;
+                for (int k = 0; k < 8; k++)
+                    vector[k] <= $signed(in_level[k]) * $signed(in_weight[k]);
+            end
+
+            if (issue_column) begin
                 if (start_columns)
                     raster_busy[raster_write_bank] <= 1;
                 column_index <= column_index + 1'b1;
@@ -149,12 +216,8 @@ module prores_idct8_interleaved (
                     column_bank <= !column_bank;
                     raster_write_bank <= !raster_write_bank;
                 end
-            end else if (issue_row) begin
-                vector_index <= input_row;
-                vector_column <= 0;
-                vector_bank <= input_bank;
-                for (int k = 0; k < 8; k++)
-                    vector[k] <= $signed(in_level[k]) * $signed(in_weight[k]);
+            end
+            if (issue_row) begin
                 if (input_row == 0)
                     transpose_busy[input_bank] <= 1;
                 input_row <= input_row + 1'b1;
@@ -181,6 +244,13 @@ module prores_idct8_interleaved (
                     odd_sum[x] <= (product[x][1] + product[x][3])
                                 + (product[x][5] + product[x][7]);
                 end
+            end
+
+            if (column_result_valid) begin
+                for (int x=0; x<8; x++)
+                    raster[column_result_bank][x][column_result_index] <= column_result[x];
+                if (column_result_index == 7)
+                    raster_complete[column_result_bank] <= 1;
             end
 
             if (have_partials) begin

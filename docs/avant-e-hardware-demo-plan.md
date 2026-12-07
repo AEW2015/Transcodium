@@ -7,7 +7,7 @@ Demonstrate the nine compressed-to-compressed routes from the HawkEye plan on th
 | Wave | Route | Current Avant-E evidence and first hardware test |
 | --- | --- | --- |
 | 1 | HEVC → AV1 | Synthetic UHD I/P/P to 1080p passed 18,000 pictures at 30 fps with zero missed deadlines on the four-beat image. Replay this control, then qualify the original Boat IDR and two stock-encoded skip-P pictures. |
-| 1 | ProRes 422 Standard → AV1 | The 50 MHz FT601/LPDDR4 port produced 120 byte-exact 1080p pictures at 5 fps with zero deadline misses, alternating two generated UHD inputs. A cropped and padded Boat packet diverged in UHD decode on hardware. Qualify six distinct camera pictures and higher cadence. |
+| 1 | ProRes 422 Standard → AV1 | The 50 MHz FT601/LPDDR4 port produced 120 byte-exact 1080p pictures at 5 fps with zero deadline misses, alternating two generated UHD inputs. A cropped and padded Boat packet diverged in UHD decode on hardware. Qualify six distinct camera pictures and higher cadence. [Lattice performance plan and measurements](../boards/avant-e/prores-performance.md) |
 | 2 | ProRes 422 Standard → AVC | Reuse the camera fixture and start with the upstream all-IDR I_PCM oracle. Verify SPS/PPS and reconstruction, then qualify low-delay output. |
 | 2 | ProRes 422 Standard → HEVC | Reuse the camera fixture and start with all-IDR I_PCM. Verify VPS/SPS/PPS and reconstruction, then qualify low-delay output. |
 | 2 | AVC → AV1 | Start with the upstream restricted 1080p Constrained Baseline PCM/skip profile. Verify scaler bypass and mix supported changed and skipped pictures. |

@@ -8,7 +8,10 @@ module prores_transcode_axi #(
     parameter int WRITE_GATHER_LINES = 16,
     parameter int DECODER_LANES = 2,
     parameter bit DIRECT_STREAM = 0,
-    parameter bit READ_CLEAR = 1
+    parameter bit READ_CLEAR = 1,
+    parameter bit EARLY_SCALE = 0,
+    parameter bit DIRECT_SUM = 0,
+    parameter bit PARALLEL_PASSES = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -118,7 +121,7 @@ module prores_transcode_axi #(
 
     prores_packet_decode_split #(
         .LANES(DECODER_LANES), .INTERLEAVED_IDCT(1'b1), .READ_CLEAR(READ_CLEAR),
-        .STREAM_CAPTURE(1'b1), .DIRECT_STREAM(DIRECT_STREAM)
+        .STREAM_CAPTURE(1'b1), .DIRECT_STREAM(DIRECT_STREAM), .PARALLEL_PASSES(PARALLEL_PASSES)
     ) decoder (
         .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready,
         .frame_valid(picture_valid), .frame_ready(picture_ready),
@@ -131,7 +134,8 @@ module prores_transcode_axi #(
     );
 
     prores_scale_encode_axi #(
-        .FRAME_BASE(FRAME_BASE), .READ_BURST_BEATS(READ_BURST_BEATS), .WRITE_GATHER_LINES(WRITE_GATHER_LINES)
+        .FRAME_BASE(FRAME_BASE), .READ_BURST_BEATS(READ_BURST_BEATS),
+        .WRITE_GATHER_LINES(WRITE_GATHER_LINES), .EARLY_SCALE(EARLY_SCALE), .DIRECT_SUM(DIRECT_SUM)
     ) video (
         .result_valid(frame_status_valid && owned), .result_supported(decoder_status_code == 0),
         .error(video_error), .*

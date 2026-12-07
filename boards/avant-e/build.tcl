@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 if {[llength $argv] ni {3 4}} {
-    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores ?SYSTEM_MHZ?"
+    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel ?SYSTEM_MHZ?"
 }
 lassign $argv output reference profile system_mhz
 set board [file normalize [file dirname [info script]]]
@@ -8,12 +8,12 @@ set output [file normalize $output]
 set reference [file normalize $reference]
 set codec [file normalize [file join $board .. agilex5 quartus design codec]]
 set scu_rtl [file normalize [file join $board .. scu200 source rtl]]
-set natural_pipeline [expr {$profile in {natural prores}}]
+set natural_pipeline [expr {$profile in {natural prores prores_fast prores_direct prores_parallel}}]
 set use_ddr [expr {$profile eq "gop" || $natural_pipeline}]
-if {$profile ni {echo codec gop natural prores}} {error "select echo, codec, gop, natural or prores"}
+if {$profile ni {echo codec gop natural prores prores_fast prores_direct prores_parallel}} {error "select echo, codec, gop, natural, prores, prores_fast, prores_direct or prores_parallel"}
 if {$system_mhz eq ""} {set system_mhz [expr {$natural_pipeline ? 50 : 100}]}
 if {$system_mhz ni {50 62.5 100} || ($system_mhz ne "100" && !$natural_pipeline)} {
-    error "natural and prores accept a system clock of 50, 62.5 or 100 MHz"
+    error "natural and prores profiles accept a system clock of 50, 62.5 or 100 MHz"
 }
 if {[file exists $output]} {error "choose a fresh output directory"}
 file mkdir $output
@@ -61,12 +61,20 @@ prj_add_source $constraints -work work
 if {$profile eq "echo"} {
     prj_set_impl_opt -impl impl {HDL_PARAM} "WITH_CODEC=0"
 } elseif {$natural_pipeline} {
-    if {$profile eq "prores"} {
+    if {$profile in {prores prores_fast prores_direct prores_parallel}} {
         foreach path [lsort [glob -directory [file join $scu_rtl prores] *.sv]] {
             prj_add_source $path -work work
         }
         prj_add_source [file join $scu_rtl common picture_banks.sv] -work work
-        prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_CODEC=1"
+        if {$profile eq "prores_parallel"} {
+            prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_PARALLEL_PASSES=1"
+        } elseif {$profile eq "prores_direct"} {
+            prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_DIRECT_SUM=1"
+        } elseif {$profile eq "prores_fast"} {
+            prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_EARLY_SCALE=1"
+        } else {
+            prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_CODEC=1"
+        }
     } else {
         foreach name {
             angular4 annex_b cabac context_init first_ctu first_ctu_ac hevc_idr_replay hevc_ip_surface_axi

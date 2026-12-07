@@ -5,12 +5,18 @@
 // INTER_RESIDUALS enables zero-MV LAST. Sample force_key on the first input beat.
 module color_hd_spatial #(
     parameter bit INTER_RESIDUALS = 0,
-    parameter bit EXACT_RATE = 0
+    parameter bit EXACT_RATE = 0,
+    parameter bit ADDRESSED_INPUT = 0
 ) (
     input  logic clk, reset, pixel_valid,
     output logic pixel_ready,
     input  logic [15:0] pixel_data,
     input  logic force_key,
+    input  logic addressed_valid, addressed_end,
+    output logic addressed_ready,
+    input  logic [1:0] addressed_plane,
+    input  logic [10:0] addressed_block,
+    input  logic [31:0] addressed_data,
     output logic byte_valid,
     input  logic byte_ready,
     output logic [7:0] byte_data,
@@ -89,21 +95,80 @@ module color_hd_spatial #(
     logic [1:0] plane;
     logic [7:0] predictor, mean_sample, difference;
 
-    wire [10:0] sum_address = state == INPUT ? input_block : block_id;
     wire [7:0] sample0 = pixel_data[7:0];
     wire [7:0] sample1 = pixel_data[15:8];
     wire [13:0] row_y = segment_y + {6'd0,sample0} + {6'd0,sample1};
     wire [12:0] row_u = segment_u + {5'd0,sample0};
     wire [12:0] row_v = segment_v + {5'd0,sample1};
-    always_ff @(posedge clk) begin
-        cached_y <= y_sum[sum_address];
-        cached_u <= u_sum[sum_address];
-        cached_v <= v_sum[sum_address];
-        if (state == INPUT && pixel_valid && beat_in_block == 15) begin
-            if (input_uv) begin
-                u_sum[input_block] <= (input_block_row == 0 ? 20'd0 : cached_u) + {7'd0,row_u};
-                v_sum[input_block] <= (input_block_row == 0 ? 20'd0 : cached_v) + {7'd0,row_v};
-            end else y_sum[input_block] <= (input_block_row == 0 ? 20'd0 : cached_y) + {6'd0,row_y};
+    wire addressed_commit;
+    if (ADDRESSED_INPUT) begin : addressed
+        logic clearing, previous_valid, pending;
+        logic [10:0] clear_block, next_block, previous_block;
+        logic [1:0] next_plane, previous_plane;
+        logic [9:0] next_sum;
+        logic [19:0] previous_sum;
+        wire [10:0] address = state == INPUT ? addressed_block : block_id;
+        wire [19:0] cached = next_plane == 0 ? cached_y : next_plane == 1 ? cached_u : cached_v;
+        wire forward = previous_valid && next_block == previous_block && next_plane == previous_plane;
+        wire [19:0] total = (forward ? previous_sum : cached) + 20'(next_sum);
+        wire [7:0] a = addressed_data[7:0], b = addressed_data[15:8];
+        wire [7:0] c = addressed_data[23:16], d = addressed_data[31:24];
+
+        assign addressed_ready = state == INPUT && !reset && !clearing;
+        assign addressed_commit = addressed_ready && addressed_end && !pending;
+        always_ff @(posedge clk) begin
+            cached_y <= y_sum[address];
+            cached_u <= u_sum[address];
+            cached_v <= v_sum[address];
+            if (!reset && clearing) begin
+                y_sum[clear_block] <= 0;
+                u_sum[clear_block] <= 0;
+                v_sum[clear_block] <= 0;
+            end else if (!reset && pending) begin
+                if (next_plane == 0) y_sum[next_block] <= total;
+                if (next_plane == 1) u_sum[next_block] <= total;
+                if (next_plane == 2) v_sum[next_block] <= total;
+            end
+        end
+        always_ff @(posedge clk) begin
+            if (reset || (byte_valid && byte_ready && byte_last)) begin
+                clearing <= 1;
+                clear_block <= 0;
+                pending <= 0;
+                previous_valid <= 0;
+            end else begin
+                if (clearing) begin
+                    if (clear_block == LAST_BLOCK) clearing <= 0;
+                    else clear_block <= clear_block + 1'b1;
+                end
+                pending <= addressed_ready && addressed_valid;
+                if (addressed_ready && addressed_valid) begin
+                    next_block <= addressed_block;
+                    next_plane <= addressed_plane;
+                    next_sum <= 10'(a) + 10'(b) + 10'(c) + 10'(d);
+                end
+                previous_valid <= pending;
+                if (pending) begin
+                    previous_block <= next_block;
+                    previous_plane <= next_plane;
+                    previous_sum <= total;
+                end
+            end
+        end
+    end else begin : raster
+        wire [10:0] sum_address = state == INPUT ? input_block : block_id;
+        assign addressed_ready = 0;
+        assign addressed_commit = 0;
+        always_ff @(posedge clk) begin
+            cached_y <= y_sum[sum_address];
+            cached_u <= u_sum[sum_address];
+            cached_v <= v_sum[sum_address];
+            if (state == INPUT && pixel_valid && beat_in_block == 15) begin
+                if (input_uv) begin
+                    u_sum[input_block] <= (input_block_row == 0 ? 20'd0 : cached_u) + {7'd0,row_u};
+                    v_sum[input_block] <= (input_block_row == 0 ? 20'd0 : cached_v) + {7'd0,row_v};
+                end else y_sum[input_block] <= (input_block_row == 0 ? 20'd0 : cached_y) + {6'd0,row_y};
+            end
         end
     end
 
@@ -291,7 +356,7 @@ module color_hd_spatial #(
     assign tile_ready = counting ? count_ready : write_ready;
     assign tile_done = counting ? count_done : write_done;
     assign tile_error = counting ? count_error : write_error;
-    assign pixel_ready = state == INPUT && !reset;
+    assign pixel_ready = !ADDRESSED_INPUT && state == INPUT && !reset;
     assign error = tile_error;
     assign keyframe = !INTER_RESIDUALS || use_keyframe;
     assign byte_last = byte_valid && state == TILE_OUT && {1'b0,tile_address} == tile_size - 1'b1;
@@ -377,7 +442,12 @@ module color_hd_spatial #(
             rate_pass <= EMIT;
             reference_bank <= 0;
         end else case (state)
-            INPUT: if (pixel_valid) begin
+            INPUT: if (addressed_commit) begin
+                start_blocks();
+                use_keyframe <= 1;
+                scanning_reference <= INTER_RESIDUALS && have_reference && !force_key;
+                state <= READ_SUM;
+            end else if (!ADDRESSED_INPUT && pixel_valid) begin
                 if (INTER_RESIDUALS && !input_uv && input_line == 0 &&
                     input_column == 0 && beat_in_block == 0)
                     force_requested <= force_key;

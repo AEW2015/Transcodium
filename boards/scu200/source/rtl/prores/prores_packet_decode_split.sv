@@ -8,7 +8,8 @@ module prores_packet_decode_split #(
     parameter bit INTERLEAVED_IDCT = 0,
     parameter bit READ_CLEAR = 0,
     parameter bit STREAM_CAPTURE = 0,
-    parameter bit DIRECT_STREAM = 0
+    parameter bit DIRECT_STREAM = 0,
+    parameter bit PARALLEL_PASSES = 0
 ) (
     input logic clk, reset,
     input logic in_valid, in_last,
@@ -148,7 +149,7 @@ module prores_packet_decode_split #(
         );
     end
 
-    prores_slice_idct_rows #(.INTERLEAVED(INTERLEAVED_IDCT)) reconstruct (
+    prores_slice_idct_rows #(.INTERLEAVED(INTERLEAVED_IDCT), .PARALLEL_PASSES(PARALLEL_PASSES)) reconstruct (
         .clk, .reset(sub_reset), .start_valid(transform_state == START), .start_ready(transform_ready),
         .start_bank(active_bank), .mb_width(active_slice.mb_width), .scaled_y, .scaled_uv,
         .read_enable(transform_read), .read_bank(transform_read_bank), .read_row(transform_row),

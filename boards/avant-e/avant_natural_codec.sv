@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 module avant_natural_codec #(
-    parameter bit PRORES_CODEC = 0
+    parameter bit PRORES_CODEC = 0, PRORES_EARLY_SCALE = 0, PRORES_DIRECT_SUM = 0, PRORES_PARALLEL_PASSES = 0
 ) (
     input logic clk, rst, flush,
     input logic s_valid, s_last,
@@ -126,7 +126,7 @@ module avant_natural_codec #(
         end
         assign decode_perf = {input_crc, pixels_crc, decoded_words, last_diagnostics, decoder_failure};
         prores_transcode_axi #(
-            .FRAME_BASE(0), .DIRECT_STREAM(1'b1), .READ_CLEAR(1'b0)
+            .FRAME_BASE(0), .DIRECT_STREAM(1'b1), .READ_CLEAR(1'b0), .EARLY_SCALE(PRORES_EARLY_SCALE), .DIRECT_SUM(PRORES_DIRECT_SUM), .PARALLEL_PASSES(PRORES_PARALLEL_PASSES)
         ) codec (
             .clk, .reset(rst), .soft_reset(resetting), .soft_reset_done,
             .in_valid(s_valid && accept_input), .in_ready, .in_data(s_data), .in_last(s_last),
