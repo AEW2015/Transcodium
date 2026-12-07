@@ -35,6 +35,8 @@ The V6 baseline optimizer candidate retains the same capture sites and the four 
 
 The V6 residual PCIe candidate adds seven measured direct-capture sites. Prepare `hevc-av1-1080p-native-lease-address-v6-residual-pcie` and select `--profile 1080p-lease-address-v6-residual-pcie` for the frozen replay. [Placement and donor audit](../../quartus/hevc-av1-1080p-native-lease-address-v6-residual-pcie/timing/README.md)
 
+The P2 AW and link admission candidate preserves the 24-picture native trace, both decoder checks and all 72 events. Select `--profile 1080p-lease-address-v6-aw-link` for the full replay. [Directed checks](../../quartus/hevc-av1-1080p-native-lease-address-v6-aw-link/directed/README.md)
+
 From a fitted V5 project, reproduce the named link, transmit and PIO queries at the four TimeQuest corners. Check the global setup and hold reports as well.
 
 ```sh
