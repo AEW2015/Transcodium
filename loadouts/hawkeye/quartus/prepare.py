@@ -24,6 +24,7 @@ PROFILES = (RECIPE.name, AVC_PROFILE, "prores-av1-1080p", "hevc-av1-1080p",
             "prores-av1-1080p-native-pio-offer", "hevc-av1-1080p-native-phy-launch",
             "prores-av1-1080p-native-read-head", "hevc-av1-1080p-native-tx-credits",
             "hevc-av1-1080p-native-lease-address",
+            "hevc-avc-1080p-native-duplex", "hevc-hevc-1080p-native-duplex",
             "prores-av1-uhd", "prores-av1-uhd-p8", "hevc-av1-uhd", "hevc-av1-uhd-p8", "hevc-av1-uhd-native-single")
 ASSET = re.compile(r"@([a-zA-Z0-9_]+)@")
 

@@ -24,6 +24,8 @@ The registered HEVC to AVC 1080p profile uses the same codec and 16-entry write 
 
 The HEVC input 1080p transport controls use the 1440p profiles' eight-entry Bank A write configuration with the packed 1080p codecs. BAR0 uploads completed and first-picture Annex B framing returned `0x97` on AVC output and `0x9f` on HEVC output. [HEVC to AVC transport manifest](hevc-avc-1080p-transport-1440/manifest.json) · [HEVC to HEVC transport manifest](hevc-hevc-1080p-transport-1440/manifest.json) · [HEVC output board receipt](../../../benchmarks/hawkeye/physical-hevc-hevc-1080-transport-1440-bar0.json)
 
+The native 1080p P8 and P9 profiles combine the registered packed HEVC decoder with the two-slot native PCIe PCM transport. Bank A reserves 16 writes in both the native bridge and the arbiter. The exact board-top models matched all 24 outputs per route at an offered 32 Hz using eight synthetic, closed HEVC I/P/P groups. Peak backlog was two with zero 50 ms deadline misses. The fixed firmware and reviewed host module are separate recipe inputs for physical replay. Routed timing and sustained board cadence remain open. [P8 manifest](hevc-avc-1080p-native-duplex/manifest.json) · [P9 manifest](hevc-hevc-1080p-native-duplex/manifest.json) · [Fixed 24-output model and host evidence](../../../benchmarks/hawkeye/hevc-pcm-1080-native-duplex-rtl.json)
+
 The HEVC to AVC first-access-unit profile adds read-only snapshots of DDR write verification and codec scratch reads to the eight-entry transport. The snapshots carry the frame tag, word and line counts, rolling signatures and exact prefix and tail bytes. [First-access-unit trace manifest](hevc-avc-1080p-first-au-trace/manifest.json)
 
 The HEVC to AVC first-invalid profile adds six read-only words to the write-verification snapshot at virtual JTAG instance 21. Register `0x2c` identifies the added layout. Registers `0x2d` through `0x31` hold the first invalid decision, expected and observed offsets, observed and expected byte masks, and native verification metadata. The model passed clean writes and distinguished duplicate records, wrong byte masks and wrong addresses. The routed diagnostic image missed application and internal observer timing. [First-invalid trace manifest](hevc-avc-1080p-first-invalid/manifest.json) · [Bounded Bank A model](hevc-avc-1080p-first-invalid/model-comparison.json) · [First-invalid timing](../../../benchmarks/hawkeye/hevc-avc-1080-first-invalid-fit.json)
@@ -84,6 +86,8 @@ python3 prepare.py --profile hevc-avc-1080p-packed16-ref16 "$ASSET_DIRECTORY" "$
 python3 prepare.py --profile hevc-avc-1080p-registered16 "$ASSET_DIRECTORY" "$HEVC_AVC_REGISTERED_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-transport-1440 "$ASSET_DIRECTORY" "$HEVC_AVC_1080_TRANSPORT_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-hevc-1080p-transport-1440 "$ASSET_DIRECTORY" "$HEVC_HEVC_1080_TRANSPORT_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-avc-1080p-native-duplex "$ASSET_DIRECTORY" "$HEVC_AVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-hevc-1080p-native-duplex "$ASSET_DIRECTORY" "$HEVC_HEVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-first-au-trace "$ASSET_DIRECTORY" "$HEVC_AVC_1080_TRACE_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-first-invalid "$ASSET_DIRECTORY" "$HEVC_AVC_1080_FIRST_INVALID_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-av1-1080p "$ASSET_DIRECTORY" "$AVC_AV1_BUILD_DIRECTORY"

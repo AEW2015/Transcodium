@@ -2,8 +2,10 @@
 """Run the HawkEye control, memory, native DMA and host regressions offline."""
 
 import argparse
+import json
 import os
 from pathlib import Path
+import runpy
 import struct
 import subprocess
 import sys
@@ -49,6 +51,17 @@ def test(compile_args, run_args, output, bench, marker, sources, parameters=()):
     print(f"PASS {name}", flush=True)
 
 
+def check_flat_recipe_registry():
+    recipes = LOADOUT / "quartus"
+    available = {path.parent.name for path in recipes.glob("*/manifest.json")
+                 if "source_files" in json.loads(path.read_text())}
+    registered = runpy.run_path(str(recipes / "prepare.py"))["PROFILES"]
+    if set(registered) != available or len(registered) != len(available):
+        difference = sorted(available.symmetric_difference(registered))
+        raise RuntimeError(f"The flat Quartus profile registry differs from the recipes. Difference {difference}")
+    print(f"PASS {len(registered)} flat Quartus profiles registered", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new directory for binaries and logs")
@@ -59,6 +72,7 @@ def main():
     parser.add_argument("--verilator", default="verilator", help="Verilator for the optional PIO boundary model")
     parser.add_argument("--assets", type=Path, help="checked Quartus assets for the optional native timing regressions")
     args = parser.parse_args()
+    check_flat_recipe_registry()
     output = args.output.resolve()
     output.mkdir(parents=True)
     compiler, runtime = [args.iverilog], [args.vvp]
