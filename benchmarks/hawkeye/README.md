@@ -69,7 +69,9 @@ An extended run on the same image exercised eight distinct source pictures in 24
 
 Increasing the surface-write credit limit and the native Bank A write batch to 16 reduced the worst modeled fence time from **59.129 to 29.742 ms** with the same 24 pictures. Every modeled fence completed within 31.25 ms, and the encoded bytes and independently decoded pixels matched the board baseline. The model uses 300 ns read return and 80 ns write visibility at 125 MHz codec and 200 MHz DDR clocks. The hardware pacing gate includes host upload and output fetch. [Matched HEVC memory-batch model](hevc-av1-1080-write-credits-rtl.json)
 
-The separate PIO host mock completed all 96 pictures in a real-clock three-second run and all 19,200 pictures in a virtual-clock ten-minute run. It checked every output packet, both stock-decoder reconstructions for the short run, and PCI state restoration after successful and failed transactions. The device replay and DMA cadence gate remain open. [PIO host mock receipt](hevc-av1-1080-pio-paced-mock.json)
+The 16-credit hardware image returned **24 exact outputs** totaling **41,320 bytes**. The mean codec fence fell from **38.582 to 22.326 ms** with the same fixture. The measured serial upload, codec and fetch stages correspond to **40.90 fps**, up from **24.59 fps**. The worst sum of the three stages was **39.09 ms** and 23 of 24 completed within 31.25 ms. The image still has routed setup violations, and the ten-minute cadence test remains open. [16-credit board receipt](physical-hevc-av1-1080-credits16-bar0.json)
+
+The separate PIO host mock completed all 96 pictures in a real-clock three-second run and all 19,200 pictures in a virtual-clock ten-minute run. It checked every output packet, both stock-decoder reconstructions for the short run, and PCI state restoration after successful and failed transactions. Paced board measurements and the DMA cadence gate remain open. [PIO host mock receipt](hevc-av1-1080-pio-paced-mock.json)
 
 ## AVC to AV1 flat-image replay
 
@@ -125,6 +127,8 @@ The first HEVC-input images accepted the same 1,945-byte access unit that passed
 The retimed HEVC → AVC image reported `0x92` on the same first access unit. Its Annex B status flags a malformed NAL header. JTAG reproduced the same failure on the same image, narrowing the investigation to the shared DDR and codec path. Both campaigns produced zero encoded pictures, passed all 50 samples on both SFP+ links and restored the initial clocks, SRAM image and farm PCIe state. TimeQuest reported −4.483 ns worst setup and −1.056 ns worst hold. [Retimed BAR0 and JTAG attempts](physical-hevc-avc-retimed-first-attempt.json)
 
 The retimed HEVC → HEVC image also returned `0x92` on the same first access unit. It produced zero encoded pictures, passed all 50 samples on both SFP+ links, and restored the initial clocks, SRAM image and farm PCIe state. TimeQuest reported −4.335 ns worst setup and −1.074 ns worst hold. [Retimed HEVC to HEVC attempt](physical-hevc-hevc-retimed-first-attempt.json)
+
+The four-sample PCM path preserved six exact joined HEVC inputs for each of the AVC and HEVC outputs. Worst modeled submit-to-fence time fell from **51.887 to 33.974 ms** with direct AXI memory responses. In the separate native HEVC → AVC model, raising decoder and native write-batch credits to 16 reduced worst service from **75.817 to 48.083 ms**. Raising packed egress write credits to 16 reduced it again to **40.814 ms**. All six native-model frames still exceeded 31.25 ms. The fault tests verified ordered drain and exact output after reset. [Matched packed HEVC PCM models](hevc-pcm-1080-packed-credits-rtl.json)
 
 ## Native payload fit
 
