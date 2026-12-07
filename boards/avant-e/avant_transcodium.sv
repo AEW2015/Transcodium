@@ -33,7 +33,8 @@ module avant_transcodium #(
             .clk(ft601_clk), .rst(!active), .rx_valid, .rx_ready, .rx_data, .rx_be,
             .tx_valid, .tx_ready, .tx_data, .tx_last,
             .codec_online(1'b1), .codec_reset, .codec_reset_done(codec_reset),
-            .codec_error, .s_valid, .s_last, .s_data, .s_ready, .m_valid, .m_last, .m_data, .m_ready
+            .codec_error, .s_valid, .s_last, .s_data, .s_ready, .m_valid, .m_last, .m_data, .m_ready,
+            .profile_fault_latched(1'b0)
         );
         avc_hevc_pcm codec (
             .clk(ft601_clk), .reset(!active || codec_reset),

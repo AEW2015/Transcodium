@@ -97,7 +97,8 @@ module avant_transcodium_ddr #(
             .tx_valid, .tx_ready, .tx_data, .tx_last, .codec_online(memory_ready),
             .codec_reset(flush), .codec_reset_done(stream_reset_done), .codec_error(stream_error),
             .s_valid, .s_last, .s_data, .s_ready,
-            .m_valid(byte_valid), .m_last(stream_last), .m_data(byte_data), .m_ready(byte_ready)
+            .m_valid(byte_valid), .m_last(stream_last), .m_data(byte_data), .m_ready(byte_ready),
+            .profile_fault_latched(1'b0)
         );
     end else begin : fixed_reply
         avant_codec_protocol #(

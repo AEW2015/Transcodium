@@ -34,7 +34,8 @@ module avant_stream_mailbox #(
     input logic [31:0] trace_word,
     input logic [1:0] trace_seen,
     output wire [3:0] profile_index,
-    input logic [31:0] profile_word
+    input logic [31:0] profile_word,
+    input logic profile_fault_latched
 );
     localparam int INPUT_BITS = $clog2(INPUT_BYTES+1);
     localparam int INPUT_ADDR = $clog2(INPUT_BYTES/4);
@@ -71,7 +72,8 @@ module avant_stream_mailbox #(
     wire [16:0] rounded_length = 17'(length) + 17'd3;
     wire more_input = input_at != input_count;
     wire trace_request = TRACE_BLOCK && rx_data[18] && rx_data[17:0] == 0;
-    wire profile_request = PROFILE && profile_complete && rx_data[19] && rx_data[18:0] == 0;
+    wire profile_available = profile_complete || profile_fault_latched;
+    wire profile_request = PROFILE && profile_available && rx_data[19] && rx_data[18:0] == 0;
     wire descriptor_ok = command_ok && rx_be == 4'hf && rx_data[31:20] == 0 &&
                          (!rx_data[19] || profile_request) &&
                          (!rx_data[18] || trace_request) &&

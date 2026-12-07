@@ -43,15 +43,17 @@ class CoefficientSyntax:
     offsets: list
 
 
-def configure(qindex, spec_html, transform):
+def configure(qindex, spec_html, transform, keep):
     global lib, luma_syntax, chroma_syntax, significance_neighbors, magnitude_neighbors
     global dc_step, ac_step
     lib = CDLL(str(transform.resolve()))
     lib.init_av1.restype = None
     lib.init_av1()
     lib.quant_step.argtypes = (c_int, c_int)
-    for name in ("project_luma", "project_chroma"):
-        function = getattr(lib, name)
+    projectors = [lib.project_luma, lib.project_chroma]
+    if keep == 16:
+        projectors.append(lib.project_luma16)
+    for function in projectors:
         function.argtypes = (POINTER(c_uint8), c_int, c_int, POINTER(c_int32), POINTER(c_int32))
         function.restype = None
     for name in ("reconstruct_luma", "reconstruct_chroma"):
@@ -84,15 +86,16 @@ def configure(qindex, spec_html, transform):
     ac_step = lib.quant_step(qindex, 0)
 
 
-def dct_basis(size):
-    return (c_int32 * (8 * size))(*(
+def dct_basis(size, keep=8):
+    return (c_int32 * (keep * size))(*(
         round(4096 * sqrt((1 if frequency == 0 else 2) / size) *
               cos(pi * frequency * (sample + 0.5) / size))
-        for frequency in range(8) for sample in range(size)
+        for frequency in range(keep) for sample in range(size)
     ))
 
 
 luma_basis = dct_basis(32)
+luma_basis16 = dct_basis(32, 16)
 chroma_basis = dct_basis(16)
 
 
@@ -195,19 +198,19 @@ def block_prediction(plane, width, height, x, y, size, has_left):
     return (sum(edge) + len(edge) // 2) // len(edge) if edge else 128
 
 
-def project_block(project, source, offset, stride, extent, basis):
-    transform = (c_int32 * 64)()
+def project_block(project, source, offset, stride, extent, basis, frequencies=8):
+    transform = (c_int32 * (frequencies * frequencies))()
     start = cast(byref(source, offset), POINTER(c_uint8))
     project(start, stride, extent, basis, transform)
     return transform
 
 
-def ac_levels(transform, size, keep, ac_scale):
+def ac_levels(transform, size, keep, ac_scale, frequencies=8):
     levels = {}
     for row in range(keep):
         for col in range(keep):
             if row or col:
-                level = level_for(transform[row * 8 + col], ac_step * ac_scale) * ac_scale
+                level = level_for(transform[row * frequencies + col], ac_step * ac_scale) * ac_scale
                 if level:
                     levels[row * size + col] = level
     return levels
@@ -262,12 +265,14 @@ def picture(source, keep, chroma_keep, ac_scale, qindex, tiles, rtl_luma=None, t
         dc[i] = level
         levels = {0: level} if level else {}
         if keep > 1:
+            frequencies = 16 if keep == 16 else 8
             if rtl_luma is None:
-                transform = project_block(lib.project_luma, original_luma, y * WIDTH + x,
-                                          WIDTH, extent, luma_basis)
+                project, basis = (lib.project_luma16, luma_basis16) if keep == 16 else (lib.project_luma, luma_basis)
+                transform = project_block(project, original_luma, y * WIDTH + x,
+                                          WIDTH, extent, basis, frequencies)
             else:
                 transform = rtl_luma[i * 64:(i + 1) * 64]
-            levels.update(ac_levels(transform, 32, keep, ac_scale))
+            levels.update(ac_levels(transform, 32, keep, ac_scale, frequencies))
         adjacent = [(dc[j], extent if j == left else 32) for j in neighbors]
         luma_commands = list(coefficient_symbols(levels, luma_syntax, 0, adjacent))
         if keep == 1 and qindex == 104:
@@ -342,7 +347,8 @@ def main():
                         help="shared library built from quality_intra_transform.c")
     parser.add_argument("--luma-coefficients", type=Path,
                         help="RTL int16le projections in raster 32x32 blocks with 8x8 coefficients each")
-    parser.add_argument("--keep", type=int, choices=(1, 2, 4, 8), default=8)
+    parser.add_argument("--keep", type=int, choices=(1, 2, 4, 8, 16), default=8,
+                        help="luma frequencies retained per axis (16 uses software projection)")
     parser.add_argument("--chroma-keep", type=int, choices=(1, 2, 4, 8), default=1)
     parser.add_argument("--max-pictures", type=int, default=1)
     parser.add_argument("--ac-scale", type=int, default=1)
@@ -354,7 +360,9 @@ def main():
         parser.error("qindex must be 1 through 255")
     if args.max_pictures < 1 or args.ac_scale < 1:
         parser.error("max-pictures and ac-scale must be positive")
-    configure(args.qindex, args.spec_html, args.transform)
+    if args.luma_coefficients and args.keep > 8:
+        parser.error("RTL coefficient dumps supply at most 8x8 luma coefficients")
+    configure(args.qindex, args.spec_html, args.transform, args.keep)
     args.output.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
         stream = stack.enter_context(args.source.open("rb"))

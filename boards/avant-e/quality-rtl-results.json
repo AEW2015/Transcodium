@@ -321,6 +321,83 @@
           761262
         ]
       }
+    },
+    "slow_link_stall_regression": {
+      "command": "AVANT_AV11_SLOW_LINK=1 bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_buffered3 AV11_FIXTURE RUN_DIR",
+      "reference_clock_mhz": 100,
+      "word_spacing_ns": 110,
+      "extra_gap_per_exchange_us": 30,
+      "capture_sha256": "065878dd3fb8f110e7d0b5c2d13bcdf3afc55edbd49d8d10f9f93aadbc167d1d",
+      "exact_av1_bytes_and_both_stock_decoders": true,
+      "fixtures": [
+        {
+          "name": "Boat 0",
+          "input": 1823466,
+          "output": 10244,
+          "cycles": 11147499,
+          "exchanges": 65,
+          "output_windows": 1
+        },
+        {
+          "name": "Boat 2",
+          "input": 1826474,
+          "output": 10238,
+          "cycles": 11160754,
+          "exchanges": 65,
+          "output_windows": 1
+        },
+        {
+          "name": "FoodMarket 0",
+          "input": 1835029,
+          "output": 7656,
+          "cycles": 11112937,
+          "exchanges": 64,
+          "output_windows": 1
+        }
+      ]
+    },
+    "fault_readback_simulation": {
+      "profile": "prores_av1_buffered3_diag",
+      "command": "AVANT_AV11_SLOW_LINK=1 bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_buffered3_diag GENERATED_AV11_FIXTURE RUN_DIR",
+      "inputs": [
+        {
+          "name": "invalid atom",
+          "status": 1,
+          "flags": 337,
+          "bytes": 36,
+          "crc32": 442062202
+        },
+        {
+          "name": "truncated control 0",
+          "status": 6,
+          "flags": 854,
+          "bytes": 46657,
+          "crc32": 2212021762
+        },
+        {
+          "name": "generated control 0",
+          "status": 0,
+          "flags": 960,
+          "bytes": 93314,
+          "crc32": 2192891530
+        },
+        {
+          "name": "generated control 1",
+          "status": 0,
+          "flags": 960,
+          "bytes": 89264,
+          "crc32": 3793020675
+        },
+        {
+          "name": "checkerboard",
+          "status": 0,
+          "flags": 960,
+          "bytes": 674444,
+          "crc32": 134011042
+        }
+      ],
+      "snapshot_stable_until_explicit_reset": true,
+      "exact_valid_recovery_with_both_stock_decoders": true
     }
   },
   "decoder_scheduling_ab": {

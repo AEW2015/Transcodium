@@ -390,6 +390,10 @@ python3 boards/avant-e/quality_anchor.py anchor /tmp/boat.yuv /tmp/boat-low-dela
 
 The model uses software for AV1 prediction, reconstruction and entropy coding. The two stock decoders compare the whole model raster byte for byte. The benchmark uses the same source pictures for the model and anchors. Keep the coefficient dumps, captures, rasters and bitstreams local.
 
+Run `boards/avant-e/quality_ideal_dct.sh HOLDOUT_DIRECTORY OUTPUT_DIRECTORY VMAF_CLI` to compare unquantized luma projections with the same source chroma on Boat and FoodMarket. The input directory uses `Boat/post-prores-reference.yuv` and `FoodMarket/post-prores-reference.yuv`, prepared by the reference command above.
+
+For an expanded-frequency encode, use `--keep 16` with the software projection in `quality_intra.sh`. The `--luma-coefficients` import accepts the existing 8×8 RTL layout.
+
 To reproduce the fastest joined RTL timing, set `AVANT_PRORES_LANES=3 AVANT_PRORES_DIRECT_STREAM=0` on the transform simulation command. This uses per-worker compressed-slice RAM. Set `AVANT_PRORES_BUFFER_PAYLOAD=1` to try the two-byte input skid buffer with the default direct feed. [Cycle measurements and stall counters](quality-rtl-results.json)
 
 ### Chunked ProRes to AV1
@@ -411,6 +415,16 @@ PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_
 Omit `--mov` on the chunked fixture command for the generated transport control. Its checkerboard yields a 24,366-byte AV1 access unit and exercises two payload windows. The 16 KiB physical window and small control replies still apply to each exchange.
 
 The 100 MHz `prores_av1_buffered3` image passed all three timing corners with +0.136 ns worst setup and +0.014 ns worst hold slack. The 100 MHz direct-feed SuperSpeed build missed setup on the entropy feedback path to the mailbox's staging RAM.
+
+Set `AVANT_AV11_SLOW_LINK=1` on the AV11 simulation command to model one 32-bit word every 110 ns at the 100 MHz reference clock, with an extra 30 µs gap per exchange.
+
+The opt-in `prores_av1_buffered3_diag` profile holds the first decoder fault until reset. The `AVD1` reply contains the accepted input length, CRC-32 and first eight bytes, the decoder status, and the decoder and video error flags. Verilator tested malformed and truncated packets, status readback before reset, and exact recovery with a valid stream.
+
+```sh
+radiantc boards/avant-e/build.tcl /tmp/build-avant-av11-diag "$REFERENCE" prores_av1_buffered3_diag 100
+# After checking routed timing and loading the diagnostic image into SRAM:
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/av11_diag.py /tmp/avant-av11-camera --count 1
+```
 
 Reproduce the FT601 receive-path limit with the same board reference used for Radiant.
 

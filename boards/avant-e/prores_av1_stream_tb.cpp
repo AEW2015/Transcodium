@@ -10,6 +10,7 @@
 #include <vector>
 
 namespace {
+constexpr bool slow_link = AV11_SLOW_LINK != 0;
 constexpr size_t chunk_bytes = 32768;
 constexpr size_t reply_words = 4096;
 constexpr size_t payload_bytes = (reply_words - 4) * 4;
@@ -17,6 +18,26 @@ constexpr uint32_t command = 0x31524658; // XFR1
 constexpr uint32_t route = 0x31315641; // AV11
 constexpr unsigned end = 1, pending = 2, codec_error = 4, online = 8;
 constexpr uint32_t last = 1u << 16, reset = 1u << 17;
+
+#ifdef AV1_DIAG_TEST
+constexpr uint32_t profile = 1u << 19;
+
+uint32_t reported_word(const std::vector<uint8_t>& data, size_t index) {
+    const size_t offset = index * 4;
+    return uint32_t(data.at(offset)) | uint32_t(data.at(offset + 1)) << 8 |
+           uint32_t(data.at(offset + 2)) << 16 | uint32_t(data.at(offset + 3)) << 24;
+}
+
+uint32_t crc32(const std::vector<uint8_t>& data) {
+    uint32_t crc = ~uint32_t{0};
+    for (uint8_t byte : data) {
+        crc ^= byte;
+        for (unsigned bit = 0; bit < 8; ++bit)
+            crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return ~crc;
+}
+#endif
 
 struct Reply {
     unsigned flags;
@@ -47,6 +68,12 @@ struct Bench {
     }
 
     Reply request(const std::vector<uint8_t>& bytes, uint32_t qualifiers = 0) {
+        if constexpr (slow_link) {
+            // A 30 us inter-exchange gap and 110 ns word spacing at 100 MHz.
+            dut.rx_valid = 0;
+            dut.tx_ready = 0;
+            for (unsigned idle = 0; idle < 3000; ++idle) tick();
+        }
         std::vector<uint32_t> words{command, uint32_t(bytes.size()) | qualifiers};
         for (size_t i = 0; i < bytes.size(); ++i) {
             if (i % 4 == 0) words.push_back(0);
@@ -57,11 +84,13 @@ struct Bench {
         bool offered = false;
         const uint64_t deadline = cycles + 2000000;
         while (cycles < deadline && reply.size() < reply_words) {
-            dut.rx_valid = sent < words.size() && (offered || cycles % 7 != 2);
+            const bool rx_slot = slow_link ? cycles % 11 == 2 : cycles % 7 != 2;
+            const bool tx_slot = slow_link ? cycles % 11 == 3 : cycles % 11 != 3;
+            dut.rx_valid = sent < words.size() && (offered || rx_slot);
             dut.rx_data = sent < words.size() ? words[sent] : 0;
             dut.rx_be = 15;
             // The host starts the reply read after writing the entire request.
-            dut.tx_ready = sent == words.size() && cycles % 11 != 3;
+            dut.tx_ready = sent == words.size() && tx_slot;
             dut.eval();
             offered = dut.rx_valid && !dut.rx_ready;
             if (dut.rx_valid && dut.rx_ready) ++sent;
@@ -92,6 +121,36 @@ struct Bench {
         if (reply.flags != online || !reply.payload.empty())
             throw std::runtime_error("AV11 reset did not clear the codec");
     }
+
+#ifdef AV1_DIAG_TEST
+    void verify_diagnostics(const std::vector<uint8_t>& input, unsigned expected_status) {
+        const auto reply = request({}, profile);
+        if (reply.flags != online || reply.payload.size() != 40 ||
+            reported_word(reply.payload, 0) != 0x31445641)
+            throw std::runtime_error("missing AV11 diagnostic reply");
+        const uint32_t status = reported_word(reply.payload, 3);
+        const uint32_t required_flags = expected_status == 0 ? 0x3c0 : 0x150;
+        if ((status & 15) != expected_status ||
+            (status & required_flags) != required_flags ||
+            (expected_status == 0 && (status & 0x30)) ||
+            (expected_status != 0 && (status & 0x80)))
+            throw std::runtime_error("unexpected AV11 diagnostic flags " + std::to_string(status));
+        if (reported_word(reply.payload, 1) != input.size() ||
+            reported_word(reply.payload, 2) != crc32(input) ||
+            !std::equal(input.begin(), input.begin() + 8, reply.payload.begin() + 20))
+            throw std::runtime_error("AV11 diagnostic handshake count, CRC or prefix differs");
+        if (expected_status != 0) {
+            const auto poll = request({});
+            if (poll.flags != (online | codec_error) || !poll.payload.empty())
+                throw std::runtime_error("diagnostic read consumed the codec fault");
+            const auto repeated = request({}, profile);
+            if (repeated.flags != online || repeated.payload != reply.payload)
+                throw std::runtime_error("AV11 fault snapshot changed without reset");
+        }
+        std::cout << "AV11 diagnostics status=" << expected_status << " flags=" << status
+                  << " bytes=" << input.size() << " crc32=" << crc32(input) << '\n';
+    }
+#endif
 
     std::vector<uint8_t> picture(const std::vector<uint8_t>& source, bool expect_error = false) {
         const uint64_t start = cycles;
@@ -147,18 +206,40 @@ int main(int argc, char** argv) try {
     if (!capture) throw std::runtime_error("could not open capture");
     Bench bench;
     bench.flush();
+#ifdef AV1_DIAG_TEST
+    if (const auto before = bench.request({}, profile); before.flags != (online | 16) || !before.payload.empty())
+        throw std::runtime_error("AV11 diagnostic reply was available before a picture");
+    std::vector<uint8_t> malformed(36);
+    malformed[3] = 36;
+    malformed[4] = 'i';
+    malformed[5] = 'c';
+    malformed[6] = 'p';
+    malformed[7] = '?';
+    bench.picture(malformed, true);
+    bench.verify_diagnostics(malformed, 1); // BAD_ATOM
+    bench.flush();
+    if (const auto after = bench.request({}, profile); after.flags != (online | 16) || !after.payload.empty())
+        throw std::runtime_error("AV11 diagnostic snapshot persisted across reset");
+#endif
     auto truncated = read_file(argv[2]);
     truncated.resize(truncated.size() / 2);
     bench.picture(truncated, true);
+#ifdef AV1_DIAG_TEST
+    bench.verify_diagnostics(truncated, 6); // BAD_LENGTH
+#endif
     bench.flush();
     for (int i = 2; i < argc; i += 2) {
-        const auto output = bench.picture(read_file(argv[i]));
+        const auto input = read_file(argv[i]);
+        const auto output = bench.picture(input);
         const auto expected = read_file(argv[i + 1]);
         if (output != expected)
             throw std::runtime_error(std::string("AV1 byte mismatch for ") + argv[i] +
                                      " (" + std::to_string(output.size()) + " vs " +
                                      std::to_string(expected.size()) + " bytes)");
         capture.write(reinterpret_cast<const char*>(output.data()), output.size());
+#ifdef AV1_DIAG_TEST
+        bench.verify_diagnostics(input, 0);
+#endif
     }
     if (!capture) throw std::runtime_error("could not write capture");
     std::cout << "AVANT_PRORES_AV1_STREAM_PASS\n";

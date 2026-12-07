@@ -5,7 +5,8 @@ module avant_prores_avc_fast #(
     parameter bit SUPERSPEED = 0,
     parameter bit PRORES_AV1 = 0,
     parameter bit PRORES_AV1_SUPERSPEED = 0,
-    parameter bit PRORES_AV1_BUFFERED3 = 0
+    parameter bit PRORES_AV1_BUFFERED3 = 0,
+    parameter bit PRORES_AV1_BUFFERED3_DIAG = 0
 ) (
     input wire clk125, reset_n,
     input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
@@ -56,7 +57,7 @@ module avant_prores_avc_fast #(
     avant_prores_stream #(
         .AVC_WIDE(AVC_WIDE), .AVC_PROFILE_LANES(AVC_PROFILE_LANES),
         .SUPERSPEED(SUPERSPEED), .PRORES_AV1(PRORES_AV1), .PRORES_AV1_SUPERSPEED(PRORES_AV1_SUPERSPEED),
-        .PRORES_AV1_BUFFERED3(PRORES_AV1_BUFFERED3)
+        .PRORES_AV1_BUFFERED3(PRORES_AV1_BUFFERED3), .PRORES_AV1_BUFFERED3_DIAG(PRORES_AV1_BUFFERED3_DIAG)
     ) stream (
         .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
         .tx_valid, .tx_ready, .tx_data, .tx_last
@@ -69,7 +70,8 @@ module avant_prores_stream #(
     parameter bit SUPERSPEED = 0,
     parameter bit PRORES_AV1 = 0,
     parameter bit PRORES_AV1_SUPERSPEED = 0,
-    parameter bit PRORES_AV1_BUFFERED3 = 0
+    parameter bit PRORES_AV1_BUFFERED3 = 0,
+    parameter bit PRORES_AV1_BUFFERED3_DIAG = 0
 ) (
     input wire clk, rst,
     input wire rx_valid,
@@ -87,17 +89,23 @@ module avant_prores_stream #(
     wire [5:0] trace_index;
     wire [31:0] trace_word;
     wire [1:0] trace_seen;
-    localparam bit AV1 = PRORES_AV1 || PRORES_AV1_SUPERSPEED || PRORES_AV1_BUFFERED3;
+    localparam bit AV1_DIAG = PRORES_AV1_BUFFERED3_DIAG;
+    localparam bit BUFFERED_AV1 = PRORES_AV1_BUFFERED3 || AV1_DIAG;
+    localparam bit AV1 = PRORES_AV1 || PRORES_AV1_SUPERSPEED || BUFFERED_AV1;
     localparam bit PROFILE = !AV1 && AVC_PROFILE_LANES != 0;
     localparam bit WIDE = !AV1 && (AVC_WIDE || PROFILE || SUPERSPEED);
-    localparam int DECODER_LANES = PROFILE ? AVC_PROFILE_LANES : PRORES_AV1_BUFFERED3 ? 3 : 2;
+    localparam int DECODER_LANES = PROFILE ? AVC_PROFILE_LANES : BUFFERED_AV1 ? 3 : 2;
     wire [3:0] profile_index;
     wire [31:0] profile_word;
     wire [7:0] profile_activity;
+    wire profile_fault_latched;
+    wire picture_committed;
+    wire [3:0] decoder_status_code;
+    wire [27:0] decoder_diagnostics;
     avant_stream_mailbox #(
         .ROUTE(AV1 ? 32'h31315641 : 32'h31525641), // AV11 / AVR1
-        .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE),
-        .USB_PACKET_WORDS(SUPERSPEED || PRORES_AV1_SUPERSPEED || PRORES_AV1_BUFFERED3 ? 256 : 128),
+        .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE || AV1_DIAG),
+        .USB_PACKET_WORDS(SUPERSPEED || PRORES_AV1_SUPERSPEED || BUFFERED_AV1 ? 256 : 128),
         .MAX_PICTURE_BYTES(AV1 ? 5*1024*1024 : 0)
     ) stream_mailbox (
         .clk, .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
@@ -105,18 +113,18 @@ module avant_prores_stream #(
         .codec_reset(flush), .codec_reset_done(flush_done), .codec_error(error),
         .s_valid, .s_last, .s_data, .s_ready,
         .m_valid(packed_valid), .m_last(packed_last), .m_data(packed_data), .m_ready(packed_ready),
-        .trace_index, .trace_word, .trace_seen, .profile_index, .profile_word
+        .trace_index, .trace_word, .trace_seen, .profile_index, .profile_word, .profile_fault_latched
     );
 
     prores_transcode_axi #(
-        .FRAME_BASE(0), .DIRECT_STREAM(!PRORES_AV1_BUFFERED3), .READ_CLEAR(0), .PARALLEL_PASSES(1),
+        .FRAME_BASE(0), .DIRECT_STREAM(!BUFFERED_AV1), .READ_CLEAR(0), .PARALLEL_PASSES(1),
         .EARLY_SCALE(AV1), .DIRECT_SUM(AV1),
         .AVC_PCM_OUTPUT(!AV1), .AVC_STRIPS(!AV1), .AVC_WIDE(WIDE), .TRACE_BLOCK(WIDE),
         .DECODER_LANES(DECODER_LANES), .PROFILE_ACTIVITY(PROFILE)
     ) codec (
         .clk, .reset(rst), .soft_reset(flush), .soft_reset_done(flush_done),
         .in_valid(s_valid), .in_last(s_last), .in_data(s_data), .in_ready(s_ready),
-        .picture_committed(), .decoder_status_code(), .decoder_diagnostics(), .trace_index, .trace_word, .trace_seen,
+        .picture_committed, .decoder_status_code, .decoder_diagnostics, .trace_index, .trace_word, .trace_seen,
         .profile_activity, .error,
         .byte_valid(raw_valid), .byte_ready(raw_ready), .byte_data(raw_data), .byte_last(raw_last), .keyframe(),
         .decoded_accept(), .decoded_data(), .scaled_accept(), .scaled_data(),
@@ -138,7 +146,15 @@ module avant_prores_stream #(
         );
     end
 
-    if (PROFILE) begin : profile_counters
+    if (AV1_DIAG) begin : av1_diagnostics
+        avant_prores_av1_diag diagnostic_regs (
+            .clk, .reset(rst || flush), .accept(s_valid && s_ready), .in_data(s_data), .in_last(s_last),
+            .output_last(packed_valid && packed_ready && packed_last), .picture_committed,
+            .decoder_status_code, .decoder_diagnostics, .profile_index, .profile_word,
+            .fault_locked(profile_fault_latched)
+        );
+    end else if (PROFILE) begin : profile_counters
+        assign profile_fault_latched = 1'b0;
         logic counting;
         logic [31:0] clocks;
         logic [31:0] counts [0:7];
@@ -160,5 +176,6 @@ module avant_prores_stream #(
                               profile_index == 1 ? clocks : counts[3'(profile_index - 2)];
     end else begin : no_profile
         assign profile_word = 0;
+        assign profile_fault_latched = 1'b0;
     end
 endmodule

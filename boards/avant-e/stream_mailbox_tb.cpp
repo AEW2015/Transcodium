@@ -55,6 +55,7 @@ struct Bench {
         dut.rst = 1;
         dut.codec_online = 1;
         dut.codec_error = 0;
+        dut.profile_fault_latched = 0;
         dut.codec_reset_done = 0;
         dut.rx_valid = 0;
         dut.tx_ready = 0;
@@ -165,6 +166,11 @@ int main() try {
     const auto early = bench.request({}, 1u << 19);
     if (early.flags != (online | rejected) || !early.data.empty())
         throw std::runtime_error("profile request accepted before any picture completed");
+    bench.dut.profile_fault_latched = 1;
+    const auto fault = bench.request({}, 1u << 19);
+    if (fault.flags != online || fault.data.size() != 40)
+        throw std::runtime_error("latched diagnostic readback requires the codec's live error flag");
+    bench.dut.profile_fault_latched = 0;
 #endif
     std::vector<uint8_t> input(input_capacity - 1);
     for (unsigned i = 0; i < input.size(); ++i) input[i] = uint8_t(i * 17 + i / 13);
