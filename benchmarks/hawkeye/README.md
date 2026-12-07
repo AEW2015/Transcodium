@@ -93,9 +93,24 @@ The three serial stages give **0.407 fps**. The codec service interval correspon
 
 The retimed AVC image also returned all six 1080p I_PCM pictures byte for byte, for 18,898,866 bytes. The matched FFmpeg reconstruction was exact. Upload averaged 575.451 ms, submission to fence took 45.383–45.430 ms, and fetch and release averaged 1,810.736 ms. The three serial stages give **0.411 fps**. The original clocks, SRAM image and farm PCIe state were restored. Worst setup and hold slack were −2.648 ns and −1.029 ns. [Retimed AVC per-picture results](physical-prores-avc-bar0.json)
 
+## AVC and HEVC input to PCM output on HawkEye
+
+The two standalone AVC-input images each replayed six distinct native 1080p Constrained Baseline I_PCM IDRs. They returned 18,898,866 exact AVC bytes and 18,899,160 exact HEVC bytes. The matched streams reconstructed to the expected visible I420 pixels with FFmpeg, with a second libde265 match for the HEVC output. [AVC output receipt](physical-avc-avc-bar0.json) · [HEVC output receipt](physical-avc-hevc-bar0.json)
+
+| Output | Mean upload | Submit to fenced status | Mean fetch and release | Serial stage rate |
+| --- | ---: | ---: | ---: | ---: |
+| AVC | 1,887.776 ms | 56.102–56.107 ms | 1,825.364 ms | 0.265 fps |
+| HEVC | 1,879.896 ms | 56.101–56.110 ms | 1,825.201 ms | 0.266 fps |
+
+The first HEVC-input images accepted the same 1,945-byte access unit that passed the HEVC → AV1 board run. HEVC → AVC reported `0x96` and HEVC → HEVC reported `0x97`, both Annex B framing failures before any output. The retimed candidates added a registered compressed-byte handoff and the verified static read preflight. Joined RTL matched the original outputs for six HEVC → AVC inputs and 15 HEVC → HEVC inputs. The two retimed routes still need board replay. The playlist restored the initial clocks, SRAM image and farm PCIe state. [First HEVC input attempts](physical-hevc-pcm-first-attempt.json)
+
 ## Native payload fit
 
 Quartus routed and assembled two fenced PCIe payload candidates. The first missed 250 MHz PCIe setup by **2.031 ns** from the H2C byte counter to the asynchronous write FIFO. Registering the H2C write reduced that miss to **1.427 ns**. The worst PCIe path now runs from the host source address to completion payload storage. The retime also reported −1.531 ns on Bank A setup and +0.015 ns worst hold. Physical bulk transfer testing requires a timing-qualified image. [First fit](native-payload-fit.json) · [Retimed fit](native-payload-retimed-fit.json)
+
+The two-slot host scheduler passed 19,200 exact pictures in a deterministic transport mock at 32 fps. The mock reached 31.9998 fps between the first and last completion, with zero misses at a 50 ms playout budget and a peak backlog of two. Injected stale tags, timeouts and corrupt data prevented release. The trace records modeled stage times. The integrated hardware run remains open. [Paced host mock](native-duplex-paced-mock.json)
+
+A separate C2H RTL test checked 131,109 bytes through the EMIF read bridge with modeled memory responses. Four-beat DDR reads reduced the request count from 4,098 to 1,025 and increased modeled transfer rate from 97.94 to 342.64 MB/s with 300 ns read return latency. The test checked exact byte enables, guard bytes and an ordered final marker. The larger transfer uses an experimental lease-size parameter. [Burst transfer model](native-c2h-burst-rtl.json)
 
 ## Two-slot ProRes to AV1 pacing model
 
@@ -145,3 +160,5 @@ The measured serial stages give **1.679 fps**. The mean fenced interval correspo
 ## 1440p PCM joined RTL
 
 All six PCM routes now have joined 2560 × 1440 RTL replays with at least six distinct source pictures. The ProRes routes used six UHD camera inputs and a planar 3:2 scaler. The AVC routes took six native 1440p Constrained Baseline I_PCM inputs and used the decoder's fenced planar output directly. The HEVC routes used 18 UHD Main access units across six closed I/P/P GOPs and the same planar scaling path. All six streams matched separate encoder oracles byte for byte and decoded to the expected pixels with FFmpeg. Libde265 independently matched the HEVC outputs. The worst modeled submission-to-fence times were 150.719 ms for ProRes input, 153.941 ms for AVC, and 144.463 ms for HEVC. PCM coding-unit reads and encoding took about 109.434 ms. [PCM model receipts](wide-pcm-joined-rtl.json)
+
+In the separate 1080p AVC output encoder, a paired reference reader and four-byte PCM packer preserved ten exact archived access units and the stock-decoder reconstruction. In a matched shared-bank model with the original output stalls, the four-byte packer reduced full-change P-picture encoding from **36.52 to 12.79 ms** at 125 MHz. With an always-ready consumer the comparison was **30.09 to 11.28 ms**. Both write-fence and read-error recovery tests produced the expected next IDR. The figures cover the output encoder stage. [AVC packer model](avc-pcm-packed-egress-rtl.json)
