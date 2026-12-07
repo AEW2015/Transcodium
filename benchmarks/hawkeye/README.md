@@ -77,7 +77,9 @@ Increasing the surface-write credit limit and the native Bank A write batch to 1
 
 The 16-credit hardware image returned **24 exact outputs** totaling **41,320 bytes**. The mean codec fence fell from **38.582 to 22.326 ms** with the same fixture. The measured serial upload, codec and fetch stages correspond to **40.90 fps**, up from **24.59 fps**. The worst sum of the three stages was **39.09 ms** and 23 of 24 completed within 31.25 ms. The image still has routed setup violations, and the ten-minute cadence test remains open. [16-credit board receipt](physical-hevc-av1-1080-credits16-bar0.json)
 
-The separate PIO host mock completed all 96 pictures in a real-clock three-second run and all 19,200 pictures in a virtual-clock ten-minute run. It checked every output packet, both stock-decoder reconstructions for the short run, and PCI state restoration after successful and failed transactions. Paced board measurements and the DMA cadence gate remain open. [PIO host mock receipt](hevc-av1-1080-pio-paced-mock.json)
+The separate PIO host mock completed all 96 pictures in a real-clock three-second run and all 19,200 pictures in a virtual-clock ten-minute run. It checked every output packet, both stock-decoder reconstructions for the short run, and PCI state restoration after successful and failed transactions. [PIO host mock receipt](hevc-av1-1080-pio-paced-mock.json)
+
+The board returned all **96 exact outputs** on a **32 Hz** three-second BAR0 schedule. It delivered **32.01 fps** between the first and last host completions, with **zero 50 ms deadline misses** and a maximum observed latency of **40.05 ms**. The scheduled backlog reached **two pictures** against the one-picture diagnostic budget. Dav1d and libaom independently decoded all 96 outputs. The campaign verified the original clocks, SRAM and PCIe state after replay. The ten-minute DMA cadence gate remains open. [Three-second physical pacing receipt](physical-hevc-av1-1080-pio32-3s.json)
 
 ## AVC to AV1 flat-image replay
 
