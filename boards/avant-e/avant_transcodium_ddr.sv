@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 module avant_transcodium_ddr #(
-    parameter bit NATURAL_CODEC = 0, PRORES_PARALLEL_PASSES = 0, PRORES_DIRECT_SUM = PRORES_PARALLEL_PASSES, PRORES_EARLY_SCALE = PRORES_DIRECT_SUM, PRORES_CODEC = PRORES_EARLY_SCALE
+    parameter bit NATURAL_CODEC = 0, PRORES_AVC_STREAM = 0, PRORES_PARALLEL_PASSES = 0, PRORES_DIRECT_SUM = PRORES_PARALLEL_PASSES, PRORES_EARLY_SCALE = PRORES_DIRECT_SUM, PRORES_CODEC = PRORES_EARLY_SCALE
 ) (
     input wire clk125, reset_n, ddr_refclk,
     input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
@@ -90,18 +90,29 @@ module avant_transcodium_ddr #(
     wire [159:0] perf;
     wire four_beats;
     localparam bit NATURAL_PIPELINE = NATURAL_CODEC || PRORES_CODEC;
-    avant_codec_protocol #(
-        .EXTERNAL_CODEC(1), .BURST_CONTROL(!NATURAL_PIPELINE), .PRORES_CODEC(PRORES_CODEC),
-        .MAX_INPUT_BYTES(NATURAL_PIPELINE ? 196608 : 65535),
-        .RESPONSE_WORDS(NATURAL_PIPELINE ? 4096 : 2048),
-        .TIMEOUT_BITS(NATURAL_PIPELINE ? 26 : 24)
-    ) protocol (
-        .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be, .tx_valid, .tx_ready, .tx_data, .tx_last,
-        .memory_ready, .memory_status, .ext_flush(flush), .ext_input_valid(s_valid), .ext_input_last(s_last),
-        .ext_input_byte(s_data), .ext_input_ready(s_ready), .ext_output_valid(byte_valid),
-        .ext_output_byte(byte_data), .ext_output_ready(byte_ready), .ext_done_valid(done_valid),
-        .ext_status(status), .ext_perf(perf), .four_beats, .ext_done_ready(done_ready)
-    );
+    wire stream_reset_done, stream_error, stream_last;
+    if (PRORES_AVC_STREAM) begin : stream_reply
+        avant_stream_mailbox #(.ROUTE(32'h31435641)) mailbox ( // AVC1
+            .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
+            .tx_valid, .tx_ready, .tx_data, .tx_last, .codec_online(memory_ready),
+            .codec_reset(flush), .codec_reset_done(stream_reset_done), .codec_error(stream_error),
+            .s_valid, .s_last, .s_data, .s_ready,
+            .m_valid(byte_valid), .m_last(stream_last), .m_data(byte_data), .m_ready(byte_ready)
+        );
+    end else begin : fixed_reply
+        avant_codec_protocol #(
+            .EXTERNAL_CODEC(1), .BURST_CONTROL(!NATURAL_PIPELINE), .PRORES_CODEC(PRORES_CODEC),
+            .MAX_INPUT_BYTES(NATURAL_PIPELINE ? 196608 : 65535),
+            .RESPONSE_WORDS(NATURAL_PIPELINE ? 4096 : 2048),
+            .TIMEOUT_BITS(NATURAL_PIPELINE ? 26 : 24)
+        ) protocol (
+            .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be, .tx_valid, .tx_ready, .tx_data, .tx_last,
+            .memory_ready, .memory_status, .ext_flush(flush), .ext_input_valid(s_valid), .ext_input_last(s_last),
+            .ext_input_byte(s_data), .ext_input_ready(s_ready), .ext_output_valid(byte_valid),
+            .ext_output_byte(byte_data), .ext_output_ready(byte_ready), .ext_done_valid(done_valid),
+            .ext_status(status), .ext_perf(perf), .four_beats, .ext_done_ready(done_ready)
+        );
+    end
 
     wire arvalid, arready, rvalid, rlast, rready, awvalid, awready, wvalid, wready, wlast, bvalid, bready;
     wire [32:0] araddr, awaddr;
@@ -113,7 +124,27 @@ module avant_transcodium_ddr #(
     wire [255:0] rdata, wdata;
     wire [31:0] wstrb;
 
-    if (NATURAL_PIPELINE) begin : natural_path
+    if (PRORES_AVC_STREAM) begin : prores_avc_path
+        wire [63:0] full_araddr, full_awaddr;
+        assign araddr = full_araddr[32:0];
+        assign awaddr = full_awaddr[32:0];
+        assign arid = 0;
+        assign awid = 0;
+        assign arqos = 0;
+        assign awqos = 0;
+        prores_transcode_axi #(
+            .FRAME_BASE(0), .DIRECT_STREAM(1), .READ_CLEAR(0), .PARALLEL_PASSES(1), .AVC_PCM_OUTPUT(1)
+        ) codec (
+            .clk(sys_clk), .reset(rst), .soft_reset(flush), .soft_reset_done(stream_reset_done),
+            .in_valid(s_valid), .in_last(s_last), .in_data(s_data), .in_ready(s_ready),
+            .picture_committed(), .decoder_status_code(), .decoder_diagnostics(), .error(stream_error),
+            .byte_valid, .byte_ready, .byte_data, .byte_last(stream_last), .keyframe(),
+            .decoded_accept(), .decoded_data(), .scaled_accept(), .scaled_data(),
+            .arvalid, .arready, .araddr(full_araddr), .arlen, .arsize, .arburst, .rvalid, .rlast, .rready, .rresp, .rdata,
+            .awvalid, .awready, .awaddr(full_awaddr), .awlen, .awsize, .awburst, .wvalid, .wready, .wdata, .wstrb, .wlast,
+            .bvalid, .bready, .bresp
+        );
+    end else if (NATURAL_PIPELINE) begin : natural_path
         assign arid = 0;
         assign awid = 0;
         assign arqos = 0;

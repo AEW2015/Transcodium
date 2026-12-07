@@ -180,7 +180,7 @@ python3 boards/avant-e/prores_fixture.py /tmp/avant-prores-avc-fixture
 boards/avant-e/prores_avc_sim.sh /tmp/avant-prores-avc-fixture /tmp/avant-prores-avc-replay
 ```
 
-The generated fixture produced two AVC pictures of 3,149,790 bytes each. The joined replay matched 6,299,580 AVC bytes and 6,220,800 visible NV12 bytes. With the test's deterministic stalls, the first picture completed after 22,340,035 cycles and the second followed after 19,513,551 cycles. A separate replay of the 159,362-byte cropped and padded Boat input matched 3,149,790 AVC bytes and all 3,110,400 visible NV12 bytes. The Avant-E board replay requires a variable-length FT601 reply that can carry the full access unit.
+The generated fixture produced two AVC pictures of 3,149,790 bytes each. The joined replay matched 6,299,580 AVC bytes and 6,220,800 visible NV12 bytes. With the test's deterministic stalls, the first picture completed after 22,340,035 cycles and the second followed after 19,513,551 cycles. A separate replay of the 159,362-byte cropped and padded Boat input matched 3,149,790 AVC bytes and all 3,110,400 visible NV12 bytes. Use the chunked FT601 runner below to replay complete access units on the board.
 
 ## Joined AVC to HEVC simulation
 
@@ -190,7 +190,38 @@ The native 1080p route streams padded Y, Cb and Cr samples in macroblock order f
 boards/avant-e/avc_hevc_sim.sh /tmp/avant-avc-hevc-replay
 ```
 
-The test generates three distinct native 1080p inputs with bytes that require Annex B emulation prevention, then drives independent input and output stalls. It checks output stability under backpressure, truncated AVC rejection, invalid tail rejection and reset recovery. The 11,638,230-cycle replay matched 9,449,533 HEVC bytes against the bitstream oracle. FFmpeg decoded all three pictures to 9,331,200 byte-exact visible NV12 bytes. A separate replay of the 1080p Boat crop also matched every HEVC byte and decoded pixel. The approximately 3.15 MB access units in both directions require the planned FT601 transfer path for hardware replay.
+The test generates three distinct native 1080p inputs with bytes that require Annex B emulation prevention, then drives independent input and output stalls. It checks output stability under backpressure, truncated AVC rejection, invalid tail rejection and reset recovery. The 11,638,230-cycle replay matched 9,449,533 HEVC bytes against the bitstream oracle. FFmpeg decoded all three pictures to 9,331,200 byte-exact visible NV12 bytes. A separate replay of the 1080p Boat crop also matched every HEVC byte and decoded pixel. The approximately 3.15 MB access units use the chunked FT601 runner below.
+
+## I_PCM hardware replay
+
+Build `avc_hevc` for the native 1080p route in the FT601 clock domain. Build `prores_avc` for the UHD ProRes decoder, early downscaler, and LPDDR4-backed AVC route. The latter uses the system clock argument. Load each timing-closed image with the SRAM programmer above and point the runner at the corresponding simulation fixture directory.
+
+```sh
+radiantc boards/avant-e/build.tcl /tmp/build-avc-hevc "$REFERENCE" avc_hevc
+radiantc boards/avant-e/build.tcl /tmp/build-prores-avc "$REFERENCE" prores_avc 50
+
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py avc_hevc \
+  /tmp/avant-avc-hevc-replay /tmp/avant-board.hevc --test-rejection
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_avc \
+  /tmp/avant-prores-avc-replay /tmp/avant-board.h264 --test-rejection
+```
+
+The `XFR1` request starts with a four-byte command and a little-endian descriptor. Bits 15–0 carry up to 8,192 payload bytes, bit 16 marks the last chunk of a picture, and bit 17 requests reset with an empty payload. Pad incoming data to a 32-bit word. A 16,384-byte reply contains up to 16,368 payload bytes followed by zero padding and a 16-byte footer. The footer contains the route tag (`HVC1` or `AVC1`), flags, payload byte count, and a rolling sequence number. The five flags, in ascending order, indicate picture end, pending input, codec error, online, and rejected descriptor. An empty exchange resumes pending input or drains output. The host concatenates the valid windows and discards incomplete pictures on error. The runner compares AVC or HEVC bytes and decodes the captured stream with FFmpeg for the pixel check.
+
+On the Avant-E at USB High Speed, `avc_hevc` matched 9,449,533 HEVC bytes and 9,331,200 visible NV12 bytes from three generated 1080p pictures. The Boat crop matched 3,149,843 HEVC bytes and 3,110,400 visible NV12 bytes. The generated pictures completed in 276–280 ms each. The route rejected a truncated AVC picture and recovered before the exact replay. Routed setup and hold passed all reported corners.
+
+On the same bench, the 50 MHz `prores_avc` image rejected a truncated ProRes packet and then matched 6,299,580 AVC bytes and 6,220,800 visible NV12 bytes for two generated UHD ProRes inputs. The two requests completed in 337 and 339 ms. The Boat ProRes crop produced the same mismatched AVC access unit in two hardware replays. It decoded with 256,634 differing visible samples. The generated pair passed again after the Boat test, and the joined RTL replay of the Boat input remains exact. Routed setup and hold passed all reported corners.
+
+The 100 MHz four-beat HEVC → AV1 control also passed 120 generated pictures at 30 fps with zero missed deadlines during the same bench session. Its median host round trip was 25.26 ms.
+
+The mailbox regression tests unaligned chunk lengths, 512-byte FT601 packet boundaries, stalls, a full reply, a rejected overlapping request, and poll-to-completion.
+
+```sh
+verilator --cc --exe --build --assert -j 2 --top-module avant_stream_mailbox \
+  -GIDLE_CYCLES=32 --Mdir /tmp/avant-stream-mailbox \
+  "$PWD/boards/avant-e/avant_stream_mailbox.sv" "$PWD/boards/avant-e/stream_mailbox_tb.cpp"
+/tmp/avant-stream-mailbox/Vavant_stream_mailbox
+```
 
 ## Simulate
 

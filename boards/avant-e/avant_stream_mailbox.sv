@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: 0BSD
+
+// One bounded request is buffered before the half-duplex FT601 turns around.
+// Reply payload is streamed directly. A fixed-size window ends with a count
+// and status. Polling with a zero-byte request resumes a pending transfer.
+module avant_stream_mailbox #(
+    parameter logic [31:0] ROUTE = 32'h31435648, // HVC1
+    parameter int IDLE_CYCLES = 4096
+) (
+    input logic clk, rst,
+    input logic rx_valid,
+    output logic rx_ready,
+    input logic [31:0] rx_data,
+    input logic [3:0] rx_be,
+    output logic tx_valid,
+    input logic tx_ready,
+    output logic [31:0] tx_data,
+    output logic tx_last,
+    input logic codec_online,
+    output logic codec_reset,
+    input logic codec_reset_done, codec_error,
+    output logic s_valid, s_last,
+    output logic [7:0] s_data,
+    input logic s_ready,
+    input logic m_valid, m_last,
+    input logic [7:0] m_data,
+    output logic m_ready
+);
+    localparam int INPUT_BYTES = 8192;
+    localparam int REPLY_WORDS = 4096;
+    localparam int PAYLOAD_WORDS = REPLY_WORDS - 4;
+    localparam int PAYLOAD_BYTES = 4 * PAYLOAD_WORDS;
+    localparam int IDLE_BITS = $clog2(IDLE_CYCLES);
+    typedef enum logic [2:0] {COMMAND, DESCRIPTOR, CAPTURE, RECOVER, RUN, PAD, FOOTER} state_t;
+    state_t state;
+    (* ram_style = "block" *) logic [31:0] staging [0:INPUT_BYTES/4-1];
+    logic [10:0] write_at;
+    logic [14:0] words_left;
+    logic [13:0] input_count, input_at;
+    logic input_last, keep_input, command_ok, protocol_error, frame_done;
+    logic [31:0] input_word;
+    logic input_loaded;
+    logic [31:0] output_word;
+    logic output_loaded;
+    logic [13:0] output_count;
+    logic [11:0] tx_at;
+    logic [4:0] flags;
+    logic [31:0] sequence_id;
+    logic [IDLE_BITS-1:0] silent;
+
+    wire [15:0] length = rx_data[15:0];
+    wire [16:0] rounded_length = 17'(length) + 17'd3;
+    wire more_input = input_at != input_count;
+    wire descriptor_ok = command_ok && rx_be == 4'hf && rx_data[31:18] == 0 &&
+                         length <= 16'(INPUT_BYTES) && (length != 0 || !rx_data[16]) &&
+                         (!rx_data[17] || length == 0) && (!more_input || length == 0);
+    wire receive = rx_valid && rx_ready;
+    wire send = tx_valid && tx_ready;
+    wire load_input = state == RUN && more_input && !input_loaded;
+    wire take_input = s_valid && s_ready;
+    wire take_output = m_valid && m_ready;
+    wire service_done = protocol_error || codec_error || frame_done ||
+                        output_count == 14'(PAYLOAD_BYTES) ||
+                        silent == IDLE_BITS'(IDLE_CYCLES - 1);
+
+    assign rx_ready = !rst && (state == COMMAND || state == DESCRIPTOR || state == CAPTURE);
+    assign codec_reset = !rst && state == RECOVER;
+    assign s_valid = !rst && codec_online && !protocol_error && !codec_error &&
+                     state == RUN && more_input && input_loaded;
+    assign s_last = s_valid && input_last && input_at + 14'd1 == input_count;
+    assign s_data = input_word[8*input_at[1:0]+:8];
+    assign m_ready = !rst && codec_online && !protocol_error && !codec_error &&
+                     state == RUN && !frame_done && !output_loaded && output_count < 14'(PAYLOAD_BYTES);
+    assign tx_valid = !rst && ((state == RUN && output_loaded) || state == PAD || state == FOOTER);
+    assign tx_last = tx_valid && tx_at[6:0] == 7'd127;
+    always_comb begin
+        tx_data = output_word;
+        if (state == FOOTER) begin
+            case (tx_at[1:0])
+                0: tx_data = ROUTE;
+                1: tx_data = {27'd0, flags};
+                2: tx_data = {18'd0, output_count};
+                default: tx_data = sequence_id;
+            endcase
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (state == CAPTURE && receive && keep_input) staging[write_at] <= rx_data;
+        if (load_input) input_word <= staging[input_at[12:2]];
+    end
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            state <= COMMAND;
+            input_at <= 0;
+            input_count <= 0;
+            input_loaded <= 0;
+            output_word <= 0;
+            output_loaded <= 0;
+            output_count <= 0;
+            tx_at <= 0;
+            sequence_id <= 0;
+        end else begin
+            if (send) tx_at <= tx_at + 1'b1;
+            case (state)
+                COMMAND: if (receive) begin
+                    command_ok <= rx_data == 32'h31524658 && rx_be == 4'hf; // XFR1
+                    output_count <= 0;
+                    output_word <= 0;
+                    output_loaded <= 0;
+                    frame_done <= 0;
+                    tx_at <= 0;
+                    silent <= 0;
+                    state <= DESCRIPTOR;
+                end
+                DESCRIPTOR: if (receive) begin
+                    protocol_error <= !descriptor_ok;
+                    keep_input <= descriptor_ok && length != 0;
+                    if (descriptor_ok && (length != 0 || rx_data[17])) begin
+                        input_at <= 0;
+                        input_count <= 14'(length);
+                        input_loaded <= 0;
+                        input_last <= rx_data[16];
+                    end
+                    if (length != 0) begin
+                        write_at <= 0;
+                        words_left <= rounded_length[16:2];
+                        state <= CAPTURE;
+                    end else if (descriptor_ok && rx_data[17]) begin
+                        state <= RECOVER;
+                    end else begin
+                        state <= RUN;
+                    end
+                end
+                CAPTURE: if (receive) begin
+                    if (rx_be != 4'hf) protocol_error <= 1;
+                    write_at <= write_at + 1'b1;
+                    words_left <= words_left - 1'b1;
+                    if (words_left == 1) state <= RUN;
+                end
+                RECOVER: if (codec_reset_done) state <= RUN;
+                RUN: begin
+                    if (load_input) input_loaded <= 1;
+                    if (take_input) begin
+                        input_at <= input_at + 1'b1;
+                        if (input_at[1:0] == 3 || s_last) input_loaded <= 0;
+                    end
+                    if (send) begin
+                        output_word <= 0;
+                        output_loaded <= 0;
+                    end
+                    if (take_output) begin
+                        output_word[8*output_count[1:0]+:8] <= m_data;
+                        output_count <= output_count + 1'b1;
+                        if (output_count[1:0] == 3) output_loaded <= 1;
+                        if (m_last) frame_done <= 1;
+                    end
+                    if (take_input || take_output || send || load_input) silent <= 0;
+                    else if (!output_loaded) silent <= silent + 1'b1;
+
+                    if (service_done && !take_output && !take_input) begin
+                        // Retire a full staged word on the RUN handshake. PAD
+                        // sends any partial word, then zeroes to the footer.
+                        flags <= {protocol_error, codec_online, codec_error, more_input, frame_done};
+                        if (codec_error) begin
+                            input_at <= input_count;
+                            input_loaded <= 0;
+                        end
+                        state <= tx_at == 12'(PAYLOAD_WORDS) ||
+                                 (send && tx_at == 12'(PAYLOAD_WORDS - 1)) ? FOOTER : PAD;
+                    end
+                end
+                PAD: if (send) begin
+                    output_word <= 0;
+                    if (tx_at == 12'(PAYLOAD_WORDS - 1)) state <= FOOTER;
+                end
+                FOOTER: if (send && tx_at == 12'(REPLY_WORDS - 1)) begin
+                    sequence_id <= sequence_id + 1'b1;
+                    state <= COMMAND;
+                end
+                default: state <= COMMAND;
+            endcase
+        end
+    end
+endmodule
