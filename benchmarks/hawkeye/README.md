@@ -28,20 +28,22 @@ The timing-fix image used 43,558 ALMs, 159 RAM blocks and 66 DSP blocks. Its rem
 
 ## Decoded output quality
 
-Eight diagnostic samples were scored against the source pictures normalized to the encoder's raster and pixel format. Each reconstruction SHA-256 matches its physical board receipt. AV1 uses the restricted DC-coefficient profile. The single all-IDR HEVC I_PCM control preserves every visible sample after scaling. Rates use the stated playback cadence, calculated from the elementary bytes of the scored group.
+The source-relative measurements cover all **nine 1440p routes**, the **seven 1080p routes with successful diagnostic output**, and both native UHD AV1 routes. The reconstruction SHA-256 for each case matches its physical capture receipt. References use the source pictures normalized to the encoder's raster and pixel format. Rates below use the stated playback cadence and the elementary bytes of the scored group.
 
 | Route | Output | Pictures | Luma PSNR | Mean SSIM | Mean VMAF | Elementary Mb/s |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | ProRes → AV1 | 1080p | 6 | 21.28 dB | 0.879 | 0.0 | 0.498 |
 | HEVC → AV1 | 1080p | 24 | 20.50 dB | 0.918 | 47.9 | 0.441 |
 | AVC I_PCM → AV1 | 1080p | 7 | 16.72 dB | 0.386 | 20.0 | 0.996 |
-| ProRes → HEVC I_PCM | 1080p | 6 | ∞ | 1.000 | 97.7 | 806.364 |
 | ProRes → AV1 | 1440p | 6 | 21.45 dB | 0.902 | 0.0 | 0.604 |
 | HEVC → AV1 | 1440p | 24 | 19.88 dB | 0.880 | 45.5 | 0.720 |
+| AVC I_PCM → AV1 | 1440p | 6 | 15.86 dB | 0.035 | 34.9 | 0.671 |
 | ProRes → AV1 | UHD | 6 | 21.42 dB | 0.921 | 0.0 | 0.756 |
 | HEVC → AV1 | UHD | 24 | 24.70 dB | 0.975 | 70.6 | 1.195 |
 
-The 1080p measurements use the 1080p VMAF model. The 1440p and UHD measurements use the 4K VMAF model, with both 1440p streams scaled to the same UHD viewing raster. PSNR and SSIM use the native raster. Use the sample hashes and exact picture counts to reproduce the per-frame results. [Metrics and physical receipt links](physical-output-quality-diagnostics.json) · [PR output-quality requirements](../../docs/hawkeye-hardware-demo-plan.md#output-quality-requirements)
+All ten all-IDR AVC or HEVC I_PCM samples matched every normalized visible sample. Their PSNR is infinite on all three planes and SSIM is 1.000. The four 1080p PCM streams carry approximately **806 Mb/s at 32 fps**. The six 1440p PCM streams carry approximately **1,067 Mb/s at 24 fps**.
+
+AV1 uses the restricted DC-coefficient profile. The 1080p measurements use the 1080p VMAF model. The 1440p and UHD measurements use the 4K VMAF model, with both 1440p streams scaled to the same UHD viewing raster. PSNR and SSIM use the native raster. Use the sample hashes and exact picture counts to reproduce the per-frame results. [Metrics and physical receipt links](physical-output-quality-diagnostics.json) · [PR output-quality requirements](../../docs/hawkeye-hardware-demo-plan.md#output-quality-requirements)
 
 ## Partial-reconfiguration artifacts
 
