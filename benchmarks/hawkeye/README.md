@@ -195,6 +195,18 @@ Six distinct UHD camera pictures produced **18,880 exact AV1 bytes** at **2560 �
 
 The measured serial stages give **1.722 fps**. The mean fenced interval corresponds to **21.83 fps**. TimeQuest reported −4.770 ns worst setup on the ProRes row writer and +0.015 ns worst hold. The first 24 fps target still requires routed timing and faster service and transport.
 
+## AVC to AV1 at 1440p on HawkEye
+
+The native 1440p bypass replayed six distinct AVC Constrained Baseline I_PCM IDRs and returned **20,977 exact AV1 bytes**. Both dav1d and libaom reconstructed the matched bitstream to the same I420 hash at **2560 × 1440**. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [1440p per-picture BAR0 receipt](physical-avc-av1-1440-bar0.json)
+
+| Boundary | Range | Mean |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 3,317.712–3,379.936 ms | 3,349.814 ms |
+| Submission to fenced status | 56.496–56.541 ms | 56.526 ms |
+| Output fetch and release | 2.059–2.150 ms | 2.086 ms |
+
+The serial stages give **0.293 fps**, with most time spent uploading each 5.56 MB I_PCM access unit. The mean fenced interval corresponds to **17.69 fps**. TimeQuest reported −2.409 ns worst setup and −1.045 ns worst hold.
+
 ## Native UHD ProRes to AV1 on HawkEye
 
 The full-resolution ProRes image replayed six distinct UHD camera packets to **3840 × 2160 AV1**. The board returned all 37,818 expected bytes. The matched AV1 stream reconstructed to the same I420 SHA-256 with dav1d and libaom. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [UHD per-picture BAR0 receipt](physical-prores-av1-uhd-bar0.json)
