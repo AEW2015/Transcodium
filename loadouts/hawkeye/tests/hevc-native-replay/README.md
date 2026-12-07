@@ -33,6 +33,8 @@ V6 recovery retains the 37 canonical sites and removes the three copy-family reg
 
 The V6 baseline optimizer candidate retains the same capture sites and the four V5 optimizer overrides. Prepare `hevc-av1-1080p-native-lease-address-v6-baseline-optimizer` and select `--profile 1080p-lease-address-v6-baseline-optimizer` for the frozen replay. [Placement and donor audit](../../quartus/hevc-av1-1080p-native-lease-address-v6-baseline-optimizer/timing/README.md)
 
+The V6 residual PCIe candidate adds seven measured direct-capture sites. Prepare `hevc-av1-1080p-native-lease-address-v6-residual-pcie` and select `--profile 1080p-lease-address-v6-residual-pcie` for the frozen replay. [Placement and donor audit](../../quartus/hevc-av1-1080p-native-lease-address-v6-residual-pcie/timing/README.md)
+
 From a fitted V5 project, reproduce the named link, transmit and PIO queries at the four TimeQuest corners. Check the global setup and hold reports as well.
 
 ```sh

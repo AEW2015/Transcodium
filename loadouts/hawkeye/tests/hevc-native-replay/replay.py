@@ -93,6 +93,11 @@ PROFILES["1080p-lease-address-v6-baseline-optimizer"] = replace(
     base_id="54ef40013f131a7b021f49f48f1193bfb23b93c11c9ec11c516514a87d5baf83",
     recipe_sha256="b38e042cc3d5f91fa832e04a38d8b68c1ce5ded1174cdccbc8ee0cc806491d25",
 )
+PROFILES["1080p-lease-address-v6-residual-pcie"] = replace(
+    PROFILES["1080p"], recipe="hevc-av1-1080p-native-lease-address-v6-residual-pcie",
+    base_id="770883038e6aec9a192d25bd1101297320f6c213f8bb69c3c42dd9958aba8acb",
+    recipe_sha256="318d85fa8c1464834efbf2046e1e76b0dac962b49e5dfa4d3841fc5d2cc61968",
+)
 
 
 def require(condition, message):
