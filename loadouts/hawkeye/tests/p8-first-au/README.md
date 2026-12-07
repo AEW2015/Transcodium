@@ -24,6 +24,14 @@ The replay checks the prepared base identities and hashes every compiled product
 
 The fixture is the first synthetic access unit of the restricted HEVC eight-GOP replay. Its SHA-256 is `09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055`. The unmodified fixture is checked before either model runs. The testbench models the transport and substitutes frame status and output size. Codec correctness, routed timing, and physical DDR behavior require separate evidence.
 
+## Exercise the PIO write fence
+
+```sh
+python3 "$tests/replay.py" "$RUN/candidate-project" "$RUN/pio-observer" --profile "$candidate" --pio-observer
+```
+
+This model drives the exact packet through the production PIO mailbox, host CDC, EMIF bridge and first-invalid observer. Its four cases use injected memory behavior. A repeated raw return with no read debt leaves all 487 writes qualified. A later write that changes an already verified, unmasked byte leaves the stored signature exact and changes the subsequent scratch read. A rejected selected-byte write verification followed by a retry triggers the passive observer's duplicate-order record after two host successes and one rejection. The injections check which observations the model can distinguish. A physical root cause requires its own capture.
+
 ## Compare a saved capture
 
 ```sh

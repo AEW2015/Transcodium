@@ -114,7 +114,13 @@ def main():
     if args.assets:
         prepare = LOADOUT / "quartus/prepare.py"
         pio, hevc = output / "pio-offer", output / "hevc-phy-launch"
-        for profile, destination in (("prores-av1-1080p-native-pio-offer", pio), ("hevc-av1-1080p-native-phy-launch", hevc)):
+        read_head, tx_credits = output / "prores-read-head", output / "hevc-tx-credits"
+        for profile, destination in (
+            ("prores-av1-1080p-native-pio-offer", pio),
+            ("hevc-av1-1080p-native-phy-launch", hevc),
+            ("prores-av1-1080p-native-read-head", read_head),
+            ("hevc-av1-1080p-native-tx-credits", tx_credits),
+        ):
             logged([sys.executable, "-B", str(prepare), "--profile", profile,
                     str(args.assets.resolve(strict=True)), str(destination)], output / f"{profile}.prepare.log", output)
         timing = HERE / "native-timing"
@@ -146,6 +152,15 @@ def main():
         test(compiler, runtime, native_timing, DMA / "hawkeye_dma_h2c_tb.sv", "HAWKEYE_H2C_PASS",
              [exact_memory, *(emif / path.name for path in EMIF[1:]),
               hevc / "prepared/native_dma/hawkeye_dma_h2c.sv"])
+        tx_name = "prepared/native_dma/hawkeye_dma_native_tx.sv"
+        reference_tx = native_timing / "original_native_tx.sv"
+        reference_tx.write_text((hevc / tx_name).read_text().replace(
+            "module hawkeye_dma_native_tx (", "module original_native_tx (", 1))
+        test(compiler, runtime, native_timing, timing / "native_tx_equivalence_tb.sv", "NATIVE_TX_EQUIVALENT",
+             [reference_tx, tx_credits / tx_name])
+        test(compiler, runtime, native_timing, timing / "read_head_replace_tb.sv", "READ_HEAD_SAME_EDGE_REPLACE_PASS",
+             [read_head / "rtl/support/hawkeye_mem_pkg.sv",
+              read_head / "prepared/native_dma/hawkeye_dma_bank_arbiter.sv"])
 
 
 if __name__ == "__main__":

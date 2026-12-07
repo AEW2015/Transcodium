@@ -21,4 +21,6 @@ Use `lint` in place of `run` to check the prepared source and board-top model el
 python3 "$tests/run.py" --fixture "$FIXTURE" score "$RUN/p1-model/run.log" "$RUN/p1-model/capture.obu"
 ```
 
+For the registered read-head candidate, prepare `prores-av1-1080p-native-read-head` and pass `--profile read-head` before `run` or `lint`. The input pairs and exact timestamp oracle are shared with the PIO-offer replay. [Read-head candidate](../../quartus/prores-av1-1080p-native-read-head/model-comparison.json)
+
 The model delivered 39.733 fps from first to last acknowledgement and 39.920 fps between equivalent positions in successive groups. Worst release-to-host latency was 41.360 ms. All 24 pictures exceeded 25 ms and met the separate 50 ms budget. These are model measurements. [Archived model receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-rtl.json) · [Routed timing receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-fit.json)

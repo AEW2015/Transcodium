@@ -19,6 +19,15 @@ PROFILE = SimpleNamespace(
     base_id="2081e0f77e4183bfd5f44260dc8d916be235f99d89643107c08e51c77e92b46c",
     recipe_sha256="b38ac23698d264d015bcdded398956f1df8b915cd6bc96cb51d1076a46159921",
 )
+PROFILES = {
+    "pio-offer": PROFILE,
+    "read-head": SimpleNamespace(
+        recipe="prores-av1-1080p-native-read-head",
+        persona=1,
+        base_id="8661ff3474555a397f81fc1bf3df356541df10ebaf1b7ce1643765285ef77aa4",
+        recipe_sha256="5adc37dbd5d5824501fb917b39cd90f1cdf802495091961c03162f3af8035972",
+    ),
+}
 FIXTURE_SHA256 = "bef5ec999a31ca4914abf542a5ea31cab10334b4877d95bcddf25d0febd9d88c"
 TIMESTAMPS_SHA256 = "18fdf94a7d76d5c3dc5ace297b37e831ccbf782b2dee585e8ee94ec482660847"
 GROUP, COUNT, PERIOD_NS = 6, 24, 25_000_000
@@ -45,10 +54,10 @@ def fixture_data(fixture):
     return manifest, capture, "\n".join(header) + "\n"
 
 
-def build_model(args, fixture, header):
+def build_model(args, fixture, header, profile=PROFILE):
     project, output = args.project.resolve(), args.output.resolve()
     tool = HELPER["resolve_tool"](args.verilator)
-    sources = list(HELPER["project_arguments"](project, args.recipe.resolve(), PROFILE))
+    sources = list(HELPER["project_arguments"](project, args.recipe.resolve(), profile))
     require(args.jobs >= 1, "--jobs must be positive")
     output.mkdir(parents=True)
     (output / "fixed_hevc_fixture.svh").write_text(header)
@@ -133,13 +142,14 @@ def score(trace, capture, manifest, expected, ffmpeg):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--fixture", type=Path, required=True, help="directory with the six pinned ProRes/AV1 pairs")
+    parser.add_argument("--profile", choices=PROFILES, default="pio-offer")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     sub = parser.add_subparsers(dest="action", required=True)
     for action in ("run", "lint"):
         command = sub.add_parser(action)
         command.add_argument("project", type=Path)
         command.add_argument("output", type=Path)
-        command.add_argument("--recipe", type=Path, default=HERE.parents[1] / "quartus" / PROFILE.recipe)
+        command.add_argument("--recipe", type=Path)
         command.add_argument("--verilator", default="verilator")
         command.add_argument("--jobs", type=int, default=1)
     assess = sub.add_parser("score")
@@ -147,16 +157,19 @@ def main():
     assess.add_argument("capture", type=Path)
     args = parser.parse_args()
     try:
+        profile = PROFILES[args.profile]
         fixture = args.fixture.resolve()
         manifest, expected, header = fixture_data(fixture)
         if args.action != "score":
-            build_model(args, fixture, header)
+            if args.recipe is None:
+                args.recipe = HERE.parents[1] / "quartus" / profile.recipe
+            build_model(args, fixture, header, profile)
             if args.action == "lint":
                 print(args.output / "build.log")
                 return
         proof = score(args.trace, args.capture, manifest, expected, args.ffmpeg)
         if args.action == "run":
-            proof["base_id"] = PROFILE.base_id
+            proof["base_id"] = profile.base_id
         report = json.dumps(proof, indent=2, sort_keys=True) + "\n"
         if args.action == "run":
             (args.output / "result.json").write_text(report)

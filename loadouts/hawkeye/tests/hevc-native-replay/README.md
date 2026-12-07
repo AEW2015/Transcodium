@@ -17,6 +17,8 @@ python3 "$tests/replay.py" --profile uhd run "$RUN/p11-project" "$RUN/p11-model"
 
 Pass `--ffmpeg "$FFMPEG"` before `run` or `--verilator "$VERILATOR"` after the project and output arguments to use alternate installations. The run checks the prepared profile's source and ROM hashes, compares the ordered HDL and macro assignments against the recipe, and checks the simulation support file hashes. The 24-picture simulations can take several minutes on the host, with UHD typically taking longer. Each writes `build.log`, `run.log`, `capture.obu`, and `result.json` under the output directory.
 
+To replay the transmit and write-credit candidate, prepare `hevc-av1-1080p-native-tx-credits` and pass `--profile 1080p-tx-credits` before `run`. The original 1080p input, encoded and event oracles also apply to this candidate. [Transmit and write-credit candidate](../../quartus/hevc-av1-1080p-native-tx-credits/model-comparison.json)
+
 To verify an existing model capture and transcript:
 
 ```sh

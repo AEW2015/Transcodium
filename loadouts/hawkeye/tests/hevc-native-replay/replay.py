@@ -2,7 +2,7 @@
 """Replay a fixed 24-picture HEVC-to-AV1 model from a prepared HawkEye profile."""
 
 from argparse import ArgumentParser
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import file_digest, sha256
 import json
 import os
@@ -53,6 +53,11 @@ PROFILES = {
         "0ef2f4980485a756d2ca13c16078912e0a47bb18b336ffebf58b04dde7162e96",
     ),
 }
+PROFILES["1080p-tx-credits"] = replace(
+    PROFILES["1080p"], recipe="hevc-av1-1080p-native-tx-credits",
+    base_id="824c6442b40ef37a94268413a6789f112c1b4dcd80ecd0dedb80ae8d64d42c66",
+    recipe_sha256="c0b68b6f2f8d9c0dfbf318319cb4ae19b12ce0c9c1e231c2d431639c46642268",
+)
 
 
 def require(condition, message):
@@ -247,7 +252,8 @@ def main():
     args = parser.parse_args()
     try:
         profile = PROFILES[args.profile]
-        fixture = (args.fixture or HERE / "fixture" / args.profile).resolve()
+        fixture_name = "uhd" if profile.size == (3840, 2160) else "1080p"
+        fixture = (args.fixture or HERE / "fixture" / fixture_name).resolve()
         manifest, header, expected_capture = fixture_data(fixture, profile)
         if args.mode == "run":
             require(args.jobs >= 1, "--jobs must be positive")
