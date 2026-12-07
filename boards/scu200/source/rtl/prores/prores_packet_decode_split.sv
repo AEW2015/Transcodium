@@ -192,7 +192,12 @@ module prores_packet_decode_split #(
         slice_t descriptor [LANES];
         logic [LANES-1:0] failed;
         for (genvar lane = 0; lane < LANES; lane++) begin : observe_lane
-            assign failed[lane] = lane_done_valid[lane] && lane_status[lane] != 0;
+            wire [15:0] written = lane_io_trace[lane][15:0];
+            wire [15:0] consumed = lane_io_trace[lane][47:32];
+            wire [31:0] write_crc = lane_io_trace[lane][95:64];
+            wire [31:0] entropy_crc = lane_io_trace[lane][127:96];
+            assign failed[lane] = lane_done_valid[lane] &&
+                (lane_status[lane] != 0 || written != consumed || write_crc != entropy_crc);
             always_ff @(posedge clk)
                 if (lane_start_valid[lane] && lane_start_ready[lane])
                     descriptor[lane] <= slice_t'(lane_desc[lane]);

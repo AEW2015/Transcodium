@@ -138,6 +138,8 @@ Radiant mapped each worker's byte-wide scratch RAM to two ×4 pseudo-dual-port b
 
 At 100 MHz and 5 Gb/s USB, the aligned-group scheduler cleared all 27 decoder errors. Both stock decoders read all outputs and agreed with each other. The two simple controls matched the oracle. The checkerboard differed only in chroma, by at most one sample value. The 24 camera outputs still differed by up to one sample value in luma and three in chroma. Boat's first picture returned the same AV1 bytes at 8, 16 and 32 KiB request chunks. [Scratch RAM replay measurements](../boards/avant-e/quality-rtl-results.json)
 
+The follow-up image holds the first two slice bytes in registers and reports any scratch-to-entropy byte-count or CRC discrepancy on successful slices. It passed all three timing corners at 100 MHz and recorded zero discrepancies over the same 27 replays. Every output was byte-identical to the aligned-group image. The checkerboard differences were confined to the first and last chroma block rows. Use those regions and a differing Boat block to compare coefficient, reconstructed sample, and scaler output against RTL. The camera fidelity and 1080p30 gates remain open. [Follow-up hardware results](../boards/avant-e/quality-rtl-results.json)
+
 On the same connection, the timing-qualified SuperSpeed ProRes → AVC control matched all 120 generated outputs and their stock-decoded pixels at 26 fps with zero missed deadlines. Use that control to confirm the link before each new AV11 diagnostic. [Board and routed results](../boards/avant-e/quality-rtl-results.json)
 
 [Reproduce the coefficient and streaming tests](../boards/avant-e/README.md#texture-preserving-av1-development)

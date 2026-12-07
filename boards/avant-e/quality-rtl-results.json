@@ -1438,5 +1438,64 @@
       "unqualified_camera_round_trip_median_ms": 97.059,
       "unqualified_camera_serial_replays_per_second": 11.052
     }
+  },
+  "av11_scratch_head_registers_and_crc": {
+    "slice_head_register_bytes": 2,
+    "successful_slice_byte_count_and_crc_check": true,
+    "system_clock_mhz": 100,
+    "timing": {
+      "worst_setup_slack_ns": 0.262,
+      "worst_hold_slack_ns": 0.027,
+      "constraint_coverage_percent": 99.7495,
+      "timing_errors_by_corner": [
+        0,
+        0,
+        0
+      ]
+    },
+    "bitstream_sha256": "0161e93f2f2ee169f683e9b5e5981bf665bb829a6029a6290a92591c9c6983be",
+    "simulation": {
+      "generated_exact": 3,
+      "slow_link_camera_exact": 24,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "generated_av1_sha256": "7cc1c750238b0dd4095a8dbaa2875460cd166171ca361b880d4800b2b0dfc046",
+      "camera_av1_sha256": "2aca66371c224706df59d32998ff578a3217b1ab7c868257fa7070f56c1c57e2"
+    },
+    "hardware": {
+      "usb_negotiated_mbps": 5000,
+      "generated": {
+        "completed": 3,
+        "exact": 2
+      },
+      "camera": {
+        "completed": 24,
+        "exact": 0
+      },
+      "decoder_rejections": 0,
+      "pictures_with_slice_anomalies": 0,
+      "pictures_byte_identical_to_guard_only_build": 27,
+      "checkerboard_chroma_block_rows_with_differences": [
+        0,
+        33
+      ],
+      "checkerboard_differing_chroma_blocks_per_plane": 60,
+      "checkerboard_differing_sample_board_and_oracle_values": [
+        239,
+        240
+      ],
+      "simple_control_truncated_input_rejected": true,
+      "simple_control_exact_frames_after_reset": 2,
+      "simple_control_round_trip_median_ms": 35.59,
+      "unqualified_camera_round_trip_median_ms": 96.855,
+      "unqualified_camera_serial_replays_per_second": 10.914,
+      "restored_control": {
+        "bitstream_sha256": "a55beee99bc8aff03311bc567953b65898f372baecf860de9161e4ee94967189",
+        "exact_frames": 2,
+        "truncated_input_rejected": true
+      }
+    }
   }
 }

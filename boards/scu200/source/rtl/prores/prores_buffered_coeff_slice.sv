@@ -34,6 +34,7 @@ module prores_buffered_coeff_slice #(
     typedef enum logic [2:0] {IDLE, CAPTURE, START, DECODE, DRAIN, RESULT} state_t;
     state_t state;
     (* ram_style = "block" *) logic [7:0] compressed [0:BUFFER_BYTES-1];
+    logic [1:0][7:0] slice_head;
     logic [ADDR_BITS:0] write_cursor, read_cursor, slice_bytes;
     logic [ADDR_BITS:0] committed_cursor;
     logic [BANK_BITS-1:0] saved_bank;
@@ -42,7 +43,8 @@ module prores_buffered_coeff_slice #(
     logic entropy_start_ready, entropy_in_ready, entropy_status_valid;
     logic [1:0] entropy_status;
     logic read_valid, read_last;
-    logic [7:0] read_byte;
+    logic [7:0] ram_read_byte, head_read_byte;
+    logic read_from_head;
     logic spill_valid, spill_last;
     logic [7:0] spill_byte;
 
@@ -74,6 +76,7 @@ module prores_buffered_coeff_slice #(
     assign status_valid = state == RESULT;
 
     wire write_byte = accept_byte && state != DRAIN;
+    wire [7:0] read_byte = read_from_head ? head_read_byte : ram_read_byte;
     wire entropy_take = state == DECODE && (spill_valid || read_valid) && entropy_in_ready;
     wire [7:0] entropy_byte = spill_valid ? spill_byte : read_byte;
 
@@ -153,10 +156,21 @@ module prores_buffered_coeff_slice #(
             committed_cursor <= 0;
         else
             committed_cursor <= write_cursor;
-        if (write_byte)
-            compressed[write_cursor[ADDR_BITS-1:0]] <= in_data;
-        if (request_byte)
-            read_byte <= compressed[read_cursor[ADDR_BITS-1:0]];
+        // Capture the slice prefix in registers. The first two byte
+        // addresses returned the previous slice on the Avant EBR mapping.
+        if (write_byte) begin
+            if (write_cursor < 2)
+                slice_head[write_cursor[0]] <= in_data;
+            else
+                compressed[write_cursor[ADDR_BITS-1:0]] <= in_data;
+        end
+        if (request_byte) begin
+            read_from_head <= read_cursor < 2;
+            if (read_cursor < 2)
+                head_read_byte <= slice_head[read_cursor[0]];
+            else
+                ram_read_byte <= compressed[read_cursor[ADDR_BITS-1:0]];
+        end
     end
 
     prores_slice_coefficients #(.BANKS(BANKS), .READ_CLEAR(READ_CLEAR)) coefficients (
