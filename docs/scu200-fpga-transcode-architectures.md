@@ -93,6 +93,22 @@ The joined two-picture XSim replay ran at 250 MHz PCIe and 200 MHz codec with 17
 
 A separate simulation-only PCIe receiver trial widened the single outstanding host read from 128 to 256 bytes. With the 16-beat DDR read still in place, it reduced the two-picture host request count from 64,185 to 32,093 and first-picture ingress from 24.646 to 14.937 ms. The first fenced completion moved from 79.530 to 69.821 ms after submission. The interval between the two completions was 29.915 ms and all 14,930 AV1 bytes matched. This experiment identifies host request width as a latency lever. Test it with a deeper queue or earlier surface release to determine its effect on sustained board cadence.
 
+### Routed 16-beat hardware comparison
+
+The candidate PDI built from `e4c405b` had SHA-256 `173690835a4b31d354435443cf888916fbb27ab018ef35b79a788151e68bd0e7`. It used 38,680 LUTs, 51,365 FFs, 94.5 BRAM tiles and 48 DSPs. Whole-image setup and hold slack were +0.017 and +0.010 ns. The 200 MHz codec domain had +0.101 ns setup slack, equivalent to a 204.1 MHz setup-only estimate on this route. The 250 MHz PCIe domain had +0.123 ns setup slack. Vivado reported zero routing errors and zero failing setup, hold or pulse-width endpoints.
+
+| 120-picture Geto replay | Four-beat control | Sixteen-beat candidate |
+| --- | ---: | ---: |
+| UHD grain, paced at 30 fps | 23.107 fps | 23.295 fps |
+| UHD grain, unpaced | 23.120 fps | 23.274 fps |
+| Grain paced median submit-to-reap time | 86.051 ms | 85.152 ms |
+| Grain paced backlog growth after warmup | 1,163.393 ms | 1,122.555 ms |
+| Grain paced misses above 100 ms | 118 | 118 |
+
+The candidate also delivered 30.010 fps on 120 ordinary Tears pictures with a maximum release-to-readable time of 66.227 ms and zero playout misses. Both stock decoders and the reconstruction model verified all three captures. The AV1 byte streams matched the retained captures exactly. The board was restored to the verified HEVC image over Gen4 ×4, and its two-picture smoke returned 15,616 exact bytes.
+
+The wider DDR reader delivered a small gain in this short matched run. The candidate still spent about 26.8 ms in ingress and 58.3 ms in the codec stage on the last two paced grain jobs. With two slots, 30 fps requires mean residence of at most 66.67 ms. The joined two-picture simulation pre-admits both jobs, so a paced board run is required to measure slot reuse. The three-slot scheduler is now ready for transport integration and a sustained cadence test with the wider-request experiment as an independent variable.
+
 ## Literature discovery
 
 Google Scholar result pages were unavailable during this review. The technical comparisons above use publisher articles and author manuscripts. The search links are provided for following cited-by results.
