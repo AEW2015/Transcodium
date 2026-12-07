@@ -64,6 +64,8 @@ The thirteenth common base assembled. The two targeted receive paths passed with
 
 Earlier fits measured positive setup and hold for both remaining receive bits at unoccupied candidate sites. All eight sweep-counter bits share an enable path through the address-format selection. The follow-up review identifies the exact candidate sites and the command-decode path for the next timing revision. [Routed path review](pr-common-v13-follow-up-path-review.json)
 
+The V14 source revision applies those two receive placements and predecodes the scatter-gather start address separately for the 3DW and 4DW formats. The differential RTL run matched **17,839 cycles**, including 4,096 address-field values for each format and two stalled scatter-gather transfers with 608 matching data beats. The start cycle and completion markers matched the previous source. All three project revisions passed top-level elaboration. The source awaits a routed fit. [V14 source and replay audit](pr-common-v14-source-audit.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
