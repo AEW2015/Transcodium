@@ -21,6 +21,8 @@ Both paths consumed two compressed UHD grain packets back to back with the same 
 
 The 22.1 ms latency reduction exceeds the approximately 18.3 ms reduction indicated by the two-slot native residence budget. Confirm this on the board because the simulated feed starts at the codec's byte interface and omits host ingress time. The completion interval shows that the decoder remains the throughput limit once consecutive packets are available. [Matched test runner](../boards/scu200/source/tests/run_prores_stripe.sh) · [Out-of-context Vivado flow](../boards/scu200/source/tests/route_prores_stripe.tcl)
 
+The observed 25.7 MB of pixel traffic per picture corresponds to 1.54 GB/s removed at 60 fps and 3.09 GB/s at 120 fps for this geometry. The retained compressed input store still writes and reads about 4.11 MB per grain picture, or 0.49 GB/s combined at 60 fps.
+
 The two-lane streaming design also passed queued XSim at 250 MHz PCIe and 200 MHz codec. Under the same simulated PCIe response latency and compressed DDR settings, the first fenced completion moved from 79.530 to 56.450 ms after submission. The simulation observed zero pixel AXI transactions and preserved the decoded AV1 output. A separate three-picture generated ProRes fixture reproduced the exact DDR-path AV1 stream and passed both stock decoders.
 
 ### Choose decoder lanes using grain
@@ -66,6 +68,8 @@ The wider PCIe simulation used 256-byte aligned host requests, 16-beat compresse
 
 A 120-picture scheduling projection used the two reused slots' telemetry, approximately 14.94 ms ingress, 18.57 ms codec latency and 0.02 ms egress, together with the 14.86 ms steady codec initiation interval. With two packet slots it projected 59.65 fps paced and 10.88 ms of steady backlog growth. Three packet slots and the same two active codec pictures projected 60.00 fps paced with flat backlog, and 66.94 fps unpaced. The third slot result comes from the scheduling model. Hardware qualification also needs the deeper queue's storage, DMA and host descriptor paths. [Packet-slot replay model](../boards/scu200/source/tests/replay_packet_slots.py)
 
+The known three-slot scheduler closed 250 MHz using 882 LUTs and zero BRAM or DSPs in isolation. A third input and result allocation reserves another 4.25 MiB of LPDDR address space with the current 4 MiB input and 256 KiB result strides. A complete integration must maintain descriptor ownership through output fencing, keep two active codec pictures, and verify warm restart and slot reuse on all three indices. [Three-slot implementation and verification](scu200-fpga-transcode-architectures.md#grain-experiments-on-geto)
+
 Run the 12-picture codec test with a prepared two-picture ProRes fixture.
 
 ```sh
@@ -77,6 +81,12 @@ SCU200_STRIPE_LANES=4 SCU200_STRIPE_PARALLEL_IDCT=1 SCU200_STRIPE_WIDE_INPUT=1 \
 Use the larger grain packets when evaluating capacity. The runner also generates a smaller stock ProRes fixture when called without a fixture path. Run the IDCT comparison with `xvlog --sv rtl/prores/prores_idct8_interleaved.sv tests/prores_idct_passes_tb.sv`, `xelab prores_idct_passes_tb -s passes`, and `xsim passes -runall` from a Vivado-enabled shell.
 
 `tests/run_prores_packed_pcie.sh /path/to/prores-fixture` exercises both PCIe descriptors twice in XSim. It derives expected packets from the software encoder model, checks each output fence and decodes the result with both stock decoders. It uses the first two input pictures and carries the AV1 reference state across the replay.
+
+## Board timing investigation
+
+The first full three-worker board route had −0.337 ns setup slack on the 200 MHz codec clock. Its worst path was 17 logic levels from the DC coefficient register to the entropy reservoir's buffer. The 250 MHz PCIe user clock met timing in the same image. An implementation retry with the verified ProRes checkpoint failed during detail placement. The routed three-worker results remain isolated or simulated.
+
+The entropy fix keeps error handling in the coefficient commit stage while a failed plane discards any speculative reservoir advance. The exact failing register-to-buffer path disappeared from the isolated entropy implementation and worst setup slack rose from +0.148 to +0.246 ns at 200 MHz. The isolated engine used 1,055 LUTs, up from 1,001. An overflow case rejected the plane, left the DC bit count at 30 and decoded the following valid plane. The revised full codec exactly matched the pitched DDR output on the two-packet grain fixture and the held-out *Tears of Steel* fixture, including its odd compressed packet lengths. The revised queued simulation again verified all four DMA completions and output fences with exact AV1 bytes. [Entropy RTL](../boards/scu200/source/rtl/prores/prores_slice_entropy.sv) · [Overflow and recovery regression](../boards/scu200/source/tests/prores_dc_error_tb.sv)
 
 ## What makes the next rates possible
 
