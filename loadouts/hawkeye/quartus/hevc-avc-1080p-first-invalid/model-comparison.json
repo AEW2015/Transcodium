@@ -1,0 +1,74 @@
+{
+  "base_id": "b54c3235cb542eeea7b038c1ca6f6ef6c361f7be1ae989105016b250630ac747",
+  "bounded_bank_a_bfm": {
+    "clean_and_data_only_cases_reported_metadata_fault": false,
+    "exact_legacy_csr_words": 672,
+    "first_ar_cutoff_and_overwrite_fields_verified": true,
+    "first_fault_latched": true,
+    "first_order_fault_cases": [
+      {
+        "actual_keep": "0x000000f0",
+        "case": "duplicate write event",
+        "expected_dword_ordinal": 2,
+        "expected_keep": "0x00000f00",
+        "flags": "0x20000002",
+        "offsets": "0x00000000",
+        "reason": "0xc8000002",
+        "verify_meta": "0xdc04447f"
+      },
+      {
+        "actual_keep": "0x00000700",
+        "case": "wrong byte-enable mask",
+        "expected_dword_ordinal": 2,
+        "expected_keep": "0x00000f00",
+        "flags": "0x20000002",
+        "offsets": "0x00000000",
+        "reason": "0xc8000002",
+        "verify_meta": "0xdc04447f"
+      },
+      {
+        "actual_keep": "0x00000f00",
+        "case": "wrong line address",
+        "expected_dword_ordinal": 2,
+        "expected_keep": "0x00000f00",
+        "flags": "0x20000002",
+        "offsets": "0x00000020",
+        "reason": "0xc8000002",
+        "verify_meta": "0xdc04447f"
+      }
+    ],
+    "legacy_exact_cases": 7
+  },
+  "exact_source_delta_sha256": {
+    "hawkeye_prores_av1_fit.sv": [
+      "3006d033e57e4d21f4eae666d31b04fa5a6053df2d8f0495990a4cff1d38f193",
+      "e5e3d730028162c621a7008958ac008f973c1aa15b5afd31c8673120060c0dbd"
+    ],
+    "prepared/emif/hawkeye_emif_batch.sv": [
+      "244cd76b8d02a399e1135ae533ee89bedc4368289526bc198a3e2b4fa8f1d826",
+      "edd8fa03e62ff455ec0cb0b2bcc30903761bfda2ec6d57e31516a1d0a27633ca"
+    ],
+    "route-rtl/p8_first_au_trace.sv": [
+      "bd4387ce020ac18cf5b7a7e567b798453d7b7da6f3f8de02c5dcbb818b08aa4f",
+      "b6f9c5bd3f811cec855e6f42d5983ba30fac672261fa52d392decec6df5d7a42"
+    ]
+  },
+  "materialized_validation": {
+    "checked_external_assets": 9,
+    "direct_input_pins": 119,
+    "flat_shared_sources": 107,
+    "local_recipe_files": 3,
+    "ordered_qsf_file_assignments": 114,
+    "other_qsf_settings_equal": 310,
+    "verilator_whole_board_vendor_port_stub_lint": "PASS"
+  },
+  "original_canonical_qsf_sha256": "311524e924db49872cc73da6972eecc7ee3a86daaead57d69b3ea15b9f5782cd",
+  "original_recipe_manifest_sha256": "89730c3635c3943086431f9f16ad3724fa73d7e1eafdd0f96953651294b9f30e",
+  "original_source_seal_sha256": "495d8c6ad6cc54590c5a124268019439047e04e6389b03ff2980e3a156636f04",
+  "parent_base_id": "8cda836b748ff68aa50c9fd2d7aa3cb4bfb0e534184a724fd02407f4aebe3895",
+  "portable_manifest_sha256": "6addbc83e2f191fce80f07c2a89818c6eb2c2743810b32186fd5bb4c2dc4b1e2",
+  "routed_timing_status": "pending",
+  "scope": "source-only portable diagnostic and bounded Bank A model",
+  "source_only": true,
+  "source_seal_sha256": "673a399b8c83958acc1537e6c6810a78ee207efc50c8ecee20fd996dc8adce41"
+}
