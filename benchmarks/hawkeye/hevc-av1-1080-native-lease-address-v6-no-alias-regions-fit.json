@@ -1,0 +1,38 @@
+{
+  "scope": "V6 recovery exact Arria 10 Fitter failure",
+  "base_id": "3180a7c811285926b6d101347e09bedd2c8ee027a7eeffbcbada6b2af00e34cf",
+  "source_seal_sha256": "57968c7402bcff46943eaf09ec4e71c5ad65b460c286180407920e81ad7ad498",
+  "parent_v6_crash_receipt_sha256": "0778d1749d48c64032a91164a4f23cdc6abb80a55b491c899c749a71926372fd",
+  "job_id": "3711d527-ffa4-4445-ba64-125dcb0a4f6a",
+  "started_at": "2026-12-07T19:51:13.064Z",
+  "ended_at": "2026-12-07T19:56:16.394Z",
+  "exit_code": 3,
+  "synthesis_completed": true,
+  "failed_stage": "periphery-core register placement",
+  "error": [
+    "Quartus Fitter LUTIL internal error at lutil_atom.cpp:1141",
+    "port_cache"
+  ],
+  "raw_log_error_line": 1973,
+  "first_solver_frame": "FITCC_DEFAULT_C2P_SOLVER::is_suitable_target",
+  "raw_log_sha256": "c3a29564fddd994e1c030a1cedf89aac5f499d7dcc2f845ca565dc9294be1027",
+  "durable_job_metadata_sha256": "3852f679022fc1ef25d528f63795292f1c0b99f0d4e47730170e78a82170576f",
+  "routed_timing_receipt_sha256": "dac1adbfb96af708917db1110d06ce322496e323880a4be70c53476f89bfad08",
+  "missing_outputs": [
+    "asm.rpt",
+    "fit.rpt",
+    "fit.summary",
+    "sof",
+    "sta.rpt",
+    "sta.summary"
+  ],
+  "owned_license_removed_after_terminal": true,
+  "removed_copy_family_regions": 3,
+  "assignment_causality_established": false,
+  "routed_timing_pass": false,
+  "hardware_run": false,
+  "tool_version": "26.3.0.114",
+  "device": "10AX048E4F29E3SG",
+  "source_crash_receipt_sha256": "11ae7b9dc8df7406946b30001b97b88ecab35d6e931da960021b3dd21f5ea836",
+  "published_predecessor_crash_receipt_sha256": "a7910de96bb8711cccc9593fc90791ace110a51ef022d0c23c92f4aed84f74bc"
+}

@@ -151,6 +151,7 @@ def main():
         read_head, tx_credits = output / "prores-read-head", output / "hevc-tx-credits"
         lease_address = output / "hevc-lease-address"
         p1_v2, p1_v3 = output / "prores-link-pio-v2", output / "prores-bar-write-id-v3"
+        p1_v4 = output / "prores-readback-verify-v4"
         for profile, destination in (
             ("prores-av1-1080p-native-pio-offer", pio),
             ("hevc-av1-1080p-native-phy-launch", hevc),
@@ -159,6 +160,7 @@ def main():
             ("hevc-av1-1080p-native-lease-address", lease_address),
             ("prores-av1-1080p-native-link-pio-v2", p1_v2),
             ("prores-av1-1080p-native-bar-write-id-v3", p1_v3),
+            ("prores-av1-1080p-native-readback-verify-v4", p1_v4),
         ):
             logged([sys.executable, "-B", str(prepare), "--profile", profile,
                     str(args.assets.resolve(strict=True)), str(destination)], output / f"{profile}.prepare.log", output)
@@ -209,6 +211,21 @@ def main():
             bar_command.extend(["--ivl", ivl])
         logged(bar_command, native_timing / "p1-bar-completion.log", output)
         print("PASS p1_bar_completion", flush=True)
+        readback_traces = []
+        for project in (p1_v3, p1_v4):
+            evidence = native_timing / project.name
+            evidence.mkdir()
+            batch = SHELL / "hawkeye_emif_batch_tb.sv"
+            emif_sources = [project / "rtl/support/hawkeye_mem_pkg.sv",
+                            *(project / "prepared/emif" / path.name for path in EMIF[1:])]
+            test(compiler, runtime, evidence, batch, "HAWKEYE_EMIF_BATCH_PASS", emif_sources,
+                 ("-DHAWKEYE_EMIF_VERIFY_TRACE",))
+            readback_traces.append([row for row in (evidence / f"{batch.stem}.log").read_text().splitlines()
+                                    if row.startswith("VERIFY_TRACE ")])
+        baseline, candidate = readback_traces
+        if baseline != candidate or len(candidate) != 910:
+            raise RuntimeError("P1 DDR readback comparison differs. See the two native timing traces")
+        print("PASS P1 DDR readback comparison, 910 matching interface cycles", flush=True)
         support = lease_address / "rtl/support"
         lease_dma = lease_address / "prepared/native_dma"
         test(compiler, runtime, native_timing, DMA / "hawkeye_dma_c2h_top_tb.sv", "HAWKEYE_C2H_BAR_CDC_PASS",

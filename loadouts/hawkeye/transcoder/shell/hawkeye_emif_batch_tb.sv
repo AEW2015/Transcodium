@@ -75,6 +75,16 @@ module hawkeye_emif_batch_test #(
             mixed_pending <= reads - returned;
     end
 
+`ifdef HAWKEYE_EMIF_VERIFY_TRACE
+    always @(negedge clk) begin
+        if (reset_n && !done)
+            $display("VERIFY_TRACE width=%0d interleaved=%b cycle=%0d state=%b status=%b read=%h write=%h",
+                     MEM_WIDTH, INTERLEAVED, cycle, {idle, awready, wready, arready, rvalid, bvalid, amm_read, amm_write},
+                     bvalid ? {bid, bresp} : 9'd0, rvalid ? {rid, rlast, rresp, rdata} : 266'd0,
+                     (amm_read || amm_write) ? command : '0);
+    end
+`endif
+
     task automatic enqueue(input logic [63:0] address, input logic [6:0] id,
                            input logic [31:0] word, input logic [31:0] keep);
         logic aw_done, w_done;

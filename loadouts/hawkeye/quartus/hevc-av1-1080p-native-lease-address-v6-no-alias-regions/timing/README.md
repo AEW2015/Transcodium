@@ -1,5 +1,7 @@
 # HEVC V6 recovery direct HIP capture audit
 
+The recovery reproduced the original internal Fitter error during periphery-core register placement. Synthesis completed, and the fit produced no routed timing report or SOF. [Recovery fit receipt](../../../../../benchmarks/hawkeye/hevc-av1-1080-native-lease-address-v6-no-alias-regions-fit.json)
+
 The QSF pins 37 canonical captures. The recovery removes three application RX copy-family regions. The V5 baseline had 38 failing physical captures because one fitted copy also failed. The post-fit audit discovers the names of surviving copies in the new final snapshot. It checks the canonical sites, surviving fitted aliases, four physical RX-error ports, and related-clock setup and hold at all four corners. It also counts direct HIP violations outside the named capture list.
 
 Set `TIMING_DIR` to the absolute path of this directory and run the commands from the prepared Quartus project. The settings readback can run before a fit.

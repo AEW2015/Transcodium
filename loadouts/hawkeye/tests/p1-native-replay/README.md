@@ -27,6 +27,8 @@ For the V2 follow-up, prepare `prores-av1-1080p-native-link-pio-v2` and pass `--
 
 Prepare `prores-av1-1080p-native-bar-write-id-v3` and select `--profile bar-write-id-v3` to replay the split BAR completion path and Bank A write-ID capture. All 24 encoded outputs, both decoder hashes and all 72 model timestamps matched V2. [V3 model receipt](../../quartus/prores-av1-1080p-native-bar-write-id-v3/model-comparison.json) · [BAR completion test](../p1-bar-completion/README.md)
 
+Prepare `prores-av1-1080p-native-readback-verify-v4` and select `--profile readback-verify-v4` to replay the separated DDR readback comparison. V4 matches the V3 oracle and all 72 timestamps. Run `run_unit_models.py` with `--assets` to compare 910 cycles of the 256-bit and 512-bit DDR interfaces, including readback corruption, overlap and backpressure. The board-top model exercised the new readback logic. The sealed fit source adds four PCIe placements and its own build identity. [V4 model receipt](../../quartus/prores-av1-1080p-native-readback-verify-v4/model-comparison.json) · [V4 placement evidence](../../quartus/prores-av1-1080p-native-readback-verify-v4/placement-proposal.json)
+
 V3 passed the named BAR completion and Bank A write-ID timing checks. The worst Bank A setup path missed by 0.505 ns in readback verification, and PCIe receive capture missed by 0.215 ns. Run the named audit from the fitted project to examine these scopes separately. [V3 routed timing](../../../../benchmarks/hawkeye/prores-av1-1080-native-bar-write-id-v3-fit.json)
 
 ```sh
