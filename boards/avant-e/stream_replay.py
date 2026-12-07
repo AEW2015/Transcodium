@@ -284,6 +284,7 @@ def main():
     parser.add_argument("--trace", type=Path, help="save the fixed Boat block trace from the wide image")
     parser.add_argument("--count", type=int, help="number of pictures, cycling through the fixture")
     parser.add_argument("--fps", type=float, help="target cadence and per-picture deadline")
+    parser.add_argument("--playout-ms", type=float, help="release-to-readable deadline in ms, defaults to one frame period")
     parser.add_argument("--chunk", type=int, help="input bytes per exchange")
     parser.add_argument("--unpacker", type=Path, help="optional native stream unpacker shared object")
     parser.add_argument("--compact-replies", action="store_true",
@@ -317,6 +318,11 @@ def main():
     count = len(fixtures) if args.count is None else args.count
     if count < 1 or (args.fps is not None and (not math.isfinite(args.fps) or args.fps <= 0)):
         parser.error("count and fps must be positive")
+    playout_ns = None
+    if args.playout_ms is not None:
+        if args.fps is None or not math.isfinite(args.playout_ms) or args.playout_ms <= 0:
+            parser.error("--playout-ms requires --fps and a positive finite budget")
+        playout_ns = round(args.playout_ms * NS_PER_MS)
     if args.trace and (args.codec != "prores_avc_fast" or count != 1):
         parser.error("the fixed block trace requires one ProRes picture on the wide image")
     if args.device_profile and args.codec not in ("prores_avc_fast", "prores_av1_stream"):
@@ -378,7 +384,8 @@ def main():
                 release = picture_deadline = None
                 if args.fps:
                     release = origin + int(index * NS_PER_SECOND / args.fps)
-                    picture_deadline = origin + int((index + 1) * NS_PER_SECOND / args.fps)
+                    picture_deadline = (release + playout_ns if playout_ns is not None else
+                                        origin + int((index + 1) * NS_PER_SECOND / args.fps))
                     delay = (release - time.monotonic_ns()) / NS_PER_SECOND
                     if delay > 0:
                         time.sleep(delay)
@@ -446,6 +453,8 @@ def main():
     summary = {"codec": args.codec, "pictures": count, "capture_bytes": args.capture.stat().st_size,
                "verified_pixels": frame_bytes * count, "fps": fps,
                "missed_deadlines": missed if args.fps else None}
+    if playout_ns is not None:
+        summary["playout_budget_ms"] = playout_ns / NS_PER_MS
     if av1:
         summary["verified_decoders"] = decoders
     if args.observe_host:

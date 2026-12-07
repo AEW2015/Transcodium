@@ -9,6 +9,7 @@ module prores_word_peek (
     output logic word_valid, invalid_word,
     output logic [5:0] word_bits,
     output logic [30:0] word_code,
+    output wire [5:0] candidate_bits,
     output wire following_bit
 );
     logic [7:0] nibble_has_one;
@@ -17,12 +18,19 @@ module prores_word_peek (
     wire [1:0] switch_bits = codebook[1:0];
     wire [2:0] rice_order = codebook[7:5];
     wire [2:0] exp_order = codebook[4:2];
-    wire is_exp = prefix > 6'(switch_bits);
+    // Rice codewords have a one among the first switch_bits+1 bits.
+    // Find that boundary without waiting for the full leading-zero count.
+    wire is_exp = !(lookahead[31] ||
+                    (lookahead[30] && (|switch_bits)) ||
+                    (lookahead[29] && switch_bits[1]) ||
+                    (lookahead[28] && (&switch_bits)));
     wire [6:0] exp_length_bias = 7'(exp_order) - 7'(switch_bits);
     wire [6:0] exp_length = {prefix, 1'b0} + exp_length_bias;
-    wire [6:0] rice_length = 7'(prefix) + 7'(rice_order) + 1;
-    wire [6:0] full_length = is_exp ? exp_length : rice_length;
+    wire [1:0] rice_prefix = nibble_prefix[7];
+    wire [3:0] rice_length = 4'(rice_prefix) + 4'(rice_order) + 1'b1;
+    wire [6:0] full_length = is_exp ? exp_length : 7'(rice_length);
     wire [5:0] length = 6'(full_length);
+    assign candidate_bits = length;
     // Align the code and its following sign bit with the same barrel shift.
     wire [32:0] encoded_with_sign = {lookahead, 1'b0} >> (6'd32 - length);
     wire [31:0] encoded = encoded_with_sign[32:1];
@@ -64,7 +72,7 @@ module prores_word_peek (
                 word_bits = length;
                 word_code = is_exp
                     ? 31'(encoded) + exp_code_bias
-                    : (31'(prefix) << rice_order) | 31'(encoded & rice_mask);
+                    : (31'(rice_prefix) << rice_order) | 31'(encoded & rice_mask);
             end
         end else if (valid_bits >= 31)
             invalid_word = 1;

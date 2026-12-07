@@ -474,12 +474,14 @@ The `prores_av1_burst_batch` profile uses descriptor bit 22 for intermediate chu
 
 On the 100 MHz board image, separate 65,532-byte writes returned all 600 camera pictures at 30.77 fps unpaced. At 29 fps they met all 600 deadlines with a 33.87 ms p99 release-to-readable latency. The 30 fps release run delivered 600 exact pictures at 30.00 fps with 212 missed deadlines. Aggregate USB writes reached 29.91 fps unpaced at the same request size. [Same-image replay and device counters](quality-rtl-results.json)
 
+At 108.108 MHz, the batched image returned 600 byte-exact camera pictures at 30 fps with zero misses under the 33.33 ms deadline. Release-to-readable latency was 29.80 ms median, 31.23 ms p99 and 31.60 ms maximum. The same configuration reached 33.37 fps unpaced across 600 pictures. All three generated pictures and all 24 distinct camera pictures matched the oracle and both stock decoders. Radiant reported +0.611 ns setup and +0.061 ns hold margin. The first SRAM load failed its CRAM DONE check, and the same bitstream loaded successfully on retry. [108 MHz hardware measurements](quality-rtl-results.json)
+
 ```sh
 bash boards/avant-e/av11_batch_mailbox_sim.sh /tmp/avant-batch-mailbox
 AVANT_AV11_FAST_LINK=1 AVANT_AV11_FAST_TX=1 AVANT_AV11_CHUNK=262140 \
   AVANT_AV11_FULL_OUTPUT_DRAIN=1 AVANT_AV11_BATCH_INPUT=1 \
   bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_burst_batch /tmp/avant-av11-camera /tmp/avant-batch-rtl
-radiantc boards/avant-e/build.tcl /tmp/build-avant-batch "$REFERENCE" prores_av1_burst_batch 100
+radiantc boards/avant-e/build.tcl /tmp/build-avant-batch "$REFERENCE" prores_av1_burst_batch 108.108
 # Check routed timing before loading the image into SRAM.
 PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_stream \
   /tmp/avant-av11-camera /tmp/avant-batch-board.obu --chunk 65532 --compact-replies \

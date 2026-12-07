@@ -24,8 +24,9 @@ set natural_pipeline [expr {$prores || $profile eq "natural"}]
 set use_ddr [expr {$profile eq "gop" || ($natural_pipeline && !$stream_top)}]
 if {!$natural_pipeline && !$avc_hevc && $profile ni {echo codec gop}} {error "unknown Avant-E profile $profile"}
 if {$system_mhz eq ""} {set system_mhz [expr {$natural_pipeline && !$chunked_av1 ? 50 : 100}]}
-if {$system_mhz ni {50 62.5 100} || ($system_mhz ne "100" && !$natural_pipeline)} {
-    error "natural and prores profiles accept a system clock of 50, 62.5 or 100 MHz"
+set faster_av11_clock [expr {$profile eq "prores_av1_burst_batch" && $system_mhz eq "108.108"}]
+if {!$faster_av11_clock && ($system_mhz ni {50 62.5 100} || ($system_mhz ne "100" && !$natural_pipeline))} {
+    error "natural and ProRes profiles accept 50, 62.5 or 100 MHz; batched AV11 burst also accepts 108.108 MHz"
 }
 if {[file exists $output]} {error "choose a fresh output directory"}
 file mkdir $output
@@ -46,7 +47,7 @@ if {$use_ddr || $stream_top} {
         set source [open $path r]
         set pdc [read $source]
         if {$system_mhz ne "100"} {
-            set divider [expr {int(4000.0 / $system_mhz)}]
+            set divider [expr {round(4000.0 / $system_mhz)}]
             set pdc [string map [list {-multiply_by 4 -divide_by 5} "-multiply_by 32 -divide_by $divider"] $pdc]
         }
         if {$profile in {prores_av1_fast_ingress prores_av1_burst prores_av1_burst_regout prores_av1_burst_batch}} {
@@ -66,6 +67,18 @@ if {$use_ddr || $stream_top} {
                 {set_false_path -hold -from [get_clocks ft601_clk] -to [get_clocks sys_clk]} \
                 {set_min_delay -from [get_clocks sys_clk] -to [get_clocks ft601_clk] 0.001} \
                 {set_false_path -hold -from [get_clocks sys_clk] -to [get_clocks ft601_clk]}] $pdc]
+        }
+        if {$faster_av11_clock && [file tail $path] eq $extra_constraints} {
+            set pdc [string map [list \
+                {-to [get_clocks sys_clk] 10.0} {-to [get_clocks sys_clk] 9.25} \
+                {-to [get_clocks ft601_clk] 10.0} {-to [get_clocks ft601_clk] 9.25}] $pdc]
+            append pdc {
+# Asynchronous assertion and three-stage synchronous deassertion.
+# Scope the exception to the three preset pins and time all data paths.
+set_false_path -to [get_pins {sys_reset_Z[0]/PD}]
+set_false_path -to [get_pins {sys_reset_Z[1]/PD}]
+set_false_path -to [get_pins {sys_reset_Z[2]/PD}]
+}
         }
         puts $merged $pdc
         close $source

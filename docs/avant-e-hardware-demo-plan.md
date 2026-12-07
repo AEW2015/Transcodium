@@ -198,6 +198,8 @@ The longer final-output wait reduced median reply exchanges from 52 to 15.5 at t
 
 Batched input kept all 27 fixture outputs exact and the 100 MHz image passed setup and hold at every timing corner. Separate 65,532-byte writes reached 30.77 fps unpaced and met all 600 deadlines at 29 fps. They delivered 30.00 fps at a 30 fps release rate with 212 misses under the 33.33 ms budget. Median parser input wait fell from 240,953 cycles on the registered burst control to 2,154 cycles on the aggregate batched profile. Median reconstruction wait for entropy fell from 214,941 to 1,547 cycles. The shorter entropy feedback path preserved exact output in simulation at the next clock target. At 111.111 MHz the separately routed candidate missed two reset preset endpoint groups and one codec setup endpoint. The image was held off the board. [Timing, replay and counter measurements](../boards/avant-e/quality-rtl-results.json)
 
+The combined 108.108 MHz batched image passed all routed timing corners and the 600-picture 30 fps camera gate. It delivered zero misses at 31.23 ms p99 and 31.60 ms maximum release-to-readable latency. The separate-write transport used 65,532-byte requests over 5 Gb/s USB. [108 MHz setup, hold and replay results](../boards/avant-e/quality-rtl-results.json)
+
 ## Implementation and bench sequence
 
 1. **Reproduce the baseline.** Pin the Radiant build, source revision, FMC/DDR reference export and fixture hashes. Confirm JTAG IDCODE `0x790A4043`, FMC2 voltage and pins, FT601 link speed, DDR health and image identity. Review setup and hold timing on each image before loading it. Run echo, malformed input and the four-beat synthetic GOP control. [Build and program](../boards/avant-e/README.md#build-and-program)

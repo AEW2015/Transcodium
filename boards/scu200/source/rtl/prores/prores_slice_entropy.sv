@@ -60,7 +60,7 @@ module prores_slice_entropy (
     logic [14:0] level_minus_1;
 
     logic [31:0] lookahead;
-    logic [5:0] valid_bits, word_bits, pop_bits;
+    logic [5:0] valid_bits, word_bits, candidate_bits, pop_bits;
     logic [30:0] word_code;
     logic word_valid, invalid_word, push_ready, pop_valid, pop_ready;
     wire start_accept = start_valid && start_ready;
@@ -87,7 +87,7 @@ module prores_slice_entropy (
     wire [15:0] magnitude_ac = 16'(level_minus_1) + 1;
     wire bad_level = coeff_pending && !coeff_dc &&
                      (level_overflow || (!level_negative && (&level_minus_1)));
-    wire has_sign = word_bits < valid_bits;
+    wire has_sign = candidate_bits < valid_bits;
     wire negative_ac;
 
     assign start_ready = state == IDLE;
@@ -97,7 +97,8 @@ module prores_slice_entropy (
                          level_negative ? -$signed(magnitude_ac) : $signed(magnitude_ac);
     assign status_valid = state == RESULT;
 
-    prores_bit_reservoir reservoir (
+    // The peek validates the word length and LEVEL also checks the sign bit.
+    prores_bit_reservoir #(.CHECK_POP_READY(0)) reservoir (
         .clk, .reset(reset || start_accept),
         .push_valid(in_valid && active && !end_seen),
         .push_data(in_data), .push_bytes(in_bytes), .push_ready,
@@ -106,7 +107,7 @@ module prores_slice_entropy (
 
     prores_word_peek peek (
         .lookahead, .valid_bits, .codebook, .word_valid, .invalid_word,
-        .word_bits, .word_code, .following_bit(negative_ac)
+        .word_bits, .word_code, .candidate_bits, .following_bit(negative_ac)
     );
 
     function automatic logic [7:0] next_dc_book(input logic [30:0] value);
@@ -120,13 +121,13 @@ module prores_slice_entropy (
     endfunction
 
     always_comb begin
-        pop_bits = word_bits;
+        pop_bits = candidate_bits;
         pop_valid = 0;
         case (state)
             DC: pop_valid = want_dc && word_valid && !(reduce_dc && bad_dc);
             RUN: pop_valid = word_valid && !bad_level;
             LEVEL: begin
-                pop_bits = word_bits + 1;
+                pop_bits = candidate_bits + 1;
                 pop_valid = word_valid && has_sign && coeff_slot_free && !bad_run;
             end
             default: ;

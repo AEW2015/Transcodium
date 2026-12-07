@@ -2700,5 +2700,226 @@
     "worst_asynchronous_reset_preset_setup_slack_ns": -1.286,
     "worst_hold_slack_ns": 0.045,
     "setup_failing_endpoint_groups_at_hot_corner": 3
+  },
+  "av11_batched_input_108mhz_hardware": {
+    "profile": "prores_av1_burst_batch",
+    "system_mhz": 108.108,
+    "usb_mbps": 5000,
+    "bitstream_sha256": "5e23e10f3c9eed280393ac50806afb41da246181cc3c1baf76cdb4c840552361",
+    "setup_slack_ns": 0.611,
+    "hold_slack_ns": 0.061,
+    "timing_coverage_percent": 99.7428,
+    "sram_load_verified": true,
+    "initial_sram_load_cram_done_retried": true,
+    "generated_distinct_pictures": 3,
+    "camera_distinct_pictures": 24,
+    "byte_exact": true,
+    "verified_decoders": [
+      "libdav1d",
+      "libaom-av1"
+    ],
+    "truncated_picture_rejected_and_recovered": true,
+    "chunk_bytes": 65532,
+    "batch_mode": "separate",
+    "unpaced_600": {
+      "pictures": 600,
+      "fps": 33.372,
+      "missed_deadlines": null,
+      "round_trip_ms": {
+        "p50": 29.703,
+        "p99": 31.149,
+        "max": 31.522
+      },
+      "ft601_write_ms": {
+        "p50": 25.454,
+        "p99": 25.924,
+        "max": 26.427
+      },
+      "ft601_read_wait_ms": {
+        "p50": 3.94,
+        "p99": 5.135,
+        "max": 5.91
+      }
+    },
+    "target_30_fps_600": {
+      "pictures": 600,
+      "fps": 30.002,
+      "missed_deadlines": 0,
+      "round_trip_ms": {
+        "p50": 29.729,
+        "p99": 31.16,
+        "max": 31.538
+      },
+      "release_to_output_ms": {
+        "p50": 29.8,
+        "p99": 31.229,
+        "max": 31.604
+      },
+      "ft601_write_ms": {
+        "p50": 25.472,
+        "p99": 25.96,
+        "max": 27.415
+      },
+      "ft601_read_wait_ms": {
+        "p50": 3.927,
+        "p99": 5.125,
+        "max": 5.167
+      }
+    },
+    "hardware_camera_sweep": {
+      "32768": {
+        "pictures": 24,
+        "fps": 33.407,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 29.564,
+          "p99": 31.294,
+          "max": 31.294
+        },
+        "ft601_write_ms": {
+          "p50": 25.753,
+          "p99": 26.007,
+          "max": 26.007
+        },
+        "ft601_read_wait_ms": {
+          "p50": 3.474,
+          "p99": 4.967,
+          "max": 4.967
+        }
+      },
+      "65532": {
+        "pictures": 24,
+        "fps": 33.377,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 29.713,
+          "p99": 30.997,
+          "max": 30.997
+        },
+        "ft601_write_ms": {
+          "p50": 25.516,
+          "p99": 27.112,
+          "max": 27.112
+        },
+        "ft601_read_wait_ms": {
+          "p50": 3.866,
+          "p99": 5.145,
+          "max": 5.145
+        }
+      },
+      "98304": {
+        "pictures": 24,
+        "fps": 33.218,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 29.801,
+          "p99": 31.799,
+          "max": 31.799
+        },
+        "ft601_write_ms": {
+          "p50": 25.46,
+          "p99": 26.102,
+          "max": 26.102
+        },
+        "ft601_read_wait_ms": {
+          "p50": 3.837,
+          "p99": 5.037,
+          "max": 5.037
+        }
+      },
+      "131072": {
+        "pictures": 24,
+        "fps": 33.115,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 29.786,
+          "p99": 31.914,
+          "max": 31.914
+        },
+        "ft601_write_ms": {
+          "p50": 24.864,
+          "p99": 25.226,
+          "max": 25.226
+        },
+        "ft601_read_wait_ms": {
+          "p50": 4.345,
+          "p99": 5.868,
+          "max": 5.868
+        }
+      },
+      "196608": {
+        "pictures": 24,
+        "fps": 32.505,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 30.322,
+          "p99": 32.382,
+          "max": 32.382
+        },
+        "ft601_write_ms": {
+          "p50": 25.679,
+          "p99": 26.167,
+          "max": 26.167
+        },
+        "ft601_read_wait_ms": {
+          "p50": 3.786,
+          "p99": 6.203,
+          "max": 6.203
+        }
+      },
+      "262140": {
+        "pictures": 24,
+        "fps": 32.756,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 30.071,
+          "p99": 32.278,
+          "max": 32.278
+        },
+        "ft601_write_ms": {
+          "p50": 24.31,
+          "p99": 25.16,
+          "max": 25.16
+        },
+        "ft601_read_wait_ms": {
+          "p50": 5.229,
+          "p99": 7.139,
+          "max": 7.139
+        }
+      }
+    },
+    "device_profile_cycles": {
+      "elapsed": {
+        "min": 3095368,
+        "median": 3166995.5,
+        "max": 3305046
+      },
+      "parser_waiting_input": {
+        "min": 870,
+        "median": 2312.5,
+        "max": 2699
+      },
+      "reconstruction_active": {
+        "min": 2810700,
+        "median": 2810700.0,
+        "max": 2810700
+      },
+      "reconstruction_waiting_entropy": {
+        "min": 1005,
+        "median": 1547.0,
+        "max": 1868
+      },
+      "encoded_output_stalled": {
+        "min": 7878,
+        "median": 13628.5,
+        "max": 83048
+      }
+    },
+    "mapped_resources": {
+      "lut4": 21844,
+      "registers": 11524,
+      "ram32k": 122,
+      "dsp": 60
+    }
   }
 }
