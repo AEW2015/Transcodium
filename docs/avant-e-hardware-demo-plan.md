@@ -37,6 +37,27 @@ These Verilator replays use the Avant checkout's shared codec sources and SCU200
 | AVC → AVC | Staged RTL | Same three AVC inputs. All 9,449,374 emitted bytes matched the independent Annex B fixture. |
 | AVC → HEVC | Joined codec RTL | Three AVC I_PCM pictures produced 9,449,533 exact HEVC bytes and 9,331,200 exact stock-decoded NV12 bytes. The replay covered emulation prevention, truncated input, invalid tail rejection and reset recovery. [Reproduce the joined test](../boards/avant-e/README.md#joined-avc-to-hevc-simulation) |
 
+## Output quality gates
+
+| Gate | Acceptance |
+| --- | --- |
+| Reconstruction | Stock-decode the hardware output and require zero unexpected differences in all visible Y, Cb and Cr samples. For I_PCM, compare with the independent post-scale raster, or the input reconstruction when scaling is bypassed. For lossy output such as AV1, compare with the independent encoder reconstruction. Keep deterministic byte checks and qualify at least six distinct camera pictures per route before claiming camera support. |
+| 1080p30 delivery | At the declared elementary-stream bitrate, require mean **VMAF ≥90** and frame **p05 VMAF ≥80** on each held-out clip. The candidate mean must be within 5 points of the same-codec software anchor or better, at matched bitrate and the same latency class. Both streams must be within ±5% of the target and the candidate within ±5% of the anchor's achieved bitrate. Apply the gate per clip and bitrate point. |
+
+Freeze the holdout set before tuning. Include low and high motion, fine detail, grain, cuts and saturated colors. Pin the source decode, crop, scaling, chroma siting, bit-depth conversion, color matrix and range, then align frames by timestamp and verify frame order. Score the complete hardware path against that independent 1080p reference. For an encoder-only comparison, feed the same post-scale raster to the software and candidate encoders. Record any scale-only measurement separately. Use VMAF 3.0.0 with the 1080p `vmaf_v0.6.1neg` model and nearest-rank p05. Report per-plane and all-plane PSNR and SSIM alongside VMAF. Record the anchor encoder version and settings, including GOP, lookahead, and rate control, and report elementary-stream bitrate separately from packed USB traffic. [VMAF models and viewing conditions](https://github.com/Netflix/vmaf/blob/v3.0.0/resource/doc/models.md) · [Shared qualification methodology](architecture.md#qualification-and-benchmarking)
+
+Run reconstruction checks in the joined RTL and hardware replays for changes that can affect pixels. Run the delivery comparison on the frozen holdouts for changes to coding decisions, scaling, or rate control. Save compact per-clip JSON summaries, capture and reference hashes, the replay command and the declared bitrate. A demo delivery claim requires reconstruction, quality and cadence to pass on the declared mode. [Run the quality checks](../boards/avant-e/README.md#output-quality-checks)
+
+### Initial quality measurements
+
+| Capture | Aligned reference | Frames | All-plane PSNR | All-plane SSIM | Result |
+| --- | --- | ---: | ---: | ---: | --- |
+| Avant ProRes → AV1 generated pair, extracted from the 600-picture disk run | Independent scaled NV12 | 2 | ∞ dB | 1.000000 | All 6,220,800 visible samples matched. VMAF NEG mean was 98.71 and p05 was 97.43. |
+| Avant AVC → HEVC generated I_PCM control | Independently decoded input NV12 | 3 | ∞ dB | 1.000000 | All 9,331,200 visible samples matched. VMAF NEG mean was 99.14 and p05 was 97.43. |
+| Avant ProRes → AVC wide Boat crop | Independent scaled NV12 | 1 | 32.25 dB | 0.958485 | 256,634 of 3,110,400 samples differed. Luma PSNR was 30.58 dB and VMAF NEG was 54.61. Reconstruction failed. |
+
+The Avant scores above use FFmpeg 6.1.1 and VMAF 3.0.0 (`17a67b2`). The clips are generated controls and a single diagnostic camera picture. The delivery gate remains open. As a separate quality baseline, the SCU200 restricted AV1 build scored 0.00 VMAF on q48 *Tears of Steel* at 865 kb/s against software libaom's 93.49 at 844 kb/s. Use held-out Avant captures to establish the branch's matched-rate results. [SCU200 quality baseline](../boards/scu200/README.md#performance-and-quality-decisions)
+
 ## Output resolution and cadence gates
 
 | Output | Acceptance |
@@ -82,6 +103,6 @@ The generated AV1 control passed the 30 fps gate with both disk and RAM capture.
 
 ## Pass criteria and demo evidence
 
-- For each route and mode, record the source revision, tool version, fixture and bitstream hashes, image identity, USB mode, DDR status, routed timing, timestamps and verified output count. Compare encoded bytes for deterministic paths and independently verify reconstruction, dimensions, profile, random-access points and frame order with a stock decoder. Record bitrate and source-relative quality separately.
+- For each route and mode, record the source revision, tool version, fixture and bitstream hashes, image identity, USB mode, DDR status, routed timing, timestamps and verified output count. Compare encoded bytes for deterministic paths and independently verify reconstruction, dimensions, profile, random-access points and frame order with a stock decoder. Attach the [output quality evidence](#output-quality-gates) for the declared bitrate and profile.
 - Break out FT601 write and read times, FPGA work and AXI waits with device counters, and total scheduled-release-to-output latency. Record warmup, drain, queue high-water marks, drops, duplicates, deadline misses and latency percentiles. Include exact replay commands and the matching capture or CSV.
 - The demo record includes nine 1080p cadence receipts, the additional ProRes → AV1 40 fps receipt, nine 1440p functional receipts, both UHD feasibility results and the route and resolution switch transcript. Show the active image or mode, independently decoded output and verified picture count during the playlist. [Shared qualification methodology](architecture.md#qualification-and-benchmarking)

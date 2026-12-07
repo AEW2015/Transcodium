@@ -340,6 +340,23 @@ radiantc boards/avant-e/build.tcl /tmp/avant-avc-hevc-usb3 "$REFERENCE" avc_hevc
 radiantc boards/avant-e/build.tcl /tmp/avant-prores-avc-usb3 "$REFERENCE" prores_avc_superspeed 100
 ```
 
+## Output quality checks
+
+`quality.py` runs offline against 1920×1080, 8-bit 4:2:0 output at 30 fps. Supply matching visible frames in presentation order. The reconstruction gate checks every sample against an exact oracle and reports PSNR and SSIM. The delivery gate decodes both elementary streams with stock FFmpeg, checks the geometry and frame counts, and scores both against the same planar source. Run one comparison per approved holdout and bitrate. Use FFmpeg and FFprobe from the same build, and the [Netflix VMAF 3.0.0 CLI](https://github.com/Netflix/vmaf/releases/tag/v3.0.0). [Avant output quality gates and baseline measurements](../../docs/avant-e-hardware-demo-plan.md#output-quality-gates)
+
+```sh
+# I_PCM example. Use the independent encoder reconstruction as the oracle for lossy output.
+ffmpeg -nostdin -v error -xerror -f h264 -i capture.h264 \
+  -fps_mode passthrough -pix_fmt nv12 -f rawvideo capture.nv12
+python3 boards/avant-e/quality.py reconstruction oracle.nv12 capture.nv12 > reconstruction.json
+
+# Use the bitrate declared for this 1080p30 operating point.
+python3 boards/avant-e/quality.py delivery scaled-source.yuv capture.obu software-anchor.obu \
+  --codec av1 --target-kbps "$TARGET_KBPS" > quality.json
+```
+
+The delivery reference is raw planar `yuv420p`. `--codec avc` and `--codec hevc` accept Annex B elementary streams. Match input frames, crop, color interpretation and latency settings in the fixture and anchor commands. The tool checks sample counts and decoded geometry. Source timing and encoder latency come from the fixture and encoder receipts. Exit status `0` means the gate passed, `1` means the measurements failed a gate and `2` means the measurement could not complete. Keep the JSON summaries with the replay receipt and keep captures and raw rasters local.
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.
