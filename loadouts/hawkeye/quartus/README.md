@@ -6,6 +6,8 @@ The 16-credit HEVC to AV1 profile reproduces the project used for the 40.90 fps 
 
 The 1080p HEVC to AV1 native duplex profile packages the composed two-slot source, including the Bank A command storage and write bounds, H2C Completion indexing and AV1 range-operand register changes. Its 24-picture 32 Hz RTL replay matched independent decoder bytes and all 72 events from archived fitted-parent model `8da81c1f…`. The portable candidate has source and model evidence. Routed timing and physical replay remain qualification steps. [Native duplex manifest](hevc-av1-1080p-native-duplex/manifest.json) · [Model comparison](hevc-av1-1080p-native-duplex/model-comparison.json)
 
+The 1080p ProRes to AV1 native duplex profile packages P1 `f80e99ca…` with the two-slot codec and native PCIe payload path. The corrected RTL replay stages the successor descriptor before polling readiness, matching the fixed Linux runner. All 24 high-detail outputs matched both independent AV1 decoders. At a modeled 40 Hz release rate, first-to-last completion cadence was 39.733 fps, worst release-to-host latency was 41.360 ms, and all pictures met the 50 ms target. Qualification still needs the final fitted image identity, routed timing signoff, native DMA and mailbox smoke on the board, the exact 24,000-picture physical cadence run, and restore evidence. [Native ProRes manifest](prores-av1-1080p-native-duplex/manifest.json) · [Corrected host-order RTL receipt](../../../benchmarks/hawkeye/prores-av1-1080-native-40hz-host-order-rtl.json)
+
 The packed HEVC to AVC 1080p profile pins the wide decoder and 16 outstanding reference reads. The fitted diagnostic image identified the expected persona and its first access-unit upload stopped at a rejected BAR0 DDR write. [Packed HEVC to AVC manifest](hevc-avc-1080p-packed16-ref16/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-avc-1080-packed16-ref16-bar0.json)
 
 The registered HEVC to AVC 1080p profile uses the same codec and 16-entry write pool with registered native EMIF launches, read returns, and verification inputs. Its BAR0 replay stopped at the first access-unit upload. [Registered HEVC to AVC manifest](hevc-avc-1080p-registered16/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-avc-1080-registered16-bar0.json)
@@ -29,6 +31,8 @@ The native UHD recipes retain a 3840 × 2160 raster. The original ProRes image m
 The eight-sample ProRes to UHD AV1 profile matches the same six outputs and reduces the mean physical codec fence from 57.812 to 45.372 ms. It retains the original Quartus assignment order and pins its six changed files. [Eight-sample UHD manifest](prores-av1-uhd-p8/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-prores-av1-uhd-p8-bar0.json)
 
 The eight-sample HEVC to UHD AV1 profile matches the same 24 outputs and reduces the mean physical codec fence from 73.50 to 60.50 ms. It retains the original assignment order and pins its seven changed files. [Eight-sample UHD HEVC manifest](hevc-av1-uhd-p8/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-av1-uhd-p8-jtag.json)
+
+The native single-slot UHD HEVC to AV1 profile pins the 16-byte decoder and the P2 timing changes. It matched all 24 outputs from eight distinct source pictures in a 15 Hz RTL replay, with **41.986 ms** worst release to acknowledgement and peak backlog one. Both independent decoders matched. [Native UHD HEVC manifest](hevc-av1-uhd-native-single/manifest.json) · [Model comparison](hevc-av1-uhd-native-single/model-comparison.json)
 
 Generate the board support projects with Quartus Prime Pro 26.3 build 114 and the pinned HawkEye submodule.
 
@@ -58,6 +62,7 @@ python3 prepare.py --profile prores-av1-1080p "$ASSET_DIRECTORY" "$PRORES_AV1_BU
 python3 prepare.py --profile hevc-av1-1080p "$ASSET_DIRECTORY" "$HEVC_AV1_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-1080p-credits16 "$ASSET_DIRECTORY" "$HEVC_AV1_CREDITS16_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-1080p-native-duplex "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_DUPLEX_BUILD_DIRECTORY"
+python3 prepare.py --profile prores-av1-1080p-native-duplex "$ASSET_DIRECTORY" "$PRORES_AV1_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-packed16-ref16 "$ASSET_DIRECTORY" "$HEVC_AVC_PACKED16_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-registered16 "$ASSET_DIRECTORY" "$HEVC_AVC_REGISTERED_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-transport-1440 "$ASSET_DIRECTORY" "$HEVC_AVC_1080_TRANSPORT_BUILD_DIRECTORY"
@@ -77,13 +82,14 @@ python3 prepare.py --profile prores-av1-uhd "$ASSET_DIRECTORY" "$PRORES_AV1_UHD_
 python3 prepare.py --profile prores-av1-uhd-p8 "$ASSET_DIRECTORY" "$PRORES_AV1_UHD_P8_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-uhd "$ASSET_DIRECTORY" "$HEVC_AV1_UHD_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-uhd-p8 "$ASSET_DIRECTORY" "$HEVC_AV1_UHD_P8_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-av1-uhd-native-single "$ASSET_DIRECTORY" "$HEVC_AV1_UHD_NATIVE_BUILD_DIRECTORY"
 
 # Compile from a generated directory.
 cd "$AVC_BUILD_DIRECTORY"
 quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit
 ```
 
-All twenty-five relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the sealed project sources except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
+All twenty-seven relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the sealed project sources except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
 
 | Original fitted image | Exact outputs | Worst setup slack | Worst hold slack |
 | --- | ---: | ---: | ---: |

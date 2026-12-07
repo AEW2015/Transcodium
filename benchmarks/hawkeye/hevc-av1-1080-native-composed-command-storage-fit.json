@@ -1,0 +1,96 @@
+{
+  "scope": "Arria 10 P2 1080p composed duplex HEVC to AV1 assembly and timing audit",
+  "base_id": "eea59e0d9a118833d1bb0157c286fd91cedca2efecddc56251c21e78805fb996",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "source_seal_sha256": "f142a402bde6dc4fe80ca33e2fc113c3dca1f9e2710a6647f4a57fa20db635c2",
+  "preparation_sha256": "de0e57636fbc46f9b2182281a57cb232d7abd8c8c111906f1208b230e7b8becf",
+  "direct_files_verified": 81,
+  "image_sha256": "dfb3a2bd82272ef7f4906340e6ece4518dd432a1f73b36fec628791a8f9476a4",
+  "sta_summary_sha256": "308eca6daa1862e9dcd7e3410666286591e3b44776ee7e91c79ee3a1c6ddf638",
+  "sta_report_sha256": "f47c90950dcf69a53c59751da489c672d58ccce3bd74921a4fad71f8d75c2aa6",
+  "fit_summary_sha256": "e33537bfffbfc8ccccb97150970c74e77fb10b793f96e3ed8c6507b7bde0bb23",
+  "assembler_report_sha256": "3f02749f3c9a5508848ccd2b1ddb9ed546de09de226ef51392b3965b87a4a2ec",
+  "routed_path_sha256": "598f006a175e23a647f06e180bc23060bce1938b37f5625e2e9a9970e6e87a22",
+  "compilation_log_sha256": "3f211c348773147acc585b457259b044fa1cb2a4a3f70b76918d1f2078d19f3d",
+  "routed_timing_pass": false,
+  "hardware_run": false,
+  "worst_by_check": {
+    "Setup": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": -0.366,
+      "total_negative_slack_ns": -83.557,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Hold": {
+      "clock": "clk_125m",
+      "slack_ns": 0.015,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": 0.663,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Removal": {
+      "clock": "~ALTERA_CLKUSR~",
+      "slack_ns": 0.144,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "slack_ns": 0.124,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "codec_setup_ns": 0.417,
+  "negative_routed_paths": [
+    {
+      "kind": "Setup",
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.366,
+      "total_negative_slack_ns": -83.557,
+      "detail_line": 133857,
+      "From Node": "pcie|bus_master",
+      "To Node": "payload_dma|bulk_upload|upload|watchdog[0]",
+      "SDC Exception": "No SDC Exception on Path"
+    },
+    {
+      "kind": "Setup",
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.179,
+      "total_negative_slack_ns": -0.807,
+      "detail_line": 134920,
+      "From Node": "codec_region|codec|core|encode|bridge|aw|queue|memory_rtl_0|auto_generated|ram_block1a19~reg1",
+      "To Node": "ddr|a_bridge|saved_address_allowed",
+      "SDC Exception": "No SDC Exception on Path"
+    },
+    {
+      "kind": "Setup",
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.006,
+      "total_negative_slack_ns": -0.006,
+      "detail_line": 3591,
+      "From Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+      "To Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+      "SDC Exception": "No SDC Exception on Path"
+    }
+  ],
+  "unconstrained_clocks": 0,
+  "c2h_payload_cdc_bits_bound": 266,
+  "model_comparison_sha256": "80962d2637015e9441e7e162f646bd52e595be1acd1f2ec4149a7c227fc1de0a",
+  "modeled_32hz": {
+    "pictures": 24,
+    "first_to_last_fps": 32.01156611843955,
+    "maximum_release_to_ack_ns": 25302280,
+    "above_50ms": 0,
+    "negative_completion_quarantine": true
+  }
+}
