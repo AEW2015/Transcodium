@@ -49,7 +49,7 @@ two-decoder reconstruction verification on a real board output.
 | MPEG-4 Part 2 | FFmpeg MPEG-4 encode and decode | Portable codec RTL open |
 | H.263 | CIF H.263 elementary stream | Portable codec RTL open |
 | H.264 / AVC | libx264 control | [AVC PCM Verilator replay](native-codec-controls.json) reused the independent SCU200 diagnostic cores |
-| H.265 / HEVC | libx265 control | Restricted Main-profile routes and reusable reference access in the repository |
+| H.265 / HEVC | libx265 control | Restricted Main-profile routes and [UHD reference-cache RTL sweep](hevc-reference-rtl.json) |
 | H.266 / VVC | VVenC Main 10 elementary stream decoded by FFmpeg | Portable codec RTL open |
 | VP8 | libvpx realtime control | Portable codec RTL open |
 | VP9 | libvpx-vp9 realtime control | Portable codec RTL open |
@@ -160,7 +160,8 @@ The [transport benchmark](prototype-benchmarks.json) covers all 13 framer
 profiles under independent-lane and stalled simulation. Its fixed-mode
 resource counts cover the RTL boundary. The [shared egress report](shared-egress.json)
 records exact bytes, contention, deadlines and generic area for packet-level
-round-robin arbitration. The [endpoint replay](interop.json)
+round-robin arbitration, including paced 1080p ST 2110-20 at 30 and 60 FPS.
+The [endpoint replay](interop.json)
 feeds real media through every framer mode and verifies the receivers or
 media boundaries below. Network replay uses local sockets and software
 control planes. Those runs verify reconstruction at the offered frame rate.
@@ -168,14 +169,14 @@ Network capacity and FPGA link timing remain separate measurements.
 
 | Format | Endpoint replay | Open integration work |
 | --- | --- | --- |
-| RTP/UDP | FFmpeg decoded 24 exact H.264 frames, including FU-A fragmentation | MTU, jitter, loss, and receiver cadence under load |
+| RTP/UDP | FFmpeg decoded 24 exact H.264 frames from a [portable FU-A packetizer](avc-rtp-rtl.json) | Receiver cadence, jitter, and loss under wider media loads |
 | RTSP | FFmpeg decoded 24 exact frames via RTSP/TCP with SDP and interleaved RTP | UDP sessions, authentication and endurance |
 | GigE Vision | GVSP data parser reassembled three exact 352×288 Mono8 images | Camera discovery, GVCP, leaders/trailers and resend |
 | USB UVC | FID/EOF boundaries reassembled 24 exact JPEG pictures for FFmpeg decode | Descriptors, control exchange and real USB transfers |
 | ST 2110-20 | FFmpeg received an exact 12-frame 10-bit 4:2:2 sequence over local UDP | PTP, traffic shaping and hardware transport |
 | ST 2110-22 | RFC 9134 depacketization reconstructed six exact JPEG XS codestreams with picture boxes, then SVT decoded them | PTP, network pacing and a stock RTP endpoint |
 | NDI | Stride removal preserved 3,686,400 visible UYVY bytes across two 720p images | NDI runtime, discovery and network sender/receiver |
-| SRT | libsrt carried 119,192 exact MPEG-TS bytes, with 24 exact decoded frames | Impaired-network delivery, latency and retransmission |
+| SRT | [One, two and four SRT streams](srt-resilience.json) recovered exact MPEG-TS bytes and decoded frames after local loss and reordering | Live-mode latency and WAN endurance |
 | RTMP | Handshake and AMF publishing fixture delivered 24 exact frames in small one-chunk messages | Multi-chunk media, acknowledgments and reconnect |
 | MPEG-TS | Independently demuxed and decoded 24 exact frames with the source mux supplying PSI/PES metadata | RTL mux, PCR scheduling and program continuity |
 | WebRTC | Edge browser played 352×288 after MediaMTX converted the RTL RTP output to WHEP | Browser sample hashes, sustained playback, feedback and recovery |

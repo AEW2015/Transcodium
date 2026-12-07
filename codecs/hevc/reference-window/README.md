@@ -21,3 +21,26 @@ The deterministic bench checks clipped edges, crossing a 32-byte line or 4 KiB b
 | Cycles | 42,129 | 39,354 |
 
 The 6.59% cycle saving is for this cache test. In the archived 12-picture camera RTL replay the P-picture reconstruction count fell a further 4.15% over the sparse-transform control, with identical AV1 output. The new AXI data-to-registered-result path still requires target timing closure. The source and bench originate in the Agilex 5 demo's `work/hevc/au9-reference-refill-next`; the comparison records both RTL hashes and the bench hash. [Unit trace fingerprints](comparison.json)
+
+## Same-workload cache sweep
+
+The [benchmark](../../../benchmarks/streaming/hevc-reference-rtl.json) first
+reproduces the archived 39,354-cycle result. It then changes the test so all
+four cache sizes receive the same request sequence and per-request stalls,
+independent of earlier cache hits. Window samples, error responses and drain
+behavior passed for all four variants.
+
+| Cache lines | Cycles | AXI beat reads | Generic LUT6 | Logical memory bits |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | 39,895 | 2,815 | 4,887 | 646 |
+| 8 | 39,802 | 2,803 | 4,894 | 2,344 |
+| 16 | 39,802 | 2,803 | 4,913 | 4,608 |
+| 32 | 39,802 | 2,803 | 4,978 | 9,136 |
+
+Eight lines captured every cache benefit observed on this trace. The sweep
+measures reference-window requests and excludes decode and frame scheduling.
+
+```sh
+python3 codecs/hevc/reference-window/test.py --yosys yosys \
+  --benchmark-output hevc-reference-rtl.json
+```

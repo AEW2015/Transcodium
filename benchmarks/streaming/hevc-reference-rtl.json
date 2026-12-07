@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "boundary": "HEVC reference sample window on one committed I420 surface",
+  "picture_size": [
+    3840,
+    2160
+  ],
+  "archived_trace_reproduced": {
+    "requests": 2456,
+    "axi_words": 2783,
+    "straddles": 350,
+    "duplicate_clamps": 33,
+    "errors": 8,
+    "drained_aborts": 5,
+    "cycles": 39354,
+    "address_hash": 18186567421593632551,
+    "request_hash": 5424090021140650878
+  },
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "cache_sweep": [
+    {
+      "cache_lines": 2,
+      "requests": 2456,
+      "axi_words": 2815,
+      "straddles": 370,
+      "duplicate_clamps": 22,
+      "errors": 8,
+      "drained_aborts": 5,
+      "cycles": 39895,
+      "address_hash": 11322417162156164423,
+      "request_hash": 15156930445486996966,
+      "cycles_per_request": 16.243893,
+      "axi_bytes": 90080,
+      "million_requests_per_second_at_assumed_clock": {
+        "100": 6.15616,
+        "200": 12.31232
+      },
+      "generic_synthesis": {
+        "status": "mapped",
+        "lut6_excluding_memories": 4887,
+        "flip_flop_bits_excluding_memories": 212,
+        "logical_memory_bits": 646,
+        "logical_memories": [
+          {
+            "name": "cache[0].data",
+            "bits": 256
+          },
+          {
+            "name": "cache[0].tags",
+            "bits": 27
+          },
+          {
+            "name": "cache[1].data",
+            "bits": 256
+          },
+          {
+            "name": "cache[1].tags",
+            "bits": 27
+          },
+          {
+            "name": "lane",
+            "bits": 80
+          }
+        ]
+      }
+    },
+    {
+      "cache_lines": 8,
+      "requests": 2456,
+      "axi_words": 2803,
+      "straddles": 370,
+      "duplicate_clamps": 22,
+      "errors": 8,
+      "drained_aborts": 5,
+      "cycles": 39802,
+      "address_hash": 15578456848329372471,
+      "request_hash": 15156930445486996966,
+      "cycles_per_request": 16.206026,
+      "axi_bytes": 89696,
+      "million_requests_per_second_at_assumed_clock": {
+        "100": 6.170544,
+        "200": 12.341088
+      },
+      "generic_synthesis": {
+        "status": "mapped",
+        "lut6_excluding_memories": 4894,
+        "flip_flop_bits_excluding_memories": 220,
+        "logical_memory_bits": 2344,
+        "logical_memories": [
+          {
+            "name": "cache[0].data",
+            "bits": 1024
+          },
+          {
+            "name": "cache[0].tags",
+            "bits": 108
+          },
+          {
+            "name": "cache[1].data",
+            "bits": 1024
+          },
+          {
+            "name": "cache[1].tags",
+            "bits": 108
+          },
+          {
+            "name": "lane",
+            "bits": 80
+          }
+        ]
+      }
+    },
+    {
+      "cache_lines": 16,
+      "requests": 2456,
+      "axi_words": 2803,
+      "straddles": 370,
+      "duplicate_clamps": 22,
+      "errors": 8,
+      "drained_aborts": 5,
+      "cycles": 39802,
+      "address_hash": 15578456848329372471,
+      "request_hash": 15156930445486996966,
+      "cycles_per_request": 16.206026,
+      "axi_bytes": 89696,
+      "million_requests_per_second_at_assumed_clock": {
+        "100": 6.170544,
+        "200": 12.341088
+      },
+      "generic_synthesis": {
+        "status": "mapped",
+        "lut6_excluding_memories": 4913,
+        "flip_flop_bits_excluding_memories": 229,
+        "logical_memory_bits": 4608,
+        "logical_memories": [
+          {
+            "name": "cache[0].data",
+            "bits": 2048
+          },
+          {
+            "name": "cache[0].tags",
+            "bits": 216
+          },
+          {
+            "name": "cache[1].data",
+            "bits": 2048
+          },
+          {
+            "name": "cache[1].tags",
+            "bits": 216
+          },
+          {
+            "name": "lane",
+            "bits": 80
+          }
+        ]
+      }
+    },
+    {
+      "cache_lines": 32,
+      "requests": 2456,
+      "axi_words": 2803,
+      "straddles": 370,
+      "duplicate_clamps": 22,
+      "errors": 8,
+      "drained_aborts": 5,
+      "cycles": 39802,
+      "address_hash": 15578456848329372471,
+      "request_hash": 15156930445486996966,
+      "cycles_per_request": 16.206026,
+      "axi_bytes": 89696,
+      "million_requests_per_second_at_assumed_clock": {
+        "100": 6.170544,
+        "200": 12.341088
+      },
+      "generic_synthesis": {
+        "status": "mapped",
+        "lut6_excluding_memories": 4978,
+        "flip_flop_bits_excluding_memories": 246,
+        "logical_memory_bits": 9136,
+        "logical_memories": [
+          {
+            "name": "cache[0].data",
+            "bits": 4096
+          },
+          {
+            "name": "cache[0].tags",
+            "bits": 432
+          },
+          {
+            "name": "cache[1].data",
+            "bits": 4096
+          },
+          {
+            "name": "cache[1].tags",
+            "bits": 432
+          },
+          {
+            "name": "lane",
+            "bits": 80
+          }
+        ]
+      }
+    }
+  ],
+  "source_sha256": {
+    "codecs/hevc/reference-window/hevc_p_reference_window_axi.sv": "4bbc670637536b1cae4ca958697f9c7cc2e32c164cde196e8857d600eb08b1db",
+    "codecs/hevc/reference-window/p_reference_window_axi_tb.cpp": "bbc96a4572e54f7d789a2eb18bbd50bc7e1711c6de6d92ec2931fe406f8b9e48",
+    "streaming/verilator_time.cpp": "987dc030a72346eb4156697ed902b3db72850400354840a3a190da398742a30b",
+    "codecs/hevc/reference-window/test.py": "6f1b3453d3e8def5941b8e4075a93ca1641bb6e59c1190d4fce019beb561bc7f",
+    "benchmarks/streaming/native_codec_controls.py": "3316f7cdbe3a8d87582eb8aa2a0231765545686ca870c3e0c273fef9f30b9503"
+  }
+}

@@ -97,11 +97,11 @@ class Replay:
         return framed
 
 
-def make_source(args, directory):
+def make_source(args, directory, hue=0):
     path = directory / "test.mp4"
     check(ffmpeg(args.ffmpeg) + [
         "-f", "lavfi", "-i", f"testsrc2=size=352x288:rate={FPS}",
-        "-frames:v", str(FRAMES), "-threads:v", "1", "-pix_fmt", "yuv420p",
+        "-frames:v", str(FRAMES), "-threads:v", "1", "-vf", f"hue=h={hue}", "-pix_fmt", "yuv420p",
         "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
         "-g", "12", "-keyint_min", "12", "-sc_threshold", "0", "-bf", "0",
         "-x264-params", "aud=1:repeat-headers=1", str(path)])
@@ -171,21 +171,26 @@ def mpegts(args, replay, directory, source):
                      decoded_hashes(args, ["-i", str(candidate)]))
 
 
-def srt(args, replay, directory, source):
-    baseline, sender, received = (directory / name for name in ("source.ts", "rtl.ts", "received.ts"))
+def srt_payload(args, replay, directory, source):
+    baseline = directory / "source.ts"
     check(ffmpeg(args.ffmpeg) + ["-i", str(source), "-an", "-c:v", "copy",
                                 "-f", "mpegts", str(baseline)])
     wire = b"".join(replay.frame(ts_payloads(baseline.read_bytes(), 7)))
-    sender.write_bytes(wire)
-    target = f"srt://{HOST}:{free_udp_port()}"
+    return baseline, wire
+
+
+def srt_transfer(args, wire, received, listener_port, caller_port, drain_seconds=0.4):
+    target = f"srt://{HOST}:{listener_port}"
+    relay = f"srt://{HOST}:{caller_port}"
     data = ["-f", "data", "-raw_packet_size", "1316"]
     mapping = ["-map", "0:0", "-c", "copy"]
     listener = ffmpeg(args.ffmpeg) + [
-        *data, "-i", target + "?mode=listener&transtype=file&listen_timeout=4000000&timeout=3000000",
+        *data, "-i", target + "?mode=listener&transtype=file&listen_timeout=4000000&timeout=4000000&nakreport=1",
         *mapping, "-fs", str(len(wire)), "-f", "data", str(received)]
     caller = ffmpeg(args.ffmpeg) + [
         *data, "-i", "pipe:0", *mapping, "-flush_packets", "1", "-f", "data",
-        target + "?mode=caller&transtype=file&pkt_size=1316&linger=2"]
+        relay + "?mode=caller&transtype=file&pkt_size=1316&linger=2"]
+    start = time.perf_counter()
     with subprocess.Popen(listener, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE) as sink:
         try:
             time.sleep(0.35)
@@ -196,7 +201,9 @@ def srt(args, replay, directory, source):
                         source_process.stdin.write(wire[offset:offset + 1316])
                         source_process.stdin.flush()
                         time.sleep(0.002)
-                    time.sleep(0.4)
+                    drain_deadline = time.perf_counter() + drain_seconds
+                    while sink.poll() is None and time.perf_counter() < drain_deadline:
+                        time.sleep(0.025)
                     source_process.stdin.close()
                     source_process.wait(timeout=6)
                 finally:
@@ -211,6 +218,14 @@ def srt(args, replay, directory, source):
     if not received.is_file() or received.read_bytes() != wire:
         seen = received.stat().st_size if received.is_file() else 0
         raise ValueError(f"SRT received {seen}/{len(wire)} bytes: {errors.decode(errors='replace').strip()}")
+    return time.perf_counter() - start
+
+
+def srt(args, replay, directory, source):
+    baseline, wire = srt_payload(args, replay, directory, source)
+    received = directory / "received.ts"
+    port = free_udp_port()
+    srt_transfer(args, wire, received, port, port)
     return {"exact_srt_bytes": len(wire),
             **preserved(decoded_hashes(args, ["-i", str(baseline)]),
                         decoded_hashes(args, ["-i", str(received)]))}

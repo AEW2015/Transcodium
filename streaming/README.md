@@ -190,11 +190,45 @@ records per-lane grant and delivery latency percentiles as well as cycle counts.
 
 Generic synthesis estimates 32 LUT6 and 5 flip-flops for the four-lane
 arbiter alone. With all four runtime-selectable framers the estimate is
-3,174 LUT6 and 901 flip-flops. These are packet-level sweeps. The raster
-FPS above uses the separate ST 2110-20 test with a fixed-slot shared sink.
+3,174 LUT6 and 901 flip-flops. The same report includes full-raster
+ST 2110-20 using round-robin arbitration and one unavailable cycle in
+thirteen. It checked 56 complete 1080p pictures and 232,243,200 visible
+component samples through the shared output.
+
+| Streams | Delivered FPS per stream when offered 30 | Misses per stream out of four | Delivered FPS per stream when offered 60 | Misses per stream out of four |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 30.00 | 0 | 34.85 | 4 |
+| 2 | 17.44 | 4 | 17.44 | 4 |
+| 4 | 8.72 | 4 | 8.72 | 4 |
+
+The rate uses the 200 MHz scenario and frame completion intervals. The
+raster tests above use a fixed-slot scheduler for comparison.
 
 ```sh
-python3 streaming/shared_benchmark.py --yosys yosys --output shared-egress.json
+python3 streaming/shared_benchmark.py --raw-full-hd --yosys yosys --output shared-egress.json
+```
+
+### AVC RTP fragmentation and SRT recovery
+
+`avc_rtp_packetizer` accepts a length-delimited H.264 NAL and emits
+single-NAL or FU-A RTP packets with sequence rollover and the access-unit
+marker on the last packet. With a 1,100-byte cap, the [RTP benchmark](../benchmarks/streaming/avc-rtp-rtl.json)
+matched all 310 media packets and independently decoded 24 loopback frames
+exactly. The 256-byte cap produced 1,027 exact media packets. Generic mapping
+for the 1,100-byte cap used 460 LUT6 and 256 flip-flops. The packetizer emits
+RTP bytes. The host still supplies UDP/IP, NAL boundaries and timestamps.
+See [RFC 6184](https://www.rfc-editor.org/rfc/rfc6184).
+
+The [SRT recovery benchmark](../benchmarks/streaming/srt-resilience.json)
+uses the RTL MPEG-TS output with an SRT file sender and an FFmpeg receiver
+on loopback. The four-stream impairment run dropped 32 first transmissions
+and delayed 45 datagrams by 24 ms. It recovered all 467,744 bytes and 96
+decoded frames exactly. The report includes the one- and two-stream cases,
+unimpaired controls and datagram counts for each connection.
+
+```sh
+python3 streaming/avc_rtp_benchmark.py --ffmpeg ffmpeg --yosys yosys --output avc-rtp-rtl.json
+python3 streaming/srt_resilience.py --ffmpeg ffmpeg --srt-send srt-file-transmit --output srt-resilience.json
 ```
 
 ## Quality reporting

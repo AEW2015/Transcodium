@@ -37,6 +37,7 @@ static Window clamped_window(uint64_t base,unsigned plane,unsigned y,int first,u
 int main() try {
     Vhevc_p_reference_window_axi dut;
     uint64_t cycles=0, address_hash=14695981039346656037ull;
+    uint64_t request_hash=14695981039346656037ull;
     auto tick=[&]() {++cycles;dut.clk=1;dut.eval();dut.clk=0;dut.eval();};
     dut.rst=1;
     dut.cancel=0;
@@ -51,6 +52,10 @@ int main() try {
     std::mt19937 random(172817);
 
     auto offer=[&](const Window& window) {
+        for (uint64_t field : {window.base, uint64_t(window.plane), uint64_t(window.y), uint64_t(window.mask)})
+            request_hash=(request_hash ^ field)*1099511628211ull;
+        for (unsigned position : window.x)
+            request_hash=(request_hash ^ position)*1099511628211ull;
         dut.req_valid=1;
         dut.surface_base=window.base;
         dut.req_plane=window.plane;
@@ -126,6 +131,12 @@ int main() try {
         errors+=error;
     };
     auto verify=[&](const Window& window,int expected_reads=-1) {
+#ifdef DECOUPLED_TIMING
+        // Cache outcomes cannot change the random draws for later windows.
+        std::mt19937 timing(9981 + 19 * requests);
+#else
+        auto& timing = random;
+#endif
         offer(window);
         const uint64_t row=window.base+plane_offset[window.plane]+window.y*(width>>(window.plane!=0));
         const unsigned last=window.mask==15 ? 3 : (window.mask==31 ? 4 : (window.mask==255 ? 7 : 8));
@@ -133,8 +144,8 @@ int main() try {
         int count=0;
         for(unsigned t=0;!dut.rsp_valid && t<20;++t) {
             if(dut.arvalid) {
-                const uint64_t addr=address(expected,random()%9);
-                for(unsigned delay=random()%5;delay;--delay) {
+                const uint64_t addr=address(expected,timing()%9);
+                for(unsigned delay=timing()%5;delay;--delay) {
                     require(dut.rready && !dut.rsp_valid,"reference read lost during data bubbles");
                     tick();
                 }
@@ -142,7 +153,7 @@ int main() try {
                 require(++count<=(expected[0]==expected[1] ? 1 : 2),"redundant read inside one window");
             } else tick();
         }
-        response(window,false,random()%7);
+        response(window,false,timing()%7);
         require(expected_reads<0 || count==expected_reads,"coalesced reads or cache hits differ");
         two_line+=expected[0]!=expected[1];
         clamped+=std::adjacent_find(window.x.begin(),window.x.begin()+last+1)!=window.x.begin()+last+1;
@@ -273,7 +284,7 @@ int main() try {
     require(two_line && clamped && errors==8 && aborts==5,"reference adapter coverage incomplete");
     std::cout<<"requests="<<requests<<" axi_words="<<reads<<" straddles="<<two_line<<" duplicate_clamps="<<clamped
              <<" errors="<<errors<<" drained_aborts="<<aborts
-             <<" cycles="<<cycles<<" address_hash="<<address_hash<<"\n";
+             <<" cycles="<<cycles<<" address_hash="<<address_hash<<" request_hash="<<request_hash<<"\n";
     return 0;
 } catch(const std::exception& failure) {
     std::cerr<<failure.what()<<'\n';

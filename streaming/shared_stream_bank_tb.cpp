@@ -1,11 +1,13 @@
 #include "Vshared_stream_bank.h"
 #include "packet_vectors.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <iostream>
 #include <random>
 #include <stdexcept>
+#include <string_view>
 
 using stream_vectors::Packet;
 using stream_vectors::names;
@@ -13,6 +15,11 @@ using stream_vectors::packet;
 
 constexpr unsigned maximum_lanes = 4;
 constexpr unsigned packets_per_lane = 52;
+constexpr unsigned hd_width = 1920, hd_height = 1080, fragment_pixels = 464;
+constexpr unsigned packets_per_row = (hd_width + fragment_pixels - 1) / fragment_pixels;
+constexpr unsigned packets_per_frame = packets_per_row * hd_height;
+constexpr unsigned raw_frames = 4;
+constexpr unsigned model_clock = 200000000;
 
 double sc_time_stamp() { return 0; }
 
@@ -69,10 +76,50 @@ struct Slot {
     Packet packet;
     unsigned source = 0, sink = 0, index = 0, mode = 0;
     unsigned accepted = 0, started = 0;
+    unsigned frame_bytes = 0, frame_request_cycles = 0;
     bool active = false, offered = false, output_done = false;
 };
 
-static void replay(Vshared_stream_bank& dut, unsigned streams, bool stalls, unsigned injection_period) {
+static Packet raw_packet(unsigned lane, unsigned index, unsigned fps) {
+    const unsigned frame = index / packets_per_frame;
+    const unsigned fragment = index % packets_per_row;
+    const unsigned row = (index / packets_per_row) % hd_height;
+    const unsigned offset = fragment * fragment_pixels;
+    const unsigned end = std::min(hd_width, offset + fragment_pixels);
+    const unsigned sequence = 65534 + index;
+    Packet p{};
+    p.size = (end - offset) * 5 / 2;
+    p.seq = sequence & 65535;
+    p.stamp = 90000 + frame * (90000 / fps);
+    p.id = 0x41a31000 + lane;
+    p.metadata = sequence >> 16;
+    p.row = row;
+    p.offset = offset;
+    p.marker = row + 1 == hd_height && end == hd_width;
+    p.input.reserve(p.size);
+    for (unsigned x = offset; x < end; x += 2) {
+        uint64_t pixel_pair = 0;
+        for (unsigned component = 0; component < 4; ++component) {
+            const unsigned sample = (59 * lane + 17 * frame + 31 * row + 73 * (2 * x + component)) & 1023;
+            pixel_pair = (pixel_pair << 10) | sample;
+        }
+        for (int byte = 4; byte >= 0; --byte) p.input.push_back(pixel_pair >> (8 * byte));
+    }
+    p.expected = {0x80, uint8_t(96 + 128 * p.marker)};
+    stream_vectors::be(p.expected, p.seq, 2);
+    stream_vectors::be(p.expected, p.stamp, 4);
+    stream_vectors::be(p.expected, p.id, 4);
+    stream_vectors::be(p.expected, p.metadata, 2);
+    stream_vectors::be(p.expected, p.size, 2);
+    stream_vectors::be(p.expected, p.row, 2);
+    stream_vectors::be(p.expected, p.offset, 2);
+    p.expected.insert(p.expected.end(), p.input.begin(), p.input.end());
+    return p;
+}
+
+static void replay(Vshared_stream_bank& dut, unsigned streams, bool stalls, unsigned injection_period,
+                   unsigned raw_fps = 0) {
+    const unsigned packet_count = raw_fps ? raw_frames * packets_per_frame : packets_per_lane;
     reset(dut);
     std::array<Slot, maximum_lanes> slots{};
     std::mt19937 rng(0x42aa86b1);
@@ -80,23 +127,24 @@ static void replay(Vshared_stream_bank& dut, unsigned streams, bool stalls, unsi
     int owner = -1;
     bool held = false;
     unsigned held_byte = 0, held_lane = 0, held_first = 0, held_last = 0;
-    while (done != packets_per_lane * streams) {
+    while (done != packet_count * streams) {
         ++cycles;
         dut.request_valid = 0;
         dut.input_valid = 0;
-        dut.out_ready = !stalls || rng() % 5 != 0;
+        dut.out_ready = raw_fps ? cycles % 13 != 0 : !stalls || rng() % 5 != 0;
         for (unsigned lane = 0; lane < streams; ++lane) {
             auto& slot = slots[lane];
             const unsigned bit = 1u << lane;
-            const unsigned offered_cycle = 1 + slot.index * injection_period;
-            if (!slot.active && slot.index < packets_per_lane && cycles >= offered_cycle) {
-                slot.mode = (slot.index + lane * 3) % names.size();
-                slot.packet = packet(slot.mode, lane, slot.index);
+            const unsigned release_index = raw_fps ? slot.index / packets_per_frame : slot.index;
+            const unsigned offered_cycle = 1 + release_index * injection_period;
+            if (!slot.active && slot.index < packet_count && cycles >= offered_cycle && (dut.request_ready & bit)) {
+                slot.mode = raw_fps ? 4 : (slot.index + lane * 3) % names.size();
+                slot.packet = raw_fps ? raw_packet(lane, slot.index, raw_fps) : packet(slot.mode, lane, slot.index);
                 descriptor(dut, lane, slot.mode, slot.packet);
                 dut.request_valid |= bit;
             }
             if (slot.active && slot.source < slot.packet.input.size()) {
-                slot.offered = slot.offered || !stalls || rng() % 6 != 0;
+                slot.offered = slot.offered || raw_fps || !stalls || rng() % 6 != 0;
                 if (slot.offered) {
                     dut.input_valid |= bit;
                     set_field(dut.input_data, 8, lane, slot.packet.input[slot.source]);
@@ -152,11 +200,25 @@ static void replay(Vshared_stream_bank& dut, unsigned streams, bool stalls, unsi
             if (dut.out_last) {
                 owner = -1;
                 slot.output_done = true;
-                const unsigned scheduled = 1 + slot.index * injection_period;
-                std::cout << "packet," << streams << ',' << stalls << ',' << injection_period << ','
-                          << lane << ',' << slot.index << ',' << slot.mode << ',' << slot.sink << ','
-                          << slot.accepted << ',' << slot.started << ',' << cycles << ','
-                          << (injection_period ? scheduled : slot.accepted) << '\n';
+                if (raw_fps) {
+                    slot.frame_bytes += slot.sink;
+                    slot.frame_request_cycles = std::max(slot.frame_request_cycles, cycles - slot.accepted + 1);
+                    if ((slot.index + 1) % packets_per_frame == 0) {
+                        const unsigned frame = slot.index / packets_per_frame;
+                        std::cout << "raw_frame," << streams << ',' << stalls << ',' << injection_period << ','
+                                  << raw_fps << ',' << lane << ',' << frame << ',' << slot.frame_bytes << ','
+                                  << cycles << ',' << 1 + frame * injection_period << ','
+                                  << slot.frame_request_cycles << '\n';
+                        slot.frame_bytes = 0;
+                        slot.frame_request_cycles = 0;
+                    }
+                } else {
+                    const unsigned scheduled = 1 + slot.index * injection_period;
+                    std::cout << "packet," << streams << ',' << stalls << ',' << injection_period << ','
+                              << lane << ',' << slot.index << ',' << slot.mode << ',' << slot.sink << ','
+                              << slot.accepted << ',' << slot.started << ',' << cycles << ','
+                              << (injection_period ? scheduled : slot.accepted) << '\n';
+                }
             }
         }
         for (auto& slot : slots) {
@@ -169,16 +231,23 @@ static void replay(Vshared_stream_bank& dut, unsigned streams, bool stalls, unsi
             }
         }
         tick(dut);
-        require(cycles < 200000, "shared egress timed out");
+        require(cycles < (raw_fps ? 110000000u : 200000u), "shared egress timed out");
     }
     require(owner == -1 && !dut.out_valid, "shared packet failed to drain");
-    std::cout << "summary," << streams << ',' << stalls << ',' << injection_period << ','
+    std::cout << (raw_fps ? "raw_summary," : "summary,") << streams << ',' << stalls << ',' << injection_period << ','
               << cycles << ',' << done << ',' << sent_bytes << ',' << sink_wait << ',' << egress_idle << '\n';
 }
 
-int main() {
+int main(int argc, char** argv) {
     try {
         Vshared_stream_bank dut;
+        if (argc == 2 && std::string_view(argv[1]) == "hd") {
+            for (unsigned streams : {1u, 2u, 4u})
+                for (unsigned fps : {30u, 60u})
+                    replay(dut, streams, true, model_clock / fps, fps);
+            return 0;
+        }
+        if (argc != 1) return 2;
         for (unsigned streams : {1u, 2u, 4u}) {
             replay(dut, streams, false, 0);
             replay(dut, streams, true, 0);

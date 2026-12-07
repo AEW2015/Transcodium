@@ -71,8 +71,8 @@ def synthesize(args, directory):
     flow = ("read_verilog -sv " + " ".join(SOURCES) + "\n"
             f"hierarchy -check -top {TOP}\n"
             "proc\nflatten\nopt\nmemory -nomap\nopt\ncheck -assert\n"
-            "write_json coarse.json\ntechmap\nopt\nabc -lut 6\ncheck -assert\nscc -expect 0\n"
-            "write_json lut6.json\nsplitnets\nwrite_verilog -noattr -simple-lhs generic.v\n")
+            "write_json coarse.json\ntechmap\nopt\nabc -lut 6 -script \"+strash; if\"\n"
+            "check -assert\nscc -expect 0\nwrite_json lut6.json\nwrite_verilog -noattr -simple-lhs generic.v\n")
     (directory / "flow.ys").write_text(flow, encoding="ascii")
     subprocess.run([args.yosys, "-Q", "-q", "-s", "flow.ys"], cwd=directory, check=True)
     coarse = netlist_cells(directory / "coarse.json", TOP)
@@ -90,7 +90,7 @@ def synthesize(args, directory):
                   and cell not in ("$lut", "$mem_v2", "$scopeinfo")}
     if unexpected or mapped["$mem_v2"] != len(memories):
         raise ValueError(f"unexpected partial mapping: {unexpected}, {mapped}")
-    return {"logical_memories": memories,
+    return {"abc_mapping_script": "strash; if", "logical_memories": memories,
             "logical_memory_bits": sum(block["width"] * block["depth"] for block in memories),
             "lut6_excluding_memories": mapped["$lut"],
             "ff_bits_excluding_memories": sum(count for cell, count in mapped.items() if "DFF" in cell)}
@@ -101,17 +101,21 @@ def verify_netlist(args, directory, synthesis, expected):
     model = build_model(args, TOP, [synthesis / "generic.v", HERE / f"{TOP}_tb.cpp"], directory,
                         ("-Wno-DECLFILENAME", "-Wno-UNUSEDSIGNAL", "-Wno-WIDTH",
                          "-Wno-UNDRIVEN", "-Wno-UNOPTFLAT"))
-    replay = subprocess.run([str(model), str(directory), "quick"], capture_output=True, text=True)
+    scope = "full" if args.mapped_full_hd else "quick"
+    replay = subprocess.run([str(model), str(directory), scope], capture_output=True, text=True)
+    mapped_cycles = {row["fixture"]: int(row["cycles"]) for row in csv.DictReader(io.StringIO(replay.stdout))}
     count = 0
     for case in expected:
-        if case["fixture"].startswith("hd_"):
+        if not args.mapped_full_hd and case["fixture"].startswith("hd_"):
             continue
         path = directory / f"{case['fixture']}.jls"
-        if not path.is_file() or file_sha256(path) != case["encoded_sha256"]:
+        if (not path.is_file() or file_sha256(path) != case["encoded_sha256"] or
+                mapped_cycles.get(case["fixture"]) != case["cycles"]):
             return {"status": "failed", "exact_codestreams": count, "first_mismatch": case["fixture"],
-                    "replay_error": replay.stderr.strip() or None}
+                    "scope": scope, "replay_error": replay.stderr.strip() or None}
         count += 1
-    return {"status": "verified" if not replay.returncode else "failed", "exact_codestreams": count}
+    return {"status": "verified" if not replay.returncode else "failed", "scope": scope,
+            "exact_codestreams": count, "cycle_counts_matched": count}
 
 
 def main():
@@ -121,8 +125,11 @@ def main():
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--yosys", help="optional Yosys or yowasp-yosys executable")
     parser.add_argument("--quick", action="store_true", help="omit the full-HD fixtures")
+    parser.add_argument("--mapped-full-hd", action="store_true", help="also run full-HD on the mapped netlist")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.mapped_full_hd and (not args.yosys or args.quick):
+        parser.error("--mapped-full-hd requires --yosys and the full RTL run")
     versions = {"verilator": model_version(verilator_command(args, "--version")),
                 "ffmpeg": model_version([args.ffmpeg, "-version"])}
     with tempfile.TemporaryDirectory(prefix="transcodium-jpegls-") as temp:

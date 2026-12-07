@@ -18,13 +18,14 @@ The small cases exercise restart between frames, narrow rasters, runs and
 interruptions, entropy stuffing, and invalid descriptors.
 
 Yosys reports the logical context and line memories separately from generic
-LUT6 and flip-flop counts. The optional mapped replay compares seven short
-codestreams with the RTL and records its gate result in the same report.
-The recorded generic netlist fails bitstream equivalence at the column
-fixture. The cycle and reconstruction results in the report come from RTL.
+LUT6 and flip-flop counts. The verified direct LUT mapping uses 2,236 LUT6,
+202 flip-flops and 30,825 logical memory bits. All nine mapped codestreams,
+including both full-HD pictures, matched the RTL bytes and cycle counts.
+The report records the mapping script because
+the default ABC script failed the same replay in this tool build.
 All FPS values are projections from simulated cycle counts. The scope is
 one encoder lane, baseline grayscale, and default lossless presets.
 
 ```sh
-python3 codecs/jpeg-ls/test.py --ffmpeg ffmpeg --yosys yosys --output jpegls-rtl.json
+python3 codecs/jpeg-ls/test.py --mapped-full-hd --ffmpeg ffmpeg --yosys yosys --output jpegls-rtl.json
 ```

@@ -241,9 +241,10 @@
     "jpegls_entropy_bytes.sv": "a40504b8bba8bb7572044407c31fdc9187d6af90c5711e96abb8d79cbbcb0153",
     "jpegls_gray_encoder.sv": "d07fc7503e35d2185f857103a22b59afaf84c2c46c42850a9767d99215d5b716",
     "jpegls_gray_encoder_tb.cpp": "69362bf59d71496ae2e57427986865ae38971bacbd25596384a0e26010ef03be",
-    "test.py": "347ea86adb792a1e56279161fb1d3e90987b9130db7e6a8aaff84b86ede0311e"
+    "test.py": "38dcb4e845bda889f3820c3aa7e600f9f9ad189884921e7d35bc7dd2eaa15bb6"
   },
   "generic_synthesis": {
+    "abc_mapping_script": "strash; if",
     "logical_memories": [
       {
         "name": "$auto$proc_rom.cc:155:do_switch$371",
@@ -268,13 +269,13 @@
       }
     ],
     "logical_memory_bits": 30825,
-    "lut6_excluding_memories": 1987,
+    "lut6_excluding_memories": 2236,
     "ff_bits_excluding_memories": 202
   },
   "generic_netlist_verification": {
-    "status": "failed",
-    "exact_codestreams": 1,
-    "first_mismatch": "column",
-    "replay_error": "constant_run: missing stuffed bit after FF at 25"
+    "status": "verified",
+    "scope": "full",
+    "exact_codestreams": 9,
+    "cycle_counts_matched": 9
   }
 }

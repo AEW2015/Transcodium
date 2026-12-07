@@ -934,9 +934,796 @@
     "stream_framer.sv": "1b5caf19678dddc677b18044a10fbbe409717f0f658088c960fecf7fbf6aeb16",
     "packet_arbiter.sv": "9b4ecf6b518003c8173a5fa787d3a9e1fd69b918aab1c1897aacf5d5dec33a02",
     "shared_stream_bank.sv": "2b916ae74e06b2289f553fa32448e07065832c250dc7773f32b656566afc81bd",
-    "shared_stream_bank_tb.cpp": "5a00816f5749cbae371485a79a8c29a16a0a866660bf9e5aae5fae27567604e2",
+    "shared_stream_bank_tb.cpp": "22a55ce4bb1835acd1a0a61aa36e9ebd0916f5c2b7bb20dde153dd6a037fd4b3",
     "packet_vectors.hpp": "fa8b536439c977629d9912c2a8376984b0903cb3899f014f069390df2f1ca1f3",
-    "shared_benchmark.py": "045ae9cb62fcd7059bec6a184157f3c3c12d611c10911cab1fac2b62dcd65eb1"
+    "shared_benchmark.py": "38138cfa1ea37771c94d2fb290cdc3becc7e5d2a7f6cd3bbaadf6760d0d62051"
+  },
+  "raw_st2110_20": {
+    "size": [
+      1920,
+      1080
+    ],
+    "assumed_clock_hz": 200000000,
+    "offered_fps_per_lane": [
+      30,
+      60
+    ],
+    "egress_stall_pattern": "one unavailable cycle in thirteen",
+    "raster_layout": "10-bit YCbCr 4:2:2, five RTP packets per scanline",
+    "runs": [
+      {
+        "streams": 1,
+        "offered_fps_per_lane": 30,
+        "release_period_cycles": 6666666,
+        "elapsed_cycles_including_drain": 25738346,
+        "exact_packets": 21600,
+        "exact_rtp_bytes": 21168000,
+        "egress_backpressure_cycles": 1763794,
+        "ready_idle_cycles": 2590474,
+        "lanes": [
+          {
+            "lane": 0,
+            "frames": [
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 5738348,
+                "release_cycle": 1,
+                "latency_cycles": 5738348,
+                "max_packet_cycles": 1280
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 12405015,
+                "release_cycle": 6666667,
+                "latency_cycles": 5738349,
+                "max_packet_cycles": 1280
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 19071681,
+                "release_cycle": 13333333,
+                "latency_cycles": 5738349,
+                "max_packet_cycles": 1280
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 25738346,
+                "release_cycle": 19999999,
+                "latency_cycles": 5738348,
+                "max_packet_cycles": 1280
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 30.0,
+            "deadline_misses": 0,
+            "max_latency_cycles": 5738349,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          }
+        ]
+      },
+      {
+        "streams": 1,
+        "offered_fps_per_lane": 60,
+        "release_period_cycles": 3333333,
+        "elapsed_cycles_including_drain": 22953393,
+        "exact_packets": 21600,
+        "exact_rtp_bytes": 21168000,
+        "egress_backpressure_cycles": 1763793,
+        "ready_idle_cycles": 19748,
+        "lanes": [
+          {
+            "lane": 0,
+            "frames": [
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 5738348,
+                "release_cycle": 1,
+                "latency_cycles": 5738348,
+                "max_packet_cycles": 1280
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 11476696,
+                "release_cycle": 3333334,
+                "latency_cycles": 8143363,
+                "max_packet_cycles": 1280
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 17215045,
+                "release_cycle": 6666667,
+                "latency_cycles": 10548379,
+                "max_packet_cycles": 1280
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22953393,
+                "release_cycle": 10000000,
+                "latency_cycles": 12953394,
+                "max_packet_cycles": 1280
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 34.85323,
+            "deadline_misses": 4,
+            "max_latency_cycles": 12953394,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          }
+        ]
+      },
+      {
+        "streams": 2,
+        "offered_fps_per_lane": 30,
+        "release_period_cycles": 6666666,
+        "elapsed_cycles_including_drain": 45864001,
+        "exact_packets": 43200,
+        "exact_rtp_bytes": 42336000,
+        "egress_backpressure_cycles": 3528000,
+        "ready_idle_cycles": 1,
+        "lanes": [
+          {
+            "lane": 0,
+            "frames": [
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 11465806,
+                "release_cycle": 1,
+                "latency_cycles": 11465806,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22931806,
+                "release_cycle": 6666667,
+                "latency_cycles": 16265140,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 34397806,
+                "release_cycle": 13333333,
+                "latency_cycles": 21064474,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45863806,
+                "release_cycle": 19999999,
+                "latency_cycles": 25863808,
+                "max_packet_cycles": 2557
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 17.44287,
+            "deadline_misses": 4,
+            "max_latency_cycles": 25863808,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          },
+          {
+            "lane": 1,
+            "frames": [
+              {
+                "fps": 30,
+                "lane": 1,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 11466001,
+                "release_cycle": 1,
+                "latency_cycles": 11466001,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 30,
+                "lane": 1,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22932001,
+                "release_cycle": 6666667,
+                "latency_cycles": 16265335,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 30,
+                "lane": 1,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 34398001,
+                "release_cycle": 13333333,
+                "latency_cycles": 21064669,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 30,
+                "lane": 1,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45864001,
+                "release_cycle": 19999999,
+                "latency_cycles": 25864003,
+                "max_packet_cycles": 2557
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 17.44287,
+            "deadline_misses": 4,
+            "max_latency_cycles": 25864003,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          }
+        ]
+      },
+      {
+        "streams": 2,
+        "offered_fps_per_lane": 60,
+        "release_period_cycles": 3333333,
+        "elapsed_cycles_including_drain": 45864001,
+        "exact_packets": 43200,
+        "exact_rtp_bytes": 42336000,
+        "egress_backpressure_cycles": 3528000,
+        "ready_idle_cycles": 1,
+        "lanes": [
+          {
+            "lane": 0,
+            "frames": [
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 11465806,
+                "release_cycle": 1,
+                "latency_cycles": 11465806,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22931806,
+                "release_cycle": 3333334,
+                "latency_cycles": 19598473,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 34397806,
+                "release_cycle": 6666667,
+                "latency_cycles": 27731140,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45863806,
+                "release_cycle": 10000000,
+                "latency_cycles": 35863807,
+                "max_packet_cycles": 2557
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 17.44287,
+            "deadline_misses": 4,
+            "max_latency_cycles": 35863807,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          },
+          {
+            "lane": 1,
+            "frames": [
+              {
+                "fps": 60,
+                "lane": 1,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 11466001,
+                "release_cycle": 1,
+                "latency_cycles": 11466001,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 60,
+                "lane": 1,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22932001,
+                "release_cycle": 3333334,
+                "latency_cycles": 19598668,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 60,
+                "lane": 1,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 34398001,
+                "release_cycle": 6666667,
+                "latency_cycles": 27731335,
+                "max_packet_cycles": 2557
+              },
+              {
+                "fps": 60,
+                "lane": 1,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45864001,
+                "release_cycle": 10000000,
+                "latency_cycles": 35864002,
+                "max_packet_cycles": 2557
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 17.44287,
+            "deadline_misses": 4,
+            "max_latency_cycles": 35864002,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          }
+        ]
+      },
+      {
+        "streams": 4,
+        "offered_fps_per_lane": 30,
+        "release_period_cycles": 6666666,
+        "elapsed_cycles_including_drain": 91728001,
+        "exact_packets": 86400,
+        "exact_rtp_bytes": 84672000,
+        "egress_backpressure_cycles": 7056000,
+        "ready_idle_cycles": 1,
+        "lanes": [
+          {
+            "lane": 0,
+            "frames": [
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22931416,
+                "release_cycle": 1,
+                "latency_cycles": 22931416,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45863416,
+                "release_cycle": 6666667,
+                "latency_cycles": 39196750,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 68795416,
+                "release_cycle": 13333333,
+                "latency_cycles": 55462084,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 0,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 91727416,
+                "release_cycle": 19999999,
+                "latency_cycles": 71727418,
+                "max_packet_cycles": 5114
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 8.72144,
+            "deadline_misses": 4,
+            "max_latency_cycles": 71727418,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          },
+          {
+            "lane": 1,
+            "frames": [
+              {
+                "fps": 30,
+                "lane": 1,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22931611,
+                "release_cycle": 1,
+                "latency_cycles": 22931611,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 1,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45863611,
+                "release_cycle": 6666667,
+                "latency_cycles": 39196945,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 1,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 68795611,
+                "release_cycle": 13333333,
+                "latency_cycles": 55462279,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 1,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 91727611,
+                "release_cycle": 19999999,
+                "latency_cycles": 71727613,
+                "max_packet_cycles": 5114
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 8.72144,
+            "deadline_misses": 4,
+            "max_latency_cycles": 71727613,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          },
+          {
+            "lane": 2,
+            "frames": [
+              {
+                "fps": 30,
+                "lane": 2,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22931806,
+                "release_cycle": 1,
+                "latency_cycles": 22931806,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 2,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45863806,
+                "release_cycle": 6666667,
+                "latency_cycles": 39197140,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 2,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 68795806,
+                "release_cycle": 13333333,
+                "latency_cycles": 55462474,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 2,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 91727806,
+                "release_cycle": 19999999,
+                "latency_cycles": 71727808,
+                "max_packet_cycles": 5114
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 8.72144,
+            "deadline_misses": 4,
+            "max_latency_cycles": 71727808,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          },
+          {
+            "lane": 3,
+            "frames": [
+              {
+                "fps": 30,
+                "lane": 3,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22932001,
+                "release_cycle": 1,
+                "latency_cycles": 22932001,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 3,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45864001,
+                "release_cycle": 6666667,
+                "latency_cycles": 39197335,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 3,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 68796001,
+                "release_cycle": 13333333,
+                "latency_cycles": 55462669,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 30,
+                "lane": 3,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 91728001,
+                "release_cycle": 19999999,
+                "latency_cycles": 71728003,
+                "max_packet_cycles": 5114
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 8.72144,
+            "deadline_misses": 4,
+            "max_latency_cycles": 71728003,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          }
+        ]
+      },
+      {
+        "streams": 4,
+        "offered_fps_per_lane": 60,
+        "release_period_cycles": 3333333,
+        "elapsed_cycles_including_drain": 91728001,
+        "exact_packets": 86400,
+        "exact_rtp_bytes": 84672000,
+        "egress_backpressure_cycles": 7056000,
+        "ready_idle_cycles": 1,
+        "lanes": [
+          {
+            "lane": 0,
+            "frames": [
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22931416,
+                "release_cycle": 1,
+                "latency_cycles": 22931416,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45863416,
+                "release_cycle": 3333334,
+                "latency_cycles": 42530083,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 68795416,
+                "release_cycle": 6666667,
+                "latency_cycles": 62128750,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 0,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 91727416,
+                "release_cycle": 10000000,
+                "latency_cycles": 81727417,
+                "max_packet_cycles": 5114
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 8.72144,
+            "deadline_misses": 4,
+            "max_latency_cycles": 81727417,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          },
+          {
+            "lane": 1,
+            "frames": [
+              {
+                "fps": 60,
+                "lane": 1,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22931611,
+                "release_cycle": 1,
+                "latency_cycles": 22931611,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 1,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45863611,
+                "release_cycle": 3333334,
+                "latency_cycles": 42530278,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 1,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 68795611,
+                "release_cycle": 6666667,
+                "latency_cycles": 62128945,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 1,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 91727611,
+                "release_cycle": 10000000,
+                "latency_cycles": 81727612,
+                "max_packet_cycles": 5114
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 8.72144,
+            "deadline_misses": 4,
+            "max_latency_cycles": 81727612,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          },
+          {
+            "lane": 2,
+            "frames": [
+              {
+                "fps": 60,
+                "lane": 2,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22931806,
+                "release_cycle": 1,
+                "latency_cycles": 22931806,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 2,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45863806,
+                "release_cycle": 3333334,
+                "latency_cycles": 42530473,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 2,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 68795806,
+                "release_cycle": 6666667,
+                "latency_cycles": 62129140,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 2,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 91727806,
+                "release_cycle": 10000000,
+                "latency_cycles": 81727807,
+                "max_packet_cycles": 5114
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 8.72144,
+            "deadline_misses": 4,
+            "max_latency_cycles": 81727807,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          },
+          {
+            "lane": 3,
+            "frames": [
+              {
+                "fps": 60,
+                "lane": 3,
+                "frame": 0,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 22932001,
+                "release_cycle": 1,
+                "latency_cycles": 22932001,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 3,
+                "frame": 1,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 45864001,
+                "release_cycle": 3333334,
+                "latency_cycles": 42530668,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 3,
+                "frame": 2,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 68796001,
+                "release_cycle": 6666667,
+                "latency_cycles": 62129335,
+                "max_packet_cycles": 5114
+              },
+              {
+                "fps": 60,
+                "lane": 3,
+                "frame": 3,
+                "rtp_bytes": 5292000,
+                "completed_cycle": 91728001,
+                "release_cycle": 10000000,
+                "latency_cycles": 81728002,
+                "max_packet_cycles": 5114
+              }
+            ],
+            "delivered_fps_at_assumed_200mhz": 8.72144,
+            "deadline_misses": 4,
+            "max_latency_cycles": 81728002,
+            "exact_visible_component_samples": 16588800,
+            "mismatches": 0
+          }
+        ]
+      }
+    ]
   },
   "generic_synthesis": [
     {

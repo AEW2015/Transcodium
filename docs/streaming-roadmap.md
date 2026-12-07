@@ -15,19 +15,32 @@ SCU200 is the first hardware control because it has independently decoded AVC/HE
 
 ## Review of remote branch heads
 
-The review used the seven GitHub heads below. Ahead and behind counts are relative to `main` at `6d5f0a0`.
+The review used the seven GitHub branch heads below, refreshed on December 7, 2026.
+Ahead and behind counts are relative to `main` at `6d5f0a0`.
 
 | Branch and head | Behind / ahead | Relevant evidence |
 | --- | --- | --- |
 | [main · 6d5f0a0](https://github.com/AEW2015/Transcodium/tree/6d5f0a0c8a3668e7fbbe89c57b8f41f4401c36e4) | 0 / 0 | SCU200 one-stream UHD30 → HD30 HEVC and ProRes controls. Grain-heavy ProRes reached 23.153 FPS. Agilex 5 HEVC → AV1 averaged 30 FPS over 18,000 pictures with nine missed deadlines via PIO. |
 | [feat/agilex5-codec-kernels · 284101f](https://github.com/AEW2015/Transcodium/tree/284101ff8f1484f5e4a7d31c260a120ba442d761) | 5 / 0 | Ancestor containing shared Quartus/replay source, codec kernels, and PCIe integration. |
-| [hawkeye-hardware-plan · 0c83e91](https://github.com/AEW2015/Transcodium/tree/0c83e91d5d9a3d4021da8dc52a17e0f36bcfab80) | 1 / 105 | Native and diagnostic ProRes, AVC, HEVC and AV1 routes with independent decode and quality evidence. A HEVC → 1080p AV1 BAR0 run delivered 19,200 pictures at 32 FPS. The image has timing violations and the ten-minute DMA gate is open. |
-| [lattice · 31ff042](https://github.com/AEW2015/Transcodium/tree/31ff0427a46a6bdef3b85026e2af4001e6c2246e) | 0 / 16 | Avant-E ProRes → AVC PCM passed 600 synthetic pictures at 20 FPS over FT601. Camera replay mismatches and AV1 slice failures remain open. FT601 uses a board-specific USB FIFO interface. |
+| [hawkeye-hardware-plan · 7208680](https://github.com/AEW2015/Transcodium/tree/7208680763ae1f0034117bac403315ca72912259) | 1 / 125 | Native and diagnostic ProRes, AVC, HEVC and AV1. The P9 HEVC octet model delivered 32.05 FPS with two matching decoders. The ProRes → AV1 V4 routed image still has setup violations and its 24,000-picture board gate is open. |
+| [lattice · 5fe8442](https://github.com/AEW2015/Transcodium/tree/5fe84424e7585f9d38f58c40fb0101850a9de19c) | 0 / 22 | The corrected Avant-E ProRes → AV1 diagnostic matched 27 outputs and both decoders on the board. The burst FT601 model met the 30 FPS service budget on all 24 camera fixtures. Physical cadence and routing must be rechecked for the burst profile. |
 | [scu200-fpga-transcode-architectures · 6b1e430](https://github.com/AEW2015/Transcodium/tree/6b1e430b54b2456a7527865dcdab995ea99c9de7) | 0 / 12 | ProRes → restricted AV1 sustained two independent streams at 60 FPS for 30 minutes and four at 30 FPS for 60 minutes with a RAM sink. The four-stream hour on a synchronous disk sink averaged 30 FPS per stream with 3,384–3,394 misses per stream against 100 ms. |
 | [scu200-hardware-plan · a1a49ba](https://github.com/AEW2015/Transcodium/tree/a1a49ba64a8500d2524d84d37b612ec99255ea96) | 1 / 7 | Rebuilt ProRes 4K30 evidence and separate AVC diagnostics including UART hardware work and PCIe full-shell synthesis. |
 | [scu200-source-review · 58a7d4d](https://github.com/AEW2015/Transcodium/tree/58a7d4d7683a0cf72eb44655beb04bfaee5032ad) | 2 / 0 | Ancestor containing SCU200 capture and AV1 verification work. |
 
 `main` is the base for the [portable Verilator prototypes](../streaming/README.md). The diverged board branches supply comparison data and capture inputs. SCU200's AV1 quality and HawkEye's PCM bitrate and declared-level limits warrant explicit gates alongside decode success.
+
+The refreshed HawkEye V4 fit uses 69,376 ALMs, 229 M20Ks and 129 DSPs.
+Worst setup slack remains −0.349 ns. The restricted DC AV1 model averages
+6.34 VMAF on the high-detail fixture at 1.43 Mb/s. Its matching decoders
+verify reconstruction agreement, and the low source-relative score keeps
+spatial quality a priority. [V4 timing](https://github.com/AEW2015/Transcodium/blob/7208680763ae1f0034117bac403315ca72912259/benchmarks/hawkeye/prores-av1-1080-native-readback-verify-v4-fit.json) · [V4 quality](https://github.com/AEW2015/Transcodium/blob/7208680763ae1f0034117bac403315ca72912259/benchmarks/hawkeye/prores-av1-1080-native-high-detail-model-quality.json)
+
+The recorded Avant-E camera board run delivered 10.97 FPS over its existing
+FT601 path. The burst model completed its 24 camera pictures in 3.10–3.30
+million cycles per picture in full-output-drain mode at the 100 MHz reference.
+That comparison prioritizes physical ingress and egress when the board work
+resumes. [Avant-E replay and timing evidence](https://github.com/AEW2015/Transcodium/blob/5fe84424e7585f9d38f58c40fb0101850a9de19c/boards/avant-e/quality-rtl-results.json)
 
 The [format evidence index](../benchmarks/streaming/README.md) tracks coverage and remaining gaps for every listed codec and transport.
 

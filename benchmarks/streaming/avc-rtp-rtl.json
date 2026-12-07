@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "profile": "RFC 6184 single-NAL and FU-A, packetization mode 1",
+  "offered_fps": 30,
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "results": [
+    {
+      "max_rtp_payload_bytes": 256,
+      "directed": {
+        "exact_packets": 71,
+        "input_nals": 8,
+        "input_nal_bytes": 16790,
+        "rtp_bytes": 17772,
+        "cycles": 25820,
+        "worst_nal_cycles": 23001,
+        "rtp_bytes_per_cycle": 0.688304,
+        "rtp_mbps_at_assumed_clock": {
+          "100": 550.643,
+          "200": 1101.286
+        },
+        "rtl_wire_sha256_with_packet_lengths": "525e70dca92042e6942ccb66c41701d3c5cad5958a7ddea444d24aec33ac8ac0"
+      },
+      "media": {
+        "exact_packets": 1027,
+        "input_nals": 118,
+        "input_nal_bytes": 239192,
+        "rtp_bytes": 253391,
+        "cycles": 368157,
+        "worst_nal_cycles": 17624,
+        "rtp_bytes_per_cycle": 0.688269,
+        "rtp_mbps_at_assumed_clock": {
+          "100": 550.615,
+          "200": 1101.23
+        },
+        "rtl_wire_sha256_with_packet_lengths": "4533b84befc5717e73a0da6dd6df236e2ce4a2e06015ae813b6bdbd164ebc753"
+      },
+      "generic_synthesis": {
+        "status": "mapped",
+        "lut6_excluding_memories": 463,
+        "flip_flop_bits_excluding_memories": 256,
+        "logical_memory_bits": 0,
+        "logical_memories": []
+      }
+    },
+    {
+      "max_rtp_payload_bytes": 1100,
+      "directed": {
+        "exact_packets": 25,
+        "input_nals": 8,
+        "input_nal_bytes": 22698,
+        "rtp_bytes": 23036,
+        "cycles": 33614,
+        "worst_nal_cycles": 22174,
+        "rtp_bytes_per_cycle": 0.68531,
+        "rtp_mbps_at_assumed_clock": {
+          "100": 548.248,
+          "200": 1096.496
+        },
+        "rtl_wire_sha256_with_packet_lengths": "f14f061bb174f5d7bb951e3d1446d173d90d2598677cfc9c341e2bd1c3f66bba"
+      },
+      "media": {
+        "exact_packets": 310,
+        "input_nals": 118,
+        "input_nal_bytes": 239192,
+        "rtp_bytes": 243347,
+        "cycles": 355053,
+        "worst_nal_cycles": 16983,
+        "rtp_bytes_per_cycle": 0.685382,
+        "rtp_mbps_at_assumed_clock": {
+          "100": 548.306,
+          "200": 1096.611
+        },
+        "rtl_wire_sha256_with_packet_lengths": "c631026eb8f64f113ef39d0a2c435ada24497d42c3385912163e82027ee48dd3"
+      },
+      "stock_receiver": {
+        "decoded_frames": 24,
+        "exact": true,
+        "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+      },
+      "generic_synthesis": {
+        "status": "mapped",
+        "lut6_excluding_memories": 460,
+        "flip_flop_bits_excluding_memories": 256,
+        "logical_memory_bits": 0,
+        "logical_memories": []
+      }
+    }
+  ],
+  "source_sha256": {
+    "stream_framer.sv": "1b5caf19678dddc677b18044a10fbbe409717f0f658088c960fecf7fbf6aeb16",
+    "avc_rtp_packetizer.sv": "18b6dbec5afb2848f65c82e381dc92da9616dbb0b7d630e35affc1a93a27f936",
+    "avc_rtp_packetizer_tb.cpp": "20621f426139f1ac42a9e36dade9b4682656d2eec9ceeff9a66ef0c674c06e5a",
+    "verilator_time.cpp": "987dc030a72346eb4156697ed902b3db72850400354840a3a190da398742a30b",
+    "avc_rtp_benchmark.py": "a80ea4203b5f7ec323c805079e7cff5e6a0852d446b380f61fa4d7eac6a0f5c0",
+    "interop.py": "52a159d80e6dc8d5b517782b1e4c344de75b87d33c9a40b33042dbf893c2f55b"
+  }
+}
