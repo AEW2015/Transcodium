@@ -2,6 +2,7 @@
 """Score one HawkEye 1080p paced replay from measured host timestamps."""
 
 import argparse
+from bisect import bisect_right
 import hashlib
 import json
 import math
@@ -35,6 +36,10 @@ def score(trace, manifest, fps, seconds, playout_ns, queue_capacity, group_pictu
     group_pictures = len(fixture) if group_pictures is None else group_pictures
     require(6 <= group_pictures <= len(fixture), "qualification needs at least six approved pictures per group")
     expected = fixture[:group_pictures]
+    distinct_inputs = len({frame["input_sha256"] for frame in expected})
+    distinct_outputs = len({frame["output_sha256"] for frame in expected})
+    require(min(distinct_inputs, distinct_outputs) >= 6,
+            "qualification needs at least six distinct input and output access units")
     expected_count = fps * seconds
     require(len(frames) == expected_count, f"expected {expected_count} completed frames, got {len(frames)}")
     require(expected[0].get("random_access", True) and expected[0]["keyframe"] and
@@ -88,13 +93,19 @@ def score(trace, manifest, fps, seconds, playout_ns, queue_capacity, group_pictu
     cadence = (expected_count - 1) * NS_PER_SECOND / (completed[-1] - completed[0])
     require(header["drained_ns"] >= completed[-1] and header["outstanding_at_drain"] == 0,
             "host drain did not verify empty queues")
+    backlog_at_minute_end = []
+    for released in range(60 * fps, expected_count + 1, 60 * fps):
+        boundary = start + released * NS_PER_SECOND // fps
+        backlog_at_minute_end.append(released - bisect_right(completed, boundary, hi=released))
     passed = (seconds == 600 and late == 0 and high_water <= queue_capacity and cadence > 30 and
               header["transport"] == "pcie-dma" and header["routed_timing_pass"] is True)
     return {"qualified": passed, "completed_pictures": expected_count, "scheduled_fps": fps,
-            "fixture_group_pictures": group_pictures,
+            "fixture_group_pictures": group_pictures, "distinct_input_access_units": distinct_inputs,
+            "distinct_output_access_units": distinct_outputs,
             "measured_first_to_last_fps": cadence, "deadline_misses": late, "playout_budget_ns": playout_ns,
             "queue_capacity": queue_capacity, "peak_scheduled_backlog": high_water,
             "peak_backlog_by_minute": list(backlog_by_minute.values()),
+            "backlog_at_minute_end": backlog_at_minute_end,
             "latency_ns": {"median": percentile(latencies, .5), "p99": percentile(latencies, .99),
                            "maximum": max(latencies)},
             "stage_p99_ns": {"release_to_uploaded": percentile(upload_times, .99),

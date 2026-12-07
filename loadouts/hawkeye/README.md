@@ -33,6 +33,8 @@ python3 verify_paced_trace.py "$TRACE_JSONL" "$FIXTURE_MANIFEST" \
 
 The JSONL header supplies `scheduled_fps`, `output_size`, `persona_id`, `release_clock`, `start_ns`, `drained_ns`, `outstanding_at_drain`, `transport`, and `routed_timing_pass`. Each subsequent line records one picture’s `sequence`, `fixture_index`, `pts`, `dts`, `input_sha256`, `input_bytes`, `output_sha256`, `output_bytes`, `scheduled_release_ns`, `uploaded_ns`, `submitted_ns`, `fenced_ns`, and `host_complete_ns`. Timestamps for the host stages share `CLOCK_MONOTONIC`. PTS and DTS use time base `1/fps` for this replay.
 
+The score records distinct input and output access units, peak due backlog within each minute, and unfinished pictures at each full minute boundary. Use the backlog observations and the verified final drain to check for accumulation during the run. Check distinct decoded pictures with the independent decoder.
+
 The verifier checks output identity, picture order and host timing. It reports cadence, deadline misses, backlogs per minute, stage latencies and transferred bytes. A qualifying receipt requires evidence that the traced run used PCIe DMA and the fitted image passed routed timing. Keep the board transcript and fit receipt with the trace. [Hardware acceptance criteria](../../docs/hawkeye-hardware-demo-plan.md#pass-criteria-and-demo-evidence)
 
 ## Partial image verification
