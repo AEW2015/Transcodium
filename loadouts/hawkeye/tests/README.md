@@ -32,7 +32,7 @@ python3 "$REPO/loadouts/hawkeye/tests/score_output_quality.py" \
   --expect-decoded-sha256 "$FROZEN_RECONSTRUCTION_SHA256" > "$QUALITY_JSON"
 ```
 
-Use `--require-identical` on all-I_PCM outputs to require exact visible samples after normalization. For production compression experiments, pass `--min-vmaf-mean 90 --min-vmaf-p05 85 --max-elementary-bps "$BITRATE_LIMIT"` to check the proposed release target for one clip. The scorer prints the measured results and exits with a failure when a requested check fails.
+Use `--require-identical` on all-I_PCM outputs to require exact visible samples after normalization. For full-encoder qualification, pass `--min-vmaf-mean 90 --min-vmaf-p05 85 --max-elementary-bps "$BITRATE_LIMIT"` for each held-out clip at its declared bitrate. The scorer prints the measured results and exits with a failure when a requested check fails.
 
 Pass `--quality-ffmpeg "$FFMPEG"` to `run_unit_models.py` to regenerate the pinned HEVC → AV1 1080p and UHD quality receipts from the committed synthetic fixtures. This uses FFmpeg with dav1d, libaom and libvmaf, plus NumPy for integer area scaling. It checks both decoder hashes, the normalized reference hash, the byte count, and measured metric bounds against the physical baseline. The 1440p command uses the archived 24-picture board capture.
 

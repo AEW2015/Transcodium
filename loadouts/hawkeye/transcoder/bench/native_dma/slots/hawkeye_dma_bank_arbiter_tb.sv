@@ -293,6 +293,47 @@ module hawkeye_dma_bank_arbiter_tb;
         memory_response.bvalid = 0;
         #1;
         if (!protocol_fault || idle) $fatal(1, "fault cleared without a coordinated reset");
+        // With a full queue, retire the old head and accept only the
+        // replacement AW. The tail slot may hold its new ID before W
+        // arrives, without publishing it ahead of older B responses.
+        bounce_reset();
+        memory_response.awready = 1;
+        memory_response.wready = 1;
+        base_request.bready = 1;
+        base_write_pair(64'h1000, 7'h13, 256'h12);
+        check_base_write_pair(64'h1000, 256'h12);
+        step();
+        base_write_pair(64'h1020, 7'h42, 256'h34);
+        check_base_write_pair(64'h1020, 256'h34);
+        step();
+        base_write_pair(64'h1040, 7'h71, 256'h56);
+        memory_response.wready = 0;
+        write_return(0, 7'h13, 0, 1);
+        if (!base_response.awready || base_response.wready)
+            $fatal(1, "full-queue replacement did not accept AW alone");
+        step();
+        base_request.awvalid = 0;
+        base_request.awid = 7'h00;
+        write_return(0, 7'h42, 2, 1);
+        if (base_response.wready)
+            $fatal(1, "replacement W accepted while stopped");
+        step();
+        memory_response.bvalid = 0;
+        @(posedge clk);
+        @(negedge clk);
+        memory_response.wready = 1;
+        #1;
+        if (!base_response.wready || protocol_fault)
+            $fatal(1, "replacement W did not resume after both old B replies");
+        step();
+        base_request.wvalid = 0;
+        write_return(0, 7'h71, 0, 1);
+        step();
+        memory_response.bvalid = 0;
+        #1;
+        if (!idle || protocol_fault) $fatal(1, "split full-depth write did not drain");
+        $display("BANK_SPLIT_FULL_PASS");
+
         $display("HAWKEYE_DMA_BANK_ARBITER_PASS independent AW and W, interleaved returns, original IDs, stalls, credits and fault isolation");
         $finish;
     end

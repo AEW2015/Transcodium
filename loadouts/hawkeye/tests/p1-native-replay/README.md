@@ -25,4 +25,6 @@ For the registered read-head candidate, prepare `prores-av1-1080p-native-read-he
 
 For the V2 follow-up, prepare `prores-av1-1080p-native-link-pio-v2` and pass `--profile link-pio-v2` before `run` or `lint`. It reuses the same pinned 40 Hz fixture, encoded and decoded oracles, and 72 event timestamps. [V2 model receipt](../../quartus/prores-av1-1080p-native-link-pio-v2/model-comparison.json)
 
+Prepare `prores-av1-1080p-native-bar-write-id-v3` and select `--profile bar-write-id-v3` to replay the split BAR completion path and Bank A write-ID capture. All 24 encoded outputs, both decoder hashes and all 72 model timestamps matched V2. [V3 model receipt](../../quartus/prores-av1-1080p-native-bar-write-id-v3/model-comparison.json) · [BAR completion test](../p1-bar-completion/README.md)
+
 The model delivered 39.733 fps from first to last acknowledgement and 39.920 fps between equivalent positions in successive groups. Worst release-to-host latency was 41.360 ms. All 24 pictures exceeded 25 ms and met the separate 50 ms budget. These are model measurements. [Archived model receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-rtl.json) · [Routed timing receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-fit.json)
