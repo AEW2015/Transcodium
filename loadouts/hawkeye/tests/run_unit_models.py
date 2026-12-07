@@ -109,6 +109,13 @@ def main():
     for bench, marker, sources in cases:
         test(compiler, runtime, output, bench, marker, sources)
 
+    p2_directed = [sys.executable, "-B", str(HERE / "hevc-native-replay/directed/directed.py"),
+                   str(output / "p2-v5-directed"), "--iverilog", args.iverilog, "--vvp", args.vvp]
+    if args.ivl:
+        p2_directed.extend(["--ivl", ivl])
+    logged(p2_directed, output / "p2-v5-directed.log", output)
+    print("PASS P2 PCIe link loss, DMA retirement and PIO offer tests", flush=True)
+
     host_binary = output / "paced-two-slot-host-test"
     logged([args.cc, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-o", str(host_binary),
             str(HOST / "hawkeye_paced_two_slot.c"), str(HOST / "hawkeye_paced_two_slot_test.c")],
