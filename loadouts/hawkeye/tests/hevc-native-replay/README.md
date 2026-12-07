@@ -23,6 +23,8 @@ The follow-up separates C2H descriptor clearing from lease retirement and valida
 
 V3 preserves the accepted H2C request length for Completion checks and isolates the wide PIO read reply data register. Prepare `hevc-av1-1080p-native-lease-address-v3` and select `--profile 1080p-lease-address-v3`. The 24 outputs and all upload, fence and acknowledgement timestamps match V2. [V3 model and cycle-equivalence receipt](../../quartus/hevc-av1-1080p-native-lease-address-v3/model-comparison.json)
 
+V4 decouples the PCIe transmit packet data register from the shared issue enable and registers the Bank A read head metadata. Prepare `hevc-av1-1080p-native-lease-address-v4` and select `--profile 1080p-lease-address-v4`. The exact 24 outputs, stock decoder reconstructions, and all 72 native replay timestamps match V3. Routed timing is pending. [V4 model and directed receipt](../../quartus/hevc-av1-1080p-native-lease-address-v4/model-comparison.json)
+
 To verify an existing model capture and transcript:
 
 ```sh
