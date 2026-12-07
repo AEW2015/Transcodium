@@ -35,6 +35,7 @@ module prores_buffered_coeff_slice #(
     state_t state;
     (* ram_style = "block" *) logic [7:0] compressed [0:BUFFER_BYTES-1];
     logic [ADDR_BITS:0] write_cursor, read_cursor, slice_bytes;
+    logic [ADDR_BITS:0] committed_cursor;
     logic [BANK_BITS-1:0] saved_bank;
     logic [3:0] saved_width;
     logic [15:0] saved_y, saved_cb, saved_cr;
@@ -55,7 +56,15 @@ module prores_buffered_coeff_slice #(
     // byte while a new read can refill that slot. The BRAM
     // enable depends on registered occupancy and scratch availability.
     wire advance_read = !spill_valid || !read_valid;
-    wire request_byte = state == DECODE && advance_read && read_cursor < write_cursor;
+    // Narrow RAM ports can share a physical word even when their byte
+    // addresses differ. Publish complete aligned groups one cycle after
+    // writing them. The final partial group is safe once capture finishes.
+    wire complete_group = (read_cursor >> 4) < (committed_cursor >> 4);
+    wire capture_complete = committed_cursor == slice_bytes;
+    wire byte_available = STREAM_CAPTURE
+        ? complete_group || (capture_complete && read_cursor < committed_cursor)
+        : read_cursor < write_cursor;
+    wire request_byte = state == DECODE && advance_read && byte_available;
 
     assign start_ready = state == IDLE;
     wire feed_entropy = state == DECODE && write_cursor < slice_bytes;
@@ -140,6 +149,10 @@ module prores_buffered_coeff_slice #(
     end
 
     always_ff @(posedge clk) begin
+        if (start_valid && start_ready)
+            committed_cursor <= 0;
+        else
+            committed_cursor <= write_cursor;
         if (write_byte)
             compressed[write_cursor[ADDR_BITS-1:0]] <= in_data;
         if (request_byte)

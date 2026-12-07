@@ -1372,5 +1372,71 @@
         "verified_visible_samples": 6220800
       }
     }
+  },
+  "av11_scratch_commit_guard": {
+    "group_bytes": 16,
+    "commit_delay_cycles": 1,
+    "system_clock_mhz": 100,
+    "timing": {
+      "worst_setup_slack_ns": 0.084,
+      "worst_hold_slack_ns": 0.006,
+      "constraint_coverage_percent": 99.7507,
+      "timing_errors_by_corner": [
+        0,
+        0,
+        0
+      ]
+    },
+    "bitstream_sha256": "d30b103ca152ea26c8a1742bbe994050649bd4bee3a9f591b93da1d6c0d3169a",
+    "simulation": {
+      "generated_exact": 3,
+      "slow_link_camera_exact": 24,
+      "decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "max_extra_clocks": 220
+    },
+    "hardware": {
+      "usb_negotiated_mbps": 5000,
+      "generated": {
+        "completed": 3,
+        "exact": 2
+      },
+      "camera": {
+        "completed": 24,
+        "exact": 0
+      },
+      "decoder_rejections": 0,
+      "both_decoders_agreed": 27,
+      "maximum_sample_delta": {
+        "y": 1,
+        "cb": 3,
+        "cr": 3
+      },
+      "checkerboard": {
+        "picture": "control-02-32768",
+        "y": {
+          "differing_samples": 0,
+          "max_abs_error": 0
+        },
+        "cb": {
+          "differing_samples": 13440,
+          "max_abs_error": 1
+        },
+        "cr": {
+          "differing_samples": 13440,
+          "max_abs_error": 1
+        }
+      },
+      "first_boat_replay_chunk_bytes": [
+        8192,
+        16384,
+        32768
+      ],
+      "first_boat_capture_sha256": "f117a8a9f0c3b5d86da5a13190024febead1bf5173034ac3a8353d20d9bd1a82",
+      "unqualified_camera_round_trip_median_ms": 97.059,
+      "unqualified_camera_serial_replays_per_second": 11.052
+    }
   }
 }

@@ -430,6 +430,8 @@ radiantc boards/avant-e/build.tcl /tmp/build-avant-av11-diag "$REFERENCE" prores
 PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/av11_diag.py /tmp/avant-av11-camera --count 1
 ```
 
+For a full regression after changing the scratch RAM schedule, prepare the three generated pictures with `prores_fixture.py /tmp/avant-av11-generated --chunked` and replay both fixture directories with `av11_diag.py`. Each result must report `"exact": true`. Then run `stream_replay.py` on both directories with `--test-rejection --observe-host` to verify decoded pixels and measure round-trip latency. Add `--fps 30` to the camera replay to count deadline misses against the delivery target.
+
 Reproduce the FT601 receive-path limit with the same board reference used for Radiant.
 
 ```sh
