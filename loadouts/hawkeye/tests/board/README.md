@@ -39,6 +39,12 @@ python3 replay_bar0.py "$FIXTURE_MANIFEST" "$NEW_EVIDENCE_DIRECTORY" \
 
 Omit `--execute` to verify the fixture and binary and report the plan. Set up host resource permissions and PCI memory decoding through the site's procedure. This entry point produces serial PIO smoke evidence. Use the [paced trace verifier](../../verify_paced_trace.py) with the separate pacing transport when measuring a cadence target.
 
+## Output quality after replay
+
+Retain the exact encoded capture and the fixture's picture order. After the timed replay and drain, select one complete copy of each distinct source GOP for scoring. Decode the same bytes through both stock decoders and compare the visible planes against the frozen reconstruction. Use the source decoded and normalized to the output geometry as the source-relative reference. For all-I_PCM routes, also require every visible sample to match the pre-encoder surface.
+
+Attach the quality JSON to the same receipt as the timing trace. Record the image and capture hashes, the selected fixture pictures, the reference transform, both decoder versions and the elementary byte count for those pictures. Record host cadence and signaled stream timing separately. [Decoder choices and acceptance requirements](../../../../docs/hawkeye-hardware-demo-plan.md#output-quality-requirements) · [Exact comparison and metric commands](../README.md#decoded-output-quality)
+
 ## Offline tests
 
 ```sh
