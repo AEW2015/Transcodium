@@ -89,6 +89,8 @@ The retimed HEVC image reuses the registered ProRes packet reader and DDR span c
 
 The three serial stages give **0.407 fps**. The codec service interval corresponds to **22.02 fps**. A 3.15 MB access unit requires about 101 MB/s of output payload at 32 fps. The observed BAR0 fetch was 1.72 MB/s.
 
+The retimed AVC image also returned all six 1080p I_PCM pictures byte for byte, for 18,898,866 bytes. The matched FFmpeg reconstruction was exact. Upload averaged 575.451 ms, submission to fence took 45.383–45.430 ms, and fetch and release averaged 1,810.736 ms. The three serial stages give **0.411 fps**. The original clocks, SRAM image and farm PCIe state were restored. Worst setup and hold slack were −2.648 ns and −1.029 ns. [Retimed AVC per-picture results](physical-prores-avc-bar0.json)
+
 ## Native payload fit
 
 Quartus routed and assembled two fenced PCIe payload candidates. The first missed 250 MHz PCIe setup by **2.031 ns** from the H2C byte counter to the asynchronous write FIFO. Registering the H2C write reduced that miss to **1.427 ns**. The worst PCIe path now runs from the host source address to completion payload storage. The retime also reported −1.531 ns on Bank A setup and +0.015 ns worst hold. Physical bulk transfer testing requires a timing-qualified image. [First fit](native-payload-fit.json) · [Retimed fit](native-payload-retimed-fit.json)
@@ -97,9 +99,13 @@ Quartus routed and assembled two fenced PCIe payload candidates. The first misse
 
 The four-worker 1080p model replayed 12 exact held-out frames on a 32 fps schedule. At modeled 125 MHz codec and 200 MHz DDR clocks, the first-to-last completion rate was **31.994 fps**. All 12 met a 50 ms deadline. The replay checked concurrent upload and codec work, submission during an existing output lease, and rejection of stale releases. It used bounded DDR upload service and an immediate checked fetch followed by a 25 ms output lease. PCIe calibration and physical pacing remain open. [Two-slot model receipt](prores-av1-two-slot-rtl.json)
 
+Widening the AV1 raster link from four to eight samples per clock reduced the reader phase by about 1.51 ms on both fixtures. With a modeled 5 ms output lease and 40 Hz arrivals, worst arrival-to-fetch fell from 26.263 to 23.744 ms for the six held-out pictures and from 37.278 to 32.287 ms for the six high-detail pictures. All held-out pictures met 25 ms after the change. All six high-detail pictures exceeded it. Fenced NV12 surfaces, encoded bytes and independent AV1 decodes matched in all four runs. The experiment uses a modeled upload and an immediate checked fetch. [Matched raster-width comparison](prores-av1-raster-width-rtl.json)
+
 ## Larger-raster joined RTL
 
 The 1440p and UHD AV1 encoders accept four planar bytes per codec cycle. Joined simulations started from compressed access units and checked the fenced AV1 bytes and independently decoded planes. The HEVC cases used six access units from two closed I/P/P GOPs. The AVC case used six distinct native 1440p I_PCM IDRs. Both ProRes runs used six distinct UHD camera pictures and verified the intermediate native planar surface. The following timings use a 125 MHz codec and 200 MHz DDR model with 300 ns read and 80 ns write visibility. [Larger-raster model receipts](wide-av1-joined-rtl.json)
+
+A separate native UHD HEVC experiment used 24 pictures from eight closed I/P/P GOPs. The eight-sample AV1 input reduced worst serial codec time from **54.682 to 42.241 ms**, equivalent to **18.29 and 23.67 fps** for those service times. Both widths yielded identical AV1 bytes and matching dav1d and libaom output. The read and write fault checks also passed. This comparison uses modeled DDR and omits host transfers. [Matched UHD raster-width comparison](hevc-av1-uhd-raster-width-rtl.json)
 
 | Route | Output | Worst modeled submission to fence | Reciprocal of worst service time |
 | --- | --- | ---: | ---: |
