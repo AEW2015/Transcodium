@@ -28,6 +28,26 @@ and mean VMAF is 43.10. The lowest frame scores are 16.31 dB PSNR,
 0.720 SSIM and 0.00 VMAF. With 15 frames, the nearest-rank fifth percentile
 equals the minimum. Pooled PSNR uses the mean of the frame MSE values.
 
+### Matched-rate AV1 comparison
+
+The [matched comparison](matched-av1-quality.json) starts from the same
+independently decoded and scaled 15 reference pictures. The libaom realtime
+software control uses CPU setting 6, CRF 47 and a three-picture key interval.
+It stays within 3.12% of the board bitstream size. Both AV1 decoders agree
+within each output stream. The source-relative quality results apply to this
+short synthetic fixture and its declared operating point.
+
+| Output | Bitrate at 30 FPS | Pooled PSNR | Mean SSIM | Mean VMAF |
+| --- | ---: | ---: | ---: | ---: |
+| Archived Agilex 5 capture | 537.6 kb/s | 21.17 dB | 0.9071 | 43.10 |
+| libaom software control | 554.4 kb/s | 47.88 dB | 0.9947 | 96.51 |
+
+The report gives frame-by-frame scores and all rate-search attempts.
+
+```sh
+python3 benchmarks/agilex5/compare_av1.py --ffmpeg ffmpeg --output matched-av1-quality.json
+```
+
 ## Historical board measurements
 
 The Agilex 5 Modular ES lab ran one stream per test on December 4–5, 2026. Each row identifies the lab run and the SHA-256 prefix of its FPGA image.

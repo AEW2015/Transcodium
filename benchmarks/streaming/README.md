@@ -22,7 +22,9 @@ encoder choices, so compare the numbers within their declared operating point.
 The lossless rows require identical normalized samples. Lossy rows use pooled
 PSNR and the frame-level fifth percentile, plus mean SSIM. Use the
 [Agilex 5 archive](agilex5-quality.json) for a worked example of VMAF and
-two-decoder reconstruction verification on a real board output.
+two-decoder reconstruction verification on a real board output. The
+[matched-size AV1 comparison](../agilex5/matched-av1-quality.json) scores the
+same archived FPGA output and a libaom encode within 3.12% of its bitrate.
 
 | Target | Software control covered | Portable RTL or board evidence |
 | --- | --- | --- |
