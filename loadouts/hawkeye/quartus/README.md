@@ -20,6 +20,8 @@ The native UHD recipes retain a 3840 × 2160 raster. The original ProRes image m
 
 The eight-sample ProRes to UHD AV1 profile matches the same six outputs and reduces the mean physical codec fence from 57.812 to 45.372 ms. It retains the original Quartus assignment order and pins its six changed files. [Eight-sample UHD manifest](prores-av1-uhd-p8/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-prores-av1-uhd-p8-bar0.json)
 
+The eight-sample HEVC to UHD AV1 profile matches the same 24 outputs and reduces the mean physical codec fence from 73.50 to 60.50 ms. It retains the original assignment order and pins its seven changed files. [Eight-sample UHD HEVC manifest](hevc-av1-uhd-p8/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-av1-uhd-p8-jtag.json)
+
 Generate the board support projects with Quartus Prime Pro 26.3 build 114 and the pinned HawkEye submodule.
 
 ```sh
@@ -62,13 +64,14 @@ python3 prepare.py --profile hevc-hevc-1440p "$ASSET_DIRECTORY" "$HEVC_HEVC_1440
 python3 prepare.py --profile prores-av1-uhd "$ASSET_DIRECTORY" "$PRORES_AV1_UHD_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-uhd-p8 "$ASSET_DIRECTORY" "$PRORES_AV1_UHD_P8_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-uhd "$ASSET_DIRECTORY" "$HEVC_AV1_UHD_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-av1-uhd-p8 "$ASSET_DIRECTORY" "$HEVC_AV1_UHD_P8_BUILD_DIRECTORY"
 
 # Compile from a generated directory.
 cd "$AVC_BUILD_DIRECTORY"
 quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit
 ```
 
-All twenty relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the physical archives except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
+All twenty-one relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the physical archives except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
 
 | Original fitted image | Exact outputs | Worst setup slack | Worst hold slack |
 | --- | ---: | ---: | ---: |
@@ -89,5 +92,6 @@ All twenty relocated source trees passed board-top elaboration and matched their
 | [ProRes to AV1 at native UHD](../../../benchmarks/hawkeye/physical-prores-av1-uhd-bar0.json) | 6 | −4.900 ns | +0.015 ns |
 | [Eight-sample ProRes to AV1 at native UHD](../../../benchmarks/hawkeye/physical-prores-av1-uhd-p8-bar0.json) | 6 | −4.872 ns | +0.015 ns |
 | [HEVC to AV1 at native UHD](../../../benchmarks/hawkeye/physical-hevc-wide-jtag.json) | 24 | −3.342 ns | −1.054 ns |
+| [Eight-sample HEVC to AV1 at native UHD](../../../benchmarks/hawkeye/physical-hevc-av1-uhd-p8-jtag.json) | 24 | −3.288 ns | −1.056 ns |
 
 Clean-clone fits still need routed timing reports. [Host replay](../README.md) · [Hardware acceptance plan](../../../docs/hawkeye-hardware-demo-plan.md)

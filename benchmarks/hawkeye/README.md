@@ -42,6 +42,8 @@ The sixth source revision moves Bank B byte-lane selection into the admitted com
 
 The sixth base assembled and exported a static QDB. Bank B setup slack improved from **−1.705 to −1.584 ns** and its total negative slack fell from **−1,998.864 to −1,132.137 ns**. The PCIe user clock missed by **0.384 ns**, the PR bridge by **0.451 ns**, the codec clock by **0.121 ns**, and the Bank A core by **0.081 ns**. Hold, recovery, removal and pulse-width checks passed. The board playlist still requires timing closure. [Sixth common base routed checks](pr-common-v6-fit.json)
 
+The seventh base kept Bank B calibration and used Bank A for application traffic. The routed codec clock had **+0.215 ns** setup slack, Bank A core **+0.293 ns**, and the PR bridge **+3.936 ns**. The PCIe user clock still missed setup by **0.250 ns**. Worst hold, recovery, removal and minimum pulse-width slack were positive. The receipt records the three remaining PCIe paths. [Seventh common base routed checks](pr-common-v7-fit.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
@@ -84,6 +86,8 @@ The separate PIO host mock completed all 96 pictures in a real-clock three-secon
 The board returned all **96 exact outputs** on a **32 Hz** three-second BAR0 schedule. It delivered **32.01 fps** between the first and last host completions, with **zero 50 ms deadline misses** and a maximum observed latency of **40.05 ms**. The scheduled backlog reached **two pictures** against the one-picture diagnostic budget. Dav1d and libaom independently decoded all 96 outputs. The campaign verified the original clocks, SRAM and PCIe state after replay. [Three-second physical pacing receipt](physical-hevc-av1-1080-pio32-3s.json)
 
 The same board image returned all **19,200 exact 1080p outputs** over ten minutes at **32.000 fps**. It reused complete 24-picture groups from eight distinct UHD source pictures and delivered **33,056,000 encoded bytes**. Every output arrived within the declared 50 ms budget. Release-to-host latency was **24.95 ms** median, **40.19 ms** p99, and **48.44 ms** maximum. Peak backlog was **two** in every minute against the declared limit of one, and the host verified an empty queue at drain. Dav1d and libaom independently decoded every output to the expected I420 pixels. The original clocks, SRAM and PCIe state were restored. The replay used BAR0 PIO with bus master disabled. The image has timing violations and the ten-minute DMA gate remains open. [Ten-minute physical pacing receipt](physical-hevc-av1-1080-pio32-600s.json)
+
+In a separate native PCIe and DDR RTL model, a 16-byte decoder and 16 Bank A write reservations completed the same 24-picture group at **32.008 fps** on a 32 Hz release schedule. The worst release-to-acknowledgement interval was **25.054 ms**, peak backlog was one, and all outputs met 50 ms. Both independent decoders matched the physical fixture. The test checked exact-tag lease retirement and quarantine after a malformed PCIe completion. The new source awaits routed timing and board replay. [Native HEVC to AV1 model](hevc-av1-1080-native-decode16-rtl.json)
 
 ## AVC to AV1 flat-image replay
 
@@ -134,6 +138,8 @@ The two standalone AVC-input images each replayed six distinct native 1080p Cons
 
 Paired I_PCM ingress and a four-byte egress path reduced the worst modeled AVC → AVC fence time from **33.038 to 22.875 ms** with preloaded input. All six access units matched the board output and FFmpeg reconstruction. The candidate advances the AVC header sequence only after successful output publication. Startup and midstream fault tests drained and reproduced the exact subsequent outputs. [Matched AVC ingress and egress model](avc-avc-1080-paired-pcm-rtl.json)
 
+In a separate full native PCIe and DDR RTL replay, increasing the output write credits from four to eight improved first-to-last host delivery from **27.73 to 30.52 fps** for AVC → AVC and from **27.73 to 30.59 fps** for AVC → HEVC. Each six-picture test used a 32 Hz release schedule. Peak backlog fell from three to two and worst release-to-host latency fell from about 86.26 to 62.05 ms. All six still exceeded 50 ms. Both streams matched stock reconstruction. A write-verification fault inhibited output and released credits after drain, and the next submission using the same slot matched. [Native PCM output-credit comparison](avc-pcm-1080-native-egress-credits-rtl.json)
+
 The first HEVC-input images accepted the same 1,945-byte access unit that passed the HEVC → AV1 board run. HEVC → AVC reported `0x96` and HEVC → HEVC reported `0x97`, both Annex B framing failures before any output. The retimed candidates added a registered compressed-byte handoff and the verified static read preflight. Joined RTL matched the original outputs for six HEVC → AVC inputs and 15 HEVC → HEVC inputs. The playlist restored the initial clocks, SRAM image and farm PCIe state. [First HEVC input attempts](physical-hevc-pcm-first-attempt.json)
 
 The retimed HEVC → AVC image reported `0x92` on the same first access unit. Its Annex B status flags a malformed NAL header. JTAG reproduced the same failure on the same image, narrowing the investigation to the shared DDR and codec path. Both campaigns produced zero encoded pictures, passed all 50 samples on both SFP+ links and restored the initial clocks, SRAM image and farm PCIe state. TimeQuest reported −4.483 ns worst setup and −1.056 ns worst hold. [Retimed BAR0 and JTAG attempts](physical-hevc-avc-retimed-first-attempt.json)
@@ -151,6 +157,8 @@ The four-sample PCM path preserved six exact joined HEVC inputs for each of the 
 Overlapping adjacent coding-unit reads, doubling the supported decoder output word to 16 bytes, and reserving 16 reference lines across four ordered bursts reduced the worst native modeled service to **29.562 ms for AVC** and **29.561 ms for HEVC**. Each route matched all six access units across two distinct source reconstructions, with no modeled interval above 31.25 ms. The AVC capture matched FFmpeg, and the HEVC capture matched both FFmpeg and libde265. The tests used preloaded descriptors, a single modeled 256-bit DDR Bank A and 125/200 MHz clocks. Reference faults and output write faults drained without releasing corrupt output and restarted on the exact input. Routed timing and board replays remain open for these variants. [Matched reference-prefetch models](hevc-pcm-1080-reference-prefetch-rtl.json)
 
 The packed models with the registered DDR bridge matched all six outputs per route. With 16 write entries, both reached **30.552 ms** worst submission to fence. Reducing that pool to eight on the same packed AVC path raised worst service to **38.228 ms**. The output path stayed near **9.285 ms**. Fault tests withheld the failed output, drained issued responses and reproduced an exact IDR after reset. The fixture uses two distinct source reconstructions. Host transfers, timing and board cadence remain open. [Registered packed PCM model](hevc-pcm-1080-registered-packed-rtl.json)
+
+The native two-slot HEVC → AVC RTL replay returned **24 exact outputs** from eight distinct UHD pictures at **32.051 fps** on a 32 Hz release schedule. Peak backlog was two with zero 50 ms misses and **44.749 ms** worst release to acknowledgement. All 23 successor pictures entered the codec while the preceding output lease remained active. The native HEVC → HEVC model matched **six exact outputs** from two distinct pictures, with peak backlog two and a **42.855 ms** worst interval. Both streams matched stock reconstruction, and DMA fault tests verified quarantine. Routed timing and physical cadence remain open. [Native HEVC PCM cadence models](hevc-pcm-1080-native-duplex-rtl.json)
 
 ## Native payload fit
 
@@ -214,6 +222,8 @@ The board replayed 24 UHD HEVC access units from eight distinct source pictures 
 | 3840 × 2160 | 69–78 ms | 1,858 ms | 11,743 ms | 0.073 fps |
 
 At UHD, the mean fenced interval alone corresponds to 13.61 fps. The serial stage rates include the measured JTAG transfer intervals. TimeQuest reported worst setup and hold slack of −3.390 ns and −1.043 ns for 1440p and −3.342 ns and −1.054 ns for UHD. Routed timing closure and paced PCIe results remain open.
+
+The eight-sample native UHD image returned the same **24 exact outputs** from eight distinct source pictures. The mean codec fence fell from **73.50 to 60.50 ms**, equivalent to **16.53 fps** for that stage. Fenced times ranged from **57 to 67 ms**, and the full serial JTAG replay delivered **0.0715 fps**. Dav1d and libaom independently decoded the collected bitstream. Both SFP+ links passed 50 samples and the campaign verified restoration of the starting board and PCIe state. The 15 fps host-inclusive target remains open. [Eight-sample UHD HEVC board receipt](physical-hevc-av1-uhd-p8-jtag.json)
 
 ## ProRes to AV1 at 1440p on HawkEye
 
