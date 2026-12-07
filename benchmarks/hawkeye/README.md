@@ -215,6 +215,18 @@ The native 1440p bypass replayed six distinct AVC Constrained Baseline I_PCM IDR
 
 The serial stages give **0.293 fps**, with most time spent uploading each 5.56 MB I_PCM access unit. The mean fenced interval corresponds to **17.69 fps**. TimeQuest reported −2.409 ns worst setup and −1.045 ns worst hold.
 
+## ProRes to HEVC at 1440p on HawkEye
+
+Six distinct UHD camera pictures returned **33,350,988 exact HEVC I_PCM bytes** at **2560 × 1440** through BAR0. FFmpeg and libde265 produced the same I420 hash. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [1440p per-picture BAR0 receipt](physical-prores-hevc-1440-bar0.json)
+
+| Boundary | Range | Mean |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 539.553–545.545 ms | 542.418 ms |
+| Submission to fenced status | 124.649–124.775 ms | 124.690 ms |
+| Output fetch and release | 3,233.742–3,245.527 ms | 3,236.653 ms |
+
+The serial stages give **0.256 fps**. Fetching each 5.56 MB access unit was the longest stage. The mean fenced interval corresponds to **8.02 fps**. TimeQuest reported −4.580 ns worst setup and −1.051 ns worst hold.
+
 ## Native UHD ProRes to AV1 on HawkEye
 
 The full-resolution ProRes image replayed six distinct UHD camera packets to **3840 × 2160 AV1**. The board returned all 37,818 expected bytes. The matched AV1 stream reconstructed to the same I420 SHA-256 with dav1d and libaom. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [UHD per-picture BAR0 receipt](physical-prores-av1-uhd-bar0.json)
