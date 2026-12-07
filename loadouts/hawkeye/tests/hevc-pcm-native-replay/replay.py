@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the 24-picture native P8 or P9 registered-row model."""
+"""Replay the 24-picture native P8 or P9 PCM model."""
 from argparse import ArgumentParser
 from hashlib import sha256
 import importlib.util
@@ -22,6 +22,14 @@ BASES = {
 COMMON_PINS = {"ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a6b0fc61b38285c6",
                "arria10_pr_avmm_bfm.sv": "5a8e2cc16b4d28e0cddbd5ee04dc74cd7a98c60e386ab6d9af61faff3d8b786c"}
 ROW_PIN = "d15583d00eea28ced947a954f78e5ee64673c55665fe7f20459a9d72e4d6a958"
+P8_VARIANTS = {
+    "row-memory": ("096654c473297f242bdb03c88016176c82369d3ca3401ddac4c6bff2f7085189",
+                   "c5c6eb04ffe723d48bcee6fa3f79dabd131ba20877c6799c151acb29018fa0de"),
+    "octet-read": ("75170877ada9f1ab5ba5c1c2dc5662a381e3f0488bd430dd10b95a7c40244d33",
+                   "dec43f22ec4a2b552be8fb08ab9b6c98e07b5eae9f009a66122ab7ce40a9e1f0"),
+}
+BANK_B_PROBE_PIN = "4d37f0014d7e2283ad10279e136c7fe8ed3e0889d1f726a7ae41e8593e7e0ce7"
+BANK_B_MARKER = "NATIVE_P8_INACTIVE_BANK_PASS pio_read=1 pio_write=1 h2c=7 c2h=7"
 I420_SHA = "de543fc514c039e090542f15bb4b45b41aeddeb3ef6f9924c0e2aabdb9da84e0"
 COUNT = 24
 RATE = 32
@@ -49,14 +57,22 @@ def relevant_assignments(text):
             yield tuple(tokens[2:4])
 
 
-def check_project(project, recipes, route):
-    persona, base, _, _ = BASES[route]
+def identity(route, variant):
+    if variant == "row-register":
+        return BASES[route][1], ROW_PIN
+    require(route == "avc", "synchronous row-memory variants require the AVC output route")
+    return P8_VARIANTS[variant]
+
+
+def check_project(project, recipes, route, variant="row-register"):
+    persona = BASES[route][0]
+    base, reader_pin = identity(route, variant)
     prepare = load_module("hawkeye_pcm_row_prepare", recipes / "prepare.py")
-    profile = f"hevc-{route}-1080p-native-duplex-row-register"
+    profile = f"hevc-{route}-1080p-native-duplex-{variant}"
     manifest_file = recipes / profile / "manifest.json"
     manifest = json.loads(manifest_file.read_bytes())
     require(manifest["base_id"] == base and manifest["boot_persona_id"] == persona,
-            "project is not the exact registered-row native recipe")
+            "project is not the exact selected native recipe")
     common = json.loads((recipes / prepare.RECIPE.name / "manifest.json").read_bytes())
     sources = prepare.checked_sources(recipes / profile, manifest, common)
     top = manifest["project"]
@@ -64,7 +80,7 @@ def check_project(project, recipes, route):
     for name, pin in manifest["source_files"].items():
         if name != template:
             checked(project / name, pin)
-    checked(project / "codec-rtl/hevc_uhd_cu_reader_pack4.sv", ROW_PIN)
+    checked(project / "codec-rtl/hevc_uhd_cu_reader_pack4.sv", reader_pin)
     require(base in (project / f"{top}.sv").read_text(), "literal top base does not match recipe")
     ref = list(relevant_assignments(sources[template].read_text()))
     actual = list(relevant_assignments((project / f"{top}.qsf").read_text()))
@@ -99,7 +115,7 @@ def fixture(route, oracles):
     return pins
 
 
-def prepare_model(output, route, oracles, rows):
+def prepare_model(output, route, oracles, rows, variant="row-register"):
     persona, _, extension, _ = BASES[route]
     output.mkdir(parents=True)
     staged = output / "fixture"
@@ -123,13 +139,21 @@ def prepare_model(output, route, oracles, rows):
             require(source.count(old) == 1, "fixed board harness text differs")
             source = source.replace(old, new)
     require(f"HEVC_DUPLEX_IDENTIFIED persona={persona}" in source, "fixture persona differs from model")
+    if variant == "octet-read":
+        probe = checked(HERE / "rtl/bank_b_probe.svh", BANK_B_PROBE_PIN).read_text()
+        anchor = "        posts_before = payload_posts;\n        reads_before = read_requests;\n"
+        require(source.count(anchor) == 1, "fixed native bench fault anchor differs")
+        source = source.replace(anchor, probe + "\n" + anchor)
     (output / "board_tb.sv").write_text(source)
     return staged
 
 
-def score(transcript, capture, rows, route, ffmpeg, dec265, ldecod=None):
+def score(transcript, capture, rows, route, ffmpeg, dec265, ldecod=None, variant="row-register"):
     text = transcript.read_text()
-    persona, base, extension, fixture_pin = BASES[route]
+    persona, _, extension, fixture_pin = BASES[route]
+    base, _ = identity(route, variant)
+    if variant == "octet-read":
+        helper.one_match(rf"^{BANK_B_MARKER}$", text)
     helper.one_match(rf"^HEVC_DUPLEX_IDENTIFIED persona={persona} ns=\d+$", text)
     helper.one_match(r"^HAWKEYE_HEVC_NATIVE_DUPLEX_EXACT frames=24 read_tlps=\d+ payload_posts=\d+ transactions=\d+$", text)
     overlap = helper.one_match(r"^PCM_NATIVE_OVERLAP (.+)$", text)
@@ -184,7 +208,23 @@ def score(transcript, capture, rows, route, ffmpeg, dec265, ldecod=None):
             "maximum_c2h_fetch_ack_ns": phase_max(events["C2H_START"], exact), "maximum_waiting_at_release": backlog,
             "misses_50ms": misses, "modeled_pace_pass": fps > 30 and misses == 0 and backlog <= 2,
             "old_lease_overlap": overlap, "stock_i420_sha256": stock,
+            "inactive_bank_rejection_checked": variant == "octet-read",
             "absolute_time_ns": events | {"RELEASE": releases}}
+
+
+def compare_control(control, current):
+    for field in ("capture_sha256", "pictures", "fixture_manifest_sha256", "modeled_clock_mhz", "scheduled_hz"):
+        require(control[field] == current[field], f"control replay differs in {field}")
+    before, after = control["absolute_time_ns"], current["absolute_time_ns"]
+    require(before.keys() == after.keys(), "control phase boundaries differ")
+    release_shift = [now - old for old, now in zip(before["RELEASE"], after["RELEASE"], strict=True)]
+    deltas = {}
+    for phase, times in after.items():
+        absolute = [now - old for old, now in zip(before[phase], times, strict=True)]
+        require(len(absolute) == COUNT, "control phase count differs")
+        relative = [delta - shift for delta, shift in zip(absolute, release_shift, strict=True)]
+        deltas[phase] = {"absolute_delta_ns": absolute, "release_relative_delta_ns": relative}
+    return {"control_base_id": control["base_id"], "all_phases": deltas}
 
 
 def main():
@@ -194,20 +234,22 @@ def main():
     parser.add_argument("oracles", type=Path, help="directory of the 24 pinned output-N.h264 or output-N.hevc files")
     parser.add_argument("output", type=Path, help="fresh test output directory")
     parser.add_argument("--recipes", type=Path, default=RECIPES)
+    parser.add_argument("--variant", choices=("row-register", *P8_VARIANTS), default="row-register")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--verilator", default="verilator")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--dec265", default="dec265")
     parser.add_argument("--ldecod", type=Path, help="JM reference decoder for the AVC output with adjacent decoder.cfg")
+    parser.add_argument("--compare-control", type=Path, help="prior portable replay receipt for the same fixture")
     parser.add_argument("--verify-only", action="store_true", help="check profile and fixture inputs, and stage the model")
     args = parser.parse_args()
     try:
         require(args.jobs > 0, "--jobs must be positive")
         require(args.ldecod is None or args.route == "avc", "--ldecod requires the AVC output route")
         project, out, oracles, recipes = [path.resolve() for path in (args.project, args.output, args.oracles, args.recipes)]
-        sources, recipe_pin = check_project(project, recipes, args.route)
+        sources, recipe_pin = check_project(project, recipes, args.route, args.variant)
         rows = fixture(args.route, oracles)
-        staged = prepare_model(out, args.route, oracles, rows)
+        staged = prepare_model(out, args.route, oracles, rows, args.variant)
         if args.verify_only:
             print(out / "board_tb.sv")
             return
@@ -223,8 +265,11 @@ def main():
         transcript = out / "run.log"
         helper.run_logged([str(obj / "Vhawkeye_pio_replay_tb"), f"+fixture={staged}", f"+capture={capture}",
                            "+timeout-ns=1920000000"], project, transcript)
-        proof = score(transcript, capture, rows, args.route, args.ffmpeg, args.dec265, args.ldecod)
+        proof = score(transcript, capture, rows, args.route, args.ffmpeg, args.dec265, args.ldecod, args.variant)
         proof["prepared_recipe_sha256"] = recipe_pin
+        if args.compare_control:
+            control = json.loads(args.compare_control.read_bytes())
+            proof["control_comparison"] = compare_control(control, proof)
         (out / "result.json").write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n")
         print(out / "result.json")
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:

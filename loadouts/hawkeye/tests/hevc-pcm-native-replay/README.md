@@ -26,3 +26,31 @@ The replay requires Verilator and FFmpeg, plus `dec265` for the HEVC output deco
 | P9 HEVC to HEVC, `eeea3ba2…` | 24/24 | 32.051336 | 44.730216 ms | [Absolute timing and byte hashes](../../quartus/hevc-hevc-1080p-native-duplex-row-register/model-comparison.json) |
 
 Each run had peak backlog two, zero 50 ms misses and byte-identical encoded output to its native control. The P8 worst release-to-ACK was 59.280 µs longer and the P9 worst was 23.256 µs shorter on the matched schedule.
+
+## P8 synchronous row memory
+
+The `row-memory` variant uses two synchronous row stores and captures accepted DDR returns before their write-enable fanout. The `octet-read` variant moves lane selection into the synchronous read, applies the split CABAC context initialization, and builds one native memory bank while preserving Bank A write depth 16. Both retain the existing persona, coded bytes, lease addresses, and external Quartus asset pins. The fitted `row-register` profile remains available for timing comparison.
+
+The new replay uses the same encoded fixture and absolute clock grid. Its external 32 Hz schedule measures modeled transport with the existing 30 Hz AVC VUI signaling and level limits. [PCM syntax and level audit](../audit_pcm_annexb.py)
+
+For `octet-read` it also tests Bank B read and write refusal through the control mailbox and NO_SLOT for both native transfer directions. The guard checks that the PIO cursor, Bank A lease and native transfer counts remain unchanged. The board BFM rejects any Bank B DDR request. Use the output of the registered-row replay as the control for reporting absolute and release-relative event differences.
+
+```sh
+for variant in row-memory octet-read; do
+    python3 loadouts/hawkeye/quartus/prepare.py "$HAWKEYE_ASSETS" "$SCRATCH/p8-$variant" \
+        --profile "hevc-avc-1080p-native-duplex-$variant"
+    python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py avc \
+        "$SCRATCH/p8-$variant" "$P8_PCM_ORACLES" "$SCRATCH/p8-$variant-model" \
+        --variant "$variant" --ldecod "$JM_DECODER" --compare-control "$SCRATCH/p8-model/result.json"
+done
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/reader_directed.py octet-read "$SCRATCH/p8-octet-reader"
+```
+
+The directed reader test uses an independent synthetic I420 oracle. It compares every accepted sample, address and interface cycle against the frozen registered-row leaf during clean, reset-cancel, descriptor rejection, RRESP and malformed RLAST cases.
+
+| P8 variant | Exact outputs | Modeled output fps | Worst release-to-ACK | Comparison |
+| --- | --- | --- | --- | --- |
+| Same-width `096654c4…` | 24/24 | 32.051375 | 44.807976 ms | [Matched native replay](../../quartus/hevc-avc-1080p-native-duplex-row-memory/model-comparison.json) |
+| Mixed-width `75170877…` | 24/24 | 32.051375 | 44.807976 ms | [Matched native replay and inactive Bank B guard](../../quartus/hevc-avc-1080p-native-duplex-octet-read/model-comparison.json) |
+
+Both candidate replays matched the registered-row control's absolute and release-relative timing events, with peak backlog two and zero 50 ms misses. FFmpeg and JM19 matched the same I420 hash. Bank A fencing and the malformed completion quarantine passed. The synchronous memory mapping and the new native transport still need routed timing evidence.

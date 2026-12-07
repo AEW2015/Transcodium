@@ -85,6 +85,8 @@ Qualify the declared low-delay profiles with supported random-access restarts an
 
 The native HEVC → AVC row-register image assembled. Setup missed by 3.365 ns on Bank A read return into the line store and by 1.299 ns on Bank B read return into the C2H FIFO. All seven named Bank A row arcs missed setup by 0.075–2.875 ns. Measure ordered return buffering and row selection in the next candidate. Verify the same encoded output, both decoders, backpressure, and completion order before fitting it. [Native P8 routed timing and path audit](../benchmarks/hawkeye/hevc-avc-1080-native-row-register-fit.json)
 
+The synchronous row-memory and mixed-width P8 models each delivered 24 exact pictures at 32.051 modeled fps, with peak backlog two and zero 50 ms misses. They matched the original encoded bytes, both decoders and all transport timestamps. The mixed-width model also isolated inactive Bank B requests from Bank A ownership and fencing. Verify the inferred memory shape, Bank A paths and codec context timing in the fitted candidate. [P8 variant sources, tests and model receipts](../loadouts/hawkeye/tests/hevc-pcm-native-replay/README.md#p8-synchronous-row-memory)
+
 ### Board playlist and evidence
 
 | Order | Gate | Physical evidence required |
