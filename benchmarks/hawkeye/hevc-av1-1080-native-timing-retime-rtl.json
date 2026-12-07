@@ -1,0 +1,201 @@
+{
+  "scope": "Isolated native HEVC to AV1 timing repair comparisons at 1080p",
+  "hardware_run": false,
+  "routed_timing_pass": false,
+  "cabac_split_context_initialization": {
+    "scope": "Identical 24-picture complete native board testbench with isolated C_SPLIT initialization",
+    "candidate_base_id": "b5b70052209bcbdc97cd0c2d05fa339f015d06807db7e7678857b8cb4367e760",
+    "control_base_id": "79e792bcb804d1ebe26fc60560fa6a00c20a4474d0a33b9b10f3a4b0fd44af62",
+    "candidate_source_seal_sha256": "4597e062c27ef136e495d7b78e5d30f5d2bef5bf3f3b131f483f1f2ff5209d97",
+    "candidate_result_sha256": "22b16144e9a23d923da0da793a0bf4b53535a04de399a839e3b4b12dd5625d75",
+    "control_result_sha256": "bc9411d37c3a208936d64adaff9c1c1f0746b8fe1e559869abad56d929aa8d6c",
+    "capture_sha256": "ca44531f839376ecd9d8151d2418985123646816e4512abe5e9a4ebfa6aca0d7",
+    "stock_i420_sha256": {
+      "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+      "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+    },
+    "stock_decoder_executable_sha256": "ae3219bf5cfccab6203b025516e34ea62c5c43a1f9f3caecf253d97fa774b803",
+    "host_events_cycle_exact": true,
+    "candidate_worst_release_to_ack_ns": 25054132,
+    "control_worst_release_to_ack_ns": 25054132,
+    "candidate_ack_fps": 32.0080349853723,
+    "candidate_peak_due": 1,
+    "candidate_misses_50ms": 0,
+    "build_inputs_sha256": "87c1a85f250ce33fcb4faddb177caea821ccdff3328ee0c5d7257680151369dd",
+    "model_sources_sha256": {
+      "board_tb.sv": "39f6373c60301c1e84fe83d9813a446ad61e0f1fad6b15bbb763455f6ddb4a7f",
+      "fixed_hevc_fixture.svh": "c67c02ea3e1bde407c9d9fab1d5d1a63256840d21b65d3591b25671e274d5958",
+      "memory.sv": "fc47f5b9dbccc977e27afd905c6ccac578d85a8962c401f5001344ae8bebb1b0",
+      "build-command.json": "df6a966b130a0d58ebb6ab0f51f92b0e53cc72927a5270a078ea30bc70621832"
+    },
+    "unit_test": {
+      "scope": "P2 16-sample CABAC split initialization and first adaptive bins with stalls",
+      "base_id": "b5b70052209bcbdc97cd0c2d05fa339f015d06807db7e7678857b8cb4367e760",
+      "log_sha256": "e53b9d8d48e054af716f428fae4f68b6d232c6222748a40ee32cf4da1314778c",
+      "receipt_sha256": "903d5bff45dc7413db566af70806d2b0098c304cfe2c79a2b774c7d3a8c751c5",
+      "sources_sha256": {
+        "hevc_cabac_ctu_stream_original.sv": "dcd0c3fe2cb4786c8708ed3b4ab3c716a763a1c39fa670ad6e45a771ccf2fe54",
+        "hevc_cabac_ctu_stream.sv": "58da4e555a4ec4b91c683791a23056723f6082b4abd749e1fc398346f959a7be",
+        "hevc_ctu_color_map.sv": "61a28089eb8e106a75d5b869980640d4cf3b80a2f9594054ae78c33e6f5df342"
+      }
+    },
+    "comparison_receipt_sha256": "a52e15541f755dfd652d459a4995d49527fd1a7a2fa508fcfbeb94ba7e577269",
+    "model": {
+      "scope": "Production P2 RTL native PCIe TLP and DDR model",
+      "base_id": "b5b70052209bcbdc97cd0c2d05fa339f015d06807db7e7678857b8cb4367e760",
+      "fixture_sha256": "1414878a0c88f211363d11a1a0c234c511a9653189f6a264aaec3a7c31d15881",
+      "pictures": 24,
+      "capture_sha256": "ca44531f839376ecd9d8151d2418985123646816e4512abe5e9a4ebfa6aca0d7",
+      "stock_decoders_i420_sha256": {
+        "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+        "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+      },
+      "timestamps_ns": {
+        "HEVC_DUPLEX_UPLOADED": [
+          1034388,
+          32279304,
+          63529512,
+          94790340,
+          126029976,
+          157280184,
+          188535700,
+          219780344,
+          251030296,
+          282354708,
+          313529624,
+          344778488,
+          376053924,
+          407276104,
+          438529960,
+          469783860,
+          501028632,
+          532278696,
+          563534068,
+          594778840,
+          626028904,
+          657284292,
+          688528808,
+          719778600
+        ],
+        "HEVC_DUPLEX_FENCED": [
+          22997380,
+          53814628,
+          85064836,
+          116811412,
+          147565300,
+          178815508,
+          210635972,
+          241452948,
+          272702900,
+          307248100,
+          336041748,
+          367290612,
+          399711796,
+          429999428,
+          461253284,
+          491804932,
+          522585076,
+          553835140,
+          585592100,
+          616409204,
+          647659268,
+          679484884,
+          710301732,
+          741551524
+        ],
+        "HEVC_DUPLEX_NATIVE_EXACT": [
+          23002564,
+          53819812,
+          85070020,
+          116816596,
+          147570484,
+          178820692,
+          210651444,
+          241468436,
+          272718372,
+          307304724,
+          336098388,
+          367347236,
+          399778728,
+          430066340,
+          461320212,
+          491815256,
+          522595400,
+          553845464,
+          585602424,
+          616419528,
+          647669592,
+          679505512,
+          710322344,
+          741572136
+        ]
+      },
+      "quarantine_injected": true,
+      "log_sha256": "2c7dc2504db66c9eb06f32f875f9c9520d453d04fa00a7991a950391b57f983a",
+      "peak_codec_write_credits": 16,
+      "first_to_last_model_fps": 32.0080349853723,
+      "worst_ack_gap_ns": 34586352,
+      "scheduled_hz": 32,
+      "peak_due": 1,
+      "worst_release_to_ack_ns": 25054132,
+      "misses_50ms": 0
+    }
+  },
+  "bank_a_readback_and_owner_steering": {
+    "scope": "P2 Bank A verification timing and same-cycle owner steering comparison",
+    "routed_reference_sha256": "3cf2a7ecdd5fc36cf391a45a11634b05e91f1c0643afc84a9f379db0a0045658",
+    "original_paced_model_sha256": "bc9411d37c3a208936d64adaff9c1c1f0746b8fe1e559869abad56d929aa8d6c",
+    "both_candidates_cycle_identical_full_native_bfm": true,
+    "variants": {
+      "reference-owner": {
+        "base_id": "7f5135aae91f60a4ffc7e0e66e1336c25f700393c46df8b663b24be6ec401256",
+        "model_receipt_sha256": "1e76ea26e613e121b7c80a1f2144a418e3e9a0d03d7696399a4d143a26bdde95",
+        "reference_routed_base_id": "79e792bcb804d1ebe26fc60560fa6a00c20a4474d0a33b9b10f3a4b0fd44af62",
+        "preparation_sha256": "f977a5efa6dbdfcddb78e44d3ec51f1b05d91fd06e93efef5265cc1ead07a69e",
+        "pictures": 24,
+        "cadence_hz": 32,
+        "fps": 32.011561841262946,
+        "worst_release_to_ack_ns": 25302308,
+        "misses_50ms": 0,
+        "capture_sha256": "ca44531f839376ecd9d8151d2418985123646816e4512abe5e9a4ebfa6aca0d7",
+        "decoded_i420_sha256": {
+          "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+          "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+        },
+        "peak_codec_write_credits": 16,
+        "maximum_timestamp_change_from_original_ns": {
+          "HEVC_DUPLEX_UPLOADED": 5296,
+          "HEVC_DUPLEX_FENCED": 248176,
+          "HEVC_DUPLEX_NATIVE_EXACT": 248176
+        },
+        "state": "source, lint and model verified; no Quartus or hardware run",
+        "source_seal_sha256": "2c8fc01bfbe9759f24d8fbc61e8ce5d4955fd3ddd65c8e618957bf72109b5c5f"
+      },
+      "split-owner": {
+        "base_id": "1b17bc299b8a71676d13bce5588256f74513020ea846688e313bec389f7110eb",
+        "model_receipt_sha256": "3c08fe169f4d0d17ea198bb152e470e5035f1c192ab9d4422b9f131d5a28feed",
+        "reference_routed_base_id": "79e792bcb804d1ebe26fc60560fa6a00c20a4474d0a33b9b10f3a4b0fd44af62",
+        "preparation_sha256": "28be3a8dd617a43d967a7a3cc2f20fc974d03e67b10463bb6b83b76efad61f0d",
+        "pictures": 24,
+        "cadence_hz": 32,
+        "fps": 32.011561841262946,
+        "worst_release_to_ack_ns": 25302308,
+        "misses_50ms": 0,
+        "capture_sha256": "ca44531f839376ecd9d8151d2418985123646816e4512abe5e9a4ebfa6aca0d7",
+        "decoded_i420_sha256": {
+          "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+          "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+        },
+        "peak_codec_write_credits": 16,
+        "maximum_timestamp_change_from_original_ns": {
+          "HEVC_DUPLEX_UPLOADED": 5296,
+          "HEVC_DUPLEX_FENCED": 248176,
+          "HEVC_DUPLEX_NATIVE_EXACT": 248176
+        },
+        "state": "source, lint and model verified; no Quartus or hardware run",
+        "source_seal_sha256": "d95736c81cc824746f29e4f9ed9df29ea577ff32f89147928b5a7478da934a77"
+      }
+    },
+    "comparison_receipt_sha256": "622960c665a652c6f2076e94fa7f358cfe784f2ab9523884a5d7b45c680571d9"
+  }
+}

@@ -18,7 +18,7 @@ All nine routes have software references and joined RTL for the diagnostic profi
 | 3 | AVC → AVC | Six distinct native PCM IDRs matched exact AVC output through BAR0 at each tested resolution. Serial stages reached 0.265 fps at 1080p and 0.149 fps at 1440p. | Decode the 1080p PCM/skip fixture and verify a new AVC stream using a distinct output GOP. Check decoder and encoder reference ownership. |
 | 3 | AVC → HEVC | Six distinct native PCM IDRs matched exact all-IDR HEVC at both tested resolutions. Serial BAR0 stages reached 0.266 fps at 1080p and 0.150 fps at 1440p. | Use the qualified 1080p AVC input and HEVC encoder together, including a changed P picture and a skipped P picture. |
 
-Waves 2 and 3 need timing-qualified images, successful board replays and joined coverage of their planned low-delay modes. The first AVC input demo stays at the tested 1080p PCM/skip subset. Native 1440p AVC I_PCM joins already provide matched oracles for the three required AVC-input routes. General AVC residual decoding, High-profile CABAC, UHD AVC input, and production AVC or HEVC encoding tools have separate qualification milestones. [PCM board diagnostics](../benchmarks/hawkeye/README.md#prores-to-avc-and-hevc-board-diagnostics)
+Waves 2 and 3 need timing-qualified images, successful board replays and joined coverage of their planned low-delay modes. The first AVC input demo targets the 1080p PCM/skip subset. The active paired decoder has joined I_PCM IDR coverage and the separate inter decoder has passed the P-skip case in isolation. Native 1440p AVC I_PCM joins already provide matched oracles for the three required AVC-input routes. General AVC residual decoding, High-profile CABAC, UHD AVC input, and production AVC or HEVC encoding tools have separate qualification milestones. [PCM board diagnostics](../benchmarks/hawkeye/README.md#prores-to-avc-and-hevc-board-diagnostics)
 
 ## Output resolution and cadence requirements
 
@@ -41,6 +41,8 @@ Native UHD ProRes → AV1 matched six distinct outputs on the eight-sample image
 The native single-slot UHD ProRes fit missed codec setup by **4.914 ns** at the NV12 row writer. The candidate with registered row addresses matched six exact outputs and both stock decoders in the joined 15 Hz model, with **52.576 ms** worst release to fetch and zero misses at the **66.667 ms** budget. The candidate needs routed timing and a board run. [Native geometry timing and retime evidence](../benchmarks/hawkeye/native-geometry-fit-and-retime.json)
 
 At 1080p, the wider native transport delivered **31.085–31.925 fps** in exact six- or 12-picture causal RTL runs for the four ProRes or AVC input routes that emit PCM. All met **50 ms** and peak backlog was two. The live runs still require timing-qualified images, host transfer measurements and ten-minute captures. [Wide PCM transport receipts](../benchmarks/hawkeye/pcm-1080-native-wide-transport-rtl.json)
+
+Separate mixed-camera AVC → AVC and AVC → HEVC models matched 12 exact pictures each at **31.966 fps** with zero 50 ms misses. The present paired AVC parsers accept the I_PCM IDRs used there and rejected the separate one-reference P-skip probe. Integrate and verify that supported inter mode before claiming AVC low-delay coverage. [Mixed AVC-input and inter-profile evidence](../benchmarks/hawkeye/avc-pcm-1080-native-mixed-rtl.json)
 
 ## Partial-reconfiguration profile contract
 
