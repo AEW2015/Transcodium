@@ -54,3 +54,11 @@ python3 tests/run_sg_equivalence.py
 ```
 
 The replay checks all 4,096 address-field values per format, both 3DW and 4DW start paths, malformed start headers, stalled data transfers, completion markers, PIO and off-line rejection. It compares observable state and native transmit data cycle by cycle. The sealed replay matched 8,238 received beats and 17,839 checked cycles.
+
+## Compare the V16 and V17 timing cuts
+
+Run `python3 tests/run_v17_equivalence.py` with Icarus Verilog and Verilator on
+your path. The PCIe replay compares all 160 captured bits and the SG/BAR
+handshakes. The ProRes test checks the LEVEL classification over the reachable
+books and compares coefficients, terminal statuses and handshake cycles with
+V16 under stalls and malformed input.
