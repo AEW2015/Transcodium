@@ -1,0 +1,1521 @@
+{
+  "schema_version": 1,
+  "scope": "Software operating points on frozen six-frame 1080p30 post-ProRes YUV420P references.",
+  "references": "quality-holdouts-20261207/<scene>/post-prores-reference.yuv",
+  "frames_per_scene": 6,
+  "fps": 30,
+  "p05_definition": "Nearest-rank p05, equal to the minimum of six frame scores.",
+  "encoder": "FFmpeg 6.1.1-3ubuntu5 libaom-av1",
+  "vmaf_model": "vmaf_v0.6.1neg",
+  "vmaf_version": "17a67b2",
+  "hardware_delivery_qualified": false,
+  "tests": {
+    "screening_kbps": [
+      6000,
+      12000,
+      18000,
+      24000,
+      36000
+    ],
+    "screening_stop": "First point in each mode meeting both absolute VMAF floors and matching its measured bitrate target.",
+    "extra_target_kbps": {
+      "Grain": [
+        32000,
+        33000
+      ]
+    },
+    "extra_target_reason": "Follow-up CBR targets selected after the 36000 kbps trial undershot its bitrate target.",
+    "rate_tolerance_percent": 5,
+    "vmaf_mean_min": 90,
+    "vmaf_p05_min": 80,
+    "picture_types": "IPPPPP",
+    "quality_note": "Scores compare decoded software AV1 against the frozen reference. Passing the same bitstream as both software anchor and candidate gives the absolute scores.",
+    "temporal_unit_note": "Sizes include framing OBUs. Boundaries use temporal delimiters in the raw OBU stream."
+  },
+  "command": "python3 boards/avant-e/quality_anchor.py anchor REFERENCE.yuv OUTPUT.obu --codec av1 --gop 6 --max-reference-frames 3 --target-kbps KBPS",
+  "score_command": "python3 boards/avant-e/quality.py delivery REFERENCE.yuv OUTPUT.obu OUTPUT.obu --codec av1 --target-kbps KBPS --vmaf VMAF_CLI",
+  "frame_type_command": "ffprobe -v error -f obu -show_entries frame=key_frame,pict_type -of csv=p=0 OUTPUT.obu",
+  "profiles": {
+    "crf": {
+      "usage": "good (libaom default)",
+      "rate_control": "-b:v 0 -crf CRF"
+    },
+    "realtime_cbr": {
+      "extra_anchor_args": "--av1-cbr-buffer-ms 200",
+      "usage": "realtime",
+      "rate_control": "-b:v NOMINALk -minrate NOMINALk -maxrate NOMINALk -bufsize NOMINAL_TIMES_200_BITS"
+    }
+  },
+  "common_encoder_args": [
+    "-cpu-used",
+    "6",
+    "-row-mt",
+    "1",
+    "-lag-in-frames",
+    "0",
+    "-auto-alt-ref",
+    "0",
+    "-threads",
+    "2",
+    "-g",
+    "6",
+    "-aom-params",
+    "max-reference-frames=3"
+  ],
+  "scenes": {
+    "Boat": {
+      "source": "camera",
+      "reference_sha256": "2424e407f8ba2a1adebc458798354cf312a0c0afaa187fec827d3a337ad56d95",
+      "crf": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 21391.56,
+          "selected_crf": 63,
+          "vmaf_mean": 90.6376,
+          "vmaf_p05": 70.0019,
+          "psnr_db": {
+            "y": 34.861385,
+            "u": 41.415764,
+            "v": 41.641547,
+            "all": 36.177907
+          },
+          "ssim": {
+            "y": 0.951653,
+            "u": 0.960701,
+            "v": 0.961078,
+            "all": 0.954732
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            66111,
+            3102,
+            236168,
+            78806,
+            75635,
+            74967
+          ],
+          "stream_sha256": "cd0e111e1c0ef2a40d39f06a0db3e15841c3a5bda60a23887f4fbd9b239837f3"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 21391.56,
+          "selected_crf": 63,
+          "vmaf_mean": 90.6376,
+          "vmaf_p05": 70.0019,
+          "psnr_db": {
+            "y": 34.861385,
+            "u": 41.415764,
+            "v": 41.641547,
+            "all": 36.177907
+          },
+          "ssim": {
+            "y": 0.951653,
+            "u": 0.960701,
+            "v": 0.961078,
+            "all": 0.954732
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            66111,
+            3102,
+            236168,
+            78806,
+            75635,
+            74967
+          ],
+          "stream_sha256": "cd0e111e1c0ef2a40d39f06a0db3e15841c3a5bda60a23887f4fbd9b239837f3"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 21391.56,
+          "selected_crf": 63,
+          "vmaf_mean": 90.6376,
+          "vmaf_p05": 70.0019,
+          "psnr_db": {
+            "y": 34.861385,
+            "u": 41.415764,
+            "v": 41.641547,
+            "all": 36.177907
+          },
+          "ssim": {
+            "y": 0.951653,
+            "u": 0.960701,
+            "v": 0.961078,
+            "all": 0.954732
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            66111,
+            3102,
+            236168,
+            78806,
+            75635,
+            74967
+          ],
+          "stream_sha256": "cd0e111e1c0ef2a40d39f06a0db3e15841c3a5bda60a23887f4fbd9b239837f3"
+        },
+        {
+          "requested_kbps": 24000,
+          "actual_kbps": 23970.44,
+          "selected_crf": 47,
+          "vmaf_mean": 98.224,
+          "vmaf_p05": 91.8309,
+          "psnr_db": {
+            "y": 39.798149,
+            "u": 43.371742,
+            "v": 43.962722,
+            "all": 40.746956
+          },
+          "ssim": {
+            "y": 0.982378,
+            "u": 0.971269,
+            "v": 0.971961,
+            "all": 0.978791
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            237859,
+            18259,
+            113508,
+            78999,
+            75101,
+            75535
+          ],
+          "stream_sha256": "7827eadffde1a0d889b176b15fbe3f965cbc7486c12d5e2dbeb766524e483cfc"
+        }
+      ],
+      "realtime_cbr": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 5998.0,
+          "selected_nominal_kbps": 5718,
+          "vmaf_mean": 78.6261,
+          "vmaf_p05": 76.181,
+          "psnr_db": {
+            "y": 31.667889,
+            "u": 38.63647,
+            "v": 39.461288,
+            "all": 33.047385
+          },
+          "ssim": {
+            "y": 0.910678,
+            "u": 0.925548,
+            "v": 0.942982,
+            "all": 0.91854
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            113709,
+            3662,
+            6191,
+            6240,
+            8987,
+            11161
+          ],
+          "stream_sha256": "56f3c0478d5f61209adedfedb5d95f3cdfd93e31944b68c3d4537936e7a02db6"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 11905.8,
+          "selected_nominal_kbps": 15750,
+          "vmaf_mean": 87.5356,
+          "vmaf_p05": 84.1382,
+          "psnr_db": {
+            "y": 34.036095,
+            "u": 41.883913,
+            "v": 42.589735,
+            "all": 35.479226
+          },
+          "ssim": {
+            "y": 0.955129,
+            "u": 0.960852,
+            "v": 0.964113,
+            "all": 0.95758
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            251959,
+            5462,
+            9094,
+            7008,
+            10974,
+            13148
+          ],
+          "stream_sha256": "b24d7fe53275bb3e136147fa8d5e862f1bc6b534356d42ba7c376a7d8f63d588"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 17725.36,
+          "selected_nominal_kbps": 27000,
+          "vmaf_mean": 91.374,
+          "vmaf_p05": 87.6995,
+          "psnr_db": {
+            "y": 35.440574,
+            "u": 42.858561,
+            "v": 44.121372,
+            "all": 36.870556
+          },
+          "ssim": {
+            "y": 0.968297,
+            "u": 0.967446,
+            "v": 0.973824,
+            "all": 0.969076
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            376180,
+            7332,
+            11890,
+            9107,
+            15434,
+            23191
+          ],
+          "stream_sha256": "c331e39c30462b329af6027c67507316ea53f9073088e57e0fa7d9cbe8d40d6c"
+        }
+      ],
+      "lowest_passing_tested_point": {
+        "profile": "realtime_cbr",
+        "requested_kbps": 18000,
+        "actual_kbps": 17725.36
+      }
+    },
+    "FoodMarket": {
+      "source": "camera",
+      "reference_sha256": "78b3cb5e895c2db36d0983c6d422f005b79c088dda22f619c17dd4829ca12838",
+      "crf": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 12220.24,
+          "selected_crf": 63,
+          "vmaf_mean": 89.3296,
+          "vmaf_p05": 65.4688,
+          "psnr_db": {
+            "y": 38.02836,
+            "u": 43.191293,
+            "v": 43.924002,
+            "all": 39.218433
+          },
+          "ssim": {
+            "y": 0.927656,
+            "u": 0.965316,
+            "v": 0.971365,
+            "all": 0.941217
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            18354,
+            1950,
+            102638,
+            65735,
+            57751,
+            59078
+          ],
+          "stream_sha256": "0719b2a0895987d2c170b58287ed70a1c953f3f109b55d3b872f4304b2558946"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 12220.24,
+          "selected_crf": 63,
+          "vmaf_mean": 89.3296,
+          "vmaf_p05": 65.4688,
+          "psnr_db": {
+            "y": 38.02836,
+            "u": 43.191293,
+            "v": 43.924002,
+            "all": 39.218433
+          },
+          "ssim": {
+            "y": 0.927656,
+            "u": 0.965316,
+            "v": 0.971365,
+            "all": 0.941217
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            18354,
+            1950,
+            102638,
+            65735,
+            57751,
+            59078
+          ],
+          "stream_sha256": "0719b2a0895987d2c170b58287ed70a1c953f3f109b55d3b872f4304b2558946"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 17714.68,
+          "selected_crf": 35,
+          "vmaf_mean": 98.887,
+          "vmaf_p05": 93.3218,
+          "psnr_db": {
+            "y": 41.296384,
+            "u": 45.217276,
+            "v": 46.105417,
+            "all": 42.3239
+          },
+          "ssim": {
+            "y": 0.956317,
+            "u": 0.974087,
+            "v": 0.978567,
+            "all": 0.962987
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            158723,
+            42681,
+            67376,
+            60429,
+            55972,
+            57686
+          ],
+          "stream_sha256": "7c2f7177744b3f76b60b272049ae0b2a9c97ed9cac5b3f6fca3e73429fa4af1e"
+        }
+      ],
+      "realtime_cbr": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 4413.32,
+          "selected_nominal_kbps": 11907,
+          "vmaf_mean": 83.2512,
+          "vmaf_p05": 78.1801,
+          "psnr_db": {
+            "y": 36.98952,
+            "u": 42.580796,
+            "v": 43.536166,
+            "all": 38.241362
+          },
+          "ssim": {
+            "y": 0.911008,
+            "u": 0.959982,
+            "v": 0.968334,
+            "all": 0.928724
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            72037,
+            3511,
+            4016,
+            6114,
+            9859,
+            14796
+          ],
+          "stream_sha256": "b4df4a81eb7ca70a8dcae74dce7012f0ef87af22cfff01b39ac6e1cdeb5a726a"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 7929.84,
+          "selected_nominal_kbps": 23813,
+          "vmaf_mean": 87.9019,
+          "vmaf_p05": 83.3261,
+          "psnr_db": {
+            "y": 37.929807,
+            "u": 43.54349,
+            "v": 44.617691,
+            "all": 39.189872
+          },
+          "ssim": {
+            "y": 0.925215,
+            "u": 0.966363,
+            "v": 0.973361,
+            "all": 0.940097
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            150269,
+            4442,
+            5420,
+            7974,
+            12923,
+            17218
+          ],
+          "stream_sha256": "a7b16c4a0478d264a3d5cda626c1b902822c492f0a2d9249d9b98d9b263db1af"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 9012.52,
+          "selected_nominal_kbps": 27000,
+          "vmaf_mean": 88.3024,
+          "vmaf_p05": 83.6049,
+          "psnr_db": {
+            "y": 38.013599,
+            "u": 43.652893,
+            "v": 44.734812,
+            "all": 39.276812
+          },
+          "ssim": {
+            "y": 0.926497,
+            "u": 0.967096,
+            "v": 0.973951,
+            "all": 0.941172
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            176628,
+            4658,
+            5493,
+            8037,
+            13268,
+            17229
+          ],
+          "stream_sha256": "eb3c03916fe168fcd6ed883396791399068f68411a3ad32d4692a3a860c05543"
+        },
+        {
+          "requested_kbps": 24000,
+          "actual_kbps": 9060.8,
+          "selected_nominal_kbps": 47954,
+          "vmaf_mean": 88.6045,
+          "vmaf_p05": 83.9844,
+          "psnr_db": {
+            "y": 38.081202,
+            "u": 43.657722,
+            "v": 44.750622,
+            "all": 39.338101
+          },
+          "ssim": {
+            "y": 0.927236,
+            "u": 0.967085,
+            "v": 0.973993,
+            "all": 0.94167
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            176628,
+            4658,
+            5774,
+            8544,
+            13873,
+            17043
+          ],
+          "stream_sha256": "4113a6cc46ad63abc101b2e6bb7cb8317e9c084873d66fcb4420ae799d7acf96"
+        },
+        {
+          "requested_kbps": 36000,
+          "actual_kbps": 11043.4,
+          "selected_nominal_kbps": 71719,
+          "vmaf_mean": 90.2029,
+          "vmaf_p05": 87.1815,
+          "psnr_db": {
+            "y": 38.44686,
+            "u": 43.847177,
+            "v": 44.925467,
+            "all": 39.683373
+          },
+          "ssim": {
+            "y": 0.9313,
+            "u": 0.968248,
+            "v": 0.974822,
+            "all": 0.944712
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            219337,
+            4823,
+            8107,
+            11867,
+            13762,
+            18189
+          ],
+          "stream_sha256": "993e69dc6309bc45d90b860fabfaa8210cfc00fcec511a76239cb8240d28c12e"
+        }
+      ],
+      "lowest_passing_tested_point": {
+        "profile": "crf",
+        "requested_kbps": 18000,
+        "actual_kbps": 17714.68
+      }
+    },
+    "DinnerScene": {
+      "source": "camera",
+      "reference_sha256": "8589f384836dd2777139e535fa7109a1e24bf6f8a8ab1aa3de790a4745cf1104",
+      "crf": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 6050.44,
+          "selected_crf": 27,
+          "vmaf_mean": 94.1786,
+          "vmaf_p05": 94.0504,
+          "psnr_db": {
+            "y": 45.382141,
+            "u": 46.005243,
+            "v": 50.360686,
+            "all": 46.016889
+          },
+          "ssim": {
+            "y": 0.97382,
+            "u": 0.975203,
+            "v": 0.991541,
+            "all": 0.977004
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            90800,
+            16245,
+            11704,
+            10898,
+            10754,
+            10860
+          ],
+          "stream_sha256": "e7c631e7a90da7738175173954b3492df26c10186426980d2288123fb7926192"
+        }
+      ],
+      "realtime_cbr": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 618.8,
+          "selected_nominal_kbps": 11907,
+          "vmaf_mean": 86.0509,
+          "vmaf_p05": 85.0448,
+          "psnr_db": {
+            "y": 43.744444,
+            "u": 44.914403,
+            "v": 48.824366,
+            "all": 44.472192
+          },
+          "ssim": {
+            "y": 0.967572,
+            "u": 0.97089,
+            "v": 0.989836,
+            "all": 0.971836
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            11695,
+            178,
+            459,
+            793,
+            1044,
+            1301
+          ],
+          "stream_sha256": "2444df2e07718d3cd0d3a93ae95cc1a805ae55204139cac0e6d26ba8193acc5a"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 1192.36,
+          "selected_nominal_kbps": 23625,
+          "vmaf_mean": 88.6837,
+          "vmaf_p05": 87.5728,
+          "psnr_db": {
+            "y": 44.246675,
+            "u": 45.055799,
+            "v": 49.339216,
+            "all": 44.918912
+          },
+          "ssim": {
+            "y": 0.969452,
+            "u": 0.971227,
+            "v": 0.990829,
+            "all": 0.973311
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            26096,
+            228,
+            453,
+            803,
+            875,
+            1354
+          ],
+          "stream_sha256": "f04864d0a78e4fde6105d7a5a9e7fe6d0b4b4e09df28d21c5e02af898554a42e"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 1482.96,
+          "selected_nominal_kbps": 27000,
+          "vmaf_mean": 89.1469,
+          "vmaf_p05": 87.7555,
+          "psnr_db": {
+            "y": 44.342382,
+            "u": 45.085869,
+            "v": 49.61601,
+            "all": 45.014621
+          },
+          "ssim": {
+            "y": 0.969655,
+            "u": 0.971114,
+            "v": 0.990893,
+            "all": 0.973438
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            33245,
+            248,
+            504,
+            876,
+            918,
+            1283
+          ],
+          "stream_sha256": "5c69ab963e0202f6fb799ec44dfccbd1f2c85abc1fa4c02afe9fde5aaf7d23e1"
+        },
+        {
+          "requested_kbps": 24000,
+          "actual_kbps": 1482.96,
+          "selected_nominal_kbps": 36000,
+          "vmaf_mean": 89.1469,
+          "vmaf_p05": 87.7555,
+          "psnr_db": {
+            "y": 44.342382,
+            "u": 45.085869,
+            "v": 49.61601,
+            "all": 45.014621
+          },
+          "ssim": {
+            "y": 0.969655,
+            "u": 0.971114,
+            "v": 0.990893,
+            "all": 0.973438
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            33245,
+            248,
+            504,
+            876,
+            918,
+            1283
+          ],
+          "stream_sha256": "5c69ab963e0202f6fb799ec44dfccbd1f2c85abc1fa4c02afe9fde5aaf7d23e1"
+        },
+        {
+          "requested_kbps": 36000,
+          "actual_kbps": 2067.84,
+          "selected_nominal_kbps": 71719,
+          "vmaf_mean": 89.1526,
+          "vmaf_p05": 87.7295,
+          "psnr_db": {
+            "y": 44.341008,
+            "u": 45.035874,
+            "v": 49.669885,
+            "all": 45.008406
+          },
+          "ssim": {
+            "y": 0.969571,
+            "u": 0.970753,
+            "v": 0.990841,
+            "all": 0.973313
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            47693,
+            278,
+            525,
+            1002,
+            914,
+            1284
+          ],
+          "stream_sha256": "8b77321b8ec18139d021890f7765238f53daf390dfd2ee1dd3b1eb5452e7aad0"
+        }
+      ],
+      "lowest_passing_tested_point": {
+        "profile": "crf",
+        "requested_kbps": 6000,
+        "actual_kbps": 6050.44
+      }
+    },
+    "RollerCoaster": {
+      "source": "camera",
+      "reference_sha256": "f8cdac3ec1ca278a936d309b0b509e72c6cf56d6a46953b6788d5a707225d09b",
+      "crf": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 5850.28,
+          "selected_crf": 31,
+          "vmaf_mean": 96.3674,
+          "vmaf_p05": 95.9699,
+          "psnr_db": {
+            "y": 48.928638,
+            "u": 50.446414,
+            "v": 49.178397,
+            "all": 49.190306
+          },
+          "ssim": {
+            "y": 0.991191,
+            "u": 0.992135,
+            "v": 0.989932,
+            "all": 0.991139
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            117640,
+            4733,
+            5744,
+            6226,
+            5933,
+            5981
+          ],
+          "stream_sha256": "ce3f0fdac43426323a87ce33f1e7835d2fcd045d71aecd0d0666a231de0f2e66"
+        }
+      ],
+      "realtime_cbr": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 1314.16,
+          "selected_nominal_kbps": 11907,
+          "vmaf_mean": 88.6413,
+          "vmaf_p05": 86.3798,
+          "psnr_db": {
+            "y": 44.207203,
+            "u": 47.652502,
+            "v": 46.219585,
+            "all": 44.928791
+          },
+          "ssim": {
+            "y": 0.982178,
+            "u": 0.988479,
+            "v": 0.986491,
+            "all": 0.983947
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            20272,
+            907,
+            1787,
+            2523,
+            3269,
+            4096
+          ],
+          "stream_sha256": "684bf892fc25b1d1fc10ff0a635baebb398cb04b50dac8dc4f74989c0339c35c"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 2205.32,
+          "selected_nominal_kbps": 23813,
+          "vmaf_mean": 90.881,
+          "vmaf_p05": 89.0372,
+          "psnr_db": {
+            "y": 45.547946,
+            "u": 48.74387,
+            "v": 47.017172,
+            "all": 46.176062
+          },
+          "ssim": {
+            "y": 0.986236,
+            "u": 0.990531,
+            "v": 0.988408,
+            "all": 0.987314
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            42035,
+            1143,
+            1922,
+            2825,
+            3111,
+            4097
+          ],
+          "stream_sha256": "475cca97e9f0f898f06e7ff7aa73d9e57c4a5131d4db3584ea1cb75c43fc382c"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 2467.56,
+          "selected_nominal_kbps": 27000,
+          "vmaf_mean": 91.297,
+          "vmaf_p05": 89.7304,
+          "psnr_db": {
+            "y": 45.787693,
+            "u": 48.976663,
+            "v": 47.215952,
+            "all": 46.409519
+          },
+          "ssim": {
+            "y": 0.986877,
+            "u": 0.990715,
+            "v": 0.98856,
+            "all": 0.987797
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            48476,
+            1198,
+            2023,
+            2885,
+            3121,
+            3986
+          ],
+          "stream_sha256": "acdf4b1b80eb621ca2f4f688c114cb9fee69cb08ab675b9c839220a77ba63d44"
+        },
+        {
+          "requested_kbps": 24000,
+          "actual_kbps": 2467.56,
+          "selected_nominal_kbps": 36000,
+          "vmaf_mean": 91.297,
+          "vmaf_p05": 89.7304,
+          "psnr_db": {
+            "y": 45.787693,
+            "u": 48.976663,
+            "v": 47.215952,
+            "all": 46.409519
+          },
+          "ssim": {
+            "y": 0.986877,
+            "u": 0.990715,
+            "v": 0.98856,
+            "all": 0.987797
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            48476,
+            1198,
+            2023,
+            2885,
+            3121,
+            3986
+          ],
+          "stream_sha256": "acdf4b1b80eb621ca2f4f688c114cb9fee69cb08ab675b9c839220a77ba63d44"
+        },
+        {
+          "requested_kbps": 36000,
+          "actual_kbps": 2874.6,
+          "selected_nominal_kbps": 71719,
+          "vmaf_mean": 91.5602,
+          "vmaf_p05": 89.8968,
+          "psnr_db": {
+            "y": 46.043023,
+            "u": 49.131923,
+            "v": 47.351801,
+            "all": 46.638817
+          },
+          "ssim": {
+            "y": 0.987573,
+            "u": 0.990781,
+            "v": 0.988694,
+            "all": 0.988295
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            58158,
+            1231,
+            2090,
+            3008,
+            3175,
+            4203
+          ],
+          "stream_sha256": "0aeafc1a1354264085b04c4e232a0a22017d67265f1d7b95ab641097794eff37"
+        }
+      ],
+      "lowest_passing_tested_point": {
+        "profile": "crf",
+        "requested_kbps": 6000,
+        "actual_kbps": 5850.28
+      }
+    },
+    "Cut": {
+      "source": "synthetic_control",
+      "reference_sha256": "6823e69a8dd6534882272a2726e0a5516a0825fd0e8e81b65126533f43242d7b",
+      "crf": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 6346.24,
+          "selected_crf": 28,
+          "vmaf_mean": 95.3924,
+          "vmaf_p05": 94.0396,
+          "psnr_db": {
+            "y": 46.573411,
+            "u": 47.647596,
+            "v": 49.662347,
+            "all": 47.135249
+          },
+          "ssim": {
+            "y": 0.981852,
+            "u": 0.983932,
+            "v": 0.991024,
+            "all": 0.983727
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            76346,
+            12376,
+            9762,
+            36635,
+            12104,
+            11433
+          ],
+          "stream_sha256": "e86c5262b22a840776ce40060b7d5f78bed0a70903f53c0021c15c37cc1acd5f"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 12183.04,
+          "selected_crf": 24,
+          "vmaf_mean": 96.2339,
+          "vmaf_p05": 94.7622,
+          "psnr_db": {
+            "y": 47.427596,
+            "u": 48.436903,
+            "v": 50.310922,
+            "all": 47.96024
+          },
+          "ssim": {
+            "y": 0.984577,
+            "u": 0.986229,
+            "v": 0.991919,
+            "all": 0.986076
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            154773,
+            31671,
+            27507,
+            49770,
+            21485,
+            19370
+          ],
+          "stream_sha256": "54d7d6acaa75d3b2a82080d783fdb2cbc80955369a41834508834ea28e9bfce1"
+        }
+      ],
+      "realtime_cbr": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 1069.8,
+          "selected_nominal_kbps": 11907,
+          "vmaf_mean": 78.5237,
+          "vmaf_p05": 53.1885,
+          "psnr_db": {
+            "y": 40.685275,
+            "u": 43.056963,
+            "v": 42.897291,
+            "all": 41.323408
+          },
+          "ssim": {
+            "y": 0.966253,
+            "u": 0.972279,
+            "v": 0.982509,
+            "all": 0.969967
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            11695,
+            178,
+            459,
+            4137,
+            5810,
+            4466
+          ],
+          "stream_sha256": "22db227db1b432353aef0a2f1e9e3317daa6cb1c2f2f65218f32f4f0c4f77367"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 1676.56,
+          "selected_nominal_kbps": 23813,
+          "vmaf_mean": 80.575,
+          "vmaf_p05": 54.0698,
+          "psnr_db": {
+            "y": 40.952285,
+            "u": 43.198336,
+            "v": 43.062246,
+            "all": 41.564265
+          },
+          "ssim": {
+            "y": 0.967759,
+            "u": 0.97307,
+            "v": 0.98319,
+            "all": 0.971216
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            26183,
+            216,
+            495,
+            4231,
+            6437,
+            4352
+          ],
+          "stream_sha256": "6c2ab6670bea41e73190ce01a259cfca501460ee6acf71a0b262cdb5c26c8b49"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 1968.92,
+          "selected_nominal_kbps": 27000,
+          "vmaf_mean": 81.0307,
+          "vmaf_p05": 54.6239,
+          "psnr_db": {
+            "y": 41.056087,
+            "u": 43.277175,
+            "v": 43.128169,
+            "all": 41.660718
+          },
+          "ssim": {
+            "y": 0.968075,
+            "u": 0.973053,
+            "v": 0.983086,
+            "all": 0.971407
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            33245,
+            248,
+            504,
+            4356,
+            6475,
+            4395
+          ],
+          "stream_sha256": "29d99ef20c6bcd46e676d0693569288e2e5ba404bdb3c2cf1e5080e3856e4753"
+        },
+        {
+          "requested_kbps": 24000,
+          "actual_kbps": 1977.8,
+          "selected_nominal_kbps": 42000,
+          "vmaf_mean": 81.0988,
+          "vmaf_p05": 54.6239,
+          "psnr_db": {
+            "y": 41.084435,
+            "u": 43.276753,
+            "v": 43.13488,
+            "all": 41.683176
+          },
+          "ssim": {
+            "y": 0.968154,
+            "u": 0.973018,
+            "v": 0.983091,
+            "all": 0.971454
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            33245,
+            248,
+            504,
+            4356,
+            6652,
+            4440
+          ],
+          "stream_sha256": "c9821494b049d91a2612e90bd7fb563e40bc45955766c3f76dca146de0b9d539"
+        },
+        {
+          "requested_kbps": 36000,
+          "actual_kbps": 2279.76,
+          "selected_nominal_kbps": 71719,
+          "vmaf_mean": 76.187,
+          "vmaf_p05": 54.7016,
+          "psnr_db": {
+            "y": 40.032363,
+            "u": 42.417365,
+            "v": 42.193653,
+            "all": 40.666065
+          },
+          "ssim": {
+            "y": 0.964835,
+            "u": 0.970144,
+            "v": 0.981577,
+            "all": 0.96851
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            47693,
+            278,
+            525,
+            4389,
+            1714,
+            2395
+          ],
+          "stream_sha256": "641d764c30cfa1a01431bbcf5321c3b521547e3462e9f4ec84f576d4585ac25a"
+        }
+      ],
+      "lowest_passing_tested_point": {
+        "profile": "crf",
+        "requested_kbps": 12000,
+        "actual_kbps": 12183.04
+      }
+    },
+    "Grain": {
+      "source": "synthetic_control",
+      "reference_sha256": "74963d5dc566e0bb537bc6a419b305fc75cb60ab2db11a571b9d54a6aa6aac4d",
+      "crf": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 57949.36,
+          "selected_crf": 61,
+          "vmaf_mean": 93.4623,
+          "vmaf_p05": 78.9897,
+          "psnr_db": {
+            "y": 34.798558,
+            "u": 37.192668,
+            "v": 37.123229,
+            "all": 35.452118
+          },
+          "ssim": {
+            "y": 0.928166,
+            "u": 0.881733,
+            "v": 0.872927,
+            "all": 0.911221
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            97657,
+            5366,
+            348382,
+            331613,
+            331800,
+            333916
+          ],
+          "stream_sha256": "f200687f1211bc67aa400c28114a1d45b516857fac9111f19db7f9b3e3ae3051"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 57949.36,
+          "selected_crf": 61,
+          "vmaf_mean": 93.4623,
+          "vmaf_p05": 78.9897,
+          "psnr_db": {
+            "y": 34.798558,
+            "u": 37.192668,
+            "v": 37.123229,
+            "all": 35.452118
+          },
+          "ssim": {
+            "y": 0.928166,
+            "u": 0.881733,
+            "v": 0.872927,
+            "all": 0.911221
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            97657,
+            5366,
+            348382,
+            331613,
+            331800,
+            333916
+          ],
+          "stream_sha256": "f200687f1211bc67aa400c28114a1d45b516857fac9111f19db7f9b3e3ae3051"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 57949.36,
+          "selected_crf": 61,
+          "vmaf_mean": 93.4623,
+          "vmaf_p05": 78.9897,
+          "psnr_db": {
+            "y": 34.798558,
+            "u": 37.192668,
+            "v": 37.123229,
+            "all": 35.452118
+          },
+          "ssim": {
+            "y": 0.928166,
+            "u": 0.881733,
+            "v": 0.872927,
+            "all": 0.911221
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            97657,
+            5366,
+            348382,
+            331613,
+            331800,
+            333916
+          ],
+          "stream_sha256": "f200687f1211bc67aa400c28114a1d45b516857fac9111f19db7f9b3e3ae3051"
+        },
+        {
+          "requested_kbps": 24000,
+          "actual_kbps": 57949.36,
+          "selected_crf": 61,
+          "vmaf_mean": 93.4623,
+          "vmaf_p05": 78.9897,
+          "psnr_db": {
+            "y": 34.798558,
+            "u": 37.192668,
+            "v": 37.123229,
+            "all": 35.452118
+          },
+          "ssim": {
+            "y": 0.928166,
+            "u": 0.881733,
+            "v": 0.872927,
+            "all": 0.911221
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            97657,
+            5366,
+            348382,
+            331613,
+            331800,
+            333916
+          ],
+          "stream_sha256": "f200687f1211bc67aa400c28114a1d45b516857fac9111f19db7f9b3e3ae3051"
+        },
+        {
+          "requested_kbps": 36000,
+          "actual_kbps": 57949.36,
+          "selected_crf": 61,
+          "vmaf_mean": 93.4623,
+          "vmaf_p05": 78.9897,
+          "psnr_db": {
+            "y": 34.798558,
+            "u": 37.192668,
+            "v": 37.123229,
+            "all": 35.452118
+          },
+          "ssim": {
+            "y": 0.928166,
+            "u": 0.881733,
+            "v": 0.872927,
+            "all": 0.911221
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            97657,
+            5366,
+            348382,
+            331613,
+            331800,
+            333916
+          ],
+          "stream_sha256": "f200687f1211bc67aa400c28114a1d45b516857fac9111f19db7f9b3e3ae3051"
+        }
+      ],
+      "realtime_cbr": [
+        {
+          "requested_kbps": 6000,
+          "actual_kbps": 5976.96,
+          "selected_nominal_kbps": 5437,
+          "vmaf_mean": 77.2441,
+          "vmaf_p05": 74.6915,
+          "psnr_db": {
+            "y": 30.508912,
+            "u": 34.766974,
+            "v": 35.143306,
+            "all": 31.551794
+          },
+          "ssim": {
+            "y": 0.854605,
+            "u": 0.795933,
+            "v": 0.807285,
+            "all": 0.83694
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            111617,
+            3699,
+            6243,
+            6399,
+            9340,
+            12126
+          ],
+          "stream_sha256": "b037ab919f8dc109d456d2beae962c0737618d106e629ba30c79652542fa22ec"
+        },
+        {
+          "requested_kbps": 12000,
+          "actual_kbps": 11921.28,
+          "selected_nominal_kbps": 13125,
+          "vmaf_mean": 85.1735,
+          "vmaf_p05": 81.665,
+          "psnr_db": {
+            "y": 32.092305,
+            "u": 35.753166,
+            "v": 35.896688,
+            "all": 33.019185
+          },
+          "ssim": {
+            "y": 0.895093,
+            "u": 0.829059,
+            "v": 0.825591,
+            "all": 0.872504
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            251383,
+            5402,
+            8769,
+            7174,
+            11236,
+            14068
+          ],
+          "stream_sha256": "413d708df8ebb95e6d35bbec9d06f4b25d73ff2ae269f5504888ee6d5763cb7e"
+        },
+        {
+          "requested_kbps": 18000,
+          "actual_kbps": 18000.08,
+          "selected_nominal_kbps": 18562,
+          "vmaf_mean": 86.5792,
+          "vmaf_p05": 82.7089,
+          "psnr_db": {
+            "y": 32.464779,
+            "u": 35.81751,
+            "v": 36.036994,
+            "all": 33.343083
+          },
+          "ssim": {
+            "y": 0.90234,
+            "u": 0.83107,
+            "v": 0.831364,
+            "all": 0.878633
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            399637,
+            6476,
+            10358,
+            7390,
+            11576,
+            14565
+          ],
+          "stream_sha256": "c7dddd16002f04ee06a894ff7524beae3f2f081bff0b08f07d429b1fe1140e1f"
+        },
+        {
+          "requested_kbps": 24000,
+          "actual_kbps": 24158.24,
+          "selected_nominal_kbps": 24000,
+          "vmaf_mean": 87.695,
+          "vmaf_p05": 83.8642,
+          "psnr_db": {
+            "y": 32.741696,
+            "u": 35.893438,
+            "v": 36.135808,
+            "all": 33.584457
+          },
+          "ssim": {
+            "y": 0.907224,
+            "u": 0.834867,
+            "v": 0.836179,
+            "all": 0.883324
+          },
+          "matched_rate": true,
+          "passes_absolute_vmaf": false,
+          "temporal_unit_bytes": [
+            548515,
+            7708,
+            11991,
+            7669,
+            12479,
+            15594
+          ],
+          "stream_sha256": "828549510ccac1f1bc426bdbfabe036dd3960ef11209935b8388a5dcc485d269"
+        },
+        {
+          "requested_kbps": 32000,
+          "actual_kbps": 30122.12,
+          "selected_nominal_kbps": 63500,
+          "vmaf_mean": 90.7517,
+          "vmaf_p05": 87.7162,
+          "psnr_db": {
+            "y": 33.531274,
+            "u": 36.011446,
+            "v": 36.248309,
+            "all": 34.237218
+          },
+          "ssim": {
+            "y": 0.915762,
+            "u": 0.839,
+            "v": 0.840161,
+            "all": 0.890368
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            657341,
+            8133,
+            12445,
+            14017,
+            24441,
+            36676
+          ],
+          "stream_sha256": "cf323b332856bc7fdfafe1a8cfa5b7dc11d62080d033b70e27cf1b9345bc4d40"
+        },
+        {
+          "requested_kbps": 33000,
+          "actual_kbps": 30975.76,
+          "selected_nominal_kbps": 65485,
+          "vmaf_mean": 90.9794,
+          "vmaf_p05": 87.8756,
+          "psnr_db": {
+            "y": 33.585068,
+            "u": 36.0309,
+            "v": 36.269003,
+            "all": 34.283714
+          },
+          "ssim": {
+            "y": 0.916478,
+            "u": 0.839584,
+            "v": 0.840771,
+            "all": 0.891045
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            676622,
+            8290,
+            12857,
+            14293,
+            25063,
+            37269
+          ],
+          "stream_sha256": "bd6e7720a48ebed54bd386cf026c88b497c7043c1fa84ead849273e612ccd013"
+        },
+        {
+          "requested_kbps": 36000,
+          "actual_kbps": 32928.52,
+          "selected_nominal_kbps": 70875,
+          "vmaf_mean": 91.1508,
+          "vmaf_p05": 87.9353,
+          "psnr_db": {
+            "y": 33.649893,
+            "u": 36.064905,
+            "v": 36.306442,
+            "all": 34.342197
+          },
+          "ssim": {
+            "y": 0.917505,
+            "u": 0.840663,
+            "v": 0.842119,
+            "all": 0.892134
+          },
+          "matched_rate": false,
+          "passes_absolute_vmaf": true,
+          "temporal_unit_bytes": [
+            722508,
+            8637,
+            13186,
+            14477,
+            25457,
+            38948
+          ],
+          "stream_sha256": "3c7eb2ef8a17d7823fc95c5c8d017ba1ed8709d1387452ef1a0da6ce2b7b7de8"
+        }
+      ],
+      "lowest_passing_tested_point": null
+    }
+  }
+}

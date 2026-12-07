@@ -35,8 +35,14 @@ def main():
     parser.add_argument("codec", choices=CAPACITY)
     parser.add_argument("source", type=Path, help="Raw Annex B HEVC or ProRes 422 Standard MOV")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--prores-packet-limit", type=int)
     args = parser.parse_args()
     prores = args.codec == "prores"
+    limit = CAPACITY[args.codec]
+    if args.prores_packet_limit is not None:
+        if not prores or not 0 < args.prores_packet_limit <= 8 * 1024 * 1024:
+            parser.error("the ProRes packet limit must be in 1..8388608 with ProRes input")
+        limit = args.prores_packet_limit
     input_format = [] if prores else ["-f", "hevc"]
     probe = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", *input_format, "-select_streams", "v:0",
@@ -58,8 +64,8 @@ def main():
         for packet in probe["packets"]:
             source.seek(int(packet["pos"]))
             size = int(packet["size"])
-            if not 0 < size <= CAPACITY[args.codec]:
-                raise ValueError(f"Picture of {size} bytes exceeds the {args.codec} slot")
+            if not 0 < size <= limit:
+                raise ValueError(f"Picture of {size} bytes exceeds the {limit:,}-byte {args.codec} slot")
             data = source.read(size)
             if len(data) != size:
                 raise ValueError("Truncated packet")

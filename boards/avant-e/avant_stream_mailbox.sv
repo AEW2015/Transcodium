@@ -9,7 +9,8 @@ module avant_stream_mailbox #(
     parameter int INPUT_BYTES = 8192,
     parameter bit TRACE_BLOCK = 0,
     parameter bit PROFILE = 0,
-    parameter int USB_PACKET_WORDS = 128
+    parameter int USB_PACKET_WORDS = 128,
+    parameter int MAX_PICTURE_BYTES = 0
 ) (
     input logic clk, rst,
     input logic rx_valid,
@@ -42,6 +43,7 @@ module avant_stream_mailbox #(
     localparam int PAYLOAD_BYTES = 4 * PAYLOAD_WORDS;
     localparam int IDLE_BITS = $clog2(IDLE_CYCLES);
     localparam int USB_PACKET_BITS = $clog2(USB_PACKET_WORDS);
+    localparam int PICTURE_BITS = $clog2(MAX_PICTURE_BYTES+65536);
     typedef enum logic [3:0] {COMMAND, DESCRIPTOR, CAPTURE, RECOVER, RUN, PAD, FOOTER, TRACE, STATS} state_t;
     state_t state;
     (* ram_style = "block" *) logic [31:0] staging [0:INPUT_BYTES/4-1];
@@ -59,8 +61,13 @@ module avant_stream_mailbox #(
     logic [31:0] sequence_id;
     logic [IDLE_BITS-1:0] silent;
     logic profile_complete;
+    logic [PICTURE_BITS-1:0] picture_bytes;
+    logic awaiting_end;
 
     wire [15:0] length = rx_data[15:0];
+    wire [PICTURE_BITS-1:0] picture_after = picture_bytes + PICTURE_BITS'(length);
+    wire picture_ok = MAX_PICTURE_BYTES == 0 || length == 0 ||
+                      (!awaiting_end && picture_after <= PICTURE_BITS'(MAX_PICTURE_BYTES));
     wire [16:0] rounded_length = 17'(length) + 17'd3;
     wire more_input = input_at != input_count;
     wire trace_request = TRACE_BLOCK && rx_data[18] && rx_data[17:0] == 0;
@@ -69,7 +76,7 @@ module avant_stream_mailbox #(
                          (!rx_data[19] || profile_request) &&
                          (!rx_data[18] || trace_request) &&
                          length <= 16'(INPUT_BYTES) && (length != 0 || !rx_data[16]) &&
-                         (!rx_data[17] || length == 0) && (!more_input || length == 0);
+                         (!rx_data[17] || length == 0) && (!more_input || length == 0) && picture_ok;
     wire receive = rx_valid && rx_ready;
     wire send = tx_valid && tx_ready;
     wire load_input = state == RUN && more_input && !input_loaded;
@@ -123,6 +130,8 @@ module avant_stream_mailbox #(
             tx_at <= 0;
             sequence_id <= 0;
             profile_complete <= 0;
+            picture_bytes <= 0;
+            awaiting_end <= 0;
         end else begin
             if (send) tx_at <= tx_at + 1'b1;
             case (state)
@@ -145,6 +154,10 @@ module avant_stream_mailbox #(
                         input_loaded <= 0;
                         input_last <= rx_data[16];
                         if (PROFILE) profile_complete <= 0;
+                        if (MAX_PICTURE_BYTES != 0) begin
+                            picture_bytes <= rx_data[17] ? '0 : picture_after;
+                            awaiting_end <= rx_data[16];
+                        end
                     end
                     if (length != 0) begin
                         write_at <= 0;
@@ -188,6 +201,10 @@ module avant_stream_mailbox #(
                         if (m_last) begin
                             frame_done <= 1;
                             if (PROFILE) profile_complete <= 1;
+                            if (MAX_PICTURE_BYTES != 0) begin
+                                picture_bytes <= 0;
+                                awaiting_end <= 0;
+                            end
                         end
                     end
                     if (take_input || take_output || send || load_input) silent <= 0;

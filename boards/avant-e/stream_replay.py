@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: 0BSD
-"""Replay large diagnostic I_PCM access units over the Avant-E FT601."""
+"""Replay chunked AVC, HEVC and AV1 access units over the Avant-E FT601."""
 
 import argparse
 import ctypes
@@ -14,6 +14,7 @@ import subprocess
 import time
 
 from demo import sha256, transact
+from natural import frame_hashes, packets
 
 CHUNK = 8192
 REPLY = 16384
@@ -27,6 +28,10 @@ PROFILE_COUNTERS = (
 END, PENDING, CODEC_ERROR, ONLINE, PROTOCOL_ERROR = (1 << bit for bit in range(5))
 LAST, RESET, TRACE, PROFILE = (1 << bit for bit in range(16, 20))
 MAX_PICTURE = 5 * 1024 * 1024
+PRORES_CHUNK = 32768
+ROUTES = {"avc_hevc": b"HVC1", "prores_avc": b"AVC1", "prores_avc_fast": b"AVR1",
+          "prores_av1_stream": b"AV11"}
+AV1_DECODERS = ("libdav1d", "libaom-av1")
 NS_PER_SECOND = 1_000_000_000
 NS_PER_MS = 1_000_000
 
@@ -103,6 +108,7 @@ class Mailbox:
         self.sequence = None
         self.exchanges = 0
         self.last_wire_bytes = 0
+        self.last_payload_windows = 0
 
     def exchange(self, payload=b"", *, last=False, reset=False, trace=False, profile=False, timing=None):
         controls = sum((reset, trace, profile))
@@ -147,6 +153,7 @@ class Mailbox:
             raise ValueError("Invalid source access-unit size")
         at = 0
         pending = False
+        payload_windows = 0
         result = bytearray()
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
@@ -154,6 +161,7 @@ class Mailbox:
             at += len(chunk)
             flags, payload = self.exchange(chunk, last=bool(chunk) and at == len(source), timing=timing)
             result.extend(payload)
+            payload_windows += bool(payload)
             if len(result) > (3 * MAX_PICTURE if self.route == b"AVR1" else MAX_PICTURE):
                 raise RuntimeError("FPGA output exceeded the picture limit")
             if not (flags & ONLINE):
@@ -167,6 +175,7 @@ class Mailbox:
                 if pending or at != len(source) or not result:
                     raise RuntimeError("FPGA completed an incomplete request")
                 self.last_wire_bytes = len(result)
+                self.last_payload_windows = payload_windows
                 if self.route != b"AVR1":
                     return bytes(result)
                 if timing is not None:
@@ -179,6 +188,8 @@ class Mailbox:
 
 
 def load_fixture(directory, codec):
+    if codec == "prores_av1_stream":
+        return packets(directory, "prores", input_limit=MAX_PICTURE, output_limit=MAX_PICTURE)
     source_extension = "h264" if codec == "avc_hevc" else "prores"
     inputs = [path.read_bytes() for path in sorted(directory.glob(f"packet-*.{source_extension}"))]
     if codec == "avc_hevc":
@@ -195,9 +206,23 @@ def load_fixture(directory, codec):
     return zip(inputs, expected)
 
 
+def verify_raster(decoder, input_format, capture, raster, fixture_count, count, frame_bytes):
+    command = [
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-threads", "2", "-c:v", decoder,
+        "-f", input_format, "-i", capture, "-pix_fmt", "nv12", "-f", "rawvideo", "pipe:1",
+    ]
+    with subprocess.Popen(command, stdout=subprocess.PIPE) as stock:
+        for index in range(count):
+            reference_at = index % fixture_count * frame_bytes
+            if stock.stdout.read(frame_bytes) != raster[reference_at:reference_at + frame_bytes]:
+                raise ValueError(f"{decoder} picture {index + 1} differs from the pixel oracle")
+        if stock.stdout.read(1) or stock.wait():
+            raise RuntimeError(f"{decoder} produced extra pictures or failed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("codec", choices=("avc_hevc", "prores_avc", "prores_avc_fast"))
+    parser.add_argument("codec", choices=ROUTES)
     parser.add_argument("fixture", type=Path)
     parser.add_argument("capture", type=Path)
     parser.add_argument("--pixels", type=Path, help="visible 1080p NV12 oracle")
@@ -206,7 +231,7 @@ def main():
     parser.add_argument("--trace", type=Path, help="save the fixed Boat block trace from the wide image")
     parser.add_argument("--count", type=int, help="number of pictures, cycling through the fixture")
     parser.add_argument("--fps", type=float, help="target cadence and per-picture deadline")
-    parser.add_argument("--chunk", type=int, default=CHUNK, help="input bytes per exchange")
+    parser.add_argument("--chunk", type=int, help="input bytes per exchange")
     parser.add_argument("--unpacker", type=Path, help="optional native stream unpacker shared object")
     parser.add_argument("--observe-host", action="store_true",
                         help="include host release, FT601, unpack and capture timing in replay JSON")
@@ -214,8 +239,10 @@ def main():
                         help="on a profiling image, read FPGA cycle counters with a separate exchange after each picture")
     args = parser.parse_args()
     hevc = args.codec == "avc_hevc"
-    max_chunk = 32768 if args.codec == "prores_avc_fast" else CHUNK
-    if not 0 < args.chunk <= max_chunk:
+    av1 = args.codec == "prores_av1_stream"
+    max_chunk = PRORES_CHUNK if av1 or args.codec == "prores_avc_fast" else CHUNK
+    chunk = (PRORES_CHUNK if av1 else CHUNK) if args.chunk is None else args.chunk
+    if not 0 < chunk <= max_chunk:
         parser.error(f"chunk must be in 1..{max_chunk}")
     fixtures = list(load_fixture(args.fixture, args.codec))
     oracle_digests = [sha256(expected) for _, expected in fixtures]
@@ -226,15 +253,23 @@ def main():
         parser.error("the fixed block trace requires one ProRes picture on the wide image")
     if args.device_profile and args.codec != "prores_avc_fast":
         parser.error("device profiling requires the ProRes-to-AVC profiling image")
-    if count > len(fixtures) and len(fixtures) % 2:
+    if not av1 and count > len(fixtures) and len(fixtures) % 2:
         parser.error("cycling requires an even number of pictures to preserve AVC IDR parity")
-    routes = {"avc_hevc": b"HVC1", "prores_avc": b"AVC1", "prores_avc_fast": b"AVR1"}
     unpack = native_unpacker(args.unpacker) if args.unpacker else unpack_runs
-    pixels = args.pixels or args.fixture / ("source.nv12" if hevc else "decoded.nv12")
-    raster = pixels.read_bytes()
+    input_format = "obu" if av1 else "hevc" if hevc else "h264"
+    decoders = AV1_DECODERS if av1 else (input_format,)
+    raster = None
+    fixture_hashes = None
     frame_bytes = 1920 * 1080 * 3 // 2
-    if len(raster) != frame_bytes * len(fixtures):
-        raise ValueError("Visible pixel oracle has the wrong extent")
+    if av1 and args.pixels is None:
+        fixture_hashes = frame_hashes(AV1_DECODERS[0], args.fixture / "expected.obu")
+        if len(fixture_hashes) != len(fixtures):
+            raise ValueError("AV1 decoder returned an unexpected fixture frame count")
+    else:
+        pixels = args.pixels or args.fixture / ("source.nv12" if hevc else "decoded.nv12")
+        raster = pixels.read_bytes()
+        if len(raster) != frame_bytes * len(fixtures):
+            raise ValueError("Visible pixel oracle has the wrong extent")
     missed = 0
     completions = []
     timing_records = []
@@ -247,7 +282,7 @@ def main():
     with args.capture.open("xb") as capture:
         session.open()
         try:
-            mailbox = Mailbox(backend, session.device, routes[args.codec], args.chunk, unpack)
+            mailbox = Mailbox(backend, session.device, ROUTES[args.codec], chunk, unpack)
             deadline = time.monotonic() + 8
             while True:
                 flags, _ = mailbox.exchange()
@@ -301,6 +336,8 @@ def main():
                           "seconds": round((complete - submit) / NS_PER_SECOND, 4),
                           "windows": output_windows, "wire_payload_bytes": mailbox.last_wire_bytes,
                           "sha256": oracle_digests[fixture_index] if matched else sha256(output)}
+                if av1:
+                    record["output_payload_windows"] = mailbox.last_payload_windows
                 if device_profile is not None:
                     record["device_profile_cycles"] = device_profile
                 if timing is not None:
@@ -330,22 +367,17 @@ def main():
                                      f"({len(output)} vs {len(expected)} bytes, SHA-256 {record['sha256']})")
         finally:
             session.close()
-    decoder = "hevc" if hevc else "h264"
-    command = [
-        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-threads", "2", "-c:v", decoder,
-        "-f", decoder, "-i", args.capture, "-pix_fmt", "nv12", "-f", "rawvideo", "pipe:1",
-    ]
-    with subprocess.Popen(command, stdout=subprocess.PIPE) as stock:
-        for index in range(count):
-            reference_at = index % len(fixtures) * frame_bytes
-            if stock.stdout.read(frame_bytes) != raster[reference_at:reference_at + frame_bytes]:
-                raise ValueError(f"Stock-decoded picture {index + 1} differs from the pixel oracle")
-        if stock.stdout.read(1) or stock.wait():
-            raise RuntimeError("Stock decoder produced extra pictures or failed")
+    for decoder in decoders:
+        if fixture_hashes is None:
+            verify_raster(decoder, input_format, args.capture, raster, len(fixtures), count, frame_bytes)
+        elif frame_hashes(decoder, args.capture) != [fixture_hashes[i % len(fixtures)] for i in range(count)]:
+            raise ValueError(f"{decoder} decoded frames differ from the AV1 oracle")
     fps = ((count - 1) * NS_PER_SECOND / (completions[-1] - completions[0])) if count > 1 else None
     summary = {"codec": args.codec, "pictures": count, "capture_bytes": args.capture.stat().st_size,
                "verified_pixels": frame_bytes * count, "fps": fps,
                "missed_deadlines": missed if args.fps else None}
+    if av1:
+        summary["verified_decoders"] = decoders
     if args.observe_host:
         summary["host_timing_ms"] = timing_summary(timing_records)
     print(json.dumps(summary))

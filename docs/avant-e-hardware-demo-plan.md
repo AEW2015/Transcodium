@@ -73,6 +73,47 @@ The software anchors at the 6,000 kb/s development point are all-key with zero l
 
 The archived one-frame ProRes → AV1 Boat hardware result scored **0.00** VMAF NEG at **941.04 kb/s**. The same-codec, all-key, zero-lookahead libaom anchor scored **51.34** at **910.32 kb/s** (both within 5% of a 941 kb/s diagnostic point). The intended encoder reconstruction also scored **0.00**. The quality deficit is present even when the small hardware reconstruction mismatch is removed. Use a higher-quality encoder profile before running the final delivery gate.
 
+### Texture-preserving AV1 development
+
+Use the six-picture Boat and FoodMarket holdouts to iterate on the intra encoder. Sweep a six-picture, zero-lookahead libaom GOP at declared rates and retain its measured I/P frame mix, actual bitrate and VMAF NEG. Compare intra candidates to an all-key anchor at matched rate to isolate intra efficiency. Use the low-delay inter sweep to choose the delivery bitrate and determine how much gain must come from inter prediction. The delivery criteria above apply to the final declared mode.
+
+1. Preserve texture with a low-frequency 8×8 projection of each 32×32 luma block. Feed real ProRes decoder and scaler output through the addressed transform, compare its coefficients to an independent raster calculation, then use those RTL coefficients in the AV1 model. Compare the complete model reconstruction with both dav1d and libaom. Freeze quantizer, tile geometry and any chroma AC setting for every result.
+2. Add the quantizer, retained reconstructed tile edges, inverse transform and AV1 coefficient syntax to the joined RTL. Check intermediate levels and boundary samples before comparing full AV1 bytes and stock-decoded pictures. Expand texture coverage only where matched-rate scoring justifies the sample, cycle and memory cost.
+3. Use the opt-in AV11 chunked transport to move full-scene ProRes and drain large AV1 output. Smoke-test the restricted encoder control on the board first. Then qualify the higher-quality encoder through the same transport and independently verify all 24 camera pictures. Collect ProRes and output bytes, FT601 mode, stage stalls and release-to-readable latency before making a cadence claim.
+4. Add a bounded low-delay inter path once intra reconstruction is exact. Measure the rate change on the same frozen pictures and retain the scene-cut control. Run the delivery and sustained cadence gates for the declared output mode.
+
+The six-picture low-delay software sweep found passing points near 18 Mb/s for the two hardest camera scenes. The settings are scene-dependent. Boat used a 200 ms CBR buffer and FoodMarket used constant quality. All low-delay streams use one I picture followed by five P pictures, zero lookahead and a three-reference cap. At 5.998 Mb/s, Boat scored 78.63 mean and 76.18 p05. The generated grain case still lacks a passing matched-rate point. [Low-delay software measurements](../boards/avant-e/quality-low-delay-results.json)
+
+| Camera scene | Lowest passing measured rate | VMAF NEG mean / p05 | Largest temporal unit |
+| --- | ---: | ---: | ---: |
+| Boat | 17.725 Mb/s | 91.37 / 87.70 | 376,180 B |
+| FoodMarket | 17.715 Mb/s | 98.89 / 93.32 | 158,723 B |
+| DinnerScene | 6.050 Mb/s | 94.18 / 94.05 | 90,800 B |
+| RollerCoaster | 5.850 Mb/s | 96.37 / 95.97 | 117,640 B |
+
+At the matched 6 Mb/s intra development point, both stock decoders matched every reconstructed sample from the six-picture texture models fed by RTL luma coefficients. The results below use eight luma frequencies per dimension. Keeping four frequencies per dimension in each 32×32 luma block gave up substantial detail. Chroma AC improved Cb/Cr PSNR while using bitrate that would otherwise go to luma, and the best VMAF score of each clip used DC-only chroma at this rate.
+
+| Scene and configuration | Actual rate | VMAF NEG mean / p05 | Cb / Cr PSNR |
+| --- | ---: | ---: | ---: |
+| Boat intra model, q228 and DC chroma | 5.833 Mb/s | 38.84 / 32.71 | 30.27 / 30.12 dB |
+| Boat intra model, q230 and chroma AC | 5.934 Mb/s | 37.87 / 31.58 | 33.69 / 33.77 dB |
+| Boat libaom all-key | 5.723 Mb/s | 45.48 / 38.82 | — |
+| FoodMarket intra model, q166 and DC chroma | 5.909 Mb/s | 70.29 / 61.80 | 37.43 / 37.05 dB |
+| FoodMarket intra model, q170 and chroma AC | 5.965 Mb/s | 69.32 / 60.79 | 39.92 / 41.00 dB |
+| FoodMarket libaom all-key | 5.808 Mb/s | 80.34 / 72.02 | — |
+
+The model misses the absolute and matched-anchor VMAF requirements on both scenes. At a nominal 18 Mb/s, the model reaches 67.17 mean and 60.03 p05 on Boat and 82.16 mean and 73.55 p05 on FoodMarket. The software low-delay inter control passes both at matching rates. Compare smaller, predictor-aware luma transforms and directional intra prediction before investing in more fixed low frequencies. Track chroma PSNR as a separate measure when choosing the bitrate split. [Matched-rate model measurements](../boards/avant-e/quality-intra-results.json)
+
+The joined ProRes, scaler, luma projection and AC quantizer simulation matched all 24 camera pictures twice, with and without deterministic stalls. Each replay checked 2,073,600 luma samples, 130,560 projection coefficients and 128,520 luma AC levels. Boat took 6.17–6.19 million clocks without stalls. FoodMarket took 6.68–6.75 million. The transform accepted every scaler beat and the checker received the last level within 35 clocks of decoder completion across the 48 replays. At 100 MHz, the 30 fps budget is about 3.33 million clocks per frame. Profile the ProRes entropy, reconstruction and slice scheduling before spending resources on a wider transform.
+
+Giving the entropy workers independent compressed-slice RAM cut reconstruction wait from 3.35 million clocks on Boat and 3.90 million on FoodMarket to about 1,500 clocks. A third worker stayed idle with the serial direct feed and became active with slice RAM. The three-worker slice-RAM path passed all 24 camera pictures in both stall modes in 2.824–2.827 million clocks, or about 35.4 fps at a 100 MHz reference clock through decode, scale, projection and quantization.
+
+The chunked SuperSpeed control transferred two 1.82 MB Boat packets and one 1.84 MB FoodMarket packet through the full restricted encoder in RTL. Both stock decoders matched the oracle for the direct-feed and three-worker slice-RAM profiles. The three-worker profile cut whole-mailbox service from 7.68–8.12 million to 4.09–4.22 million clocks, or 23.7–24.4 fps at 100 MHz before physical FT601 and USB overhead. The High Speed checkerboard control also matched both decoder oracles and returned 24,366 AV1 bytes across two payload windows. [RTL verification and cycle results](../boards/avant-e/quality-rtl-results.json)
+
+The three-worker mailbox path needs to recover at least 0.76–0.89 million clocks per picture before accounting for the physical link. Boat used 56 input writes and 51 empty polls per picture, with 1.75 MB of fixed reply windows for about 10 KB of encoded output. The FT601 bridge also returns to read setup between words when the single-word clock-domain handshake drops ready. Test an asynchronous receive FIFO to sustain bursts, then test ping-pong banks that expose only fully received chunks. Prefetch the next word from the active bank and measure 1,024-byte status replies separately from payload windows. Repeat the full-scene stalled replay and compare release-to-readable latency on the physical SuperSpeed link.
+
+[Reproduce the coefficient and streaming tests](../boards/avant-e/README.md#texture-preserving-av1-development)
+
 The software-only AV1 rate sweep passed the absolute score thresholds at 36.58 Mb/s for Boat (95.76 mean, 87.26 p05), 11.93 Mb/s for FoodMarket (93.47 mean, 84.65 p05) and 36.77 Mb/s for the grain control (95.16 mean, 86.54 p05). These points were tested with all-key coding. Compare lower-delay inter coding or a higher bitrate before adopting an operating point for hardware delivery.
 
 During the follow-up bench window Linux did not enumerate the FT601. The new full-scene I_PCM and cropped Boat runs are RTL evidence. Live camera replay, camera cadence and held-out hardware delivery remain open.

@@ -36,6 +36,12 @@ struct Bench {
     unsigned copies = 0;
     uint8_t output_byte = 0;
     bool last_byte = false;
+#ifdef PICTURE_LIMIT_MAILBOX_TEST
+    bool buffer_picture = false;
+    bool draining = false;
+    size_t read_at = 0;
+    std::vector<uint8_t> buffered;
+#endif
 
     void tick() {
         dut.clk = 1;
@@ -79,6 +85,14 @@ struct Bench {
             dut.m_valid = copies != 0;
             dut.m_last = last_byte && copies == 1;
             dut.m_data = output_byte;
+#ifdef PICTURE_LIMIT_MAILBOX_TEST
+            if (buffer_picture) {
+                dut.s_ready = !draining;
+                dut.m_valid = draining;
+                dut.m_last = draining && read_at + 1 == buffered.size();
+                dut.m_data = draining ? buffered[read_at] : 0;
+            }
+#endif
             dut.eval();
             dut.codec_reset_done = dut.codec_reset;
             dut.trace_seen = 3;
@@ -97,6 +111,20 @@ struct Bench {
                 if (bool(dut.tx_last) != (reply.size() % packet_words == 0))
                     throw std::runtime_error("incorrect reply packet boundary");
             }
+#ifdef PICTURE_LIMIT_MAILBOX_TEST
+            if (buffer_picture) {
+                if (dut.codec_reset || (dut.m_valid && dut.m_ready && dut.m_last)) {
+                    buffered.clear();
+                    draining = false;
+                    read_at = 0;
+                } else if (dut.s_valid && dut.s_ready) {
+                    buffered.insert(buffered.end(), 3, dut.s_data);
+                    draining = dut.s_last;
+                } else if (dut.m_valid && dut.m_ready) {
+                    ++read_at;
+                }
+            } else
+#endif
             if (dut.codec_reset) copies = 0;
             else if (dut.s_valid && dut.s_ready) {
                 copies = 3;
@@ -193,6 +221,48 @@ int main() try {
     const auto profile = bench.request({}, 1u << 19);
     if (profile.flags != (online | rejected) || !profile.data.empty())
         throw std::runtime_error("disabled profile request was accepted");
+#endif
+#ifdef PICTURE_LIMIT_MAILBOX_TEST
+    // Exercise a codec that waits for committed input and emits a picture
+    // spanning multiple reply windows, with no unread input.
+    bench.buffer_picture = true;
+    const std::vector<uint8_t> first_chunk(32767, 0x55), second_chunk(32768, 0xaa);
+    for (const auto* chunk : {&first_chunk, &second_chunk}) {
+        const auto partial = bench.request(*chunk);
+        if (partial.flags != online || !partial.data.empty())
+            throw std::runtime_error("input-only request did not drain cleanly");
+    }
+    const auto too_large = bench.request({1, 2}, 1u << 16);
+    if (too_large.flags != (online | rejected) || !too_large.data.empty())
+        throw std::runtime_error("cumulative picture limit was not enforced");
+    auto picture = bench.request({0xbb}, 1u << 16);
+    if (picture.flags != online || picture.data.size() != payload_bytes)
+        throw std::runtime_error("full response did not consume the final input byte");
+    const auto too_early = bench.request({0xff}, 1u << 16);
+    if (too_early.flags != (online | rejected) || !too_early.data.empty())
+        throw std::runtime_error("new picture accepted while the prior output was draining");
+    while (!(picture.flags & end)) {
+        const auto next = bench.request({});
+        picture.flags = next.flags;
+        picture.data.insert(picture.data.end(), next.data.begin(), next.data.end());
+        if (picture.data.size() > 65536 * 3 || next.data.empty())
+            throw std::runtime_error("output-only poll lost picture bytes");
+    }
+    std::vector<uint8_t> expected = first_chunk;
+    expected.insert(expected.end(), second_chunk.begin(), second_chunk.end());
+    expected.push_back(0xbb);
+    if (picture.flags != (online | end) || picture.data != triple(expected))
+        throw std::runtime_error("wrong output after polling a multi-window picture");
+    const auto after_end = bench.request(short_input, 1u << 16);
+    if (after_end.flags != (online | end) || after_end.data != triple(short_input))
+        throw std::runtime_error("the next picture did not start with a fresh input budget");
+    bench.request(first_chunk);
+    bench.request(second_chunk);
+    const auto cleared = bench.request({}, 1u << 17);
+    const auto after_reset = bench.request(short_input, 1u << 16);
+    if (cleared.flags != online || !cleared.data.empty() ||
+        after_reset.flags != (online | end) || after_reset.data != triple(short_input))
+        throw std::runtime_error("reset did not clear an abandoned picture's input budget");
 #endif
     std::cout << "AVANT_STREAM_MAILBOX_PASS\n";
     return 0;

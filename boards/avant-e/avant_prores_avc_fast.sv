@@ -2,7 +2,10 @@
 module avant_prores_avc_fast #(
     parameter bit AVC_WIDE = 0,
     parameter int AVC_PROFILE_LANES = 0,
-    parameter bit SUPERSPEED = 0
+    parameter bit SUPERSPEED = 0,
+    parameter bit PRORES_AV1 = 0,
+    parameter bit PRORES_AV1_SUPERSPEED = 0,
+    parameter bit PRORES_AV1_BUFFERED3 = 0
 ) (
     input wire clk125, reset_n,
     input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
@@ -50,22 +53,54 @@ module avant_prores_avc_fast #(
         .rclk(ft601_clk), .rrst(ft_reset), .rvalid(ft_tx_v), .rready(ft_tx_r), .rdata({ft_tx_last, ft_tx_data})
     );
 
+    avant_prores_stream #(
+        .AVC_WIDE(AVC_WIDE), .AVC_PROFILE_LANES(AVC_PROFILE_LANES),
+        .SUPERSPEED(SUPERSPEED), .PRORES_AV1(PRORES_AV1), .PRORES_AV1_SUPERSPEED(PRORES_AV1_SUPERSPEED),
+        .PRORES_AV1_BUFFERED3(PRORES_AV1_BUFFERED3)
+    ) stream (
+        .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
+        .tx_valid, .tx_ready, .tx_data, .tx_last
+    );
+endmodule
+
+module avant_prores_stream #(
+    parameter bit AVC_WIDE = 0,
+    parameter int AVC_PROFILE_LANES = 0,
+    parameter bit SUPERSPEED = 0,
+    parameter bit PRORES_AV1 = 0,
+    parameter bit PRORES_AV1_SUPERSPEED = 0,
+    parameter bit PRORES_AV1_BUFFERED3 = 0
+) (
+    input wire clk, rst,
+    input wire rx_valid,
+    output wire rx_ready,
+    input wire [31:0] rx_data,
+    input wire [3:0] rx_be,
+    output wire tx_valid,
+    input wire tx_ready,
+    output wire [31:0] tx_data,
+    output wire tx_last
+);
     wire flush, flush_done, error, s_valid, s_last, s_ready;
     wire raw_valid, raw_last, raw_ready, packed_valid, packed_last, packed_ready;
     wire [7:0] s_data, raw_data, packed_data;
     wire [5:0] trace_index;
     wire [31:0] trace_word;
     wire [1:0] trace_seen;
-    localparam bit PROFILE = AVC_PROFILE_LANES != 0;
-    localparam bit WIDE = AVC_WIDE || PROFILE || SUPERSPEED;
+    localparam bit AV1 = PRORES_AV1 || PRORES_AV1_SUPERSPEED || PRORES_AV1_BUFFERED3;
+    localparam bit PROFILE = !AV1 && AVC_PROFILE_LANES != 0;
+    localparam bit WIDE = !AV1 && (AVC_WIDE || PROFILE || SUPERSPEED);
+    localparam int DECODER_LANES = PROFILE ? AVC_PROFILE_LANES : PRORES_AV1_BUFFERED3 ? 3 : 2;
     wire [3:0] profile_index;
     wire [31:0] profile_word;
     wire [7:0] profile_activity;
     avant_stream_mailbox #(
-        .ROUTE(32'h31525641), .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE),
-        .USB_PACKET_WORDS(SUPERSPEED ? 256 : 128)
-    ) mailbox (
-        .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
+        .ROUTE(AV1 ? 32'h31315641 : 32'h31525641), // AV11 / AVR1
+        .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE),
+        .USB_PACKET_WORDS(SUPERSPEED || PRORES_AV1_SUPERSPEED || PRORES_AV1_BUFFERED3 ? 256 : 128),
+        .MAX_PICTURE_BYTES(AV1 ? 5*1024*1024 : 0)
+    ) stream_mailbox (
+        .clk, .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
         .tx_valid, .tx_ready, .tx_data, .tx_last, .codec_online(1'b1),
         .codec_reset(flush), .codec_reset_done(flush_done), .codec_error(error),
         .s_valid, .s_last, .s_data, .s_ready,
@@ -74,11 +109,12 @@ module avant_prores_avc_fast #(
     );
 
     prores_transcode_axi #(
-        .FRAME_BASE(0), .DIRECT_STREAM(1), .READ_CLEAR(0), .PARALLEL_PASSES(1),
-        .AVC_PCM_OUTPUT(1), .AVC_STRIPS(1), .AVC_WIDE(WIDE), .TRACE_BLOCK(WIDE),
-        .DECODER_LANES(PROFILE ? AVC_PROFILE_LANES : 2), .PROFILE_ACTIVITY(PROFILE)
+        .FRAME_BASE(0), .DIRECT_STREAM(!PRORES_AV1_BUFFERED3), .READ_CLEAR(0), .PARALLEL_PASSES(1),
+        .EARLY_SCALE(AV1), .DIRECT_SUM(AV1),
+        .AVC_PCM_OUTPUT(!AV1), .AVC_STRIPS(!AV1), .AVC_WIDE(WIDE), .TRACE_BLOCK(WIDE),
+        .DECODER_LANES(DECODER_LANES), .PROFILE_ACTIVITY(PROFILE)
     ) codec (
-        .clk(sys_clk), .reset(rst), .soft_reset(flush), .soft_reset_done(flush_done),
+        .clk, .reset(rst), .soft_reset(flush), .soft_reset_done(flush_done),
         .in_valid(s_valid), .in_last(s_last), .in_data(s_data), .in_ready(s_ready),
         .picture_committed(), .decoder_status_code(), .decoder_diagnostics(), .trace_index, .trace_word, .trace_seen,
         .profile_activity, .error,
@@ -91,12 +127,12 @@ module avant_prores_avc_fast #(
         .bvalid(1'b0), .bready(), .bresp(2'd0)
     );
 
-    if (WIDE) begin : packed_output
+    if (WIDE || AV1) begin : packed_output
         assign {packed_valid, packed_last, packed_data} = {raw_valid, raw_last, raw_data};
         assign raw_ready = packed_ready;
     end else begin : pack_output
         stream_run_pack pack (
-            .clk(sys_clk), .reset(rst || flush), .in_valid(raw_valid), .in_last(raw_last),
+            .clk, .reset(rst || flush), .in_valid(raw_valid), .in_last(raw_last),
             .in_data(raw_data), .in_ready(raw_ready), .out_ready(packed_ready),
             .out_valid(packed_valid), .out_last(packed_last), .out_data(packed_data)
         );
@@ -108,7 +144,7 @@ module avant_prores_avc_fast #(
         logic [31:0] counts [0:7];
         wire first = !counting && s_valid && s_ready;
         wire last = packed_valid && packed_ready && packed_last;
-        always_ff @(posedge sys_clk) begin
+        always_ff @(posedge clk) begin
             if (rst || flush || first) begin
                 counting <= first;
                 clocks <= {31'd0, first};

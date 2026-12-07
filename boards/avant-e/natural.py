@@ -17,7 +17,8 @@ RESPONSE_BYTES = 16384
 MAX_INPUT_BYTES = 196608
 
 
-def packets(fixture, codec="hevc"):
+def packets(fixture, codec="hevc", *, input_limit=MAX_INPUT_BYTES,
+            output_limit=RESPONSE_BYTES - FOOTER.size):
     manifest = json.loads((fixture / "manifest.json").read_text())
     source = (fixture / f"input.{codec}").read_bytes()
     av1_path = fixture / "expected.obu"
@@ -36,10 +37,10 @@ def packets(fixture, codec="hevc"):
     input_at = av1_at = 0
     for unit, encoded in zip(access_units, av1_packets):
         length = unit["size"]
-        if unit["offset"] != input_at or not 1 <= length <= MAX_INPUT_BYTES:
+        if unit["offset"] != input_at or not 1 <= length <= input_limit:
             raise ValueError("Invalid fixture access-unit layout")
         av1_length = int(encoded["size"])
-        if not 1 <= av1_length <= RESPONSE_BYTES - FOOTER.size:
+        if not 1 <= av1_length <= output_limit:
             raise ValueError("AV1 fixture access unit exceeds the board response capacity")
         end = av1_at + av1_length
         result.append((source[input_at:input_at + length], av1[av1_at:end]))

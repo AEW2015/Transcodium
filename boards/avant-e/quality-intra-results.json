@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "scope": "Six-frame 1080p30 all-key AV1 candidate using joined Avant ProRes, scaler and luma transform RTL projections with software coefficient coding, range coding, chroma and reconstruction.",
+  "frames_per_scene": 6,
+  "frame_rate": 30,
+  "tiles": 2,
+  "ac_quant_step_multiplier": 1,
+  "candidate_picture_types": "IIIIII",
+  "decoder_reconstruction": "Byte-identical yuv420p to the software oracle for libaom-av1 and libdav1d in every included case.",
+  "rtl_luma_layout": "[block_y][block_x][frequency_y][frequency_x], 34x60x8x8 signed little-endian int16 per frame",
+  "ffmpeg_version": "6.1.1-3ubuntu5",
+  "vmaf_model": "vmaf_v0.6.1neg",
+  "vmaf_version": "17a67b2",
+  "p05": "Nearest-rank fifth percentile, the lowest score across six frames.",
+  "dependencies": {
+    "libaom_version": "3.8.2 generic static, encoder and decoder enabled",
+    "libaom_archive_sha256": "00c2e4bf8a7a2dc03c7a7d92747833cedac473071fca4f71d0b910e817394d6c",
+    "av1_specification_html": "https://aomediacodec.github.io/av1-spec/",
+    "av1_specification_html_sha256": "acf58a3fdb82a85e25aa7fe19b8fe2a5ccc02884d0e852f2fc9b05ba7aa49609"
+  },
+  "reproduction": {
+    "model": "boards/avant-e/quality_intra.sh LIBAOM_STATIC SPEC_HTML REFERENCE_YUV OUTPUT --qindex QINDEX --keep LUMA_KEEP --chroma-keep CHROMA_KEEP --tiles 2 --max-pictures 6 --luma-coefficients RTL_LUMA",
+    "score": "python3 boards/avant-e/quality.py delivery REFERENCE_YUV OUTPUT/model.obu ANCHOR --codec av1 --target-kbps TARGET --vmaf VMAF_CLI",
+    "all_key_anchors": "quality-holdout-results.json",
+    "low_delay_anchors": "quality-low-delay-results.json"
+  },
+  "inputs": {
+    "Boat": {
+      "reference_yuv420p_sha256": "2424e407f8ba2a1adebc458798354cf312a0c0afaa187fec827d3a337ad56d95",
+      "rtl_luma_int16le_sha256": "40e8a465cd0661d5f85a4758505bb2c654fbddd4df96976d49f862cc12e19f7b"
+    },
+    "FoodMarket": {
+      "reference_yuv420p_sha256": "78b3cb5e895c2db36d0983c6d422f005b79c088dda22f619c17dd4829ca12838",
+      "rtl_luma_int16le_sha256": "300794d5f0e0a0185bd12acbd62954b2a93402f8da4943d3de443540fe6a8226"
+    }
+  },
+  "strict_rate_matches": [
+    {
+      "scene": "Boat",
+      "qindex": 228,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 1,
+      "target_kbps": 6000,
+      "candidate": {
+        "stream_sha256": "4ca158b0d6d115fb1bee9a65f625c7aac8e30cff824963ee0283dca26ddd50fe",
+        "kbps": 5833.04,
+        "vmaf_mean": 38.842667500000005,
+        "vmaf_p05": 32.707703,
+        "psnr_db": {
+          "y": 25.342333,
+          "u": 30.266739,
+          "v": 30.122312,
+          "all": 26.44517
+        },
+        "ssim": {
+          "y": 0.702617,
+          "u": 0.791337,
+          "v": 0.816736,
+          "all": 0.736423
+        }
+      },
+      "reconstruction_sha256": "7301df381a1474843294f5cd751262f3f72e6415dcc7dde8c0fcedac8930d923",
+      "frame_bytes": [
+        24188,
+        24287,
+        24296,
+        24341,
+        24381,
+        24333
+      ],
+      "max_tile_bytes": 14094,
+      "max_tile_symbols": 114203,
+      "anchor_profile": "libaom all-key, zero lookahead",
+      "software_anchor": {
+        "stream_sha256": "ed31bb146162ecde4dcae153970c71ec2e48915003322868005b2ab9cd9907aa",
+        "kbps": 5723.24,
+        "vmaf_mean": 45.48333083333333,
+        "vmaf_p05": 38.815164,
+        "psnr_db": {
+          "y": 26.614756,
+          "u": 35.015993,
+          "v": 35.550103,
+          "all": 28.089667
+        },
+        "ssim": {
+          "y": 0.734541,
+          "u": 0.883454,
+          "v": 0.910487,
+          "all": 0.788684
+        }
+      },
+      "checks": {
+        "matched_bitrate": true,
+        "vmaf_mean_at_least_90": false,
+        "vmaf_p05_at_least_80": false,
+        "within_5_vmaf_of_anchor": false
+      },
+      "delivery_gate_pass": false
+    },
+    {
+      "scene": "Boat",
+      "qindex": 230,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 4,
+      "target_kbps": 6000,
+      "candidate": {
+        "stream_sha256": "ffe8d28d2030bf6a118ba3b5d1d5940206320028f095d3f0a967906aa2c0bd8c",
+        "kbps": 5933.68,
+        "vmaf_mean": 37.86806283333333,
+        "vmaf_p05": 31.579806,
+        "psnr_db": {
+          "y": 25.240211,
+          "u": 33.68587,
+          "v": 33.772584,
+          "all": 26.704003
+        },
+        "ssim": {
+          "y": 0.696921,
+          "u": 0.838744,
+          "v": 0.868674,
+          "all": 0.749184
+        }
+      },
+      "reconstruction_sha256": "b792b2a5f8c9bd16e9651e9adb2f7d3249ef4238581f363ca82b57b34c73012e",
+      "frame_bytes": [
+        24631,
+        24740,
+        24724,
+        24754,
+        24769,
+        24724
+      ],
+      "max_tile_bytes": 13902,
+      "max_tile_symbols": 112837,
+      "anchor_profile": "libaom all-key, zero lookahead",
+      "software_anchor": {
+        "stream_sha256": "ed31bb146162ecde4dcae153970c71ec2e48915003322868005b2ab9cd9907aa",
+        "kbps": 5723.24,
+        "vmaf_mean": 45.48333083333333,
+        "vmaf_p05": 38.815164,
+        "psnr_db": {
+          "y": 26.614756,
+          "u": 35.015993,
+          "v": 35.550103,
+          "all": 28.089667
+        },
+        "ssim": {
+          "y": 0.734541,
+          "u": 0.883454,
+          "v": 0.910487,
+          "all": 0.788684
+        }
+      },
+      "checks": {
+        "matched_bitrate": true,
+        "vmaf_mean_at_least_90": false,
+        "vmaf_p05_at_least_80": false,
+        "within_5_vmaf_of_anchor": false
+      },
+      "delivery_gate_pass": false
+    },
+    {
+      "scene": "FoodMarket",
+      "qindex": 166,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 1,
+      "target_kbps": 6000,
+      "candidate": {
+        "stream_sha256": "c4037c68fdddfc7faa12e08bded3d575c5724f88cfef4602bce13338fa895735",
+        "kbps": 5909.0,
+        "vmaf_mean": 70.28815416666667,
+        "vmaf_p05": 61.799566,
+        "psnr_db": {
+          "y": 34.085597,
+          "u": 37.428119,
+          "v": 37.05349,
+          "all": 34.90522
+        },
+        "ssim": {
+          "y": 0.865223,
+          "u": 0.919057,
+          "v": 0.924898,
+          "all": 0.884141
+        }
+      },
+      "reconstruction_sha256": "0460476768603b75612c402ca0c48e04c99a4e09594b7a608fc92c6c1e5d3bf8",
+      "frame_bytes": [
+        24793,
+        24823,
+        24747,
+        23971,
+        24666,
+        24725
+      ],
+      "max_tile_bytes": 13222,
+      "max_tile_symbols": 100839,
+      "anchor_profile": "libaom all-key, zero lookahead",
+      "software_anchor": {
+        "stream_sha256": "edc20911dc4e7f4645c018691eadef029dcf9e5cce6d3a18c34e3dfc4074c49e",
+        "kbps": 5808.36,
+        "vmaf_mean": 80.3365925,
+        "vmaf_p05": 72.022604,
+        "psnr_db": {
+          "y": 36.27915,
+          "u": 41.710833,
+          "v": 42.494985,
+          "all": 37.504173
+        },
+        "ssim": {
+          "y": 0.893011,
+          "u": 0.954747,
+          "v": 0.963228,
+          "all": 0.915003
+        }
+      },
+      "checks": {
+        "matched_bitrate": true,
+        "vmaf_mean_at_least_90": false,
+        "vmaf_p05_at_least_80": false,
+        "within_5_vmaf_of_anchor": false
+      },
+      "delivery_gate_pass": false
+    },
+    {
+      "scene": "FoodMarket",
+      "qindex": 170,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 4,
+      "target_kbps": 6000,
+      "candidate": {
+        "stream_sha256": "62654648563a93b4e97a5e29555dddf4755fcd0c7da3c1c2f6f6ce22538e7fb6",
+        "kbps": 5965.44,
+        "vmaf_mean": 69.31833466666667,
+        "vmaf_p05": 60.789183,
+        "psnr_db": {
+          "y": 33.96015,
+          "u": 39.924399,
+          "v": 40.996945,
+          "all": 35.256981
+        },
+        "ssim": {
+          "y": 0.861603,
+          "u": 0.940352,
+          "v": 0.952452,
+          "all": 0.889869
+        }
+      },
+      "reconstruction_sha256": "efd938e3bd88072db960913e0514508591cc25825d169d239abbdee961954477",
+      "frame_bytes": [
+        25007,
+        25058,
+        24979,
+        24164,
+        24935,
+        24993
+      ],
+      "max_tile_bytes": 13472,
+      "max_tile_symbols": 102527,
+      "anchor_profile": "libaom all-key, zero lookahead",
+      "software_anchor": {
+        "stream_sha256": "edc20911dc4e7f4645c018691eadef029dcf9e5cce6d3a18c34e3dfc4074c49e",
+        "kbps": 5808.36,
+        "vmaf_mean": 80.3365925,
+        "vmaf_p05": 72.022604,
+        "psnr_db": {
+          "y": 36.27915,
+          "u": 41.710833,
+          "v": 42.494985,
+          "all": 37.504173
+        },
+        "ssim": {
+          "y": 0.893011,
+          "u": 0.954747,
+          "v": 0.963228,
+          "all": 0.915003
+        }
+      },
+      "checks": {
+        "matched_bitrate": true,
+        "vmaf_mean_at_least_90": false,
+        "vmaf_p05_at_least_80": false,
+        "within_5_vmaf_of_anchor": false
+      },
+      "delivery_gate_pass": false
+    },
+    {
+      "scene": "Boat",
+      "qindex": 230,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 4,
+      "target_kbps": 6000,
+      "candidate": {
+        "stream_sha256": "ffe8d28d2030bf6a118ba3b5d1d5940206320028f095d3f0a967906aa2c0bd8c",
+        "kbps": 5933.68,
+        "vmaf_mean": 37.86806283333333,
+        "vmaf_p05": 31.579806,
+        "psnr_db": {
+          "y": 25.240211,
+          "u": 33.68587,
+          "v": 33.772584,
+          "all": 26.704003
+        },
+        "ssim": {
+          "y": 0.696921,
+          "u": 0.838744,
+          "v": 0.868674,
+          "all": 0.749184
+        }
+      },
+      "reconstruction_sha256": "b792b2a5f8c9bd16e9651e9adb2f7d3249ef4238581f363ca82b57b34c73012e",
+      "frame_bytes": [
+        24631,
+        24740,
+        24724,
+        24754,
+        24769,
+        24724
+      ],
+      "max_tile_bytes": 13902,
+      "max_tile_symbols": 112837,
+      "anchor_profile": "libaom realtime CBR, GOP 6, zero lookahead, 3 reference cap, 200 ms buffer",
+      "software_anchor": {
+        "stream_sha256": "56f3c0478d5f61209adedfedb5d95f3cdfd93e31944b68c3d4537936e7a02db6",
+        "kbps": 5998.0,
+        "vmaf_mean": 78.62605216666667,
+        "vmaf_p05": 76.180978,
+        "psnr_db": {
+          "y": 31.667889,
+          "u": 38.63647,
+          "v": 39.461288,
+          "all": 33.047385
+        },
+        "ssim": {
+          "y": 0.910678,
+          "u": 0.925548,
+          "v": 0.942982,
+          "all": 0.91854
+        }
+      },
+      "checks": {
+        "matched_bitrate": true,
+        "vmaf_mean_at_least_90": false,
+        "vmaf_p05_at_least_80": false,
+        "within_5_vmaf_of_anchor": false
+      },
+      "delivery_gate_pass": false
+    },
+    {
+      "scene": "Boat",
+      "qindex": 134,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 4,
+      "target_kbps": 18000,
+      "candidate": {
+        "stream_sha256": "0b34bdabfb3cb31e798d80325d333e1f31b507d3903a4693d5c051b37d047274",
+        "kbps": 18283.16,
+        "vmaf_mean": 67.16951949999999,
+        "vmaf_p05": 60.025698,
+        "psnr_db": {
+          "y": 27.270855,
+          "u": 37.733343,
+          "v": 38.539474,
+          "all": 28.856669
+        },
+        "ssim": {
+          "y": 0.815325,
+          "u": 0.909208,
+          "v": 0.931506,
+          "all": 0.850336
+        }
+      },
+      "reconstruction_sha256": "e120476f2a5f144ba418b10e96d1787493d71357762380553bfc5450eaa615cc",
+      "frame_bytes": [
+        76076,
+        76104,
+        76164,
+        76246,
+        76220,
+        76269
+      ],
+      "max_tile_bytes": 39692,
+      "max_tile_symbols": 252209,
+      "anchor_profile": "libaom realtime CBR, GOP 6, zero lookahead, 3 reference cap, 200 ms buffer",
+      "software_anchor": {
+        "stream_sha256": "c331e39c30462b329af6027c67507316ea53f9073088e57e0fa7d9cbe8d40d6c",
+        "kbps": 17725.36,
+        "vmaf_mean": 91.37399183333333,
+        "vmaf_p05": 87.699517,
+        "psnr_db": {
+          "y": 35.440574,
+          "u": 42.858561,
+          "v": 44.121372,
+          "all": 36.870556
+        },
+        "ssim": {
+          "y": 0.968297,
+          "u": 0.967446,
+          "v": 0.973824,
+          "all": 0.969076
+        }
+      },
+      "checks": {
+        "matched_bitrate": true,
+        "vmaf_mean_at_least_90": false,
+        "vmaf_p05_at_least_80": false,
+        "within_5_vmaf_of_anchor": false
+      },
+      "delivery_gate_pass": false
+    },
+    {
+      "scene": "FoodMarket",
+      "qindex": 68,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 4,
+      "target_kbps": 18000,
+      "candidate": {
+        "stream_sha256": "337b40b06c210abd79359d6cc48a111834253b887a25835421d7588467b1a688",
+        "kbps": 17610.4,
+        "vmaf_mean": 82.15926016666667,
+        "vmaf_p05": 73.552096,
+        "psnr_db": {
+          "y": 35.295079,
+          "u": 41.967294,
+          "v": 43.751127,
+          "all": 36.68386
+        },
+        "ssim": {
+          "y": 0.902002,
+          "u": 0.958186,
+          "v": 0.969319,
+          "all": 0.922585
+        }
+      },
+      "reconstruction_sha256": "a9a36dcff798a745282055838309b89275a779e303f6d4999a3d614a45c33291",
+      "frame_bytes": [
+        73920,
+        73656,
+        73646,
+        72257,
+        73223,
+        73558
+      ],
+      "max_tile_bytes": 38355,
+      "max_tile_symbols": 264528,
+      "anchor_profile": "libaom CRF, GOP 6, zero lookahead, 3 reference cap",
+      "software_anchor": {
+        "stream_sha256": "7c2f7177744b3f76b60b272049ae0b2a9c97ed9cac5b3f6fca3e73429fa4af1e",
+        "kbps": 17714.68,
+        "vmaf_mean": 98.88696266666666,
+        "vmaf_p05": 93.321776,
+        "psnr_db": {
+          "y": 41.296384,
+          "u": 45.217276,
+          "v": 46.105417,
+          "all": 42.3239
+        },
+        "ssim": {
+          "y": 0.956317,
+          "u": 0.974087,
+          "v": 0.978567,
+          "all": 0.962987
+        }
+      },
+      "checks": {
+        "matched_bitrate": true,
+        "vmaf_mean_at_least_90": false,
+        "vmaf_p05_at_least_80": false,
+        "within_5_vmaf_of_anchor": false
+      },
+      "delivery_gate_pass": false
+    }
+  ],
+  "chroma_tradeoff_at_6000_kbps": [
+    {
+      "scene": "Boat",
+      "base_qindex": 228,
+      "chroma_ac_qindex": 230,
+      "u_psnr_gain_db": 3.419,
+      "v_psnr_gain_db": 3.65,
+      "luma_weighted_vmaf_mean_change": -0.975
+    },
+    {
+      "scene": "FoodMarket",
+      "base_qindex": 166,
+      "chroma_ac_qindex": 170,
+      "u_psnr_gain_db": 2.496,
+      "v_psnr_gain_db": 3.943,
+      "luma_weighted_vmaf_mean_change": -0.97
+    }
+  ],
+  "unpaired_candidate_diagnostics": [
+    {
+      "scene": "Boat",
+      "qindex": 190,
+      "luma_coefficients_kept_per_axis": 4,
+      "chroma_coefficients_kept_per_axis": 4,
+      "kbps": 5357.56,
+      "vmaf_mean": 7.953514,
+      "vmaf_p05": 2.568409,
+      "stream_sha256": "b8ecec484f3133ba3ef98690e14eeed5aeeb3bccbd0b7fd7709595ac7783e3be",
+      "reconstruction_sha256": "a2b7235d7519b6989e54ca60713704768f60d892d1dc2d35b907917c85eeedc8",
+      "frame_bytes": [
+        22358,
+        22347,
+        22303,
+        22267,
+        22327,
+        22337
+      ],
+      "max_tile_bytes": 11954,
+      "max_tile_symbols": 75166
+    },
+    {
+      "scene": "FoodMarket",
+      "qindex": 130,
+      "luma_coefficients_kept_per_axis": 4,
+      "chroma_coefficients_kept_per_axis": 4,
+      "kbps": 5626.4800000000005,
+      "vmaf_mean": 21.420348,
+      "vmaf_p05": 16.608839,
+      "stream_sha256": "2a65100c37cc86826fd2d79dea09e6ac543f5c85432171d1c4de8799aff8450f",
+      "reconstruction_sha256": "244613c507ad41a1798c618d34e74454b9f531717fdeb24920bccb024ae8f39e",
+      "frame_bytes": [
+        23588,
+        23527,
+        23435,
+        23244,
+        23387,
+        23481
+      ],
+      "max_tile_bytes": 12570,
+      "max_tile_symbols": 78436
+    },
+    {
+      "scene": "Boat",
+      "qindex": 104,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 4,
+      "kbps": 22555.84,
+      "vmaf_mean": 69.090169,
+      "vmaf_p05": 61.958047,
+      "stream_sha256": "55ff13bca9e7fa15cec34cab4da6da4fc1b0913721fe2c4c8e61ed1525be6b0d",
+      "reconstruction_sha256": "7fd057d9e36ae66d129336d90147d1584c7bcfd5955d854084d2e1f0c2cb96d4",
+      "frame_bytes": [
+        93896,
+        93929,
+        93947,
+        94053,
+        94002,
+        94069
+      ],
+      "max_tile_bytes": 48786,
+      "max_tile_symbols": 320907
+    },
+    {
+      "scene": "FoodMarket",
+      "qindex": 104,
+      "luma_coefficients_kept_per_axis": 8,
+      "chroma_coefficients_kept_per_axis": 4,
+      "kbps": 13190.880000000001,
+      "vmaf_mean": 80.787239,
+      "vmaf_p05": 72.200526,
+      "stream_sha256": "d131221287fd3de29d322ccc8a9093dc64fc703106227b302a40850545026357",
+      "reconstruction_sha256": "63b39c891974c461756c2581ccfd42384ddefe53e06d5c8b08f8c133839eda47",
+      "frame_bytes": [
+        55344,
+        55368,
+        55193,
+        53861,
+        54840,
+        55166
+      ],
+      "max_tile_bytes": 28882,
+      "max_tile_symbols": 200402
+    }
+  ]
+}

@@ -374,6 +374,42 @@ python3 boards/avant-e/quality_anchor.py anchor /tmp/boat.yuv /tmp/boat-anchor.o
 
 The anchor search selects the nearest measured bitrate among the tried CRFs before running any quality metric. Its JSON records the selected FFmpeg invocation and any missed bitrate tolerance. The 6,000 kb/s all-key point is a development control. Declare a delivery point and latency class before scoring the hardware candidate.
 
+### Texture-preserving AV1 development
+
+Build the frozen fixture as above, then replay the production ProRes decoder and scaler into the 32×32 luma projection. The test checks every visible luma sample, coefficient and luma AC quantizer result with and without stalls. Each `packet-NNNN.dct` contains 130,560 signed little-endian 16-bit coefficients in raster block order, with the 8×8 frequency rows inside each block. The model takes the coefficient files in the same presentation order as its planar reference. Use a static PIC libaom archive and the AV1 specification HTML with the AV1 range-coding tables.
+
+```sh
+bash boards/avant-e/av1_luma_transform_sim.sh /tmp/avant-dct --fixture /tmp/avant-camera
+cat /tmp/avant-dct/coefficients/packet-000{0,1,2,3,4,5}.dct > /tmp/boat.dct
+bash boards/avant-e/quality_intra.sh "$LIBAOM_STATIC" "$AV1_SPEC_HTML" /tmp/boat.yuv \
+  /tmp/boat-intra --tiles 2 --qindex 228 --luma-coefficients /tmp/boat.dct
+
+python3 boards/avant-e/quality_anchor.py anchor /tmp/boat.yuv /tmp/boat-low-delay.obu \
+  --codec av1 --target-kbps 6000 --gop 6 --max-reference-frames 3 --av1-cbr-buffer-ms 200
+```
+
+The model uses software for AV1 prediction, reconstruction and entropy coding. The two stock decoders compare the whole model raster byte for byte. The benchmark uses the same source pictures for the model and anchors. Keep the coefficient dumps, captures, rasters and bitstreams local.
+
+To reproduce the fastest joined RTL timing, set `AVANT_PRORES_LANES=3 AVANT_PRORES_DIRECT_STREAM=0` on the transform simulation command. This uses per-worker compressed-slice RAM. Set `AVANT_PRORES_BUFFER_PAYLOAD=1` to try the two-byte input skid buffer with the default direct feed. [Cycle measurements and stall counters](quality-rtl-results.json)
+
+### Chunked ProRes to AV1
+
+The `prores_av1_stream` and `prores_av1_superspeed` images use the restricted flat-block encoder with up to 5 MiB of compressed ProRes input per picture. Both send up to 32 KiB per input exchange and return fixed 16 KiB XFR1 windows tagged `AV11`. The host accumulates output across windows. The two profiles use 512- and 1,024-byte transmit boundaries respectively. Probe USB mode and verify an application replay before testing cadence.
+
+Use `prores_av1_buffered3` for the SuperSpeed profile with three entropy workers and per-worker slice RAM. The host uses `prores_av1_stream` for all AV11 images.
+
+```sh
+python3 boards/avant-e/prores_fixture.py /tmp/avant-av11 --chunked --mov "$PRORES_MOV"
+bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_superspeed /tmp/avant-av11 /tmp/avant-av11-rtl
+radiantc boards/avant-e/build.tcl /tmp/build-avant-av11 "$REFERENCE" prores_av1_superspeed 100
+python3 boards/avant-e/ft601_link.py --require-superspeed
+# After checking routed timing and loading the image into SRAM:
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_stream \
+  /tmp/avant-av11 /tmp/avant-av11-board.obu --test-rejection --observe-host
+```
+
+Omit `--mov` on the chunked fixture command for the generated transport control. Its checkerboard yields a 24,366-byte AV1 access unit and exercises two payload windows. The 16 KiB physical window and small control replies still apply to each exchange.
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

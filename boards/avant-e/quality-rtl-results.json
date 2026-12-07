@@ -1,0 +1,519 @@
+{
+  "schema_version": 1,
+  "verification": "Verilator RTL simulation using the scu200-fpga:2026.2 container. Cycle counts exclude physical USB timing.",
+  "luma_transform_and_ac_quantizer": {
+    "command": "bash boards/avant-e/av1_luma_transform_sim.sh RUN_DIR --fixture CAMERA_FIXTURE",
+    "fixture_prores_sha256": "27bc407994535af174b07d5983ac4f258b461f4645d5555297422fefddc0a982",
+    "fixture_frames": 24,
+    "ordered_profiles": [
+      "unstalled",
+      "deterministic input and output stalls"
+    ],
+    "decoder_workers": 2,
+    "qindex": [
+      166,
+      170,
+      225,
+      228,
+      230
+    ],
+    "reference": "Independent fixture NV12 with a separable Q12 orthonormal DCT-II and integer AC quantization using the AV1 luma AC steps.",
+    "visible_luma_samples_per_frame": 2073600,
+    "coefficients_per_frame": 130560,
+    "ac_levels_per_frame": 128520,
+    "exact": true,
+    "scenes": {
+      "Boat": {
+        "source_indices": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "reference_nv12_sha256": "911715df5c6162ecc422d1a2f66c1c95b28ce9b981f853001d68d91d32c4f8bb",
+        "input_bytes": [
+          1823466,
+          1832486
+        ],
+        "unstalled_final_cycles": [
+          6172307,
+          6192751
+        ],
+        "stalled_final_cycles": [
+          6200627,
+          6221107
+        ],
+        "stalled_output_cycles": [
+          80266,
+          86140
+        ],
+        "scaler_stall_cycles_max": 0,
+        "decoder_completion_to_final_cycles_max": 35,
+        "coefficient_stream_sha256": "40e8a465cd0661d5f85a4758505bb2c654fbddd4df96976d49f862cc12e19f7b",
+        "three_worker_slice_ram_unstalled_cycles": [
+          2824584,
+          2824697
+        ],
+        "three_worker_slice_ram_stalled_cycles": [
+          2825987,
+          2826285
+        ],
+        "three_worker_slice_ram_reconstruction_wait_cycles": [
+          1480,
+          1803
+        ]
+      },
+      "FoodMarket": {
+        "source_indices": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "reference_nv12_sha256": "3edfd35ff5e4e6f8092d007d568b2b1342b37221974dd761c4c9de4f3c4992ed",
+        "input_bytes": [
+          1817556,
+          1846400
+        ],
+        "unstalled_final_cycles": [
+          6684954,
+          6751032
+        ],
+        "stalled_final_cycles": [
+          6704189,
+          6770572
+        ],
+        "stalled_output_cycles": [
+          77911,
+          84929
+        ],
+        "scaler_stall_cycles_max": 0,
+        "decoder_completion_to_final_cycles_max": 0,
+        "coefficient_stream_sha256": "300794d5f0e0a0185bd12acbd62954b2a93402f8da4943d3de443540fe6a8226",
+        "three_worker_slice_ram_unstalled_cycles": [
+          2824591,
+          2824972
+        ],
+        "three_worker_slice_ram_stalled_cycles": [
+          2825969,
+          2826350
+        ],
+        "three_worker_slice_ram_reconstruction_wait_cycles": [
+          1487,
+          1868
+        ]
+      },
+      "DinnerScene": {
+        "source_indices": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "reference_nv12_sha256": "b9185b053804c6d13c9d867d6b91f65794cdcb971b7a9085da4bfa818bb7a1c0",
+        "input_bytes": [
+          1396654,
+          1405681
+        ],
+        "unstalled_final_cycles": [
+          5864178,
+          5891944
+        ],
+        "stalled_final_cycles": [
+          5874378,
+          5902128
+        ],
+        "stalled_output_cycles": [
+          78958,
+          83272
+        ],
+        "scaler_stall_cycles_max": 0,
+        "decoder_completion_to_final_cycles_max": 0,
+        "coefficient_stream_sha256": "e781860fffabb7008123fa307f3327cdf3f35e0f3794b209a210924b4bd861c7",
+        "three_worker_slice_ram_unstalled_cycles": [
+          2824821,
+          2824951
+        ],
+        "three_worker_slice_ram_stalled_cycles": [
+          2826199,
+          2826329
+        ],
+        "three_worker_slice_ram_reconstruction_wait_cycles": [
+          1717,
+          1847
+        ]
+      },
+      "RollerCoaster": {
+        "source_indices": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "reference_nv12_sha256": "96b76e79abb3fffcda2234ab183e1a8a91acbf4966412db07e265dea2f6d1c67",
+        "input_bytes": [
+          661690,
+          667801
+        ],
+        "unstalled_final_cycles": [
+          3639302,
+          3653151
+        ],
+        "stalled_final_cycles": [
+          3651085,
+          3664856
+        ],
+        "stalled_output_cycles": [
+          80633,
+          82728
+        ],
+        "scaler_stall_cycles_max": 0,
+        "decoder_completion_to_final_cycles_max": 0,
+        "coefficient_stream_sha256": "000867a3369c9b1dc4bd4cdd051b79b59f1b3a931354ef973cb3d4562179fb5b",
+        "three_worker_slice_ram_unstalled_cycles": [
+          2824109,
+          2824127
+        ],
+        "three_worker_slice_ram_stalled_cycles": [
+          2825523,
+          2825523
+        ],
+        "three_worker_slice_ram_reconstruction_wait_cycles": [
+          1005,
+          1023
+        ]
+      }
+    },
+    "three_worker_slice_ram_decoder_completion_to_final_cycles_max": 36,
+    "three_worker_slice_ram_dct_matches_two_worker_direct": true
+  },
+  "chunked_transport": {
+    "command": "bash boards/avant-e/prores_av1_stream_sim.sh PROFILE AV11_FIXTURE RUN_DIR",
+    "codec": "restricted flat-block AV1",
+    "picture_input_limit_bytes": 5242880,
+    "input_chunk_bytes": 32768,
+    "reply_window_bytes": 16384,
+    "truncated_input_rejected_and_replay_recovered": true,
+    "legacy_and_bounded_mailbox_regressions_passed": true,
+    "profiles": {
+      "prores_av1_superspeed": {
+        "capture_sha256": "065878dd3fb8f110e7d0b5c2d13bcdf3afc55edbd49d8d10f9f93aadbc167d1d",
+        "exact_av1_bytes": true,
+        "matching_visible_samples_decoders": [
+          "libdav1d",
+          "libaom-av1"
+        ],
+        "pictures": [
+          {
+            "name": "Boat 0",
+            "source_sha256": "9d919de8a554a3a758726b90b469fcca095f5a6b581f2cb33f90303eb6265f9e",
+            "input": 1823466,
+            "output": 10244,
+            "cycles": 7681030,
+            "exchanges": 107,
+            "output_windows": 1
+          },
+          {
+            "name": "Boat 2",
+            "source_sha256": "2ad4e4b9e849f03dd15978451278592cacd16d8d76d5de80e18ce981de755728",
+            "input": 1826474,
+            "output": 10238,
+            "cycles": 7689128,
+            "exchanges": 107,
+            "output_windows": 1
+          },
+          {
+            "name": "FoodMarket 0",
+            "source_sha256": "e493eaf222e04e1f3a7f705276990c50da38f3d5178d2fc1cfe2192edd3a613f",
+            "input": 1835029,
+            "output": 7656,
+            "cycles": 8115425,
+            "exchanges": 95,
+            "output_windows": 1
+          }
+        ]
+      },
+      "prores_av1_stream": {
+        "capture_sha256": "7cc1c750238b0dd4095a8dbaa2875460cd166171ca361b880d4800b2b0dfc046",
+        "exact_av1_bytes": true,
+        "matching_visible_samples_decoders": [
+          "libdav1d",
+          "libaom-av1"
+        ],
+        "pictures": [
+          {
+            "name": "Generated 0",
+            "source_sha256": "509b3097a4dee9f654191092ac02288f31084503637c429d879859556f8daa6b",
+            "input": 93314,
+            "output": 2119,
+            "cycles": 3019462,
+            "exchanges": 20,
+            "output_windows": 1
+          },
+          {
+            "name": "Generated 1",
+            "source_sha256": "82eb9ceb04328d97c496343bf8b96f98e6d1608a582686d89f9e89d9c64446d3",
+            "input": 89264,
+            "output": 2119,
+            "cycles": 3018246,
+            "exchanges": 20,
+            "output_windows": 1
+          },
+          {
+            "name": "Checkerboard",
+            "source_sha256": "552830887dcf1b4586478f77f174512825ae0943c90de6c0c6fd3fb6c244a47e",
+            "input": 674444,
+            "output": 24366,
+            "cycles": 4729662,
+            "exchanges": 146,
+            "output_windows": 2
+          }
+        ]
+      },
+      "prores_av1_buffered3": {
+        "capture_sha256": "065878dd3fb8f110e7d0b5c2d13bcdf3afc55edbd49d8d10f9f93aadbc167d1d",
+        "exact_av1_bytes": true,
+        "matching_visible_samples_decoders": [
+          "libdav1d",
+          "libaom-av1"
+        ],
+        "pictures": [
+          {
+            "name": "Boat 0",
+            "source_sha256": "9d919de8a554a3a758726b90b469fcca095f5a6b581f2cb33f90303eb6265f9e",
+            "input": 1823466,
+            "output": 10244,
+            "cycles": 4213281,
+            "exchanges": 107,
+            "output_windows": 1
+          },
+          {
+            "name": "Boat 2",
+            "source_sha256": "2ad4e4b9e849f03dd15978451278592cacd16d8d76d5de80e18ce981de755728",
+            "input": 1826474,
+            "output": 10238,
+            "cycles": 4219095,
+            "exchanges": 107,
+            "output_windows": 1
+          },
+          {
+            "name": "FoodMarket 0",
+            "source_sha256": "e493eaf222e04e1f3a7f705276990c50da38f3d5178d2fc1cfe2192edd3a613f",
+            "input": 1835029,
+            "output": 7656,
+            "cycles": 4094595,
+            "exchanges": 95,
+            "output_windows": 1
+          }
+        ],
+        "clock_reference_mhz": 100,
+        "saved_cycles_needed_for_30_fps": [
+          879948,
+          885762,
+          761262
+        ]
+      }
+    }
+  },
+  "decoder_scheduling_ab": {
+    "scope": "First frozen Boat and FoodMarket pictures. All settings matched luma, coefficients and AC levels.",
+    "clock_reference_mhz": 100,
+    "final_cycle_order": [
+      "unstalled",
+      "deterministic stalls"
+    ],
+    "reproduction": "Use per-packet pairs with av1_luma_transform_sim.sh. Select AVANT_PRORES_LANES=2|3, AVANT_PRORES_DIRECT_STREAM=0 for slice RAM, or AVANT_PRORES_BUFFER_PAYLOAD=1 for the byte skid buffer.",
+    "profiles": {
+      "direct_2_workers": {
+        "Boat": {
+          "final_cycles": [
+            6172307,
+            6200627
+          ],
+          "unstalled_reconstruction_waiting_cycles": 3349203,
+          "unstalled_entropy_cycles_by_worker": [
+            3097738,
+            3105797
+          ],
+          "max_scaler_stall_cycles": 0
+        },
+        "FoodMarket": {
+          "final_cycles": [
+            6723530,
+            6742988
+          ],
+          "unstalled_reconstruction_waiting_cycles": 3900426,
+          "unstalled_entropy_cycles_by_worker": [
+            3375151,
+            3379484
+          ],
+          "max_scaler_stall_cycles": 0
+        }
+      },
+      "direct_3_workers": {
+        "Boat": {
+          "final_cycles": [
+            6172307,
+            6200627
+          ],
+          "unstalled_reconstruction_waiting_cycles": 3349203,
+          "unstalled_entropy_cycles_by_worker": [
+            3097738,
+            3105797,
+            0
+          ],
+          "max_scaler_stall_cycles": 0
+        },
+        "FoodMarket": {
+          "final_cycles": [
+            6723530,
+            6742988
+          ],
+          "unstalled_reconstruction_waiting_cycles": 3900426,
+          "unstalled_entropy_cycles_by_worker": [
+            3375151,
+            3379484,
+            0
+          ],
+          "max_scaler_stall_cycles": 0
+        }
+      },
+      "payload_skid_2_workers": {
+        "Boat": {
+          "final_cycles": [
+            6157922,
+            6182945
+          ],
+          "unstalled_reconstruction_waiting_cycles": 3334818,
+          "unstalled_entropy_cycles_by_worker": [
+            3097738,
+            3105797
+          ],
+          "max_scaler_stall_cycles": 0
+        },
+        "FoodMarket": {
+          "final_cycles": [
+            6707619,
+            6723891
+          ],
+          "unstalled_reconstruction_waiting_cycles": 3884515,
+          "unstalled_entropy_cycles_by_worker": [
+            3375151,
+            3379484
+          ],
+          "max_scaler_stall_cycles": 0
+        }
+      },
+      "payload_skid_3_workers": {
+        "Boat": {
+          "final_cycles": [
+            6157922,
+            6182945
+          ],
+          "unstalled_reconstruction_waiting_cycles": 3334818,
+          "unstalled_entropy_cycles_by_worker": [
+            3097738,
+            3105797,
+            0
+          ],
+          "max_scaler_stall_cycles": 0
+        },
+        "FoodMarket": {
+          "final_cycles": [
+            6707619,
+            6723891
+          ],
+          "unstalled_reconstruction_waiting_cycles": 3884515,
+          "unstalled_entropy_cycles_by_worker": [
+            3375151,
+            3379484,
+            0
+          ],
+          "max_scaler_stall_cycles": 0
+        }
+      },
+      "per_worker_slice_ram_2_workers": {
+        "Boat": {
+          "final_cycles": [
+            3311880,
+            3325636
+          ],
+          "unstalled_reconstruction_waiting_cycles": 488776,
+          "unstalled_entropy_cycles_by_worker": [
+            3093554,
+            3109981
+          ],
+          "max_scaler_stall_cycles": 0
+        },
+        "FoodMarket": {
+          "final_cycles": [
+            3459157,
+            3461618
+          ],
+          "unstalled_reconstruction_waiting_cycles": 636053,
+          "unstalled_entropy_cycles_by_worker": [
+            3371506,
+            3383129
+          ],
+          "max_scaler_stall_cycles": 0
+        }
+      },
+      "per_worker_slice_ram_3_workers": {
+        "Boat": {
+          "final_cycles": [
+            2824612,
+            2825990
+          ],
+          "unstalled_reconstruction_waiting_cycles": 1508,
+          "unstalled_entropy_cycles_by_worker": [
+            2070983,
+            2047606,
+            2084946
+          ],
+          "max_scaler_stall_cycles": 0
+        },
+        "FoodMarket": {
+          "final_cycles": [
+            2824619,
+            2825997
+          ],
+          "unstalled_reconstruction_waiting_cycles": 1515,
+          "unstalled_entropy_cycles_by_worker": [
+            2270406,
+            2242710,
+            2241519
+          ],
+          "max_scaler_stall_cycles": 0
+        }
+      }
+    }
+  },
+  "radiant": {
+    "version": "2026.1.0.37.0",
+    "tool": "Synplify and Radiant place and route",
+    "device": "LAV-AT-E70-3LFG1156C",
+    "prores_av1_superspeed": {
+      "system_clock_mhz": 100,
+      "timing_met": false,
+      "worst_setup_slack_ns": -0.696,
+      "worst_hold_slack_ns": 0.013,
+      "setup_violations_at_85c": 137,
+      "setup_violations_at_0c": 73,
+      "hold_violations": 0,
+      "constraint_coverage_percent": 99.6765,
+      "lut4": 16929,
+      "registers": 10403,
+      "embedded_memory_blocks": 52,
+      "dsp_blocks": 60,
+      "critical_path": "ProRes direct-feed entropy reservoir to AV11 staged-input BRAM address"
+    }
+  }
+}

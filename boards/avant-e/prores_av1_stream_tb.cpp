@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: 0BSD
+#include "Vavant_prores_stream.h"
+
+#include <algorithm>
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <stdexcept>
+#include <vector>
+
+namespace {
+constexpr size_t chunk_bytes = 32768;
+constexpr size_t reply_words = 4096;
+constexpr size_t payload_bytes = (reply_words - 4) * 4;
+constexpr uint32_t command = 0x31524658; // XFR1
+constexpr uint32_t route = 0x31315641; // AV11
+constexpr unsigned end = 1, pending = 2, codec_error = 4, online = 8;
+constexpr uint32_t last = 1u << 16, reset = 1u << 17;
+
+struct Reply {
+    unsigned flags;
+    std::vector<uint8_t> payload;
+};
+
+struct Bench {
+    Vavant_prores_stream dut;
+    uint64_t cycles = 0;
+    uint32_t sequence = 0;
+
+    void tick() {
+        dut.clk = 1;
+        dut.eval();
+        dut.clk = 0;
+        dut.eval();
+        ++cycles;
+    }
+
+    Bench() {
+        dut.clk = 0;
+        dut.rst = 1;
+        dut.rx_valid = 0;
+        dut.tx_ready = 0;
+        dut.eval();
+        tick();
+        dut.rst = 0;
+    }
+
+    Reply request(const std::vector<uint8_t>& bytes, uint32_t qualifiers = 0) {
+        std::vector<uint32_t> words{command, uint32_t(bytes.size()) | qualifiers};
+        for (size_t i = 0; i < bytes.size(); ++i) {
+            if (i % 4 == 0) words.push_back(0);
+            words.back() |= uint32_t(bytes[i]) << (8 * (i % 4));
+        }
+        std::vector<uint32_t> reply;
+        size_t sent = 0;
+        bool offered = false;
+        const uint64_t deadline = cycles + 2000000;
+        while (cycles < deadline && reply.size() < reply_words) {
+            dut.rx_valid = sent < words.size() && (offered || cycles % 7 != 2);
+            dut.rx_data = sent < words.size() ? words[sent] : 0;
+            dut.rx_be = 15;
+            // The host starts the reply read after writing the entire request.
+            dut.tx_ready = sent == words.size() && cycles % 11 != 3;
+            dut.eval();
+            offered = dut.rx_valid && !dut.rx_ready;
+            if (dut.rx_valid && dut.rx_ready) ++sent;
+            if (dut.tx_valid && dut.tx_ready) {
+                reply.push_back(dut.tx_data);
+                if (bool(dut.tx_last) != (reply.size() % USB_PACKET_WORDS == 0))
+                    throw std::runtime_error("incorrect USB packet boundary");
+            }
+            tick();
+        }
+        if (sent != words.size() || reply.size() != reply_words)
+            throw std::runtime_error("AV11 exchange " + std::to_string(sequence) +
+                                     " timed out after " + std::to_string(sent) + "/" +
+                                     std::to_string(words.size()) + " request words and " +
+                                     std::to_string(reply.size()) + " reply words");
+        if (reply[reply_words - 4] != route || reply.back() != sequence++)
+            throw std::runtime_error("wrong AV11 route or sequence in reply envelope");
+        const unsigned count = reply[reply_words - 2];
+        if (count > payload_bytes) throw std::runtime_error("invalid AV11 payload count");
+        Reply result{reply[reply_words - 3], {}};
+        for (size_t i = 0; i < count; ++i)
+            result.payload.push_back(reply[i / 4] >> (8 * (i % 4)));
+        return result;
+    }
+
+    void flush() {
+        const auto reply = request({}, reset);
+        if (reply.flags != online || !reply.payload.empty())
+            throw std::runtime_error("AV11 reset did not clear the codec");
+    }
+
+    std::vector<uint8_t> picture(const std::vector<uint8_t>& source, bool expect_error = false) {
+        const uint64_t start = cycles;
+        const uint32_t first_sequence = sequence;
+        const uint64_t deadline = cycles + 250000000;
+        size_t at = 0, output_windows = 0;
+        bool input_pending = false;
+        std::vector<uint8_t> result;
+        while (cycles < deadline) {
+            size_t next = input_pending ? at : std::min(source.size(), at + chunk_bytes);
+            const bool last_request = next == source.size() && next != at;
+            const auto reply = request({source.begin() + at, source.begin() + next},
+                                       last_request ? last : 0);
+            at = next;
+            if (!(reply.flags & online) || reply.flags & ~(end | pending | codec_error | online))
+                throw std::runtime_error("invalid AV11 status " + std::to_string(reply.flags));
+            if (reply.flags & codec_error) {
+                if (expect_error && !(reply.flags & end) && result.empty() && reply.payload.empty())
+                    return {};
+                throw std::runtime_error("ProRes decoder rejected a valid fixture");
+            }
+            if (!reply.payload.empty()) {
+                if (at != source.size() || (reply.flags & pending) || expect_error)
+                    throw std::runtime_error("AV1 output appeared before picture commit");
+                ++output_windows;
+                result.insert(result.end(), reply.payload.begin(), reply.payload.end());
+            }
+            input_pending = reply.flags & pending;
+            if (reply.flags & end) {
+                if (input_pending || result.empty() || expect_error)
+                    throw std::runtime_error("AV11 marked an incomplete picture as done");
+                std::cout << "AV11 input=" << source.size() << " output=" << result.size()
+                          << " cycles=" << cycles - start << " exchanges=" << sequence - first_sequence
+                          << " output_windows=" << output_windows << '\n';
+                return result;
+            }
+        }
+        throw std::runtime_error("AV11 picture timed out");
+    }
+};
+
+std::vector<uint8_t> read_file(const char* path) {
+    std::ifstream file(path, std::ios::binary);
+    if (!file) throw std::runtime_error(std::string("could not open ") + path);
+    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+}
+
+int main(int argc, char** argv) try {
+    if (argc < 4 || argc % 2)
+        throw std::runtime_error("usage: replay OUTPUT INPUT.prores EXPECTED.obu [INPUT.prores EXPECTED.obu ...]");
+    std::ofstream capture(argv[1], std::ios::binary);
+    if (!capture) throw std::runtime_error("could not open capture");
+    Bench bench;
+    bench.flush();
+    auto truncated = read_file(argv[2]);
+    truncated.resize(truncated.size() / 2);
+    bench.picture(truncated, true);
+    bench.flush();
+    for (int i = 2; i < argc; i += 2) {
+        const auto output = bench.picture(read_file(argv[i]));
+        const auto expected = read_file(argv[i + 1]);
+        if (output != expected)
+            throw std::runtime_error(std::string("AV1 byte mismatch for ") + argv[i] +
+                                     " (" + std::to_string(output.size()) + " vs " +
+                                     std::to_string(expected.size()) + " bytes)");
+        capture.write(reinterpret_cast<const char*>(output.data()), output.size());
+    }
+    if (!capture) throw std::runtime_error("could not write capture");
+    std::cout << "AVANT_PRORES_AV1_STREAM_PASS\n";
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
+}
