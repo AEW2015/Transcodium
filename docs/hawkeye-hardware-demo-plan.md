@@ -101,7 +101,7 @@ The integrated P8 octet-read fit used 49,152 row-store registers. Bank A address
 
 The P8 address-lookahead variant keeps the explicit row memory and registers the Bank A read offer. The directed test compared 1,566,720 computed addresses, and the full model matched all 24 AVC outputs, both decoders and 240 transport events. Fit this combined variant and inspect the registered address path, row-memory mapping and PCIe completion path. [Address-lookahead tests and model](../loadouts/hawkeye/tests/hevc-pcm-native-replay/README.md#p8-registered-ar-address-variant)
 
-The P9 HEVC → HEVC mixed-width model delivered 24 exact pictures at 32.051 modeled fps. FFmpeg and libde265 matched the frozen reconstruction. Every ingress, fence and output timestamp matched the original model. Peak backlog was two and no picture missed 50 ms. Carry these checks into the P9 fit and paced board capture. [P9 source and model receipt](../loadouts/hawkeye/quartus/hevc-hevc-1080p-native-duplex-octet-read/model-comparison.json)
+The P9 HEVC → HEVC registered-address variant shares the P8 reader. It delivered 24 exact pictures at 32.051 modeled fps. FFmpeg and libde265 matched the frozen reconstruction, and all 240 recorded events matched the P9 octet model. Peak backlog was two and no picture missed 50 ms. Carry these checks into the P9 fit and paced board capture. [P9 source and replay commands](../loadouts/hawkeye/tests/hevc-pcm-native-replay/README.md#p9-explicit-m20k-with-registered-ar)
 
 ### Board playlist and evidence
 

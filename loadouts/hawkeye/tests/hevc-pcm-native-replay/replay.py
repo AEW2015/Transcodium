@@ -33,6 +33,8 @@ P8_VARIANTS = {
                    "dec43f22ec4a2b552be8fb08ab9b6c98e07b5eae9f009a66122ab7ce40a9e1f0"),
 }
 P9_VARIANTS = {
+    "ar-lookahead": ("6089b0d2eba4a6d04b4fcfd8830e2847a633c0acabdf312e58d7551f0ebdfbe5",
+                     "17c863caef6366a00c5e2de2ca5c6b9675ac5c56181b45a16a3eb5f33ad5a432"),
     "octet-read": ("60a0061168f41f74764e24192eda586058c2f4470d809ae389e0076968b4d5cb",
                    "dec43f22ec4a2b552be8fb08ab9b6c98e07b5eae9f009a66122ab7ce40a9e1f0"),
 }

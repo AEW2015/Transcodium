@@ -109,3 +109,19 @@ python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py avc \
 The native AR replay produced 24 exact AVC captures at 32.051375 modeled fps with a 44.807976 ms maximum release-to-ACK, two waiting pictures and zero 50 ms misses. The comparison includes FFmpeg and JM and all event deltas relative to the explicit-memory control. [Matched native AR replay](../../quartus/hevc-avc-1080p-native-duplex-ar-lookahead/model-comparison.json)
 
 The complete image still needs an exact fit with the Bank A address path and remaining PCIe C2H timing checks.
+
+## P9 explicit M20K with registered AR
+
+The P9 `ar-lookahead` profile shares the checked P8 explicit mixed-width M20K reader and registered AR address source. It preserves the P9 HEVC encoder, header and prefix ROMs, 48 MiB Bank A layout, and PCIe transport. The replay uses the same 24-picture HEVC fixture and its independent output oracles. It compares the exact source and destination leases, Bank B refusal, malformed-completion quarantine, and per-picture timestamps against the P9 octet control.
+
+```sh
+python3 loadouts/hawkeye/quartus/prepare.py "$HAWKEYE_ASSETS" "$SCRATCH/p9-ar" \
+    --profile hevc-hevc-1080p-native-duplex-ar-lookahead
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py hevc \
+    "$SCRATCH/p9-ar" "$P9_PCM_ORACLES" "$SCRATCH/p9-ar-model" \
+    --variant ar-lookahead --compare-control "$SCRATCH/p9-octet-model/result.json"
+```
+
+The P9 AR RTL replay reproduced 24 exact HEVC outputs and matched all 240 timestamps of the P9 octet control. FFmpeg and libde265 reconstructed the same pinned I420 output. Modeled cadence was 32.051336 fps with 44.730216 ms worst release-to-ACK, two waiting pictures and zero 50 ms misses. [Matched P9 AR and fault proof](../../quartus/hevc-hevc-1080p-native-duplex-ar-lookahead/model-comparison.json)
+
+P9 requires its own Quartus memory mapping and routed timing evidence.
