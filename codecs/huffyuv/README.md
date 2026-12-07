@@ -20,9 +20,11 @@ compression on smooth pictures. The same table can expand noise.
 | Chart | 4,147,200 | 1,104,436 | 1,036,803 | 192.90 |
 | Noise with stalls | 4,147,200 | 5,131,240 | 1,996,329 | 100.18 |
 
-Generic LUT6 mapping estimates 922 LUT6 for the uniform design and 1,439 for
-the short-delta design. Both use 172 flip-flops. The longest LUT paths are 18
-and 29 levels, so the clock scenarios are projections from the cycle counts.
+Generic LUT6 mapping estimates 903 LUT6 for the uniform design and 1,476 for
+the short-delta design. Both use 173 flip-flops. The longest LUT paths are 20
+and 28 levels, so the clock scenarios are projections from the cycle counts.
+Both configurations use the same entropy and word-packing modules as the
+[Ut Video prototype](../ut-video/README.md).
 The design covers left prediction and fixed signaled tables for progressive
 4:2:2. Median prediction, interlace and encoder-trained tables are future work.
 

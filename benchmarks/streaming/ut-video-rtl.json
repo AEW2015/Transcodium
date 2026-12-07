@@ -1,0 +1,1828 @@
+{
+  "schema_version": 1,
+  "profile": "Ut Video ULY2 progressive, left predictor, 8-bit 4:2:2",
+  "cycle_boundary": "serial RTL slice payloads with host plane headers and AVI packaging",
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "configurations": [
+    {
+      "short_delta_table": false,
+      "simulation": [
+        {
+          "fixture": "small_one",
+          "width": 2,
+          "height": 1,
+          "slices_per_plane": 1,
+          "stalls": true,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 15,
+              "coded_picture_bytes": 796,
+              "slice_payload_bytes": 12,
+              "per_slice": [
+                {
+                  "samples": 2,
+                  "stalls": 1,
+                  "cycles": 5,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 1,
+                  "stalls": 1,
+                  "cycles": 5,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 1,
+                  "stalls": 1,
+                  "cycles": 5,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                }
+              ],
+              "coded_picture_sha256": "a4c3e2ac5209de4af6eda9d9e8de5b405aa0c03ec647db1a008057b06a44d8d1",
+              "fps_at_assumed_clock": {
+                "100": 6666666.6667,
+                "200": 13333333.3333
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0004,
+                "60": 0.0009,
+                "120": 0.0018
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "a648e75b46a05d148e8c2692481c1d943b426ef1a25f73dd43e0cc41dd024c73",
+              "decoded_sha256": "a648e75b46a05d148e8c2692481c1d943b426ef1a25f73dd43e0cc41dd024c73"
+            }
+          ]
+        },
+        {
+          "fixture": "small_tails",
+          "width": 6,
+          "height": 1,
+          "slices_per_plane": 1,
+          "stalls": false,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 10,
+              "coded_picture_bytes": 800,
+              "slice_payload_bytes": 16,
+              "per_slice": [
+                {
+                  "samples": 6,
+                  "stalls": 0,
+                  "cycles": 4,
+                  "encoded_bytes": 8,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 3,
+                  "stalls": 0,
+                  "cycles": 3,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 3,
+                  "stalls": 0,
+                  "cycles": 3,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                }
+              ],
+              "coded_picture_sha256": "7107236aa32659110dc0f468a9bbe0ebf06c2f9b6659c1a9bbc21043dcead375",
+              "fps_at_assumed_clock": {
+                "100": 10000000.0,
+                "200": 20000000.0
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0003,
+                "60": 0.0006,
+                "120": 0.0012
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "3fed77a153a7c1b6ea789910f52592b5630cb59760138e23fc1f29bf2109939d",
+              "decoded_sha256": "3fed77a153a7c1b6ea789910f52592b5630cb59760138e23fc1f29bf2109939d"
+            }
+          ]
+        },
+        {
+          "fixture": "all_deltas",
+          "width": 520,
+          "height": 3,
+          "slices_per_plane": 3,
+          "stalls": true,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 1224,
+              "coded_picture_bytes": 3928,
+              "slice_payload_bytes": 3120,
+              "per_slice": [
+                {
+                  "samples": 520,
+                  "stalls": 1,
+                  "cycles": 204,
+                  "encoded_bytes": 520,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 57
+                },
+                {
+                  "samples": 520,
+                  "stalls": 1,
+                  "cycles": 204,
+                  "encoded_bytes": 520,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 57
+                },
+                {
+                  "samples": 520,
+                  "stalls": 1,
+                  "cycles": 204,
+                  "encoded_bytes": 520,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 57
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 102,
+                  "encoded_bytes": 260,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 26
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 102,
+                  "encoded_bytes": 260,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 26
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 102,
+                  "encoded_bytes": 260,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 26
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 102,
+                  "encoded_bytes": 260,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 26
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 102,
+                  "encoded_bytes": 260,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 26
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 102,
+                  "encoded_bytes": 260,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 26
+                }
+              ],
+              "coded_picture_sha256": "fea35e0716e44fe1e7acbe7a6712f145621260e265a796eec1f8ef7b2eff620c",
+              "fps_at_assumed_clock": {
+                "100": 81699.3464,
+                "200": 163398.6928
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0367,
+                "60": 0.0734,
+                "120": 0.1469
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "b2b0888e25af89f345111ab37b3cdeda559ec83f82ab8b9f9ab9147accbb87c1",
+              "decoded_sha256": "b2b0888e25af89f345111ab37b3cdeda559ec83f82ab8b9f9ab9147accbb87c1"
+            }
+          ]
+        },
+        {
+          "fixture": "sequence",
+          "width": 318,
+          "height": 171,
+          "slices_per_plane": 4,
+          "stalls": true,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 42266,
+              "coded_picture_bytes": 109604,
+              "slice_payload_bytes": 108784,
+              "per_slice": [
+                {
+                  "samples": 13356,
+                  "stalls": 1,
+                  "cycles": 5187,
+                  "encoded_bytes": 13356,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1529
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2596,
+                  "encoded_bytes": 6680,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 763
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2596,
+                  "encoded_bytes": 6680,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 763
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                }
+              ],
+              "coded_picture_sha256": "39344b5b60045174f930fd1e4a809cec3d95e1baf7fcf6bf494222f76c10a264",
+              "fps_at_assumed_clock": {
+                "100": 2365.9679,
+                "200": 4731.9358
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.268,
+                "60": 2.536,
+                "120": 5.0719
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "a74ec342c8ce56c4018ee6258d4c62ca74a15bd2080530c055507ed947cf2a25",
+              "decoded_sha256": "a74ec342c8ce56c4018ee6258d4c62ca74a15bd2080530c055507ed947cf2a25"
+            },
+            {
+              "frame": 1,
+              "cycles": 42266,
+              "coded_picture_bytes": 109604,
+              "slice_payload_bytes": 108784,
+              "per_slice": [
+                {
+                  "samples": 13356,
+                  "stalls": 1,
+                  "cycles": 5187,
+                  "encoded_bytes": 13356,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1529
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2596,
+                  "encoded_bytes": 6680,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 763
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2596,
+                  "encoded_bytes": 6680,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 763
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                }
+              ],
+              "coded_picture_sha256": "a4b871c0edff519d4f53b94d895c1244486787254b50dc6d60fbb6548d7ff91a",
+              "fps_at_assumed_clock": {
+                "100": 2365.9679,
+                "200": 4731.9358
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.268,
+                "60": 2.536,
+                "120": 5.0719
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "1d0212011f0e957f56b30d1ebe256e8fd0595f5fd719b1fa8aff7a2b1fc26b21",
+              "decoded_sha256": "1d0212011f0e957f56b30d1ebe256e8fd0595f5fd719b1fa8aff7a2b1fc26b21"
+            },
+            {
+              "frame": 2,
+              "cycles": 42266,
+              "coded_picture_bytes": 109604,
+              "slice_payload_bytes": 108784,
+              "per_slice": [
+                {
+                  "samples": 13356,
+                  "stalls": 1,
+                  "cycles": 5187,
+                  "encoded_bytes": 13356,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1529
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5313,
+                  "encoded_bytes": 13676,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 1566
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2596,
+                  "encoded_bytes": 6680,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 763
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2596,
+                  "encoded_bytes": 6680,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 763
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2658,
+                  "encoded_bytes": 6840,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 783
+                }
+              ],
+              "coded_picture_sha256": "0bfd1898ce3ea04047b2da2d792bd2026e9581aa8db3c3882e12e0a4f73338d4",
+              "fps_at_assumed_clock": {
+                "100": 2365.9679,
+                "200": 4731.9358
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.268,
+                "60": 2.536,
+                "120": 5.0719
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "302bd006116b8beb63602597f8f4276e01097223e161934655dbd4e0b9264182",
+              "decoded_sha256": "302bd006116b8beb63602597f8f4276e01097223e161934655dbd4e0b9264182"
+            }
+          ]
+        },
+        {
+          "fixture": "hd_flat",
+          "width": 1920,
+          "height": 1080,
+          "slices_per_plane": 1,
+          "stalls": false,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 1036806,
+              "coded_picture_bytes": 4147984,
+              "slice_payload_bytes": 4147200,
+              "per_slice": [
+                {
+                  "samples": 2073600,
+                  "stalls": 0,
+                  "cycles": 518402,
+                  "encoded_bytes": 2073600,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 1036800,
+                  "stalls": 0,
+                  "cycles": 259202,
+                  "encoded_bytes": 1036800,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 1036800,
+                  "stalls": 0,
+                  "cycles": 259202,
+                  "encoded_bytes": 1036800,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                }
+              ],
+              "coded_picture_sha256": "c203ffe0e7e855f98a9385e6e3d9106173010b1acd7c42df5b5bb1d9711adc1f",
+              "fps_at_assumed_clock": {
+                "100": 96.4501,
+                "200": 192.9001
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.1042,
+                "60": 62.2084,
+                "120": 124.4167
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "76a24f5593f8bd6fe784bce1b614e5d86ffa7de47b781e4cbda5fc0b3aca7e06",
+              "decoded_sha256": "76a24f5593f8bd6fe784bce1b614e5d86ffa7de47b781e4cbda5fc0b3aca7e06"
+            }
+          ]
+        },
+        {
+          "fixture": "hd_chart",
+          "width": 1920,
+          "height": 1080,
+          "slices_per_plane": 4,
+          "stalls": false,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 1036824,
+              "coded_picture_bytes": 4148020,
+              "slice_payload_bytes": 4147200,
+              "per_slice": [
+                {
+                  "samples": 518400,
+                  "stalls": 0,
+                  "cycles": 129602,
+                  "encoded_bytes": 518400,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 0,
+                  "cycles": 129602,
+                  "encoded_bytes": 518400,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 0,
+                  "cycles": 129602,
+                  "encoded_bytes": 518400,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 0,
+                  "cycles": 129602,
+                  "encoded_bytes": 518400,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                }
+              ],
+              "coded_picture_sha256": "578a4c53b6f87f96791dd1a784cacef745d91bce511164ecadea3ba56f9b1433",
+              "fps_at_assumed_clock": {
+                "100": 96.4484,
+                "200": 192.8968
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.1047,
+                "60": 62.2094,
+                "120": 124.4189
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "06ab69adcabe25299d6ded1be937d3dc7e5e9308183c7186618109ec8e61686c",
+              "decoded_sha256": "06ab69adcabe25299d6ded1be937d3dc7e5e9308183c7186618109ec8e61686c"
+            }
+          ]
+        },
+        {
+          "fixture": "hd_noise",
+          "width": 1920,
+          "height": 1080,
+          "slices_per_plane": 4,
+          "stalls": true,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 1610648,
+              "coded_picture_bytes": 4148020,
+              "slice_payload_bytes": 4147200,
+              "per_slice": [
+                {
+                  "samples": 518400,
+                  "stalls": 1,
+                  "cycles": 201330,
+                  "encoded_bytes": 518400,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 59499
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 1,
+                  "cycles": 201330,
+                  "encoded_bytes": 518400,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 59499
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 1,
+                  "cycles": 201330,
+                  "encoded_bytes": 518400,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 59499
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 1,
+                  "cycles": 201330,
+                  "encoded_bytes": 518400,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 59499
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 100666,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 29748
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 100666,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 29748
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 100666,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 29748
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 100666,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 29748
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 100666,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 29748
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 100666,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 29748
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 100666,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 29748
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 100666,
+                  "encoded_bytes": 259200,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 29748
+                }
+              ],
+              "coded_picture_sha256": "4de4f4068097a02069c82ed18c35097a9a6b8bc0ce2ccaae6985e8d4567168ff",
+              "fps_at_assumed_clock": {
+                "100": 62.0868,
+                "200": 124.1736
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 48.3194,
+                "60": 96.6389,
+                "120": 193.2778
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "ba146c8e8da3903c1ad96e0ed7896198be0e584329c763d998da263ff846cf47",
+              "decoded_sha256": "ba146c8e8da3903c1ad96e0ed7896198be0e584329c763d998da263ff846cf47"
+            }
+          ]
+        }
+      ],
+      "generic_synthesis": {
+        "lut4": {
+          "luts": 1251,
+          "ff_bits": 123,
+          "longest_lut_path_levels": 16
+        },
+        "lut6": {
+          "luts": 949,
+          "ff_bits": 123,
+          "longest_lut_path_levels": 13
+        }
+      }
+    },
+    {
+      "short_delta_table": true,
+      "simulation": [
+        {
+          "fixture": "small_one",
+          "width": 2,
+          "height": 1,
+          "slices_per_plane": 1,
+          "stalls": true,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 15,
+              "coded_picture_bytes": 796,
+              "slice_payload_bytes": 12,
+              "per_slice": [
+                {
+                  "samples": 2,
+                  "stalls": 1,
+                  "cycles": 5,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 1,
+                  "stalls": 1,
+                  "cycles": 5,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 1,
+                  "stalls": 1,
+                  "cycles": 5,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                }
+              ],
+              "coded_picture_sha256": "64e569b0ccd0331ba9b63c3607c1ee471b14b8371ffa56b7f0449e10d1a8d045",
+              "fps_at_assumed_clock": {
+                "100": 6666666.6667,
+                "200": 13333333.3333
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0004,
+                "60": 0.0009,
+                "120": 0.0018
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "a648e75b46a05d148e8c2692481c1d943b426ef1a25f73dd43e0cc41dd024c73",
+              "decoded_sha256": "a648e75b46a05d148e8c2692481c1d943b426ef1a25f73dd43e0cc41dd024c73"
+            }
+          ]
+        },
+        {
+          "fixture": "small_tails",
+          "width": 6,
+          "height": 1,
+          "slices_per_plane": 1,
+          "stalls": false,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 10,
+              "coded_picture_bytes": 800,
+              "slice_payload_bytes": 16,
+              "per_slice": [
+                {
+                  "samples": 6,
+                  "stalls": 0,
+                  "cycles": 4,
+                  "encoded_bytes": 8,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 3,
+                  "stalls": 0,
+                  "cycles": 3,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 3,
+                  "stalls": 0,
+                  "cycles": 3,
+                  "encoded_bytes": 4,
+                  "first_word_cycle": 2,
+                  "sink_stall_cycles": 0
+                }
+              ],
+              "coded_picture_sha256": "35f58a10ad17c36c3aa760a01e0376d50e2dba715ec046bf940bc8928b7a2e64",
+              "fps_at_assumed_clock": {
+                "100": 10000000.0,
+                "200": 20000000.0
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0003,
+                "60": 0.0006,
+                "120": 0.0012
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "3fed77a153a7c1b6ea789910f52592b5630cb59760138e23fc1f29bf2109939d",
+              "decoded_sha256": "3fed77a153a7c1b6ea789910f52592b5630cb59760138e23fc1f29bf2109939d"
+            }
+          ]
+        },
+        {
+          "fixture": "all_deltas",
+          "width": 520,
+          "height": 3,
+          "slices_per_plane": 3,
+          "stalls": true,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 1555,
+              "coded_picture_bytes": 4684,
+              "slice_payload_bytes": 3876,
+              "per_slice": [
+                {
+                  "samples": 520,
+                  "stalls": 1,
+                  "cycles": 260,
+                  "encoded_bytes": 644,
+                  "first_word_cycle": 5,
+                  "sink_stall_cycles": 72
+                },
+                {
+                  "samples": 520,
+                  "stalls": 1,
+                  "cycles": 258,
+                  "encoded_bytes": 644,
+                  "first_word_cycle": 5,
+                  "sink_stall_cycles": 70
+                },
+                {
+                  "samples": 520,
+                  "stalls": 1,
+                  "cycles": 257,
+                  "encoded_bytes": 644,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 70
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 130,
+                  "encoded_bytes": 324,
+                  "first_word_cycle": 5,
+                  "sink_stall_cycles": 30
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 130,
+                  "encoded_bytes": 324,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 30
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 130,
+                  "encoded_bytes": 324,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 30
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 130,
+                  "encoded_bytes": 324,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 30
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 130,
+                  "encoded_bytes": 324,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 30
+                },
+                {
+                  "samples": 260,
+                  "stalls": 1,
+                  "cycles": 130,
+                  "encoded_bytes": 324,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 33
+                }
+              ],
+              "coded_picture_sha256": "43a2bd5c7c8746fe8e06ecf8cb15d7def50ad7ad1c71cb445f3065f4fc842f9a",
+              "fps_at_assumed_clock": {
+                "100": 64308.6817,
+                "200": 128617.3633
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0466,
+                "60": 0.0933,
+                "120": 0.1866
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "b2b0888e25af89f345111ab37b3cdeda559ec83f82ab8b9f9ab9147accbb87c1",
+              "decoded_sha256": "b2b0888e25af89f345111ab37b3cdeda559ec83f82ab8b9f9ab9147accbb87c1"
+            }
+          ]
+        },
+        {
+          "fixture": "sequence",
+          "width": 318,
+          "height": 171,
+          "slices_per_plane": 4,
+          "stalls": true,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 39925,
+              "coded_picture_bytes": 44016,
+              "slice_payload_bytes": 43196,
+              "per_slice": [
+                {
+                  "samples": 13356,
+                  "stalls": 1,
+                  "cycles": 4907,
+                  "encoded_bytes": 5304,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 981
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5004,
+                  "encoded_bytes": 5432,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 988
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5023,
+                  "encoded_bytes": 5432,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 1000
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5005,
+                  "encoded_bytes": 5428,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 988
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2451,
+                  "encoded_bytes": 2652,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 487
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2451,
+                  "encoded_bytes": 2652,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 487
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                }
+              ],
+              "coded_picture_sha256": "c5464d97a9a7cfb1edd145e565ba6cf651fc730be72d9644d7d84936cd98304a",
+              "fps_at_assumed_clock": {
+                "100": 2504.6963,
+                "200": 5009.3926
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.1978,
+                "60": 2.3955,
+                "120": 4.791
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "a74ec342c8ce56c4018ee6258d4c62ca74a15bd2080530c055507ed947cf2a25",
+              "decoded_sha256": "a74ec342c8ce56c4018ee6258d4c62ca74a15bd2080530c055507ed947cf2a25"
+            },
+            {
+              "frame": 1,
+              "cycles": 39962,
+              "coded_picture_bytes": 44020,
+              "slice_payload_bytes": 43200,
+              "per_slice": [
+                {
+                  "samples": 13356,
+                  "stalls": 1,
+                  "cycles": 4907,
+                  "encoded_bytes": 5304,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 981
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5023,
+                  "encoded_bytes": 5432,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 1000
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5023,
+                  "encoded_bytes": 5432,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 1000
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5023,
+                  "encoded_bytes": 5432,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 1000
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2451,
+                  "encoded_bytes": 2652,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 487
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2451,
+                  "encoded_bytes": 2652,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 487
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                }
+              ],
+              "coded_picture_sha256": "0a697548a5ea5a0dbcb608e35480549ab015c961c6ba11214188aa44702a64bc",
+              "fps_at_assumed_clock": {
+                "100": 2502.3773,
+                "200": 5004.7545
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.1989,
+                "60": 2.3977,
+                "120": 4.7954
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "1d0212011f0e957f56b30d1ebe256e8fd0595f5fd719b1fa8aff7a2b1fc26b21",
+              "decoded_sha256": "1d0212011f0e957f56b30d1ebe256e8fd0595f5fd719b1fa8aff7a2b1fc26b21"
+            },
+            {
+              "frame": 2,
+              "cycles": 39962,
+              "coded_picture_bytes": 44020,
+              "slice_payload_bytes": 43200,
+              "per_slice": [
+                {
+                  "samples": 13356,
+                  "stalls": 1,
+                  "cycles": 4907,
+                  "encoded_bytes": 5304,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 981
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5023,
+                  "encoded_bytes": 5432,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 1000
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5023,
+                  "encoded_bytes": 5432,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 1000
+                },
+                {
+                  "samples": 13674,
+                  "stalls": 1,
+                  "cycles": 5023,
+                  "encoded_bytes": 5432,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 1000
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2451,
+                  "encoded_bytes": 2652,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 487
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6678,
+                  "stalls": 1,
+                  "cycles": 2451,
+                  "encoded_bytes": 2652,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 487
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                },
+                {
+                  "samples": 6837,
+                  "stalls": 1,
+                  "cycles": 2514,
+                  "encoded_bytes": 2716,
+                  "first_word_cycle": 6,
+                  "sink_stall_cycles": 498
+                }
+              ],
+              "coded_picture_sha256": "0510a387b0b2d988115e27269d4115415714ece4e628876307e655b699d7e874",
+              "fps_at_assumed_clock": {
+                "100": 2502.3773,
+                "200": 5004.7545
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.1989,
+                "60": 2.3977,
+                "120": 4.7954
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "302bd006116b8beb63602597f8f4276e01097223e161934655dbd4e0b9264182",
+              "decoded_sha256": "302bd006116b8beb63602597f8f4276e01097223e161934655dbd4e0b9264182"
+            }
+          ]
+        },
+        {
+          "fixture": "hd_flat",
+          "width": 1920,
+          "height": 1080,
+          "slices_per_plane": 1,
+          "stalls": false,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 1036806,
+              "coded_picture_bytes": 519196,
+              "slice_payload_bytes": 518412,
+              "per_slice": [
+                {
+                  "samples": 2073600,
+                  "stalls": 0,
+                  "cycles": 518402,
+                  "encoded_bytes": 259204,
+                  "first_word_cycle": 7,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 1036800,
+                  "stalls": 0,
+                  "cycles": 259202,
+                  "encoded_bytes": 129604,
+                  "first_word_cycle": 7,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 1036800,
+                  "stalls": 0,
+                  "cycles": 259202,
+                  "encoded_bytes": 129604,
+                  "first_word_cycle": 7,
+                  "sink_stall_cycles": 0
+                }
+              ],
+              "coded_picture_sha256": "81ad257cae832463d5e6837ba24ad45f903e25dbeca8289eafaaf12537f5535a",
+              "fps_at_assumed_clock": {
+                "100": 96.4501,
+                "200": 192.9001
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.1042,
+                "60": 62.2084,
+                "120": 124.4167
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "76a24f5593f8bd6fe784bce1b614e5d86ffa7de47b781e4cbda5fc0b3aca7e06",
+              "decoded_sha256": "76a24f5593f8bd6fe784bce1b614e5d86ffa7de47b781e4cbda5fc0b3aca7e06"
+            }
+          ]
+        },
+        {
+          "fixture": "hd_chart",
+          "width": 1920,
+          "height": 1080,
+          "slices_per_plane": 4,
+          "stalls": false,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 1036824,
+              "coded_picture_bytes": 1645812,
+              "slice_payload_bytes": 1644992,
+              "per_slice": [
+                {
+                  "samples": 518400,
+                  "stalls": 0,
+                  "cycles": 129602,
+                  "encoded_bytes": 205504,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 0,
+                  "cycles": 129602,
+                  "encoded_bytes": 205504,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 0,
+                  "cycles": 129602,
+                  "encoded_bytes": 205504,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 0,
+                  "cycles": 129602,
+                  "encoded_bytes": 205504,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 102872,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 102872,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 102872,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 102872,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 102872,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 102872,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 102872,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 0,
+                  "cycles": 64802,
+                  "encoded_bytes": 102872,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 0
+                }
+              ],
+              "coded_picture_sha256": "4364e991f45a3588b57ca3140356d2290de5077dba80852f3f535301e4342114",
+              "fps_at_assumed_clock": {
+                "100": 96.4484,
+                "200": 192.8968
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.1047,
+                "60": 62.2094,
+                "120": 124.4189
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "06ab69adcabe25299d6ded1be937d3dc7e5e9308183c7186618109ec8e61686c",
+              "decoded_sha256": "06ab69adcabe25299d6ded1be937d3dc7e5e9308183c7186618109ec8e61686c"
+            }
+          ]
+        },
+        {
+          "fixture": "hd_noise",
+          "width": 1920,
+          "height": 1080,
+          "slices_per_plane": 4,
+          "stalls": true,
+          "frames": [
+            {
+              "frame": 0,
+              "cycles": 2064564,
+              "coded_picture_bytes": 5132316,
+              "slice_payload_bytes": 5131496,
+              "per_slice": [
+                {
+                  "samples": 518400,
+                  "stalls": 1,
+                  "cycles": 258050,
+                  "encoded_bytes": 641484,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 74227
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 1,
+                  "cycles": 258096,
+                  "encoded_bytes": 641460,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 74263
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 1,
+                  "cycles": 258140,
+                  "encoded_bytes": 641460,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 74309
+                },
+                {
+                  "samples": 518400,
+                  "stalls": 1,
+                  "cycles": 258141,
+                  "encoded_bytes": 641520,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 74280
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 129045,
+                  "encoded_bytes": 320724,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 37129
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 128947,
+                  "encoded_bytes": 320684,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 37067
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 128981,
+                  "encoded_bytes": 320692,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 37116
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 129010,
+                  "encoded_bytes": 320712,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 37110
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 129071,
+                  "encoded_bytes": 320716,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 37116
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 129025,
+                  "encoded_bytes": 320656,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 37130
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 129012,
+                  "encoded_bytes": 320664,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 37070
+                },
+                {
+                  "samples": 259200,
+                  "stalls": 1,
+                  "cycles": 129046,
+                  "encoded_bytes": 320724,
+                  "first_word_cycle": 4,
+                  "sink_stall_cycles": 37121
+                }
+              ],
+              "coded_picture_sha256": "d9af11daf2afb4ebb1fe3df1f080b4dad7c4e97fe7847e18c52015fccd4289af",
+              "fps_at_assumed_clock": {
+                "100": 48.4364,
+                "200": 96.8728
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 61.9369,
+                "60": 123.8738,
+                "120": 247.7477
+              },
+              "sample_mismatches": 0,
+              "psnr_db": "+inf",
+              "source_sha256": "ba146c8e8da3903c1ad96e0ed7896198be0e584329c763d998da263ff846cf47",
+              "decoded_sha256": "ba146c8e8da3903c1ad96e0ed7896198be0e584329c763d998da263ff846cf47"
+            }
+          ]
+        }
+      ],
+      "generic_synthesis": {
+        "lut4": {
+          "luts": 1799,
+          "ff_bits": 123,
+          "longest_lut_path_levels": 21
+        },
+        "lut6": {
+          "luts": 1350,
+          "ff_bits": 123,
+          "longest_lut_path_levels": 17
+        }
+      }
+    }
+  ],
+  "source_sha256": {
+    "codecs/primitives/delta_huffman4.sv": "7a61cee557fab7bf4e8ed0343658060935112ed48f6a0c39b60b16c222d1ab52",
+    "codecs/primitives/msb_word_packer.sv": "6fd2a81d7cf8e76250e025d4f2067d38e3676832ad8da1532c753729c2163a9e",
+    "codecs/ut-video/utvideo_slice_encoder.sv": "c195cee10f0c9f592a99f1aa5ce89e016e7908a40866f0f7896867c07885c82c",
+    "codecs/ut-video/utvideo_slice_encoder_tb.cpp": "5f00439af31f7fc8718904ac3ba4896947f13b8c9f3d618934b30a315e1f1b96",
+    "codecs/ut-video/test.py": "6ded35e10b6297d39cc8f2bf23e900c424386d40e9b5f5fa65ad7fc7164b58ad",
+    "benchmarks/streaming/avi_fixture.py": "4174bed7187e086487ec991df7edb52fe2a6a6406e825a3f4262c0c854312bc8"
+  }
+}

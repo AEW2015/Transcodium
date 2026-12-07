@@ -27,3 +27,12 @@ storage, quantization, entropy coding and stream syntax around the kernel.
 ```sh
 python3 codecs/primitives/test_wavelet53.py --yosys yosys --output wavelet53-rtl.json
 ```
+
+## Huffman coding and word packing
+
+`delta_huffman4` encodes up to four modulo-256 residual symbols at a time.
+It supports the code-length tables and canonical symbol order used by the
+[HuffYUV](../huffyuv/README.md) and [Ut Video](../ut-video/README.md) prototypes.
+`msb_word_packer` queues right-aligned tokens, emits full 32-bit words, and
+zero-pads the final word. Both codec benches cover the shared modules with
+external decoder comparisons and seeded backpressure.

@@ -7,7 +7,6 @@ import io
 import json
 from pathlib import Path
 import shutil
-import struct
 import subprocess
 import sys
 import tempfile
@@ -15,15 +14,17 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "streaming"))
+sys.path[:0] = [str(ROOT / "streaming"), str(ROOT / "benchmarks" / "streaming")]
+from avi_fixture import avi
 from benchmark import frame_budget, mapped_area, model_version
 from test import build_model, verilator_command
 
 
 TOP = "huffyuv_yuv422_encoder"
 SOURCES = (f"{TOP}.sv", f"{TOP}_tb.cpp", "test.py")
+PRIMITIVES = tuple(ROOT / "codecs" / "primitives" / name
+                   for name in ("delta_huffman4.sv", "msb_word_packer.sv"))
 CLOCKS = (100, 200)
-FPS = 30
 
 
 def table_bytes(short_deltas):
@@ -33,28 +34,9 @@ def table_bytes(short_deltas):
     return bytes((0x21, 0x23, 0x49, 10, 250, 0x29, 0x23))
 
 
-def chunk(kind, data):
-    return kind + struct.pack("<I", len(data)) + data + (b"\x00" if len(data) % 2 else b"")
-
-
-def avi(path, packets, width, height, short_deltas):
-    extra = bytes((0, 16, 0x20, 0)) + table_bytes(short_deltas) * 3
-    size = max(map(len, packets))
-    file_header = struct.pack("<14I", 1_000_000 // FPS, size * FPS, 0, 0, len(packets), 0,
-                              1, size, width, height, 0, 0, 0, 0)
-    stream_header = struct.pack("<4s4sIHH8I4h", b"vids", b"HFYU", 0, 0, 0, 0, 1, FPS, 0,
-                                len(packets), size, 0xffffffff, 0, 0, 0, width, height)
-    format_header = struct.pack("<IiiHH4sIiiII", 40 + len(extra), width, height, 1, 16, b"HFYU",
-                                width * height * 2, 0, 0, 0, 0) + extra
-    info = chunk(b"LIST", b"strl" + chunk(b"strh", stream_header) + chunk(b"strf", format_header))
-    header = chunk(b"LIST", b"hdrl" + chunk(b"avih", file_header) + info)
-    media = chunk(b"LIST", b"movi" + b"".join(chunk(b"00dc", packet) for packet in packets))
-    path.write_bytes(chunk(b"RIFF", b"AVI " + header + media))
-
-
 def simulate(args, directory, short_deltas):
     directory.mkdir()
-    model = build_model(args, TOP, [HERE / name for name in SOURCES[:2]], directory,
+    model = build_model(args, TOP, [*PRIMITIVES, *(HERE / name for name in SOURCES[:2])], directory,
                         (f"-GSHORT_DELTAS={int(short_deltas)}",))
     data = subprocess.check_output([str(model), str(directory), "quick" if args.quick else "full"], text=True)
     groups = {}
@@ -73,7 +55,8 @@ def simulate(args, directory, short_deltas):
             if len(pixel) != width * height * 2 or len(packet) != case["encoded_bytes"] or len(packet) % 4:
                 raise ValueError(f"{case['fixture']}: size mismatch")
         path = directory / f"{label}.avi"
-        avi(path, packets, width, height, short_deltas)
+        extra = bytes((0, 16, 0x20, 0)) + table_bytes(short_deltas) * 3
+        avi(path, packets, width, height, b"HFYU", extra)
         decoded = subprocess.check_output([args.ffmpeg, "-nostdin", "-v", "error", "-xerror", "-i", str(path),
                                            "-an", "-threads:v", "1", "-c:v", "rawvideo", "-pix_fmt", "yuyv422",
                                            "-fps_mode", "passthrough", "-f", "rawvideo", "-"])
@@ -96,9 +79,12 @@ def simulate(args, directory, short_deltas):
 
 def synthesize(args, directory, short_deltas):
     directory.mkdir()
-    shutil.copyfile(HERE / SOURCES[0], directory / SOURCES[0])
-    flow = (f"read_verilog -sv {SOURCES[0]}\nhierarchy -check -top {TOP} -chparam SHORT_DELTAS {int(short_deltas)}\n"
-            f"synth -top {TOP} -noabc\ncheck -assert\ndesign -save gates\n"
+    rtl_sources = [*PRIMITIVES, HERE / SOURCES[0]]
+    for path in rtl_sources:
+        shutil.copyfile(path, directory / path.name)
+    flow = ("read_verilog -sv " + " ".join(path.name for path in rtl_sources) + "\n"
+            f"hierarchy -check -top {TOP} -chparam SHORT_DELTAS {int(short_deltas)}\n"
+            f"synth -flatten -top {TOP} -noabc\ncheck -assert\ndesign -save gates\n"
             "abc -lut 4\ncheck -assert\nwrite_json lut4.json\n"
             "design -load gates\nabc -lut 6\ncheck -assert\nscc -expect 0\nwrite_json lut6.json\n")
     (directory / "flow.ys").write_text(flow, encoding="ascii")
@@ -131,7 +117,8 @@ def main():
     report = {"schema_version": 1, "profile": "HuffYUV v2 left, progressive YUV 4:2:2 8-bit",
               "clock_scenarios_mhz": CLOCKS, "tools": tools, "configurations": results,
               "source_sha256": {name: hashlib.sha256((HERE / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-                                for name in SOURCES}}
+                                for name in (*SOURCES, "../../benchmarks/streaming/avi_fixture.py",
+                                             *(f"../primitives/{path.name}" for path in PRIMITIVES))}}
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"{sum(len(item['frames']) for result in results for item in result['simulation'])} exact HuffYUV frames")
 

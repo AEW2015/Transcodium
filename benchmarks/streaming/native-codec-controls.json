@@ -1,0 +1,2722 @@
+{
+  "schema_version": 1,
+  "size": [
+    1920,
+    1080
+  ],
+  "frames_per_stream": 6,
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "source_fps": 30,
+  "avc_profile": "Annex B I_PCM-only 8-bit 4:2:0",
+  "av1_profile": "32x32-subblock spatial mean, optional zero-motion LAST with exact rate choice",
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "ffmpeg_binary": {
+      "name": "ffmpeg.exe",
+      "sha256": "b1383f5d07470d503edecdaee4bddc5891e986e916a698299b357f79cfe445fd"
+    },
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "source_sha256": {
+    "boards/scu200/source/rtl/avc/avc_pcm.sv": "601af4db6b18dea8a3b16fd90583d8ea4215232624a6187ad12bfb0b21c9f916",
+    "boards/scu200/source/rtl/common/color_hd_spatial.sv": "6922f4560cebd2224513e0271ccbc4905145831bb4ac8452ef201e58ae222084",
+    "boards/scu200/source/rtl/common/tile_size_counter.sv": "3b3d1f5c41c456500ee8880ca8e9d611c9990966c9cdaa0df52309dde1ec0ad7",
+    "boards/scu200/source/rtl/common/entropy_step.sv": "99345e69c102dc64c3cdf185b8e4321b7e7a3a735325e5fd159e0386bde5f954",
+    "boards/scu200/source/rtl/common/tile_bytes.sv": "a793d8792acf3523023e7704adcd947275eb03a0e042fbeb7d7e2a6e9db53f81",
+    "boards/scu200/source/tests/codec-coverage/avc_tb.cpp": "cbfdc2577bbbb4b56f06170616d17ebf7fe44be8242451b8094cb1e213f010ff",
+    "boards/scu200/source/tests/codec-coverage/native_av1.cpp": "f8f0fb925df29e8bfe5d05c11c8c584a4120f0097a2d0cafcc2ee4b09baa2e99",
+    "streaming/verilator_time.cpp": "987dc030a72346eb4156697ed902b3db72850400354840a3a190da398742a30b",
+    "benchmarks/streaming/native_codec_controls.py": "3316f7cdbe3a8d87582eb8aa2a0231765545686ca870c3e0c273fef9f30b9503"
+  },
+  "replays": [
+    {
+      "streams": 1,
+      "rtl_wall_seconds": 12.812602,
+      "aggregate_host_verification_fps": 0.4683,
+      "lanes": [
+        {
+          "lane": 0,
+          "source_sha256": "463bd34fce0428a27d78033cf52c2146fb197e84150db034832a4a41d61fe978",
+          "rtl_wall_seconds": 12.706411,
+          "avc": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149794,
+                  "stalled_cycles_included": 3635814
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635809
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635808
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635806
+                }
+              ],
+              "total_cycles": 21814851,
+              "total_output_bytes": 18898744,
+              "fps_at_assumed_clock": {
+                "100": 27.5042,
+                "200": 55.0084
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0744,
+                "60": 218.1488,
+                "120": 436.2977
+              }
+            },
+            "decode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149794,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635316
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635312
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                }
+              ],
+              "total_cycles": 21811880,
+              "total_output_bytes": 18800640,
+              "fps_at_assumed_clock": {
+                "100": 27.5079,
+                "200": 55.0159
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0595,
+                "60": 218.119,
+                "120": 436.2379
+              }
+            },
+            "sha256": "39ca5fa34499f52994c7f071675093ca82771a3ce3036ca596bd5409b01f0a4d",
+            "decoded_sha256": "463bd34fce0428a27d78033cf52c2146fb197e84150db034832a4a41d61fe978",
+            "sample_mismatches": 0,
+            "psnr_db": "+inf"
+          },
+          "av1": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "frame": 0,
+                  "bytes": 4785,
+                  "cycles": 1896890
+                },
+                {
+                  "frame": 1,
+                  "bytes": 4837,
+                  "cycles": 1900233
+                },
+                {
+                  "frame": 2,
+                  "bytes": 4884,
+                  "cycles": 1901313
+                },
+                {
+                  "frame": 3,
+                  "bytes": 4901,
+                  "cycles": 1902201
+                },
+                {
+                  "frame": 4,
+                  "bytes": 4944,
+                  "cycles": 1903616
+                },
+                {
+                  "frame": 5,
+                  "bytes": 4940,
+                  "cycles": 1904578
+                }
+              ],
+              "total_cycles": 11408831,
+              "total_output_bytes": 29291,
+              "fps_at_assumed_clock": {
+                "100": 52.5908,
+                "200": 105.1817
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 57.1373,
+                "60": 114.2747,
+                "120": 228.5494
+              }
+            },
+            "sha256": "90e85fb0e7c6626d01545ced7e6c9eb31ef16d502f45db7670d9c769a96d38a3",
+            "decoded_sha256": "88e201abcafcaa40dd51b37b8d66d1b20642f98e183dad4ed5f27866dc0a5702",
+            "independent_decoders": [
+              "libdav1d",
+              "libaom-av1"
+            ],
+            "libvmaf_version": "4db7c0c8",
+            "vmaf_model": "vmaf_v0.6.1",
+            "vmaf": {
+              "mean": 13.578124,
+              "p05": 12.132674,
+              "min": 12.132674
+            },
+            "psnr_db": {
+              "y": {
+                "pooled": 29.904765,
+                "p05": 29.8,
+                "min": 29.8
+              },
+              "cb": {
+                "pooled": 29.562609,
+                "p05": 29.23,
+                "min": 29.23
+              },
+              "cr": {
+                "pooled": 24.483043,
+                "p05": 24.41,
+                "min": 24.41
+              },
+              "all": {
+                "pooled": 28.358065,
+                "p05": 28.26,
+                "min": 28.26
+              }
+            },
+            "ssim": {
+              "y": {
+                "mean": 0.944787,
+                "p05": 0.943931,
+                "min": 0.943931
+              },
+              "cb": {
+                "mean": 0.914799,
+                "p05": 0.912137,
+                "min": 0.912137
+              },
+              "cr": {
+                "mean": 0.910673,
+                "p05": 0.908547,
+                "min": 0.908547
+              },
+              "all": {
+                "mean": 0.934103,
+                "p05": 0.932735,
+                "min": 0.932735
+              }
+            },
+            "quality_per_frame": [
+              {
+                "index": 0,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 30.0,
+                  "cb": 30.1,
+                  "cr": 24.56,
+                  "all": 28.5
+                },
+                "mse": {
+                  "y": 65.04,
+                  "cb": 63.6,
+                  "cr": 227.67,
+                  "all": 91.9
+                },
+                "ssim": {
+                  "y": 0.946297,
+                  "cb": 0.918784,
+                  "cr": 0.913893,
+                  "all": 0.936311
+                },
+                "vmaf": 14.278813
+              },
+              {
+                "index": 1,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.96,
+                  "cb": 29.81,
+                  "cr": 24.55,
+                  "all": 28.44
+                },
+                "mse": {
+                  "y": 65.67,
+                  "cb": 67.87,
+                  "cr": 228.33,
+                  "all": 93.15
+                },
+                "ssim": {
+                  "y": 0.945346,
+                  "cb": 0.916621,
+                  "cr": 0.91226,
+                  "all": 0.935044
+                },
+                "vmaf": 15.288934
+              },
+              {
+                "index": 2,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.8,
+                  "cb": 29.57,
+                  "cr": 24.47,
+                  "all": 28.3
+                },
+                "mse": {
+                  "y": 68.09,
+                  "cb": 71.83,
+                  "cr": 232.46,
+                  "all": 96.11
+                },
+                "ssim": {
+                  "y": 0.944492,
+                  "cb": 0.914764,
+                  "cr": 0.910621,
+                  "all": 0.933892
+                },
+                "vmaf": 12.998349
+              },
+              {
+                "index": 3,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.92,
+                  "cb": 29.43,
+                  "cr": 24.5,
+                  "all": 28.35
+                },
+                "mse": {
+                  "y": 66.27,
+                  "cb": 74.11,
+                  "cr": 230.66,
+                  "all": 94.98
+                },
+                "ssim": {
+                  "y": 0.94446,
+                  "cb": 0.913844,
+                  "cr": 0.91002,
+                  "all": 0.933617
+                },
+                "vmaf": 13.454342
+              },
+              {
+                "index": 4,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.83,
+                  "cb": 29.3,
+                  "cr": 24.41,
+                  "all": 28.26
+                },
+                "mse": {
+                  "y": 67.61,
+                  "cb": 76.47,
+                  "cr": 235.36,
+                  "all": 97.05
+                },
+                "ssim": {
+                  "y": 0.944195,
+                  "cb": 0.912641,
+                  "cr": 0.908696,
+                  "all": 0.93302
+                },
+                "vmaf": 12.132674
+              },
+              {
+                "index": 5,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.93,
+                  "cb": 29.23,
+                  "cr": 24.42,
+                  "all": 28.3
+                },
+                "mse": {
+                  "y": 66.12,
+                  "cb": 77.61,
+                  "cr": 235.24,
+                  "all": 96.22
+                },
+                "ssim": {
+                  "y": 0.943931,
+                  "cb": 0.912137,
+                  "cr": 0.908547,
+                  "all": 0.932735
+                },
+                "vmaf": 13.315634
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "streams": 2,
+      "rtl_wall_seconds": 13.242565,
+      "aggregate_host_verification_fps": 0.9062,
+      "lanes": [
+        {
+          "lane": 0,
+          "source_sha256": "463bd34fce0428a27d78033cf52c2146fb197e84150db034832a4a41d61fe978",
+          "rtl_wall_seconds": 13.130913,
+          "avc": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149794,
+                  "stalled_cycles_included": 3635814
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635809
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635808
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635806
+                }
+              ],
+              "total_cycles": 21814851,
+              "total_output_bytes": 18898744,
+              "fps_at_assumed_clock": {
+                "100": 27.5042,
+                "200": 55.0084
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0744,
+                "60": 218.1488,
+                "120": 436.2977
+              }
+            },
+            "decode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149794,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635316
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635312
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                }
+              ],
+              "total_cycles": 21811880,
+              "total_output_bytes": 18800640,
+              "fps_at_assumed_clock": {
+                "100": 27.5079,
+                "200": 55.0159
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0595,
+                "60": 218.119,
+                "120": 436.2379
+              }
+            },
+            "sha256": "39ca5fa34499f52994c7f071675093ca82771a3ce3036ca596bd5409b01f0a4d",
+            "decoded_sha256": "463bd34fce0428a27d78033cf52c2146fb197e84150db034832a4a41d61fe978",
+            "sample_mismatches": 0,
+            "psnr_db": "+inf"
+          },
+          "av1": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "frame": 0,
+                  "bytes": 4785,
+                  "cycles": 1896890
+                },
+                {
+                  "frame": 1,
+                  "bytes": 4837,
+                  "cycles": 1900233
+                },
+                {
+                  "frame": 2,
+                  "bytes": 4884,
+                  "cycles": 1901313
+                },
+                {
+                  "frame": 3,
+                  "bytes": 4901,
+                  "cycles": 1902201
+                },
+                {
+                  "frame": 4,
+                  "bytes": 4944,
+                  "cycles": 1903616
+                },
+                {
+                  "frame": 5,
+                  "bytes": 4940,
+                  "cycles": 1904578
+                }
+              ],
+              "total_cycles": 11408831,
+              "total_output_bytes": 29291,
+              "fps_at_assumed_clock": {
+                "100": 52.5908,
+                "200": 105.1817
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 57.1373,
+                "60": 114.2747,
+                "120": 228.5494
+              }
+            },
+            "sha256": "90e85fb0e7c6626d01545ced7e6c9eb31ef16d502f45db7670d9c769a96d38a3",
+            "decoded_sha256": "88e201abcafcaa40dd51b37b8d66d1b20642f98e183dad4ed5f27866dc0a5702",
+            "independent_decoders": [
+              "libdav1d",
+              "libaom-av1"
+            ],
+            "libvmaf_version": "4db7c0c8",
+            "vmaf_model": "vmaf_v0.6.1",
+            "vmaf": {
+              "mean": 13.578124,
+              "p05": 12.132674,
+              "min": 12.132674
+            },
+            "psnr_db": {
+              "y": {
+                "pooled": 29.904765,
+                "p05": 29.8,
+                "min": 29.8
+              },
+              "cb": {
+                "pooled": 29.562609,
+                "p05": 29.23,
+                "min": 29.23
+              },
+              "cr": {
+                "pooled": 24.483043,
+                "p05": 24.41,
+                "min": 24.41
+              },
+              "all": {
+                "pooled": 28.358065,
+                "p05": 28.26,
+                "min": 28.26
+              }
+            },
+            "ssim": {
+              "y": {
+                "mean": 0.944787,
+                "p05": 0.943931,
+                "min": 0.943931
+              },
+              "cb": {
+                "mean": 0.914799,
+                "p05": 0.912137,
+                "min": 0.912137
+              },
+              "cr": {
+                "mean": 0.910673,
+                "p05": 0.908547,
+                "min": 0.908547
+              },
+              "all": {
+                "mean": 0.934103,
+                "p05": 0.932735,
+                "min": 0.932735
+              }
+            },
+            "quality_per_frame": [
+              {
+                "index": 0,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 30.0,
+                  "cb": 30.1,
+                  "cr": 24.56,
+                  "all": 28.5
+                },
+                "mse": {
+                  "y": 65.04,
+                  "cb": 63.6,
+                  "cr": 227.67,
+                  "all": 91.9
+                },
+                "ssim": {
+                  "y": 0.946297,
+                  "cb": 0.918784,
+                  "cr": 0.913893,
+                  "all": 0.936311
+                },
+                "vmaf": 14.278813
+              },
+              {
+                "index": 1,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.96,
+                  "cb": 29.81,
+                  "cr": 24.55,
+                  "all": 28.44
+                },
+                "mse": {
+                  "y": 65.67,
+                  "cb": 67.87,
+                  "cr": 228.33,
+                  "all": 93.15
+                },
+                "ssim": {
+                  "y": 0.945346,
+                  "cb": 0.916621,
+                  "cr": 0.91226,
+                  "all": 0.935044
+                },
+                "vmaf": 15.288934
+              },
+              {
+                "index": 2,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.8,
+                  "cb": 29.57,
+                  "cr": 24.47,
+                  "all": 28.3
+                },
+                "mse": {
+                  "y": 68.09,
+                  "cb": 71.83,
+                  "cr": 232.46,
+                  "all": 96.11
+                },
+                "ssim": {
+                  "y": 0.944492,
+                  "cb": 0.914764,
+                  "cr": 0.910621,
+                  "all": 0.933892
+                },
+                "vmaf": 12.998349
+              },
+              {
+                "index": 3,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.92,
+                  "cb": 29.43,
+                  "cr": 24.5,
+                  "all": 28.35
+                },
+                "mse": {
+                  "y": 66.27,
+                  "cb": 74.11,
+                  "cr": 230.66,
+                  "all": 94.98
+                },
+                "ssim": {
+                  "y": 0.94446,
+                  "cb": 0.913844,
+                  "cr": 0.91002,
+                  "all": 0.933617
+                },
+                "vmaf": 13.454342
+              },
+              {
+                "index": 4,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.83,
+                  "cb": 29.3,
+                  "cr": 24.41,
+                  "all": 28.26
+                },
+                "mse": {
+                  "y": 67.61,
+                  "cb": 76.47,
+                  "cr": 235.36,
+                  "all": 97.05
+                },
+                "ssim": {
+                  "y": 0.944195,
+                  "cb": 0.912641,
+                  "cr": 0.908696,
+                  "all": 0.93302
+                },
+                "vmaf": 12.132674
+              },
+              {
+                "index": 5,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.93,
+                  "cb": 29.23,
+                  "cr": 24.42,
+                  "all": 28.3
+                },
+                "mse": {
+                  "y": 66.12,
+                  "cb": 77.61,
+                  "cr": 235.24,
+                  "all": 96.22
+                },
+                "ssim": {
+                  "y": 0.943931,
+                  "cb": 0.912137,
+                  "cr": 0.908547,
+                  "all": 0.932735
+                },
+                "vmaf": 13.315634
+              }
+            ]
+          }
+        },
+        {
+          "lane": 1,
+          "source_sha256": "b06a21eb8e2d7254ca3692f9340268189f1c89b6b6276254a553cb59f29f6628",
+          "rtl_wall_seconds": 13.134977,
+          "avc": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149794,
+                  "stalled_cycles_included": 3635814
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635809
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635808
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635806
+                }
+              ],
+              "total_cycles": 21814851,
+              "total_output_bytes": 18898744,
+              "fps_at_assumed_clock": {
+                "100": 27.5042,
+                "200": 55.0084
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0744,
+                "60": 218.1488,
+                "120": 436.2977
+              }
+            },
+            "decode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149794,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635316
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635312
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                }
+              ],
+              "total_cycles": 21811880,
+              "total_output_bytes": 18800640,
+              "fps_at_assumed_clock": {
+                "100": 27.5079,
+                "200": 55.0159
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0595,
+                "60": 218.119,
+                "120": 436.2379
+              }
+            },
+            "sha256": "4ff95e5946fd81ba5b93fdbe37a85dbd615d52467f405352b07b06624ba6244b",
+            "decoded_sha256": "b06a21eb8e2d7254ca3692f9340268189f1c89b6b6276254a553cb59f29f6628",
+            "sample_mismatches": 0,
+            "psnr_db": "+inf"
+          },
+          "av1": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "frame": 0,
+                  "bytes": 4810,
+                  "cycles": 1898107
+                },
+                {
+                  "frame": 1,
+                  "bytes": 4836,
+                  "cycles": 1900693
+                },
+                {
+                  "frame": 2,
+                  "bytes": 4862,
+                  "cycles": 1901398
+                },
+                {
+                  "frame": 3,
+                  "bytes": 5159,
+                  "cycles": 1909869
+                },
+                {
+                  "frame": 4,
+                  "bytes": 4933,
+                  "cycles": 1903787
+                },
+                {
+                  "frame": 5,
+                  "bytes": 4941,
+                  "cycles": 1905180
+                }
+              ],
+              "total_cycles": 11419034,
+              "total_output_bytes": 29541,
+              "fps_at_assumed_clock": {
+                "100": 52.5438,
+                "200": 105.0877
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 57.2961,
+                "60": 114.5921,
+                "120": 229.1843
+              }
+            },
+            "sha256": "f98b4467ee916854e415b619614aaf21e5491e4396bf0be160697532bb6b53c2",
+            "decoded_sha256": "87a2e75f05482ab8f353b212ffe87b44b1cd74e229b2f110ba181b5b8fbcc919",
+            "independent_decoders": [
+              "libdav1d",
+              "libaom-av1"
+            ],
+            "libvmaf_version": "4db7c0c8",
+            "vmaf_model": "vmaf_v0.6.1",
+            "vmaf": {
+              "mean": 13.578124,
+              "p05": 12.132674,
+              "min": 12.132674
+            },
+            "psnr_db": {
+              "y": {
+                "pooled": 29.904765,
+                "p05": 29.8,
+                "min": 29.8
+              },
+              "cb": {
+                "pooled": 26.044241,
+                "p05": 25.96,
+                "min": 25.96
+              },
+              "cr": {
+                "pooled": 26.661672,
+                "p05": 26.47,
+                "min": 26.47
+              },
+              "all": {
+                "pooled": 28.370286,
+                "p05": 28.27,
+                "min": 28.27
+              }
+            },
+            "ssim": {
+              "y": {
+                "mean": 0.944787,
+                "p05": 0.943931,
+                "min": 0.943931
+              },
+              "cb": {
+                "mean": 0.919176,
+                "p05": 0.917162,
+                "min": 0.917162
+              },
+              "cr": {
+                "mean": 0.91345,
+                "p05": 0.910724,
+                "min": 0.910724
+              },
+              "all": {
+                "mean": 0.935295,
+                "p05": 0.933935,
+                "min": 0.933935
+              }
+            },
+            "quality_per_frame": [
+              {
+                "index": 0,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 30.0,
+                  "cb": 26.17,
+                  "cr": 26.91,
+                  "all": 28.51
+                },
+                "mse": {
+                  "y": 65.04,
+                  "cb": 157.24,
+                  "cr": 132.45,
+                  "all": 91.64
+                },
+                "ssim": {
+                  "y": 0.946297,
+                  "cb": 0.922256,
+                  "cr": 0.917368,
+                  "all": 0.937469
+                },
+                "vmaf": 14.278813
+              },
+              {
+                "index": 1,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.96,
+                  "cb": 26.1,
+                  "cr": 26.83,
+                  "all": 28.45
+                },
+                "mse": {
+                  "y": 65.67,
+                  "cb": 159.56,
+                  "cr": 135.08,
+                  "all": 92.89
+                },
+                "ssim": {
+                  "y": 0.945346,
+                  "cb": 0.920674,
+                  "cr": 0.915342,
+                  "all": 0.936233
+                },
+                "vmaf": 15.288934
+              },
+              {
+                "index": 2,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.8,
+                  "cb": 26.03,
+                  "cr": 26.66,
+                  "all": 28.32
+                },
+                "mse": {
+                  "y": 68.09,
+                  "cb": 162.2,
+                  "cr": 140.46,
+                  "all": 95.84
+                },
+                "ssim": {
+                  "y": 0.944492,
+                  "cb": 0.919527,
+                  "cr": 0.913463,
+                  "all": 0.93516
+                },
+                "vmaf": 12.998349
+              },
+              {
+                "index": 3,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.92,
+                  "cb": 26.04,
+                  "cr": 26.63,
+                  "all": 28.37
+                },
+                "mse": {
+                  "y": 66.27,
+                  "cb": 162.0,
+                  "cr": 141.28,
+                  "all": 94.73
+                },
+                "ssim": {
+                  "y": 0.94446,
+                  "cb": 0.917609,
+                  "cr": 0.912614,
+                  "all": 0.934677
+                },
+                "vmaf": 13.454342
+              },
+              {
+                "index": 4,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.83,
+                  "cb": 25.97,
+                  "cr": 26.49,
+                  "all": 28.27
+                },
+                "mse": {
+                  "y": 67.61,
+                  "cb": 164.36,
+                  "cr": 145.8,
+                  "all": 96.77
+                },
+                "ssim": {
+                  "y": 0.944195,
+                  "cb": 0.917826,
+                  "cr": 0.911187,
+                  "all": 0.934299
+                },
+                "vmaf": 12.132674
+              },
+              {
+                "index": 5,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.93,
+                  "cb": 25.96,
+                  "cr": 26.47,
+                  "all": 28.31
+                },
+                "mse": {
+                  "y": 66.12,
+                  "cb": 164.72,
+                  "cr": 146.45,
+                  "all": 95.94
+                },
+                "ssim": {
+                  "y": 0.943931,
+                  "cb": 0.917162,
+                  "cr": 0.910724,
+                  "all": 0.933935
+                },
+                "vmaf": 13.315634
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "streams": 4,
+      "rtl_wall_seconds": 18.95068,
+      "aggregate_host_verification_fps": 1.2664,
+      "lanes": [
+        {
+          "lane": 0,
+          "source_sha256": "463bd34fce0428a27d78033cf52c2146fb197e84150db034832a4a41d61fe978",
+          "rtl_wall_seconds": 14.387712,
+          "avc": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149794,
+                  "stalled_cycles_included": 3635814
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635809
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635808
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635806
+                }
+              ],
+              "total_cycles": 21814851,
+              "total_output_bytes": 18898744,
+              "fps_at_assumed_clock": {
+                "100": 27.5042,
+                "200": 55.0084
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0744,
+                "60": 218.1488,
+                "120": 436.2977
+              }
+            },
+            "decode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149794,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635316
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635312
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                }
+              ],
+              "total_cycles": 21811880,
+              "total_output_bytes": 18800640,
+              "fps_at_assumed_clock": {
+                "100": 27.5079,
+                "200": 55.0159
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0595,
+                "60": 218.119,
+                "120": 436.2379
+              }
+            },
+            "sha256": "39ca5fa34499f52994c7f071675093ca82771a3ce3036ca596bd5409b01f0a4d",
+            "decoded_sha256": "463bd34fce0428a27d78033cf52c2146fb197e84150db034832a4a41d61fe978",
+            "sample_mismatches": 0,
+            "psnr_db": "+inf"
+          },
+          "av1": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "frame": 0,
+                  "bytes": 4785,
+                  "cycles": 1896890
+                },
+                {
+                  "frame": 1,
+                  "bytes": 4837,
+                  "cycles": 1900233
+                },
+                {
+                  "frame": 2,
+                  "bytes": 4884,
+                  "cycles": 1901313
+                },
+                {
+                  "frame": 3,
+                  "bytes": 4901,
+                  "cycles": 1902201
+                },
+                {
+                  "frame": 4,
+                  "bytes": 4944,
+                  "cycles": 1903616
+                },
+                {
+                  "frame": 5,
+                  "bytes": 4940,
+                  "cycles": 1904578
+                }
+              ],
+              "total_cycles": 11408831,
+              "total_output_bytes": 29291,
+              "fps_at_assumed_clock": {
+                "100": 52.5908,
+                "200": 105.1817
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 57.1373,
+                "60": 114.2747,
+                "120": 228.5494
+              }
+            },
+            "sha256": "90e85fb0e7c6626d01545ced7e6c9eb31ef16d502f45db7670d9c769a96d38a3",
+            "decoded_sha256": "88e201abcafcaa40dd51b37b8d66d1b20642f98e183dad4ed5f27866dc0a5702",
+            "independent_decoders": [
+              "libdav1d",
+              "libaom-av1"
+            ],
+            "libvmaf_version": "4db7c0c8",
+            "vmaf_model": "vmaf_v0.6.1",
+            "vmaf": {
+              "mean": 13.578124,
+              "p05": 12.132674,
+              "min": 12.132674
+            },
+            "psnr_db": {
+              "y": {
+                "pooled": 29.904765,
+                "p05": 29.8,
+                "min": 29.8
+              },
+              "cb": {
+                "pooled": 29.562609,
+                "p05": 29.23,
+                "min": 29.23
+              },
+              "cr": {
+                "pooled": 24.483043,
+                "p05": 24.41,
+                "min": 24.41
+              },
+              "all": {
+                "pooled": 28.358065,
+                "p05": 28.26,
+                "min": 28.26
+              }
+            },
+            "ssim": {
+              "y": {
+                "mean": 0.944787,
+                "p05": 0.943931,
+                "min": 0.943931
+              },
+              "cb": {
+                "mean": 0.914799,
+                "p05": 0.912137,
+                "min": 0.912137
+              },
+              "cr": {
+                "mean": 0.910673,
+                "p05": 0.908547,
+                "min": 0.908547
+              },
+              "all": {
+                "mean": 0.934103,
+                "p05": 0.932735,
+                "min": 0.932735
+              }
+            },
+            "quality_per_frame": [
+              {
+                "index": 0,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 30.0,
+                  "cb": 30.1,
+                  "cr": 24.56,
+                  "all": 28.5
+                },
+                "mse": {
+                  "y": 65.04,
+                  "cb": 63.6,
+                  "cr": 227.67,
+                  "all": 91.9
+                },
+                "ssim": {
+                  "y": 0.946297,
+                  "cb": 0.918784,
+                  "cr": 0.913893,
+                  "all": 0.936311
+                },
+                "vmaf": 14.278813
+              },
+              {
+                "index": 1,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.96,
+                  "cb": 29.81,
+                  "cr": 24.55,
+                  "all": 28.44
+                },
+                "mse": {
+                  "y": 65.67,
+                  "cb": 67.87,
+                  "cr": 228.33,
+                  "all": 93.15
+                },
+                "ssim": {
+                  "y": 0.945346,
+                  "cb": 0.916621,
+                  "cr": 0.91226,
+                  "all": 0.935044
+                },
+                "vmaf": 15.288934
+              },
+              {
+                "index": 2,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.8,
+                  "cb": 29.57,
+                  "cr": 24.47,
+                  "all": 28.3
+                },
+                "mse": {
+                  "y": 68.09,
+                  "cb": 71.83,
+                  "cr": 232.46,
+                  "all": 96.11
+                },
+                "ssim": {
+                  "y": 0.944492,
+                  "cb": 0.914764,
+                  "cr": 0.910621,
+                  "all": 0.933892
+                },
+                "vmaf": 12.998349
+              },
+              {
+                "index": 3,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.92,
+                  "cb": 29.43,
+                  "cr": 24.5,
+                  "all": 28.35
+                },
+                "mse": {
+                  "y": 66.27,
+                  "cb": 74.11,
+                  "cr": 230.66,
+                  "all": 94.98
+                },
+                "ssim": {
+                  "y": 0.94446,
+                  "cb": 0.913844,
+                  "cr": 0.91002,
+                  "all": 0.933617
+                },
+                "vmaf": 13.454342
+              },
+              {
+                "index": 4,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.83,
+                  "cb": 29.3,
+                  "cr": 24.41,
+                  "all": 28.26
+                },
+                "mse": {
+                  "y": 67.61,
+                  "cb": 76.47,
+                  "cr": 235.36,
+                  "all": 97.05
+                },
+                "ssim": {
+                  "y": 0.944195,
+                  "cb": 0.912641,
+                  "cr": 0.908696,
+                  "all": 0.93302
+                },
+                "vmaf": 12.132674
+              },
+              {
+                "index": 5,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.93,
+                  "cb": 29.23,
+                  "cr": 24.42,
+                  "all": 28.3
+                },
+                "mse": {
+                  "y": 66.12,
+                  "cb": 77.61,
+                  "cr": 235.24,
+                  "all": 96.22
+                },
+                "ssim": {
+                  "y": 0.943931,
+                  "cb": 0.912137,
+                  "cr": 0.908547,
+                  "all": 0.932735
+                },
+                "vmaf": 13.315634
+              }
+            ]
+          }
+        },
+        {
+          "lane": 1,
+          "source_sha256": "b06a21eb8e2d7254ca3692f9340268189f1c89b6b6276254a553cb59f29f6628",
+          "rtl_wall_seconds": 14.416754,
+          "avc": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149794,
+                  "stalled_cycles_included": 3635814
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635809
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635808
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635806
+                }
+              ],
+              "total_cycles": 21814851,
+              "total_output_bytes": 18898744,
+              "fps_at_assumed_clock": {
+                "100": 27.5042,
+                "200": 55.0084
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0744,
+                "60": 218.1488,
+                "120": 436.2977
+              }
+            },
+            "decode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149794,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635316
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635312
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                }
+              ],
+              "total_cycles": 21811880,
+              "total_output_bytes": 18800640,
+              "fps_at_assumed_clock": {
+                "100": 27.5079,
+                "200": 55.0159
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0595,
+                "60": 218.119,
+                "120": 436.2379
+              }
+            },
+            "sha256": "4ff95e5946fd81ba5b93fdbe37a85dbd615d52467f405352b07b06624ba6244b",
+            "decoded_sha256": "b06a21eb8e2d7254ca3692f9340268189f1c89b6b6276254a553cb59f29f6628",
+            "sample_mismatches": 0,
+            "psnr_db": "+inf"
+          },
+          "av1": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "frame": 0,
+                  "bytes": 4810,
+                  "cycles": 1898107
+                },
+                {
+                  "frame": 1,
+                  "bytes": 4836,
+                  "cycles": 1900693
+                },
+                {
+                  "frame": 2,
+                  "bytes": 4862,
+                  "cycles": 1901398
+                },
+                {
+                  "frame": 3,
+                  "bytes": 5159,
+                  "cycles": 1909869
+                },
+                {
+                  "frame": 4,
+                  "bytes": 4933,
+                  "cycles": 1903787
+                },
+                {
+                  "frame": 5,
+                  "bytes": 4941,
+                  "cycles": 1905180
+                }
+              ],
+              "total_cycles": 11419034,
+              "total_output_bytes": 29541,
+              "fps_at_assumed_clock": {
+                "100": 52.5438,
+                "200": 105.0877
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 57.2961,
+                "60": 114.5921,
+                "120": 229.1843
+              }
+            },
+            "sha256": "f98b4467ee916854e415b619614aaf21e5491e4396bf0be160697532bb6b53c2",
+            "decoded_sha256": "87a2e75f05482ab8f353b212ffe87b44b1cd74e229b2f110ba181b5b8fbcc919",
+            "independent_decoders": [
+              "libdav1d",
+              "libaom-av1"
+            ],
+            "libvmaf_version": "4db7c0c8",
+            "vmaf_model": "vmaf_v0.6.1",
+            "vmaf": {
+              "mean": 13.578124,
+              "p05": 12.132674,
+              "min": 12.132674
+            },
+            "psnr_db": {
+              "y": {
+                "pooled": 29.904765,
+                "p05": 29.8,
+                "min": 29.8
+              },
+              "cb": {
+                "pooled": 26.044241,
+                "p05": 25.96,
+                "min": 25.96
+              },
+              "cr": {
+                "pooled": 26.661672,
+                "p05": 26.47,
+                "min": 26.47
+              },
+              "all": {
+                "pooled": 28.370286,
+                "p05": 28.27,
+                "min": 28.27
+              }
+            },
+            "ssim": {
+              "y": {
+                "mean": 0.944787,
+                "p05": 0.943931,
+                "min": 0.943931
+              },
+              "cb": {
+                "mean": 0.919176,
+                "p05": 0.917162,
+                "min": 0.917162
+              },
+              "cr": {
+                "mean": 0.91345,
+                "p05": 0.910724,
+                "min": 0.910724
+              },
+              "all": {
+                "mean": 0.935295,
+                "p05": 0.933935,
+                "min": 0.933935
+              }
+            },
+            "quality_per_frame": [
+              {
+                "index": 0,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 30.0,
+                  "cb": 26.17,
+                  "cr": 26.91,
+                  "all": 28.51
+                },
+                "mse": {
+                  "y": 65.04,
+                  "cb": 157.24,
+                  "cr": 132.45,
+                  "all": 91.64
+                },
+                "ssim": {
+                  "y": 0.946297,
+                  "cb": 0.922256,
+                  "cr": 0.917368,
+                  "all": 0.937469
+                },
+                "vmaf": 14.278813
+              },
+              {
+                "index": 1,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.96,
+                  "cb": 26.1,
+                  "cr": 26.83,
+                  "all": 28.45
+                },
+                "mse": {
+                  "y": 65.67,
+                  "cb": 159.56,
+                  "cr": 135.08,
+                  "all": 92.89
+                },
+                "ssim": {
+                  "y": 0.945346,
+                  "cb": 0.920674,
+                  "cr": 0.915342,
+                  "all": 0.936233
+                },
+                "vmaf": 15.288934
+              },
+              {
+                "index": 2,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.8,
+                  "cb": 26.03,
+                  "cr": 26.66,
+                  "all": 28.32
+                },
+                "mse": {
+                  "y": 68.09,
+                  "cb": 162.2,
+                  "cr": 140.46,
+                  "all": 95.84
+                },
+                "ssim": {
+                  "y": 0.944492,
+                  "cb": 0.919527,
+                  "cr": 0.913463,
+                  "all": 0.93516
+                },
+                "vmaf": 12.998349
+              },
+              {
+                "index": 3,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.92,
+                  "cb": 26.04,
+                  "cr": 26.63,
+                  "all": 28.37
+                },
+                "mse": {
+                  "y": 66.27,
+                  "cb": 162.0,
+                  "cr": 141.28,
+                  "all": 94.73
+                },
+                "ssim": {
+                  "y": 0.94446,
+                  "cb": 0.917609,
+                  "cr": 0.912614,
+                  "all": 0.934677
+                },
+                "vmaf": 13.454342
+              },
+              {
+                "index": 4,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.83,
+                  "cb": 25.97,
+                  "cr": 26.49,
+                  "all": 28.27
+                },
+                "mse": {
+                  "y": 67.61,
+                  "cb": 164.36,
+                  "cr": 145.8,
+                  "all": 96.77
+                },
+                "ssim": {
+                  "y": 0.944195,
+                  "cb": 0.917826,
+                  "cr": 0.911187,
+                  "all": 0.934299
+                },
+                "vmaf": 12.132674
+              },
+              {
+                "index": 5,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.93,
+                  "cb": 25.96,
+                  "cr": 26.47,
+                  "all": 28.31
+                },
+                "mse": {
+                  "y": 66.12,
+                  "cb": 164.72,
+                  "cr": 146.45,
+                  "all": 95.94
+                },
+                "ssim": {
+                  "y": 0.943931,
+                  "cb": 0.917162,
+                  "cr": 0.910724,
+                  "all": 0.933935
+                },
+                "vmaf": 13.315634
+              }
+            ]
+          }
+        },
+        {
+          "lane": 2,
+          "source_sha256": "ba530bc9337fe82f6057d876b0c6ee5fc4b5c442032d5cd5ae5874a0a75112fc",
+          "rtl_wall_seconds": 18.864082,
+          "avc": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149794,
+                  "stalled_cycles_included": 3635814
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635809
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635808
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635806
+                }
+              ],
+              "total_cycles": 21814851,
+              "total_output_bytes": 18898744,
+              "fps_at_assumed_clock": {
+                "100": 27.5042,
+                "200": 55.0084
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0744,
+                "60": 218.1488,
+                "120": 436.2977
+              }
+            },
+            "decode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149794,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635316
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635312
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                }
+              ],
+              "total_cycles": 21811880,
+              "total_output_bytes": 18800640,
+              "fps_at_assumed_clock": {
+                "100": 27.5079,
+                "200": 55.0159
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0595,
+                "60": 218.119,
+                "120": 436.2379
+              }
+            },
+            "sha256": "412c7ee51d1d3e25cab7f1efbeee17abf6b1bafbc5fca5819c10836ec4645e57",
+            "decoded_sha256": "ba530bc9337fe82f6057d876b0c6ee5fc4b5c442032d5cd5ae5874a0a75112fc",
+            "sample_mismatches": 0,
+            "psnr_db": "+inf"
+          },
+          "av1": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "frame": 0,
+                  "bytes": 4851,
+                  "cycles": 1900488
+                },
+                {
+                  "frame": 1,
+                  "bytes": 4879,
+                  "cycles": 1903285
+                },
+                {
+                  "frame": 2,
+                  "bytes": 4900,
+                  "cycles": 1903915
+                },
+                {
+                  "frame": 3,
+                  "bytes": 4926,
+                  "cycles": 1904714
+                },
+                {
+                  "frame": 4,
+                  "bytes": 4975,
+                  "cycles": 1906227
+                },
+                {
+                  "frame": 5,
+                  "bytes": 5012,
+                  "cycles": 1908355
+                }
+              ],
+              "total_cycles": 11426984,
+              "total_output_bytes": 29543,
+              "fps_at_assumed_clock": {
+                "100": 52.5073,
+                "200": 105.0146
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 57.2507,
+                "60": 114.5013,
+                "120": 229.0026
+              }
+            },
+            "sha256": "ab9c347f7a253f1e94a2bc831294727f41954886ebf777f01fe7b6f486c4cdea",
+            "decoded_sha256": "ab02ceda038920b6f483762edc40d70ba0e6a1539352764c3f5402633b0bc12e",
+            "independent_decoders": [
+              "libdav1d",
+              "libaom-av1"
+            ],
+            "libvmaf_version": "4db7c0c8",
+            "vmaf_model": "vmaf_v0.6.1",
+            "vmaf": {
+              "mean": 13.578124,
+              "p05": 12.132674,
+              "min": 12.132674
+            },
+            "psnr_db": {
+              "y": {
+                "pooled": 29.904765,
+                "p05": 29.8,
+                "min": 29.8
+              },
+              "cb": {
+                "pooled": 24.694814,
+                "p05": 24.59,
+                "min": 24.59
+              },
+              "cr": {
+                "pooled": 28.89491,
+                "p05": 28.69,
+                "min": 28.69
+              },
+              "all": {
+                "pooled": 28.350978,
+                "p05": 28.25,
+                "min": 28.25
+              }
+            },
+            "ssim": {
+              "y": {
+                "mean": 0.944787,
+                "p05": 0.943931,
+                "min": 0.943931
+              },
+              "cb": {
+                "mean": 0.907925,
+                "p05": 0.905878,
+                "min": 0.905878
+              },
+              "cr": {
+                "mean": 0.938745,
+                "p05": 0.93733,
+                "min": 0.93733
+              },
+              "all": {
+                "mean": 0.937636,
+                "p05": 0.936489,
+                "min": 0.936489
+              }
+            },
+            "quality_per_frame": [
+              {
+                "index": 0,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 30.0,
+                  "cb": 24.81,
+                  "cr": 29.25,
+                  "all": 28.49
+                },
+                "mse": {
+                  "y": 65.04,
+                  "cb": 214.84,
+                  "cr": 77.29,
+                  "all": 92.05
+                },
+                "ssim": {
+                  "y": 0.946297,
+                  "cb": 0.910939,
+                  "cr": 0.940789,
+                  "all": 0.939486
+                },
+                "vmaf": 14.278813
+              },
+              {
+                "index": 1,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.96,
+                  "cb": 24.79,
+                  "cr": 29.02,
+                  "all": 28.43
+                },
+                "mse": {
+                  "y": 65.67,
+                  "cb": 215.67,
+                  "cr": 81.45,
+                  "all": 93.3
+                },
+                "ssim": {
+                  "y": 0.945346,
+                  "cb": 0.909558,
+                  "cr": 0.939656,
+                  "all": 0.938433
+                },
+                "vmaf": 15.288934
+              },
+              {
+                "index": 2,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.8,
+                  "cb": 24.68,
+                  "cr": 28.89,
+                  "all": 28.3
+                },
+                "mse": {
+                  "y": 68.09,
+                  "cb": 221.25,
+                  "cr": 83.95,
+                  "all": 96.26
+                },
+                "ssim": {
+                  "y": 0.944492,
+                  "cb": 0.907745,
+                  "cr": 0.938596,
+                  "all": 0.937385
+                },
+                "vmaf": 12.998349
+              },
+              {
+                "index": 3,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.92,
+                  "cb": 24.71,
+                  "cr": 28.8,
+                  "all": 28.35
+                },
+                "mse": {
+                  "y": 66.27,
+                  "cb": 220.06,
+                  "cr": 85.64,
+                  "all": 95.13
+                },
+                "ssim": {
+                  "y": 0.94446,
+                  "cb": 0.907438,
+                  "cr": 0.938251,
+                  "all": 0.937255
+                },
+                "vmaf": 13.454342
+              },
+              {
+                "index": 4,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.83,
+                  "cb": 24.59,
+                  "cr": 28.74,
+                  "all": 28.25
+                },
+                "mse": {
+                  "y": 67.61,
+                  "cb": 225.87,
+                  "cr": 86.92,
+                  "all": 97.21
+                },
+                "ssim": {
+                  "y": 0.944195,
+                  "cb": 0.905991,
+                  "cr": 0.937849,
+                  "all": 0.93677
+                },
+                "vmaf": 12.132674
+              },
+              {
+                "index": 5,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.93,
+                  "cb": 24.59,
+                  "cr": 28.69,
+                  "all": 28.29
+                },
+                "mse": {
+                  "y": 66.12,
+                  "cb": 225.89,
+                  "cr": 87.95,
+                  "all": 96.39
+                },
+                "ssim": {
+                  "y": 0.943931,
+                  "cb": 0.905878,
+                  "cr": 0.93733,
+                  "all": 0.936489
+                },
+                "vmaf": 13.315634
+              }
+            ]
+          }
+        },
+        {
+          "lane": 3,
+          "source_sha256": "bbe6b9af3dc8352f68bf114fbd7b8a24d7824110e2e4725925cae3428c5f3ce5",
+          "rtl_wall_seconds": 14.393514,
+          "avc": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149794,
+                  "stalled_cycles_included": 3635814
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635809
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635808
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635807
+                },
+                {
+                  "mode": "encode",
+                  "pictures": 1,
+                  "input_bytes": 3133440,
+                  "output_bytes": 3149790,
+                  "stalled_cycles_included": 3635806
+                }
+              ],
+              "total_cycles": 21814851,
+              "total_output_bytes": 18898744,
+              "fps_at_assumed_clock": {
+                "100": 27.5042,
+                "200": 55.0084
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0744,
+                "60": 218.1488,
+                "120": 436.2977
+              }
+            },
+            "decode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149794,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635316
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635312
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                },
+                {
+                  "mode": "decode",
+                  "pictures": 1,
+                  "input_bytes": 3149790,
+                  "output_bytes": 3133440,
+                  "stalled_cycles_included": 3635313
+                }
+              ],
+              "total_cycles": 21811880,
+              "total_output_bytes": 18800640,
+              "fps_at_assumed_clock": {
+                "100": 27.5079,
+                "200": 55.0159
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 109.0595,
+                "60": 218.119,
+                "120": 436.2379
+              }
+            },
+            "sha256": "225a5ad59426170ca9c90215cd819d8dedfeef050fbc1c15d7d494df911ab1fb",
+            "decoded_sha256": "bbe6b9af3dc8352f68bf114fbd7b8a24d7824110e2e4725925cae3428c5f3ce5",
+            "sample_mismatches": 0,
+            "psnr_db": "+inf"
+          },
+          "av1": {
+            "encode": {
+              "frames": 6,
+              "per_frame": [
+                {
+                  "frame": 0,
+                  "bytes": 4721,
+                  "cycles": 1893993
+                },
+                {
+                  "frame": 1,
+                  "bytes": 4796,
+                  "cycles": 1898175
+                },
+                {
+                  "frame": 2,
+                  "bytes": 4800,
+                  "cycles": 1898126
+                },
+                {
+                  "frame": 3,
+                  "bytes": 4826,
+                  "cycles": 1899272
+                },
+                {
+                  "frame": 4,
+                  "bytes": 4861,
+                  "cycles": 1900537
+                },
+                {
+                  "frame": 5,
+                  "bytes": 4887,
+                  "cycles": 1902407
+                }
+              ],
+              "total_cycles": 11392510,
+              "total_output_bytes": 28891,
+              "fps_at_assumed_clock": {
+                "100": 52.6662,
+                "200": 105.3324
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 57.0722,
+                "60": 114.1444,
+                "120": 228.2888
+              }
+            },
+            "sha256": "ecc3076ed7477bcf362167a8644f97e434e30ce4e1f4ec8c10083233b4771170",
+            "decoded_sha256": "3887e01366ab002cdb53da7169216982c449a09be151e19f7d7a0d37b0df4bd2",
+            "independent_decoders": [
+              "libdav1d",
+              "libaom-av1"
+            ],
+            "libvmaf_version": "4db7c0c8",
+            "vmaf_model": "vmaf_v0.6.1",
+            "vmaf": {
+              "mean": 13.578124,
+              "p05": 12.132674,
+              "min": 12.132674
+            },
+            "psnr_db": {
+              "y": {
+                "pooled": 29.904765,
+                "p05": 29.8,
+                "min": 29.8
+              },
+              "cb": {
+                "pooled": 29.765769,
+                "p05": 29.43,
+                "min": 29.43
+              },
+              "cr": {
+                "pooled": 24.405151,
+                "p05": 24.33,
+                "min": 24.33
+              },
+              "all": {
+                "pooled": 28.35113,
+                "p05": 28.25,
+                "min": 28.25
+              }
+            },
+            "ssim": {
+              "y": {
+                "mean": 0.944787,
+                "p05": 0.943931,
+                "min": 0.943931
+              },
+              "cb": {
+                "mean": 0.915194,
+                "p05": 0.912552,
+                "min": 0.912552
+              },
+              "cr": {
+                "mean": 0.910758,
+                "p05": 0.908667,
+                "min": 0.908667
+              },
+              "all": {
+                "mean": 0.934183,
+                "p05": 0.932824,
+                "min": 0.932824
+              }
+            },
+            "quality_per_frame": [
+              {
+                "index": 0,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 30.0,
+                  "cb": 30.32,
+                  "cr": 24.48,
+                  "all": 28.49
+                },
+                "mse": {
+                  "y": 65.04,
+                  "cb": 60.39,
+                  "cr": 231.75,
+                  "all": 92.05
+                },
+                "ssim": {
+                  "y": 0.946297,
+                  "cb": 0.91908,
+                  "cr": 0.91387,
+                  "all": 0.936357
+                },
+                "vmaf": 14.278813
+              },
+              {
+                "index": 1,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.96,
+                  "cb": 30.02,
+                  "cr": 24.47,
+                  "all": 28.43
+                },
+                "mse": {
+                  "y": 65.67,
+                  "cb": 64.77,
+                  "cr": 232.34,
+                  "all": 93.3
+                },
+                "ssim": {
+                  "y": 0.945346,
+                  "cb": 0.917023,
+                  "cr": 0.912303,
+                  "all": 0.935118
+                },
+                "vmaf": 15.288934
+              },
+              {
+                "index": 2,
+                "gop": 0,
+                "psnr_db": {
+                  "y": 29.8,
+                  "cb": 29.77,
+                  "cr": 24.39,
+                  "all": 28.3
+                },
+                "mse": {
+                  "y": 68.09,
+                  "cb": 68.52,
+                  "cr": 236.65,
+                  "all": 96.26
+                },
+                "ssim": {
+                  "y": 0.944492,
+                  "cb": 0.915121,
+                  "cr": 0.91082,
+                  "all": 0.933985
+                },
+                "vmaf": 12.998349
+              },
+              {
+                "index": 3,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.92,
+                  "cb": 29.63,
+                  "cr": 24.42,
+                  "all": 28.35
+                },
+                "mse": {
+                  "y": 66.27,
+                  "cb": 70.87,
+                  "cr": 234.79,
+                  "all": 95.13
+                },
+                "ssim": {
+                  "y": 0.94446,
+                  "cb": 0.914334,
+                  "cr": 0.910076,
+                  "all": 0.933708
+                },
+                "vmaf": 13.454342
+              },
+              {
+                "index": 4,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.83,
+                  "cb": 29.5,
+                  "cr": 24.33,
+                  "all": 28.25
+                },
+                "mse": {
+                  "y": 67.61,
+                  "cb": 73.02,
+                  "cr": 239.73,
+                  "all": 97.2
+                },
+                "ssim": {
+                  "y": 0.944195,
+                  "cb": 0.913052,
+                  "cr": 0.908813,
+                  "all": 0.933108
+                },
+                "vmaf": 12.132674
+              },
+              {
+                "index": 5,
+                "gop": 1,
+                "psnr_db": {
+                  "y": 29.93,
+                  "cb": 29.43,
+                  "cr": 24.34,
+                  "all": 28.29
+                },
+                "mse": {
+                  "y": 66.12,
+                  "cb": 74.2,
+                  "cr": 239.61,
+                  "all": 96.38
+                },
+                "ssim": {
+                  "y": 0.943931,
+                  "cb": 0.912552,
+                  "cr": 0.908667,
+                  "all": 0.932824
+                },
+                "vmaf": 13.315634
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "generic_synthesis": {
+    "avc_pcm_encode": {
+      "status": "mapped",
+      "lut6_excluding_memories": 156,
+      "flip_flop_bits_excluding_memories": 35,
+      "logical_memory_bits": 0,
+      "logical_memories": []
+    },
+    "avc_pcm_decode": {
+      "status": "mapped",
+      "lut6_excluding_memories": 169,
+      "flip_flop_bits_excluding_memories": 38,
+      "logical_memory_bits": 0,
+      "logical_memories": []
+    },
+    "color_hd_spatial": {
+      "status": "mapped",
+      "lut6_excluding_memories": 5412,
+      "flip_flop_bits_excluding_memories": 929,
+      "logical_memory_bits": 556416,
+      "logical_memories": [
+        {
+          "name": "$auto$memory_bmux2rom.cc:63:execute$12585",
+          "bits": 128
+        },
+        {
+          "name": "$auto$memory_bmux2rom.cc:63:execute$12588",
+          "bits": 64
+        },
+        {
+          "name": "$auto$memory_bmux2rom.cc:63:execute$12591",
+          "bits": 128
+        },
+        {
+          "name": "coefficients",
+          "bits": 73440
+        },
+        {
+          "name": "colors",
+          "bits": 98112
+        },
+        {
+          "name": "u_sum",
+          "bits": 40800
+        },
+        {
+          "name": "v_sum",
+          "bits": 40800
+        },
+        {
+          "name": "writer.data",
+          "bits": 262144
+        },
+        {
+          "name": "y_sum",
+          "bits": 40800
+        }
+      ]
+    }
+  }
+}

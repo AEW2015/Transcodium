@@ -42,18 +42,18 @@ two-decoder reconstruction verification on a real board output.
 | CineForm | 10-bit 4:2:2 | Portable wavelet codec RTL open |
 | FFV1 | Exact, version 3 with slice CRC | Portable codec RTL open |
 | HuffYUV | Exact 4:2:2 | [8-bit 4:2:2 portable encoder](../../codecs/huffyuv/README.md), independent AVI decode and resource measurements |
-| UT Video | Exact 4:2:2 | Portable codec RTL open |
+| UT Video | Exact 4:2:2 | [ULY2 slice encoder](../../codecs/ut-video/README.md), independent AVI decode and resource measurements |
 | VC-2 | Lossy 10-bit 4:2:2 profile | Portable wavelet codec RTL open |
 | MPEG-1 | MPEG-1 Video elementary stream | Portable codec RTL open |
 | MPEG-2 | MPEG-2 Video elementary stream | Portable codec RTL open |
 | MPEG-4 Part 2 | FFmpeg MPEG-4 encode and decode | Portable codec RTL open |
 | H.263 | CIF H.263 elementary stream | Portable codec RTL open |
-| H.264 / AVC | libx264 control | Restricted AVC diagnostic and PCM evidence on SCU200, HawkEye and Avant-E |
+| H.264 / AVC | libx264 control | [AVC PCM Verilator replay](native-codec-controls.json) reused the independent SCU200 diagnostic cores |
 | H.265 / HEVC | libx265 control | Restricted Main-profile routes and reusable reference access in the repository |
 | H.266 / VVC | VVenC Main 10 elementary stream decoded by FFmpeg | Portable codec RTL open |
 | VP8 | libvpx realtime control | Portable codec RTL open |
 | VP9 | libvpx-vp9 realtime control | Portable codec RTL open |
-| AV1 | libaom control | Restricted board encoders and independently decoded captures |
+| AV1 | libaom control | [Restricted AV1 Verilator replay](native-codec-controls.json) decoded by dav1d and libaom |
 | VC-1 | Decode-only Advanced Profile FATE vectors under 1, 2 and 4 lanes | Portable codec RTL open |
 | LCEVC | [Base and enhanced AVC decode control](lcevc-control.json) with 1, 2, and 4 streams | Enhancement RTL and matched-rate quality gate open |
 
@@ -84,6 +84,62 @@ python3 benchmarks/streaming/codec_controls.py --ffmpeg ffmpeg \
 Add `--format` one or more times to isolate profiles. Missing tools or
 external fixtures produce explicit availability rows. A decoder error,
 wrong frame count or changed lossless sample fails the run.
+
+### Matched-rate software quality
+
+The [rate sweep](matched-rate.json) records achieved compressed video rates,
+source and reconstruction hashes, per-plane PSNR, SSIM and VMAF for eight
+inter-frame encoders. It encodes the same 960×540, 30 FPS sequence with a
+motion scene and a harder seeded texture scene. PSNR and SSIM are scored at
+the coded dimensions. Both VMAF inputs are scaled to 1920×1080 with bicubic
+filtering and scored with `vmaf_v0.6.1`. The report includes each frame,
+scene means, fifth percentiles, and every rate attempt.
+
+| Software control | Achieved kb/s for 900 kb/s target | Mean VMAF | VMAF fifth percentile |
+| --- | ---: | ---: | ---: |
+| AVC | 901 | 83.09 | 79.92 |
+| HEVC | 859 | 83.77 | 80.32 |
+| VVC | 877 | 88.03 | 81.64 |
+| VP8 | 910 | 81.90 | 75.60 |
+| VP9 | 878 | 86.85 | 83.61 |
+| AV1 | 856 | 83.93 | 81.55 |
+
+The six rows met the ±5% bitrate tolerance at all three targets. MPEG-2
+and MPEG-4 Part 2 met the tolerance at 1,800 kb/s. Their 450 and 900 kb/s
+attempts are flagged outside tolerance. These results apply to the declared
+presets and synthetic fixture. The binary versions and coded packet sizes
+are recorded in the JSON.
+
+```sh
+python3 benchmarks/streaming/matched_rate.py --ffmpeg ffmpeg --ffprobe ffprobe \
+  --rate-attempts 6 --output matched-rate.json
+```
+
+### Existing AVC and AV1 RTL
+
+The [native codec report](native-codec-controls.json) reuses the SCU200 codec
+cores in Verilator with generic sample interfaces. The AVC I_PCM encode and
+decode compare against an independent fixture and FFmpeg. AV1 reconstructions
+agree between dav1d and libaom. The same per-lane bitstreams were verified in
+1, 2 and 4 concurrent host simulations with six 1080p frames per lane.
+
+| Core | Lane 0 FPS at assumed 200 MHz | Generic LUT6 | Flip-flops | Logical memory bits |
+| --- | ---: | ---: | ---: | ---: |
+| AVC PCM encoder | 55.01 | 156 | 35 | 0 |
+| AVC PCM decoder | 55.02 | 169 | 38 | 0 |
+| AV1 spatial encoder with LAST reference | 105.18 | 5,412 | 929 | 556,416 |
+
+AVC reproduced every visible sample and used about 756 Mb/s at 30 FPS.
+The restricted AV1 lane 0 used about 1.17 Mb/s at 30 FPS and scored
+28.36 dB pooled PSNR, 0.934 SSIM and 13.58 mean VMAF. This run quantifies how
+much spatial detail the existing 32×32 block-mean profile loses on the fixture.
+The report scores that profile at its generated bitrate. Hosted parallel
+replays exercise independent RTL instances and do not model a shared memory bus.
+
+```sh
+python3 benchmarks/streaming/native_codec_controls.py --ffmpeg ffmpeg --yosys yosys \
+  --output native-codec-controls.json
+```
 
 The [LCEVC report](lcevc-control.json) uses four AVC plus LCEVC segments from
 the [public Shaka/V-Nova demo](https://raw.githubusercontent.com/shaka-project/shaka-player/main/demo/common/assets.js).
