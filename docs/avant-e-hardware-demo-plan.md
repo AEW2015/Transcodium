@@ -200,6 +200,10 @@ Batched input kept all 27 fixture outputs exact and the 100 MHz image passed set
 
 The combined 108.108 MHz batched image passed all routed timing corners and the 600-picture 30 fps camera gate. It delivered zero misses at 31.23 ms p99 and 31.60 ms maximum release-to-readable latency. The separate-write transport used 65,532-byte requests over 5 Gb/s USB. [108 MHz setup, hold and replay results](../boards/avant-e/quality-rtl-results.json)
 
+In the disk-backed ten-minute run at 32 fps, all 19,200 outputs matched the oracle and both stock decoders. The 50 ms playout budget was missed 483 times. Two consecutive capture writes took 348 and 223 ms, and up to 19 released pictures waited. USB round-trip latency stayed within 36.53 ms. [Disk-backed cadence measurements](../boards/avant-e/quality-rtl-results.json)
+
+The RAM-backed repeat returned the same 19,200 access units in order at 32 fps and matched both stock decoders. At most one released picture waited. The 50 ms budget was missed 153 times, with 49.47 ms p99 and 58.18 ms maximum latency. Capture writes stayed under 0.18 ms. The deadline gate at 32 fps and 50 ms remains open. [RAM-backed cadence measurements](../boards/avant-e/quality-rtl-results.json)
+
 ## Implementation and bench sequence
 
 1. **Reproduce the baseline.** Pin the Radiant build, source revision, FMC/DDR reference export and fixture hashes. Confirm JTAG IDCODE `0x790A4043`, FMC2 voltage and pins, FT601 link speed, DDR health and image identity. Review setup and hold timing on each image before loading it. Run echo, malformed input and the four-beat synthetic GOP control. [Build and program](../boards/avant-e/README.md#build-and-program)

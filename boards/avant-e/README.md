@@ -488,6 +488,17 @@ PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_
   --full-output-drain --batch-input separate --test-rejection --observe-host --fps 30 --count 600
 ```
 
+For the ten-minute RAM-backed trial, place the AV1 capture and JSON lines on a tmpfs with 320 MiB available. The replay validates the encoded bytes in order during capture and verifies both stock decoders afterward.
+
+```sh
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_stream \
+  /tmp/avant-av11-camera /capture/avant-32.obu --chunk 65532 --compact-replies \
+  --full-output-drain --batch-input separate --observe-host --fps 32 --playout-ms 50 --count 19200 \
+  > /capture/avant-32.jsonl
+```
+
+Both ten-minute runs delivered 19,200 byte-exact outputs at 32 fps. The 50 ms playout budget was missed 483 times with disk and 153 times with RAM. The RAM-backed run had 49.47 ms p99 latency and queued at most one released picture. Capture writes peaked at 0.174 ms in RAM, compared with 348 ms on disk. [Disk and RAM replay results](quality-rtl-results.json)
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

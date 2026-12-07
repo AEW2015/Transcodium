@@ -2920,6 +2920,80 @@
       "registers": 11524,
       "ram32k": 122,
       "dsp": 60
+    },
+    "target_32_fps_19200_disk": {
+      "target_fps": 32,
+      "playout_budget_ms": 50,
+      "pictures": 19200,
+      "fps": 32.0,
+      "missed_deadlines": 483,
+      "missed_one_frame_period": 3362,
+      "maximum_waiting_pictures": 19,
+      "output_order_exact": true,
+      "verified_decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "round_trip_ms": {
+        "p50": 29.753,
+        "p99": 33.224,
+        "max": 36.528
+      },
+      "release_to_output_ms": {
+        "p50": 29.856,
+        "p99": 357.614,
+        "max": 598.393
+      },
+      "capture_write_ms": {
+        "p50": 0.042,
+        "p99": 0.092,
+        "max": 348.09
+      },
+      "submit_delay_ms": {
+        "p50": 0.064,
+        "p99": 327.821,
+        "max": 568.401
+      }
+    },
+    "target_32_fps_19200_ram": {
+      "target_fps": 32,
+      "playout_budget_ms": 50,
+      "pictures": 19200,
+      "fps": 32.0,
+      "missed_deadlines": 153,
+      "missed_one_frame_period": 8315,
+      "maximum_waiting_pictures": 1,
+      "output_order_exact": true,
+      "verified_decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "obu_sha256_matches_disk_capture": "320735636b9d55dfbaf6123cf6f7670e2433bdf7c4288cda600306c164b2471c",
+      "round_trip_ms": {
+        "p50": 29.992,
+        "p99": 33.822,
+        "max": 35.567
+      },
+      "release_to_output_ms": {
+        "p50": 30.905,
+        "p99": 49.473,
+        "max": 58.178
+      },
+      "capture_write_ms": {
+        "p50": 0.022,
+        "p99": 0.056,
+        "max": 0.174
+      },
+      "submit_delay_ms": {
+        "p50": 0.317,
+        "p99": 18.329,
+        "max": 27.04
+      },
+      "ft601_write_ms": {
+        "p50": 25.902,
+        "p99": 28.64,
+        "max": 30.632
+      }
     }
   }
 }
