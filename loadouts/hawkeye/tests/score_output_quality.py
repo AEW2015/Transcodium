@@ -117,18 +117,43 @@ def main():
     parser.add_argument("--decoded", type=Path, required=True)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--elementary-bytes", type=int)
+    parser.add_argument("--require-identical", action="store_true",
+                        help="require every decoded sample to match the reference")
+    parser.add_argument("--expect-decoded-sha256", help="require the frozen decoded picture hash")
+    parser.add_argument("--min-vmaf-mean", type=float)
+    parser.add_argument("--min-vmaf-p05", type=float)
+    parser.add_argument("--max-elementary-bps", type=int)
     args = parser.parse_args()
     if args.fps <= 0 or (args.elementary_bytes is not None and args.elementary_bytes <= 0):
         parser.error("fps and elementary byte count must be positive")
     ffmpeg = shutil.which(args.ffmpeg)
     if ffmpeg is None:
         parser.error("an FFmpeg executable built with libvmaf is required")
+    for floor in (args.min_vmaf_mean, args.min_vmaf_p05):
+        if floor is not None and not 0 <= floor <= 100:
+            parser.error("VMAF floors must be between 0 and 100 for the selected models")
+    if args.max_elementary_bps is not None and (args.max_elementary_bps <= 0 or args.elementary_bytes is None):
+        parser.error("a bitrate ceiling requires a positive limit and an elementary byte count")
     try:
         result = measure(os.path.realpath(ffmpeg), args.geometry, args.fps, args.decoded.resolve(),
                          args.reference.resolve(), args.elementary_bytes)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"quality measurement failed: {error}\n")
+    checks = {}
+    if args.require_identical:
+        checks["identical_samples"] = result["reference_sha256"] == result["decoded_sha256"]
+    if args.expect_decoded_sha256 is not None:
+        checks["expected_decoded_sha256"] = result["decoded_sha256"] == args.expect_decoded_sha256
+    if args.min_vmaf_mean is not None:
+        checks["mean_vmaf"] = result["vmaf"]["mean"] >= args.min_vmaf_mean
+    if args.min_vmaf_p05 is not None:
+        checks["p05_vmaf"] = result["vmaf"]["p05"] >= args.min_vmaf_p05
+    if args.max_elementary_bps is not None:
+        checks["elementary_bitrate"] = result["elementary_bits_per_second"] <= args.max_elementary_bps
+    result["checks"] = checks
     print(json.dumps(result, indent=2, allow_nan=False))
+    if not all(checks.values()):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

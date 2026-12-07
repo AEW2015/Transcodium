@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import struct
 import subprocess
 import sys
@@ -30,10 +31,11 @@ DOWNLOAD = [DMA / "hawkeye_dma_c2h.sv", DMA / "hawkeye_dma_c2h_top.sv"]
 SLOT_CONTROL = [SLOTS / f"hawkeye_dma_slot_{name}.sv" for name in ("reservation", "cdc_channel", "control")]
 
 
-def logged(command, path, cwd, env=None):
+def logged(command, path, cwd, env=None, timeout=90):
     with path.open("x") as log:
         try:
-            subprocess.run(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
+            subprocess.run(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                           check=True, timeout=timeout)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             raise RuntimeError(f"{Path(command[0]).name} failed. See {path}") from error
 
@@ -71,6 +73,7 @@ def main():
     parser.add_argument("--cc", default="cc")
     parser.add_argument("--verilator", default="verilator", help="Verilator for the optional PIO boundary model")
     parser.add_argument("--assets", type=Path, help="checked Quartus assets for the optional native timing regressions")
+    parser.add_argument("--quality-ffmpeg", help="FFmpeg with libvmaf and AV1 decoders for output quality baselines")
     args = parser.parse_args()
     check_flat_recipe_registry()
     output = args.output.resolve()
@@ -124,6 +127,16 @@ def main():
     print("PASS paced host scheduler, 19,200 pictures", flush=True)
     logged([sys.executable, "-B", str(HOST / "test_farm_duplex_capture.py")], output / "farm-duplex-capture.log", output)
     print("PASS farm capture and restoration mocks", flush=True)
+
+    if args.quality_ffmpeg:
+        ffmpeg = shutil.which(args.quality_ffmpeg)
+        if ffmpeg is None:
+            parser.error("--quality-ffmpeg must name an executable on PATH or an executable file")
+        for geometry in ("1080p", "uhd"):
+            logged([sys.executable, "-B", str(HERE / "run_hevc_quality_baseline.py"),
+                    "--ffmpeg", str(Path(ffmpeg).resolve()), "--geometry", geometry],
+                   output / f"hevc-quality-{geometry}.json", output, timeout=300)
+            print(f"PASS HEVC output quality baseline at {geometry}", flush=True)
 
     if args.assets:
         prepare = LOADOUT / "quartus/prepare.py"

@@ -116,6 +116,8 @@ The SCU200 board results use multiple UHD ProRes inputs with 1080p output and a 
 
 Pin the metric executable, VMAF model, input hashes and reference transform in each receipt. Use `vmaf_v0.6.1` at 1080p and `vmaf_4k_v0.6.1` at UHD. For 1440p, use the same fixed Lanczos conversion of both streams to a UHD viewing raster for VMAF and measure PSNR and SSIM at 1440p. Keep the measured bitrate tied to the tested cadence, and publish the full profile, including any motion or rate-control restrictions. Run the scorer after the timed replay. [Quality scorer](../loadouts/hawkeye/tests/score_output_quality.py) · [Measured diagnostic quality](../benchmarks/hawkeye/README.md#decoded-output-quality) · [Qualification methodology](architecture.md#qualification-and-benchmarking) · [Netflix VMAF models](https://github.com/Netflix/vmaf/blob/master/resource/doc/models_v0.md)
 
+Run the quality baseline during branch development when changing codec, scaler, timing or transport logic that can affect output. Keep the frozen reconstruction hash for timing and transport changes. For a deliberate codec change, score the same fixtures and report the quality and bitrate deltas with the new oracle. The HEVC test regenerates its normalized reference from the committed input packets and checks both stock decoders. [Development test commands](../loadouts/hawkeye/tests/README.md)
+
 ## Three-commit history before review
 
 Keep the working history during hardware qualification so each receipt can be traced to its source. After the hardware checklist and output-quality receipts are complete, rebuild the PR head as three reviewable commits against the current PR base, `main`.
