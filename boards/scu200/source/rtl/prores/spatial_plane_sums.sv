@@ -47,6 +47,10 @@ module spatial_plane_sums #(
     wire [19:0] old_sum = previous_valid && previous_block == update_block ?
                           previous_sum : read_sum;
     wire [19:0] next_sum = old_sum + 20'(update_delta);
+    wire write_sum = clear_valid || (update_valid && !reset);
+    wire [10:0] write_address = clear_valid ? clear_address : update_block;
+    wire [19:0] write_data = clear_valid ? 20'd0 : next_sum;
+    wire [10:0] sum_address = read_valid ? read_address : pair_block;
 
     always_ff @(posedge clk) begin
         if (in_valid && !reset) begin
@@ -57,10 +61,8 @@ module spatial_plane_sums #(
                 pair_block <= input_block;
             end
         end
-        if (read_valid || pair_valid)
-            read_sum <= sums[read_valid ? read_address : pair_block];
-        if (clear_valid) sums[clear_address] <= '0;
-        else if (update_valid && !reset) sums[update_block] <= next_sum;
+        if (read_valid || pair_valid) read_sum <= sums[sum_address];
+        if (write_sum) sums[write_address] <= write_data;
     end
 
     always_ff @(posedge clk) begin
