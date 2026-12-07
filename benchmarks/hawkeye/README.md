@@ -67,6 +67,8 @@ An extended run on the same image exercised eight distinct source pictures in 24
 
 Increasing the surface-write credit limit and the native Bank A write batch to 16 reduced the worst modeled fence time from **59.129 to 29.742 ms** with the same 24 pictures. Every modeled fence completed within 31.25 ms, and the encoded bytes and independently decoded pixels matched the board baseline. The model uses 300 ns read return and 80 ns write visibility at 125 MHz codec and 200 MHz DDR clocks. The hardware pacing gate includes host upload and output fetch. [Matched HEVC memory-batch model](hevc-av1-1080-write-credits-rtl.json)
 
+The separate PIO host mock completed all 96 pictures in a real-clock three-second run and all 19,200 pictures in a virtual-clock ten-minute run. It checked every output packet, both stock-decoder reconstructions for the short run, and PCI state restoration after successful and failed transactions. The device replay and DMA cadence gate remain open. [PIO host mock receipt](hevc-av1-1080-pio-paced-mock.json)
+
 ## AVC to AV1 flat-image replay
 
 The banked-memory AVC image accepted seven distinct native 1080p Constrained Baseline I_PCM IDRs and returned all 27,225 expected 1080p AV1 bytes through PCIe Gen3 ×8 BAR0. The byte-exact oracle decoded to the same visible I420 pixels with dav1d and libaom. The campaign verified restoration of the clocks, SRAM image and farm PCIe state. [Per-picture AVC receipt](physical-avc-av1-bar0.json)
@@ -80,6 +82,8 @@ The banked-memory AVC image accepted seven distinct native 1080p Constrained Bas
 The measured serial stages give **0.521 fps**. The roughly 3.15 MB AVC access units need about 101 MB/s of H2C payload at the 32 fps release schedule. The fenced interval also exceeds 31.25 ms in this run. Bulk ingress and codec overlap both need hardware qualification. TimeQuest reported worst setup and hold slack of −2.509 ns and −1.044 ns.
 
 Holding two decoded bands in flight and allowing two outstanding input reads reduced the worst modeled fence time from **41.076 to 34.400 ms** across the same seven distinct AVC pictures. All four matched variants produced the same exact bytes and decoded pixels, and the two malformed-input checks retained their expected outcomes. [Matched AVC overlap model](avc-av1-1080-overlap-rtl.json)
+
+Feeding eight raster samples per cycle with 16 outstanding line reads reduced the worst modeled fence time further to **29.761 ms**. All seven pictures finished within 31.25 ms and matched the same encoded and decoded outputs. A read-error test drained nine outstanding responses, preserved the output window, and produced an exact keyframe after reset. The wider path awaits a fit and board replay. [Matched AVC raster-window model](avc-av1-1080-raster-window-rtl.json)
 
 ## Retimed ProRes replay
 
@@ -100,6 +104,8 @@ The retimed HEVC image reuses the registered ProRes packet reader and DDR span c
 The three serial stages give **0.407 fps**. The codec service interval corresponds to **22.02 fps**. A 3.15 MB access unit requires about 101 MB/s of output payload at 32 fps. The observed BAR0 fetch was 1.72 MB/s.
 
 The retimed AVC image also returned all six 1080p I_PCM pictures byte for byte, for 18,898,866 bytes. The matched FFmpeg reconstruction was exact. Upload averaged 575.451 ms, submission to fence took 45.383–45.430 ms, and fetch and release averaged 1,810.736 ms. The three serial stages give **0.411 fps**. The original clocks, SRAM image and farm PCIe state were restored. Worst setup and hold slack were −2.648 ns and −1.029 ns. [Retimed AVC per-picture results](physical-prores-avc-bar0.json)
+
+With the same six inputs preloaded, a four-sample reader and four-byte PCM output path reduced the worst joined model time from **46.646 to 28.484 ms** for both outputs. The reader-to-fence phase fell from 25.987 to 7.824 ms. All six encoded packets per route matched their respective board captures byte for byte, and stock reconstruction matched. Both candidate board tops passed structural lint and await routed timing and board replay. [Matched ProRes PCM egress receipts](prores-pcm-packed-egress-rtl.json)
 
 ## AVC and HEVC input to PCM output on HawkEye
 
