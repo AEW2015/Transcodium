@@ -2,12 +2,15 @@
 
 // Private one-beat-per-cycle RC receive window. Framing and owner progress
 // feed back at beat rate. Descriptor errors are adjudicated independently.
-module packet_dma_read_rc (
+module packet_dma_read_rc #(
+    parameter int MAX_RX_REQUEST = 128,
+    localparam int LENGTH_BITS = $clog2(MAX_RX_REQUEST + 1)
+) (
     input  logic         clk, reset,
     input  logic         request_start,
     output logic         request_ready,
     input  logic [11:0]  request_low_address,
-    input  logic [7:0]   request_padded_bytes, request_logical_bytes,
+    input  logic [LENGTH_BITS-1:0] request_padded_bytes, request_logical_bytes,
     input  logic         rc_valid,
     input  logic [255:0] rc_data,
     input  logic [42:0]  rc_user,
@@ -23,16 +26,19 @@ module packet_dma_read_rc (
     typedef enum logic [2:0] {IDLE, RECEIVE, SETTLE, OUTPUT, DONE} state_t;
     state_t state;
     logic [11:0] low_address;
-    logic [7:0] logical_left;
-    logic [5:0] request_words;
-    logic [1:0] output_index;
+    localparam int DWORD_BITS = LENGTH_BITS - 2;
+    localparam int ROW_BITS = $clog2(MAX_RX_REQUEST / 32);
+    typedef logic [ROW_BITS-1:0] row_t;
+    logic [LENGTH_BITS-1:0] logical_left;
+    logic [DWORD_BITS-1:0] request_words;
+    row_t output_index;
 
     logic captured_valid, verify_valid;
     logic [255:0] captured_data;
     logic [42:0] captured_user;
     logic [7:0] full_keep, empty_keep;
     logic [6:0] words_seen, part_seen;
-    logic [5:0] part_words;
+    logic [DWORD_BITS-1:0] part_words;
     logic part_open, part_final, part_foreign;
     logic owner_known;
     logic [7:0] owner_tag;
@@ -94,7 +100,7 @@ module packet_dma_read_rc (
     wire [4:0] owner_count = {1'b0,owner_lower} + {4'd0,owner_upper};
     wire [6:0] lower_base = lower_starts ? 7'd0 : part_seen;
     wire [6:0] lower_seen_after = lower_base + {3'd0,owner_lower};
-    wire [5:0] lower_words = lower_starts ? lower_head[37:32] : part_words;
+    wire [DWORD_BITS-1:0] lower_words = lower_starts ? lower_head[32+:DWORD_BITS] : part_words;
     wire [7:0] words_after = {1'b0,words_seen} + {3'd0,owner_count};
     wire [7:0] upper_base = {1'b0,words_seen} + {4'd0,owner_lower};
     wire bad_lower_keep = |((lower_payload & ~full_keep) |
@@ -109,33 +115,33 @@ module packet_dma_read_rc (
         logic [11:0] address;
         logic [12:0] byte_count;
         logic [7:0] before_words;
-        logic [5:0] part_size;
+        logic [DWORD_BITS-1:0] part_size;
         logic [6:0] part_count;
     } check_t;
     check_t verify_low, verify_high;
     logic [7:0] verify_words;
 
     function automatic logic descriptor_error(
-        input check_t span, input logic [11:0] req_addr, input logic [5:0] req_words
+        input check_t span, input logic [11:0] req_addr, input logic [DWORD_BITS-1:0] req_words
     );
         logic [7:0] remaining;
         logic [11:0] expected_addr;
         logic full_header_error;
         begin
-            remaining = {2'b0,req_words} - span.before_words;
+            remaining = 8'(req_words) - span.before_words;
             expected_addr = req_addr + {2'b0,span.before_words,2'b0};
-            full_header_error = span.before_words >= {2'b0,req_words} ||
-                                span.part_size == 0 || {2'b0,span.part_size} > remaining ||
+            full_header_error = span.before_words >= 8'(req_words) ||
+                                span.part_size == 0 || 8'(span.part_size) > remaining ||
                                 span.address != expected_addr ||
                                 span.byte_count != {3'b0,remaining,2'b0} ||
-                                span.last_part != ({2'b0,span.part_size} == remaining);
+                                span.last_part != (8'(span.part_size) == remaining);
             descriptor_error = span.framing || (span.present && full_header_error) ||
-                               (span.check_count && span.part_count > {1'b0,span.part_size}) ||
-                               (span.terminal && span.part_count != {1'b0,span.part_size});
+                               (span.check_count && span.part_count > 7'(span.part_size)) ||
+                               (span.terminal && span.part_count != 7'(span.part_size));
         end
     endfunction
 
-    wire verdict_failure = verify_framing || verify_words > {2'b0,request_words} ||
+    wire verdict_failure = verify_framing || verify_words > 8'(request_words) ||
                            descriptor_error(verify_low,low_address,request_words) ||
                            descriptor_error(verify_high,low_address,request_words);
 
@@ -150,15 +156,15 @@ module packet_dma_read_rc (
     wire [7:0] valid_r1 = bank_start[0] ? {lower_valid[6:0],lower_valid[7]} : lower_valid;
     wire [7:0] valid_r2 = bank_start[1] ? {valid_r1[5:0],valid_r1[7:6]} : valid_r1;
     wire [7:0] bank_valid = bank_start[2] ? {valid_r2[3:0],valid_r2[7:4]} : valid_r2;
-    wire [4:0] upper_index = words_seen[4:0] + {1'b0,lower_count};
+    wire [ROW_BITS+2:0] upper_index = words_seen[ROW_BITS+2:0] + (ROW_BITS+3)'(lower_count);
     wire process_beat = !reset && state == RECEIVE && captured_valid;
     assign telemetry_rc_terminal = process_beat && retire;
 
     for (genvar bank = 0; bank < 8; bank++) begin : payload_bank
-        logic [31:0] rows [0:3];
+        logic [31:0] rows [MAX_RX_REQUEST/32];
         wire upper_hit = upper_starts && upper_present && upper_index[2:0] == 3'(bank);
-        wire [1:0] lower_row = words_seen[4:3] + {1'b0,3'(bank) < bank_start};
-        wire [1:0] write_row = upper_hit ? upper_index[4:3] : lower_row;
+        wire [ROW_BITS-1:0] lower_row = words_seen[ROW_BITS+2:3] + row_t'(3'(bank) < bank_start);
+        wire [ROW_BITS-1:0] write_row = upper_hit ? upper_index[ROW_BITS+2:3] : lower_row;
         wire [31:0] write_data = upper_hit ? captured_data[255:224] : bank_data[bank*32 +: 32];
         always_ff @(posedge clk) if (process_beat && (upper_hit || bank_valid[bank]))
             rows[write_row] <= write_data;
@@ -168,8 +174,8 @@ module packet_dma_read_rc (
     assign request_ready = !reset && state == IDLE;
     assign rc_pending = state == RECEIVE || state == SETTLE;
     assign out_valid = !reset && state == OUTPUT;
-    assign out_last = logical_left <= 8'd32;
-    assign out_keep = out_last && logical_left < 8'd32 ?
+    assign out_last = logical_left <= 32;
+    assign out_keep = out_last && logical_left < 32 ?
                       (32'h1 << logical_left[4:0]) - 1'b1 : 32'hffff_ffff;
     assign result_valid = !reset && state == DONE;
     assign result_error = sticky_failure;
@@ -194,7 +200,7 @@ module packet_dma_read_rc (
             case (state)
                 IDLE: if (request_start) begin
                     low_address <= request_low_address;
-                    request_words <= request_padded_bytes[7:2];
+                    request_words <= request_padded_bytes[LENGTH_BITS-1:2];
                     logical_left <= request_logical_bytes;
                     output_index <= 0;
                     words_seen <= 0;
@@ -210,7 +216,7 @@ module packet_dma_read_rc (
                 RECEIVE: if (captured_valid) begin
                     words_seen <= words_after[6:0];
                     part_seen <= upper_starts ? {6'd0,owner_upper} : lower_seen_after;
-                    part_words <= upper_starts ? upper_head[37:32] : lower_words;
+                    part_words <= upper_starts ? upper_head[32+:DWORD_BITS] : lower_words;
                     part_open <= next_open;
                     part_final <= upper_starts ? upper_head[30] : lower_final;
                     part_foreign <= upper_starts ? upper_foreign : lower_foreign;
@@ -228,7 +234,7 @@ module packet_dma_read_rc (
                         lower_starts,
                         !lower_open || bad_lower_keep ||
                             (lower_starts && (lower_end < 2 || lower_foreign ||
-                             lower_head[15:12] != 0 || lower_head[46:43] != 0 || lower_head[42:38] != 0)),
+                             lower_head[15:12] != 0 || lower_head[46:43] != 0 || lower_head[42:32+DWORD_BITS] != 0)),
                         lower_ends && lower_open, lower_final, !lower_foreign,
                         lower_head[11:0],lower_head[28:16],{1'b0,words_seen},lower_words,lower_seen_after
                     };
@@ -236,14 +242,14 @@ module packet_dma_read_rc (
                         upper_starts,
                         upper_starts && (lower_open_after || lower_retires || bad_upper_keep || upper_end < 6 ||
                             upper_foreign || upper_head[15:12] != 0 ||
-                            upper_head[46:43] != 0 || upper_head[42:38] != 0),
+                            upper_head[46:43] != 0 || upper_head[42:32+DWORD_BITS] != 0),
                         upper_starts && upper_ends,upper_head[30],upper_starts && !upper_foreign,
-                        upper_head[11:0],upper_head[28:16],upper_base,upper_head[37:32],{6'd0,owner_upper}
+                        upper_head[11:0],upper_head[28:16],upper_base,upper_head[32+:DWORD_BITS],{6'd0,owner_upper}
                     };
                     if (retire) state <= SETTLE;
                 end
                 SETTLE: begin
-                    if (sticky_failure || verdict_failure || verify_words != {2'b0,request_words}) begin
+                    if (sticky_failure || verdict_failure || verify_words != 8'(request_words)) begin
                         sticky_failure <= 1'b1;
                         state <= DONE;
                     end else state <= OUTPUT;
@@ -251,7 +257,7 @@ module packet_dma_read_rc (
                 OUTPUT: if (out_ready) begin
                     if (out_last) state <= DONE;
                     else begin
-                        logical_left <= logical_left - 8'd32;
+                        logical_left <= logical_left - 32;
                         output_index <= output_index + 1'b1;
                     end
                 end

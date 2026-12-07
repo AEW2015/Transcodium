@@ -41,7 +41,7 @@ def decoded_hashes(path, codec, width, height):
     return hashes
 
 
-def capture_metrics(path, frames, output_size=None, source_units=None, output_packets=None):
+def capture_metrics(path, frames, output_size=None, source_units=None, output_packets=None, pace_fps=30):
     with path.open(newline="") as f:
         records = list(csv.DictReader(f))
     require_equal([int(row["pts"]) for row in records], [row["pts"] for row in frames], "timing PTS")
@@ -100,14 +100,15 @@ def capture_metrics(path, frames, output_size=None, source_units=None, output_pa
     if "deadline_ns" in records[0]:
         deadlines = [int(row["deadline_ns"]) for row in records]
         if any(deadlines):
-            expected = [deadlines[0] + i * 1_000_000_000 // 30 for i in range(len(records))]
-            require_equal(deadlines, expected, "30 FPS submit deadlines")
+            if not isinstance(pace_fps, int) or not 1 <= pace_fps <= 1_000_000_000:
+                raise ValueError("invalid capture pace_fps")
+            expected = [deadlines[0] + i * 1_000_000_000 // pace_fps for i in range(len(records) + 1)]
+            require_equal(deadlines, expected[:-1], f"{pace_fps} FPS submit deadlines")
             if any(a < b for a, b in zip(start, deadlines)):
                 raise ValueError("a job was submitted before its deadline")
             result["max_submit_lateness_ms"] = max(a-b for a, b in zip(start, deadlines)) / 1e6
             result["missed_next_frame_deadlines"] = sum(
-                finished > deadlines[0] + (i+1) * 1_000_000_000 // 30
-                for i, finished in enumerate(end))
+                finished > next_deadline for finished, next_deadline in zip(end, expected[1:]))
             result["final_completion_lateness_ms"] = (end[-1] - deadlines[-1]) / 1e6
             # Drop one complete source playlist from the steady-state measurement.
             warmup = len(source_units) if source_units is not None else 0

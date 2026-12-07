@@ -6,13 +6,18 @@ module prores_packet_decode_split #(
     parameter int LANES = 2,
     parameter int BUFFER_BYTES = 8192,
     parameter bit INTERLEAVED_IDCT = 0,
+    parameter bit PARALLEL_IDCT_PASSES = 0,
     parameter bit READ_CLEAR = 0,
-    parameter bit STREAM_CAPTURE = 0
+    parameter bit STREAM_CAPTURE = 0,
+    parameter bit WIDE_INPUT = 0
 ) (
     input logic clk, reset,
     input logic in_valid, in_last,
     input logic [7:0] in_data,
     output logic in_ready,
+    input logic in_pair, in_second_last,
+    input logic [7:0] in_second,
+    output logic pair_ready,
     output logic frame_valid,
     input logic frame_ready,
     output logic [15:0] width, height, slice_count,
@@ -47,7 +52,8 @@ module prores_packet_decode_split #(
     logic slice_valid, slice_ready;
     logic payload_valid, payload_ready, payload_last;
     logic [1:0] payload_plane;
-    logic [7:0] payload_data;
+    logic [7:0] payload_data, payload_second;
+    logic payload_pair, parser_pair_ready;
     logic [6:0] matrix_read;
     logic [63:0][7:0] raw_y, raw_uv;
     logic [7:0] y_weight, uv_weight;
@@ -90,6 +96,7 @@ module prores_packet_decode_split #(
     wire [15:0] component_width = luma ? width : 16'(({1'b0, width} + 17'd1) >> 1);
 
     assign in_ready = parser_in_ready && report_input_open;
+    assign pair_ready = parser_pair_ready && report_input_open;
     assign frame_valid = parser_frame_valid && matrices_ready;
     assign slice_ready = aborting || (!filling && !dispatch_pending &&
                          (buffer_overflow ? output_can_abort : schedule_ready));
@@ -107,16 +114,16 @@ module prores_packet_decode_split #(
         assign out_keep[k] = 16'(out_y) < height && 16'(out_x) + 16'(k) < component_width;
     end
 
-    prores422_packet_parser framing (
+    prores422_packet_parser #(.WIDE_INPUT(WIDE_INPUT)) framing (
         .clk, .reset, .in_valid(in_valid && report_input_open), .in_last, .in_data,
-        .in_ready(parser_in_ready), .frame_valid(parser_frame_valid), .frame_ready(frame_ready && matrices_ready),
+        .in_ready(parser_in_ready), .in_pair, .in_second, .in_second_last, .pair_ready(parser_pair_ready), .frame_valid(parser_frame_valid), .frame_ready(frame_ready && matrices_ready),
         .width, .height, .slice_count, .color_primaries, .transfer_characteristics, .matrix_coefficients,
         .qmat_index(matrix_read[5:0]), .luma_qmat(y_weight), .chroma_qmat(uv_weight),
         .slice_valid, .slice_ready, .slice_index(parsed_slice.slice_index),
         .slice_mb_x(parsed_slice.mb_x), .slice_mb_y(parsed_slice.mb_y), .slice_mb_width(parsed_slice.mb_width),
         .slice_qscale(parsed_slice.qscale), .slice_y_bytes(parsed_slice.y_bytes),
         .slice_u_bytes(parsed_slice.cb_bytes), .slice_v_bytes(parsed_slice.cr_bytes),
-        .payload_valid, .payload_last, .payload_ready, .payload_plane, .payload_data,
+        .payload_valid, .payload_last, .payload_ready, .payload_plane, .payload_data, .payload_pair, .payload_second,
         .status_valid(parser_status_valid), .status_ready(parser_status_ready), .packet_status(parser_status)
     );
 
@@ -133,20 +140,24 @@ module prores_packet_decode_split #(
     for (genvar lane = 0; lane < LANES; lane++) begin : worker
         wire slice_t desc = slice_t'(lane_desc[lane]);
         prores_buffered_coeff_slice #(
-            .BUFFER_BYTES(BUFFER_BYTES), .READ_CLEAR(READ_CLEAR), .STREAM_CAPTURE(STREAM_CAPTURE)
+            .BUFFER_BYTES(BUFFER_BYTES), .READ_CLEAR(READ_CLEAR), .STREAM_CAPTURE(STREAM_CAPTURE),
+            .WIDE_INPUT(WIDE_INPUT)
         ) entropy (
             .clk, .reset(sub_reset), .start_valid(lane_start_valid[lane]), .start_ready(lane_start_ready[lane]),
             .start_bank(lane_bank[lane]), .mb_width(desc.mb_width),
             .y_bytes(desc.y_bytes), .cb_bytes(desc.cb_bytes), .cr_bytes(desc.cr_bytes),
             .in_valid(payload_valid && filling && fill_lane == LANE_BITS'(lane)),
             .in_last(payload_last && payload_plane == 2), .in_data(payload_data), .in_ready(lane_in_ready[lane]),
+            .in_pair(payload_pair), .in_second(payload_second),
             .status_valid(lane_done_valid[lane]), .status_ready(lane_done_ready[lane]), .status(lane_status[lane]),
             .read_enable(transform_read && active_lane == LANE_BITS'(lane)),
             .read_bank(transform_read_bank), .read_row(transform_row), .read_levels(lane_levels[lane])
         );
     end
 
-    prores_slice_idct_rows #(.INTERLEAVED(INTERLEAVED_IDCT)) reconstruct (
+    prores_slice_idct_rows #(
+        .INTERLEAVED(INTERLEAVED_IDCT), .PARALLEL_PASSES(PARALLEL_IDCT_PASSES)
+    ) reconstruct (
         .clk, .reset(sub_reset), .start_valid(transform_state == START), .start_ready(transform_ready),
         .start_bank(active_bank), .mb_width(active_slice.mb_width), .scaled_y, .scaled_uv,
         .read_enable(transform_read), .read_bank(transform_read_bank), .read_row(transform_row),

@@ -1,7 +1,9 @@
-lassign $argv top lanes
-if {$top ni {prores_transcode_axi prores_transcode_stripe}} {error "Select one of the two ProRes profiles"}
-if {$lanes eq ""} {set lanes 2}
-if {$lanes ni {2 3 4}} {error "Select two, three or four entropy lanes"}
+lassign $argv top lanes parallel_idct
+if {$top ni {prores_transcode_axi prores_transcode_stripe prores_transcode_stripe_wide}} {
+    error "Select a ProRes transcode top"
+}
+if {$lanes eq ""} {set lanes [expr {$top eq "prores_transcode_stripe_wide" ? 4 : 2}]}
+if {$lanes ni {2 3 4 5}} {error "Select two to five entropy lanes"}
 set tests [file dirname [file normalize [info script]]]
 set rtl $tests/../rtl
 
@@ -9,6 +11,10 @@ set_param general.maxThreads 2
 read_verilog -sv [concat [glob $rtl/common/*.sv] [glob $rtl/prores/*.sv]]
 read_xdc [file join $tests prores_stripe_ooc.xdc]
 set codec_parameters [list -generic DECODER_LANES=$lanes]
+if {$parallel_idct ne "" && $parallel_idct ni {0 1}} {error "Set parallel IDCT passes to 0 or 1"}
+if {$top ne "prores_transcode_axi" && $parallel_idct ne ""} {
+    lappend codec_parameters -generic PARALLEL_IDCT_PASSES=$parallel_idct
+}
 if {$top eq "prores_transcode_axi"} {
     lappend codec_parameters -generic READ_BURST_BEATS=32 -generic WRITE_GATHER_LINES=16
 }

@@ -7,7 +7,8 @@ module compressed_input_slots #(
     parameter logic [63:0] BASE = 64'h80000000,
     parameter logic [63:0] SLOT_STRIDE = 64'h40000,
     parameter int INPUT_WRITE_BURST_BEATS = 1,
-    parameter int INPUT_READ_BURST_BEATS = 4
+    parameter int INPUT_READ_BURST_BEATS = 4,
+    parameter int SOURCE_WIDTH = 8
 ) (
     input logic clk, reset, quiesce,
     output logic storage_idle, read_fault,
@@ -28,7 +29,7 @@ module compressed_input_slots #(
     input logic [31:0] source_open_bytes,
     output logic source_valid, source_slot, source_last,
     input logic source_ready,
-    output logic [7:0] source_data,
+    output logic [SOURCE_WIDTH-1:0] source_data,
 
     output logic arvalid,
     input logic arready,
@@ -74,8 +75,8 @@ module compressed_input_slots #(
     logic filling, writer, reading, reader, was_quiesced;
     logic [1:0] published;
     logic [1:0] command_ready, beat_ready, offered, completed, completion_error, begin_valid;
-    logic [1:0] byte_valid, byte_last, unit_error;
-    logic [1:0][7:0] byte_data;
+    logic [1:0] output_valid, output_last, unit_error;
+    logic [1:0][SOURCE_WIDTH-1:0] output_data;
     logic [1:0][31:0] packet_bytes;
     wire active = !reset && !quiesce && !read_fault;
     // Each packet buffer latches a one-cycle abort and keeps accepted AXI
@@ -93,10 +94,10 @@ module compressed_input_slots #(
     assign fill_status = completed[writer] && completion_error[writer] ? STORE_ERROR : 8'd0;
     assign source_open_ready = active && !reading && published[source_open_slot] &&
                                begin_valid[source_open_slot] && length_match;
-    assign source_valid = active && reading && byte_valid[reader];
+    assign source_valid = active && reading && output_valid[reader];
     assign source_slot = reader;
-    assign source_last = byte_last[reader];
-    assign source_data = byte_data[reader];
+    assign source_last = output_last[reader];
+    assign source_data = output_data[reader];
 
     always_ff @(posedge clk) begin
         if (reset) begin
@@ -160,17 +161,29 @@ module compressed_input_slots #(
             .wvalid(s_wvalid[i]), .wready(s_wready[i]), .wdata(s_wdata[i]), .wstrb(s_wstrb[i]), .wlast(s_wlast[i]),
             .bvalid(s_bvalid[i]), .bready(s_bready[i]), .bresp(s_bresp)
         );
-        packet_codec_ingress serializer (
-            .clk, .reset(reset || quiesce), .packet_valid(offered[i]), .packet_ready,
-            .packet_bytes(packet_bytes[i]), .packet_tag(32'd0), .packet_pts(64'd0),
-            .begin_valid(begin_valid[i]),
-            .begin_ready(source_open_valid && source_open_ready && source_open_slot == 1'(i)),
-            .begin_bytes(), .begin_tag(), .begin_pts(),
-            .beat_valid(slot_out_valid), .beat_ready(slot_out_ready), .beat_data(slot_out_data),
-            .beat_keep(slot_out_keep), .beat_last(slot_out_last),
-            .byte_valid(byte_valid[i]), .byte_ready(active && reading && reader == 1'(i) && source_ready),
-            .byte_data(byte_data[i]), .byte_last(byte_last[i]), .unit_error(unit_error[i])
-        );
+        wire open_slot = source_open_valid && source_open_ready && source_open_slot == 1'(i);
+        wire slot_reading = active && reading && reader == 1'(i);
+        if (SOURCE_WIDTH == 288) begin : forward_beat
+            wire bad_beat = slot_out_keep == 0;
+            assign begin_valid[i] = offered[i];
+            assign packet_ready = open_slot;
+            assign slot_out_ready = slot_reading && (source_ready || bad_beat);
+            assign output_valid[i] = slot_out_valid && !bad_beat;
+            assign output_data[i] = {slot_out_keep, slot_out_data};
+            assign output_last[i] = slot_out_last;
+            assign unit_error[i] = slot_out_valid && slot_out_ready && bad_beat;
+        end else begin : forward_byte
+            packet_codec_ingress serializer (
+                .clk, .reset(reset || quiesce), .packet_valid(offered[i]), .packet_ready,
+                .packet_bytes(packet_bytes[i]), .packet_tag(32'd0), .packet_pts(64'd0),
+                .begin_valid(begin_valid[i]), .begin_ready(open_slot),
+                .begin_bytes(), .begin_tag(), .begin_pts(),
+                .beat_valid(slot_out_valid), .beat_ready(slot_out_ready), .beat_data(slot_out_data),
+                .beat_keep(slot_out_keep), .beat_last(slot_out_last),
+                .byte_valid(output_valid[i]), .byte_ready(slot_reading && source_ready),
+                .byte_data(output_data[i]), .byte_last(output_last[i]), .unit_error(unit_error[i])
+            );
+        end
     end
 
     axi_video_dual memory_mux (.clk, .rst(reset), .*);

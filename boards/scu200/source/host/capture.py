@@ -145,9 +145,9 @@ def frame_source(units, data, tag):
     return source_index, data[unit['offset']:unit['offset'] + unit['size']]
 
 
-def serial_results(codec, units, data, frames, first_pts, start, paced):
+def serial_results(codec, units, data, frames, first_pts, start, pace_fps):
     for tag in range(frames):
-        deadline = start + tag * 1_000_000_000 // 30 if paced else 0
+        deadline = start + tag * 1_000_000_000 // pace_fps if pace_fps else 0
         remaining = deadline - time.monotonic_ns()
         if remaining > 0:
             time.sleep(remaining / 1_000_000_000)
@@ -156,14 +156,14 @@ def serial_results(codec, units, data, frames, first_pts, start, paced):
         yield tag, source_index, deadline, len(packet), submitted, completed, result, payload
 
 
-def queued_results(codec, units, data, frames, first_pts, start, paced):
+def queued_results(codec, units, data, frames, first_pts, start, pace_fps):
     pending = deque()
     next_tag = 0
     poll_ns = 200_000
     last_progress = start
     while next_tag < frames or pending:
         if next_tag < frames and len(pending) < codec.queue_depth:
-            deadline = start + next_tag * 1_000_000_000 // 30 if paced else 0
+            deadline = start + next_tag * 1_000_000_000 // pace_fps if pace_fps else 0
             if deadline <= time.monotonic_ns():
                 source_index, packet = frame_source(units, data, next_tag)
                 submitted = codec.enqueue(packet, next_tag, first_pts + next_tag)
@@ -186,7 +186,7 @@ def queued_results(codec, units, data, frames, first_pts, start, paced):
         time.sleep(poll_ns / 1_000_000_000)
 
 
-def capture(codec, manifest, data, out, frames, first_pts, paced):
+def capture(codec, manifest, data, out, frames, first_pts, paced, pace_fps=30):
     input_codec = manifest.get('input_codec', 'hevc')
     expected_format = {'hevc': 0x00000000, 'prores': 0x66706369}.get(input_codec)
     if codec.input_format != expected_format:
@@ -195,6 +195,8 @@ def capture(codec, manifest, data, out, frames, first_pts, paced):
     frames = len(units) if frames is None else frames
     if not 0 < frames <= 2**32 or not 0 <= first_pts <= 2**64 - frames:
         raise ValueError('capture does not fit the hardware tag and PTS fields')
+    if paced and not 1 <= pace_fps <= 1_000_000_000:
+        raise ValueError('pace-fps must give deadlines at least one nanosecond apart')
     out.mkdir(parents=True, exist_ok=False)
     codec.reset()
     with (out / 'capture.obu').open('wb') as stream, (out / 'packets.csv').open('w', newline='') as log:
@@ -206,7 +208,7 @@ def capture(codec, manifest, data, out, frames, first_pts, paced):
         start = time.monotonic_ns()
         results = queued_results if codec.queue_depth > 1 else serial_results
         for tag, source_index, deadline, input_bytes, submitted, completed, result, payload in results(
-                codec, units, data, frames, first_pts, start, paced):
+                codec, units, data, frames, first_pts, start, pace_fps if paced else None):
             pts = first_pts + tag
             rows.writerow((tag, pts, source_index, deadline, submitted, completed, input_bytes,
                            result.output_bytes, result.result_tag, result.result_pts, result.flags,
@@ -220,6 +222,7 @@ def capture(codec, manifest, data, out, frames, first_pts, paced):
                         if codec.queue_depth > 1 else 'before submit ioctl through DMA fence and ioctl return')
     metadata = {'signature': f'{codec.signature:#x}', 'queue_depth': codec.queue_depth, 'frames': frames,
                 'source_frames': len(units), 'first_pts': first_pts, 'paced': paced,
+                'pace_fps': pace_fps if paced else None,
                 'input_sha256': manifest['input_sha256'], 'time_base': manifest['time_base'],
                 'host_process_cpu_ns': cpu_ns, 'job_timer': 'PCIe application clock cycles',
                 'latency_boundary': latency_boundary,
@@ -238,14 +241,17 @@ def main():
     parser.add_argument('out', type=Path)
     parser.add_argument('--frames', type=int, help='total frames, repeating the closed playlist as needed')
     parser.add_argument('--first-pts', type=int, default=0)
-    parser.add_argument('--unpaced', action='store_true')
+    pacing = parser.add_mutually_exclusive_group()
+    pacing.add_argument('--unpaced', action='store_true')
+    pacing.add_argument('--pace-fps', type=int, default=30,
+                        help='host submission cadence for benchmark replay (default 30)')
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
     descriptor = os.open(args.device, os.O_RDWR | os.O_CLOEXEC)
     try:
         with args.input.open('rb') as source, mmap.mmap(source.fileno(), 0, access=mmap.ACCESS_READ) as data:
             metadata = capture(Codec(descriptor), manifest, data, args.out, args.frames,
-                               args.first_pts, not args.unpaced)
+                               args.first_pts, not args.unpaced, args.pace_fps)
     finally:
         os.close(descriptor)
     print(json.dumps(metadata))

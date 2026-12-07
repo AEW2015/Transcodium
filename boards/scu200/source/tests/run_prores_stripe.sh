@@ -4,7 +4,17 @@ set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 fixture="${1:-}"
 lanes="${SCU200_STRIPE_LANES:-2}"
-[[ $lanes =~ ^[234]$ ]]
+parallel_idct="${SCU200_STRIPE_PARALLEL_IDCT:-0}"
+wide_input="${SCU200_STRIPE_WIDE_INPUT:-0}"
+repeats="${SCU200_STRIPE_REPEATS:-1}"
+[[ $lanes =~ ^[2-5]$ && $parallel_idct =~ ^[01]$ && $wide_input =~ ^[01]$ ]]
+[[ $repeats =~ ^[1-9][0-9]*$ ]]
+stripe_top=prores_transcode_stripe
+stripe_flags=()
+if (( wide_input )); then
+    stripe_top=prores_transcode_stripe_wide
+    stripe_flags=(-CFLAGS -DSTRIPE_WIDE_INPUT)
+fi
 if [[ -n $fixture ]]; then fixture=$(realpath -e -- "$fixture"); fi
 out="${SCU200_STRIPE_OUT:-}"
 if [[ -z $out ]]; then
@@ -45,15 +55,24 @@ for index, picture in enumerate(manifest["access_units"]):
 PY
 mapfile -t packets < packets.txt
 (( ${#packets[@]} > 0 ))
+scaled="$fixture/scaled.nv12"
+if (( repeats > 1 )); then
+    playlist=("${packets[@]}")
+    for ((repeat=1; repeat<repeats; repeat++)); do packets+=("${playlist[@]}"); done
+    for ((repeat=0; repeat<repeats; repeat++)); do cat "$scaled"; done > scaled.nv12
+    scaled=scaled.nv12
+fi
 
-verilator --cc --exe --build -j 2 -Wno-fatal --assert --top-module prores_transcode_stripe \
-    --Mdir obj_stripe -GDECODER_LANES="$lanes" "$root"/rtl/prores/*.sv \
+verilator --cc --exe --build -j 2 -Wno-fatal --assert --top-module "$stripe_top" "${stripe_flags[@]}" \
+    --Mdir obj_stripe -GDECODER_LANES="$lanes" "-GPARALLEL_IDCT_PASSES=1'b$parallel_idct" "$root"/rtl/prores/*.sv \
     "$root"/rtl/common/{color_hd_spatial,tile_size_counter,entropy_step,tile_bytes}.sv \
+    "$root/tests/prores_stripe_profile.sv" \
     "$root/tests/prores_transcode_stripe.cpp" > build.log 2>&1
-timeout 120s ./obj_stripe/Vprores_transcode_stripe stripe.obu "${packets[@]}" | tee sim.log
+timeout 120s ./obj_stripe/V"$stripe_top" stripe.obu "${packets[@]}" | tee sim.log
 grep -q '^PRORES_STRIPE_REJECT_PASS ' sim.log
 grep -qx "PRORES_STRIPE_PASS frames=${#packets[@]}" sim.log
-python3 "$root/tests/check_hd.py" "$fixture/scaled.nv12" stripe.obu "${#packets[@]}" \
+[[ $(grep -c '^PRORES_STRIPE_PROFILE ' sim.log) == "${#packets[@]}" ]]
+python3 "$root/tests/check_hd.py" "$scaled" stripe.obu "${#packets[@]}" \
     --spatial --spatial-exact --report verification.json
 
 verilator --cc --exe --build -j 2 -Wno-fatal --assert --top-module prores_transcode_axi \

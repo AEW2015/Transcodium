@@ -10,7 +10,7 @@ if {[llength $original_app] != 1 || [llength $original_top] != 1} {
 }
 lassign $argv profile jobs stage variant
 if {$profile ni {hevc prores} || $stage ni {wire route}} {error "Expected hevc|prores, jobs and wire|route"}
-if {$variant ni {{} avc-selftest} && !($profile eq "prores" && $variant in {prores-reread16 prores-stripe prores-stripe3})} {
+if {$variant ni {{} avc-selftest} && !($profile eq "prores" && $variant in {prores-reread16 prores-stripe prores-stripe3 prores-stripe-wide})} {
     error "Unknown shell variant '$variant' for $profile"
 }
 set physical_pcie [get_ips scu200_pcie]

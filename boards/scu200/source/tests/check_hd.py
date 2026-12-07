@@ -110,11 +110,12 @@ def check_capture(av1, reference, expected, scaled, packets, manifest_path, capt
             raise ValueError('HD AV1 capture has extra data after the last repeat')
 
     timestamps = [{'pts': run['first_pts'] + i} for i in range(run['frames'])]
+    pace_fps = run.get('pace_fps') or 30
     timing = capture_metrics(capture_dir / 'packets.csv', timestamps, av1.stat().st_size, units,
-                             packet_records)
+                             packet_records, pace_fps=pace_fps)
     if run['paced'] != ('max_submit_lateness_ms' in timing):
         raise ValueError('capture pacing metadata disagrees with the recorded deadlines')
-    timing['bitrate_bits_per_second'] = timing['bytes'] * 8 * 30 / run['frames']
+    timing['bitrate_bits_per_second'] = timing['bytes'] * 8 * pace_fps / run['frames']
     result = {'capture_mode': run['capture_mode'], 'frames': run['frames'], 'source_frames': count,
               'source_loops': run['frames'] / count, 'paced': run['paced'], 'input_sha256': run['input_sha256'],
               'host_process_cpu_s': run['host_process_cpu_ns'] / 1e9, 'timing': timing, **trace}

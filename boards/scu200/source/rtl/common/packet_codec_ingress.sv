@@ -38,7 +38,8 @@ module packet_codec_ingress (
         .beat_valid(beat_valid && beat_ready && beat_keep != 0),
         .beat_ready(serializer_ready),
         .beat_data, .beat_keep, .beat_last, .beat_tag(1'b0),
-        .byte_valid, .byte_ready, .byte_data, .byte_last, .byte_tag()
+        .byte_valid, .byte_ready, .byte_data, .byte_last, .byte_tag(),
+        .pair_ready(1'b0), .second_valid(), .second_last(), .second_data()
     );
 
     always_ff @(posedge clk) begin

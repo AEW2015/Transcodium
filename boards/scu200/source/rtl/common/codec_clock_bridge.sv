@@ -3,7 +3,8 @@
 // The application and codec domains share a reset request/acknowledgment.
 // Keep both clocks running during reset and FPGA operation.
 module codec_clock_bridge #(
-    parameter bit WAIT_MEMORY_DRAIN = 0
+    parameter bit WAIT_MEMORY_DRAIN = 0,
+    parameter int INPUT_WIDTH = 8
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 pcie_clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME pcie_clk, ASSOCIATED_RESET pcie_reset, FREQ_HZ 250000000" *)
@@ -12,7 +13,7 @@ module codec_clock_bridge #(
     output logic pcie_online, pcie_codec_error,
     input logic pcie_hevc_valid,
     output logic pcie_hevc_ready,
-    input logic [7:0] pcie_hevc_data,
+    input logic [INPUT_WIDTH-1:0] pcie_hevc_data,
     input logic pcie_hevc_last,
     output logic pcie_av1_valid,
     input logic pcie_av1_ready,
@@ -29,7 +30,7 @@ module codec_clock_bridge #(
     input logic codec_error, codec_memory_drained,
     output logic codec_hevc_valid,
     input logic codec_hevc_ready,
-    output logic [7:0] codec_hevc_data,
+    output logic [INPUT_WIDTH-1:0] codec_hevc_data,
     output logic codec_hevc_last,
     input logic codec_av1_valid,
     output logic codec_av1_ready,
@@ -93,7 +94,7 @@ module codec_clock_bridge #(
         end
     end
 
-    codec_stream_async #(.WIDTH(9)) ingress (
+    codec_stream_async #(.WIDTH(INPUT_WIDTH+1)) ingress (
         .wr_clk(pcie_clk), .wr_reset(pcie_fifo_reset),
         .wr_enable(pcie_hevc_valid && pcie_hevc_ready), .wr_data({pcie_hevc_last,pcie_hevc_data}),
         .full(hevc_full), .wr_busy(hevc_wr_busy),

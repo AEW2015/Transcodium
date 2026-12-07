@@ -5,6 +5,7 @@
 module prores_slice_idct_rows #(
     parameter int BANKS = 2,
     parameter bit INTERLEAVED = 0,
+    parameter bit PARALLEL_PASSES = 0,
     localparam int BANK_BITS = BANKS > 1 ? $clog2(BANKS) : 1
 ) (
     input logic clk, reset,
@@ -45,7 +46,7 @@ module prores_slice_idct_rows #(
     assign out_row = local_row[2:0];
 
     if (INTERLEAVED) begin : shared_vectors
-        prores_idct8_interleaved transform (
+        prores_idct8_interleaved #(.PARALLEL_PASSES(PARALLEL_PASSES)) transform (
             .clk, .reset, .in_valid(row_valid), .in_ready(row_ready),
             .in_level(read_levels), .in_weight(row_weights),
             .out_valid, .out_ready, .out_pixel, .out_last()

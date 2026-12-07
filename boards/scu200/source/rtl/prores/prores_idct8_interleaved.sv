@@ -2,8 +2,11 @@
 
 // Interleave row and column vectors from successive blocks on one IDCT
 // datapath. Two transpose banks and two raster banks allow overlap and
-// keep the input and output handshakes independent.
-module prores_idct8_interleaved (
+// keep the input and output handshakes independent. Dedicated row and column
+// passes can run concurrently with the same banks and fixed-point arithmetic.
+module prores_idct8_interleaved #(
+    parameter bit PARALLEL_PASSES = 0
+) (
     input logic clk, reset,
     input logic in_valid,
     output logic in_ready,
@@ -20,13 +23,12 @@ module prores_idct8_interleaved (
     logic [2:0] input_row, column_index, output_row;
     logic running_columns;
 
-    logic have_vector, have_products, have_partials;
-    logic vector_column, product_column, partial_column;
-    logic vector_bank, product_bank, partial_bank;
-    logic [2:0] vector_index, product_index, partial_index;
-    logic signed [15:0] vector [0:7];
-    logic signed [31:0] product [0:3][0:7];
-    logic signed [31:0] even_sum [0:3], odd_sum [0:3];
+    localparam int PASS_COUNT = PARALLEL_PASSES ? 2 : 1;
+    localparam int ROW_PASS = PARALLEL_PASSES ? 1 : 0;
+    logic [PASS_COUNT-1:0] result_valid, result_column, result_bank;
+    logic [PASS_COUNT-1:0][2:0] result_index;
+    logic signed [31:0] even_sum [0:PASS_COUNT-1][0:3];
+    logic signed [31:0] odd_sum [0:PASS_COUNT-1][0:3];
 
     wire start_columns = !running_columns && transpose_complete[column_bank] &&
                          !raster_busy[raster_write_bank];
@@ -93,12 +95,77 @@ module prores_idct8_interleaved (
         return rounded[9:0];
     endfunction
 
-    assign in_ready = !issue_column && (input_row != 0 || !transpose_busy[input_bank]);
+    assign in_ready = (PARALLEL_PASSES || !issue_column) && (input_row != 0 || !transpose_busy[input_bank]);
     assign out_valid = raster_complete[raster_read_bank];
     assign out_last = out_valid && output_row == 7;
     for (genvar x = 0; x < 8; x++) begin : out_bus
         assign out_pixel[x] = raster[raster_read_bank][output_row][x];
     end
+
+    for (genvar pass = 0; pass < PASS_COUNT; pass++) begin : vectors
+        wire column_in = pass == 0 && issue_column;
+        wire row_in = pass == ROW_PASS && issue_row;
+        logic have_vector, have_products;
+        logic vector_column, product_column;
+        logic vector_bank, product_bank;
+        logic [2:0] vector_index, product_index;
+        logic signed [15:0] vector [0:7];
+        logic signed [31:0] product [0:3][0:7];
+
+        always_ff @(posedge clk) begin
+            if (reset) begin
+                have_vector <= 0;
+                have_products <= 0;
+                result_valid[pass] <= 0;
+            end else begin
+                have_vector <= row_in || column_in;
+                have_products <= have_vector;
+                result_valid[pass] <= have_products;
+
+                if (column_in) begin
+                    vector_index <= column_index;
+                    vector_column <= 1;
+                    vector_bank <= raster_write_bank;
+                    // Match the signed 16-bit first-row bias in the software IDCT.
+                    vector[0] <= transpose[column_bank][0][column_index] + 16'sd8192;
+                    for (int k = 1; k < 8; k++)
+                        vector[k] <= transpose[column_bank][k][column_index];
+                end else if (row_in) begin
+                    vector_index <= input_row;
+                    vector_column <= 0;
+                    vector_bank <= input_bank;
+                    for (int k = 0; k < 8; k++)
+                        vector[k] <= $signed(in_level[k]) * $signed(in_weight[k]);
+                end
+
+                if (have_vector) begin
+                    product_index <= vector_index;
+                    product_column <= vector_column;
+                    product_bank <= vector_bank;
+                    for (int x = 0; x < 4; x++)
+                        for (int k = 0; k < 8; k++)
+                            product[x][k] <= vector[k] * weight(x, k);
+                end
+
+                if (have_products) begin
+                    result_index[pass] <= product_index;
+                    result_column[pass] <= product_column;
+                    result_bank[pass] <= product_bank;
+                    for (int x = 0; x < 4; x++) begin
+                        even_sum[pass][x] <= (product[x][0] + product[x][2])
+                                           + (product[x][4] + product[x][6]);
+                        odd_sum[pass][x] <= (product[x][1] + product[x][3])
+                                          + (product[x][5] + product[x][7]);
+                    end
+                end
+            end
+        end
+    end
+
+    wire row_result = result_valid[ROW_PASS] && !result_column[ROW_PASS];
+    wire column_result = result_valid[0] && result_column[0];
+    wire last_row_result = result_index[ROW_PASS] == 7;
+    wire last_column_result = result_index[0] == 7;
 
     always_ff @(posedge clk) begin
         if (reset) begin
@@ -114,14 +181,7 @@ module prores_idct8_interleaved (
             column_index <= 0;
             output_row <= 0;
             running_columns <= 0;
-            have_vector <= 0;
-            have_products <= 0;
-            have_partials <= 0;
         end else begin
-            have_vector <= issue_row || issue_column;
-            have_products <= have_vector;
-            have_partials <= have_products;
-
             if (out_valid && out_ready) begin
                 output_row <= output_row + 1'b1;
                 if (out_last) begin
@@ -132,13 +192,6 @@ module prores_idct8_interleaved (
             end
 
             if (issue_column) begin
-                vector_index <= column_index;
-                vector_column <= 1;
-                vector_bank <= raster_write_bank;
-                // Match the signed 16-bit first-row bias in the software IDCT.
-                vector[0] <= transpose[column_bank][0][column_index] + 16'sd8192;
-                for (int k = 1; k < 8; k++)
-                    vector[k] <= transpose[column_bank][k][column_index];
                 if (start_columns)
                     raster_busy[raster_write_bank] <= 1;
                 column_index <= column_index + 1'b1;
@@ -149,12 +202,8 @@ module prores_idct8_interleaved (
                     column_bank <= !column_bank;
                     raster_write_bank <= !raster_write_bank;
                 end
-            end else if (issue_row) begin
-                vector_index <= input_row;
-                vector_column <= 0;
-                vector_bank <= input_bank;
-                for (int k = 0; k < 8; k++)
-                    vector[k] <= $signed(in_level[k]) * $signed(in_weight[k]);
+            end
+            if (issue_row) begin
                 if (input_row == 0)
                     transpose_busy[input_bank] <= 1;
                 input_row <= input_row + 1'b1;
@@ -162,43 +211,23 @@ module prores_idct8_interleaved (
                     input_bank <= !input_bank;
             end
 
-            if (have_vector) begin
-                product_index <= vector_index;
-                product_column <= vector_column;
-                product_bank <= vector_bank;
-                for (int x = 0; x < 4; x++)
-                    for (int k = 0; k < 8; k++)
-                        product[x][k] <= vector[k] * weight(x, k);
-            end
-
-            if (have_products) begin
-                partial_index <= product_index;
-                partial_column <= product_column;
-                partial_bank <= product_bank;
+            if (row_result) begin
                 for (int x = 0; x < 4; x++) begin
-                    even_sum[x] <= (product[x][0] + product[x][2])
-                                 + (product[x][4] + product[x][6]);
-                    odd_sum[x] <= (product[x][1] + product[x][3])
-                                + (product[x][5] + product[x][7]);
+                    transpose[result_bank[ROW_PASS]][result_index[ROW_PASS]][x] <=
+                        round_row(even_sum[ROW_PASS][x] + odd_sum[ROW_PASS][x]);
+                    transpose[result_bank[ROW_PASS]][result_index[ROW_PASS]][7-x] <=
+                        round_row(even_sum[ROW_PASS][x] - odd_sum[ROW_PASS][x]);
                 end
+                if (last_row_result)
+                    transpose_complete[result_bank[ROW_PASS]] <= 1;
             end
-
-            if (have_partials) begin
+            if (column_result) begin
                 for (int x = 0; x < 4; x++) begin
-                    if (partial_column) begin
-                        raster[partial_bank][x][partial_index] <= round_column(even_sum[x] + odd_sum[x]);
-                        raster[partial_bank][7-x][partial_index] <= round_column(even_sum[x] - odd_sum[x]);
-                    end else begin
-                        transpose[partial_bank][partial_index][x] <= round_row(even_sum[x] + odd_sum[x]);
-                        transpose[partial_bank][partial_index][7-x] <= round_row(even_sum[x] - odd_sum[x]);
-                    end
+                    raster[result_bank[0]][x][result_index[0]] <= round_column(even_sum[0][x] + odd_sum[0][x]);
+                    raster[result_bank[0]][7-x][result_index[0]] <= round_column(even_sum[0][x] - odd_sum[0][x]);
                 end
-                if (partial_index == 7) begin
-                    if (partial_column)
-                        raster_complete[partial_bank] <= 1;
-                    else
-                        transpose_complete[partial_bank] <= 1;
-                end
+                if (last_column_result)
+                    raster_complete[result_bank[0]] <= 1;
             end
         end
     end

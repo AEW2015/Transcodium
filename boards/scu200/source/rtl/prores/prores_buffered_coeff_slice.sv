@@ -7,6 +7,7 @@ module prores_buffered_coeff_slice #(
     parameter int BANKS = 2,
     parameter bit READ_CLEAR = 0,
     parameter bit STREAM_CAPTURE = 0,
+    parameter bit WIDE_INPUT = 0,
     localparam int BANK_BITS = BANKS > 1 ? $clog2(BANKS) : 1
 ) (
     input logic clk, reset,
@@ -18,6 +19,8 @@ module prores_buffered_coeff_slice #(
     input logic in_valid, in_last,
     input logic [7:0] in_data,
     output logic in_ready,
+    input logic in_pair,
+    input logic [7:0] in_second,
     output logic status_valid,
     input logic status_ready,
     output logic [1:0] status,
@@ -29,7 +32,6 @@ module prores_buffered_coeff_slice #(
     localparam int ADDR_BITS = $clog2(BUFFER_BYTES);
     typedef enum logic [2:0] {IDLE, CAPTURE, START, DECODE, DRAIN, RESULT} state_t;
     state_t state;
-    (* ram_style = "block" *) logic [7:0] compressed [0:BUFFER_BYTES-1];
     logic [ADDR_BITS:0] write_cursor, read_cursor, slice_bytes;
     logic [BANK_BITS-1:0] saved_bank;
     logic [3:0] saved_width;
@@ -45,8 +47,10 @@ module prores_buffered_coeff_slice #(
     wire capture_open = state == CAPTURE ||
                         (STREAM_CAPTURE && (state == START || state == DECODE || state == DRAIN));
     wire accept_byte = in_valid && in_ready;
-    wire accept_tail = accept_byte && write_cursor + 1'b1 == slice_bytes;
-    wire malformed_end = accept_byte && in_last != accept_tail;
+    wire take_pair = WIDE_INPUT && in_pair;
+    wire [ADDR_BITS:0] write_next = write_cursor + (ADDR_BITS+1)'(take_pair ? 2'd2 : 2'd1);
+    wire accept_tail = accept_byte && write_next == slice_bytes;
+    wire malformed_end = accept_byte && (in_last != accept_tail || write_next > slice_bytes);
     // BRAM output is the first byte slot. During backpressure, save its
     // byte while a new read can refill that slot. The BRAM
     // enable depends on registered occupancy and scratch availability.
@@ -57,11 +61,35 @@ module prores_buffered_coeff_slice #(
     assign in_ready = capture_open && write_cursor < slice_bytes;
     assign status_valid = state == RESULT;
 
-    always_ff @(posedge clk) begin
-        if (accept_byte && state != DRAIN)
-            compressed[write_cursor[ADDR_BITS-1:0]] <= in_data;
-        if (request_byte)
-            read_byte <= compressed[read_cursor[ADDR_BITS-1:0]];
+    if (WIDE_INPUT) begin : byte_banks
+        logic read_bank_select;
+        logic [1:0][7:0] read_bank_byte;
+        wire [ADDR_BITS-1:0] first_address = write_cursor[ADDR_BITS-1:0];
+        wire [ADDR_BITS-1:0] second_address = first_address + 1'b1;
+        wire write_enable = accept_byte && !malformed_end && state != DRAIN;
+        assign read_byte = read_bank_byte[read_bank_select];
+        always_ff @(posedge clk)
+            if (request_byte) read_bank_select <= read_cursor[0];
+
+        for (genvar bank = 0; bank < 2; bank++) begin : banks
+            (* ram_style = "block" *) logic [7:0] compressed [0:(BUFFER_BYTES+1)/2-1];
+            wire first_bank = first_address[0] == bank[0];
+            wire [ADDR_BITS-2:0] address = first_bank ? first_address[ADDR_BITS-1:1] :
+                                                                   second_address[ADDR_BITS-1:1];
+            wire [7:0] value = first_bank ? in_data : in_second;
+            always_ff @(posedge clk) begin
+                if (write_enable && (first_bank || take_pair)) compressed[address] <= value;
+                if (request_byte) read_bank_byte[bank] <= compressed[read_cursor[ADDR_BITS-1:1]];
+            end
+        end
+    end else begin : byte_memory
+        (* ram_style = "block" *) logic [7:0] compressed [0:BUFFER_BYTES-1];
+        always_ff @(posedge clk) begin
+            if (accept_byte && state != DRAIN)
+                compressed[write_cursor[ADDR_BITS-1:0]] <= in_data;
+            if (request_byte)
+                read_byte <= compressed[read_cursor[ADDR_BITS-1:0]];
+        end
     end
 
     prores_slice_coefficients #(.BANKS(BANKS), .READ_CLEAR(READ_CLEAR)) coefficients (
@@ -89,7 +117,7 @@ module prores_buffered_coeff_slice #(
             state <= RESULT;
         end else begin
             if (accept_byte)
-                write_cursor <= write_cursor + 1'b1;
+                write_cursor <= write_next;
             case (state)
                 IDLE: if (start_valid) begin
                     saved_bank <= start_bank;

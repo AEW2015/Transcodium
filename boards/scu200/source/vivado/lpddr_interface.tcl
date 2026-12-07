@@ -1,6 +1,7 @@
 # Join the selected codec and common PCIe transport to the Vivado board preset.
 set prores [expr {$profile eq "prores"}]
-set stripe [expr {$variant in {prores-stripe prores-stripe3}}]
+set stripe [expr {$variant in {prores-stripe prores-stripe3 prores-stripe-wide}}]
+set wide [expr {$variant eq "prores-stripe-wide"}]
 set rtl [file join $platform .. rtl]
 add_files [concat [glob $rtl/common/*.sv] [glob $rtl/$profile/*.sv]]
 if {$variant eq "avc-selftest"} {
@@ -23,6 +24,9 @@ if {$prores} {
     if {$stripe || $variant eq "prores-reread16"} {
         set_property CONFIG.INPUT_READ_BURST_BEATS 16 $mover
     }
+}
+if {$wide} {
+    set_property -dict {CONFIG.INPUT_WIDTH 288 CONFIG.MAX_RX_REQUEST 256} $mover
 }
 set video [get_bd_intf_pins -quiet $mover/M_AXI]
 if {[llength $video] != 1} {error "User application M_AXI interface was not inferred"}
@@ -51,7 +55,10 @@ foreach {port direction pin} {
 }
 set_property -dict [list CONFIG.CLKOUT2_USED true CONFIG.CLKOUT2_REQUESTED_OUT_FREQ 200] $clock_wizard
 set cdc [create_bd_cell -type module -reference codec_clock_bridge codec_cdc]
-if {$stripe} {
+if {$wide} {
+    set_property CONFIG.INPUT_WIDTH 288 $cdc
+    set codec [create_bd_cell -type module -reference prores_transcode_stripe_packed uhd_transcode]
+} elseif {$stripe} {
     set codec [create_bd_cell -type module -reference prores_transcode_stripe uhd_transcode]
     if {$variant eq "prores-stripe3"} {set_property CONFIG.DECODER_LANES 3 $codec}
 } elseif {$prores} {

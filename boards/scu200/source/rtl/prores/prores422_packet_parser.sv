@@ -6,12 +6,16 @@ module prores422_packet_parser #(
     parameter int unsigned MAX_WIDTH = 4096,
     parameter int unsigned MAX_HEIGHT = 2160,
     parameter int unsigned MAX_PACKET_BYTES = 8*1024*1024,
-    parameter int unsigned MAX_SLICES = 8192
+    parameter int unsigned MAX_SLICES = 8192,
+    parameter bit WIDE_INPUT = 0
 ) (
     input  logic clk, reset,
     input  logic in_valid, in_last,
     input  logic [7:0] in_data,
     output logic in_ready,
+    input  logic in_pair, in_second_last,
+    input  logic [7:0] in_second,
+    output logic pair_ready,
 
     output logic frame_valid,
     input  logic frame_ready,
@@ -32,6 +36,8 @@ module prores422_packet_parser #(
     input  logic payload_ready,
     output logic [1:0] payload_plane,
     output logic [7:0] payload_data,
+    output logic payload_pair,
+    output logic [7:0] payload_second,
 
     output logic status_valid,
     input  logic status_ready,
@@ -79,7 +85,15 @@ module prores422_packet_parser #(
     assign frame_valid = state == FRAME_INFO;
     assign slice_valid = state == SLICE_INFO;
     assign payload_valid = state == PAYLOAD && in_valid;
-    assign payload_last = remaining == 1;
+    // Each handshake stops at the current plane boundary. The upstream
+    // reservoir retains a second byte that belongs to the following plane.
+    wire take_pair = WIDE_INPUT && state == PAYLOAD && in_pair && !in_last && remaining > 1;
+    wire [1:0] accepted_bytes = take_pair ? 2'd2 : 2'd1;
+    wire accepted_last = take_pair ? in_second_last : in_last;
+    assign pair_ready = take_pair && in_ready;
+    assign payload_last = remaining == 16'(accepted_bytes);
+    assign payload_pair = take_pair;
+    assign payload_second = in_second;
     assign payload_data = in_data;
     assign status_valid = state == STATUS;
     assign in_ready = state == ATOM || state == FRAME || state == FRAME_MATRICES ||
@@ -101,7 +115,7 @@ module prores422_packet_parser #(
 
     task automatic reject(input logic [2:0] code);
         packet_status <= code;
-        state <= end_seen || (byte_accept && in_last) ? STATUS : DISCARD;
+        state <= end_seen || (byte_accept && accepted_last) ? STATUS : DISCARD;
     endtask
 
     // The lookup state provides one cycle for the synchronous size table.
@@ -131,13 +145,14 @@ module prores422_packet_parser #(
             end_seen <= 0;
         end else begin
             if (byte_accept && state != DISCARD) begin
-                offset <= offset + 1;
-                field_index <= field_index + 1;
-                end_seen <= in_last;
+                offset <= offset + 32'(accepted_bytes);
+                field_index <= field_index + 8'(accepted_bytes);
+                end_seen <= accepted_last;
             end
 
             if (byte_accept && state != ATOM && state != DISCARD &&
-                in_last != (offset == frame_bytes - 1)) begin
+                (offset + 32'(accepted_bytes) > frame_bytes ||
+                 accepted_last != (offset + 32'(accepted_bytes) == frame_bytes))) begin
                 reject(BAD_LENGTH);
             end else begin
                 case (state)
@@ -307,8 +322,8 @@ module prores422_packet_parser #(
                         state <= PAYLOAD;
                     end
                     PAYLOAD: if (byte_accept) begin
-                        if (remaining != 1)
-                            remaining <= remaining - 1;
+                        if (!payload_last)
+                            remaining <= remaining - 16'(accepted_bytes);
                         else if (payload_plane == 0) begin
                             payload_plane <= 1;
                             remaining <= slice_u_bytes;

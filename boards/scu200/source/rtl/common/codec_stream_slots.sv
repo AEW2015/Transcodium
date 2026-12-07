@@ -3,7 +3,8 @@
 // descriptors. A slot remains owned through the result store's commit.
 module codec_stream_slots #(
     parameter int MAX_PACKET_BYTES = 196608,
-    parameter int MAX_INPUT_PACKET_BYTES = MAX_PACKET_BYTES
+    parameter int MAX_INPUT_PACKET_BYTES = MAX_PACKET_BYTES,
+    parameter int SOURCE_WIDTH = 8
 ) (
     input logic clk, reset, quiesce, storage_idle,
     output logic association_idle, protocol_error,
@@ -23,11 +24,11 @@ module codec_stream_slots #(
     output logic [31:0] source_open_bytes,
     input logic source_valid, source_slot, source_last,
     output logic source_ready,
-    input logic [7:0] source_data,
+    input logic [SOURCE_WIDTH-1:0] source_data,
 
     output logic hevc_valid, hevc_last,
     input logic hevc_ready,
-    output logic [7:0] hevc_data,
+    output logic [SOURCE_WIDTH-1:0] hevc_data,
     input logic av1_valid, av1_last, av1_key,
     output logic av1_ready,
     input logic [7:0] av1_data,
@@ -64,7 +65,18 @@ module codec_stream_slots #(
                      (owned[1] && ownership[1].slot == codec_slot);
     wire accept = codec_valid && codec_ready;
     wire complete = codec_done && codec_done_ready;
-    wire valid_source = source_slot == ownership[feeding].slot && source_last == (remaining == 1);
+    logic [31:0] input_bytes;
+    logic valid_keep;
+    if (SOURCE_WIDTH == 288) begin : beat_ingress
+        wire [31:0] keep = remaining >= 32 ? '1 : (32'd1 << remaining[4:0]) - 1;
+        assign input_bytes = remaining > 32 ? 32 : remaining;
+        assign valid_keep = source_data[287:256] == keep;
+    end else begin : byte_ingress
+        assign input_bytes = 1;
+        assign valid_keep = 1;
+    end
+    wire valid_source = source_slot == ownership[feeding].slot &&
+                        source_last == (remaining == input_bytes) && valid_keep;
     wire within_limit = bytes_written < MAX_PACKET_BYTES;
 
     assign association_idle = owned == 0 && source_state == SOURCE_IDLE && result_state == RESULT_IDLE;
@@ -76,7 +88,7 @@ module codec_stream_slots #(
     assign hevc_valid = active && source_state == SOURCE_DATA && source_valid && valid_source;
     assign source_ready = active && source_state == SOURCE_DATA && valid_source && hevc_ready;
     assign hevc_data = source_data;
-    assign hevc_last = remaining == 1;
+    assign hevc_last = remaining == input_bytes;
 
     assign result_open_valid = active && result_state == RESULT_IDLE && owned[head] && av1_valid;
     assign result_open_slot = ownership[head].slot;
@@ -122,7 +134,7 @@ module codec_stream_slots #(
             if (source_state == SOURCE_DATA && source_valid && !valid_source)
                 protocol_error <= 1;
             if (hevc_valid && hevc_ready) begin
-                remaining <= remaining - 1;
+                remaining <= remaining - input_bytes;
                 if (hevc_last) begin
                     source_state <= SOURCE_IDLE;
                     input_closed[feeding] <= 1;

@@ -46,7 +46,11 @@ module pcie_packet_dma_rx128 #(
     logic [31:0] remaining;
     logic [255:0] payload;
     logic rx_ready, rx_pending, rx_out_valid, rx_done, rx_error;
-    logic [7:0] rx_length, rx_logical_length;
+    localparam int RECEIVE_BYTES = MAX_RX_REQUEST > 128 ? MAX_RX_REQUEST : 128;
+    localparam int LENGTH_BITS = $clog2(RECEIVE_BYTES + 1);
+    localparam int ALIGN_BITS = $clog2(RECEIVE_BYTES);
+    typedef logic [LENGTH_BITS-1:0] length_t;
+    length_t rx_length, rx_logical_length;
     wire [31:0] byte_count = remaining > 32 ? 32 : remaining;
     wire [31:0] expected_keep = remaining > 31 ? '1 : (32'd1 << remaining[4:0]) - 1;
     wire request_fire = rq_valid && rq_ready;
@@ -69,22 +73,21 @@ module pcie_packet_dma_rx128 #(
     assign telemetry_rx_rq_valid = !rst && phase == READ_REQUEST && rq_valid;
     assign telemetry_rx_rc_beat = !rst && phase == READ_WAIT && rx_pending && rc_valid;
 
-    // Every 128-byte boundary also divides the 4 KiB address space.
-    // Using 128-byte alignment bounds the number of 64-byte RCB fragments.
+    // Request alignment divides the 4 KiB PCIe boundary.
     always_comb begin
-        rx_length = 8'd128 - {1'b0,address[6:0]};
-        if (rx_length > MAX_RX_REQUEST) rx_length = 8'(MAX_RX_REQUEST);
+        rx_length = length_t'(RECEIVE_BYTES) - length_t'(address[ALIGN_BITS-1:0]);
+        if (rx_length > MAX_RX_REQUEST) rx_length = length_t'(MAX_RX_REQUEST);
         rx_logical_length = rx_length;
-        if (remaining < {24'b0,rx_length}) begin
-            rx_logical_length = remaining[7:0];
-            rx_length = (remaining[7:0] + 8'd31) & 8'he0;
+        if (remaining < 32'(rx_length)) begin
+            rx_logical_length = length_t'(remaining);
+            rx_length = (rx_logical_length + 31) & ~length_t'(31);
         end
     end
 
-    if (MAX_RX_REQUEST != 32 && MAX_RX_REQUEST != 128) begin : unsupported_cap
-        initial $fatal(1, "MAX_RX_REQUEST must be 32 or 128");
+    if (MAX_RX_REQUEST != 32 && MAX_RX_REQUEST != 128 && MAX_RX_REQUEST != 256) begin : unsupported_cap
+        initial $fatal(1, "MAX_RX_REQUEST must be 32, 128 or 256");
     end
-    packet_dma_read_rc receiver (
+    packet_dma_read_rc #(.MAX_RX_REQUEST(RECEIVE_BYTES)) receiver (
         .clk, .reset(rst), .request_start(phase == READ_REQUEST && request_fire),
         .request_ready(rx_ready), .request_low_address(address[11:0]),
         .request_padded_bytes(rx_length), .request_logical_bytes(rx_logical_length),
@@ -107,7 +110,7 @@ module pcie_packet_dma_rx128 #(
         end else begin
             rq_data[63:2] = address[63:2];
             rq_data[74:64] = phase == FENCE ? 11'd1 : 11'd8;
-            if (phase == READ_REQUEST) rq_data[74:64] = {5'b0,rx_length[7:2]};
+            if (phase == READ_REQUEST) rq_data[74:64] = 11'(rx_length >> 2);
             rq_user[7:0] = phase == FENCE ? 8'h0f : 8'hff;
             if (phase == WRITE_HEAD) begin
                 rq_data[78:75] = 4'd1;

@@ -15,7 +15,8 @@ module pcie_queued_codec_transport #(
     parameter int MAX_RX_REQUEST = 128,
     parameter int INPUT_WRITE_BURST_BEATS = 1,
     parameter int INPUT_READ_BURST_BEATS = 4,
-    parameter bit AVC_SELFTEST = 0
+    parameter bit AVC_SELFTEST = 0,
+    parameter int INPUT_WIDTH = 8
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset, FREQ_HZ 250000000" *)
@@ -49,7 +50,7 @@ module pcie_queued_codec_transport #(
     input logic codec_link_ready, codec_error, codec_needs_independent,
     output logic hevc_valid, hevc_last,
     input logic hevc_ready,
-    output logic [7:0] hevc_data,
+    output logic [INPUT_WIDTH-1:0] hevc_data,
     input logic av1_valid, av1_last, av1_keyframe,
     output logic av1_ready,
     input logic [7:0] av1_data,
@@ -220,7 +221,7 @@ module pcie_queued_codec_transport #(
     logic source_open_valid, source_open_slot, source_open_ready;
     logic [31:0] source_open_bytes;
     logic source_valid, source_slot, source_last, source_ready;
-    logic [7:0] source_data;
+    logic [INPUT_WIDTH-1:0] source_data;
     logic result_open_valid, result_open_slot, result_open_ready;
     logic [31:0] result_open_tag;
     logic [63:0] result_open_pts;
@@ -368,7 +369,7 @@ module pcie_queued_codec_transport #(
         .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES)
     ) scheduler (.result_bytes(), .*);
     codec_stream_slots #(
-        .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES)
+        .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES), .SOURCE_WIDTH(INPUT_WIDTH)
     ) streams (
         .storage_idle(packet_stores_idle && codec_drained), .protocol_error(association_fault),
         .codec_status(codec_store_status), .av1_key(av1_keyframe),
@@ -398,7 +399,7 @@ module pcie_queued_codec_transport #(
     compressed_input_slots #(
         .CAPACITY_BEATS(INPUT_CAPACITY_BEATS), .BASE(INPUT_BASE), .SLOT_STRIDE(INPUT_SLOT_STRIDE),
         .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS),
-        .INPUT_READ_BURST_BEATS(INPUT_READ_BURST_BEATS)
+        .INPUT_READ_BURST_BEATS(INPUT_READ_BURST_BEATS), .SOURCE_WIDTH(INPUT_WIDTH)
     ) input_slots (
         .clk, .reset, .quiesce, .storage_idle(input_store_idle), .read_fault(input_fault),
         .fill_valid(input_valid && rx_request_ready), .fill_slot(input_slot), .fill_ready, .fill_bytes(input_bytes),

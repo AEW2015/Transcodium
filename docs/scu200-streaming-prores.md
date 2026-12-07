@@ -33,22 +33,58 @@ The larger change comes from using the latency savings together with sufficient 
 | 3 | 4,774,883 clocks | 41.89 fps |
 | 4 | 4,771,024 clocks | 41.92 fps |
 
-These are two-picture codec-only measurements. At that input size, a 40 fps run needs about 164.4 MB/s of compressed data. The released single-outstanding PCIe path took about 26–27 ms per grain picture in native telemetry. That puts a native 40 fps run near the ingress limit even if the codec and scaler sustain it.
+These are two-picture codec-only measurements. The three-lane queued XSim run with modeled host completions, compressed DDR staging and the vendor asynchronous FIFOs reached 26.041 ms between fenced completions. The first fenced completion arrived 49.591 ms after submission. All 14,930 AV1 bytes matched and there were zero frame-surface AXI transactions. At this input size, a 40 fps run needs about 164.4 MB/s of compressed data. The released single-outstanding PCIe path took about 26–27 ms per grain picture in native telemetry. That puts a native 40 fps run near the ingress limit even if the codec and scaler sustain it.
 
 | Isolated codec at 200 MHz | LUTs | FFs | BRAM tiles | DSPs | Setup slack | Hold slack |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Pitched DDR, two entropy lanes | 10,426 | 10,628 | 34.5 | 44 | +0.229 ns | +0.019 ns |
 | Streaming, two entropy lanes | 14,634 | 10,021 | 36.5 | 44 | +0.193 ns | +0.041 ns |
+| Streaming, three entropy lanes | 16,172 | 10,454 | 42.5 | 44 | +0.084 ns | +0.027 ns |
 
-The local sums and line banks trade 4,208 LUTs and two BRAM tiles for removing the pixel surface traffic. This comparison covers the codec cores. The board route also changes the memory interconnect because only the compressed packet mover uses LPDDR for video.
+These routes predate the single-write-port sum-bank revision. In the two-lane comparison, the sums and line banks used 4,208 additional LUTs and two BRAM tiles to remove the pixel surface traffic. The board route also changes the memory interconnect because only the compressed packet mover uses LPDDR for video.
+
+## Design a 60 fps datapath
+
+At 200 MHz, 60 fps gives each stage 3.333 million clocks per picture. The stage counters showed 4,475,250 clocks of quant-matrix and reconstruction activity with one vector datapath, including 2,073,600 accepted eight-sample beats and zero downstream sample stalls on each grain picture. Even unlimited input bandwidth leaves that reconstruction path above budget.
+
+The dedicated row and column IDCT passes overlap through the existing transpose and output banks. Both passes retain the fixed-point rounding and output order. In XSim, the shared and parallel variants agreed on all 4,096 reconstructed samples for a continuous run and again with randomized input and output stalls. The continuous test drained in 627 clocks with separate passes and 1,038 clocks with the shared datapath. At full picture size the parallel design used 2,810,700 reconstruction clocks, or 14.054 ms at 200 MHz.
+
+One byte per codec clock carries at most 200 MB/s. The 4.11 MB grain input needs 246.6 MB/s at 60 fps. The wide codec presents up to two sequential bytes to the parser and writes slice scratch through even and odd BRAM banks. The parser consumes one byte when parsing metadata or reaching a plane boundary. The upstream buffer then holds the remaining byte until it can be accepted. The entropy scheduler overlaps independently coded slices on four workers and commits each result in source order.
+
+| Stream-fed RTL profile | First interval between completions | Post-warmup interval | Equivalent post-warmup rate at 200 MHz |
+| --- | ---: | ---: | ---: |
+| One input byte, three entropy workers, shared IDCT | 23.874 ms | — | — |
+| One input byte, three entropy workers, parallel IDCT | 23.503 ms | — | — |
+| Two input bytes, four entropy workers, parallel IDCT | 16.262 ms | 14.861 ms, mean of ten intervals | 67.29 fps |
+| Two input bytes, five entropy workers, parallel IDCT | 15.532 ms | 14.134 ms, mean of two intervals | 70.75 fps |
+
+For the four-worker test, both stock AV1 decoders and the reconstruction oracle verified all 12 pictures. The 61,030 OBU bytes also matched the pitched DDR control. The fifth worker is an option if clip diversity exposes entropy stalls that exceed the four-worker margin. The four-worker codec-only steady result leaves about 1.8 ms per picture for stalls before it falls below 60 fps. [Wide codec wrapper](../boards/scu200/source/rtl/prores/prores_transcode_stripe.sv) · [IDCT comparison](../boards/scu200/source/tests/prores_idct_passes_tb.sv)
+
+The isolated four-worker wide codec routed at 200 MHz with +0.016 ns setup slack and +0.039 ns hold slack. It used 11,904 LUTs, 10,852 FFs, 51.5 BRAM tiles and 69 DSPs. The single-write sum memories mapped to block RAM. That accounts for much of the LUT reduction against the earlier streaming builds. The routed resource count covers the codec with its two-byte input interface. The packed clock bridge, host requester and platform static logic have separate implementation costs.
+
+The wider PCIe simulation used 256-byte aligned host requests, 16-beat compressed DDR reads and packed beats with their byte masks through the vendor clock-crossing FIFO. With a modeled 177-cycle host completion response at 250 MHz, the first completion arrived in 32.152 ms and the next arrived 16.308 ms later. Two fenced outputs matched the same 14,930 AV1 bytes with zero frame-surface AXI transactions. Reusing both descriptors for two more pictures preserved all four fences and 24,150 AV1 bytes. The largest gap was 17.225 ms on the first reused slot. The two slots recycled after 33.537 and 33.533 ms, about 0.2 ms beyond the 33.333 ms slot budget at 60 fps. The extra decoder capacity is available once ingress stays ahead of reconstruction. The generated SCU200 block design validated its wide wiring with `prores-stripe-wide`.
+
+A 120-picture scheduling projection used the two reused slots' telemetry, approximately 14.94 ms ingress, 18.57 ms codec latency and 0.02 ms egress, together with the 14.86 ms steady codec initiation interval. With two packet slots it projected 59.65 fps paced and 10.88 ms of steady backlog growth. Three packet slots and the same two active codec pictures projected 60.00 fps paced with flat backlog, and 66.94 fps unpaced. The third slot result comes from the scheduling model. Hardware qualification also needs the deeper queue's storage, DMA and host descriptor paths. [Packet-slot replay model](../boards/scu200/source/tests/replay_packet_slots.py)
+
+Run the 12-picture codec test with a prepared two-picture ProRes fixture.
+
+```sh
+cd boards/scu200/source
+SCU200_STRIPE_LANES=4 SCU200_STRIPE_PARALLEL_IDCT=1 SCU200_STRIPE_WIDE_INPUT=1 \
+  SCU200_STRIPE_REPEATS=6 tests/run_prores_stripe.sh /path/to/prores-fixture
+```
+
+Use the larger grain packets when evaluating capacity. The runner also generates a smaller stock ProRes fixture when called without a fixture path. Run the IDCT comparison with `xvlog --sv rtl/prores/prores_idct8_interleaved.sv tests/prores_idct_passes_tb.sv`, `xelab prores_idct_passes_tb -s passes`, and `xsim passes -runall` from a Vivado-enabled shell.
+
+`tests/run_prores_packed_pcie.sh /path/to/prores-fixture` exercises both PCIe descriptors twice in XSim. It derives expected packets from the software encoder model, checks each output fence and decodes the result with both stock decoders. It uses the first two input pictures and carries the AV1 reference state across the replay.
 
 ## What makes the next rates possible
 
 | Objective | FPGA change | Proof before raising the claim |
 | --- | --- | --- |
 | Sustained 4K grain to 1080p30 and an unpaced 40 fps capacity check | Qualify the fused path with three entropy lanes. Retain the verified three-slot scheduler as a way to keep ingress ahead of two active codec pictures if slot residence still limits cadence. | Run the same grain and ordinary controls on Geto. Measure per-stage occupancy, host-readable cadence, 100 ms playout misses, and exact AV1 reconstruction. Extend to the 18,000-picture gate once the short run meets 30 fps. |
-| 4K60 input or two 4K30 inputs | Deliver at least two compressed bytes per codec clock and pipeline independently coded slices to parallel entropy workers. Give reconstruction enough IDCT capacity and use a banked stripe accumulator to absorb the output. | A 4.11 MB frame at 60 fps needs 246.6 MB/s before overhead. The current one-byte 200 MHz input tops out at 200 MB/s. At 200 MHz the decoder and stripe stages must each accept a picture within 3.333 million clocks over sustained grain. |
+| 4K60 input or two 4K30 inputs | Feed DDR's 256-bit compressed beats through the clock crossing and unpack up to two bytes per codec clock. Use the parallel row and column IDCT and four independent entropy workers. | Route the integrated pipeline with the wider transport. On Geto, measure 60 fps against the 246.6 MB/s grain load and a held-out motion clip with exact AV1 checks. |
 | Two independent streams | Separate decoder slice state, encoder references and per-stream output credits. Share stateless transforms and scheduling as measured. | Test both stream cadences, coincident keyframes, stalled output and stream restart on the same image. |
 | 4K120 | Feed four compressed bytes per codec clock for the same grain size and provision multiple reconstruction lanes with sufficient locality. Keep this as a sizing workload until the 60 fps route and quality gates are complete. | A 4.11 MB frame at 120 fps needs 493.2 MB/s. The stage budget is 1.667 million clocks at 200 MHz. A wider scaler alone leaves the codec work budget unchanged. |
 
-Prototype the wider ingress at slice boundaries. Keep two or more DMA reads in flight against reserved buffer credits, deliver validated byte groups to each slice's entropy reservoir, and release rows from the transform pipeline directly into the stripe accumulator. Benchmark the parser, slice entropy, IDCT and encoder initiation intervals independently. Use the smallest worker count that meets the stage budgets under grain and held-out motion. The stock decoder and matched-rate quality oracles remain the acceptance checks for each codec profile.
+The host transport needs sustained 246.6 MB/s with tail-latency margin. Compare the 256-byte aligned single-request receiver with a credit-limited tagged request window. Reserve storage for split completions before issuing each read, release bytes in packet order and retain output-fence checks. Evaluate two and three descriptors to keep host ingress ahead of reconstruction. Use the smallest worker count that meets the stage budgets under grain and held-out motion. The stock decoder and matched-rate quality oracles remain the acceptance checks for each codec profile.

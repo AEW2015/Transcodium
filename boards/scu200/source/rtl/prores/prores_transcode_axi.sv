@@ -112,6 +112,7 @@ module prores_transcode_axi #(
     end
 
     prores_packet_decode_split #(.LANES(DECODER_LANES), .INTERLEAVED_IDCT(1'b1), .READ_CLEAR(1'b1), .STREAM_CAPTURE(1'b1)) decoder (
+        .in_pair(1'b0), .in_second(8'd0), .in_second_last(1'b0), .pair_ready(),
         .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready,
         .frame_valid(picture_valid), .frame_ready(picture_ready),
         .width(picture_width), .height(picture_height), .slice_count(),

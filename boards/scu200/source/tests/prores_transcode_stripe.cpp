@@ -2,6 +2,9 @@
 #include "Vprores_transcode_axi.h"
 #include "codec-coverage/axi256_memory.hpp"
 using Dut = Vprores_transcode_axi;
+#elif defined(STRIPE_WIDE_INPUT)
+#include "Vprores_transcode_stripe_wide.h"
+using Dut = Vprores_transcode_stripe_wide;
 #else
 #include "Vprores_transcode_stripe.h"
 using Dut = Vprores_transcode_stripe;
@@ -31,6 +34,26 @@ void tick(Dut& dut) {
     dut.eval();
 }
 
+void drive_input(Dut& dut, const std::vector<std::uint8_t>& packet, std::size_t offset) {
+    dut.in_valid = offset < packet.size();
+    dut.in_last = offset + 1 == packet.size();
+    dut.in_data = dut.in_valid ? packet[offset] : 0;
+#ifdef STRIPE_WIDE_INPUT
+    dut.in_pair = offset + 1 < packet.size();
+    dut.in_second_last = offset + 2 == packet.size();
+    dut.in_second = dut.in_pair ? packet[offset + 1] : 0;
+#endif
+}
+
+std::size_t accepted_bytes(const Dut& dut) {
+#ifdef STRIPE_WIDE_INPUT
+    return dut.pair_ready ? 2 : 1;
+#else
+    static_cast<void>(dut);
+    return 1;
+#endif
+}
+
 #ifndef DDR_CONTROL
 void test_truncation(Dut& dut, std::vector<std::uint8_t> packet) {
     packet.resize(packet.size() / 4);
@@ -38,13 +61,11 @@ void test_truncation(Dut& dut, std::vector<std::uint8_t> packet) {
     std::size_t consumed = 0;
     for (unsigned cycle = 1; cycle <= 20000000; ++cycle) {
         dut.clk = 0;
-        dut.in_valid = consumed < packet.size();
-        dut.in_last = consumed + 1 == packet.size();
-        dut.in_data = dut.in_valid ? packet[consumed] : 0;
+        drive_input(dut, packet, consumed);
         dut.byte_ready = 1;
         dut.eval();
         if (dut.byte_valid || dut.error) throw std::runtime_error("truncated picture produced output");
-        if (dut.in_valid && dut.in_ready) ++consumed;
+        if (dut.in_valid && dut.in_ready) consumed += accepted_bytes(dut);
         if (dut.frame_rejected) {
             if (consumed != packet.size()) throw std::runtime_error("leftover compressed input");
             std::cout << "PRORES_STRIPE_REJECT_PASS cycles=" << cycle << '\n';
@@ -71,9 +92,8 @@ void run_sequence(Dut& dut, const std::vector<std::vector<std::uint8_t>>& packet
 #endif
     for (std::uint64_t cycle = 1; cycle <= 20000000ULL * packets.size(); ++cycle) {
         dut.clk = 0;
-        dut.in_valid = source < packets.size();
-        dut.in_last = dut.in_valid && offset + 1 == packets[source].size();
-        dut.in_data = dut.in_valid ? packets[source][offset] : 0;
+        if (source < packets.size()) drive_input(dut, packets[source], offset);
+        else dut.in_valid = 0;
         random = (random >> 1) ^ ((0U - (random & 1U)) & 0xd0000001U);
         dut.byte_ready = (random & 31U) != 0;
         dut.eval();
@@ -86,10 +106,11 @@ void run_sequence(Dut& dut, const std::vector<std::vector<std::uint8_t>>& packet
         if (dut.error) throw std::runtime_error("encoder error");
         if (dut.in_valid && dut.in_ready) {
             if (offset == 0) starts[source] = cycle;
-            if (dut.in_last) {
+            offset += accepted_bytes(dut);
+            if (offset == packets[source].size()) {
                 ++source;
                 offset = 0;
-            } else ++offset;
+            }
         }
         if (dut.byte_valid && dut.byte_ready) {
             output.put(static_cast<char>(dut.byte_data));
