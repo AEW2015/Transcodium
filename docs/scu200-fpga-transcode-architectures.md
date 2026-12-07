@@ -80,9 +80,18 @@ The last two unpaced telemetry records averaged 26.10 ms for ingress, 59.30 ms f
 
 The observed start interval includes the effect of the current queue and memory service. The 30 fps row shows what the deeper queue could deliver if physical codec starts can stay at the target interval. Replay the same capture with `python3 boards/scu200/source/tests/replay_packet_slots.py /path/to/telemetry-raw.json`.
 
+The isolated three-slot RTL test prefetched a third packet while two codec pictures were active. It checked ordered retirement, backpressure, slot reuse across ring wrap and cancellation on reset. The two- and three-slot configurations passed XSim. Keeping read indexing defined for four representable slot IDs and tying off the unused descriptor storage reduced the three-slot implementation from 1,198 to 882 LUTs. Both final out-of-context routes met the 250 MHz target with zero BRAM and DSP use. Run `vivado -mode batch -source /path/to/route_descriptor_queue.tcl -tclargs 3` from a scratch directory for the isolated comparison. Full-shell testing at depth three also requires wider slot IDs in the transport and BAR, a third compressed input and result allocation, and a matching Linux driver. [Scheduler RTL](../boards/scu200/source/rtl/common/codec_descriptor_queue.sv) · [Directed tests](../boards/scu200/source/tests/codec_descriptor_queue_tb.sv) · [Out-of-context flow](../boards/scu200/source/tests/route_descriptor_queue.tcl)
+
+| Descriptor slots | LUTs | FFs | Setup slack at 250 MHz | Hold slack |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | 416 | 669 | +1.669 ns | +0.063 ns |
+| 3 | 882 | 1,047 | +0.920 ns | +0.073 ns |
+
 The first RTL candidate keeps the queue at two slots and widens only the compressed input DDR reads from 128 to 512 bytes per burst. Its packet store passed 222 XSim cases across scalar and burst widths, including a 4 KiB crossing, partial tails, malformed responses, downstream stalls and abort drain. The board build command is `vivado/run.sh prores route prores-reread16` from the [SCU200 source directory](../boards/scu200/source/README.md).
 
 The joined two-picture XSim replay ran at 250 MHz PCIe and 200 MHz codec with 177 modeled PCIe clocks to first completion data and 20 extra memory-model cycles at the start of each compressed read. It verified two fenced completions, 14,930 exact OBU bytes and both stock decoders. Compressed reads fell from 64,185 to 16,047 AXI transactions relative to the archived four-beat replay under the same delays. The completion interval fell by 0.389 ms from 30.311 to 29.922 ms, or 32.991 to 33.420 modeled fps. The modest change in interval motivates testing the separate host-request path. The lab telemetry shows about 32,000 128-byte requests per grain picture and approximately 184–188 PCIe clocks to first completion data per request on the archived native trace.
+
+A separate simulation-only PCIe receiver trial widened the single outstanding host read from 128 to 256 bytes. With the 16-beat DDR read still in place, it reduced the two-picture host request count from 64,185 to 32,093 and first-picture ingress from 24.646 to 14.937 ms. The first fenced completion moved from 79.530 to 69.821 ms after submission. The interval between the two completions was 29.915 ms and all 14,930 AV1 bytes matched. This experiment identifies host request width as a latency lever. Test it with a deeper queue or earlier surface release to determine its effect on sustained board cadence.
 
 ## Literature discovery
 

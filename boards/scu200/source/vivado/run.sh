@@ -4,9 +4,11 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 profile=${1:?Usage: vivado/run.sh hevc|prores wire|route [avc-selftest|prores-reread16]}
 stage=${2:?Specify wire or route}
 variant=${3:-}
+jobs=${SCU200_VIVADO_JOBS:-1}
 [[ $profile == hevc || $profile == prores ]]
 [[ $stage == wire || $stage == route ]]
 [[ $# -le 3 && ( -z $variant || $variant == avc-selftest || ( $profile == prores && $variant == prores-reread16 ) ) ]]
+[[ $jobs =~ ^[1-9][0-9]*$ ]]
 vivado=$(realpath -e -- "${VIVADO_HOST_PATH:?Set VIVADO_HOST_PATH to Vivado 2026.2}")
 board_xdc=$(realpath -e -- "${SCU200_PCIE_BOARD_XDC:?Set SCU200_PCIE_BOARD_XDC to the authorized Rev B endpoint XDC}")
 suite=$(dirname -- "$vivado")
@@ -45,5 +47,5 @@ docker run --rm --network "$network" "${license_args[@]}" --memory 12g --memory-
         vivado -mode batch -nojournal -notrace -source /src/vivado/pcie/generate.tcl -tclargs "$PWD"
         vivado -mode batch -nojournal -notrace -source /src/vivado/pcie/implement.tcl -tclargs "$PWD" /pcie-board.xdc
         cd /run-output/codec
-        vivado -mode batch -nojournal -notrace -source /src/vivado/full_shell.tcl -tclargs "$1" 4 "$2" "$3"
-    ' "$profile" "$stage" "$variant" 2>&1 | tee "$out/build.log"
+        vivado -mode batch -nojournal -notrace -source /src/vivado/full_shell.tcl -tclargs "$1" "$4" "$2" "$3"
+    ' "$profile" "$stage" "$variant" "$jobs" 2>&1 | tee "$out/build.log"

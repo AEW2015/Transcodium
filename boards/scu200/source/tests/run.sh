@@ -18,6 +18,16 @@ for config in '1 1 0' '4 1 0' '4 4 0' '4 4 4000' '4 4 4032' '4 4 4064' \
     grep -q "^PACKET_REREAD_UNIT_PASS write=$writes read=$reads offset=$offset " "packet-$writes-$reads-$offset.log"
 done
 
+for depth in 2 3; do
+    verilator --binary --timing --assert -j 2 -Wno-fatal --top-module codec_descriptor_queue_tb \
+        -GDEPTH="$depth" --Mdir "obj-queue-$depth" \
+        "$root/rtl/common/codec_descriptor_queue.sv" "$root/tests/codec_descriptor_queue_tb.sv" \
+        > "queue-$depth-build.log" 2>&1
+    timeout 20s "./obj-queue-$depth/Vcodec_descriptor_queue_tb" | tee "queue-$depth.log"
+done
+grep -q '^CODEC_QUEUE_PASS ' queue-2.log
+grep -q '^CODEC_QUEUE_3_PASS ' queue-3.log
+
 for profile in hevc prores; do
     if [[ $profile == hevc ]]; then
         top=hevc_natural_scale_encode_axi
