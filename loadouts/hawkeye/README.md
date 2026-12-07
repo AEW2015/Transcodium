@@ -32,3 +32,17 @@ python3 verify_paced_trace.py "$TRACE_JSONL" "$FIXTURE_MANIFEST" \
 The JSONL header supplies `scheduled_fps`, `output_size`, `persona_id`, `release_clock`, `start_ns`, `drained_ns`, `outstanding_at_drain`, `transport`, and `routed_timing_pass`. Each subsequent line records one picture’s `sequence`, `fixture_index`, `pts`, `dts`, `input_sha256`, `input_bytes`, `output_sha256`, `output_bytes`, `scheduled_release_ns`, `uploaded_ns`, `submitted_ns`, `fenced_ns`, and `host_complete_ns`. Timestamps for the host stages share `CLOCK_MONOTONIC`. PTS and DTS use time base `1/fps` for this replay.
 
 The verifier checks output identity, picture order and host timing. It reports cadence, deadline misses, backlogs per minute, stage latencies and transferred bytes. A qualifying receipt requires evidence that the traced run used PCIe DMA and the fitted image passed routed timing. Keep the board transcript and fit receipt with the trace. [Hardware acceptance criteria](../../docs/hawkeye-hardware-demo-plan.md#pass-criteria-and-demo-evidence)
+
+## Partial image verification
+
+Use Python 3.11 or newer to check the base and persona manifests. The verifier checks the intended Arria 10 device, interface version, full-image and static QDB hashes, and exact partial-image bytes. It also checks the manifest’s fit and timing report digests. Review the reports for timing sign-off before programming a physical board.
+
+```sh
+python3 pr_manifest.py verify "$BASE_MANIFEST" "$PERSONA_MANIFEST"
+```
+
+The `base` and `persona` subcommands generate these manifests beside their artifacts. For a supported image pair on the reserved bench, drain outstanding work and release the old output lease before using the verified BAR loader. It passes the checked partial image to the C helper through a sealed Linux file descriptor. The helper checks the post-load persona and generation before starting the next fixture. [Offline switch and rollback receipt](../../benchmarks/hawkeye/pr-aba-rtl.json)
+
+```sh
+python3 load_pr_over_bar.py ./hawkeye-bar-replay "$RESOURCE0" "$BASE_MANIFEST" "$PERSONA_MANIFEST"
+```

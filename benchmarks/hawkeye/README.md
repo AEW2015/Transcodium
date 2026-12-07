@@ -28,6 +28,8 @@ The timing-fix image used 43,558 ALMs, 159 RAM blocks and 66 DSP blocks. Its rem
 
 Quartus routed and assembled the four-worker ProRes base and separate ProRes and restricted HEVC implementations. It verified the two implementation images against the same static QDB, partition mask, static mask and base SRAM image. All three reported PR bitstream ID `0xF21D9776`. The worst integrated setup slack was approximately −7.41 ns. Timing closure and the on-board ProRes → HEVC → ProRes swap remain open. [Artifact hashes and routed timing](partial-reconfiguration.json)
 
+An offline replay exercised ProRes → HEVC → ProRes across three generations and a separate failed-load rollback. It checked that the controller drained old work and released output leases before switching. The host verifier sealed the archived partial-image bytes and rejected altered base, interface, static QDB and image identities before invoking the test endpoint. [Offline controller and loader receipt](pr-aba-rtl.json) · [Image verification tools](../../loadouts/hawkeye/README.md#partial-image-verification)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
@@ -127,6 +129,18 @@ The board replayed 24 UHD HEVC access units from eight distinct source pictures 
 | 3840 × 2160 | 69–78 ms | 1,858 ms | 11,743 ms | 0.073 fps |
 
 At UHD, the mean fenced interval alone corresponds to 13.61 fps. The serial stage rates include the measured JTAG transfer intervals. TimeQuest reported worst setup and hold slack of −3.390 ns and −1.043 ns for 1440p and −3.342 ns and −1.054 ns for UHD. Routed timing closure and paced PCIe results remain open.
+
+## Native UHD ProRes to AV1 on HawkEye
+
+The full-resolution ProRes image replayed six distinct UHD camera packets to **3840 × 2160 AV1**. The board returned all 37,818 expected bytes. The matched AV1 stream reconstructed to the same I420 SHA-256 with dav1d and libaom. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [UHD per-picture BAR0 receipt](physical-prores-av1-uhd-bar0.json)
+
+| Boundary | Range | Mean |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 530.866–536.727 ms | 534.029 ms |
+| Submission to fenced status | 57.742–57.946 ms | 57.812 ms |
+| Output fetch and release | 3.636–3.680 ms | 3.654 ms |
+
+The measured serial stages give **1.679 fps**. The mean fenced interval corresponds to **17.30 fps**. TimeQuest reported −4.900 ns worst setup on the ProRes row writer and +0.015 ns worst hold. The 15 fps host-inclusive feasibility target requires faster input transport and a timing-qualified fit.
 
 ## 1440p PCM joined RTL
 
