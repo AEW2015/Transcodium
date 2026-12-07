@@ -154,6 +154,8 @@ A one-slot PCM wrapper with a burst-aware asynchronous read crossing transferred
 
 The compact PCM host mock compared every captured byte against the six-picture AVC oracle before releasing each lease. It retained those six outputs and one timing and integrity record per picture. The 19,200-picture nominal trace occupied **20.7 MB**, reached a modeled 32 fps with zero 50 ms deadline misses, and the scorer detected the single late picture in a separate fault run. [Compact PCM cadence mock](avc-pcm-compact-paced-mock.json)
 
+A separate one-slot native C2H RTL test delivered a preloaded **3,149,811-byte** ProRes to AVC output in **10.600 ms** from GO to the ordered marker. The compact host verifier compared the complete payload and guards before issuing the modeled BAR acknowledgement and releasing the codec lease. Injecting corruption near the tail left both reservations held with zero success records. The result covers output transport and retirement in simulation. [Native C2H retirement receipt](native-pcm-c2h-retirement-rtl.json)
+
 ## Two-slot ProRes to AV1 pacing model
 
 The four-worker 1080p model replayed 12 exact held-out frames on a 32 fps schedule. At modeled 125 MHz codec and 200 MHz DDR clocks, the first-to-last completion rate was **31.994 fps**. All 12 met a 50 ms deadline. The replay checked concurrent upload and codec work, submission during an existing output lease, and rejection of stale releases. It used bounded DDR upload service and an immediate checked fetch followed by a 25 ms output lease. PCIe calibration and physical pacing remain open. [Two-slot model receipt](prores-av1-two-slot-rtl.json)
