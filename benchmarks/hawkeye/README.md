@@ -101,6 +101,8 @@ The V17 routed base assembled and the setup minima were **+0.305 ns** for the co
 
 The V18 base assembled and the four relocated PCIe captures passed all four corners. The 37 audited PR request paths and the earlier Bank A write-address path also passed. Global setup still missed by **0.129 ns** from the Bank A request FIFO to host response data and by **0.090 ns** on the PCIe receive-valid path. Three other logical receive signals had setup violations, including both copies of RX bit 131. The Bank A response path and these receive captures are the next timing targets before the partial image builds. [V18 routed timing, utilization and named audits](pr-common-v18-fit.json)
 
+V19 passed Bank A setup at **+0.025 ns**. Its four relocated PCIe captures passed, including a single RX131 capture, and all 37 PR request paths passed again. The only failing setup domain was PCIe. A four-corner scan found **10 failing physical endpoints across seven logical captures**, with worst setup **−0.128 ns**. Match the PCIe direct paths and aliases before using this base for partial image builds. [V19 routed timing and 20 named audits](pr-common-v19-fit.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |

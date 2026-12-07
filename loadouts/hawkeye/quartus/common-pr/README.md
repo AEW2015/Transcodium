@@ -97,3 +97,7 @@ should originate at `wys|rx_st_data[131]`. Report any duplicate and its
 margins separately from whether the full build meets timing.
 The Bank A audit checks the read payload and arbitration-to-mask timing and
 reports whether any timed path from the original AR FIFO survives.
+
+V19 closed Bank A setup at +0.025 ns and passed both named audits. Global
+setup still missed by 0.128 ns in the PCIe receive domain. The routed
+endpoint inventory includes the remaining capture copies. [V19 routed timing and exported artifact hashes](../../../../benchmarks/hawkeye/pr-common-v19-fit.json)
