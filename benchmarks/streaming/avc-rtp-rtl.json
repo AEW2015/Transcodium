@@ -80,6 +80,78 @@
         },
         "rtl_wire_sha256_with_packet_lengths": "c631026eb8f64f113ef39d0a2c435ada24497d42c3385912163e82027ee48dd3"
       },
+      "concurrent_udp_receivers": [
+        {
+          "streams": 1,
+          "offered_fps_per_lane": 30,
+          "wall_seconds_including_receiver_start": 2.020434,
+          "lanes": [
+            {
+              "lane": 0,
+              "rtp_packets_offered": 310,
+              "decoded_frames": 24,
+              "exact": true,
+              "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+            }
+          ]
+        },
+        {
+          "streams": 2,
+          "offered_fps_per_lane": 30,
+          "wall_seconds_including_receiver_start": 2.02063,
+          "lanes": [
+            {
+              "lane": 0,
+              "rtp_packets_offered": 310,
+              "decoded_frames": 24,
+              "exact": true,
+              "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+            },
+            {
+              "lane": 1,
+              "rtp_packets_offered": 302,
+              "decoded_frames": 24,
+              "exact": true,
+              "ordered_decoded_frame_hashes_sha256": "c5a562f4ab0faceadf731055981d1d8761482f83c222768adb31ea72926c0341"
+            }
+          ]
+        },
+        {
+          "streams": 4,
+          "offered_fps_per_lane": 30,
+          "wall_seconds_including_receiver_start": 2.021381,
+          "lanes": [
+            {
+              "lane": 0,
+              "rtp_packets_offered": 310,
+              "decoded_frames": 24,
+              "exact": true,
+              "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+            },
+            {
+              "lane": 1,
+              "rtp_packets_offered": 302,
+              "decoded_frames": 24,
+              "exact": true,
+              "ordered_decoded_frame_hashes_sha256": "c5a562f4ab0faceadf731055981d1d8761482f83c222768adb31ea72926c0341"
+            },
+            {
+              "lane": 2,
+              "rtp_packets_offered": 300,
+              "decoded_frames": 24,
+              "exact": true,
+              "ordered_decoded_frame_hashes_sha256": "051f91b9860feefabb204caa7f26f531283259a15b16b580310586c46ca681bb"
+            },
+            {
+              "lane": 3,
+              "rtp_packets_offered": 310,
+              "decoded_frames": 24,
+              "exact": true,
+              "ordered_decoded_frame_hashes_sha256": "f62ad48342db7f02e6e28577cbc3afc844a39590f0fcc333c3e63a6d92fec0a9"
+            }
+          ]
+        }
+      ],
       "stock_receiver": {
         "decoded_frames": 24,
         "exact": true,
@@ -99,7 +171,7 @@
     "avc_rtp_packetizer.sv": "18b6dbec5afb2848f65c82e381dc92da9616dbb0b7d630e35affc1a93a27f936",
     "avc_rtp_packetizer_tb.cpp": "20621f426139f1ac42a9e36dade9b4682656d2eec9ceeff9a66ef0c674c06e5a",
     "verilator_time.cpp": "987dc030a72346eb4156697ed902b3db72850400354840a3a190da398742a30b",
-    "avc_rtp_benchmark.py": "a80ea4203b5f7ec323c805079e7cff5e6a0852d446b380f61fa4d7eac6a0f5c0",
+    "avc_rtp_benchmark.py": "20b2daff2845ba2f34d990b9fe741de90fffd0715d02473a979808dc3045f91c",
     "interop.py": "52a159d80e6dc8d5b517782b1e4c344de75b87d33c9a40b33042dbf893c2f55b"
   }
 }

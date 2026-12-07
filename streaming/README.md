@@ -213,8 +213,9 @@ python3 streaming/shared_benchmark.py --raw-full-hd --yosys yosys --output share
 `avc_rtp_packetizer` accepts a length-delimited H.264 NAL and emits
 single-NAL or FU-A RTP packets with sequence rollover and the access-unit
 marker on the last packet. With a 1,100-byte cap, the [RTP benchmark](../benchmarks/streaming/avc-rtp-rtl.json)
-matched all 310 media packets and independently decoded 24 loopback frames
-exactly. The 256-byte cap produced 1,027 exact media packets. Generic mapping
+matched all 310 media packets from the first source. FFmpeg decoded 24
+exact frames per lane in one, two and four concurrent UDP sessions. The
+256-byte cap produced 1,027 exact media packets. Generic mapping
 for the 1,100-byte cap used 460 LUT6 and 256 flip-flops. The packetizer emits
 RTP bytes. The host still supplies UDP/IP, NAL boundaries and timestamps.
 See [RFC 6184](https://www.rfc-editor.org/rfc/rfc6184).

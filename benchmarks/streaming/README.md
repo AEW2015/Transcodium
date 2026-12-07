@@ -36,7 +36,7 @@ two-decoder reconstruction verification on a real board output.
 | PNG | Exact 8-bit RGB | [Grayscale/RGB/RGBA PNG RTL](../../codecs/png/README.md), exact external decode and generic synthesis |
 | WebP | Lossy 4:2:0 and exact RGBA controls | Portable codec RTL open |
 | QOI | Exact RGB | Portable RGB/RGBA encoder, 1080p benchmarks, independent decoded hashes |
-| ProRes | ProRes 422 Standard | SCU200, Agilex 5, HawkEye and Avant-E route evidence |
+| ProRes | ProRes 422 Standard | [UHD frame decoder replay](prores-frame-rtl.json), exact stock reconstruction, memory-latency and resource sweep |
 | DNxHD | 1080p DNxHD 145, 8-bit 4:2:2 | Portable codec RTL open |
 | DNxHR | DNxHR HQ, 8-bit 4:2:2 | Portable codec RTL open |
 | CineForm | 10-bit 4:2:2 | Portable wavelet codec RTL open |
@@ -169,7 +169,7 @@ Network capacity and FPGA link timing remain separate measurements.
 
 | Format | Endpoint replay | Open integration work |
 | --- | --- | --- |
-| RTP/UDP | FFmpeg decoded 24 exact H.264 frames from a [portable FU-A packetizer](avc-rtp-rtl.json) | Receiver cadence, jitter, and loss under wider media loads |
+| RTP/UDP | One, two and four FFmpeg sessions decoded 24 exact H.264 frames per lane from a [portable FU-A packetizer](avc-rtp-rtl.json) | Receiver cadence, jitter, and loss under wider media loads |
 | RTSP | FFmpeg decoded 24 exact frames via RTSP/TCP with SDP and interleaved RTP | UDP sessions, authentication and endurance |
 | GigE Vision | GVSP data parser reassembled three exact 352×288 Mono8 images | Camera discovery, GVCP, leaders/trailers and resend |
 | USB UVC | FID/EOF boundaries reassembled 24 exact JPEG pictures for FFmpeg decode | Descriptors, control exchange and real USB transfers |

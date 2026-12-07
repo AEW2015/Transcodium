@@ -2,12 +2,14 @@
 
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import random
 import struct
 import tempfile
+import time
 
 from benchmark import model_version
 from interop import (FPS, FRAMES, decoded_hashes, h264_access_units, make_source, preserved,
@@ -89,6 +91,39 @@ def replay(model, directory, units, max_payload):
             "rtl_wire_sha256_with_packet_lengths": hashlib.sha256(buffer).hexdigest()}, actual
 
 
+def session_fmtp(parameters):
+    return "packetization-mode=1;sprop-parameter-sets=" + ",".join(
+        base64.b64encode(parameters[kind]).decode("ascii") for kind in (7, 8))
+
+
+def receive_many(args, directory, model, first_groups, first_reference, first_fmtp):
+    streams = [(first_groups, first_reference, first_fmtp)]
+    for lane in range(1, 4):
+        work = directory / f"source-{lane}"
+        work.mkdir()
+        source = make_source(args, work, hue=lane * 53)
+        units, parameters = h264_access_units(args, work, source)
+        _, groups = replay(model, work / "rtl", units * 2 + units[:3], 1100)
+        streams.append((groups, decoded_hashes(args, ["-i", str(source)]), session_fmtp(parameters)))
+    if len({tuple(reference) for _, reference, _ in streams}) != len(streams):
+        raise ValueError("AVC RTP sessions did not have distinguishable media")
+    runs = []
+    for count in (1, 2, 4):
+        def receive(lane):
+            groups, reference, fmtp = streams[lane]
+            target = directory / f"sessions-{count}-lane-{lane}"
+            target.mkdir()
+            actual = udp_receive(args, target, groups, "H264", fmtp, FRAMES, "yuv420p")
+            return {"lane": lane, "rtp_packets_offered": sum(map(len, groups)), **preserved(reference, actual)}
+        start = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=count) as pool:
+            lanes = list(pool.map(receive, range(count)))
+        runs.append({"streams": count, "offered_fps_per_lane": FPS,
+                     "wall_seconds_including_receiver_start": round(time.perf_counter() - start, 6), "lanes": lanes})
+        print(f"AVC RTP receiver: {count} independent session(s) decoded exactly", flush=True)
+    return runs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verilator", default="verilator")
@@ -102,8 +137,7 @@ def main():
         root = Path(temp)
         source = make_source(args, root)
         units, parameters = h264_access_units(args, root, source)
-        fmtp = "packetization-mode=1;sprop-parameter-sets=" + ",".join(
-            base64.b64encode(parameters[kind]).decode("ascii") for kind in (7, 8))
+        fmtp = session_fmtp(parameters)
         for max_payload in (256, 1100):
             directory = root / str(max_payload)
             directory.mkdir()
@@ -113,8 +147,11 @@ def main():
             media, groups = replay(model, directory / "media", units * 2 + units[:3], max_payload)
             result = {"max_rtp_payload_bytes": max_payload, "directed": edges, "media": media}
             if max_payload == 1100:
-                received = udp_receive(args, directory, groups, "H264", fmtp, FRAMES, "yuv420p")
-                result["stock_receiver"] = preserved(decoded_hashes(args, ["-i", str(source)]), received)
+                reference_frames = decoded_hashes(args, ["-i", str(source)])
+                result["concurrent_udp_receivers"] = receive_many(args, directory, model, groups, reference_frames, fmtp)
+                receipt, = result["concurrent_udp_receivers"][0]["lanes"]
+                result["stock_receiver"] = {key: receipt[key] for key in
+                                            ("decoded_frames", "exact", "ordered_decoded_frame_hashes_sha256")}
             if args.yosys:
                 result["generic_synthesis"] = synthesize(args, directory / "synth", TOP, RTL,
                                                           (f"MAX_PAYLOAD={max_payload}",))

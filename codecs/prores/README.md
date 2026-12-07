@@ -17,3 +17,30 @@ python3 codecs/prores/tests/verify_coefficients.py
 ```
 
 The Python encoder starts with known DC and sparse AC values. The C++ harness compares each coefficient and scan index against those input values, and checks the terminal status. It replays 75 deterministic cases with continuous handshakes, then with variable input word lengths and randomized stalls. Each mode expects 4,654 coefficient events. Cases exercise adaptive Rice and exponential codes, both signs, the final legal slot, overflows, malformed padding and reset while a coefficient is held.
+
+## UHD frame decoder replay
+
+The [frame benchmark](../../benchmarks/streaming/prores-frame-rtl.json)
+reuses the Agilex 5 UHD frame decoder with a generic byte-addressed memory
+model. It verifies two progressive 10-bit ProRes 422 Standard pictures,
+one with seeded texture. All eight variant and memory combinations produced
+the same samples as the independent FFmpeg decoder. Against the original
+raster, luma PSNR was 49.05 dB on the chart and 43.07 dB on the texture frame.
+
+| Memory response latency | Sink stalls | Serial FPS at assumed 200 MHz | Overlapped FPS at assumed 200 MHz |
+| --- | --- | ---: | ---: |
+| 1 cycle | None | 29.15 | 38.07 |
+| 8 cycles | None | 26.92 | 37.33 |
+| 8 cycles | Seeded | 24.44 | 35.51 |
+| 32 cycles | Seeded | 11.27 | 22.75 |
+
+Direct generic mapping uses 37,132 LUT6 for the serial core and 37,136 for
+the overlapped core, both with 3,384 flip-flops and 147,432 logical memory
+bits. The LUT estimates implement arithmetic in generic logic. The report
+also records the 64 multiplier cells before mapping. FPS covers the decoder
+and memory model with one outstanding request.
+
+```sh
+python3 codecs/prores/tests/benchmark_frames.py --ffmpeg ffmpeg --ffprobe ffprobe \
+  --yosys yosys --output prores-frame-rtl.json
+```
