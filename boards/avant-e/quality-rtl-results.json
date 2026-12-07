@@ -1977,6 +1977,22 @@
           "max": 42.059
         },
         "target_fps": 26
+      },
+      {
+        "pictures": 600,
+        "fps": 29.124,
+        "missed_deadlines": 600,
+        "round_trip_ms": {
+          "p50": 34.04,
+          "p99": 36.495,
+          "max": 36.739
+        },
+        "release_to_output_ms": {
+          "p50": 332.83,
+          "p99": 638.664,
+          "max": 639.293
+        },
+        "target_fps": 30
       }
     ],
     "device_profile_cycles_chunk_131072": {
@@ -2030,6 +2046,183 @@
       "min": 20,
       "median": 38.0,
       "max": 57
+    },
+    "unpaced_camera_600_chunk_131072": {
+      "pictures": 600,
+      "fps": 29.424,
+      "missed_deadlines": null,
+      "round_trip_ms": {
+        "p50": 33.784,
+        "p99": 36.634,
+        "max": 37.577
+      }
+    }
+  },
+  "av11_camera_three_vs_four_lanes": {
+    "camera_pictures": 24,
+    "byte_exact": true,
+    "verified_decoders": [
+      "libdav1d",
+      "libaom-av1"
+    ],
+    "chunk_bytes": 262140,
+    "full_output_drain": true,
+    "host_gap_us": 30,
+    "mean_cycles_by_lane_count": {
+      "3": 3179819,
+      "4": 3173311
+    },
+    "worst_cycles_by_lane_count": {
+      "3": 3303700,
+      "4": 3295502
+    },
+    "paired_cycles_saved": {
+      "min": 1857,
+      "max": 10362
+    }
+  },
+  "av11_long_output_wait": {
+    "profile": "prores_av1_burst_regout",
+    "system_mhz": 100,
+    "usb_mbps": 5000,
+    "output_idle_cycles": 131072,
+    "setup_slack_ns": 0.355,
+    "hold_slack_ns": 0.053,
+    "byte_exact": true,
+    "camera_distinct_pictures": 24,
+    "generated_distinct_pictures": 3,
+    "verified_decoders": [
+      "libdav1d",
+      "libaom-av1"
+    ],
+    "rtl_model_chunk_131072": {
+      "control": {
+        "pictures": 24,
+        "cycles": {
+          "min": 3110645,
+          "median": 3163211.5,
+          "max": 3316017
+        },
+        "reply_windows": {
+          "min": 45,
+          "median": 52.0,
+          "max": 74
+        }
+      },
+      "long_wait": {
+        "pictures": 24,
+        "cycles": {
+          "min": 3110625,
+          "median": 3161973.5,
+          "max": 3316017
+        },
+        "reply_windows": {
+          "min": 9,
+          "median": 15.5,
+          "max": 19
+        }
+      }
+    },
+    "hardware_camera_unpaced_sweep": {
+      "65532": {
+        "pictures": 24,
+        "fps": 27.946,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 35.709,
+          "p99": 38.02,
+          "max": 38.02
+        }
+      },
+      "131072": {
+        "pictures": 24,
+        "fps": 28.294,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 34.283,
+          "p99": 37.51,
+          "max": 37.51
+        }
+      },
+      "262140": {
+        "pictures": 24,
+        "fps": 29.347,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 33.718,
+          "p99": 36.631,
+          "max": 36.631
+        }
+      }
+    },
+    "hardware_camera_600_chunk_262140": {
+      "unpaced": {
+        "pictures": 600,
+        "fps": 29.521,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 33.5,
+          "p99": 36.023,
+          "max": 36.331
+        }
+      },
+      "target_30_fps": {
+        "pictures": 600,
+        "fps": 29.577,
+        "missed_deadlines": 600,
+        "round_trip_ms": {
+          "p50": 33.42,
+          "p99": 36.097,
+          "max": 36.558
+        },
+        "release_to_output_ms": {
+          "p50": 185.954,
+          "p99": 323.613,
+          "max": 324.642
+        }
+      },
+      "target_27_fps": {
+        "pictures": 600,
+        "fps": 27.003,
+        "missed_deadlines": 0,
+        "round_trip_ms": {
+          "p50": 33.671,
+          "p99": 36.204,
+          "max": 36.384
+        },
+        "release_to_output_ms": {
+          "p50": 33.743,
+          "p99": 36.303,
+          "max": 36.455
+        }
+      }
+    },
+    "hardware_profile_chunk_262140": {
+      "reply_windows": {
+        "min": 5,
+        "median": 9.5,
+        "max": 12
+      },
+      "elapsed_cycles": {
+        "min": 3214809,
+        "median": 3338769.0,
+        "max": 3594786
+      },
+      "parser_waiting_input_cycles": {
+        "min": 87119,
+        "median": 203872.0,
+        "max": 294667
+      },
+      "reconstruction_waiting_entropy_cycles": {
+        "min": 50341,
+        "median": 192882.5,
+        "max": 282457
+      },
+      "encoded_output_stalled_cycles": {
+        "min": 9108,
+        "median": 18497.5,
+        "max": 72647
+      }
     }
   }
 }

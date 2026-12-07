@@ -6,6 +6,7 @@
 module avant_stream_mailbox #(
     parameter logic [31:0] ROUTE = 32'h31435648, // HVC1
     parameter int IDLE_CYCLES = 4096,
+    parameter int OUTPUT_IDLE_CYCLES = IDLE_CYCLES,
     parameter int INPUT_BYTES = 8192,
     parameter bit TRACE_BLOCK = 0,
     parameter bit PROFILE = 0,
@@ -49,7 +50,7 @@ module avant_stream_mailbox #(
     localparam int REPLY_WORDS = 4096;
     localparam int PAYLOAD_WORDS = REPLY_WORDS - 4;
     localparam int SHORT_REPLY_WORDS = 256;
-    localparam int IDLE_BITS = $clog2(IDLE_CYCLES);
+    localparam int IDLE_BITS = $clog2(OUTPUT_IDLE_CYCLES > IDLE_CYCLES ? OUTPUT_IDLE_CYCLES : IDLE_CYCLES);
     localparam int USB_PACKET_BITS = $clog2(USB_PACKET_WORDS);
     localparam int MAX_DESCRIPTOR_BYTES = WORD_COUNT_INPUT ? 262140 : 65535;
     localparam int PICTURE_BITS = $clog2(MAX_PICTURE_BYTES + MAX_DESCRIPTOR_BYTES + 1);
@@ -103,10 +104,14 @@ module avant_stream_mailbox #(
     wire retire_input_word = take_input && (input_at[1:0] == 3 || s_last);
     wire begin_input = state == DESCRIPTOR && receive && descriptor_ok && (length != 0 || rx_data[17]);
     wire take_output = m_valid && m_ready;
+    // Allow a longer wait for output once the decoder has the final input.
+    wire wait_for_output = OUTPUT_IDLE_CYCLES != IDLE_CYCLES && awaiting_end && !more_input;
+    wire idle_timeout = wait_for_output ? silent == IDLE_BITS'(OUTPUT_IDLE_CYCLES - 1) :
+                                          silent == IDLE_BITS'(IDLE_CYCLES - 1);
     wire service_done = protocol_error || codec_error || frame_done ||
                         output_count == payload_limit ||
                         (EARLY_INPUT && short_reply && !input_last && !more_input) ||
-                        silent == IDLE_BITS'(IDLE_CYCLES - 1);
+                        idle_timeout;
 
     assign rx_ready = !rst && (state == COMMAND || state == DESCRIPTOR || state == CAPTURE);
     assign codec_reset = !rst && state == RECOVER;

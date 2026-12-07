@@ -456,6 +456,8 @@ Build `prores_av1_burst_regout` for the registered-FIFO hardware variant. It cap
 
 Over the 5 Gb/s FT601 link, all three generated and 24 camera outputs matched the AV1 oracle byte for byte and decoded with libdav1d and libaom. The camera sweep reached 29.41 fps unpaced with 128 KiB requests and full output drain. At a 30 fps release rate, the board delivered 29.10 fps with a 36.58 ms p99 round trip and missed all 120 release deadlines. At 27 fps it missed 3 of 600. Separate device counters show a median 2.41 ms waiting for input and 2.15 ms waiting for entropy during reconstruction. [Routed timing, counters and cadence](quality-rtl-results.json)
 
+The revised burst mailbox waits up to 1.31 ms for output after passing the final input byte to the decoder. It returns immediately when the reply fills or the picture completes. With 262,140-byte requests, all 600 camera outputs matched at 29.52 fps unpaced and 36.02 ms p99. The 27 fps paced run returned 600 exact outputs with zero missed deadlines. At a 30 fps release rate the board delivered 29.58 fps and missed all 600 deadlines. [Physical replay and matched RTL comparison](quality-rtl-results.json)
+
 ```sh
 AVANT_AV11_FAST_LINK=1 AVANT_AV11_FAST_TX=1 AVANT_AV11_CHUNK=262140 AVANT_AV11_FULL_OUTPUT_DRAIN=1 \
   bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_burst /tmp/avant-av11-camera /tmp/avant-burst-rtl
@@ -464,7 +466,7 @@ radiantc boards/avant-e/build.tcl /tmp/build-avant-burst "$REFERENCE" prores_av1
 # Run the following after checking routed timing and loading the burst image.
 PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_stream \
   /tmp/avant-av11-camera /tmp/avant-burst-board.obu --compact-replies --full-output-drain \
-  --chunk 131072 --test-rejection --observe-host --fps 30 --count 120
+  --chunk 262140 --test-rejection --observe-host --fps 30 --count 600
 # Add --device-profile to a separate unpaced replay to collect FPGA counters.
 ```
 
