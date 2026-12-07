@@ -42,6 +42,7 @@ The instrumented trace ran on the board. The fitted native DMA candidates and th
 | [1080p HEVC → AV1 with transmit data and Bank A read-head register cuts](hevc-av1-1080-native-lease-address-v4-fit.json) | 13,352 (7.3%) | 195 (13.6%) | 2 (0.1%) |
 | [1080p HEVC → AV1 with link and PIO offer register cuts](hevc-av1-1080-native-lease-address-v5-fit.json) | 13,316 (7.3%) | 195 (13.6%) | 2 (0.1%) |
 | [1080p HEVC → AV1 with V6 PCIe capture sites and V5 optimizer settings](hevc-av1-1080-native-lease-address-v6-baseline-optimizer-fit.json) | 13,426 (7.3%) | 195 (13.6%) | 2 (0.1%) |
+| [1080p HEVC → AV1 with 44 PCIe capture sites](hevc-av1-1080-native-lease-address-v6-residual-pcie-fit.json) | 13,440 (7.3%) | 195 (13.6%) | 2 (0.1%) |
 | [UHD ProRes → AV1 native DMA](prores-av1-uhd-native-row-retime-fit.json) | 31,988 (17.4%) | 194 (13.6%) | 34 (2.5%) |
 | [Common PR V13 with its boot persona](pr-common-v13-fit.json) | 42,657 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V14 with its boot persona](pr-common-v14-fit.json) | 42,686 (23.3%) | 154 (10.8%) | 66 (4.8%) |
@@ -50,5 +51,6 @@ The instrumented trace ran on the board. The fitted native DMA candidates and th
 | [Common PR V17 with its boot persona](pr-common-v17-fit.json) | 42,615 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V18 with its boot persona](pr-common-v18-fit.json) | 42,692 (23.3%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V19 with its boot persona](pr-common-v19-fit.json) | 42,651 (23.2%) | 154 (10.8%) | 66 (4.8%) |
+| [Common PR V20 R2 with its boot persona](pr-common-v20-r2-fit.json) | 42,629 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 
 The board-test images use **10 of 12 high-speed transceiver channels** in each direction. The largest of the 20 board-test route images is 1440p ProRes → AVC at **36.8% of device ALMs**.

@@ -1,5 +1,7 @@
 # HEVC V6 residual PCIe placement audit
 
+The exact candidate placed, routed and assembled. Routed qualification remains open. [Exact routed timing and named checks](../../../../../benchmarks/hawkeye/hevc-av1-1080-native-lease-address-v6-residual-pcie-fit.json)
+
 Seven new canonical FF sites target the residual direct HIP captures. The four V5 instance optimizer overrides and their inherited OFF default stay in effect. The RX67 capture moves to the measured donor site to address its application completion path. [Placed donor comparison](placed-donor-selection.json) · [Source preflight](preflight.json)
 
 Set `TIMING_DIR` to the absolute path of this directory and run the commands from the prepared Quartus project. The settings readback can run before a fit.
