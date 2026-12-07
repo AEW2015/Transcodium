@@ -27,4 +27,11 @@ For the V2 follow-up, prepare `prores-av1-1080p-native-link-pio-v2` and pass `--
 
 Prepare `prores-av1-1080p-native-bar-write-id-v3` and select `--profile bar-write-id-v3` to replay the split BAR completion path and Bank A write-ID capture. All 24 encoded outputs, both decoder hashes and all 72 model timestamps matched V2. [V3 model receipt](../../quartus/prores-av1-1080p-native-bar-write-id-v3/model-comparison.json) · [BAR completion test](../p1-bar-completion/README.md)
 
+V3 passed the named BAR completion and Bank A write-ID timing checks. The worst Bank A setup path missed by 0.505 ns in readback verification, and PCIe receive capture missed by 0.215 ns. Run the named audit from the fitted project to examine these scopes separately. [V3 routed timing](../../../../benchmarks/hawkeye/prores-av1-1080-native-bar-write-id-v3-fit.json)
+
+```sh
+quartus_sta -t "$REPO/loadouts/hawkeye/tests/p1-native-replay/audit_p1_bar_write_id.tcl" \
+  hawkeye_prores_av1_fit "$RUN/p1-v3-named-timing"
+```
+
 The model delivered 39.733 fps from first to last acknowledgement and 39.920 fps between equivalent positions in successive groups. Worst release-to-host latency was 41.360 ms. All 24 pictures exceeded 25 ms and met the separate 50 ms budget. These are model measurements. [Archived model receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-rtl.json) · [Routed timing receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-fit.json)
