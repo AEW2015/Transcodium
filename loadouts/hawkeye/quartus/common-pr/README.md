@@ -149,6 +149,8 @@ python3 tests/run_v20_equivalence.py --profile v20-r2
 
 ## V20 R3 PCIe placement follow-up
 
+The routed R3 fit closed RX146 and RX86 with positive setup and hold at all four corners. PCIe setup still misses by 0.015 ns, and static mailbox setup misses by 1.371 ns. The named clock audit verified all 37 PR request bits and three live status bits. [R3 routed fit](../../../../benchmarks/hawkeye/pr-common-v20-r3-fit.json) · [R3 clock and CDC audit](../../../../benchmarks/hawkeye/pr-common-v20-r3-clock-cdc.json)
+
 R2 assembled, exported the static partition and passed its clock and CDC
 checks. PCIe setup fell short by 0.070 ns at RX146 and 0.016 ns at RX86.
 [List of routed paths and checks](../../../../benchmarks/hawkeye/pr-common-v20-r2-fit.json)
