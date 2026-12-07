@@ -128,11 +128,15 @@ The two-slot host scheduler passed 19,200 exact pictures in a deterministic tran
 
 A separate C2H RTL test checked 131,109 bytes through the EMIF read bridge with modeled memory responses. Four-beat DDR reads reduced the request count from 4,098 to 1,025 and increased modeled transfer rate from 97.94 to 342.64 MB/s with 300 ns read return latency. The test checked exact byte enables, guard bytes and an ordered final marker. The larger transfer uses an experimental lease-size parameter. [Burst transfer model](native-c2h-burst-rtl.json)
 
+A one-slot PCM wrapper with a burst-aware asynchronous read crossing transferred a complete **3.15 MB** AVC or HEVC output in about **10.60 ms** at **297 MB/s** in the model. Both captures matched the first packet of the corresponding board replay, and FFmpeg reconstructed the expected frame. Ordered responses, backpressure, guards, malformed replies and quarantine passed. Fitted CDC timing and transfer performance alongside a running codec remain open. [Full-frame PCM transfer model](native-pcm-c2h-async-rtl.json)
+
 ## Two-slot ProRes to AV1 pacing model
 
 The four-worker 1080p model replayed 12 exact held-out frames on a 32 fps schedule. At modeled 125 MHz codec and 200 MHz DDR clocks, the first-to-last completion rate was **31.994 fps**. All 12 met a 50 ms deadline. The replay checked concurrent upload and codec work, submission during an existing output lease, and rejection of stale releases. It used bounded DDR upload service and an immediate checked fetch followed by a 25 ms output lease. PCIe calibration and physical pacing remain open. [Two-slot model receipt](prores-av1-two-slot-rtl.json)
 
 Widening the AV1 raster link from four to eight samples per clock reduced the reader phase by about 1.51 ms on both fixtures. With a modeled 5 ms output lease and 40 Hz arrivals, worst arrival-to-fetch fell from 26.263 to 23.744 ms for the six held-out pictures and from 37.278 to 32.287 ms for the six high-detail pictures. All held-out pictures met 25 ms after the change. All six high-detail pictures exceeded it. Fenced NV12 surfaces, encoded bytes and independent AV1 decodes matched in all four runs. The experiment uses a modeled upload and an immediate checked fetch. [Matched raster-width comparison](prores-av1-raster-width-rtl.json)
+
+A 32-line local buffer with 16 outstanding DDR reads brought worst high-detail service to **24.967 ms** at the same modeled 40 Hz release rate. With input available only at release, all six high-detail frames exceeded a 25 ms arrival-to-fetch budget and the worst took **26.589 ms**. Allowing safe prefetch brought all 12 exact pictures under 25 ms. Both experiments used immediate checked output fetch. [Matched 40 Hz raster-window model](prores-av1-40hz-raster-window-rtl.json)
 
 ## Larger-raster joined RTL
 
@@ -160,6 +164,18 @@ The board replayed 24 UHD HEVC access units from eight distinct source pictures 
 | 3840 × 2160 | 69–78 ms | 1,858 ms | 11,743 ms | 0.073 fps |
 
 At UHD, the mean fenced interval alone corresponds to 13.61 fps. The serial stage rates include the measured JTAG transfer intervals. TimeQuest reported worst setup and hold slack of −3.390 ns and −1.043 ns for 1440p and −3.342 ns and −1.054 ns for UHD. Routed timing closure and paced PCIe results remain open.
+
+## ProRes to AV1 at 1440p on HawkEye
+
+Six distinct UHD camera pictures produced **18,880 exact AV1 bytes** at **2560 × 1440** through BAR0. The matched bitstream reconstructed to the same I420 SHA-256 in dav1d and libaom. Both SFP+ links passed the 50-sample check, and the campaign verified restoration of the original clocks, SRAM image and farm PCIe state. [1440p per-picture BAR0 receipt](physical-prores-av1-1440-bar0.json)
+
+| Boundary | Range | Mean |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 530.461–535.890 ms | 533.185 ms |
+| Submission to fenced status | 45.764–45.917 ms | 45.804 ms |
+| Output fetch and release | 1.823–1.842 ms | 1.830 ms |
+
+The measured serial stages give **1.722 fps**. The mean fenced interval corresponds to **21.83 fps**. TimeQuest reported −4.770 ns worst setup on the ProRes row writer and +0.015 ns worst hold. The first 24 fps target still requires routed timing and faster service and transport.
 
 ## Native UHD ProRes to AV1 on HawkEye
 
