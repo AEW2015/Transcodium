@@ -7,7 +7,8 @@ module prores_scale_encode_axi #(
     parameter int READ_BURST_BEATS = 16,
     parameter int WRITE_GATHER_LINES = 4,
     parameter bit EARLY_SCALE = 0,
-    parameter bit DIRECT_SUM = 0
+    parameter bit DIRECT_SUM = 0,
+    parameter bit AVC_PCM_OUTPUT = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -267,7 +268,8 @@ module prores_scale_encode_axi #(
     end else begin : frame_buffer
         hevc_natural_surface_io #(
             .WIDTH(EARLY_SCALE ? 1920 : 3840), .HEIGHT(EARLY_SCALE ? 1080 : 2160),
-            .Y_PITCH(EARLY_SCALE ? 2048 : 4096), .C_PITCH(EARLY_SCALE ? 1024 : 2048)
+            .Y_PITCH(EARLY_SCALE ? 2048 : 4096), .C_PITCH(EARLY_SCALE ? 1024 : 2048),
+            .AVC_ORDER(AVC_PCM_OUTPUT)
         ) surfaces (
             .clk, .reset(pipeline_reset),
             .picture_valid(picture_valid && !picture_active), .picture_ready(surface_ready),
@@ -282,7 +284,24 @@ module prores_scale_encode_axi #(
             .read_rsp_valid, .read_rsp_ready, .read_rsp_data
         );
 
-        if (EARLY_SCALE) begin : encode_hd
+        if (AVC_PCM_OUTPUT) begin : encode_avc
+            logic [1:0] lane;
+            wire sample_ready;
+            assign decoded_ready = sample_ready && lane == 3;
+            assign scaled_accept = 0;
+            assign scaled_data = 0;
+            assign keyframe = 1;
+            assign encode_error = 0;
+            always_ff @(posedge clk) begin
+                if (pipeline_reset) lane <= 0;
+                else if (decoded_valid && sample_ready) lane <= lane + 1'b1;
+            end
+            avc_pcm_encode encoder (
+                .clk, .reset(pipeline_reset), .in_valid(decoded_valid),
+                .in_data(decoded_data[8*lane+:8]), .in_ready(sample_ready),
+                .out_ready(byte_ready), .out_valid(byte_valid), .out_last(byte_last), .out_data(byte_data)
+            );
+        end else if (EARLY_SCALE) begin : encode_hd
             logic high_word;
             wire pixel_ready;
             assign decoded_ready = pixel_ready && high_word;

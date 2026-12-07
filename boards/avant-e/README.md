@@ -171,6 +171,17 @@ For a board run, build the selected profile with `build.tcl`, check routed setup
 
 The command is `PROR` followed by a little-endian length and one padded ProRes access unit. The reply uses the natural profile's 16,384-byte layout and `TCV1` footer. The first `PRF1` counter contains the accepted byte count in bits 17–0 and the input CRC in bits 27–18. The second counter contains width, height, flags and decoder status in bits 31–20, 19–8, 7–4 and 3–0. The third counter contains the accepted pixel word count in bits 21–0 and its CRC in bits 31–22. The baseline counts UHD NV12 raster words. The early-scale profile counts HD NV12 raster words. The direct profiles count HD words in addressed planar order. The final counters report AXI write responses and AXI read beats, both zero on the direct profiles. The host compares each returned AV1 packet with `expected.obu` and checks the decoded frame hashes with dav1d and libaom.
 
+## Joined ProRes to AVC simulation
+
+One Verilator instance takes compressed UHD ProRes through the parallel decoder, early downscaler, 1080p LPDDR4 surface model, and AVC I_PCM encoder. The surface reader supplies Y, Cb and Cr in macroblock order, including the replicated bottom rows that the AVC crop hides. The test drives independent stalls at the compressed input, AXI bus and AVC output. It verifies truncated-input rejection and soft-reset recovery, checks every macroblock byte and AVC picture boundary, and compares a stock H.264 decode with the independent scaled NV12 reference.
+
+```sh
+python3 boards/avant-e/prores_fixture.py /tmp/avant-prores-avc-fixture
+boards/avant-e/prores_avc_sim.sh /tmp/avant-prores-avc-fixture /tmp/avant-prores-avc-replay
+```
+
+The generated fixture produced two AVC pictures of 3,149,790 bytes each. The joined replay matched 6,299,580 AVC bytes and 6,220,800 visible NV12 bytes. With the test's deterministic stalls, the first picture completed after 22,340,035 cycles and the second followed after 19,513,551 cycles. A separate replay of the 159,362-byte cropped and padded Boat input matched 3,149,790 AVC bytes and all 3,110,400 visible NV12 bytes. The Avant-E board replay requires a variable-length FT601 reply that can carry the full access unit.
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

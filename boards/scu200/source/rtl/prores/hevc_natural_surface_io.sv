@@ -7,7 +7,8 @@ module hevc_natural_surface_io #(
     parameter int HEIGHT = 2160,
     parameter int Y_PITCH = 4096,
     parameter int C_PITCH = 2048,
-    parameter int SLOT_STRIDE = 16*1024*1024
+    parameter int SLOT_STRIDE = 16*1024*1024,
+    parameter bit AVC_ORDER = 0
 ) (
     input logic clk, reset,
     input logic picture_valid,
@@ -146,7 +147,7 @@ module hevc_natural_surface_io #(
 
     hevc_pitched_picture_io #(
         .WIDTH(WIDTH), .HEIGHT(HEIGHT), .Y_PITCH(Y_PITCH), .C_PITCH(C_PITCH),
-        .SLOT_STRIDE(SLOT_STRIDE), .ELIDE_NEUTRAL_CHROMA(0)
+        .SLOT_STRIDE(SLOT_STRIDE), .ELIDE_NEUTRAL_CHROMA(0), .AVC_ORDER(AVC_ORDER)
     ) picture_io (
         .clk, .reset, .write_bank(decode_bank),
         .primary_valid(selected_valid && coordinates_ok), .primary_ready,

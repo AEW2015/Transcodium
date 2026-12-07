@@ -11,7 +11,8 @@ module prores_transcode_axi #(
     parameter bit READ_CLEAR = 1,
     parameter bit EARLY_SCALE = 0,
     parameter bit DIRECT_SUM = 0,
-    parameter bit PARALLEL_PASSES = 0
+    parameter bit PARALLEL_PASSES = 0,
+    parameter bit AVC_PCM_OUTPUT = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -135,7 +136,8 @@ module prores_transcode_axi #(
 
     prores_scale_encode_axi #(
         .FRAME_BASE(FRAME_BASE), .READ_BURST_BEATS(READ_BURST_BEATS),
-        .WRITE_GATHER_LINES(WRITE_GATHER_LINES), .EARLY_SCALE(EARLY_SCALE), .DIRECT_SUM(DIRECT_SUM)
+        .WRITE_GATHER_LINES(WRITE_GATHER_LINES), .EARLY_SCALE(EARLY_SCALE || AVC_PCM_OUTPUT), .DIRECT_SUM(DIRECT_SUM),
+        .AVC_PCM_OUTPUT(AVC_PCM_OUTPUT)
     ) video (
         .result_valid(frame_status_valid && owned), .result_supported(decoder_status_code == 0),
         .error(video_error), .*

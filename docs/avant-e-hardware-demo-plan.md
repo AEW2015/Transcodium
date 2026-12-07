@@ -8,7 +8,7 @@ Demonstrate the nine compressed-to-compressed routes from the HawkEye plan on th
 | --- | --- | --- |
 | 1 | HEVC → AV1 | Synthetic UHD I/P/P to 1080p passed 18,000 pictures at 30 fps with zero missed deadlines on the four-beat image. Replay this control, then qualify the original Boat IDR and two stock-encoded skip-P pictures. |
 | 1 | ProRes 422 Standard → AV1 | The 100 MHz parallel profile passed 120 byte-exact 1080p pictures at 30 fps and 600 byte-exact pictures at 28 fps with zero missed deadlines, alternating two generated UHD inputs. Extended 30 fps runs verified every picture and recorded deadline misses. A cropped and padded Boat packet still diverges in hardware decode. Qualify six distinct camera pictures and the sustained cadence gates. [Lattice performance plan and measurements](../boards/avant-e/prores-performance.md) |
-| 2 | ProRes 422 Standard → AVC | Reuse the camera fixture and start with the upstream all-IDR I_PCM oracle. Verify SPS/PPS and reconstruction, then qualify low-delay output. |
+| 2 | ProRes 422 Standard → AVC | Joined RTL matched AVC bytes and reconstructed pixels for two generated ProRes pictures and a cropped and padded Boat picture. Add a variable-length FT601 reply path for the approximately 3.15 MB I_PCM pictures before board replay. |
 | 2 | ProRes 422 Standard → HEVC | Reuse the camera fixture and start with all-IDR I_PCM. Verify VPS/SPS/PPS and reconstruction, then qualify low-delay output. |
 | 2 | AVC → AV1 | Start with the upstream restricted 1080p Constrained Baseline PCM/skip profile. Verify scaler bypass and mix supported changed and skipped pictures. |
 | 3 | HEVC → AVC | Replay the qualified UHD HEVC GOP through the 1080p AVC encoder. Verify input reference updates and output reconstruction through the GOP. |
@@ -20,7 +20,7 @@ HEVC → AV1 and ProRes → AV1 have Avant-E hardware results. Use the upstream 
 
 ## Minimum simulation set
 
-Three routes are the minimum to exercise all three decoders and all three encoders. Keep **HEVC → AV1** for the UHD Main GOP, reference reuse and the Avant command-path regression. Add **ProRes → AVC** for 10-bit 4:2:2 decode, chroma and bit-depth conversion, downscaling and the large I_PCM output path. Add **AVC → HEVC** for native 1080p bypass, Annex B emulation-prevention cases and HEVC output. The last route currently uses a software encoder. Completing this set in RTL requires a reusable HEVC RTL encoder and a joined replay. The other three-route choice that retains the baseline pairs ProRes → HEVC with AVC → AVC. It would give a same-codec check and would depend on the same missing HEVC RTL output stage.
+Three routes are the minimum to exercise all three decoders and all three encoders. Keep **HEVC → AV1** for the UHD Main GOP, reference reuse and the Avant command-path regression. Use the joined **ProRes → AVC** replay for 10-bit 4:2:2 decode, chroma and bit-depth conversion, downscaling and the large I_PCM output path. Add **AVC → HEVC** for native 1080p bypass, Annex B emulation-prevention cases and HEVC output. The last route currently uses a software encoder. Completing this set in RTL requires a reusable HEVC RTL encoder and a joined replay. The other three-route choice that retains the baseline pairs ProRes → HEVC with AVC → AVC. It would give a same-codec check and would depend on the same missing HEVC RTL output stage.
 
 **ProRes → AV1** was the first new route exercised on the board. It covers the conversion and scaling stages shared with ProRes → AVC. The two observed compressed inputs were 89,264 and 93,314 bytes, and the combined AV1 output was 4,238 bytes. AVC I_PCM access units in the staged tests were approximately 3.15 MB each, above the current Avant-E request and response capacities.
 
@@ -31,7 +31,7 @@ These Verilator replays use the Avant checkout's shared codec sources and SCU200
 | Route | Scope | Verified result |
 | --- | --- | --- |
 | ProRes → AV1 | Joined codec RTL | Two distinct generated UHD ProRes 422 Standard pictures, 24,883,200 exact decoded NV12 bytes and 6,220,800 exact scaled bytes. 4,238 AV1 bytes matched the encoder oracle and both dav1d and libaom verified reconstruction. |
-| ProRes → AVC | Staged RTL | Same two ProRes inputs. 6,299,580 exact AVC bytes and exact stock-decoded pixels. |
+| ProRes → AVC | Joined RTL with AXI memory model | The same two generated ProRes inputs produced 6,299,580 exact AVC bytes and 6,220,800 exact stock-decoded NV12 bytes. The Boat crop also matched 3,149,790 AVC bytes and one decoded 1080p frame. The test rejected a truncated ProRes packet and recovered before the valid replay. [Reproduce the joined test](../boards/avant-e/README.md#joined-prores-to-avc-simulation) |
 | HEVC → AVC | Staged RTL | Synthetic UHD IDR/skip-P and a separate original Boat IDR/skip-P test both passed. Each run matched 24,883,200 decoded bytes and 6,220,800 scaled bytes, and produced 6,299,580 exact AVC bytes with exact stock-decoded pixels. |
 | AVC → AV1 | Staged RTL | Three distinct native 1080p AVC I_PCM pictures. 6,358 exact AV1 bytes and matching reconstruction with dav1d and libaom. The AVC decoder also recovered after a malformed input and reset. |
 | AVC → AVC | Staged RTL | Same three AVC inputs. All 9,449,374 emitted bytes matched the independent Annex B fixture. |
