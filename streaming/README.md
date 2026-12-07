@@ -10,7 +10,7 @@ oracle for QOI. All interfaces use synchronous ready/valid handshakes.
 Use Python 3, Verilator 5, a C++17 compiler and FFmpeg with the QOI decoder.
 
 ```sh
-python3 streaming/test.py --report transport.csv --qoi-report qoi.csv --cadence-report cadence.csv
+python3 streaming/test.py --report transport.csv --qoi-report qoi.csv --cadence-report cadence.csv --quality-report quality.json
 ```
 
 On Windows, use the MSYS2 UCRT64 Verilator and C++ toolchain and pass
@@ -106,3 +106,28 @@ sample mismatches.
 Use the reported cycle counts and an independently achieved hardware clock
 to budget the real interface. The roadmap defines CPU, hardware power,
 source-relative codec quality and endpoint endurance measurements.
+
+## Quality reporting
+
+The [baseline JSON](../benchmarks/streaming/quality.json) records the tool
+versions and per-channel or per-plane sample counts, mismatches, maximum
+absolute error, MSE, and PSNR. `"+inf"` denotes zero MSE. QOI rows include
+source and independently decoded RGBA hashes, the encoded hash and size, and
+encoding cycles. RGB fixtures compare against an RGBA reference with opaque
+alpha. The raw-video rows identify each lane, offered and delivered FPS,
+frame count, and deadline misses so exact reconstruction can be evaluated
+alongside timely delivery.
+
+| Simulated path | Compared data | Mismatches | PSNR |
+| --- | --- | ---: | --- |
+| QOI RGB/RGBA | 4 FFmpeg-decoded images, 2,994 pixels | 0 | +∞ across R, G, B and A |
+| ST 2110-20 raw 10-bit 4:2:2 | 672 frames across 42 lane/configuration results, 516,096 component samples | 0 | +∞ across Y, Cb and Cr |
+
+The other transport modes report byte-for-byte framing and payload
+preservation. The archived Agilex 5 HEVC-to-AV1 capture provides a separate
+worked example of [lossy quality scoring](../benchmarks/agilex5/README.md).
+For a lossy codec, report source-relative PSNR and SSIM by
+plane, and VMAF when the viewing conditions suit the chosen model. Match
+bitrate, frame alignment, geometry, range, and color metadata across
+comparisons. Include per-scene scores and lower-tail results, plus encoded
+bitrate, delivered FPS, and deadline misses per stream.

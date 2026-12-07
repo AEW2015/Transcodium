@@ -16,7 +16,7 @@ def check(actual, expected, label):
         raise ValueError(f"{label}: observed {actual}, expected {expected}")
 
 
-def verify_decode(ffmpeg, path, decoder, manifest):
+def verify_decode(ffmpeg, path, decoder, manifest, write_picture=None):
     hevc = decoder == "hevc"
     width, height = (3840, 2160) if hevc else (1920, 1080)
     size = width * height * 3 // 2
@@ -35,6 +35,8 @@ def verify_decode(ffmpeg, path, decoder, manifest):
                 else:
                     check(hashlib.sha256(picture).hexdigest(), frame["output_i420_sha256"], label)
                     clip.update(picture)
+                if write_picture:
+                    write_picture(picture)
             check(pixels.read(1), b"", f"{decoder} end of stream")
         if process.wait():
             raise subprocess.CalledProcessError(process.returncode, command)
@@ -43,10 +45,7 @@ def verify_decode(ffmpeg, path, decoder, manifest):
     print(f"{decoder}: verified {len(manifest['frames'])} decoded {width}x{height} pictures")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ffmpeg", metavar="BINARY", help="also decode HEVC and verify AV1 with dav1d and libaom")
-    args = parser.parse_args()
+def verify_fixture():
     manifest = json.loads((FIXTURES / "manifest.json").read_text())
     frames = manifest["frames"]
     source = FIXTURES / "spatial-15.hevc"
@@ -63,6 +62,14 @@ def main():
     check(offset, len(hevc), "HEVC access unit lengths")
     check(sum(frame["output_bytes"] for frame in frames), len(av1), "AV1 picture lengths")
     print(f"Verified {len(frames)} HEVC access units and {len(av1):,} captured AV1 bytes")
+    return source, capture, manifest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ffmpeg", metavar="BINARY", help="also decode HEVC and verify AV1 with dav1d and libaom")
+    args = parser.parse_args()
+    source, capture, manifest = verify_fixture()
     if args.ffmpeg:
         verify_decode(args.ffmpeg, source, "hevc", manifest)
         for decoder in ("libdav1d", "libaom-av1"):

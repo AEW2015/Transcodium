@@ -273,7 +273,21 @@ unsigned sample(int lane, unsigned frame, unsigned line, unsigned position) {
     return (59 * lane + 17 * frame + 31 * line + 73 * position) & 1023;
 }
 
-void paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
+struct SampleScore {
+    unsigned count = 0, errors = 0, max_error = 0;
+    uint64_t squared_error = 0;
+
+    void compare(unsigned actual, unsigned reference) {
+        const unsigned difference = actual > reference ? actual - reference : reference - actual;
+        ++count;
+        errors += difference != 0;
+        if (difference > max_error)
+            max_error = difference;
+        squared_error += uint64_t(difference) * difference;
+    }
+};
+
+bool paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
     constexpr unsigned clock_hz = 180000;
     constexpr unsigned frames = 16, height = 12, samples_per_row = 64;
     const unsigned period = clock_hz / fps;
@@ -281,6 +295,7 @@ void paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
     std::array<Bytes, lanes> data{};
     std::array<uint64_t, lanes> bits{};
     std::array<bool, lanes> active{};
+    std::array<std::array<SampleScore, 3>, lanes> scores{};
     reset(dut);
     unsigned cycle = 0;
     unsigned decoded_frames = 0;
@@ -338,9 +353,11 @@ void paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
                 bits[lane] = (packed_byte == 0 ? 0 : bits[lane] << 8) | value;
                 if (packed_byte == 4) {
                     const unsigned pos = (position - 20) / 5 * 4;
+                    // RFC 4175 10-bit 4:2:2 pixel groups carry Cb, Y0, Cr, Y1.
+                    constexpr std::array plane{1u, 0u, 2u, 0u};
                     for (unsigned j = 0; j < 4; ++j)
-                        require(((bits[lane] >> (30 - 10 * j)) & 1023)
-                                == sample(lane, frame[lane], row[lane], pos + j), "raw sample mismatch");
+                        scores[lane][plane[j]].compare((bits[lane] >> (30 - 10 * j)) & 1023,
+                                                       sample(lane, frame[lane], row[lane], pos + j));
                 }
             }
             if (dut.output_last & bit) {
@@ -363,14 +380,23 @@ void paced_raw(Vstream_bank& dut, unsigned fps, int streams, bool shared) {
         tick(dut);
         require(++cycle < 500000, "paced raw timeout");
     }
+    bool exact = true;
     for (int lane = 0; lane < streams; ++lane) {
         const bool should_miss = shared && fps * unsigned(streams) > 120;
         require((misses[lane] != 0) == should_miss, "unexpected paced throughput or deadline result");
         const auto delivered = double((frames - 1) * clock_hz) / (last[lane] - first[lane]);
+        const auto& [y, cb, cr] = scores[lane];
+        const unsigned errors = y.errors + cb.errors + cr.errors;
+        exact = exact && errors == 0;
         std::cout << clock_hz << ',' << fps << ',' << streams << ',' << shared << ',' << lane << ','
                   << frame[lane] << ',' << misses[lane] << ',' << max_latency[lane] << ','
-                  << delivered << ",0\n";
+                  << delivered << ',' << errors;
+        for (const auto& score : scores[lane])
+            std::cout << ',' << score.count << ',' << score.errors << ',' << score.squared_error
+                      << ',' << score.max_error;
+        std::cout << '\n';
     }
+    return exact;
 }
 
 int main(int argc, char**) {
@@ -379,12 +405,17 @@ int main(int argc, char**) {
         reset(dut);
         if (argc == 2) {
             std::cout << "assumed_clock_hz,offered_fps,lanes,shared_sink,lane,decoded_frames,"
-                         "deadline_misses,max_frame_latency_cycles,delivered_fps,sample_errors\n";
+                         "deadline_misses,max_frame_latency_cycles,delivered_fps,sample_errors";
+            for (const char* plane : {"y", "cb", "cr"})
+                std::cout << ',' << plane << "_samples," << plane << "_errors," << plane
+                          << "_squared_error," << plane << "_max_error";
+            std::cout << '\n';
+            bool exact = true;
             for (const unsigned fps : {30u, 60u, 120u})
                 for (const int count : {1, 2, 4})
                     for (const bool shared : {false, true})
-                        paced_raw(dut, fps, count, shared);
-            return 0;
+                        exact = paced_raw(dut, fps, count, shared) && exact;
+            return exact ? 0 : 1;
         }
         rejection_and_abort(dut);
         std::cout << "method,lanes,stalls,packets,cycles,output_bytes,aggregate_bytes_per_cycle,"

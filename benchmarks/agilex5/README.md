@@ -9,6 +9,25 @@ python3 benchmarks/agilex5/verify.py
 python3 benchmarks/agilex5/verify.py --ffmpeg ffmpeg
 ```
 
+To measure source-relative quality for this capture, use an FFmpeg build
+with dav1d, libaom and libvmaf.
+
+```sh
+python3 benchmarks/agilex5/score_quality.py --output agilex5-quality.json
+```
+
+The scorer checks the archived hashes, decodes the output with both AV1
+decoders and uses a rounded per-plane 2×2 box filter on the decoded HEVC
+source. It reports per-frame and aggregate 1080p PSNR, SSIM and VMAF with
+model `vmaf_v0.6.1`, plus the elementary-stream bitrate at assumed
+30 FPS playback. This synthetic capture represents one operating point.
+[Quality report](../streaming/agilex5-quality.json)
+
+At 537.6 kb/s, pooled PSNR across planes is 21.17 dB. Mean SSIM is 0.907
+and mean VMAF is 43.10. The lowest frame scores are 16.31 dB PSNR,
+0.720 SSIM and 0.00 VMAF. With 15 frames, the nearest-rank fifth percentile
+equals the minimum. Pooled PSNR uses the mean of the frame MSE values.
+
 ## Historical board measurements
 
 The Agilex 5 Modular ES lab ran one stream per test on December 4–5, 2026. Each row identifies the lab run and the SHA-256 prefix of its FPGA image.

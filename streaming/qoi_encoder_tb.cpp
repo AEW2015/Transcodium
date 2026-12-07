@@ -17,8 +17,9 @@ void tick(Vqoi_encoder& dut) {
     dut.eval();
 }
 
-void image(Vqoi_encoder& dut, const std::string& prefix,
+void image(Vqoi_encoder& dut, const std::string& dir, const std::string& fixture,
            unsigned width, unsigned height, bool rgba, bool stalls) {
+    const std::string prefix = dir + "/" + fixture;
     std::mt19937 rng(0x12897 + width);
     std::vector<uint32_t> pixels(width * height);
     for (size_t i = 0; i < pixels.size(); ++i)
@@ -88,7 +89,7 @@ void image(Vqoi_encoder& dut, const std::string& prefix,
     encoded.close();
     if (!done || input != pixels.size() || !encoded || !dut.frame_ready)
         throw std::runtime_error("QOI frame did not finish");
-    std::cout << width << ',' << height << ',' << rgba << ',' << stalls << ','
+    std::cout << fixture << ',' << width << ',' << height << ',' << rgba << ',' << stalls << ','
               << pixels.size() << ',' << clocks << ',' << bytes << '\n';
 }
 
@@ -102,11 +103,11 @@ int main(int argc, char** argv) {
         dut.rst = 0;
         dut.eval();
         const std::string dir = argv[1];
-        std::cout << "width,height,rgba,stalls,pixels,cycles,encoded_bytes\n";
-        image(dut, dir + "/single", 1, 1, false, false);
-        image(dut, dir + "/rgb", 33, 17, false, true);
-        image(dut, dir + "/rgba", 64, 19, true, true);
-        image(dut, dir + "/rgba_unstalled", 64, 19, true, false);
+        std::cout << "fixture,width,height,rgba,stalls,pixels,cycles,encoded_bytes\n";
+        image(dut, dir, "single", 1, 1, false, false);
+        image(dut, dir, "rgb", 33, 17, false, true);
+        image(dut, dir, "rgba", 64, 19, true, true);
+        image(dut, dir, "rgba_unstalled", 64, 19, true, false);
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
