@@ -1,0 +1,51 @@
+{
+  "base_id": "d5298300d89fd4b1820f9d1c4a6e29860074ed6eb7a5eec6268ee7b0013c0799",
+  "candidate_preparation_sha256": "cd580eebf22d857bdc9eb8c514451d521c6f4350f034b22b6306d6499577a970",
+  "changed_sources_from_actual_predecessor": {
+    "hawkeye_pcie_native_mailbox.sv": "6dce63375c757ee7278e7071c8f8f13e8c0d32c1dcfdf7f21eda931fbbbc7525",
+    "hawkeye_prores_av1_fit.qsf.in": "8fc493e90fb6f5bbaa950ec3621ae8b26857a58f8bde6644a4d36e868d049f5e",
+    "hawkeye_prores_av1_fit.sv": "8df277b3c0aa4822ff5fb7c5d22b830e542985bb84ea5d7c4512a15fdf7317b7",
+    "prepared/emif/hawkeye_host_emif_port.sv": "50166acca24410e7cfc1473dca4f1c098d5481160dd29fc22102f36580a8480a",
+    "prepared/native_dma/hawkeye_dma_h2c.sv": "445c2ff21cb364021378daf8d27b5f40ff970d2307aca83bacab781af47554f0"
+  },
+  "directed": {
+    "h2c_cycle_equivalent_cycles": 9596,
+    "h2c_directed_sha256": "cee35712ff79aa3d9d77a02abd991840cd3d841dc4992ce3d9df048b6ff7da69",
+    "pio_directed_sha256": "d0b94e45b8621a445133018f5457d5c6a979c64992f3c7a7cdb2888f41713cc3",
+    "pio_reads": 97,
+    "pio_rejects": 2,
+    "pio_writes": 8
+  },
+  "exact_output_sha256": "ab25198bb8961285948b1f83e5a2669bc322b66756e090535c480b2910aadae2",
+  "exact_source_pin_count": 93,
+  "first_to_last_fps": 39.733105200354494,
+  "hardware_run": false,
+  "independent_stock_i420_sha256": {
+    "libaom-av1": "f9968932fce423879f006b987c1e2d44e7e3935d79fb7c4f6b74432304b22aa7",
+    "libdav1d": "f9968932fce423879f006b987c1e2d44e7e3935d79fb7c4f6b74432304b22aa7"
+  },
+  "lateness_beyond_40hz_period": 24,
+  "matched_event_timestamps_sha256": "18fdf94a7d76d5c3dc5ace297b37e831ccbf782b2dee585e8ee94ec482660847",
+  "matched_model_events": 72,
+  "misses_50ms": 0,
+  "model_to_fit_changes": [
+    "embedded candidate identity",
+    "host-to-runner path relocation"
+  ],
+  "native_model_receipt_sha256": "04d11c187b8cfb6a48e97a402fd3b42eb20833c7ad2b7f2da1abebd19ed48cc5",
+  "native_model_source_manifest_sha256": "c2e88ea28fe8655bf2614fbd9a72fc30cff4428fa6a9a16d8ec85c9373de9b17",
+  "native_model_top_embedded_id_before_fit_identity": "2081e0f77e4183bfd5f44260dc8d916be235f99d89643107c08e51c77e92b46c",
+  "offered_hz": 40,
+  "peak_due_unacked": 2,
+  "pictures": 24,
+  "predecessor_base_id": "8661ff3474555a397f81fc1bf3df356541df10ebaf1b7ce1643765285ef77aa4",
+  "predecessor_exact_model_receipt_sha256": "abac100bf7e800771d7e5eb2cad133282f1c74d8234268835cc39323dab6ccd6",
+  "predecessor_routed_receipt_sha256": "5d1047be3979791cfb36c39788cf7f06afcb72db9c3207745e0b773a819b84f1",
+  "predecessor_sof_sha256": "30450069bbb3df1e8718d3aaf87079002b75d84c77f649836942ee17a339a235",
+  "quarantine_and_release_guards": true,
+  "routed_project_input_pins": 103,
+  "routed_timing_status": "pending",
+  "same_phase_throughput_fps": 39.919523659662964,
+  "scope": "Native full-board RTL with modeled PCIe and DDR plus independently exercised PIO and H2C",
+  "worst_release_to_host_ns": 41360216
+}

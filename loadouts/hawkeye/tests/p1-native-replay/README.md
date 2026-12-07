@@ -23,4 +23,6 @@ python3 "$tests/run.py" --fixture "$FIXTURE" score "$RUN/p1-model/run.log" "$RUN
 
 For the registered read-head candidate, prepare `prores-av1-1080p-native-read-head` and pass `--profile read-head` before `run` or `lint`. The input pairs and exact timestamp oracle are shared with the PIO-offer replay. [Read-head candidate](../../quartus/prores-av1-1080p-native-read-head/model-comparison.json)
 
+For the V2 follow-up, prepare `prores-av1-1080p-native-link-pio-v2` and pass `--profile link-pio-v2` before `run` or `lint`. It reuses the same pinned 40 Hz fixture, encoded and decoded oracles, and 72 event timestamps. [V2 model receipt](../../quartus/prores-av1-1080p-native-link-pio-v2/model-comparison.json)
+
 The model delivered 39.733 fps from first to last acknowledgement and 39.920 fps between equivalent positions in successive groups. Worst release-to-host latency was 41.360 ms. All 24 pictures exceeded 25 ms and met the separate 50 ms budget. These are model measurements. [Archived model receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-rtl.json) · [Routed timing receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-fit.json)
