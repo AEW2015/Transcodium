@@ -37,6 +37,7 @@ The instrumented trace ran on the board. The fitted native DMA candidates and th
 | [1080p HEVC → AV1 with registered lease retirement and Bank A address check](hevc-av1-1080-native-lease-address-fit.json) | 13,331 (7.3%) | 197 (13.8%) | 2 (0.1%) |
 | [1080p HEVC → AV1 with registered H2C request length and PIO reply data](hevc-av1-1080-native-lease-address-v3-fit.json) | 13,345 (7.3%) | 197 (13.8%) | 2 (0.1%) |
 | [1080p HEVC → AV1 with transmit data and Bank A read-head register cuts](hevc-av1-1080-native-lease-address-v4-fit.json) | 13,352 (7.3%) | 195 (13.6%) | 2 (0.1%) |
+| [1080p HEVC → AV1 with link and PIO offer register cuts](hevc-av1-1080-native-lease-address-v5-fit.json) | 13,316 (7.3%) | 195 (13.6%) | 2 (0.1%) |
 | [UHD ProRes → AV1 native DMA](prores-av1-uhd-native-row-retime-fit.json) | 31,988 (17.4%) | 194 (13.6%) | 34 (2.5%) |
 | [Common PR V13 with its boot persona](pr-common-v13-fit.json) | 42,657 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V14 with its boot persona](pr-common-v14-fit.json) | 42,686 (23.3%) | 154 (10.8%) | 66 (4.8%) |
