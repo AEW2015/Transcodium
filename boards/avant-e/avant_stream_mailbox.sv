@@ -16,7 +16,9 @@ module avant_stream_mailbox #(
     parameter bit SHORT_REPLY = 0,
     parameter bit EARLY_INPUT = 0,
     parameter bit WORD_COUNT_INPUT = 0,
-    parameter bit PREFETCH_INPUT = 0
+    parameter bit PREFETCH_INPUT = 0,
+    parameter bit BATCH_INPUT = 0,
+    parameter int BATCH_STALL_CYCLES = 4194304
 ) (
     input logic clk, rst,
     input logic rx_valid,
@@ -51,6 +53,7 @@ module avant_stream_mailbox #(
     localparam int PAYLOAD_WORDS = REPLY_WORDS - 4;
     localparam int SHORT_REPLY_WORDS = 256;
     localparam int IDLE_BITS = $clog2(OUTPUT_IDLE_CYCLES > IDLE_CYCLES ? OUTPUT_IDLE_CYCLES : IDLE_CYCLES);
+    localparam int BATCH_WAIT_BITS = $clog2(BATCH_STALL_CYCLES);
     localparam int USB_PACKET_BITS = $clog2(USB_PACKET_WORDS);
     localparam int MAX_DESCRIPTOR_BYTES = WORD_COUNT_INPUT ? 262140 : 65535;
     localparam int PICTURE_BITS = $clog2(MAX_PICTURE_BYTES + MAX_DESCRIPTOR_BYTES + 1);
@@ -75,6 +78,12 @@ module avant_stream_mailbox #(
     logic [PICTURE_BITS-1:0] picture_bytes;
     logic awaiting_end;
     logic short_reply;
+    logic no_reply;
+    logic deferred_protocol_error, deferred_codec_error;
+    logic [BATCH_WAIT_BITS-1:0] batch_wait;
+    wire protocol_failed = protocol_error || deferred_protocol_error;
+    wire codec_failed = codec_error || deferred_codec_error;
+    wire batch_stalled = batch_wait == BATCH_WAIT_BITS'(BATCH_STALL_CYCLES - 1);
     wire [11:0] footer_at = short_reply ? 12'(SHORT_REPLY_WORDS - 4) : 12'(PAYLOAD_WORDS);
     wire [13:0] payload_limit = {footer_at, 2'b00};
 
@@ -89,7 +98,8 @@ module avant_stream_mailbox #(
     wire trace_request = TRACE_BLOCK && rx_data[18] && rx_data[17:0] == 0;
     wire profile_available = profile_complete || profile_fault_latched;
     wire profile_request = PROFILE && profile_available && rx_data[19] && rx_data[18:0] == 0;
-    wire descriptor_ok = command_ok && rx_be == 4'hf && rx_data[31:22] == 0 &&
+    wire descriptor_ok = command_ok && rx_be == 4'hf && rx_data[31:23] == 0 &&
+                         (!rx_data[22] || (BATCH_INPUT && length != 0 && rx_data[20:16] == 0)) &&
                          (!rx_data[21] || (WORD_COUNT_INPUT && length != 0)) &&
                          (!rx_data[20] || SHORT_REPLY) &&
                          (!rx_data[19] || profile_request) &&
@@ -104,23 +114,21 @@ module avant_stream_mailbox #(
     wire retire_input_word = take_input && (input_at[1:0] == 3 || s_last);
     wire begin_input = state == DESCRIPTOR && receive && descriptor_ok && (length != 0 || rx_data[17]);
     wire take_output = m_valid && m_ready;
-    // Allow a longer wait for output once the decoder has the final input.
     wire wait_for_output = OUTPUT_IDLE_CYCLES != IDLE_CYCLES && awaiting_end && !more_input;
     wire idle_timeout = wait_for_output ? silent == IDLE_BITS'(OUTPUT_IDLE_CYCLES - 1) :
                                           silent == IDLE_BITS'(IDLE_CYCLES - 1);
-    wire service_done = protocol_error || codec_error || frame_done ||
+    wire service_done = protocol_failed || codec_failed || frame_done ||
                         output_count == payload_limit ||
-                        (EARLY_INPUT && short_reply && !input_last && !more_input) ||
-                        idle_timeout;
+                        (EARLY_INPUT && short_reply && !input_last && !more_input) || idle_timeout;
 
     assign rx_ready = !rst && (state == COMMAND || state == DESCRIPTOR || state == CAPTURE);
     assign codec_reset = !rst && state == RECOVER;
-    assign s_valid = !rst && codec_online && !protocol_error && !codec_error &&
+    assign s_valid = !rst && codec_online && !protocol_failed && !codec_failed &&
                      input_service && more_input && input_loaded;
     assign s_last = s_valid && input_last && input_at + 1'b1 == input_count;
     assign s_data = input_word[8*input_at[1:0]+:8];
-    assign m_ready = !rst && codec_online && !protocol_error && !codec_error &&
-                     state == RUN && !frame_done && !output_loaded && output_count < payload_limit;
+    assign m_ready = !rst && codec_online && !protocol_failed && !codec_failed &&
+                     state == RUN && !no_reply && !frame_done && !output_loaded && output_count < payload_limit;
     assign trace_index = tx_at[5:0] - 1'b1;
     assign profile_index = tx_at[4:0];
     assign tx_valid = !rst && ((state == RUN && output_loaded) || state == PAD ||
@@ -148,7 +156,7 @@ module avant_stream_mailbox #(
         // request arrives. Release the final partial group after capture.
         wire published = (fetch_at >> STAGING_GROUP_BITS) < (published_words >> STAGING_GROUP_BITS) ||
                          (state == RUN && fetch_at < published_words);
-        wire fetch_input = input_service && !protocol_error && !codec_error &&
+        wire fetch_input = input_service && !protocol_failed && !codec_failed &&
                            !fetched_valid && fetch_at < fetch_limit && published;
         assign load_input = input_service && fetched_valid && more_input &&
                             (!input_loaded || retire_input_word);
@@ -161,7 +169,7 @@ module avant_stream_mailbox #(
             if (load_input) input_word <= fetched_word;
         end
         always_ff @(posedge clk) begin
-            if (rst || begin_input || codec_error) begin
+            if (rst || begin_input || codec_failed) begin
                 fetched_valid <= 0;
                 fetch_at <= 0;
                 fetch_limit <= begin_input ? (INPUT_ADDR+1)'(rounded_length >> 2) : '0;
@@ -196,6 +204,13 @@ module avant_stream_mailbox #(
     end
 
     always_ff @(posedge clk) begin
+        if (rst || !no_reply || state != RUN || take_input || load_input)
+            batch_wait <= 0;
+        else if (!batch_stalled)
+            batch_wait <= batch_wait + 1'b1;
+    end
+
+    always_ff @(posedge clk) begin
         if (rst) begin
             state <= COMMAND;
             input_at <= 0;
@@ -210,7 +225,11 @@ module avant_stream_mailbox #(
             picture_bytes <= 0;
             awaiting_end <= 0;
             short_reply <= 0;
+            no_reply <= 0;
+            deferred_protocol_error <= 0;
+            deferred_codec_error <= 0;
         end else begin
+            if (no_reply && state == CAPTURE && codec_error) deferred_codec_error <= 1;
             if (send) tx_at <= tx_at + 1'b1;
             if (take_input) begin
                 input_at <= input_at + 1'b1;
@@ -231,7 +250,9 @@ module avant_stream_mailbox #(
                 DESCRIPTOR: if (receive) begin
                     protocol_error <= !descriptor_ok;
                     short_reply <= SHORT_REPLY && rx_data[20];
-                    keep_input <= descriptor_ok && length != 0;
+                    no_reply <= BATCH_INPUT && rx_data[22];
+                    keep_input <= descriptor_ok && length != 0 &&
+                                  (!BATCH_INPUT || (!deferred_protocol_error && !deferred_codec_error && !codec_error));
                     if (descriptor_ok && (length != 0 || rx_data[17])) begin
                         input_at <= 0;
                         input_count <= INPUT_BITS'(length);
@@ -256,6 +277,8 @@ module avant_stream_mailbox #(
                         flags <= {1'b0, codec_online, 3'b0};
                         state <= STATS;
                     end else if (descriptor_ok && rx_data[17]) begin
+                        deferred_protocol_error <= 0;
+                        deferred_codec_error <= 0;
                         state <= RECOVER;
                     end else begin
                         state <= RUN;
@@ -268,7 +291,17 @@ module avant_stream_mailbox #(
                     if (words_left == 1) state <= RUN;
                 end
                 RECOVER: if (codec_reset_done) state <= RUN;
-                RUN: begin
+                RUN: if (no_reply) begin
+                    // Drain the chunk without turning the FT601 bus around.
+                    // Keep any error until the host sends an explicit reset.
+                    if (!more_input || protocol_failed || codec_failed || !codec_online || batch_stalled) begin
+                        deferred_protocol_error <= protocol_failed || !codec_online || batch_stalled;
+                        deferred_codec_error <= codec_failed;
+                        input_at <= input_count;
+                        input_loaded <= 0;
+                        state <= COMMAND;
+                    end
+                end else begin
                     if (send) begin
                         output_word <= 0;
                         output_loaded <= 0;
@@ -292,8 +325,9 @@ module avant_stream_mailbox #(
                     if (service_done && !take_output && !take_input) begin
                         // Retire a full staged word on the RUN handshake. PAD
                         // sends any partial word, then zeroes to the footer.
-                        flags <= {protocol_error, codec_online, codec_error, more_input, frame_done};
-                        if (codec_error) begin
+                        flags <= {protocol_failed, codec_online, codec_failed,
+                                  more_input && !deferred_protocol_error && !deferred_codec_error, frame_done};
+                        if (codec_failed || deferred_protocol_error) begin
                             input_at <= input_count;
                             input_loaded <= 0;
                         end

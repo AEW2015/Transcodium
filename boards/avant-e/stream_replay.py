@@ -32,6 +32,7 @@ MAX_PICTURE = 5 * 1024 * 1024
 PRORES_CHUNK = 32768
 AV11_COMPACT_MAX_CHUNK = 262140
 AV11_WORD_COUNT = 1 << 21
+AV11_NO_REPLY = 1 << 22
 ROUTES = {"avc_hevc": b"HVC1", "prores_avc": b"AVC1", "prores_avc_fast": b"AVR1",
           "prores_av1_stream": b"AV11"}
 AV1_DECODERS = ("libdav1d", "libaom-av1")
@@ -101,11 +102,25 @@ def native_unpacker(path):
     return run
 
 
+def stream_request(payload, qualifiers):
+    if len(payload) > 0xffff:
+        if len(payload) % 4:
+            raise ValueError("AV11 word-count request is unaligned")
+        descriptor = len(payload) // 4 | AV11_WORD_COUNT
+    else:
+        descriptor = len(payload)
+    return struct.pack("<4sI", b"XFR1", descriptor | qualifiers) + payload + bytes(-len(payload) % 4)
+
+
 class Mailbox:
-    def __init__(self, backend, device, route, chunk=CHUNK, unpack=unpack_runs, *, compact_replies=False, full_output_drain=False):
+    def __init__(self, backend, device, route, chunk=CHUNK, unpack=unpack_runs, *,
+                 compact_replies=False, full_output_drain=False, batch_input=None):
         maximum = AV11_COMPACT_MAX_CHUNK if compact_replies and route == b"AV11" else 0xffff
         if not 1 <= chunk <= maximum:
             raise ValueError("Stream chunk exceeds the selected descriptor mode")
+        if batch_input is not None and (batch_input not in ("aggregate", "separate") or
+                                        route != b"AV11" or not compact_replies):
+            raise ValueError("Input batching requires compact AV11 replies")
         self.backend = backend
         self.device = device
         self.route = route
@@ -113,27 +128,37 @@ class Mailbox:
         self.unpack = unpack
         self.compact_replies = compact_replies
         self.full_output_drain = full_output_drain
+        self.batch_input = batch_input
         self.sequence = None
         self.exchanges = 0
         self.last_wire_bytes = 0
         self.last_payload_windows = 0
 
-    def exchange(self, payload=b"", *, last=False, reset=False, trace=False, profile=False, timing=None, full_reply=False):
+    def exchange(self, payload=b"", *, last=False, reset=False, trace=False, profile=False,
+                 timing=None, full_reply=False, prefix=()):
         controls = sum((reset, trace, profile))
         if len(payload) > self.chunk or (last and not payload) or (controls and payload) or controls > 1:
             raise ValueError("Invalid stream request")
-        if len(payload) > 0xffff:
-            if len(payload) % 4:
-                raise ValueError("AV11 word-count request is unaligned")
-            descriptor = len(payload) // 4 | AV11_WORD_COUNT
-        else:
-            descriptor = len(payload)
-        descriptor |= (LAST if last else 0) | (RESET if reset else 0)
-        descriptor |= (TRACE if trace else 0) | (PROFILE if profile else 0)
+        qualifiers = (LAST if last else 0) | (RESET if reset else 0)
+        qualifiers |= (TRACE if trace else 0) | (PROFILE if profile else 0)
         reply_size = SHORT_REPLY if self.compact_replies and not controls and not full_reply else REPLY
         if reply_size == SHORT_REPLY:
-            descriptor |= SHORT
-        request = struct.pack("<4sI", b"XFR1", descriptor) + payload + bytes(-len(payload) % 4)
+            qualifiers |= SHORT
+        request = stream_request(payload, qualifiers)
+        if prefix:
+            if not self.batch_input or not last or controls:
+                raise ValueError("Batched input must end in a checked picture request")
+            if self.batch_input == "separate":
+                for part in prefix:
+                    start = time.monotonic_ns() if timing is not None else 0
+                    status, transferred = self.backend.write(self.device, part, 3000)
+                    if (status, transferred) != (0, len(part)):
+                        raise RuntimeError(f"FT601 batch write status {status}, transferred {transferred}/{len(part)} bytes")
+                    if timing is not None:
+                        timing.phases.extend((time.monotonic_ns() - start, 0))
+                        timing.request_bytes += transferred
+            else:
+                request = b"".join((*prefix, request))
         reply = transact(self.backend, self.device, request, reply_size,
                          phase_times=timing.phases if timing is not None else None)
         if timing is not None:
@@ -172,6 +197,7 @@ class Mailbox:
         pending = False
         payload_windows = 0
         result = bytearray()
+        prefix = []
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
             length = 0 if pending else min(len(source) - at, self.chunk)
@@ -180,8 +206,13 @@ class Mailbox:
                 length &= ~3
             chunk = source[at:at + length]
             at += len(chunk)
-            flags, payload = self.exchange(chunk, last=bool(chunk) and at == len(source), timing=timing,
+            last = bool(chunk) and at == len(source)
+            if self.batch_input and chunk and not last:
+                prefix.append(stream_request(chunk, AV11_NO_REPLY))
+                continue
+            flags, payload = self.exchange(chunk, last=last, timing=timing, prefix=prefix,
                                            full_reply=self.full_output_drain and bool(result))
+            prefix.clear()
             result.extend(payload)
             payload_windows += bool(payload)
             if len(result) > (3 * MAX_PICTURE if self.route == b"AVR1" else MAX_PICTURE):
@@ -259,6 +290,8 @@ def main():
                         help="use 1 KiB picture replies on the fast-ingress AV11 image")
     parser.add_argument("--full-output-drain", action="store_true",
                         help="switch to 16 KiB replies once a picture starts returning data")
+    parser.add_argument("--batch-input", choices=("aggregate", "separate"),
+                        help="use silent intermediate chunks on an AV11 batched burst image")
     parser.add_argument("--observe-host", action="store_true",
                         help="include host release, FT601, unpack and capture timing in replay JSON")
     parser.add_argument("--device-profile", action="store_true",
@@ -268,6 +301,8 @@ def main():
     av1 = args.codec == "prores_av1_stream"
     if args.full_output_drain and not args.compact_replies:
         parser.error("--full-output-drain requires --compact-replies")
+    if args.batch_input and not args.compact_replies:
+        parser.error("--batch-input requires --compact-replies")
     if args.compact_replies and not av1:
         parser.error("--compact-replies requires prores_av1_stream")
     if args.compact_replies:
@@ -316,7 +351,8 @@ def main():
         session.open()
         try:
             mailbox = Mailbox(backend, session.device, ROUTES[args.codec], chunk, unpack,
-                              compact_replies=args.compact_replies, full_output_drain=args.full_output_drain)
+                              compact_replies=args.compact_replies, full_output_drain=args.full_output_drain,
+                              batch_input=args.batch_input)
             deadline = time.monotonic() + 8
             while True:
                 flags, _ = mailbox.exchange()

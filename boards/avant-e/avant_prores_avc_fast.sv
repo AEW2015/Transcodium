@@ -9,7 +9,8 @@ module avant_prores_avc_fast #(
     parameter bit PRORES_AV1_BUFFERED3_DIAG = 0,
     parameter bit PRORES_AV1_FAST_INGRESS = 0,
     parameter bit PRORES_AV1_BURST = 0,
-    parameter bit PRORES_AV1_BURST_REGISTERED_READ = 0
+    parameter bit PRORES_AV1_BURST_REGISTERED_READ = 0,
+    parameter bit PRORES_AV1_BURST_BATCH = 0
 ) (
     input wire clk125, reset_n,
     input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
@@ -17,7 +18,8 @@ module avant_prores_avc_fast #(
     inout wire [3:0] ft601_be,
     output wire ft601_oe_n, ft601_rd_n, ft601_wr_n, ft601_siwu_n, ft601_reset_n
 );
-    localparam bit BURST = PRORES_AV1_BURST || PRORES_AV1_BURST_REGISTERED_READ;
+    localparam bit REGISTER_BURST = PRORES_AV1_BURST_REGISTERED_READ || PRORES_AV1_BURST_BATCH;
+    localparam bit BURST = PRORES_AV1_BURST || REGISTER_BURST;
     (* syn_keep = 1 *) wire sys_clk;
     wire pll_locked;
     wire reset_request = !reset_n || !pll_locked;
@@ -51,7 +53,7 @@ module avant_prores_avc_fast #(
     wire [3:0] rx_be;
     if (PRORES_AV1_FAST_INGRESS || BURST) begin : fast_receive
         avant_usb_rx_fifo #(
-            .WIDTH(36), .DEPTH(16), .REGISTER_OUTPUT(PRORES_AV1_BURST_REGISTERED_READ)
+            .WIDTH(36), .DEPTH(16), .REGISTER_OUTPUT(REGISTER_BURST)
         ) usb_receive_fifo (
             .wclk(ft601_clk), .wrst(ft_reset), .wvalid(ft_rx_v), .wready(ft_rx_r), .wdata({ft_rx_be, ft_rx_data}),
             .rclk(sys_clk), .rrst(rst), .rvalid(rx_valid), .rready(rx_ready), .rdata({rx_be, rx_data})
@@ -64,7 +66,7 @@ module avant_prores_avc_fast #(
     end
     if (BURST) begin : fast_transmit
         avant_usb_rx_fifo #(
-            .WIDTH(33), .DEPTH(16), .REGISTER_OUTPUT(PRORES_AV1_BURST_REGISTERED_READ)
+            .WIDTH(33), .DEPTH(16), .REGISTER_OUTPUT(REGISTER_BURST)
         ) usb_transmit_fifo (
             .wclk(sys_clk), .wrst(rst), .wvalid(tx_valid), .wready(tx_ready), .wdata({tx_last, tx_data}),
             .rclk(ft601_clk), .rrst(ft_reset), .rvalid(ft_tx_v), .rready(ft_tx_r), .rdata({ft_tx_last, ft_tx_data})
@@ -80,7 +82,8 @@ module avant_prores_avc_fast #(
         .AVC_WIDE(AVC_WIDE), .AVC_PROFILE_LANES(AVC_PROFILE_LANES),
         .SUPERSPEED(SUPERSPEED), .PRORES_AV1(PRORES_AV1), .PRORES_AV1_SUPERSPEED(PRORES_AV1_SUPERSPEED),
         .PRORES_AV1_BUFFERED3(PRORES_AV1_BUFFERED3), .PRORES_AV1_BUFFERED3_DIAG(PRORES_AV1_BUFFERED3_DIAG),
-        .PRORES_AV1_FAST_INGRESS(PRORES_AV1_FAST_INGRESS), .PRORES_AV1_BURST(BURST)
+        .PRORES_AV1_FAST_INGRESS(PRORES_AV1_FAST_INGRESS), .PRORES_AV1_BURST(BURST),
+        .PRORES_AV1_BURST_BATCH(PRORES_AV1_BURST_BATCH)
     ) stream (
         .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
         .tx_valid, .tx_ready, .tx_data, .tx_last
@@ -96,7 +99,8 @@ module avant_prores_stream #(
     parameter bit PRORES_AV1_BUFFERED3 = 0,
     parameter bit PRORES_AV1_BUFFERED3_DIAG = 0,
     parameter bit PRORES_AV1_FAST_INGRESS = 0,
-    parameter bit PRORES_AV1_BURST = 0
+    parameter bit PRORES_AV1_BURST = 0,
+    parameter bit PRORES_AV1_BURST_BATCH = 0
 ) (
     input wire clk, rst,
     input wire rx_valid,
@@ -115,7 +119,8 @@ module avant_prores_stream #(
     wire [31:0] trace_word;
     wire [1:0] trace_seen;
     localparam bit AV1_DIAG = PRORES_AV1_BUFFERED3_DIAG;
-    localparam bit FAST_TRANSPORT = PRORES_AV1_FAST_INGRESS || PRORES_AV1_BURST;
+    localparam bit BURST = PRORES_AV1_BURST || PRORES_AV1_BURST_BATCH;
+    localparam bit FAST_TRANSPORT = PRORES_AV1_FAST_INGRESS || BURST;
     localparam bit BUFFERED_AV1 = PRORES_AV1_BUFFERED3 || AV1_DIAG || FAST_TRANSPORT;
     localparam bit AV1 = PRORES_AV1 || PRORES_AV1_SUPERSPEED || BUFFERED_AV1;
     localparam bit PROFILE_AVC = !AV1 && AVC_PROFILE_LANES != 0;
@@ -133,12 +138,13 @@ module avant_prores_stream #(
     wire [8:0][31:0] stage_trace;
     avant_stream_mailbox #(
         .ROUTE(AV1 ? 32'h31315641 : 32'h31525641), // AV11 / AVR1
-        .INPUT_BYTES(PRORES_AV1_BURST ? 262140 : 32768),
+        .INPUT_BYTES(BURST ? 262140 : 32768),
         .TRACE_BLOCK(WIDE), .PROFILE(PROFILE || AV1_DIAG), .PROFILE_WORDS(AV1_DIAG ? 30 : 10),
         .USB_PACKET_WORDS(SUPERSPEED || PRORES_AV1_SUPERSPEED || BUFFERED_AV1 ? 256 : 128),
+        .OUTPUT_IDLE_CYCLES(BURST ? 131072 : 4096),
         .MAX_PICTURE_BYTES(AV1 ? 5*1024*1024 : 0), .SHORT_REPLY(FAST_TRANSPORT),
-        .OUTPUT_IDLE_CYCLES(PRORES_AV1_BURST ? 131072 : 4096),
-        .EARLY_INPUT(FAST_TRANSPORT), .WORD_COUNT_INPUT(PRORES_AV1_BURST), .PREFETCH_INPUT(PRORES_AV1_BURST)
+        .EARLY_INPUT(FAST_TRANSPORT), .WORD_COUNT_INPUT(BURST), .PREFETCH_INPUT(BURST),
+        .BATCH_INPUT(PRORES_AV1_BURST_BATCH)
     ) stream_mailbox (
         .clk, .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
         .tx_valid, .tx_ready, .tx_data, .tx_last, .codec_online(1'b1),

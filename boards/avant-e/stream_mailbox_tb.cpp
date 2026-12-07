@@ -28,6 +28,7 @@ constexpr unsigned input_capacity = 8192;
 constexpr unsigned payload_bytes = (reply_words - 4) * 4;
 constexpr uint32_t short_window = 1u << 20;
 constexpr uint32_t word_mode = 1u << 21;
+constexpr uint32_t no_reply = 1u << 22;
 #if defined(WORD_COUNT_128K_MAILBOX_TEST) || defined(WORD_COUNT_256K_MAILBOX_TEST)
 constexpr bool word_mode_test = true;
 #else
@@ -35,7 +36,20 @@ constexpr bool word_mode_test = false;
 #endif
 constexpr uint32_t route = 0x31435648;
 constexpr uint32_t command = 0x31524658;
-constexpr unsigned end = 1, pending = 2, online = 8, rejected = 16;
+constexpr unsigned end = 1, pending = 2, codec_error = 4, online = 8, rejected = 16;
+
+void append_request(std::vector<uint32_t>& words, const std::vector<uint8_t>& input, uint32_t qualifiers) {
+    if (input.size() > 65535 && (!word_mode_test || input.size() % 4))
+        throw std::runtime_error("invalid word-count test request");
+    const uint32_t length = input.size() > 65535
+        ? uint32_t(input.size() / 4) | word_mode
+        : uint32_t(input.size());
+    words.insert(words.end(), {command, length | qualifiers});
+    for (unsigned i = 0; i < input.size(); ++i) {
+        if (i % 4 == 0) words.push_back(0);
+        words.back() |= uint32_t(input[i]) << (8 * (i % 4));
+    }
+}
 
 struct Response {
     unsigned flags;
@@ -49,6 +63,9 @@ struct Bench {
     unsigned copies = 0;
     uint8_t output_byte = 0;
     bool last_byte = false;
+    bool hold_input = false;
+    bool arm_codec_error = false;
+    bool transient_error = false;
 #ifdef PICTURE_LIMIT_MAILBOX_TEST
     bool buffer_picture = false;
     bool draining = false;
@@ -78,25 +95,18 @@ struct Bench {
         dut.rst = 0;
     }
 
-    Response request(const std::vector<uint8_t>& input, uint32_t qualifiers = 0) {
+    Response request(const std::vector<uint8_t>& input, uint32_t qualifiers = 0,
+                     std::vector<uint32_t> words = {}) {
         const unsigned window_words = qualifiers & short_window ? 256 : reply_words;
         const unsigned window_payload = (window_words - 4) * 4;
-        if (input.size() > 65535 && (!word_mode_test || input.size() % 4))
-            throw std::runtime_error("invalid word-count test request");
-        const uint32_t length = input.size() > 65535
-            ? uint32_t(input.size() / 4) | word_mode
-            : uint32_t(input.size());
-        std::vector<uint32_t> words{command, length | qualifiers};
-        for (unsigned i = 0; i < input.size(); ++i) {
-            if (i % 4 == 0) words.push_back(0);
-            words.back() |= uint32_t(input[i]) << (8 * (i % 4));
-        }
+        const bool batched = !words.empty();
+        append_request(words, input, qualifiers);
         std::vector<uint32_t> reply;
         unsigned sent = 0;
         bool offered = false, held = false;
         uint32_t held_word = 0;
         bool held_last = false;
-        for (unsigned steps = 0; steps < 250000 + 6*input.size() && reply.size() < window_words; ++steps, ++cycle) {
+        for (unsigned steps = 0; steps < 250000 + 24*words.size() && reply.size() < window_words; ++steps, ++cycle) {
             dut.rx_valid = sent < words.size() && (offered || cycle % 7 != 2);
             dut.rx_data = sent < words.size() ? words[sent] : 0;
             dut.rx_be = 15;
@@ -104,6 +114,8 @@ struct Bench {
             dut.tx_ready = sent == words.size() && cycle % 11 != 3;
             dut.s_ready = copies == 0 && cycle % 5 != 1;
             dut.m_valid = copies != 0;
+            dut.codec_error = transient_error;
+            transient_error = false;
             dut.m_last = last_byte && copies == 1;
             dut.m_data = output_byte;
 #ifdef PICTURE_LIMIT_MAILBOX_TEST
@@ -114,12 +126,19 @@ struct Bench {
                 dut.m_data = draining ? buffered[read_at] : 0;
             }
 #endif
+            if (hold_input) dut.s_ready = 0;
             dut.eval();
             dut.codec_reset_done = dut.codec_reset;
             dut.trace_seen = 3;
             dut.trace_word = 0xaabbcc00 | dut.trace_index;
             dut.profile_word = 0xaabbdd00 | dut.profile_index;
             dut.eval();
+            if (batched && sent < words.size() && (dut.tx_valid || dut.m_ready))
+                throw std::runtime_error("silent input turned around the reply interface");
+            if (arm_codec_error && dut.s_valid && dut.s_ready) {
+                arm_codec_error = false;
+                transient_error = true;
+            }
             if (held && (!dut.tx_valid || dut.tx_data != held_word || bool(dut.tx_last) != held_last))
                 throw std::runtime_error("reply changed while stalled");
             held = dut.tx_valid && !dut.tx_ready;
@@ -325,6 +344,59 @@ int main() try {
     }
     if (compact_output.flags != (online | end) || compact_output.data != compact_expected)
         throw std::runtime_error("compact output changed staged word order or unaligned bytes");
+#endif
+#ifdef BATCH_MAILBOX_TEST
+    // Two silent chunks and a checked full reply, with an unaligned end.
+    std::vector<uint32_t> batch;
+    const std::vector<uint8_t> silent{1, 2, 3, 4, 5, 6, 7};
+    append_request(batch, silent, no_reply);
+    append_request(batch, silent, no_reply);
+    const auto combined = bench.request(short_input, 1u << 16, batch);
+    auto combined_input = silent;
+    combined_input.insert(combined_input.end(), silent.begin(), silent.end());
+    combined_input.insert(combined_input.end(), short_input.begin(), short_input.end());
+    if (combined.flags != (online | end) || combined.data != triple(combined_input))
+        throw std::runtime_error("batched input changed codec byte order or length");
+
+    // A bad middle length is drained, later silent chunks produce no reply,
+    // and only the checked final request may return the deferred error.
+    batch.clear();
+    append_request(batch, silent, no_reply);
+    append_request(batch, std::vector<uint8_t>(input_capacity + 4, 0xcc), no_reply);
+    append_request(batch, silent, no_reply);
+    const auto bad_length = bench.request(short_input, short_window | (1u << 16), batch);
+    if (bad_length.flags != (online | rejected) || !bad_length.data.empty())
+        throw std::runtime_error("malformed silent chunk did not report a deferred protocol error");
+    const auto reset_after_protocol = bench.request({}, 1u << 17);
+    if (reset_after_protocol.flags != online || !reset_after_protocol.data.empty())
+        throw std::runtime_error("reset after batched protocol error failed");
+
+    // Deassert the fake decoder error before the silent descriptor drains.
+    // The checked command must still see the saved one-cycle error.
+    batch.clear();
+    append_request(batch, std::vector<uint8_t>(1025, 0xaa), no_reply);
+    bench.arm_codec_error = true;
+    const auto bad_codec = bench.request(short_input, short_window | (1u << 16), batch);
+    if (bad_codec.flags != (online | codec_error) || !bad_codec.data.empty())
+        throw std::runtime_error("silent chunk lost a transient codec error");
+    const auto reset_after_codec = bench.request({}, 1u << 17);
+    if (reset_after_codec.flags != online || !reset_after_codec.data.empty())
+        throw std::runtime_error("reset after batched codec error failed");
+
+    // An unresponsive codec must not wedge the interface before the final
+    // checked command can read the deferred failure and reset the route.
+    batch.clear();
+    append_request(batch, silent, no_reply);
+    bench.hold_input = true;
+    const auto stalled = bench.request(short_input, short_window | (1u << 16), batch);
+    bench.hold_input = false;
+    if (stalled.flags != (online | rejected) || !stalled.data.empty())
+        throw std::runtime_error("silent chunk stalled without reporting a deferred protocol error");
+    const auto reset_after_stall = bench.request({}, 1u << 17);
+    const auto after_stall = bench.request(short_input, 1u << 16);
+    if (reset_after_stall.flags != online || !reset_after_stall.data.empty() ||
+        after_stall.flags != (online | end) || after_stall.data != triple(short_input))
+        throw std::runtime_error("checked input did not recover after a silent chunk stalled");
 #endif
 #endif
     std::cout << "AVANT_STREAM_MAILBOX_PASS\n";

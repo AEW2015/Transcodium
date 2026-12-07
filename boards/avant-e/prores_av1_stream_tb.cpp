@@ -23,6 +23,20 @@ constexpr uint32_t route = 0x31315641; // AV11
 constexpr unsigned end = 1, pending = 2, codec_error = 4, online = 8;
 constexpr uint32_t last = 1u << 16, reset = 1u << 17;
 constexpr uint32_t word_count = 1u << 21;
+constexpr uint32_t no_reply = 1u << 22;
+
+void append_request(std::vector<uint32_t>& words, const std::vector<uint8_t>& bytes, uint32_t qualifiers) {
+    if (bytes.size() > 65535 && bytes.size() % 4)
+        throw std::runtime_error("AV11 word-count request is unaligned");
+    const uint32_t encoded_length = bytes.size() > 65535
+        ? uint32_t(bytes.size() / 4) | word_count
+        : uint32_t(bytes.size());
+    words.insert(words.end(), {command, encoded_length | qualifiers});
+    for (size_t i = 0; i < bytes.size(); ++i) {
+        if (i % 4 == 0) words.push_back(0);
+        words.back() |= uint32_t(bytes[i]) << (8 * (i % 4));
+    }
+}
 
 size_t request_chunk_bytes() {
     if (const char* configured = std::getenv("AVANT_AV11_CHUNK")) {
@@ -86,6 +100,7 @@ struct Bench {
     const bool fast_rx_link = std::getenv("AVANT_AV11_FAST_LINK") != nullptr;
     const bool fast_tx_link = std::getenv("AVANT_AV11_FAST_TX") != nullptr;
     const bool full_output_drain = std::getenv("AVANT_AV11_FULL_OUTPUT_DRAIN") != nullptr;
+    const bool batch_input = std::getenv("AVANT_AV11_BATCH_INPUT") != nullptr;
     uint64_t cycles = 0;
     uint32_t sequence = 0;
 
@@ -107,7 +122,8 @@ struct Bench {
         dut.rst = 0;
     }
 
-    Reply request(const std::vector<uint8_t>& bytes, uint32_t qualifiers = 0) {
+    Reply request(const std::vector<uint8_t>& bytes, uint32_t qualifiers = 0,
+                  std::vector<uint32_t> words = {}) {
         const size_t reply_words = qualifiers & compact ? compact_reply_words : full_reply_words;
         const size_t payload_bytes = (reply_words - 4) * 4;
         if (slow_link || fast_rx_link) {
@@ -116,20 +132,13 @@ struct Bench {
             dut.tx_ready = 0;
             for (unsigned idle = 0; idle < 3000; ++idle) tick();
         }
-        if (bytes.size() > 65535 && bytes.size() % 4)
-            throw std::runtime_error("AV11 word-count request is unaligned");
-        const uint32_t encoded_length = bytes.size() > 65535
-            ? uint32_t(bytes.size() / 4) | word_count
-            : uint32_t(bytes.size());
-        std::vector<uint32_t> words{command, encoded_length | qualifiers};
-        for (size_t i = 0; i < bytes.size(); ++i) {
-            if (i % 4 == 0) words.push_back(0);
-            words.back() |= uint32_t(bytes[i]) << (8 * (i % 4));
-        }
+        const bool batched = !words.empty();
+        append_request(words, bytes, qualifiers);
         std::vector<uint32_t> reply;
         size_t sent = 0;
         bool offered = false;
-        const uint64_t deadline = cycles + (bytes.size() > default_chunk_bytes ? 6000000 : 2000000);
+        const uint64_t deadline = cycles +
+            (batched ? 20000000 : bytes.size() > default_chunk_bytes ? 6000000 : 2000000);
         while (cycles < deadline && reply.size() < reply_words) {
             const bool rx_slot = fast_rx_link ? cycles % 3 != 2 :
                                  slow_link ? cycles % 11 == 2 : cycles % 7 != 2;
@@ -141,6 +150,8 @@ struct Bench {
             // The host starts the reply read after writing the entire request.
             dut.tx_ready = sent == words.size() && tx_slot;
             dut.eval();
+            if (batched && sent < words.size() && dut.tx_valid)
+                throw std::runtime_error("silent AV11 request produced a premature reply");
             offered = dut.rx_valid && !dut.rx_ready;
             if (dut.rx_valid && dut.rx_ready) ++sent;
             if (dut.tx_valid && dut.tx_ready) {
@@ -257,17 +268,25 @@ struct Bench {
         size_t at = 0, output_windows = 0;
         bool input_pending = false;
         std::vector<uint8_t> result;
+        std::vector<uint32_t> batch;
         while (cycles < deadline) {
             size_t length = input_pending ? 0 : std::min(source.size() - at, chunk_bytes);
             // Keep a final one-to-three-byte tail in byte-count mode.
             if (length > 65535) length &= ~size_t{3};
             const size_t next = at + length;
             const bool last_request = next == source.size() && next != at;
+            if (batch_input && length && !last_request) {
+                append_request(batch, {source.begin() + at, source.begin() + next}, no_reply);
+                at = next;
+                continue;
+            }
             uint32_t qualifiers = last_request ? last : 0;
 #ifdef AV11_COMPACT_TEST
             if (!full_output_drain || result.empty()) qualifiers |= compact;
 #endif
-            const auto reply = request({source.begin() + at, source.begin() + next}, qualifiers);
+            const auto reply = request({source.begin() + at, source.begin() + next}, qualifiers,
+                                       std::move(batch));
+            batch.clear();
             at = next;
             if (!(reply.flags & online) || reply.flags & ~(end | pending | codec_error | online))
                 throw std::runtime_error("invalid AV11 status " + std::to_string(reply.flags));
