@@ -1,7 +1,12 @@
 // Spatial HEVC -> AV1 plus two external UHD I420 surfaces. Codec and AXI
 // master share clk. rst is shared with the AXI slave, flush is session-local.
-module uhd_ddr_transcode (
-    input logic clk, rst, flush, memory_ready,
+module uhd_ddr_transcode #(
+    parameter logic [32:0] BASE0=33'h100000000,
+    parameter logic [32:0] BASE1=33'h101000000,
+    parameter bit WRITE_BURSTS=0, PROFILE=0
+) (
+    input logic clk, rst, flush, memory_ready, four_beats,
+    output wire [159:0] perf,
     input logic s_valid, s_last, input logic [7:0] s_data, output logic s_ready,
     output logic byte_valid, byte_last, output logic [7:0] byte_data, input logic byte_ready,
     output logic done_valid, input logic done_ready, output logic [7:0] status,
@@ -39,11 +44,42 @@ module uhd_ddr_transcode (
     assign observed_ref_wait=external_ref_ready && !external_ref_valid;
     assign observed_write_wait=external_write_valid && !external_write_ready;
     assign observed_ref_sample=external_ref_sample;
-    assign arid=0; assign awid=0; assign awlen=0;
-    assign arsize=5; assign awsize=5; assign arburst=1; assign awburst=1; assign wlast=1;
+    assign arid=0; assign awid=0;
+    assign arsize=5; assign awsize=5; assign arburst=1; assign awburst=1;
     assign arlock=0; assign awlock=0; assign arqos=0; assign awqos=0;
     assign arprot=0; assign awprot=0; assign aruser=0; assign awuser=0;
-    uhd_surface_axi surfaces (.*);
+    uhd_surface_axi #(.BASE0(BASE0), .BASE1(BASE1), .WRITE_BURSTS(WRITE_BURSTS)) surfaces (.*);
+    if (PROFILE) begin : profile
+        logic active;
+        logic [31:0] cycles, read_wait, write_wait, drain_wait, write_bursts;
+        assign perf = {write_bursts, drain_wait, write_wait, read_wait, cycles};
+        always_ff @(posedge clk) begin
+            if (rst || flush) begin
+                active <= 0;
+                cycles <= 0;
+                read_wait <= 0;
+                write_wait <= 0;
+                drain_wait <= 0;
+                write_bursts <= 0;
+            end else if (!active && au_start) begin
+                active <= 1;
+                cycles <= 1;
+                read_wait <= 0;
+                write_wait <= 0;
+                drain_wait <= 0;
+                write_bursts <= 0;
+            end else if (active && done_valid) active <= 0;
+            else if (active) begin
+                cycles <= cycles + 1'b1;
+                if (observed_ref_wait) read_wait <= read_wait + 1'b1;
+                if (observed_write_wait) write_wait <= write_wait + 1'b1;
+                if (codec_done_valid && !bus_idle) drain_wait <= drain_wait + 1'b1;
+                if (awvalid && awready) write_bursts <= write_bursts + 1'b1;
+            end
+        end
+    end else begin : no_profile
+        assign perf = 0;
+    end
     uhd_transcode #(.PLANAR_BYTES(8), .SPATIAL_CTU(1)) codec (
         .clk,.rst(codec_reset),.s_valid(s_valid && session_active),.s_last,.s_data,.s_ready(codec_s_ready),
         .byte_valid(codec_byte_valid),.byte_last(codec_byte_last),.byte_data,.byte_ready(byte_ready && session_active),

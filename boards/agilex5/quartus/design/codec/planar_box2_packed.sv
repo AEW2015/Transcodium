@@ -37,7 +37,7 @@ module planar_box2_packed #(
     logic [PAIR_BITS:0] queue [FIFO_DEPTH], read_word;
     logic [FIFO_LOG2-1:0] read_pos, write_pos;
     logic [FIFO_LOG2:0] queued;
-    logic full, push, pop, word_valid, upper_half;
+    logic full, push, pop, word_valid, upper_half, empty_write;
     assign full = queued == (FIFO_LOG2+1)'(FIFO_DEPTH);
     assign advance = !stage_valid || !full;
     assign in_ready = !rst && advance;
@@ -52,7 +52,10 @@ module planar_box2_packed #(
         assign vertically_averaged[8*lane+:8] = rounded[9:2];
     end
     assign push = !rst && stage_valid && !full;
-    assign pop = !rst && queued != 0 && (!word_valid || (out_ready && upper_half));
+    // An inferred RAM can prefetch with its read port enabled on the first
+    // write into an empty queue. Allow one cycle to reread that address
+    // after the write before using the registered RAM output.
+    assign pop = !rst && queued != 0 && !empty_write && (!word_valid || (out_ready && upper_half));
     assign out_valid = !rst && word_valid;
     assign out_pixel = upper_half ? read_word[PAIR_BITS-1:OUTPUT_BITS] : read_word[OUTPUT_BITS-1:0];
     assign out_last = out_valid && upper_half && read_word[PAIR_BITS];
@@ -78,9 +81,11 @@ module planar_box2_packed #(
             read_pos <= 0;
             write_pos <= 0;
             queued <= 0;
+            empty_write <= 0;
             word_valid <= 0;
             upper_half <= 0;
         end else begin
+            empty_write <= push && queued == 0;
             if (advance) begin
                 stage_valid <= accepted && y[0];
                 stage_last <= last_x && last_y && plane == 2;

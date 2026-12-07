@@ -49,7 +49,8 @@ module hevc_cabac (
     logic [8:0] range, offset;
     logic [8:0] low_range, range_lps;
     logic [8:0] decision_range;
-    logic [31:0] lps_row;
+    (* syn_romstyle = "logic" *) logic [31:0] lps_row;
+    (* syn_romstyle = "logic" *) wire [5:0] next_lps = NEXT_LPS[cmd_probability];
     logic [9:0] bypass_offset;
     logic is_lps, terminated;
 
@@ -103,7 +104,7 @@ module hevc_cabac (
                             bin_data <= cmd_mps ^ is_lps;
                             if (is_lps) begin
                                 offset <= offset - low_range;
-                                bin_probability <= NEXT_LPS[cmd_probability];
+                                bin_probability <= next_lps;
                                 if (cmd_probability == 0) bin_mps <= !cmd_mps;
                             end else if (cmd_probability < 62)
                                 bin_probability <= cmd_probability + 1'b1;

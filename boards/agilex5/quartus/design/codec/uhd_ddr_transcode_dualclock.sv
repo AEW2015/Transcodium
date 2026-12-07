@@ -40,12 +40,14 @@ module uhd_ddr_transcode_dualclock (
         ready_memory_qualified<=memory_ready && !memory_rst;
     altera_std_synchronizer_nocut #(.depth(3)) cal_sync (
         .clk,.reset_n(!codec_rst),.din(ready_memory_qualified),.dout(ready_codec));
+    assign awlen=0;
+    assign wlast=1;
     uhd_ddr_transcode codec_and_surfaces (
-        .rst(codec_rst),.memory_ready(ready_codec),
+        .rst(codec_rst),.memory_ready(ready_codec),.four_beats(1'b0),.perf(),
         .arvalid(c_arvalid),.arready(c_arready),.araddr(c_araddr),.arlen(c_arlen),
         .rvalid(c_rvalid),.rlast(c_rlast),.rready(c_rready),.rresp(c_rresp),.rid(c_rid),.rdata(c_rdata),
-        .awvalid(c_awvalid),.awready(c_awready),.awaddr(c_awaddr),
-        .wvalid(c_wvalid),.wready(c_wready),.wdata(c_wdata),.wstrb(c_wstrb),
+        .awvalid(c_awvalid),.awready(c_awready),.awaddr(c_awaddr),.awlen(),
+        .wvalid(c_wvalid),.wready(c_wready),.wdata(c_wdata),.wstrb(c_wstrb),.wlast(),
         .bvalid(c_bvalid),.bready(c_bready),.bresp(c_bresp),.bid(c_bid),.*
     );
     surface_axi_clock_bridge bridge (.codec_clk(clk),.*);

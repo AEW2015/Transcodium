@@ -7,7 +7,8 @@ module prores_packet_decode_split #(
     parameter int BUFFER_BYTES = 8192,
     parameter bit INTERLEAVED_IDCT = 0,
     parameter bit READ_CLEAR = 0,
-    parameter bit STREAM_CAPTURE = 0
+    parameter bit STREAM_CAPTURE = 0,
+    parameter bit DIRECT_STREAM = 0
 ) (
     input logic clk, reset,
     input logic in_valid, in_last,
@@ -133,7 +134,8 @@ module prores_packet_decode_split #(
     for (genvar lane = 0; lane < LANES; lane++) begin : worker
         wire slice_t desc = slice_t'(lane_desc[lane]);
         prores_buffered_coeff_slice #(
-            .BUFFER_BYTES(BUFFER_BYTES), .READ_CLEAR(READ_CLEAR), .STREAM_CAPTURE(STREAM_CAPTURE)
+            .BUFFER_BYTES(BUFFER_BYTES), .READ_CLEAR(READ_CLEAR),
+            .STREAM_CAPTURE(STREAM_CAPTURE), .DIRECT_STREAM(DIRECT_STREAM)
         ) entropy (
             .clk, .reset(sub_reset), .start_valid(lane_start_valid[lane]), .start_ready(lane_start_ready[lane]),
             .start_bank(lane_bank[lane]), .mb_width(desc.mb_width),

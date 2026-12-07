@@ -5,7 +5,8 @@
 module hevc_natural_scale_encode_axi #(
     parameter logic [63:0] FRAME_BASE = 64'd0,
     parameter int READ_BURST_BEATS = 16,
-    parameter int QUEUE_DEPTH = 128
+    parameter int QUEUE_DEPTH = 128,
+    parameter bit PROFILE = 0, PRELOAD_CONTEXTS = 1
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -27,6 +28,7 @@ module hevc_natural_scale_encode_axi #(
     output logic [31:0] decoded_data,
     output logic scaled_accept,
     output logic [15:0] scaled_data,
+    output wire [73:0] perf,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARVALID" *)
     output logic arvalid,
@@ -111,13 +113,14 @@ module hevc_natural_scale_encode_axi #(
     hevc_ip_surface_axi #(
         .WIDTH(3840), .HEIGHT(2160), .Y_PITCH(4096), .C_PITCH(2048),
         .SLOT_STRIDE(16*1024*1024), .PACKET_CAPACITY(196608),
-        .READ_BURST_BEATS(READ_BURST_BEATS), .QUEUE_DEPTH(QUEUE_DEPTH), .FRAME_BASE(FRAME_BASE)
+        .READ_BURST_BEATS(READ_BURST_BEATS), .QUEUE_DEPTH(QUEUE_DEPTH), .FRAME_BASE(FRAME_BASE),
+        .PROFILE(PROFILE), .PRELOAD_CONTEXTS(PRELOAD_CONTEXTS)
     ) decode (
         .clk, .reset, .soft_reset, .soft_reset_done, .in_valid, .in_last, .in_data, .in_ready,
         .info_valid, .info_supported, .info_ready(1'b1),
         .pixel_valid, .pixel_uv(), .pixel_last(decoded_last), .pixel_ready, .pixel_data(decoded_data),
         .packet_done, .packet_supported, .packet_malformed, .packet_idr, .picture_reserve, .picture_write,
-        .accepted_alias, .reference_valid(), .reference_bank(), .bus_error(surface_error),
+        .accepted_alias, .reference_valid(), .reference_bank(), .bus_error(surface_error), .perf,
         .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rresp, .rlast,
         .awvalid, .awready, .awaddr, .awlen, .wvalid, .wready, .wdata, .wstrb, .wlast, .bvalid, .bready, .bresp
     );

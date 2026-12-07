@@ -3,9 +3,10 @@
 // incomplete final AXI beat (at a eight-byte planar word boundary).
 module uhd_surface_axi #(
     parameter int FRAME_BYTES=3840*2160*3/2,
-    parameter logic [32:0] BASE0=33'h100000000, BASE1=33'h101000000
+    parameter logic [32:0] BASE0=33'h100000000, BASE1=33'h101000000,
+    parameter bit WRITE_BURSTS=0
 ) (
-    input logic clk, rst, flush, memory_ready, au_start,
+    input logic clk, rst, flush, memory_ready, au_start, four_beats,
     input logic [23:0] decoded_addr, input logic [63:0] decoded_pixels,
     input logic external_ref_ready, external_write_valid,
     output logic external_ref_valid, external_write_ready,
@@ -20,6 +21,8 @@ module uhd_surface_axi #(
     input logic rvalid, rlast, output logic rready, input logic [1:0] rresp,
     input logic [6:0] rid, input logic [255:0] rdata,
     output logic awvalid, input logic awready, output logic [32:0] awaddr,
+    output logic [7:0] awlen,
+    output logic wlast,
     output logic wvalid, input logic wready, output logic [255:0] wdata,
     output logic [31:0] wstrb, input logic bvalid, output logic bready,
     input logic [1:0] bresp, input logic [6:0] bid
@@ -41,8 +44,17 @@ module uhd_surface_axi #(
     logic sticky_fault, report_fatal, started, using_ref;
     logic [COUNT_BITS-1:0] word_count,ref_count;
     logic [LINE_BITS-1:0] write_line,fetch_line;
-    logic [255:0] gathered, ref_fifo[8];
-    logic line_full, write_sending, aw_sent, w_sent;
+    localparam int WRITE_CAPACITY = WRITE_BURSTS ? 4 : 1;
+    logic [255:0] gathered[WRITE_CAPACITY], sending[WRITE_CAPACITY], ref_fifo[8];
+    logic group_full, write_sending, aw_sent, w_sent, active_tail;
+    logic [1:0] gather_line, send_line;
+    logic [2:0] gather_count;
+    wire [32:0] next_write_addr = candidate_base + {28'(write_line),5'b0};
+    wire [LINE_BITS-1:0] remaining_write_lines = LINE_BITS'(LINES) - write_line;
+    wire [7:0] write_page_lines = 8'd128 - {1'b0,next_write_addr[11:5]};
+    wire [2:0] frame_write_beats = remaining_write_lines < 4 ? 3'(remaining_write_lines) : 3'd4;
+    wire [2:0] write_group_beats = !WRITE_BURSTS || !four_beats ? 3'd1 :
+        (write_page_lines < {5'b0,frame_write_beats} ? write_page_lines[2:0] : frame_write_beats);
     logic [2:0] pending_b;
     logic [1:0] pending_r;
     logic [3:0] pending_read_beats;
@@ -62,9 +74,9 @@ module uhd_surface_axi #(
     assign codec_done_ready=done_valid && done_ready && !sticky_fault;
     // Reserve one of four ordered B slots before presenting either AW or W.
     // Retain an active pair during flush, even if just one channel handshook.
-    wire take_line=session_active && !write_sending && line_full &&
+    wire take_group=session_active && !write_sending && group_full &&
                    (pending_b<4 || write_retired) && !write_fault;
-    assign external_write_ready=session_active && !codec_done_valid && (!line_full || take_line);
+    assign external_write_ready=session_active && !codec_done_valid && (!group_full || take_group);
     assign external_ref_valid=session_active && !codec_done_valid && occupancy!=0;
     assign external_ref_sample=ref_fifo[read_ptr][ref_lane*64+:64];
     wire write_fire=external_write_valid && external_write_ready;
@@ -87,10 +99,15 @@ module uhd_surface_axi #(
     wire frame_clear=flush || fs==FLUSH_DRAIN || (done_valid && done_ready);
     assign awvalid=write_sending && !aw_sent;
     assign wvalid=write_sending && !w_sent;
+    assign wlast=send_line==awlen[1:0];
+    assign wdata=sending[WRITE_BURSTS ? int'(send_line) : 0];
+    assign wstrb=wlast && active_tail ? TAIL_MASK : '1;
+    wire [1:0] fill_line=take_group ? 2'd0 : gather_line;
+    wire last_w_fire=wvalid && wready && wlast;
     assign bready=pending_b!=0;
     assign arvalid=read_sending;
     assign rready=pending_r!=0;
-    wire write_accepted=write_sending && (aw_sent || awready) && (w_sent || wready);
+    wire write_accepted=write_sending && (aw_sent || awready) && (w_sent || last_w_fire);
     wire write_retired=bready && bvalid;
     wire write_fault=write_retired && (bresp!=0 || bid!=0);
     wire read_accepted=arvalid && arready;
@@ -120,7 +137,7 @@ module uhd_surface_axi #(
             RUN: begin
                 if(au_start || write_fire) started<=1;
                 if(new_fault) sticky_fault<=1;
-                if(bus_idle && !new_fault && (sticky_fault || (codec_done_valid && !line_full))) begin
+                if(bus_idle && !new_fault && (sticky_fault || (codec_done_valid && !group_full))) begin
                     if(sticky_fault || (codec_status==0 && !candidate_complete)) begin
                         status<=8'hf2; report_fatal<=1; sticky_fault<=1;
                     end else begin
@@ -143,27 +160,41 @@ module uhd_surface_axi #(
     always_ff @(posedge clk) begin
         if(rst) begin
             write_sending<=0; pending_b<=0; aw_sent<=0; w_sent<=0;
-            line_full<=0; word_count<=0; write_line<=0;
+            group_full<=0; word_count<=0; write_line<=0;
+            gather_line<=0; gather_count<=0; send_line<=0; awlen<=0; active_tail<=0;
             writes_accepted<=0; writes_retired<=0;
         end else begin
-            if(frame_clear) begin word_count<=0; line_full<=0; write_line<=0; end
-            else begin
-                if(take_line) line_full<=0;
+            if(frame_clear) begin
+                word_count<=0; group_full<=0; write_line<=0; gather_line<=0; gather_count<=0;
+            end else begin
+                if(take_group) begin group_full<=0; gather_line<=0; end
                 if(write_fire && valid_offset) begin
-                    gathered[lane*64+:64]<=decoded_pixels;
+                    gathered[WRITE_BURSTS ? int'(fill_line) : 0][lane*64+:64]<=decoded_pixels;
                     word_count<=word_count+1'b1;
-                    if(lane==3 || word_count==COUNT_BITS'(WORDS-1)) line_full<=1;
+                    if(lane==3 || word_count==COUNT_BITS'(WORDS-1)) begin
+                        // The first word of a new group can arrive on the same
+                        // edge the previous group is copied to the active bank.
+                        if(word_count==COUNT_BITS'(WORDS-1) ||
+                           (!take_group && {1'b0,fill_line}+1'b1==write_group_beats)) begin
+                            gather_count<={1'b0,fill_line}+1'b1;
+                            group_full<=1;
+                        end else gather_line<=fill_line+1'b1;
+                    end
                 end
             end
-            if(take_line) begin
-                awaddr<=candidate_base+{28'(write_line),5'b0};
-                wdata<=gathered;
-                wstrb<=write_line==LINE_BITS'(LINES-1) ? TAIL_MASK : '1;
-                write_line<=write_line+1'b1;
-                aw_sent<=0; w_sent<=0; write_sending<=1;
+            if(take_group) begin
+                awaddr<=next_write_addr;
+                awlen<={5'b0,gather_count}-1'b1;
+                for (int i=0; i<WRITE_CAPACITY; i++) sending[i]<=gathered[i];
+                active_tail<=remaining_write_lines==LINE_BITS'(gather_count);
+                write_line<=write_line+LINE_BITS'(gather_count);
+                aw_sent<=0; w_sent<=0; send_line<=0; write_sending<=1;
             end else if(write_sending) begin
                 if(awready) aw_sent<=1;
-                if(wready) w_sent<=1;
+                if(wvalid && wready) begin
+                    if(wlast) w_sent<=1;
+                    else send_line<=send_line+1'b1;
+                end
                 if(write_accepted) write_sending<=0;
             end
             if(write_accepted) writes_accepted<=writes_accepted+1'b1;

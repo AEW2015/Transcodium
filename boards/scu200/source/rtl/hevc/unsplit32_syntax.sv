@@ -90,7 +90,6 @@ module hevc_unsplit32_syntax #(
     logic [5:0] upper_left, upper_right, left_top, left_bottom;
     logic [5:0] left_mode, above_mode;
     logic [5:0] candidate0, candidate1, candidate2;
-    logic [5:0] candidate_lower_q, candidate_middle_q, candidate_upper_q;
     logic [4:0] mode_suffix, mode_suffix_next;
     logic [2:0] mode_remaining;
     logic last_leaf, bottom_half, implicit_root_split;
@@ -163,20 +162,13 @@ module hevc_unsplit32_syntax #(
         return {lower,middle,upper};
     endfunction
 
-    // The current CU's neighbors are fixed by PREV issue. Capture before
-    // the PREV response chooses MPM or the five remainder bypass bins.
-    always_ff @(posedge clk) begin
-        if (!reset && state == ISSUE && step == PREV)
-            {candidate_lower_q,candidate_middle_q,candidate_upper_q} <=
-                sort_luma_candidates(candidate0,candidate1,candidate2);
-    end
-
     function automatic logic [5:0] remap_luma(input logic [4:0] remainder);
-        logic [5:0] decoded;
+        logic [5:0] decoded, lower, middle, upper;
+        {lower,middle,upper} = sort_luma_candidates(candidate0,candidate1,candidate2);
         decoded = 6'(remainder);
-        decoded += 6'(decoded >= candidate_lower_q);
-        decoded += 6'(decoded >= candidate_middle_q);
-        decoded += 6'(decoded >= candidate_upper_q);
+        decoded += 6'(decoded >= lower);
+        decoded += 6'(decoded >= middle);
+        decoded += 6'(decoded >= upper);
         return decoded;
     endfunction
 

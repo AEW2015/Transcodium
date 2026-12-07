@@ -68,8 +68,12 @@ module prores422_packet_parser #(
         13'(tail_mb[0]) + 13'(tail_mb[1]) + 13'(tail_mb[2]);
     logic [12:0] picture_slices_per_row;
     logic [25:0] geometric_slice_count;
-    wire [7:0] matrix_bytes = (matrix_flags[1] ? 8'd64 : 8'd0) +
-                              (matrix_flags[0] ? 8'd64 : 8'd0);
+    wire [1:0] matrix_count = {1'b0, matrix_flags[1]} + {1'b0, matrix_flags[0]};
+    wire [7:0] matrix_bytes = {matrix_count, 6'b0};
+    // The fixed fields are 20 bytes and each matrix adds 64 bytes.
+    (* syn_keep = 1 *) wire frame_header_size_valid = frame_header_bytes[15:8] == 0 &&
+        frame_header_bytes[7:6] == matrix_count && frame_header_bytes[5:0] == 6'd20;
+    (* syn_keep = 1 *) wire frame_picture_size_valid = frame_bytes >= {24'b0, matrix_count, 6'd36};
     wire [17:0] y_u_end = 18'(slice_y_bytes) +
                            18'(slice_u_bytes) + 18'(slice_header_bytes);
     wire [17:0] all_planes_end = y_u_end + 18'(explicit_v_bytes);
@@ -185,8 +189,7 @@ module prores422_packet_parser #(
                             frame_flags[3:2] != 0 || alpha_flags[3:0] != 0 ||
                             width == 0 || 32'(width) > MAX_WIDTH ||
                             height == 0 || 32'(height) > MAX_HEIGHT ||
-                            frame_header_bytes != 16'd20 + 16'(matrix_bytes) ||
-                            frame_bytes < 32'(frame_header_bytes) + 16)
+                            !frame_header_size_valid || !frame_picture_size_valid)
                             reject(BAD_FRAME);
                         else begin
                             field_index <= 0;

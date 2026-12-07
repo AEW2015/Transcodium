@@ -11,7 +11,8 @@ module hevc_ip_surface_axi #(
     parameter int PACKET_CAPACITY = 512,
     parameter int READ_BURST_BEATS = 4,
     parameter int QUEUE_DEPTH = 128,
-    parameter logic [63:0] FRAME_BASE = 0
+    parameter logic [63:0] FRAME_BASE = 0,
+    parameter bit PROFILE = 0, PRELOAD_CONTEXTS = 1
 ) (
     input logic clk, reset, soft_reset,
     output logic soft_reset_done,
@@ -27,6 +28,7 @@ module hevc_ip_surface_axi #(
     output logic packet_done, packet_supported, packet_malformed, packet_idr,
     output logic picture_reserve, picture_write, accepted_alias,
     output logic reference_valid, reference_bank, bus_error,
+    output wire [73:0] perf,
 
     output logic arvalid,
     input logic arready,
@@ -107,6 +109,38 @@ module hevc_ip_surface_axi #(
     assign accepted_alias = alias_commit && alias_qualified;
     assign bus_error = write_error || (read_rsp_valid && read_error);
 
+    if (PROFILE) begin : profile
+        logic [PACKET_COUNT_BITS-1:0] replayed;
+        logic [21:0] writes;
+        logic [9:0] capture_crc, replay_crc;
+        function automatic logic [9:0] crc_byte(input logic [9:0] previous, input logic [7:0] data);
+            logic [9:0] crc;
+            crc = previous ^ {data, 2'b0};
+            for (int bit_index = 0; bit_index < 8; bit_index++)
+                crc = {crc[8:0], 1'b0} ^ (crc[9] ? 10'h233 : 10'd0);
+            return crc;
+        endfunction
+        assign perf = {capture_crc, replay_crc, writes, 6'b0, idr_malformed, idr_supported,
+                       idr_status_valid, idr_ready, replay_valid, phase, 18'(replayed)};
+        always_ff @(posedge clk) begin
+            if (reset || (take_byte && received == 0)) begin
+                replayed <= 0;
+                writes <= 0;
+                capture_crc <= reset ? 0 : crc_byte(0, in_data);
+                replay_crc <= 0;
+            end else begin
+                if (take_byte) capture_crc <= crc_byte(capture_crc, in_data);
+                if (replay_valid && idr_ready) begin
+                    replayed <= replayed + 1'b1;
+                    replay_crc <= crc_byte(replay_crc, replay_data);
+                end
+                if (picture_write) writes <= writes + 1'b1;
+            end
+        end
+    end else begin : no_profile
+        assign perf = 0;
+    end
+
     hevc_annex_b framing (
         .clk, .reset(pipeline_reset || !frontend_active),
         .in_valid(in_valid && phase == CAPTURE && !capture_closed), .in_ready(annex_ready), .in_data, .in_last,
@@ -131,8 +165,8 @@ module hevc_ip_surface_axi #(
     );
 
     hevc_natural_decoder #(
-        .ROOTS(ROOTS), .QUEUE_DEPTH(QUEUE_DEPTH), .PRELOAD_RESIDUAL_CONTEXTS(1), .PRELOAD_SYNTAX_CONTEXTS(1),
-        .PREPARE_RESIDUAL_GROUP_CONTEXTS(1'b1)
+        .ROOTS(ROOTS), .QUEUE_DEPTH(QUEUE_DEPTH), .PRELOAD_RESIDUAL_CONTEXTS(PRELOAD_CONTEXTS),
+        .PRELOAD_SYNTAX_CONTEXTS(PRELOAD_CONTEXTS), .PREPARE_RESIDUAL_GROUP_CONTEXTS(PRELOAD_CONTEXTS)
     ) intra (
         .clk, .reset(pipeline_reset || !idr_active), .in_valid(replay_valid), .in_ready(idr_ready),
         .in_last(replay_last), .in_data(replay_data),

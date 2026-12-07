@@ -6,7 +6,9 @@ module prores_transcode_axi #(
     parameter logic [63:0] FRAME_BASE = 64'h84000000,
     parameter int READ_BURST_BEATS = 16,
     parameter int WRITE_GATHER_LINES = 16,
-    parameter int DECODER_LANES = 2
+    parameter int DECODER_LANES = 2,
+    parameter bit DIRECT_STREAM = 0,
+    parameter bit READ_CLEAR = 1
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -30,6 +32,7 @@ module prores_transcode_axi #(
     output logic [31:0] decoded_data,
     output logic scaled_accept,
     output logic [15:0] scaled_data,
+    output wire [27:0] decoder_diagnostics,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARVALID" *)
     output logic arvalid,
@@ -91,6 +94,8 @@ module prores_transcode_axi #(
     logic [7:0] sample_keep;
     logic owned, frame_status_valid, frame_status_ready, result_ready;
     logic decoder_error, video_error;
+    assign decoder_diagnostics = {picture_width[11:0], picture_height[11:0],
+                                  owned, frame_status_valid, decoder_error, video_error};
 
     wire pipeline_reset = reset || soft_reset;
     assign frame_status_ready = owned ? result_ready : 1'b1;
@@ -111,7 +116,10 @@ module prores_transcode_axi #(
         end
     end
 
-    prores_packet_decode_split #(.LANES(DECODER_LANES), .INTERLEAVED_IDCT(1'b1), .READ_CLEAR(1'b1), .STREAM_CAPTURE(1'b1)) decoder (
+    prores_packet_decode_split #(
+        .LANES(DECODER_LANES), .INTERLEAVED_IDCT(1'b1), .READ_CLEAR(READ_CLEAR),
+        .STREAM_CAPTURE(1'b1), .DIRECT_STREAM(DIRECT_STREAM)
+    ) decoder (
         .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready,
         .frame_valid(picture_valid), .frame_ready(picture_ready),
         .width(picture_width), .height(picture_height), .slice_count(),

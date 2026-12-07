@@ -1,12 +1,14 @@
 `timescale 1ns/1ps
 
 // Buffer a compressed slice and decode it into a reserved coefficient bank.
-// Streaming capture lets entropy read each byte as it arrives in scratch RAM.
+// Streaming capture lets entropy read from scratch RAM while it fills.
+// Direct streaming feeds the entropy decoder on the input handshake.
 module prores_buffered_coeff_slice #(
     parameter int BUFFER_BYTES = 8192,
     parameter int BANKS = 2,
     parameter bit READ_CLEAR = 0,
     parameter bit STREAM_CAPTURE = 0,
+    parameter bit DIRECT_STREAM = 0,
     localparam int BANK_BITS = BANKS > 1 ? $clog2(BANKS) : 1
 ) (
     input logic clk, reset,
@@ -54,7 +56,10 @@ module prores_buffered_coeff_slice #(
     wire request_byte = state == DECODE && advance_read && read_cursor < write_cursor;
 
     assign start_ready = state == IDLE;
-    assign in_ready = capture_open && write_cursor < slice_bytes;
+    wire feed_entropy = state == DECODE && write_cursor < slice_bytes;
+    assign in_ready = DIRECT_STREAM
+        ? write_cursor < slice_bytes && (state == DRAIN || (feed_entropy && entropy_in_ready))
+        : capture_open && write_cursor < slice_bytes;
     assign status_valid = state == RESULT;
 
     always_ff @(posedge clk) begin
@@ -69,9 +74,9 @@ module prores_buffered_coeff_slice #(
         .start_valid(state == START), .start_ready(entropy_start_ready),
         .start_bank(saved_bank), .mb_width(saved_width),
         .y_bytes(saved_y), .cb_bytes(saved_cb), .cr_bytes(saved_cr),
-        .in_valid(state == DECODE && (spill_valid || read_valid)),
-        .in_last(spill_valid ? spill_last : read_last),
-        .in_data(spill_valid ? spill_byte : read_byte),
+        .in_valid(DIRECT_STREAM ? feed_entropy && in_valid : state == DECODE && (spill_valid || read_valid)),
+        .in_last(DIRECT_STREAM ? in_last : (spill_valid ? spill_last : read_last)),
+        .in_data(DIRECT_STREAM ? in_data : (spill_valid ? spill_byte : read_byte)),
         .in_ready(entropy_in_ready),
         .status_valid(entropy_status_valid), .status_ready(1'b1), .status(entropy_status),
         .read_enable, .read_bank, .read_row, .read_levels
@@ -103,7 +108,7 @@ module prores_buffered_coeff_slice #(
                         status <= 2;
                         state <= RESULT;
                     end else
-                        state <= STREAM_CAPTURE ? START : CAPTURE;
+                        state <= (STREAM_CAPTURE || DIRECT_STREAM) ? START : CAPTURE;
                 end
                 CAPTURE: if (accept_tail)
                     state <= START;

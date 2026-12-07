@@ -1,0 +1,254 @@
+# Avant-E FT601 HEVC to AV1
+
+This loadout targets LAV-AT-E70-3LFG1156C on the Avant-E evaluation board with a UMFT601X-B in FMC2/J54. It reuses Transcodium's Agilex 5 HEVC Main decoder, 2×2 planar box filter and fixed-qindex-60 AV1 Main encoder. The initial image receives one supported 3840×2160 progressive 8-bit 4:2:0 HEVC IDR access unit at a time and returns one 1920×1080 AV1 key picture. Each request starts a fresh sequence. The demo uses five synthetic IDRs from the Agilex 5 fixture. The initial image uses a single 66.67 MHz FT601 clock and on-chip storage. The separate `gop` image uses a 100 MHz codec and AXI domain with LPDDR4 reference surfaces.
+
+The nine-route demo and qualification sequence is in the [Avant-E hardware demo plan](../../docs/avant-e-hardware-demo-plan.md).
+
+## Verification
+
+The five-picture simulation reproduced all 11,254 AV1 bytes from the reference. Both dav1d and libaom matched the archived reconstruction hashes for all five pictures. The existing Agilex 5 regression also matched all 33,602 AV1 bytes and fifteen reconstructed pictures after the shared scaler change. The pin-level simulation matched four echo patterns with FIFO stalls.
+
+Radiant 2026.1 routed both images at 66.67 MHz. The corrected codec image used 6,506 LUTs, 1,858 registers, 24 EBRs and five DSP blocks. The router estimated +1.044 ns setup and +0.083 ns hold slack. The routed timing report has zero violations at the reported corners. The asynchronous board reset is listed separately among unconstrained endpoints.
+
+The bench verified five live echo transactions, five byte-exact hardware transcodes, and ten byte-exact repeats with the pictures reordered. The hardware produced 11,254 AV1 bytes in the five-picture run, and both independent decoders matched every reference frame hash. USB request-to-response time for that run was 26.4–31.1 ms per picture. The FT601 link negotiated at USB High Speed (480 Mb/s) on a host port with no SuperSpeed companion. Both images were loaded into SRAM.
+
+The IDR image sustained 29.99939 FPS in the paced 600-picture run. All 1,350,480 AV1 bytes matched, zero deadlines were missed, and request-to-response latency was 27.045 ms median, 32.015 ms p99 and 32.109 ms maximum. A 120-picture unpaced check sustained 35.87068 FPS. A separate 18,000-picture paced run sustained 30.00003 FPS, matched all 40,514,400 AV1 bytes, and missed zero deadlines. Median, p99 and maximum round-trip latency were 26.882, 32.015 and 32.676 ms. All three runs used the 480 Mb/s link.
+
+The GOP AXI simulation matched all 33,602 AV1 bytes across 15 pictures with both decoder oracles. It also rejected an orphan P and restarted an interrupted GOP at an IDR under AXI backpressure. The original SCU200 Boat IDR is 180,098 bytes and uses a different PPS. A direct codec simulation consumed all of it and returned parameter-profile status `0x20` with zero decoded pixels. The USB command also limits one access unit to 65,535 bytes.
+
+The GOP image trained LPDDR4 on the Avant-E, rejected an orphan P request, recovered at an IDR after a deliberately interrupted GOP, and returned all 15 reference pictures. The 33,602-byte hardware capture matched the Agilex 5 output byte for byte, and both AV1 decoders matched all frame hashes. Radiant routed the 100 MHz image with zero reported corner violations over 99.7651% timing coverage. The router estimated +0.474 ns setup and +0.005 ns hold slack.
+
+| GOP replay over the 480 Mb/s link | Pictures | Steady FPS | Missed deadlines | p99 round-trip |
+| --- | ---: | ---: | ---: | ---: |
+| Paced at 30 FPS | 600 | 29.93959 | 542 | 38.312 ms |
+| Unpaced | 120 | 30.50706 | — | 38.050 ms |
+| Paced at 25 FPS | 600 | 25.00079 | 0 | 38.357 ms |
+
+Every returned packet matched. At 30 FPS all 400 P pictures and 142 IDRs missed their deadlines. Median round trip was 37.028 ms for P pictures and 24.788 ms for IDRs. A separate preflight of three input reductions derived from Boat cleared the header check after normalizing chroma-location metadata, then each was rejected with codec status `0x5b` and zero decoded pixels. The natural-color endurance run remains open.
+
+## Build and program
+
+Use Radiant 2026.1 with Synplify and the extracted Avant-E FMC reference export, `avant-e-fmc-camera-ddr-reference-20261107.tar.gz`. The build reads the previously exercised FT601 bridge RTL from that export. The pinout and FIFO timing constraints come from the same reference. Verify FMC2 and the 1.8 V FMC2 rails using its `docs/FMC-AND-DDR.md`. The bridge uses 245 FIFO mode, one channel, and a 66.67 MHz FIFO clock.
+
+From the Transcodium root, with `REFERENCE` set to the absolute path of the extracted reference directory and Radiant on PATH:
+
+```sh
+radiantc boards/avant-e/build.tcl /absolute/build-echo "$REFERENCE" echo
+radiantc boards/avant-e/build.tcl /absolute/build-codec "$REFERENCE" codec
+radiantc boards/avant-e/build.tcl /absolute/build-gop "$REFERENCE" gop
+```
+
+The echo profile has the board interface and command parser. The codec profile supports echo and HEVC. Review the routed timing report before loading an image. Use the reference's SRAM programmer on the idle, identified Avant-E. Confirm that the connection exposes the intended JTAG cable and that the detected IDCODE matches `0x790A4043`.
+
+```sh
+python3 "$REFERENCE/tools/program_sram.py" \
+  --bit /absolute/build-echo/impl/avant_transcodium_impl.bit \
+  --output /absolute/program-echo --execute
+```
+
+The host adapter comes from the reference export and uses the PyD3XX 1.2.0 Linux binding. With permission to access the FT601 and with `PYTHONPATH` pointing to the reference's `host/` directory:
+
+```sh
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/demo.py probe
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/demo.py echo
+```
+
+Load the codec image with the same SRAM programmer, then run the FPGA demo and independently verify its output:
+
+```sh
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/demo.py run avant-e.obu
+python3 boards/avant-e/demo.py verify avant-e.obu
+```
+
+The hardware runner compares each returned access unit with the board reference and reports USB request-to-response time. The verifier checks bytes and the reconstructed frame hashes independently with dav1d and libaom. Check negotiated USB speed with `lsusb -t` before reporting SuperSpeed results.
+
+The cadence runner records every completion, checks every output and reports deadline misses and latency percentiles:
+
+```sh
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/cadence.py idr-600.csv --count 600
+```
+
+After loading the GOP image, run the memory readiness probe, interrupted-GOP check and fixture capture together:
+
+```sh
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/demo.py gop avant-gop.obu
+python3 boards/avant-e/demo.py verify-gop avant-gop.obu
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/cadence.py gop-600.csv --count 600 --gop
+```
+
+## Profile DDR writes
+
+The GOP image selects one or four 32-byte AXI write beats per burst at runtime. One beat is the reset default. The four-beat path clips bursts at a 4 KiB boundary or the end of the surface. A burst already issued to AXI retains its address, payload, and length until it drains through the controller.
+
+```sh
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/cadence.py gop-1beat.csv --gop --write-beats 1
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/cadence.py gop-4beat.csv --gop --write-beats 4
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/cadence.py gop-4beat-18000.csv --gop --write-beats 4 --count 18000
+```
+
+The runner checks every output and the number of physical AXI write requests. Each run also sends 30 packets with the same USB lengths through the orphan-P rejection path to measure transfer overhead with codec work suppressed. The CSV reports D3XX write and read call durations. The read call in the normal run includes time waiting for the FPGA. The device reports 100 MHz cycle counts from the first accepted input byte to codec completion, including exposed reference and write wait cycles and final AXI drain cycles. Reference wait counts when the scaler and write path can accept the beat. Write wait counts when the scaler and reference path can accept it.
+
+The instrumented SRAM image routed at 100 MHz with zero reported setup or hold violations over 99.7817% timing coverage. The router estimated +0.237 ns setup and +0.016 ns hold slack. Both modes ran over the same USB High Speed link at 480 Mb/s. The preserved GOP image passed a separate 120-picture, 25 fps control with zero missed deadlines.
+
+| AXI write beats per burst at 30 fps | Pictures | Missed deadlines | Median round trip | p99 round trip |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 600 | 532 | 36.417 ms | 38.337 ms |
+| 4 | 600 | 0 | 25.337 ms | 27.213 ms |
+| 4 | 18,000 | 0 | 25.493 ms | 27.242 ms |
+
+Every output matched the 15-picture synthetic IDR/P/P reference, totaling 1,344,080 AV1 bytes in each 600-picture run. AXI write requests per picture fell from 388,800 to 97,200. Median P-picture device time fell from 35.808 ms to 24.636 ms. Median exposed write wait fell from 12.931 ms to zero and median exposed reference wait rose from 0.494 ms to 8.161 ms. In the codec-suppressed control, the 20 P-sized USB transfers in each mode took at most 0.921 ms and 0.367 ms respectively.
+
+The 18,000-picture run sustained 29.99998 fps and matched all 40,322,400 AV1 bytes. Maximum round-trip latency was 27.844 ms. A separate four-beat hardware capture matched the complete 33,602-byte fixture, and both dav1d and libaom matched all 15 decoded frame hashes.
+
+To rerun both write modes in the AXI simulation below, run the same binary with `AVANT_WRITE_BEATS=1` or `AVANT_WRITE_BEATS=4` and use a separate output file for each invocation.
+
+## Natural-color Boat replay
+
+The separate `natural` profile uses the SCU200 natural-color Main IDR and skip-P decoder, pitched LPDDR4 reference surfaces, and the spatial AV1 encoder. The Boat fixture uses the original 180,098-byte SCU200 IDR followed by two generated skip-P packets that reuse its decoded texture. The original footage is Netflix El Fuente under CC BY 4.0. [SCU200 fixture provenance](../../benchmarks/scu200/README.md)
+
+The RTL replay with on-demand CABAC context initialization and AXI backpressure matched all 37,324,800 UHD NV12 bytes from stock HEVC decode and all 16,384 AV1 bytes from the independent spatial encoder model. The IDR took 10,347,328 simulated clocks. The two skip-P pictures took 4,444,188 and 4,444,217 clocks. Dav1d and libaom matched all three output frame hashes.
+
+The first physical test passed routed setup and hold at 100 MHz and trained LPDDR4. The 180,098-byte FT601 transport control completed with the expected rejection response in about 5.7 ms. The original Boat IDR and two smaller SCU200 IDRs timed out when sent through the codec. The timing-closed 50 MHz image rejected Boat and timed out on the smaller IDR even with paced 512-byte USB writes. With the instrumented image, eight consecutive Boat requests each captured and replayed all 180,098 bytes, wrote 220 provisional surface words, received 45 AXI write responses and returned status `0xe7` before issuing an AXI read. The restored four-beat synthetic control passed 120 pictures at 30 fps with zero misses.
+
+The build defaults to 50 MHz for `natural`. The on-demand CABAC build at that clock routed with zero setup and hold violations and 99.9508% timing coverage. The FT601 FIFO and LPDDR4 keep their reference clock settings.
+
+The 50 MHz on-demand image trained LPDDR4 and captured the original 180,098-byte Boat IDR with the expected input CRC of 589. Two diagnostic replays stalled after 204 and 214 bytes, with the replay byte pending and the decoder holding ready low. Both replay CRCs matched the corresponding input prefixes. The smaller 22,891-byte SCU200 IDR also stalled, after 144 bytes with a matching replay CRC. The hardware returned `0xe1` at about 1.34 seconds and produced zero AV1 bytes for these valid IDRs. The hardware proof and 600-picture run therefore remain incomplete. After restoring the four-beat synthetic image, the board matched all 120 pictures at 30 fps with zero missed deadlines.
+
+```sh
+radiantc boards/avant-e/build.tcl /absolute/build-natural "$REFERENCE" natural
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/natural.py /absolute/boat-fixture boat.obu boat.csv
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/natural.py /absolute/boat-fixture boat-600.obu boat-600.csv \
+  --count 600 --fps 30 --measure-transport
+```
+
+The fixture directory contains `input.hevc`, a `manifest.json` with its SHA-256 and access-unit offsets and sizes, and the independent model output `expected.obu`. The host checks each AV1 packet before proceeding and verifies the reconstructed sequence with dav1d and libaom. The optional transport control sends the same request and reply sizes through the orphan-continuation rejection path, with codec processing suppressed.
+
+Build the integrated simulation with the same decoder and AXI interface. Pass it the software-decoded UHD NV12 sequence and the individual HEVC and expected AV1 packets in decode order.
+
+```bash
+board=boards/avant-e
+scu=boards/scu200/source/rtl
+verilator --cc --exe --build --assert -Wno-fatal -j 4 --top-module gop_axi_tb \
+  "-GNATURAL_CODEC=1'b1" --Mdir /tmp/avant-natural -I"$board" \
+  "$board/gop_axi_tb.sv" "$board/avant_natural_codec.sv" "$scu"/hevc/*.sv \
+  "$scu"/common/{color_hd_spatial,entropy_step,nv12_down2,pitched_picture_io,pitched_word_ddr,scale_encode_hd,tile_bytes,tile_size_counter}.sv \
+  "$PWD/$board/natural_tb.cpp"
+/tmp/avant-natural/Vgop_axi_tb decoded.nv12 sim.obu packet-00.hevc expected-00.obu \
+  packet-01.hevc expected-01.obu packet-02.hevc expected-02.obu
+```
+
+## ProRes 422 Standard to AV1
+
+The `prores` image accepts progressive 3840×2160 ProRes 422 Standard with 10-bit 4:2:2 samples. Its two-lane decoder writes pitched LPDDR4 surfaces. The shared scaler and AV1 encoder return a 1920×1080 8-bit 4:2:0 key picture for each request. The build defaults to a 50 MHz codec clock, with the same FT601 and LPDDR4 clocks as the other DDR profiles.
+
+The command-path simulation matched 24,883,200 decoded UHD NV12 bytes and 4,238 AV1 bytes from two distinct generated inputs of 93,314 and 89,264 bytes. The model injected stalls on the host and AXI interfaces. Dav1d and libaom matched both reconstructed pictures.
+
+Radiant routed the 50 MHz bench image with zero timing errors at all three reported corners. The router estimated +0.522 ns setup slack and +0.005 ns hold slack.
+
+```sh
+radiantc boards/avant-e/build.tcl /absolute/build-prores "$REFERENCE" prores
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/natural.py --codec prores \
+  /absolute/prores-fixture avant-prores.obu avant-prores.csv --count 120 --fps 5
+```
+
+On the Avant-E with FT601 negotiating USB High Speed, a 120-picture run alternating the two generated inputs matched all 254,280 AV1 bytes and both stock decoders, with zero missed 5 fps deadlines. Median host round trip was 173.85 ms. The 30 fps attempt missed its deadlines and stopped at picture 40 on a byte mismatch. A separate probe matched flat gray and blue pictures and the shared-matrix versions of the two generated inputs. It also rejected a malformed command and then recovered on the first valid picture.
+
+A 159,362-byte UHD ProRes packet made from a cropped and padded Boat picture matches in RTL simulation. On the board, its ingress checksum matches and the decoded UHD raster checksum differs before scaling. Camera content and the plan’s 30+ fps cadence remain open.
+
+Build a fixture from a supported MOV with the SCU200 fixture tool and the independent AV1 model. Each access unit must fit the 196,608-byte request, and each expected AV1 picture must fit the 16,372-byte payload.
+
+```sh
+fixture=/absolute/prores-fixture
+tests=boards/scu200/source/tests
+python3 "$tests/prepare_capture.py" prores /absolute/input.mov "$fixture"
+mv "$fixture/input.bin" "$fixture/input.prores"
+PYTHONPATH="$tests" python3 - "$fixture" <<'PY'
+from pathlib import Path
+import sys
+from spatial_hd_model import means_of
+from spatial_model import encode
+
+fixture = Path(sys.argv[1])
+frame_bytes = 1920 * 1080 * 3 // 2
+with (fixture / "scaled.nv12").open("rb") as source, (fixture / "expected.obu").open("xb") as output:
+    while frame := source.read(frame_bytes):
+        if len(frame) != frame_bytes:
+            raise ValueError("incomplete scaled picture")
+        packet, _ = encode(means_of(frame), 1920, 1080)
+        output.write(packet)
+PY
+```
+
+The command is `PROR` followed by a little-endian length and one padded ProRes access unit. The reply uses the natural profile's 16,384-byte layout and `TCV1` footer. The first `PRF1` counter contains the accepted byte count in bits 17–0 and the input CRC in bits 27–18. The second counter contains width, height, flags and decoder status in bits 31–20, 19–8, 7–4 and 3–0. The third counter contains the decoded UHD NV12 word count in bits 21–0 and its CRC in bits 31–22. The final counters report AXI write responses and AXI read beats. The host compares each returned AV1 packet with `expected.obu` and checks the decoded frame hashes with dav1d and libaom.
+
+## Simulate
+
+From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.
+
+```bash
+python3 boards/avant-e/demo.py prepare /tmp/avant-idrs
+verilator --cc --exe --build --assert -j 4 --top-module avant_codec_protocol \
+  --Mdir /tmp/avant-verilator -I"$PWD/boards/agilex5/quartus/design/codec" \
+  "$PWD/boards/avant-e/avant_codec_protocol.sv" "$PWD/boards/avant-e/protocol_tb.cpp" \
+  "$PWD/boards/avant-e/scaler_fifo_check.sv"
+
+inputs=()
+for picture in /tmp/avant-idrs/*.hevc; do
+  inputs+=("$picture" "${picture%.hevc}.obu")
+done
+/tmp/avant-verilator/Vavant_codec_protocol avant-sim.obu "${inputs[@]}"
+python3 boards/avant-e/demo.py verify avant-sim.obu
+```
+
+To exercise the production reference-surface adapter against an AXI memory model with independent channel stalls:
+
+```bash
+python3 boards/avant-e/demo.py prepare-gop /tmp/avant-gop
+verilator --cc --exe --build --assert -j 4 --top-module gop_axi_tb \
+  --Mdir /tmp/avant-gop-verilator -I"$PWD/boards/avant-e" \
+  -I"$PWD/boards/agilex5/quartus/design/codec" -CFLAGS -DGOP_TEST \
+  "$PWD/boards/avant-e/gop_axi_tb.sv" "$PWD/boards/avant-e/scaler_fifo_check.sv" \
+  "$PWD/boards/avant-e/protocol_tb.cpp"
+
+inputs=()
+for picture in /tmp/avant-gop/*.hevc; do
+  inputs+=("$picture" "${picture%.hevc}.obu")
+done
+/tmp/avant-gop-verilator/Vgop_axi_tb avant-gop-sim.obu "${inputs[@]}"
+python3 boards/avant-e/demo.py verify-gop avant-gop-sim.obu
+```
+
+A directed AXI test verifies four-beat writes across a 4 KiB boundary, the final partial beat, backpressure, and commit after write responses.
+
+```sh
+codec=boards/agilex5/quartus/design/codec
+verilator --binary --timing --assert -Wno-TIMESCALEMOD --top-module axi_write_boundary_tb \
+  -I"$codec" --Mdir /tmp/avant-axi-write-boundary boards/avant-e/axi_write_boundary_tb.sv \
+  "$codec/uhd_surface_axi.sv"
+/tmp/avant-axi-write-boundary/Vaxi_write_boundary_tb
+```
+
+The pin-level echo test also exercises the archived bridge, bus turnaround and byte lanes with a stalled FIFO peer.
+
+```sh
+verilator --binary --timing -j 4 -Wno-TIMESCALEMOD --top-module phy_tb \
+  --Mdir /tmp/avant-phy "$PWD/boards/avant-e/phy_tb.sv" \
+  "$PWD/boards/avant-e/avant_transcodium.sv" "$PWD/boards/avant-e/avant_codec_protocol.sv" \
+  "$REFERENCE/design/demos/ov5647/ft601_bridge.v"
+/tmp/avant-phy/Vphy_tb
+```
+
+## FIFO protocol
+
+The host sends either `ECHO` followed by a 32-bit test value, or `HEVC` followed by a 32-bit little-endian length from 1 to 65,535 and the access unit padded to a whole 32-bit word. Use one outstanding request. USB endpoint `0x02` carries requests. Endpoint `0x82` returns the echoed word or an 8,192-byte codec response.
+
+The codec response contains up to 8,180 AV1 bytes, zero padding, and a 12-byte footer. The footer contains the ASCII signature `TCV1`, a little-endian status word, and a little-endian AV1 byte count. Status zero indicates success. Values below `0xe0` are codec status codes. Board status values are `0xe0` for an invalid request, `0xe1` for processing timeout, `0xe2` for a reference-picture access, `0xe3` for output overflow, and `0xe4` for a codec command on the echo build. A host that times out on a partial transaction must reset or reload the board before sending a new request.
+
+
+The GOP image also accepts `DDR?` followed by a zero word, `GOP0` followed by an IDR length and padded payload, and `GOP+` followed by a continuation length and padded payload. `DDR?` returns a 32-bit little-endian status word with signature `0x4452` in the upper half and memory-ready in bit 0. `GOP0` clears the codec and reference session, preserving memory training. A completed picture commits the newly written surface after AXI writes retire. `0xe5` means LPDDR4 is unavailable. `0xe6` means a continuation arrived before a successful GOP picture.
+
+On the instrumented image, `BURS` takes a little-endian argument of 0 or 1 to select one or four beats. It returns `0x42555200` with the selected mode in bit 0. The response footer retains its original layout. When the output is at most 8,156 bytes, offsets 8,156 through 8,179 contain `PRF1` and five little-endian counters in the CSV order. Longer outputs retain the full 8,180-byte payload capacity.
+
+The natural-color image accepts up to 196,608 bytes per HEVC command and returns a 16,384-byte response with the same final 12-byte footer. Its maximum AV1 payload is 16,372 bytes. Status `0xe7` reports a natural decoder, surface or encoder failure.
+
+The instrumented natural response uses the same six-word trailer in available padding. After `PRF1`, it reports input bytes and their CRC, replay bytes and decoder flags, 32-bit surface words written and the replay CRC, AXI write responses, and AXI read beats. The low 18 bits of the first two counter words hold byte counts. The input CRC occupies bits 27 through 18 of the first counter word. The replay word carries the packet phase in bits 20 through 18, followed by replay valid, decoder ready, result valid, supported and malformed in bits 25 through 21. The low 22 bits of the surface word hold its count, and bits 31 through 22 hold the replay CRC. Both CRCs start at zero and use the polynomial `0x233` with most-significant-bit-first input.

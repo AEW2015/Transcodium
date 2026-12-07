@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: 0BSD
+if {[llength $argv] ni {3 4}} {
+    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores ?SYSTEM_MHZ?"
+}
+lassign $argv output reference profile system_mhz
+set board [file normalize [file dirname [info script]]]
+set output [file normalize $output]
+set reference [file normalize $reference]
+set codec [file normalize [file join $board .. agilex5 quartus design codec]]
+set scu_rtl [file normalize [file join $board .. scu200 source rtl]]
+set natural_pipeline [expr {$profile in {natural prores}}]
+set use_ddr [expr {$profile eq "gop" || $natural_pipeline}]
+if {$profile ni {echo codec gop natural prores}} {error "select echo, codec, gop, natural or prores"}
+if {$system_mhz eq ""} {set system_mhz [expr {$natural_pipeline ? 50 : 100}]}
+if {$system_mhz ni {50 62.5 100} || ($system_mhz ne "100" && !$natural_pipeline)} {
+    error "natural and prores accept a system clock of 50, 62.5 or 100 MHz"
+}
+if {[file exists $output]} {error "choose a fresh output directory"}
+file mkdir $output
+cd $output
+prj_create -name "avant_transcodium" -impl "impl" -dev LAV-AT-E70-3CSG841C -synthesis synplify
+prj_set_device -family LAV-AT -device LAV-AT-E70 -package LFG1156 -performance 3 -operation COM
+prj_set_strategy_value par_impose_hldtiming_correction=True
+prj_add_source [file join $reference design demos ov5647 ft601_bridge.v] -work work
+prj_add_source [file join $board avant_codec_protocol.sv] -work work
+prj_add_source [file join $board avant_transcodium.sv] -work work
+set constraints [file join $board avant_transcodium.pdc]
+set pll [file join $reference design demos ov5647 ip generated rtl avant_pll.v]
+if {$use_ddr} {
+    # Radiant activates a single physical constraint file per implementation.
+    set merged [open [file join $output avant_gop.pdc] w]
+    foreach path [list $constraints [file join $board avant_transcodium_ddr.pdc]] {
+        set source [open $path r]
+        set pdc [read $source]
+        if {$system_mhz ne "100"} {
+            set divider [expr {int(4000.0 / $system_mhz)}]
+            set pdc [string map [list {-multiply_by 4 -divide_by 5} "-multiply_by 32 -divide_by $divider"] $pdc]
+        }
+        puts $merged $pdc
+        close $source
+    }
+    close $merged
+    set constraints [file join $output avant_gop.pdc]
+    if {$system_mhz ne "100"} {
+        # Keep the archived 4 GHz VCO and 125 MHz reference. Change only CLKOP.
+        set input [open $pll r]
+        set verilog [read $input]
+        close $input
+        if {[string first {.CLK0_DEL(40)} $verilog] < 0 ||
+            [string first {.PLL_CLKOD0(11'h027)} $verilog] < 0} {
+            error "unexpected PLL configuration in the Avant reference"
+        }
+        set pll [file join $output avant_pll.v]
+        set generated [open $pll w]
+        puts $generated [string map [list {.CLK0_DEL(40)} ".CLK0_DEL($divider)" \
+            {.PLL_CLKOD0(11'h027)} [format ".PLL_CLKOD0(11'h%03x)" [expr {$divider - 1}]]] $verilog]
+        close $generated
+    }
+}
+prj_add_source $constraints -work work
+if {$profile eq "echo"} {
+    prj_set_impl_opt -impl impl {HDL_PARAM} "WITH_CODEC=0"
+} elseif {$natural_pipeline} {
+    if {$profile eq "prores"} {
+        foreach path [lsort [glob -directory [file join $scu_rtl prores] *.sv]] {
+            prj_add_source $path -work work
+        }
+        prj_add_source [file join $scu_rtl common picture_banks.sv] -work work
+        prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_CODEC=1"
+    } else {
+        foreach name {
+            angular4 annex_b cabac context_init first_ctu first_ctu_ac hevc_idr_replay hevc_ip_surface_axi
+            hevc_natural_reference_surface_io hevc_natural_scale_encode_axi hevc_reference_picture_banks
+            intra_edges inverse_quant inverse_transform_lanes luma_boundary_cache natural_decoder
+            parameter_guard reconstruct_plane residual_diag tu_fifo unsplit32_syntax
+        } {
+            prj_add_source [file join $scu_rtl hevc ${name}.sv] -work work
+        }
+        prj_set_impl_opt -impl impl {HDL_PARAM} "NATURAL_CODEC=1"
+    }
+    foreach name {
+        color_hd_spatial entropy_step nv12_down2 pitched_picture_io pitched_word_ddr
+        scale_encode_hd tile_bytes tile_size_counter
+    } {
+        prj_add_source [file join $scu_rtl common ${name}.sv] -work work
+    }
+    prj_add_source [file join $board avant_natural_codec.sv] -work work
+} else {
+    foreach name {
+        hevc_annexb hevc_annexb_ctu hevc_cabac_ctu_stream hevc_slice_header_reader hevc_ctu_color_map
+        hevc_horizontal_reference planar_box2_packed av1_dc_gop1080 av1_tile_range_writer
+        av1_bottom_luma_ac av1_luma_ac64 uhd_transcode
+    } {
+        prj_add_source [file join $codec ${name}.sv] -work work
+    }
+    prj_set_impl_opt -impl impl {include path} $codec
+}
+if {$use_ddr} {
+    if {$profile eq "gop"} {
+        foreach name {uhd_ddr_transcode uhd_surface_axi} {
+            prj_add_source [file join $codec ${name}.sv] -work work
+        }
+    }
+    prj_add_source [file join $board avant_usb_mailbox.sv] -work work
+    prj_add_source [file join $board avant_transcodium_ddr.sv] -work work
+    prj_add_source $pll -work work
+    prj_add_source [file join $reference design vendor mc_1200 mc_1200.ipx] -work work
+    prj_set_impl_opt top avant_transcodium_ddr
+} else {
+    prj_set_impl_opt top avant_transcodium
+}
+prj_save
+foreach stage {Synthesis Map PAR} {
+    if {[prj_run $stage -impl impl] != 0} {error "$stage failed"}
+}
+prj_run Export -impl impl -task Bitgen
+prj_close
+set bitstream [file join $output impl avant_transcodium_impl.bit]
+if {![file isfile $bitstream] || ![file size $bitstream]} {error "bitstream missing or empty"}
