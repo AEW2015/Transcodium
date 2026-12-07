@@ -1,0 +1,36 @@
+# HawkEye FPGA resource utilization
+
+Quartus Prime Pro 26.3 build 114 reported these whole-image counts for the Arria 10 GX `10AX048E4F29E3SG`. Each image includes the board infrastructure and the selected codec route. Device capacity is **183,590 ALMs, 1,431 M20Ks and 1,368 DSP blocks**.
+
+Each entry links to its board or fit receipt. The receipt’s programming image SHA-256 was matched to the `.sof` beside the corresponding Quartus Fitter Summary.
+
+## Board-test images
+
+The cells show **ALMs (percentage of device) / M20Ks / DSP blocks**. The 1080p HEVC → AV1 entry is the 16-credit image used for the ten-minute PIO run. The 1080p HEVC → AVC and HEVC → HEVC entries are the diagnostic images that stopped before producing encoded output.
+
+| Route | 1080p | 1440p | 4K UHD |
+| --- | ---: | ---: | ---: |
+| ProRes → AV1 | [42,747 (23.3%) / 173 / 66](physical-retimed-bar0.json) | [62,472 (34.0%) / 144 / 38](physical-prores-av1-1440-bar0.json) | [61,420 (33.5%) / 146 / 38](physical-prores-av1-uhd-p8-bar0.json) |
+| ProRes → AVC | [43,633 (23.8%) / 147 / 64](physical-prores-avc-bar0.json) | [67,605 (36.8%) / 125 / 36](physical-prores-avc-1440-bar0.json) | — |
+| ProRes → HEVC | [43,658 (23.8%) / 147 / 64](physical-prores-hevc-bar0.json) | [67,587 (36.8%) / 126 / 36](physical-prores-hevc-1440-bar0.json) | — |
+| HEVC → AV1 | [14,100 (7.7%) / 191 / 4](physical-hevc-av1-1080-pio32-600s.json) | [16,181 (8.8%) / 178 / 4](physical-hevc-wide-jtag.json) | [14,962 (8.1%) / 180 / 4](physical-hevc-av1-uhd-p8-jtag.json) |
+| HEVC → AVC | [40,641 (22.1%) / 143 / 2](physical-hevc-avc-1080-transport-1440-bar0.json) | [19,995 (10.9%) / 159 / 2](physical-hevc-avc-1440-bar0.json) | — |
+| HEVC → HEVC | [40,285 (21.9%) / 143 / 2](physical-hevc-hevc-1080-transport-1440-bar0.json) | [20,167 (11.0%) / 159 / 2](physical-hevc-hevc-1440-bar0.json) | — |
+| AVC → AV1 | [13,084 (7.1%) / 153 / 2](physical-avc-av1-bar0.json) | [12,907 (7.0%) / 191 / 2](physical-avc-av1-1440-bar0.json) | — |
+| AVC → AVC | [13,485 (7.3%) / 126 / 0](physical-avc-avc-bar0.json) | [16,889 (9.2%) / 165 / 0](physical-avc-avc-1440-bar0.json) | — |
+| AVC → HEVC | [13,422 (7.3%) / 126 / 0](physical-avc-hevc-bar0.json) | [17,112 (9.3%) / 165 / 0](physical-avc-hevc-1440-bar0.json) | — |
+
+## Additional fitted images
+
+The instrumented trace ran on the board. The native DMA candidates and V13 common PR image still have setup violations. The V14 common PR source awaits a routed fit.
+
+| Image | ALMs | M20Ks | DSP blocks |
+| --- | ---: | ---: | ---: |
+| [1080p HEVC → AVC instrumented trace](physical-hevc-avc-1080-first-au-trace-jtag.json) | 42,475 (23.1%) | 143 (10.0%) | 2 (0.1%) |
+| [1080p ProRes → AV1 native DMA](prores-av1-1080-native-pio-offer-fit.json) | 69,516 (37.9%) | 231 (16.1%) | 129 (9.4%) |
+| [1080p ProRes → AVC native DMA](prores-avc-1080-native-combined-fit.json) | 71,391 (38.9%) | 217 (15.2%) | 128 (9.4%) |
+| [1080p HEVC → AV1 native DMA](hevc-av1-1080-native-early-w-h2c-phy-fit.json) | 13,337 (7.3%) | 197 (13.8%) | 2 (0.1%) |
+| [UHD ProRes → AV1 native DMA](prores-av1-uhd-native-row-retime-fit.json) | 31,988 (17.4%) | 194 (13.6%) | 34 (2.5%) |
+| [Common PR V13 with its boot persona](pr-common-v13-fit.json) | 42,657 (23.2%) | 154 (10.8%) | 66 (4.8%) |
+
+Every image listed uses **10 of 12 high-speed transceiver channels** in each direction. The largest of the 20 board-test route images is 1440p ProRes → AVC at **36.8% of device ALMs**.
