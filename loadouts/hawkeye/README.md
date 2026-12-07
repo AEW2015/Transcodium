@@ -1,5 +1,7 @@
 # HawkEye host replay
 
+[Source inventory](transcoder/README.md) · [Build and test entry points](tests/README.md) · [FPGA utilization](../../benchmarks/hawkeye/utilization.md)
+
 The BAR0 utility runs on a little-endian Linux host with the matching HawkEye codec image and an assigned PCI memory BAR. It uploads one compressed picture, submits its descriptor, checks the fenced completion, saves the encoded picture, and releases the output slot. It prints elapsed times for upload and staging, codec service, and fetch and release. [Hardware evidence](../../benchmarks/hawkeye/README.md)
 
 The source snapshot and preparation script for the standalone ProRes → HEVC hardware diagnostic are in the Quartus loadout. [Quartus project](quartus/README.md)

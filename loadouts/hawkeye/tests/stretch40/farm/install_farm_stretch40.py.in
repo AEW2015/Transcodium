@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Install one root-reviewed HawkEye 40 Hz image permit and its two fixed profiles."""
+
+import argparse
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import stat
+import subprocess
+import tempfile
+
+
+INSTALL = Path("/root/hawkeye-paced-stretch40")
+FIRMWARE = Path(@@FIRMWARE_DIR@@)
+POLICY = Path("/etc/sudoers.d/hawkeye-paced-stretch40")
+MODULE = "hawkeye_native_diag.ko"
+FIXTURES = @@FIRMWARE_NAMES@@
+FILES = @@DIGESTS@@
+BUILD = @@PERMIT@@
+COMMAND = f"/usr/bin/python3 -IB {INSTALL}/farm_stretch40_capture.py"
+PROFILES = ("held-out", "high-detail")
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C"}
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def stage_read(path, expected):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        limit = 16 * 1024 * 1024 if path.name in FIXTURES else 8 * 1024 * 1024
+        require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= limit, f"unexpected staged artifact {path}")
+        data = stream.read(info.st_size + 1)
+    require(len(data) == info.st_size and sha256(data).hexdigest() == expected, f"staged digest mismatch for {path}")
+    return data
+
+
+def directory(path, mode):
+    path.mkdir(mode=mode, exist_ok=True)
+    info = path.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == info.st_gid == 0 and not info.st_mode & 0o022,
+            f"expected trusted directory {path}")
+
+
+def copy_pinned(path, data, mode):
+    # Publish only complete bytes. A previous installation may be reused only if exact.
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".hawkeye-stretch40-") as staged:
+        os.fchmod(staged.fileno(), mode)
+        staged.write(data)
+        staged.flush()
+        os.fsync(staged.fileno())
+        try:
+            os.link(staged.name, path)
+        except FileExistsError:
+            info = path.lstat()
+            require(stat.S_ISREG(info.st_mode) and info.st_uid == info.st_gid == 0 and
+                    stat.S_IMODE(info.st_mode) == mode and info.st_size == len(data) and path.read_bytes() == data,
+                    f"unexpected existing installed file {path}")
+
+
+def grant(operator, deadline):
+    require(not os.path.lexists(POLICY), f"existing administrator policy {POLICY}")
+    directory(POLICY.parent, 0o755)
+    require(datetime.now(timezone.utc) < deadline, "the requested HawkEye access window expired")
+    expiry = deadline.strftime("%Y%m%d%H%M%SZ")
+    entries = ", ".join(f"{COMMAND} --fixture {profile}" for profile in PROFILES)
+    text = f"{operator} ALL=(root) NOTAFTER={expiry} NOPASSWD: {entries}\n"
+    subprocess.run(["/usr/sbin/visudo", "-c", "-q"], check=True, env=ENV)
+    with tempfile.TemporaryDirectory(prefix=".hawkeye-stretch40.", dir=POLICY.parent) as scratch:
+        entry = Path(scratch) / "policy"
+        entry.write_text(text)
+        entry.chmod(0o440)
+        subprocess.run(["/usr/sbin/visudo", "-cf", str(entry)], check=True, env=ENV)
+        os.link(entry, POLICY)
+        try:
+            subprocess.run(["/usr/sbin/visudo", "-c", "-q"], check=True, env=ENV)
+        except BaseException:
+            POLICY.unlink()
+            raise
+    print(f"Fixed grant for {operator} expires at {expiry} UTC")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("profile_stage", type=Path, help="generated fixed-profile code and routed evidence")
+    parser.add_argument("asset_stage", type=Path, help="exact farm-built module and both packaged firmware assets")
+    parser.add_argument("--grant-operator", metavar="USER", help="local account receiving the two fixed commands")
+    parser.add_argument("--expiry-utc", metavar="YYYYMMDDHHMMSSZ", help="end of the requested access window")
+    args = parser.parse_args()
+    require(os.geteuid() == os.getegid() == 0 and os.uname().release == BUILD["kernel_release"],
+            "run as root on the reviewed farm kernel")
+    asset_names = (MODULE, *FIXTURES)
+    data = {name: stage_read((args.asset_stage if name in asset_names else args.profile_stage) / name, expected)
+            for name, expected in FILES.items()}
+    require(json.loads(data["build.json"]) == BUILD, "staged build permit changed")
+    deadline = None
+    if args.grant_operator:
+        require(re.fullmatch(r"[a-z_][a-z0-9_-]*", args.grant_operator), "expected a local account name")
+        try:
+            pwd.getpwnam(args.grant_operator)
+        except KeyError as error:
+            raise RuntimeError("the requested local account does not exist") from error
+        require(args.expiry_utc and re.fullmatch(r"[0-9]{14}Z", args.expiry_utc), "an explicit UTC expiry is required")
+        deadline = datetime.strptime(args.expiry_utc, "%Y%m%d%H%M%SZ").replace(tzinfo=timezone.utc)
+        require(datetime.now(timezone.utc) < deadline, "the requested HawkEye access window expired")
+        require(not os.path.lexists(POLICY), f"existing administrator policy {POLICY}")
+    elif args.expiry_utc:
+        parser.error("--expiry-utc requires --grant-operator")
+    os.umask(0o022)
+    directory(INSTALL, 0o700)
+    require(stat.S_IMODE(INSTALL.stat().st_mode) == 0o700, "expected private root installation")
+    firmware_base = Path("/lib/firmware").resolve(strict=True)
+    directory(firmware_base / FIRMWARE.parent, 0o755)
+    directory(firmware_base / FIRMWARE, 0o755)
+    with tempfile.TemporaryDirectory(prefix="hawkeye-stretch40-review-", dir=INSTALL) as scratch:
+        candidate = Path(scratch) / MODULE
+        candidate.write_bytes(data[MODULE])
+        notes = subprocess.run(["/usr/bin/readelf", "-n", str(candidate)], text=True, capture_output=True,
+                               check=True, timeout=10, env=ENV).stdout
+        require(re.findall(r"^\s*Build ID: ([a-f0-9]+)\s*$", notes, re.M) == [BUILD["module_build_id"]],
+                "GNU Build ID differs from the fixed farm module")
+    for name, payload in data.items():
+        path = firmware_base / FIRMWARE / name if name in FIXTURES else INSTALL / name
+        copy_pinned(path, payload, 0o644 if name in FIXTURES else 0o600)
+    if deadline:
+        grant(args.grant_operator, deadline)
+    for profile in PROFILES:
+        print(f"{COMMAND} --fixture {profile}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
+        raise SystemExit(str(error)) from error

@@ -1,5 +1,7 @@
 # HawkEye diagnostic projects
 
+[Common PR V13 and V14 multi-revision source](common-pr/README.md) · [Build and test entry points](../tests/README.md)
+
 Seven 1080p diagnostic projects exercised on HawkEye PCB 5B23 share the host mailbox, DDR adapters and board support. The manifests pin the common sources, route-specific RTL, external Quartus assets and original fitted image for each route. [ProRes to HEVC manifest](prores-hevc-1080p/manifest.json) · [ProRes to AVC manifest](prores-avc-1080p/manifest.json) · [ProRes to AV1 manifest](prores-av1-1080p/manifest.json) · [HEVC to AV1 manifest](hevc-av1-1080p/manifest.json) · [AVC to AV1 manifest](avc-av1-1080p/manifest.json) · [AVC to AVC manifest](avc-avc-1080p/manifest.json) · [AVC to HEVC manifest](avc-hevc-1080p/manifest.json)
 
 The 16-credit HEVC to AV1 profile reproduces the project used for the 40.90 fps short BAR0 replay. It shares the baseline source set and assignment order and changes the top-level base identity, Bank A write batch and decoder surface write credits. [16-credit manifest](hevc-av1-1080p-credits16/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-av1-1080-credits16-bar0.json)
@@ -9,6 +11,8 @@ The 1080p HEVC to AV1 native duplex profile packages the composed two-slot sourc
 The 1080p ProRes to AV1 native duplex profile packages P1 `f80e99ca…` with the two-slot codec and native PCIe payload path. The RTL replay stages the successor descriptor before polling readiness, matching the fixed Linux runner. All 72 high-detail outputs matched both independent AV1 decoders, with **39.913 fps** first to last and **41.387 ms** worst latency. The image assembled and still has Bank A setup, PCIe setup and SFP hold violations. [Native ProRes manifest](prores-av1-1080p-native-duplex/manifest.json) · [72-picture RTL receipt](../../../benchmarks/hawkeye/prores-av1-1080-native-40hz-72-rtl.json) · [Routed fit](../../../benchmarks/hawkeye/prores-av1-1080-native-p16-owner-writer-fit.json)
 
 The 1080p ProRes to AVC native duplex profile queues Bank A reader addresses, buffers ProRes row writer input and places the PCIe RX error capture at a site measured in the matching application wrapper. Twelve mixed-camera outputs matched exactly in the 32 Hz model. Worst host latency was **48.028 ms** with zero 50 ms misses. The DDR fault case drained outstanding writes and recovered exact output on the same slot. [Native ProRes to AVC manifest](prores-avc-1080p-native-duplex/manifest.json) · [Matched cadence and fault results](prores-avc-1080p-native-duplex/model-comparison.json)
+
+The latest fitted ProRes to AV1 native PIO-offer and HEVC to AV1 native PHY-launch images have their own exact source profiles. Their archived fits and model results are pinned in the manifests. Both source trees passed whole-top elaboration after relocation. [Native PIO-offer manifest](prores-av1-1080p-native-pio-offer/manifest.json) · [Native PHY-launch manifest](hevc-av1-1080p-native-phy-launch/manifest.json)
 
 The packed HEVC to AVC 1080p profile pins the wide decoder and 16 outstanding reference reads. The fitted diagnostic image identified the expected persona and its first access-unit upload stopped at a rejected BAR0 DDR write. [Packed HEVC to AVC manifest](hevc-avc-1080p-packed16-ref16/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-avc-1080-packed16-ref16-bar0.json)
 
@@ -70,6 +74,8 @@ python3 prepare.py --profile hevc-av1-1080p-credits16 "$ASSET_DIRECTORY" "$HEVC_
 python3 prepare.py --profile hevc-av1-1080p-native-duplex "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-1080p-native-duplex "$ASSET_DIRECTORY" "$PRORES_AV1_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-avc-1080p-native-duplex "$ASSET_DIRECTORY" "$PRORES_AVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
+python3 prepare.py --profile prores-av1-1080p-native-pio-offer "$ASSET_DIRECTORY" "$PRORES_AV1_NATIVE_PIO_OFFER_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-av1-1080p-native-phy-launch "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_PHY_LAUNCH_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-packed16-ref16 "$ASSET_DIRECTORY" "$HEVC_AVC_PACKED16_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-registered16 "$ASSET_DIRECTORY" "$HEVC_AVC_REGISTERED_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-transport-1440 "$ASSET_DIRECTORY" "$HEVC_AVC_1080_TRANSPORT_BUILD_DIRECTORY"
@@ -99,7 +105,7 @@ cd "$AVC_BUILD_DIRECTORY"
 quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit
 ```
 
-All thirty-one relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the sealed project sources except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
+All thirty-three relocated flat source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the sealed project sources except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
 
 | Original fitted image | Exact outputs | Worst setup slack | Worst hold slack |
 | --- | ---: | ---: | ---: |

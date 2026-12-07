@@ -1,0 +1,27 @@
+# HawkEye HEVC-to-AV1 native PCIe replay
+
+Each test builds the real board top against simulation models for the PCIe HIP, DDR, and PR-controller ports. Persona 2 sends 24 pictures through two host slots at 32 Hz and emits 1920 × 1080 AV1. Persona 11 sends 24 pictures through one host slot at 15 Hz and emits 3840 × 2160 AV1. Both testbenches check exact upload fencing, ordered output, the final C2H marker, and quarantine after an injected invalid PCIe completion. The shared scorer verifies the encoded capture, the decoded I420 hash from two independent decoders, all 72 transport timestamps, and the 50 ms deadline.
+
+## Build and run
+
+Use Python 3.11 or newer, Verilator with timing support, Make, a C++ toolchain, and FFmpeg with `libdav1d` and `libaom-av1`. Set `REPO` to the checkout, `ASSETS` to the checked external asset directory from the [Quartus preparation instructions](../../quartus/README.md), and `RUN` to a separate work directory. Use absolute paths and new output directories. The commands work from any working directory.
+
+```sh
+quartus="$REPO/loadouts/hawkeye/quartus"
+tests="$REPO/loadouts/hawkeye/tests/hevc-native-replay"
+python3 "$quartus/prepare.py" --profile hevc-av1-1080p-native-duplex "$ASSETS" "$RUN/p2-project"
+python3 "$tests/replay.py" --profile 1080p run "$RUN/p2-project" "$RUN/p2-model"
+python3 "$quartus/prepare.py" --profile hevc-av1-uhd-native-single "$ASSETS" "$RUN/p11-project"
+python3 "$tests/replay.py" --profile uhd run "$RUN/p11-project" "$RUN/p11-model"
+```
+
+Pass `--ffmpeg "$FFMPEG"` before `run` or `--verilator "$VERILATOR"` after the project and output arguments to use alternate installations. The run checks the prepared profile's source and ROM hashes, compares the ordered HDL and macro assignments against the recipe, and checks the simulation support file hashes. The 24-picture simulations can take several minutes on the host, with UHD typically taking longer. Each writes `build.log`, `run.log`, `capture.obu`, and `result.json` under the output directory.
+
+To verify an existing model capture and transcript:
+
+```sh
+python3 "$tests/replay.py" --profile 1080p score "$RUN/p2-model/run.log" "$RUN/p2-model/capture.obu"
+python3 "$tests/replay.py" --profile uhd score "$RUN/p11-model/run.log" "$RUN/p11-model/capture.obu"
+```
+
+Both fixtures use the same eight closed GOPs of restricted synthetic HEVC. The first picture of each group supplies a random-access point. Each manifest pins its input files, geometry-specific AV1 oracles, and concatenated stock-decoder image hash. The testbenches check all expected output bytes before reporting completion. The PCIe, DDR, and PR port models exercise RTL protocol behavior. Routed timing and physical throughput are measured separately. [1080p model receipt](../../quartus/hevc-av1-1080p-native-duplex/model-comparison.json) · [UHD model receipt](../../quartus/hevc-av1-uhd-native-single/model-comparison.json)

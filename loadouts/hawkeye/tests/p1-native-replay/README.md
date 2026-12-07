@@ -1,0 +1,24 @@
+# HawkEye P1 native ProRes-to-AV1 replay
+
+This replay exercises the exact `2081e0f7…` board-top source with simulated PCIe and DDR endpoints. It runs four repeats of a six-picture high-detail ProRes group through both host slots at an absolute 40 Hz release cadence. The testbench follows the fixed host scheduler's descriptor-offer ordering and checks output leases and malformed PCIe completion quarantine. The scorer checks encoded bytes, all 72 upload/fence/acknowledgement timestamps, and the two independent AV1 decoders.
+
+Supply the six `frame-0.prores` through `frame-5.prores` packets and the six corresponding `frame-N.obu` oracles in a separate directory. The [fixture manifest](fixture-manifest.json) pins their sizes and SHA-256. The runner verifies those bytes before compiling and constructs the full 24-picture model fixture from the six pairs.
+
+## Build and run
+
+Use Python 3.11 or newer, Verilator with timing support, Make, a C++ toolchain, and FFmpeg with the `libdav1d` and `libaom-av1` decoders. This test shares simulation support with the [HEVC native replay](../hevc-native-replay/README.md). Set `REPO` to the checkout, `ASSETS` to the checked external asset directory from the [Quartus preparation instructions](../../quartus/README.md), `FIXTURE` to the external six-picture directory, and `RUN` to a working directory. Use absolute paths and new output subdirectories.
+
+```sh
+tests="$REPO/loadouts/hawkeye/tests/p1-native-replay"
+quartus="$REPO/loadouts/hawkeye/quartus"
+python3 "$quartus/prepare.py" --profile prores-av1-1080p-native-pio-offer "$ASSETS" "$RUN/p1-project"
+python3 "$tests/run.py" --fixture "$FIXTURE" run "$RUN/p1-project" "$RUN/p1-model"
+```
+
+Use `lint` in place of `run` to check the prepared source and board-top model elaboration. Pass `--ffmpeg "$FFMPEG"` before the subcommand or `--verilator "$VERILATOR"` after the project and output arguments to select tools outside PATH. A full replay writes `build.log`, `run.log`, `capture.obu`, and `result.json`. To check an existing capture and transcript:
+
+```sh
+python3 "$tests/run.py" --fixture "$FIXTURE" score "$RUN/p1-model/run.log" "$RUN/p1-model/capture.obu"
+```
+
+The model delivered 39.733 fps from first to last acknowledgement and 39.920 fps between equivalent positions in successive groups. Worst release-to-host latency was 41.360 ms. All 24 pictures exceeded 25 ms and met the separate 50 ms budget. These are model measurements. [Archived model receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-rtl.json) · [Routed timing receipt](../../../../benchmarks/hawkeye/prores-av1-1080-native-pio-offer-fit.json)

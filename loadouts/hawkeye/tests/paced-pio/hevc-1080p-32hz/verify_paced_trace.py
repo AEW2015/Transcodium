@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Score one HawkEye 1080p paced replay from measured host timestamps."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+from farm_bar0_smoke import digest, require
+
+
+NS_PER_SECOND = 1_000_000_000
+
+
+def percentile(values, fraction):
+    return sorted(values)[math.ceil(fraction * len(values)) - 1]
+
+
+def score(trace, manifest, fps, seconds, playout_ns, queue_capacity, group_pictures=None):
+    require(fps in (32, 40) and seconds > 0 and playout_ns > 0 and queue_capacity > 0,
+            "invalid HawkEye schedule, playout or queue size")
+    header, *frames = trace
+    fixture = manifest["frames"]
+    group_pictures = len(fixture) if group_pictures is None else group_pictures
+    require(6 <= group_pictures <= len(fixture), "qualification needs at least six approved pictures per group")
+    expected = fixture[:group_pictures]
+    expected_count = fps * seconds
+    require(len(frames) == expected_count, f"expected {expected_count} completed frames, got {len(frames)}")
+    require(expected[0].get("random_access", True) and expected[0]["keyframe"] and
+            expected_count % group_pictures == 0,
+            "qualification fixture must repeat complete approved picture groups")
+    if group_pictures < len(fixture):
+        require(fixture[group_pictures].get("random_access") and fixture[group_pictures]["keyframe"],
+                "qualification prefix must end before a random-access picture in both streams")
+    require(header["scheduled_fps"] == fps and header["output_size"] == [1920, 1080] and
+            header["persona_id"] == manifest.get("persona_id", 1), "trace profile differs from the fixture")
+    require(header["release_clock"] == "CLOCK_MONOTONIC", "host boundaries must share CLOCK_MONOTONIC")
+    start = header["start_ns"]
+    latencies, codec_times, upload_times, fetch_times = [], [], [], []
+    completed = []
+    high_water = 0
+    retired_at_release = 0
+    late = 0
+    input_bytes = output_bytes = 0
+    backlog_by_minute = {}
+    for index, frame in enumerate(frames):
+        fixture = expected[index % len(expected)]
+        require(frame["sequence"] == index and frame["fixture_index"] == index % len(expected),
+                f"lost, reordered or repeated sequence at picture {index}")
+        require(frame["input_sha256"] == fixture["input_sha256"] and
+                frame["output_sha256"] == fixture["output_sha256"] and
+                frame["input_bytes"] == fixture["input_bytes"] and frame["output_bytes"] == fixture["output_bytes"],
+                f"fixture or encoded output mismatch at picture {index}")
+        release = start + index * NS_PER_SECOND // fps
+        require(frame["scheduled_release_ns"] == release and frame["pts"] == frame["dts"] == index,
+                f"schedule or 1/{fps} timestamps differ at picture {index}")
+        uploaded, submitted, fenced, done = (frame[key] for key in (
+            "uploaded_ns", "submitted_ns", "fenced_ns", "host_complete_ns"))
+        require(release <= uploaded <= submitted <= fenced <= done and (not completed or done > completed[-1]),
+                f"invalid stage ordering at picture {index}")
+        while retired_at_release < len(completed) and completed[retired_at_release] <= release:
+            retired_at_release += 1
+        current_backlog = index + 1 - retired_at_release
+        high_water = max(high_water, current_backlog)
+        minute = index // (fps * 60)
+        backlog_by_minute[minute] = max(backlog_by_minute.get(minute, 0), current_backlog)
+        latency = done - release
+        late += latency > playout_ns
+        latencies.append(latency)
+        upload_times.append(uploaded - release)
+        codec_times.append(fenced - submitted)
+        fetch_times.append(done - fenced)
+        completed.append(done)
+        input_bytes += frame["input_bytes"]
+        output_bytes += frame["output_bytes"]
+
+    cadence = (expected_count - 1) * NS_PER_SECOND / (completed[-1] - completed[0])
+    require(header["drained_ns"] >= completed[-1] and header["outstanding_at_drain"] == 0,
+            "host drain did not verify empty queues")
+    passed = (seconds == 600 and late == 0 and high_water <= queue_capacity and cadence > 30 and
+              header["transport"] == "pcie-dma" and header["routed_timing_pass"] is True)
+    return {"qualified": passed, "completed_pictures": expected_count, "scheduled_fps": fps,
+            "fixture_group_pictures": group_pictures,
+            "measured_first_to_last_fps": cadence, "deadline_misses": late, "playout_budget_ns": playout_ns,
+            "queue_capacity": queue_capacity, "peak_scheduled_backlog": high_water,
+            "peak_backlog_by_minute": list(backlog_by_minute.values()),
+            "latency_ns": {"median": percentile(latencies, .5), "p99": percentile(latencies, .99),
+                           "maximum": max(latencies)},
+            "stage_p99_ns": {"release_to_uploaded": percentile(upload_times, .99),
+                             "submit_to_fence": percentile(codec_times, .99),
+                             "fence_to_host": percentile(fetch_times, .99)},
+            "startup_ns": completed[0] - start,
+            "drain_after_last_release_ns": header["drained_ns"] - frames[-1]["scheduled_release_ns"],
+            "h2c_payload_bytes": input_bytes, "c2h_payload_bytes": output_bytes}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("trace", type=Path, help="JSONL header followed by one completed picture per line")
+    parser.add_argument("manifest", type=Path, help="pinned fixture and encoded output hashes")
+    parser.add_argument("--fps", type=int, choices=(32, 40), default=32)
+    parser.add_argument("--seconds", type=int, default=600)
+    parser.add_argument("--playout-ms", type=int, required=True)
+    parser.add_argument("--queue-capacity", type=int, required=True)
+    parser.add_argument("--group-pictures", type=int, help="repeat this verified random-access prefix of the fixture")
+    args = parser.parse_args()
+    trace = [json.loads(line) for line in args.trace.read_text().splitlines() if line.strip()]
+    report = score(trace, json.loads(args.manifest.read_text()), args.fps, args.seconds,
+                   args.playout_ms * 1_000_000, args.queue_capacity, args.group_pictures)
+    report.update(trace_sha256=digest(args.trace), fixture_manifest_sha256=digest(args.manifest))
+    print(json.dumps(report, indent=2))
+    raise SystemExit(0 if report["qualified"] else 1)
+
+
+if __name__ == "__main__":
+    main()

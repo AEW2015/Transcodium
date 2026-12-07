@@ -1,6 +1,6 @@
 # HawkEye hardware replay evidence
 
-[FPGA resource utilization by route and resolution](utilization.md)
+[FPGA resource utilization by route and resolution](utilization.md) · [Source and reproducible test entry points](../../loadouts/hawkeye/tests/README.md)
 
 ## ProRes to AV1 BAR0 diagnostic
 
