@@ -1,0 +1,1024 @@
+{
+  "schema_version": 1,
+  "profile": "baseline sequential 8-bit grayscale JPEG/MJPEG",
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "variants": [
+    {
+      "mac_lanes": 1,
+      "simulation": {
+        "flat": {
+          "size": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 16,
+              "height": 16,
+              "quant_shift": 0,
+              "stalls": 0,
+              "pixels": 256,
+              "cycles": 4922,
+              "encoded_bytes": 316
+            }
+          ],
+          "jpeg_sha256": "2ed0a340451e3a00d775425dd882f1dd11d29627ae9ef1763fe6df5219a3b027",
+          "source_sha256": "8662de651d99e1457830a254b96fef44d014056b54d1733483b082fe1a7228ac",
+          "decoded_sha256": "8662de651d99e1457830a254b96fef44d014056b54d1733483b082fe1a7228ac",
+          "qual": {
+            "exact": true,
+            "psnr_db_pooled": "+inf",
+            "psnr_db_p05": "+inf",
+            "ssim_mean": 1.0
+          },
+          "file_bitrate_bps_at_30_fps": 75840.0,
+          "fps_at_assumed_clock": {
+            "100": 20316.9443,
+            "200": 40633.8887
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.1477,
+            "60": 0.2953,
+            "120": 0.5906
+          }
+        },
+        "odd_crop": {
+          "size": [
+            17,
+            19
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 17,
+              "height": 19,
+              "quant_shift": 1,
+              "stalls": 1,
+              "pixels": 323,
+              "cycles": 10907,
+              "encoded_bytes": 410
+            }
+          ],
+          "jpeg_sha256": "387f388d47373b96d851945948b36161599bfbe09ad202fd9a8d49fca65f9f58",
+          "source_sha256": "9cc7efbcdc4c0d1e72632d99c4689cfa034975c78c28ce746d4b8961936aa780",
+          "decoded_sha256": "4dc981965765d5d1dd51d9f17a4b2c0077c8adbf793aad60cd8b15e80e5abf38",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 56.0896,
+            "psnr_db_p05": 56.15,
+            "ssim_mean": 0.999715
+          },
+          "file_bitrate_bps_at_30_fps": 98400.0,
+          "fps_at_assumed_clock": {
+            "100": 9168.4239,
+            "200": 18336.8479
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.3272,
+            "60": 0.6544,
+            "120": 1.3088
+          }
+        },
+        "tone_q1": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 0,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 228842,
+              "encoded_bytes": 9297
+            }
+          ],
+          "jpeg_sha256": "a987cb3c87b80e1507cbf5cd3f3143437376a9de521d02a63142aafa8c192b46",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "2e939e716216130a1bfed5d623df7395937f4dfabff4510b1ddc5928b3ad1113",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 57.7169,
+            "psnr_db_p05": 57.91,
+            "ssim_mean": 0.999898
+          },
+          "file_bitrate_bps_at_30_fps": 2231280.0,
+          "fps_at_assumed_clock": {
+            "100": 436.9827,
+            "200": 873.9654
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 6.8653,
+            "60": 13.7305,
+            "120": 27.461
+          }
+        },
+        "tone_q8": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 3,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 226868,
+              "encoded_bytes": 7085
+            }
+          ],
+          "jpeg_sha256": "fa76df4a8bc23dbd639796c218e5176acfdeba16c80f110ac6700bf935cf8212",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "7d6471685f93c10414147b14422d0c94b194571da1d43ee21f84fb58f72ac333",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 44.0654,
+            "psnr_db_p05": 44.07,
+            "ssim_mean": 0.997745
+          },
+          "file_bitrate_bps_at_30_fps": 1700400.0,
+          "fps_at_assumed_clock": {
+            "100": 440.7849,
+            "200": 881.5699
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 6.806,
+            "60": 13.6121,
+            "120": 27.2242
+          }
+        },
+        "tone_q32": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 5,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 224515,
+              "encoded_bytes": 4793
+            }
+          ],
+          "jpeg_sha256": "582363d2ba11181b9c0366813ab1d2fed22f61ddd6dcb023c4ebee6717ca68cb",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "27f125b243ccb6fd45642dd8f8da7dbc75aba902b8ede2832cb0ef33d5becd4c",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 32.8532,
+            "psnr_db_p05": 32.85,
+            "ssim_mean": 0.97581
+          },
+          "file_bitrate_bps_at_30_fps": 1150320.0,
+          "fps_at_assumed_clock": {
+            "100": 445.4045,
+            "200": 890.8091
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 6.7355,
+            "60": 13.4709,
+            "120": 26.9418
+          }
+        },
+        "noise": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 1,
+              "stalls": 1,
+              "pixels": 12288,
+              "cycles": 246358,
+              "encoded_bytes": 19864
+            }
+          ],
+          "jpeg_sha256": "6aee9098e56a009a91254dfd22ce1f7a120076338c0fa938a67d6c8c9747d76e",
+          "source_sha256": "48c5e733388eff7cfdfa5eb70d50e0816d0d9f430baa22c815f94d7cc5ced721",
+          "decoded_sha256": "1f260991bf0df45ffc90f49c0f857d6eeeef06b4dc014d60080387303381dd36",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 51.0551,
+            "psnr_db_p05": 51.1,
+            "ssim_mean": 0.999953
+          },
+          "file_bitrate_bps_at_30_fps": 4767360.0,
+          "fps_at_assumed_clock": {
+            "100": 405.9133,
+            "200": 811.8267
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 7.3907,
+            "60": 14.7815,
+            "120": 29.563
+          }
+        },
+        "mjpeg": {
+          "size": [
+            320,
+            240
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 1437179,
+              "encoded_bytes": 46392
+            },
+            {
+              "frame": 1,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 1438088,
+              "encoded_bytes": 47328
+            },
+            {
+              "frame": 2,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 1438528,
+              "encoded_bytes": 47448
+            }
+          ],
+          "jpeg_sha256": "8fb07410b144f29529c1351deaa736848a0ad3c4738d2e7548ad8df94e0612b0",
+          "source_sha256": "fb784cfaf48990c5f5de24f63f1f2c21fe1f400a4c77041ccceaae3540f5727b",
+          "decoded_sha256": "cbb8e8e2ca52967a33cd92f925a6bc3120177389622a4821fb00142ebee10196",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 49.8271,
+            "psnr_db_p05": 49.75,
+            "ssim_mean": 0.999391
+          },
+          "file_bitrate_bps_at_30_fps": 11293440.0,
+          "fps_at_assumed_clock": {
+            "100": 69.5443,
+            "200": 139.0887
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 43.1558,
+            "60": 86.3117,
+            "120": 172.6234
+          }
+        },
+        "hd": {
+          "size": [
+            1920,
+            1080
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 1920,
+              "height": 1080,
+              "quant_shift": 2,
+              "stalls": 0,
+              "pixels": 2073600,
+              "cycles": 38328445,
+              "encoded_bytes": 1260903
+            }
+          ],
+          "jpeg_sha256": "62969224946060e7dc509a21b37772bc09bb60c9f85b25e5c650041bc2f1eda0",
+          "source_sha256": "d425cb0630177504d1775f65352ee833dd94fe849fb4447449db4b9263c80851",
+          "decoded_sha256": "f78ed9133daecfac3898c2bdad6869459f07c184917a166ef21b48bd692d52ef",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 49.8701,
+            "psnr_db_p05": 49.84,
+            "ssim_mean": 0.999393
+          },
+          "file_bitrate_bps_at_30_fps": 302616720.0,
+          "fps_at_assumed_clock": {
+            "100": 2.609,
+            "200": 5.2181
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1149.8534,
+            "60": 2299.7067,
+            "120": 4599.4134
+          }
+        }
+      },
+      "generic_synthesis": {
+        "logical_memory_bits_before_mapping": 3200,
+        "lut4": {
+          "luts": 3853,
+          "ff_bits": 2266,
+          "longest_lut_path_levels": 62
+        },
+        "lut6": {
+          "luts": 2679,
+          "ff_bits": 2266,
+          "longest_lut_path_levels": 41
+        }
+      }
+    },
+    {
+      "mac_lanes": 4,
+      "simulation": {
+        "flat": {
+          "size": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 16,
+              "height": 16,
+              "quant_shift": 0,
+              "stalls": 0,
+              "pixels": 256,
+              "cycles": 1850,
+              "encoded_bytes": 316
+            }
+          ],
+          "jpeg_sha256": "2ed0a340451e3a00d775425dd882f1dd11d29627ae9ef1763fe6df5219a3b027",
+          "source_sha256": "8662de651d99e1457830a254b96fef44d014056b54d1733483b082fe1a7228ac",
+          "decoded_sha256": "8662de651d99e1457830a254b96fef44d014056b54d1733483b082fe1a7228ac",
+          "qual": {
+            "exact": true,
+            "psnr_db_pooled": "+inf",
+            "psnr_db_p05": "+inf",
+            "ssim_mean": 1.0
+          },
+          "file_bitrate_bps_at_30_fps": 75840.0,
+          "fps_at_assumed_clock": {
+            "100": 54054.0541,
+            "200": 108108.1081
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0555,
+            "60": 0.111,
+            "120": 0.222
+          }
+        },
+        "odd_crop": {
+          "size": [
+            17,
+            19
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 17,
+              "height": 19,
+              "quant_shift": 1,
+              "stalls": 1,
+              "pixels": 323,
+              "cycles": 3998,
+              "encoded_bytes": 410
+            }
+          ],
+          "jpeg_sha256": "387f388d47373b96d851945948b36161599bfbe09ad202fd9a8d49fca65f9f58",
+          "source_sha256": "9cc7efbcdc4c0d1e72632d99c4689cfa034975c78c28ce746d4b8961936aa780",
+          "decoded_sha256": "4dc981965765d5d1dd51d9f17a4b2c0077c8adbf793aad60cd8b15e80e5abf38",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 56.0896,
+            "psnr_db_p05": 56.15,
+            "ssim_mean": 0.999715
+          },
+          "file_bitrate_bps_at_30_fps": 98400.0,
+          "fps_at_assumed_clock": {
+            "100": 25012.5063,
+            "200": 50025.0125
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.1199,
+            "60": 0.2399,
+            "120": 0.4798
+          }
+        },
+        "tone_q1": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 0,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 81386,
+              "encoded_bytes": 9297
+            }
+          ],
+          "jpeg_sha256": "a987cb3c87b80e1507cbf5cd3f3143437376a9de521d02a63142aafa8c192b46",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "2e939e716216130a1bfed5d623df7395937f4dfabff4510b1ddc5928b3ad1113",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 57.7169,
+            "psnr_db_p05": 57.91,
+            "ssim_mean": 0.999898
+          },
+          "file_bitrate_bps_at_30_fps": 2231280.0,
+          "fps_at_assumed_clock": {
+            "100": 1228.7126,
+            "200": 2457.4251
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.4416,
+            "60": 4.8832,
+            "120": 9.7663
+          }
+        },
+        "tone_q8": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 3,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 79412,
+              "encoded_bytes": 7085
+            }
+          ],
+          "jpeg_sha256": "fa76df4a8bc23dbd639796c218e5176acfdeba16c80f110ac6700bf935cf8212",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "7d6471685f93c10414147b14422d0c94b194571da1d43ee21f84fb58f72ac333",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 44.0654,
+            "psnr_db_p05": 44.07,
+            "ssim_mean": 0.997745
+          },
+          "file_bitrate_bps_at_30_fps": 1700400.0,
+          "fps_at_assumed_clock": {
+            "100": 1259.2555,
+            "200": 2518.5111
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.3824,
+            "60": 4.7647,
+            "120": 9.5294
+          }
+        },
+        "tone_q32": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 5,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 77059,
+              "encoded_bytes": 4793
+            }
+          ],
+          "jpeg_sha256": "582363d2ba11181b9c0366813ab1d2fed22f61ddd6dcb023c4ebee6717ca68cb",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "27f125b243ccb6fd45642dd8f8da7dbc75aba902b8ede2832cb0ef33d5becd4c",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 32.8532,
+            "psnr_db_p05": 32.85,
+            "ssim_mean": 0.97581
+          },
+          "file_bitrate_bps_at_30_fps": 1150320.0,
+          "fps_at_assumed_clock": {
+            "100": 1297.707,
+            "200": 2595.4139
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.3118,
+            "60": 4.6235,
+            "120": 9.2471
+          }
+        },
+        "noise": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 1,
+              "stalls": 1,
+              "pixels": 12288,
+              "cycles": 98883,
+              "encoded_bytes": 19864
+            }
+          ],
+          "jpeg_sha256": "6aee9098e56a009a91254dfd22ce1f7a120076338c0fa938a67d6c8c9747d76e",
+          "source_sha256": "48c5e733388eff7cfdfa5eb70d50e0816d0d9f430baa22c815f94d7cc5ced721",
+          "decoded_sha256": "1f260991bf0df45ffc90f49c0f857d6eeeef06b4dc014d60080387303381dd36",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 51.0551,
+            "psnr_db_p05": 51.1,
+            "ssim_mean": 0.999953
+          },
+          "file_bitrate_bps_at_30_fps": 4767360.0,
+          "fps_at_assumed_clock": {
+            "100": 1011.2962,
+            "200": 2022.5924
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.9665,
+            "60": 5.933,
+            "120": 11.866
+          }
+        },
+        "mjpeg": {
+          "size": [
+            320,
+            240
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 515509,
+              "encoded_bytes": 46392
+            },
+            {
+              "frame": 1,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 516498,
+              "encoded_bytes": 47328
+            },
+            {
+              "frame": 2,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 516902,
+              "encoded_bytes": 47448
+            }
+          ],
+          "jpeg_sha256": "8fb07410b144f29529c1351deaa736848a0ad3c4738d2e7548ad8df94e0612b0",
+          "source_sha256": "fb784cfaf48990c5f5de24f63f1f2c21fe1f400a4c77041ccceaae3540f5727b",
+          "decoded_sha256": "cbb8e8e2ca52967a33cd92f925a6bc3120177389622a4821fb00142ebee10196",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 49.8271,
+            "psnr_db_p05": 49.75,
+            "ssim_mean": 0.999391
+          },
+          "file_bitrate_bps_at_30_fps": 11293440.0,
+          "fps_at_assumed_clock": {
+            "100": 193.6847,
+            "200": 387.3694
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 15.5071,
+            "60": 31.0141,
+            "120": 62.0282
+          }
+        },
+        "hd": {
+          "size": [
+            1920,
+            1080
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 1920,
+              "height": 1080,
+              "quant_shift": 2,
+              "stalls": 0,
+              "pixels": 2073600,
+              "cycles": 13445245,
+              "encoded_bytes": 1260903
+            }
+          ],
+          "jpeg_sha256": "62969224946060e7dc509a21b37772bc09bb60c9f85b25e5c650041bc2f1eda0",
+          "source_sha256": "d425cb0630177504d1775f65352ee833dd94fe849fb4447449db4b9263c80851",
+          "decoded_sha256": "f78ed9133daecfac3898c2bdad6869459f07c184917a166ef21b48bd692d52ef",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 49.8701,
+            "psnr_db_p05": 49.84,
+            "ssim_mean": 0.999393
+          },
+          "file_bitrate_bps_at_30_fps": 302616720.0,
+          "fps_at_assumed_clock": {
+            "100": 7.4376,
+            "200": 14.8751
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 403.3573,
+            "60": 806.7147,
+            "120": 1613.4294
+          }
+        }
+      },
+      "generic_synthesis": {
+        "logical_memory_bits_before_mapping": 5312,
+        "lut4": {
+          "luts": 5202,
+          "ff_bits": 2264,
+          "longest_lut_path_levels": 62
+        },
+        "lut6": {
+          "luts": 3746,
+          "ff_bits": 2264,
+          "longest_lut_path_levels": 44
+        }
+      }
+    },
+    {
+      "mac_lanes": 8,
+      "simulation": {
+        "flat": {
+          "size": [
+            16,
+            16
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 16,
+              "height": 16,
+              "quant_shift": 0,
+              "stalls": 0,
+              "pixels": 256,
+              "cycles": 1338,
+              "encoded_bytes": 316
+            }
+          ],
+          "jpeg_sha256": "2ed0a340451e3a00d775425dd882f1dd11d29627ae9ef1763fe6df5219a3b027",
+          "source_sha256": "8662de651d99e1457830a254b96fef44d014056b54d1733483b082fe1a7228ac",
+          "decoded_sha256": "8662de651d99e1457830a254b96fef44d014056b54d1733483b082fe1a7228ac",
+          "qual": {
+            "exact": true,
+            "psnr_db_pooled": "+inf",
+            "psnr_db_p05": "+inf",
+            "ssim_mean": 1.0
+          },
+          "file_bitrate_bps_at_30_fps": 75840.0,
+          "fps_at_assumed_clock": {
+            "100": 74738.4155,
+            "200": 149476.8311
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0401,
+            "60": 0.0803,
+            "120": 0.1606
+          }
+        },
+        "odd_crop": {
+          "size": [
+            17,
+            19
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 17,
+              "height": 19,
+              "quant_shift": 1,
+              "stalls": 1,
+              "pixels": 323,
+              "cycles": 2843,
+              "encoded_bytes": 410
+            }
+          ],
+          "jpeg_sha256": "387f388d47373b96d851945948b36161599bfbe09ad202fd9a8d49fca65f9f58",
+          "source_sha256": "9cc7efbcdc4c0d1e72632d99c4689cfa034975c78c28ce746d4b8961936aa780",
+          "decoded_sha256": "4dc981965765d5d1dd51d9f17a4b2c0077c8adbf793aad60cd8b15e80e5abf38",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 56.0896,
+            "psnr_db_p05": 56.15,
+            "ssim_mean": 0.999715
+          },
+          "file_bitrate_bps_at_30_fps": 98400.0,
+          "fps_at_assumed_clock": {
+            "100": 35174.1119,
+            "200": 70348.2237
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0853,
+            "60": 0.1706,
+            "120": 0.3412
+          }
+        },
+        "tone_q1": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 0,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 56810,
+              "encoded_bytes": 9297
+            }
+          ],
+          "jpeg_sha256": "a987cb3c87b80e1507cbf5cd3f3143437376a9de521d02a63142aafa8c192b46",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "2e939e716216130a1bfed5d623df7395937f4dfabff4510b1ddc5928b3ad1113",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 57.7169,
+            "psnr_db_p05": 57.91,
+            "ssim_mean": 0.999898
+          },
+          "file_bitrate_bps_at_30_fps": 2231280.0,
+          "fps_at_assumed_clock": {
+            "100": 1760.2535,
+            "200": 3520.507
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.7043,
+            "60": 3.4086,
+            "120": 6.8172
+          }
+        },
+        "tone_q8": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 3,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 54836,
+              "encoded_bytes": 7085
+            }
+          ],
+          "jpeg_sha256": "fa76df4a8bc23dbd639796c218e5176acfdeba16c80f110ac6700bf935cf8212",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "7d6471685f93c10414147b14422d0c94b194571da1d43ee21f84fb58f72ac333",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 44.0654,
+            "psnr_db_p05": 44.07,
+            "ssim_mean": 0.997745
+          },
+          "file_bitrate_bps_at_30_fps": 1700400.0,
+          "fps_at_assumed_clock": {
+            "100": 1823.6195,
+            "200": 3647.239
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.6451,
+            "60": 3.2902,
+            "120": 6.5803
+          }
+        },
+        "tone_q32": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 5,
+              "stalls": 0,
+              "pixels": 12288,
+              "cycles": 52483,
+              "encoded_bytes": 4793
+            }
+          ],
+          "jpeg_sha256": "582363d2ba11181b9c0366813ab1d2fed22f61ddd6dcb023c4ebee6717ca68cb",
+          "source_sha256": "363551695b15cce93b1462a67944b86c3c441e1062713dc2da34ec87d5f36d56",
+          "decoded_sha256": "27f125b243ccb6fd45642dd8f8da7dbc75aba902b8ede2832cb0ef33d5becd4c",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 32.8532,
+            "psnr_db_p05": 32.85,
+            "ssim_mean": 0.97581
+          },
+          "file_bitrate_bps_at_30_fps": 1150320.0,
+          "fps_at_assumed_clock": {
+            "100": 1905.3789,
+            "200": 3810.7578
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.5745,
+            "60": 3.149,
+            "120": 6.298
+          }
+        },
+        "noise": {
+          "size": [
+            128,
+            96
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 128,
+              "height": 96,
+              "quant_shift": 1,
+              "stalls": 1,
+              "pixels": 12288,
+              "cycles": 74303,
+              "encoded_bytes": 19864
+            }
+          ],
+          "jpeg_sha256": "6aee9098e56a009a91254dfd22ce1f7a120076338c0fa938a67d6c8c9747d76e",
+          "source_sha256": "48c5e733388eff7cfdfa5eb70d50e0816d0d9f430baa22c815f94d7cc5ced721",
+          "decoded_sha256": "1f260991bf0df45ffc90f49c0f857d6eeeef06b4dc014d60080387303381dd36",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 51.0551,
+            "psnr_db_p05": 51.1,
+            "ssim_mean": 0.999953
+          },
+          "file_bitrate_bps_at_30_fps": 4767360.0,
+          "fps_at_assumed_clock": {
+            "100": 1345.8407,
+            "200": 2691.6814
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.2291,
+            "60": 4.4582,
+            "120": 8.9164
+          }
+        },
+        "mjpeg": {
+          "size": [
+            320,
+            240
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 361868,
+              "encoded_bytes": 46392
+            },
+            {
+              "frame": 1,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 362880,
+              "encoded_bytes": 47328
+            },
+            {
+              "frame": 2,
+              "width": 320,
+              "height": 240,
+              "quant_shift": 2,
+              "stalls": 1,
+              "pixels": 76800,
+              "cycles": 363222,
+              "encoded_bytes": 47448
+            }
+          ],
+          "jpeg_sha256": "8fb07410b144f29529c1351deaa736848a0ad3c4738d2e7548ad8df94e0612b0",
+          "source_sha256": "fb784cfaf48990c5f5de24f63f1f2c21fe1f400a4c77041ccceaae3540f5727b",
+          "decoded_sha256": "cbb8e8e2ca52967a33cd92f925a6bc3120177389622a4821fb00142ebee10196",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 49.8271,
+            "psnr_db_p05": 49.75,
+            "ssim_mean": 0.999391
+          },
+          "file_bitrate_bps_at_30_fps": 11293440.0,
+          "fps_at_assumed_clock": {
+            "100": 275.7429,
+            "200": 551.4858
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 10.8967,
+            "60": 21.7933,
+            "120": 43.5866
+          }
+        },
+        "hd": {
+          "size": [
+            1920,
+            1080
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "width": 1920,
+              "height": 1080,
+              "quant_shift": 2,
+              "stalls": 0,
+              "pixels": 2073600,
+              "cycles": 9298045,
+              "encoded_bytes": 1260903
+            }
+          ],
+          "jpeg_sha256": "62969224946060e7dc509a21b37772bc09bb60c9f85b25e5c650041bc2f1eda0",
+          "source_sha256": "d425cb0630177504d1775f65352ee833dd94fe849fb4447449db4b9263c80851",
+          "decoded_sha256": "f78ed9133daecfac3898c2bdad6869459f07c184917a166ef21b48bd692d52ef",
+          "qual": {
+            "exact": false,
+            "psnr_db_pooled": 49.8701,
+            "psnr_db_p05": 49.84,
+            "ssim_mean": 0.999393
+          },
+          "file_bitrate_bps_at_30_fps": 302616720.0,
+          "fps_at_assumed_clock": {
+            "100": 10.7549,
+            "200": 21.5099
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 278.9413,
+            "60": 557.8827,
+            "120": 1115.7654
+          }
+        }
+      },
+      "generic_synthesis": {
+        "logical_memory_bits_before_mapping": 8128,
+        "lut4": {
+          "luts": 6551,
+          "ff_bits": 2242,
+          "longest_lut_path_levels": 59
+        },
+        "lut6": {
+          "luts": 4811,
+          "ff_bits": 2242,
+          "longest_lut_path_levels": 41
+        }
+      }
+    }
+  ],
+  "source_sha256": {
+    "jpeg_entropy_bytes.sv": "e99b61fe4c5595a6ddebe036c8b2397dfbc70d4c2d87e652724efafd5ea9fdad",
+    "jpeg_dct8x8.sv": "931c1385ac242898da2a79de658d2378cf73f04b414803f9ab4b39aa8aba9abb",
+    "jpeg_gray_encoder.sv": "fe1a9f01e747958dbbfeff4a448ddc4dfad850ab0727ce54f0ca4a908c3e3a16",
+    "jpeg_gray_encoder_tb.cpp": "e9e31f84f1a2a2744a3796146acf21d043d278fcf62c2d7a51bcfe89fcaaf04c",
+    "test.py": "8c07699ac46318184f94aced9d1b160c9c0b0b6b9091245167513a265e14a7e9"
+  }
+}

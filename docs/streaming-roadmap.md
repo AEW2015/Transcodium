@@ -29,6 +29,8 @@ The review used the seven GitHub heads below. Ahead and behind counts are relati
 
 `main` is the base for the [portable Verilator prototypes](../streaming/README.md). The diverged board branches supply comparison data and capture inputs. SCU200's AV1 quality and HawkEye's PCM bitrate and declared-level limits warrant explicit gates alongside decode success.
 
+The [format evidence index](../benchmarks/streaming/README.md) tracks coverage and remaining gaps for every listed codec and transport.
+
 ## Comparison measurements
 
 | Axis | Record |
