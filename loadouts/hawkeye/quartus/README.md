@@ -30,6 +30,8 @@ The HEVC to AVC first-access-unit profile adds read-only snapshots of DDR write 
 
 The HEVC to AVC first-invalid profile adds six read-only words to the write-verification snapshot at virtual JTAG instance 21. Register `0x2c` identifies the added layout. Registers `0x2d` through `0x31` hold the first invalid decision, expected and observed offsets, observed and expected byte masks, and native verification metadata. The model passed clean writes and distinguished duplicate records, wrong byte masks and wrong addresses. The routed diagnostic image missed application and internal observer timing. [First-invalid trace manifest](hevc-avc-1080p-first-invalid/manifest.json) · [Bounded Bank A model](hevc-avc-1080p-first-invalid/model-comparison.json) · [First-invalid timing](../../../benchmarks/hawkeye/hevc-avc-1080-first-invalid-fit.json)
 
+The CSR relay sibling adds two registered cycles to instance 21. The matched scan replay verified all 61 instance-21 replies and 56 controls across instances 22 and 23. Both passive observation cuts and the CSR relay have separate four-corner audits for a routed build. [CSR relay manifest](hevc-avc-1080p-first-invalid-csr-relay/manifest.json) · [Replay and timing audit files](hevc-avc-1080p-first-invalid-csr-relay/)
+
 The 1440p AVC recipe takes native 2560 × 1440 I_PCM input. The 1440p ProRes and HEVC recipes scale UHD input by 3:2. All three use the same pinned AV1 coefficient ROM bytes at the paths specified by their archived designs. [1440p AVC manifest](avc-av1-1440p/manifest.json) · [1440p ProRes manifest](prores-av1-1440p/manifest.json) · [1440p HEVC manifest](hevc-av1-1440p/manifest.json)
 
 The 1440p ProRes to HEVC I_PCM recipe scales UHD camera input by 3:2 and uses pinned HEVC header and prefix ROMs. The original fitted image matched six distinct outputs over BAR0. [1440p ProRes to HEVC manifest](prores-hevc-1440p/manifest.json)
@@ -90,6 +92,7 @@ python3 prepare.py --profile hevc-avc-1080p-native-duplex "$ASSET_DIRECTORY" "$H
 python3 prepare.py --profile hevc-hevc-1080p-native-duplex "$ASSET_DIRECTORY" "$HEVC_HEVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-first-au-trace "$ASSET_DIRECTORY" "$HEVC_AVC_1080_TRACE_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-first-invalid "$ASSET_DIRECTORY" "$HEVC_AVC_1080_FIRST_INVALID_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-avc-1080p-first-invalid-csr-relay "$ASSET_DIRECTORY" "$HEVC_AVC_1080_CSR_RELAY_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-av1-1080p "$ASSET_DIRECTORY" "$AVC_AV1_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-avc-1080p "$ASSET_DIRECTORY" "$AVC_AVC_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-hevc-1080p "$ASSET_DIRECTORY" "$AVC_HEVC_BUILD_DIRECTORY"

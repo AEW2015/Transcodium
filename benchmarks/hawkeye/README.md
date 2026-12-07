@@ -26,6 +26,23 @@ A second image registers the ProRes cache-miss calculation, the native DDR comma
 
 The timing-fix image used 43,558 ALMs, 159 RAM blocks and 66 DSP blocks. Its remaining setup violations include the packet-cache response path, the Bank A read-window command check, and −0.027 ns on the PCIe core clock. The codec hold slack was +0.015 ns.
 
+## Decoded output quality
+
+Eight diagnostic samples were scored against the source pictures normalized to the encoder's raster and pixel format. Each reconstruction SHA-256 matches its physical board receipt. AV1 uses the restricted DC-coefficient profile. The single all-IDR HEVC I_PCM control preserves every visible sample after scaling. Rates use the stated playback cadence, calculated from the elementary bytes of the scored group.
+
+| Route | Output | Pictures | Luma PSNR | Mean SSIM | Mean VMAF | Elementary Mb/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| ProRes → AV1 | 1080p | 6 | 21.28 dB | 0.879 | 0.0 | 0.498 |
+| HEVC → AV1 | 1080p | 24 | 20.50 dB | 0.918 | 47.9 | 0.441 |
+| AVC I_PCM → AV1 | 1080p | 7 | 16.72 dB | 0.386 | 20.0 | 0.996 |
+| ProRes → HEVC I_PCM | 1080p | 6 | ∞ | 1.000 | 97.7 | 806.364 |
+| ProRes → AV1 | 1440p | 6 | 21.45 dB | 0.902 | 0.0 | 0.604 |
+| HEVC → AV1 | 1440p | 24 | 19.88 dB | 0.880 | 45.5 | 0.720 |
+| ProRes → AV1 | UHD | 6 | 21.42 dB | 0.921 | 0.0 | 0.756 |
+| HEVC → AV1 | UHD | 24 | 24.70 dB | 0.975 | 70.6 | 1.195 |
+
+The 1080p measurements use the 1080p VMAF model. The 1440p and UHD measurements use the 4K VMAF model, with both 1440p streams scaled to the same UHD viewing raster. PSNR and SSIM use the native raster. Use the sample hashes and exact picture counts to reproduce the per-frame results. [Metrics and physical receipt links](physical-output-quality-diagnostics.json) · [PR output-quality requirements](../../docs/hawkeye-hardware-demo-plan.md#output-quality-requirements)
+
 ## Partial-reconfiguration artifacts
 
 Quartus routed and assembled the four-worker ProRes base and separate ProRes and restricted HEVC implementations. It verified the two implementation images against the same static QDB, partition mask, static mask and base SRAM image. All three reported PR bitstream ID `0xF21D9776`. The worst integrated setup slack was approximately −7.41 ns. Timing closure and the on-board ProRes → HEVC → ProRes swap remain open. [Artifact hashes and routed timing](partial-reconfiguration.json)
@@ -69,6 +86,8 @@ Earlier fits measured positive setup and hold for both remaining receive bits at
 The V14 source revision applies those two receive placements and predecodes the scatter-gather start address separately for the 3DW and 4DW formats. The differential RTL run matched **17,839 cycles**, including 4,096 address-field values for each format and two stalled scatter-gather transfers with 608 matching data beats. The start cycle and completion markers matched the previous source. The optional 1440p implementation and both 1080p source revisions passed top-level elaboration. [V14 source and replay audit](pr-common-v14-source-audit.json) · [V14 geometry project](../../loadouts/hawkeye/quartus/common-pr/README.md)
 
 The V14 routed base assembled. The targeted PCIe captures at bits 96 and 105 passed all four corners at **+0.288 ns** and **+0.361 ns** minimum setup. All 37 PR request paths passed, with **+17.786 ns** setup and **+0.841 ns** hold minimums. Bank A write-address setup missed by **0.146 ns**, and PCIe setup missed by **0.020 ns**. Hold, recovery, removal and minimum pulse width passed. The routed setup gate kept the QDB and masks out of the matched implementation builds. [V14 routed fit and named timing audits](pr-common-v14-fit.json)
+
+The V15 routed base assembled. The targeted Bank A write-address and PCIe host-pattern paths passed at **+0.256 ns** and **+0.981 ns** setup. All 37 PR request paths passed, with **+16.488 ns** setup and **+0.797 ns** hold minimums. Bank A raster FIFO setup missed by **0.225 ns**, and PCIe receive setup missed by **0.194 ns**. Quartus used **42,659 ALMs (23.2%)**, **154 M20Ks** and **66 DSP blocks**. [V15 routed fit and named timing audits](pr-common-v15-fit.json)
 
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |

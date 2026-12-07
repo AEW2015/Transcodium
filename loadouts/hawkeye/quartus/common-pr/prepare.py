@@ -130,11 +130,11 @@ def materialize(profile_name, assets, output, repository=REPOSITORY, geometry_14
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('profile', choices=manifest()['profiles'], help='Exact V13 or V14 source revision')
+    parser.add_argument('profile', choices=manifest()['profiles'], help='Checked Common PR source version')
     parser.add_argument('assets', type=Path, help='Directory of pinned external Quartus files or symlinks')
     parser.add_argument('output', type=Path, help='Fresh generated project directory')
     parser.add_argument('--shared-repo', type=Path, default=REPOSITORY, help='Repository root providing shared author sources')
-    parser.add_argument('--geometry-1440', action='store_true', help='Add the V14 HEVC to AV1 persona 10 revision')
+    parser.add_argument('--geometry-1440', action='store_true', help='Add the HEVC to AV1 persona 10 revision on a compatible profile')
     args = parser.parse_args()
     try:
         print(materialize(args.profile, args.assets, args.output, args.shared_repo, geometry_1440=args.geometry_1440))

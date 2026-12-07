@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Measure matched, presentation-ordered 8-bit I420 output and reference clips."""
+
+import argparse
+from fractions import Fraction
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+from statistics import mean
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+GEOMETRIES = {"1080p": (1920, 1080), "1440p": (2560, 1440), "uhd": (3840, 2160)}
+
+
+def sha256(path):
+    with open(path, "rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def frame_stats(path, count):
+    rows = [dict(token.split(":", 1) for token in line.split() if ":" in token)
+            for line in path.read_text().splitlines()]
+    if [int(row["n"]) for row in rows] != list(range(1, count + 1)):
+        raise ValueError(f"unexpected frame sequence in {path.name}")
+    return rows
+
+
+def distribution(values):
+    ordered = sorted(values)
+    return {"minimum": ordered[0], "p05": ordered[math.ceil(len(ordered) * 0.05) - 1],
+            "mean": mean(values)}
+
+
+def measure(ffmpeg, geometry, fps, decoded, reference, elementary_bytes):
+    width, height = GEOMETRIES[geometry]
+    frame_bytes = width * height * 3 // 2
+    count, remainder = divmod(decoded.stat().st_size, frame_bytes)
+    if not count or remainder or reference.stat().st_size != count * frame_bytes:
+        raise ValueError("decoded and reference files must contain the same nonzero number of complete I420 frames")
+    model = "vmaf_v0.6.1" if geometry == "1080p" else "vmaf_4k_v0.6.1"
+    scale = "scale=3840:2160:flags=lanczos" if geometry == "1440p" else "null"
+    source_args = ["-f", "rawvideo", "-pixel_format", "yuv420p", "-video_size", f"{width}x{height}",
+                   "-framerate", str(fps)]
+    graph = (
+        "[0:v]split=3[a][b][c];[1:v]split=3[d][e][f];"
+        "[a][d]psnr=stats_file=psnr.log:shortest=1:repeatlast=0[p];"
+        "[b][e]ssim=stats_file=ssim.log:shortest=1:repeatlast=0[s];"
+        f"[c]{scale}[c1];[f]{scale}[f1];"
+        f"[c1][f1]libvmaf=model=version={model}:n_threads=1:log_fmt=json:"
+        "log_path=vmaf.json:shortest=1:repeatlast=0[v]"
+    )
+    with TemporaryDirectory(prefix="hawkeye-quality-") as scratch:
+        subprocess.run([ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
+                        "-filter_complex_threads", "1", *source_args, "-i", str(decoded),
+                        *source_args, "-i", str(reference), "-filter_complex", graph,
+                        "-map", "[p]", "-map", "[s]", "-map", "[v]", "-f", "null", "-"],
+                       cwd=scratch, check=True)
+        psnr = frame_stats(Path(scratch, "psnr.log"), count)
+        ssim = frame_stats(Path(scratch, "ssim.log"), count)
+        vmaf = json.loads(Path(scratch, "vmaf.json").read_text())
+    if [frame["frameNum"] for frame in vmaf["frames"]] != list(range(count)):
+        raise ValueError("unexpected VMAF frame sequence")
+
+    pooled_psnr = {}
+    frame_metrics = []
+    for plane in "yuv":
+        normalized_mse = mean(10 ** (-float(row[f"psnr_{plane}"]) / 10) for row in psnr)
+        pooled_psnr[plane.upper()] = -10 * math.log10(normalized_mse) if normalized_mse else "inf"
+    for i, frame in enumerate(vmaf["frames"]):
+        frame_metrics.append({
+            "frame": i,
+            "psnr_db": {plane.upper(): "inf" if psnr[i][f"psnr_{plane}"] == "inf"
+                        else float(psnr[i][f"psnr_{plane}"]) for plane in "yuv"},
+            "ssim": {plane: float(ssim[i][plane]) for plane in ("Y", "U", "V", "All")},
+            "vmaf": frame["metrics"]["vmaf"],
+        })
+    version = subprocess.check_output([ffmpeg, "-version"], text=True).splitlines()[0]
+    return {
+        "geometry": [width, height],
+        "frames": count,
+        "playback_fps": str(fps),
+        "elementary_bytes": elementary_bytes,
+        "elementary_bits_per_second": float(elementary_bytes * 8 * fps / count)
+        if elementary_bytes is not None else None,
+        "pixel_format": "yuv420p",
+        "decoded_sha256": sha256(decoded),
+        "reference_sha256": sha256(reference),
+        "ffmpeg_version": version,
+        "ffmpeg_sha256": sha256(ffmpeg),
+        "libvmaf_version": vmaf["version"],
+        "vmaf_model": model,
+        "vmaf_geometry": [1920, 1080] if geometry == "1080p" else [3840, 2160],
+        "vmaf_1440p_scaler": "lanczos" if geometry == "1440p" else None,
+        "pooled_psnr_db_yuv": pooled_psnr,
+        "ssim": {plane: distribution([frame["ssim"][plane] for frame in frame_metrics])
+                 for plane in ("Y", "U", "V", "All")},
+        "vmaf": distribution([frame["vmaf"] for frame in frame_metrics]),
+        "frame_metrics": frame_metrics,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument("--geometry", choices=GEOMETRIES, required=True)
+    parser.add_argument("--fps", type=Fraction, required=True)
+    parser.add_argument("--decoded", type=Path, required=True)
+    parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--elementary-bytes", type=int)
+    args = parser.parse_args()
+    if args.fps <= 0 or (args.elementary_bytes is not None and args.elementary_bytes <= 0):
+        parser.error("fps and elementary byte count must be positive")
+    ffmpeg = shutil.which(args.ffmpeg)
+    if ffmpeg is None:
+        parser.error("an FFmpeg executable built with libvmaf is required")
+    try:
+        result = measure(os.path.realpath(ffmpeg), args.geometry, args.fps, args.decoded.resolve(),
+                         args.reference.resolve(), args.elementary_bytes)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"quality measurement failed: {error}\n")
+    print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

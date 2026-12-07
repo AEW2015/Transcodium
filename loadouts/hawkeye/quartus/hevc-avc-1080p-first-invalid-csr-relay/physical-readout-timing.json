@@ -1,0 +1,379 @@
+{
+  "scope": "TimeQuest on the exact physical first-invalid diagnostic image",
+  "image_sha256": "e33d5b38baeee16a2d09856a68df8bae137fd7b8cad7cbabdf4737839aedb74e",
+  "tool": "Quartus Prime Pro 26.3 build 114 TimeQuest",
+  "routed_timing_tsv_sha256": "6bc646d06f16965b2346eb95fa515bd7356f50ce3af82bf1a03b06be06058e7e",
+  "readout_status": "instance 21 same-clock setup fails, controls 22 and 23 pass the audited local checks",
+  "setup_hold_worst_by_instance": {
+    "21": {
+      "csr_mux_capture": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "21",
+          "stage": "csr_mux_capture",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "-1.085",
+          "from": "ddr|a_bridge|first_au_trace.observation|used",
+          "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[31]"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "21",
+          "stage": "csr_mux_capture",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.114",
+          "from": "ddr|a_bridge|first_au_trace.observation|fault_fields[4][14]",
+          "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[14]"
+        }
+      },
+      "memory_mailbox_hold": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "21",
+          "stage": "memory_mailbox_hold",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "-4.031",
+          "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[22]",
+          "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|response_hold[22]"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "21",
+          "stage": "memory_mailbox_hold",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.906",
+          "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[21]",
+          "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|response_hold[21]"
+        }
+      },
+      "jtag_mailbox_capture": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "21",
+          "stage": "jtag_mailbox_capture",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "27.912",
+          "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|source_waiting",
+          "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|source_response_valid"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "21",
+          "stage": "jtag_mailbox_capture",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.456",
+          "from": "auto_fab_0|alt_sld_fab_0|alt_sld_fab_0|sldfabric|jtag_hub_gen.real_sld_jtag_hub|node_ena_reg[5]",
+          "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|source_response_valid"
+        }
+      },
+      "jtag_scan_shift": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "21",
+          "stage": "jtag_scan_shift",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "15.279",
+          "from": "altera_reserved_tdi",
+          "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|scan_word[63]"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "21",
+          "stage": "jtag_scan_shift",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.022",
+          "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|scan_word[29]",
+          "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|scan_word[28]"
+        }
+      }
+    },
+    "22": {
+      "csr_mux_capture": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "22",
+          "stage": "csr_mux_capture",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "1.372",
+          "from": "codec_region|persona_a|core|source|source|core|rst_codec|altera_reset_synchronizer_int_chain_out",
+          "to": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|response_data[8]"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "22",
+          "stage": "csr_mux_capture",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.195",
+          "from": "codec_region|persona_a|core|source|source|core|p8_scratch_reads|line_trace|last_line[217]",
+          "to": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|response_data[25]"
+        }
+      },
+      "memory_mailbox_hold": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "22",
+          "stage": "memory_mailbox_hold",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "4.259",
+          "from": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|response_data[27]",
+          "to": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|scan|request_bridge|response_hold[27]"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "22",
+          "stage": "memory_mailbox_hold",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.072",
+          "from": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|response_data[3]",
+          "to": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|scan|request_bridge|response_hold[3]"
+        }
+      },
+      "jtag_mailbox_capture": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "22",
+          "stage": "jtag_mailbox_capture",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "29.567",
+          "from": "auto_fab_0|alt_sld_fab_0|alt_sld_fab_0|sldfabric|jtag_hub_gen.real_sld_jtag_hub|irf_reg[6][0]",
+          "to": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|scan|request_bridge|source_response_valid"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "22",
+          "stage": "jtag_mailbox_capture",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.408",
+          "from": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|scan|request_bridge|response_sync[1]",
+          "to": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|scan|request_bridge|source_response_valid"
+        }
+      },
+      "jtag_scan_shift": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "22",
+          "stage": "jtag_scan_shift",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "14.716",
+          "from": "altera_reserved_tdi",
+          "to": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|scan|scan_word[63]"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "22",
+          "stage": "jtag_scan_shift",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.019",
+          "from": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|scan|scan_word[25]",
+          "to": "codec_region|persona_a|core|source|source|core|reads_diag|endpoint|scan|scan_word[24]"
+        }
+      }
+    },
+    "23": {
+      "csr_mux_capture": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "23",
+          "stage": "csr_mux_capture",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "3.409",
+          "from": "control|control|state[0]~DUPLICATE",
+          "to": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|response_data[24]"
+        },
+        "hold": {
+          "corner": "Slow 900mV 0C Model",
+          "instance": "23",
+          "stage": "csr_mux_capture",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.063",
+          "from": "codec_region|persona_a|first_au_command.p8_command|tag.sequence_id[3]",
+          "to": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|response_data[3]"
+        }
+      },
+      "memory_mailbox_hold": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "23",
+          "stage": "memory_mailbox_hold",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "5.589",
+          "from": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|request_bridge|target_state.TARGET_WAIT",
+          "to": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|request_bridge|response_hold[21]"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "23",
+          "stage": "memory_mailbox_hold",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.072",
+          "from": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|response_data[14]",
+          "to": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|request_bridge|response_hold[14]"
+        }
+      },
+      "jtag_mailbox_capture": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "23",
+          "stage": "jtag_mailbox_capture",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "29.720",
+          "from": "auto_fab_0|alt_sld_fab_0|alt_sld_fab_0|sldfabric|jtag_hub_gen.real_sld_jtag_hub|shadow_jsm|state[8]",
+          "to": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|request_bridge|source_response_valid"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "23",
+          "stage": "jtag_mailbox_capture",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.570",
+          "from": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|request_bridge|source_response_valid",
+          "to": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|request_bridge|source_response_valid"
+        }
+      },
+      "jtag_scan_shift": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "instance": "23",
+          "stage": "jtag_scan_shift",
+          "bit": "all",
+          "check": "setup",
+          "slack_ns": "14.836",
+          "from": "altera_reserved_tdi",
+          "to": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|scan_word[63]"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "instance": "23",
+          "stage": "jtag_scan_shift",
+          "bit": "all",
+          "check": "hold",
+          "slack_ns": "0.020",
+          "from": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|scan_word[24]",
+          "to": "codec_region|persona_a|first_au_command.p8_command|tag_diag|endpoint|scan|scan_word[23]"
+        }
+      }
+    }
+  },
+  "observed_instance_21_bit_setup": {
+    "11": {
+      "csr_mux_capture": {
+        "corner": "Slow 900mV 100C Model",
+        "instance": "21",
+        "stage": "csr_mux_capture",
+        "bit": "11",
+        "check": "setup",
+        "slack_ns": "-0.221",
+        "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[11]"
+      },
+      "memory_mailbox_hold": {
+        "corner": "Slow 900mV 100C Model",
+        "instance": "21",
+        "stage": "memory_mailbox_hold",
+        "bit": "11",
+        "check": "setup",
+        "slack_ns": "-3.484",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[11]",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|response_hold[11]"
+      }
+    },
+    "22": {
+      "csr_mux_capture": {
+        "corner": "Slow 900mV 100C Model",
+        "instance": "21",
+        "stage": "csr_mux_capture",
+        "bit": "22",
+        "check": "setup",
+        "slack_ns": "-0.221",
+        "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[22]"
+      },
+      "memory_mailbox_hold": {
+        "corner": "Slow 900mV 100C Model",
+        "instance": "21",
+        "stage": "memory_mailbox_hold",
+        "bit": "22",
+        "check": "setup",
+        "slack_ns": "-4.031",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[22]",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|response_hold[22]"
+      }
+    },
+    "29": {
+      "csr_mux_capture": {
+        "corner": "Slow 900mV 100C Model",
+        "instance": "21",
+        "stage": "csr_mux_capture",
+        "bit": "29",
+        "check": "setup",
+        "slack_ns": "-0.230",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|target_request[32]",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[29]"
+      },
+      "memory_mailbox_hold": {
+        "corner": "Slow 900mV 100C Model",
+        "instance": "21",
+        "stage": "memory_mailbox_hold",
+        "bit": "29",
+        "check": "setup",
+        "slack_ns": "-3.517",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[29]",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|response_hold[29]"
+      }
+    },
+    "30": {
+      "csr_mux_capture": {
+        "corner": "Slow 900mV 100C Model",
+        "instance": "21",
+        "stage": "csr_mux_capture",
+        "bit": "30",
+        "check": "setup",
+        "slack_ns": "-0.568",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|target_request[32]",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[30]"
+      },
+      "memory_mailbox_hold": {
+        "corner": "Slow 900mV 100C Model",
+        "instance": "21",
+        "stage": "memory_mailbox_hold",
+        "bit": "30",
+        "check": "setup",
+        "slack_ns": "-2.506",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[30]",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|request_bridge|response_hold[30]"
+      }
+    }
+  },
+  "bank_a_nominal_period_ns": 5.0,
+  "exact_limiter": {
+    "corner": "Slow 900mV 100C Model",
+    "logic_levels": 0,
+    "interconnect_delay_ns": 8.398,
+    "source_site": "FF_X120_Y106_N32",
+    "destination_site": "FF_X129_Y17_N25",
+    "slack_ns": -4.031
+  },
+  "caveat": "The audited readout matches the physical bit positions and independently fails timing. It cannot identify the upstream cause of the physically failing ingress descriptor."
+}

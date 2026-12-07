@@ -33,5 +33,6 @@ The instrumented trace ran on the board. The fitted native DMA candidates and bo
 | [UHD ProRes → AV1 native DMA](prores-av1-uhd-native-row-retime-fit.json) | 31,988 (17.4%) | 194 (13.6%) | 34 (2.5%) |
 | [Common PR V13 with its boot persona](pr-common-v13-fit.json) | 42,657 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V14 with its boot persona](pr-common-v14-fit.json) | 42,686 (23.3%) | 154 (10.8%) | 66 (4.8%) |
+| [Common PR V15 with its boot persona](pr-common-v15-fit.json) | 42,659 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 
 The board-test images use **10 of 12 high-speed transceiver channels** in each direction. The largest of the 20 board-test route images is 1440p ProRes → AVC at **36.8% of device ALMs**.
