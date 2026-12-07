@@ -1,0 +1,88 @@
+{
+  "added_fault_record_visibility_cycles": 1,
+  "added_observer_cycles": 2,
+  "extra_transcripts_sha256": {
+    "ar_offer": "4df3072650e580434beb1f86a63620f457ec0e4c67421c8467d15e2cef3a88ff",
+    "csr_direct": "4ebb9582e4848ae124fdaffe28ef5c8768ae92d70abc9e3fdde28da51c90f34c",
+    "csr_held": "5d1863061be34675e31a90558d5fa4e8d1d1af6313a32f340767c4e4b244908a"
+  },
+  "fixture_sha256": "09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055",
+  "functional_fences": [
+    "FUNCTIONAL_FENCE ordinal=0 cycle=27",
+    "FUNCTIONAL_FENCE ordinal=1 cycle=28"
+  ],
+  "held_csr_replies_exact": 61,
+  "held_payload_capture_cycles": 3,
+  "inputs": [
+    {
+      "base_id": "b54c3235cb542eeea7b038c1ca6f6ef6c361f7be1ae989105016b250630ac747",
+      "recipe_sha256": "6addbc83e2f191fce80f07c2a89818c6eb2c2743810b32186fd5bb4c2dc4b1e2",
+      "simulated_source_sha256": {
+        "hawkeye_prores_av1_fit.qpf": "e079c5a0642ca3660f32b09c7370266872fbfed201c926ff7ea9e7386ee9b65f",
+        "hawkeye_prores_av1_fit.sv": "e5e3d730028162c621a7008958ac008f973c1aa15b5afd31c8673120060c0dbd",
+        "prepared/emif/hawkeye_emif_batch.sv": "edd8fa03e62ff455ec0cb0b2bcc30903761bfda2ec6d57e31516a1d0a27633ca",
+        "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+        "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba",
+        "prepared/emif/hawkeye_emif_read_window.sv": "71e6a039e9611fb399be32db0b76a36c53d3faf6d21f4f6deced38e0971f0385",
+        "route-rtl/hawkeye_hevc_ingress_trace.sv": "a5a9a764322ac7b480b613d3148d11f2cf515b442a2fbdd5e0ea06c40a162adf",
+        "route-rtl/p8_first_au_trace.sv": "b6f9c5bd3f811cec855e6f42d5983ba30fac672261fa52d392decec6df5d7a42",
+        "rtl/support/hawkeye_control_mailbox.sv": "7da4b651998dc8db4aacd3d177c097b6d0820e0a240cfe40dd9c0514b382e950",
+        "rtl/support/hawkeye_frame_pkg.sv": "e625a8dcf3eb08c041099c30276039fba4decc0f96b0867a68d258e0f4d2c8de",
+        "rtl/support/hawkeye_host_emif_port.sv": "91a176c61e674ac2e4d7c4a6322a8581923c0aab4df0c03419685bb83e66d3c6",
+        "rtl/support/hawkeye_host_memory_cdc.sv": "a350e374aeeee59aa9fe4499789d3c5b35770aedfc868d9d9fb1bea896eafb6b",
+        "rtl/support/hawkeye_jtag_mailbox.sv": "5d06c37327b90b8ecc3eddfc0e82e0bcd5477ed4794b8feb4776a2306ac253db",
+        "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+        "rtl/support/hawkeye_transaction_cdc.sv": "14a7df4b801a4f263d630e40408b4e839083617fac602dafd78aeefa4d6a15a4"
+      }
+    },
+    {
+      "base_id": "d2a290b166ca466669752f5a05590ad324cd6133a3a889f1a64f342e614d9158",
+      "recipe_sha256": "fd03c285419a83af9fc96ba45d6e59cf26cb746c329a12ca7a171d8edd64fd58",
+      "simulated_source_sha256": {
+        "hawkeye_prores_av1_fit.qpf": "e079c5a0642ca3660f32b09c7370266872fbfed201c926ff7ea9e7386ee9b65f",
+        "hawkeye_prores_av1_fit.sv": "11c6b258a887d839398ad9c82dee725311e5be021964b9a50e95b4ba60eeff5e",
+        "prepared/emif/hawkeye_emif_batch.sv": "de07fee72b00f265d53bd9a5737007cc033cdd19061f2262e89eabcf1c7203a6",
+        "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+        "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba",
+        "prepared/emif/hawkeye_emif_read_window.sv": "7b585f63afeb3031fa1f99b6789012a1751cd722ca0cd46a4bdb7f980cbfd99f",
+        "route-rtl/hawkeye_hevc_ingress_trace.sv": "bdf1753f5905906878722a322d18ad98232674cc95984ca75aafc0e67ada8afa",
+        "route-rtl/p8_first_au_trace.sv": "a084a0de785f279be7bc9572ac3157db9a2d70d0dd180c6ecae04ed9112594d4",
+        "rtl/support/hawkeye_control_mailbox.sv": "7da4b651998dc8db4aacd3d177c097b6d0820e0a240cfe40dd9c0514b382e950",
+        "rtl/support/hawkeye_frame_pkg.sv": "e625a8dcf3eb08c041099c30276039fba4decc0f96b0867a68d258e0f4d2c8de",
+        "rtl/support/hawkeye_host_emif_port.sv": "91a176c61e674ac2e4d7c4a6322a8581923c0aab4df0c03419685bb83e66d3c6",
+        "rtl/support/hawkeye_host_memory_cdc.sv": "a350e374aeeee59aa9fe4499789d3c5b35770aedfc868d9d9fb1bea896eafb6b",
+        "rtl/support/hawkeye_jtag_mailbox.sv": "5d06c37327b90b8ecc3eddfc0e82e0bcd5477ed4794b8feb4776a2306ac253db",
+        "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+        "rtl/support/hawkeye_transaction_cdc.sv": "14a7df4b801a4f263d630e40408b4e839083617fac602dafd78aeefa4d6a15a4"
+      }
+    }
+  ],
+  "legacy_trace_words_exact": 672,
+  "mask_order_csr_words_exact": 50,
+  "mask_order_outcome": "P8_MASK_ORDER_PASS legal_adjacent=9 first_fault_index=9 later_events=2",
+  "observer_transcripts_sha256": [
+    {
+      "adjacent": "22f6d4cff7d150971fb16f0a0ec5771be0c91b53b9634dcd7908278f26f59dc8",
+      "legacy": "e67bf1467c8b7972174b41bdc439d7f15ec2beb2aebb7f628dc639c4714bb14f",
+      "mask": "0523e45d107a710c590447fdcd183cd3caad5c53d070842ce281deded5d3098a",
+      "pio": "33d64a5a58c7892225c3f044275fdf21459f0acc579a0e5876782e6953b1fadd"
+    },
+    {
+      "adjacent": "03eb7d9084515be1b0d3957741c28c743bd2b2b1ea0c368858790c4b911f7e8f",
+      "legacy": "53a198b032f9d220375c22cc9c157eeac3ac09ae0a1baf41089b122e78f8f0b4",
+      "mask": "0523e45d107a710c590447fdcd183cd3caad5c53d070842ce281deded5d3098a",
+      "pio": "33d64a5a58c7892225c3f044275fdf21459f0acc579a0e5876782e6953b1fadd"
+    }
+  ],
+  "optional_sdc_applied": false,
+  "pio_cases_exact": [
+    "PIO_OBSERVER_FULL mode=0 host_ok=487 native_writes=487 native_reads=548 raw_return_pulses=548 stored_flags=c00001e7 stored_signature=bd33db48deff88988b8d6fe01b33d530908c30a8ab03b64f241c2522d57d73a1",
+    "PIO_OBSERVER_FULL mode=1 host_ok=487 native_writes=487 native_reads=548 raw_return_pulses=1096 stored_flags=c00001e7 stored_signature=bd33db48deff88988b8d6fe01b33d530908c30a8ab03b64f241c2522d57d73a1",
+    "PIO_OBSERVER_FULL mode=2 host_ok=487 native_writes=487 native_reads=548 raw_return_pulses=548 stored_flags=c00001e7 stored_signature=bd33db48deff88988b8d6fe01b33d530908c30a8ab03b64f241c2522d57d73a1",
+    "PIO_OBSERVER_RETRY host_ok=2 host_reject=1 stored_flags=20000002 reason=c8000002 observed_keep=000000f0 expected_keep=00000f00"
+  ],
+  "reset_canceled_replies": 1,
+  "routed_timing_measured": false,
+  "scope": "source-only P8 observer, registered offer and JTAG held reply",
+  "target_response_cycles": 5
+}
