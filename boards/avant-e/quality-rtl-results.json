@@ -605,6 +605,35 @@
       "registers": 11027,
       "embedded_memory_blocks": 66,
       "dsp_blocks": 60
+    },
+    "prores_av1_buffered3_62_5_clock_diagnostic": {
+      "system_clock_mhz": 62.5,
+      "initial_worst_setup_slack_ns": -0.138,
+      "initial_setup_violations_at_85c": 2,
+      "initial_setup_violations_at_0c": 2,
+      "unchanged_routed_database_used_for_sta": true,
+      "reset_preset_exceptions": [
+        "sys_reset_Z[0]/PD",
+        "sys_reset_Z[1]/PD",
+        "sys_reset_Z[2]/PD"
+      ],
+      "sta_preconditions": "All original synchronous constraints, with only the three asynchronous preset paths scoped out using the logical SDC mapping.",
+      "constraint_coverage_percent": 99.7146,
+      "worst_setup_slack_ns": 1.655,
+      "worst_hold_slack_ns": 0.013,
+      "timing_met": true
+    },
+    "prores_av1_buffered3_diag": {
+      "system_clock_mhz": 100,
+      "first_attempt": "Host kernel killed PAR under memory pressure.",
+      "retry": "Route resumed from the placed UDB with no concurrent Radiant jobs.",
+      "timing_met": true,
+      "constraint_coverage_percent": 99.7207,
+      "worst_setup_slack_ns": 0.134,
+      "worst_hold_slack_ns": 0.016,
+      "setup_violations_at_85c": 0,
+      "setup_violations_at_0c": 0,
+      "hold_violations": 0
     }
   },
   "ft601_receive_simulation": {
@@ -773,7 +802,15 @@
         }
       }
     },
-    "paced_26_capture_sha256": "c87c93726039b8dfab5143b74c6902f24157440418cfc001caa5a2140930a1e0"
+    "paced_26_capture_sha256": "c87c93726039b8dfab5143b74c6902f24157440418cfc001caa5a2140930a1e0",
+    "restored_after_av11_diagnostics": {
+      "sram_load_verified": true,
+      "link_mbps": 5000,
+      "truncated_picture_rejected": true,
+      "verified_outputs": 2,
+      "verified_visible_samples": 6220800,
+      "capture_sha256": "a8cebdcb3ece26a4c9c6d32a37648d85abcab4c12afd5258ab9da0b351a08142"
+    }
   },
   "reconnected_av11_100mhz": {
     "date": "2026-12-07",
@@ -821,5 +858,192 @@
       "fixed_reply_expected_bytes": 16384,
       "sdk_status": 19
     }
+  },
+  "reconnected_av11_62_5mhz": {
+    "system_clock_mhz": 62.5,
+    "link_mbps": 5000,
+    "sram_load_verified": true,
+    "bitstream_sha256": "4b83a7fe4642e34c1ed3d285abe8709d0a96228709ea3313132c020b26940b99",
+    "truncated_picture_rejected": true,
+    "generated_picture_output_bytes": 2152,
+    "generated_picture_expected_bytes": 2119,
+    "generated_picture_output_sha256": "0d5baebcf44e9c05db45d9a5ba16d2bf0f71f2cb32a1e6fa1e69ad15ae82b477",
+    "generated_picture_matches_100_mhz_mismatched_capture": true,
+    "boat_0_rejected_on_both_replays": true,
+    "boat_0_input_bytes": 1823466
+  },
+  "reconnected_av11_fault_readback": {
+    "profile": "prores_av1_buffered3_diag",
+    "system_clock_mhz": 100,
+    "link_mbps": 5000,
+    "sram_load_verified": true,
+    "bitstream_sha256": "1e5037c6aac461e3c5794d7241a6e090b0c1e3641ab79d8dc17bbc16ea47a264",
+    "source_byte_counts_prefixes_and_crc32_all_match": true,
+    "decoder_errors": 27,
+    "video_errors": 0,
+    "pictures_committed": 0,
+    "generated_status_counts": {
+      "11": 1,
+      "10": 2
+    },
+    "camera_status_counts": {
+      "10": 16,
+      "11": 8
+    },
+    "camera": {
+      "Boat": [
+        {
+          "index": 0,
+          "input_bytes": 1823466,
+          "input_crc32": "d3b626f2",
+          "decoder_status": 10
+        },
+        {
+          "index": 1,
+          "input_bytes": 1826474,
+          "input_crc32": "4b8e95ec",
+          "decoder_status": 10
+        },
+        {
+          "index": 2,
+          "input_bytes": 1828563,
+          "input_crc32": "d65b4a7d",
+          "decoder_status": 10
+        },
+        {
+          "index": 3,
+          "input_bytes": 1829320,
+          "input_crc32": "089a81c0",
+          "decoder_status": 10
+        },
+        {
+          "index": 4,
+          "input_bytes": 1829182,
+          "input_crc32": "ec8e9cff",
+          "decoder_status": 10
+        },
+        {
+          "index": 5,
+          "input_bytes": 1832486,
+          "input_crc32": "b5c0a780",
+          "decoder_status": 10
+        }
+      ],
+      "FoodMarket": [
+        {
+          "index": 6,
+          "input_bytes": 1835029,
+          "input_crc32": "fa11c951",
+          "decoder_status": 11
+        },
+        {
+          "index": 7,
+          "input_bytes": 1833333,
+          "input_crc32": "d3be6cf3",
+          "decoder_status": 10
+        },
+        {
+          "index": 8,
+          "input_bytes": 1840118,
+          "input_crc32": "8310018f",
+          "decoder_status": 11
+        },
+        {
+          "index": 9,
+          "input_bytes": 1817556,
+          "input_crc32": "c80a2d4a",
+          "decoder_status": 10
+        },
+        {
+          "index": 10,
+          "input_bytes": 1846400,
+          "input_crc32": "15036908",
+          "decoder_status": 11
+        },
+        {
+          "index": 11,
+          "input_bytes": 1841779,
+          "input_crc32": "00f063f5",
+          "decoder_status": 11
+        }
+      ],
+      "DinnerScene": [
+        {
+          "index": 12,
+          "input_bytes": 1404247,
+          "input_crc32": "1c08c146",
+          "decoder_status": 11
+        },
+        {
+          "index": 13,
+          "input_bytes": 1405296,
+          "input_crc32": "3fe03a4d",
+          "decoder_status": 10
+        },
+        {
+          "index": 14,
+          "input_bytes": 1402889,
+          "input_crc32": "bb84983e",
+          "decoder_status": 11
+        },
+        {
+          "index": 15,
+          "input_bytes": 1399284,
+          "input_crc32": "6ffb7b0b",
+          "decoder_status": 10
+        },
+        {
+          "index": 16,
+          "input_bytes": 1405681,
+          "input_crc32": "fa647460",
+          "decoder_status": 11
+        },
+        {
+          "index": 17,
+          "input_bytes": 1396654,
+          "input_crc32": "26febadd",
+          "decoder_status": 11
+        }
+      ],
+      "RollerCoaster": [
+        {
+          "index": 18,
+          "input_bytes": 666806,
+          "input_crc32": "e8e6ab5c",
+          "decoder_status": 10
+        },
+        {
+          "index": 19,
+          "input_bytes": 666392,
+          "input_crc32": "b6d7e3aa",
+          "decoder_status": 10
+        },
+        {
+          "index": 20,
+          "input_bytes": 667801,
+          "input_crc32": "9afee492",
+          "decoder_status": 10
+        },
+        {
+          "index": 21,
+          "input_bytes": 661690,
+          "input_crc32": "7eec9ce3",
+          "decoder_status": 10
+        },
+        {
+          "index": 22,
+          "input_bytes": 663424,
+          "input_crc32": "9053aec5",
+          "decoder_status": 10
+        },
+        {
+          "index": 23,
+          "input_bytes": 663394,
+          "input_crc32": "77eaef4a",
+          "decoder_status": 10
+        }
+      ]
+    },
+    "status_encoding": "The packet decoder prefixes worker status bits with binary 10. Packet status 10 is worker status 2. Packet status 11 is worker status 3."
   }
 }

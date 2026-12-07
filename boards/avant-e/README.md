@@ -407,7 +407,7 @@ python3 boards/avant-e/prores_fixture.py /tmp/avant-av11 --chunked --mov "$PRORE
 bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_buffered3 /tmp/avant-av11 /tmp/avant-av11-rtl
 radiantc boards/avant-e/build.tcl /tmp/build-avant-av11 "$REFERENCE" prores_av1_buffered3 100
 python3 boards/avant-e/ft601_link.py --require-superspeed
-# After checking routed timing and loading the image into SRAM:
+# Run after checking routed timing and loading the image into SRAM.
 PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_stream \
   /tmp/avant-av11 /tmp/avant-av11-board.obu --test-rejection --observe-host
 ```
@@ -420,9 +420,11 @@ Set `AVANT_AV11_SLOW_LINK=1` on the AV11 simulation command to model one 32-bit 
 
 The opt-in `prores_av1_buffered3_diag` profile holds the first decoder fault until reset. The `AVD1` reply contains the accepted input length, CRC-32 and first eight bytes, the decoder status, and the decoder and video error flags. Verilator tested malformed and truncated packets, status readback before reset, and exact recovery with a valid stream.
 
+At 100 MHz the diagnostic image passed routed timing and matched all 27 source lengths, prefixes and CRC-32 values over the 5 Gb/s link. It returned slice-worker errors on the generated and camera fixtures. The SuperSpeed AVC control was restored and passed the exact two-picture smoke test after diagnosis. [Hardware readback and timing](quality-rtl-results.json)
+
 ```sh
 radiantc boards/avant-e/build.tcl /tmp/build-avant-av11-diag "$REFERENCE" prores_av1_buffered3_diag 100
-# After checking routed timing and loading the diagnostic image into SRAM:
+# Run after checking routed timing and loading the diagnostic image into SRAM.
 PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/av11_diag.py /tmp/avant-av11-camera --count 1
 ```
 

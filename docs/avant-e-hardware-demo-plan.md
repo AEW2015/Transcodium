@@ -126,6 +126,10 @@ The 100 MHz three-worker bitstream passed routed setup and hold, loaded into SRA
 
 A replay at the mailbox word interface delivered words every 110 ns and inserted a 30 µs gap per exchange. It still matched all three full-scene outputs byte for byte and with both stock decoders.
 
+The 62.5 MHz diagnostic replay reproduced the same 2,152-byte generated output as the 100 MHz trial, with an identical SHA-256. The first Boat packet was rejected again. The unchanged 62.5 MHz placed design passed timing after scoping the three asynchronous preset pins of the system reset synchronizer, with +1.655 ns worst setup and +0.013 ns worst hold slack. The camera failure persists at both clocks.
+
+The 100 MHz fault-readback image passed routed timing and verified all 27 source byte counts, prefixes and CRC-32 values at the codec input. Each generated and camera packet reached the last-byte handshake with its original 3840×2160 geometry. The camera set returned packet status 10 sixteen times and status 11 eight times. These are slice worker status 2 and 3 respectively. The video error bit stayed low and no picture committed. The next hardware trace should compare the slice descriptors, scratch RAM write and read positions, and the first worker error before the decoder aborts. Use the exact compressed input as the trace reference.
+
 On the same connection, the timing-qualified SuperSpeed ProRes → AVC control matched all 120 generated outputs and their stock-decoded pixels at 26 fps with zero missed deadlines. Use that control to confirm the link before each new AV11 diagnostic. [Board and routed results](../boards/avant-e/quality-rtl-results.json)
 
 [Reproduce the coefficient and streaming tests](../boards/avant-e/README.md#texture-preserving-av1-development)
