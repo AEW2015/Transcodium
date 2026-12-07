@@ -115,6 +115,8 @@ The composed native candidate combines the Bank A bounds and command storage, H2
 
 The composed image assembled with **+0.417 ns** codec setup. The worst remaining setup paths missed by **0.366 ns** into the H2C watchdog, **0.179 ns** into the Bank A write-address check and **0.006 ns** on an internal EMIF reset path. Hold, recovery, removal and minimum pulse-width checks passed. [Composed native HEVC to AV1 routed fit](hevc-av1-1080-native-composed-command-storage-fit.json)
 
+The watchdog and address-page follow-up preserved all 24 exact outputs, both stock decodes and all 72 recorded event timestamps at 32 Hz. Its fit moved the Bank A core setup miss to the codec write FIFO's ready path at **0.176 ns** and the PCIe miss to the H2C state register at **0.394 ns**. The internal DDR PHY reset path missed by **0.465 ns**. The codec and four other global checks passed. [Watchdog and address-page routed fit](hevc-av1-1080-native-watchdog-address-fit.json)
+
 ## AVC to AV1 flat-image replay
 
 The banked-memory AVC image accepted seven distinct native 1080p Constrained Baseline I_PCM IDRs and returned all 27,225 expected 1080p AV1 bytes through PCIe Gen3 ×8 BAR0. The byte-exact oracle decoded to the same visible I420 pixels with dav1d and libaom. The campaign verified restoration of the clocks, SRAM image and farm PCIe state. [Per-picture AVC receipt](physical-avc-av1-bar0.json)
@@ -201,6 +203,8 @@ The 1440p HEVC → AVC image that previously returned 18 exact pictures accepted
 The 1080p image with the 1440p transport settings completed the BAR0 upload and submitted the first 1,945-byte access unit. It returned `0x97` during Annex B framing, with zero encoded output. The original clocks, SRAM image and PCIe state were restored. TimeQuest reported worst setup, hold and recovery slack of **−5.307**, **−1.043** and **−4.143 ns**. [BAR0 transport control](physical-hevc-avc-1080-transport-1440-bar0.json) · [Routed fit](hevc-avc-1080-transport-1440-fit.json)
 
 The same SOF and 1,945-byte access unit reproduced `0x97` over JTAG after upload and frame submission. The Annex B status reports invalid preamble, NAL header and escape or zero syntax. The replay produced zero output and verified restoration. [Matched JTAG transport control](physical-hevc-avc-1080-transport-1440-jtag.json)
+
+The HEVC output sibling with the eight-entry transport also completed BAR0 upload of the first 1,945-byte input. Its first frame returned `0x9f`, the Annex B mask that also includes truncated or empty NAL syntax, and produced zero output. The campaign restored the clocks, SRAM image and farm PCIe state. Worst routed setup, hold and recovery slack were **−5.570**, **−1.058** and **−3.939 ns**. [HEVC output BAR0 transport control](physical-hevc-hevc-1080-transport-1440-bar0.json) · [Routed fit](hevc-hevc-1080-transport-1440-fit.json)
 
 The four-sample PCM path preserved six exact joined HEVC inputs for each of the AVC and HEVC outputs. Worst modeled submit-to-fence time fell from **51.887 to 33.974 ms** with direct AXI memory responses. In the separate native HEVC → AVC model, raising decoder and native write-batch credits to 16 reduced worst service from **75.817 to 48.083 ms**. Raising packed egress write credits to 16 reduced it again to **40.814 ms**. All six native-model frames still exceeded 31.25 ms. The fault tests verified ordered drain and exact output after reset. [Matched packed HEVC PCM models](hevc-pcm-1080-packed-credits-rtl.json)
 
