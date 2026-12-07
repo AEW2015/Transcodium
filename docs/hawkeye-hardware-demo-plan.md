@@ -121,6 +121,8 @@ The P8 address-lookahead variant keeps the explicit row memory and registers the
 
 The P8 follow-up computes the next band base at fetch admission and separates C2H validation from terminal control. It matched all 24 AVC outputs and both independent decoders, with a 410 ns maximum event shift, 44.808 ms worst release-to-acknowledgment latency and zero 50 ms misses. The directed tests check both parities, partial final transfers and quarantine for malformed DDR responses. [Band-base and C2H tests](../loadouts/hawkeye/tests/hevc-pcm-native-replay/README.md#p8-band-base-progression-and-c2h-validation)
 
+The fitted follow-up removed both targeted paths in the bound four-corner audit. The replacement bank band-base feedback passed setup at +3.056 ns and C2H validation to terminal control passed at +0.434 ns. Bank A verification RAM to mismatch logic and PCIe C2H response FIFO to payload storage still miss setup by 1.610 and 0.619 ns respectively. All 16 logical row memories mapped to 14 physical M20K sites. [Routed timing and mapping](../loadouts/hawkeye/quartus/hevc-avc-1080p-native-duplex-band-base-c2h-validation/timing/routed-receipt.json)
+
 The P9 HEVC → HEVC registered-address variant shares the P8 reader. It delivered 24 exact pictures at 32.051 modeled fps. FFmpeg and libde265 matched the frozen reconstruction, and all 240 recorded events matched the P9 octet model. Peak backlog was two and no picture missed 50 ms. Carry these checks into the P9 fit and paced board capture. [P9 source and replay commands](../loadouts/hawkeye/tests/hevc-pcm-native-replay/README.md#p9-explicit-m20k-with-registered-ar)
 
 ### Board playlist and evidence
