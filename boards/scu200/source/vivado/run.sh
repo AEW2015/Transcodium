@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-profile=${1:?Usage: vivado/run.sh hevc|prores wire|route [avc-selftest]}
+profile=${1:?Usage: vivado/run.sh hevc|prores wire|route [avc-selftest|prores-reread16]}
 stage=${2:?Specify wire or route}
 variant=${3:-}
 [[ $profile == hevc || $profile == prores ]]
 [[ $stage == wire || $stage == route ]]
-[[ $# -le 3 && ( -z $variant || $variant == avc-selftest ) ]]
+[[ $# -le 3 && ( -z $variant || $variant == avc-selftest || ( $profile == prores && $variant == prores-reread16 ) ) ]]
 vivado=$(realpath -e -- "${VIVADO_HOST_PATH:?Set VIVADO_HOST_PATH to Vivado 2026.2}")
 board_xdc=$(realpath -e -- "${SCU200_PCIE_BOARD_XDC:?Set SCU200_PCIE_BOARD_XDC to the authorized Rev B endpoint XDC}")
 suite=$(dirname -- "$vivado")
@@ -26,7 +26,7 @@ fi
 if [[ ${FPGA_HOST_NETWORK:-0} == 1 ]]; then
     network=host
 fi
-docker run --rm --network "$network" "${license_args[@]}" --memory 12g --cpus 4 --user 0:0 --entrypoint /bin/bash \
+docker run --rm --network "$network" "${license_args[@]}" --memory 12g --memory-swap 12g --cpus 4 --user 0:0 --entrypoint /bin/bash \
     --mount "type=bind,src=$root,dst=/src,readonly" \
     --mount "type=bind,src=$out,dst=/run-output" \
     --mount "type=bind,src=$suite,dst=$suite,readonly" \

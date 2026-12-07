@@ -276,8 +276,10 @@ module packet_ddr_buffer_tb #(
     endtask
 
     task automatic test_read_failure(input integer kind);
-        begin_packet(257);
-        for (integer i=0; i<257; i+=32) send_word(i);
+        integer size;
+        size = 32*READ_BURST_BEATS + 65;
+        begin_packet(size);
+        for (integer i=0; i<size; i+=32) send_word(i);
         while (!packet_valid) tick();
         read_fault_at = kind == 0 ? 1 : -1;
         bad_early_last = kind == 1;
@@ -286,7 +288,8 @@ module packet_ddr_buffer_tb #(
         tick();
         packet_ready = 0;
         while (!out_valid) tick();
-        if (out_keep !== 0 || r_pending || read_words != (kind == 1 ? 1 : 4 + (kind == 2 ? 2 : 0)))
+        if (out_keep !== 0 || r_pending ||
+            read_words != (kind == 1 ? 1 : READ_BURST_BEATS + (kind == 2 ? 2 : 0)))
             $fatal(1,"Errored or malformed burst released data before drain");
         out_ready = 1;
         tick();
@@ -449,7 +452,7 @@ module packet_ddr_buffer_tb #(
         owned_abort(0);
         owned_abort(1);
         owned_abort(2);
-        if (READ_BURST_BEATS == 4 && PAGE_OFFSET == 0) begin
+        if (READ_BURST_BEATS > 1 && PAGE_OFFSET == 0) begin
             for (integer test_case=0; test_case<3; test_case++) test_read_failure(test_case);
             abort_read(0);
             abort_read(1);

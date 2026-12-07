@@ -66,6 +66,24 @@ The pixel path must deliver `width × height × fps × streams` luma sites per s
 4. **Check timing and fit in the full shell.** Route at 200 MHz first. Sweep 225 and 250 MHz on survivors to find the highest passing clock with setup, hold, pulse-width and CDC checks. Hold PCIe at its separate 250 MHz clock. Report critical-path endpoints, AXI bandwidth, LUTs, FFs, BRAM, UltraRAM and DSPs. Use actual integrated reports for fit decisions, especially on the HEVC route.
 5. **Qualify cadence by geometry and codec.** First pass sustained UHD grain to 1080p30 within the 100 ms release-to-readable budget without growing backlog. Then test two independent 1080p30 streams, UHD60 downscale, and higher rates or native UHD output in separate runs. Report p50/p95/p99 and maximum latency, playout misses, per-stream cadence and bytes, and stock decoder verdicts. Compare PSNR, SSIM and VMAF at matched bitrate for any encoder decision change. Report throughput for a codec pair once its decode and encode paths pass together on the board. [Native qualification gates](scu200-hardware-demo-plan.md#pass-criteria-and-demo-evidence)
 
+## Grain experiments on Geto
+
+The four-beat control was the consolidated ProRes PDI with SHA-256 starting `8ff2dcce`. On Gen4 ×4, the same alternating pair of UHD grain pictures at 4,107,530 and 4,107,934 compressed bytes per picture completed 120-picture runs at **23.107 fps paced** and **23.120 fps unpaced** after warmup. Libdav1d and libaom verified all 558,910 bytes in both runs against the independent reconstruction model. The paced run grew 1,163.4 ms of backlog and missed the 100 ms playout budget on 118 pictures. The board returned to the validated HEVC image and repeated its two-picture smoke test.
+
+The last two unpaced telemetry records averaged 26.10 ms for ingress, 59.30 ms for codec processing and 0.08 ms for egress. A two-slot queue at 30 fps allows 66.67 ms of mean slot residence. With durations held at the measured values, the replay gives the following sensitivity to codec initiation intervals. It repeats two observed service records and models one ingress, two reconstruction surfaces and ordered completion.
+
+| Assumed minimum codec initiation interval | Two slots, unpaced | Three slots, unpaced |
+| --- | ---: | ---: |
+| 41.59 ms observed between the last two codec starts | 23.40 fps | 24.04 fps |
+| 33.33 ms target | 23.44 fps | 30.00 fps |
+| Two-surface availability alone | 23.47 fps | 33.75 fps |
+
+The observed start interval includes the effect of the current queue and memory service. The 30 fps row shows what the deeper queue could deliver if physical codec starts can stay at the target interval. Replay the same capture with `python3 boards/scu200/source/tests/replay_packet_slots.py /path/to/telemetry-raw.json`.
+
+The first RTL candidate keeps the queue at two slots and widens only the compressed input DDR reads from 128 to 512 bytes per burst. Its packet store passed 222 XSim cases across scalar and burst widths, including a 4 KiB crossing, partial tails, malformed responses, downstream stalls and abort drain. The board build command is `vivado/run.sh prores route prores-reread16` from the [SCU200 source directory](../boards/scu200/source/README.md).
+
+The joined two-picture XSim replay ran at 250 MHz PCIe and 200 MHz codec with 177 modeled PCIe clocks to first completion data and 20 extra memory-model cycles at the start of each compressed read. It verified two fenced completions, 14,930 exact OBU bytes and both stock decoders. Compressed reads fell from 64,185 to 16,047 AXI transactions relative to the archived four-beat replay under the same delays. The completion interval fell by 0.389 ms from 30.311 to 29.922 ms, or 32.991 to 33.420 modeled fps. The modest change in interval motivates testing the separate host-request path. The lab telemetry shows about 32,000 128-byte requests per grain picture and approximately 184–188 PCIe clocks to first completion data per request on the archived native trace.
+
 ## Literature discovery
 
 Google Scholar result pages were unavailable during this review. The technical comparisons above use publisher articles and author manuscripts. The search links are provided for following cited-by results.

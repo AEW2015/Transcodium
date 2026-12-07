@@ -6,7 +6,8 @@ out="${SCU200_TEST_OUT:-$root/work/test}"
 mkdir -p "$out"
 cd "$out"
 
-for config in '1 1 0' '4 1 0' '4 4 0' '4 4 4000' '4 4 4032' '4 4 4064'; do
+for config in '1 1 0' '4 1 0' '4 4 0' '4 4 4000' '4 4 4032' '4 4 4064' \
+              '4 8 0' '4 16 0' '4 16 3808' '4 16 4064'; do
     read -r writes reads offset <<< "$config"
     iverilog -g2012 -s packet_ddr_buffer_tb -o packet.vvp \
         -P "packet_ddr_buffer_tb.WRITE_BURST_BEATS=$writes" \

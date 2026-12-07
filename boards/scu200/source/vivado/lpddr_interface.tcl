@@ -19,6 +19,9 @@ if {$prores} {
     set_property -dict [list CONFIG.INPUT_BASE 2147483648 CONFIG.INPUT_CAPACITY_BEATS 131072 \
         CONFIG.INPUT_SLOT_STRIDE 4194304 CONFIG.RESULT_BASE 2155872256 CONFIG.CAPACITY_BEATS 6144 \
         CONFIG.SLOT_STRIDE 262144 CONFIG.INPUT_FOURCC 1718641513 CONFIG.INPUT_WRITE_BURST_BEATS 4] $mover
+    if {$variant eq "prores-reread16"} {
+        set_property CONFIG.INPUT_READ_BURST_BEATS 16 $mover
+    }
 }
 set video [get_bd_intf_pins -quiet $mover/M_AXI]
 if {[llength $video] != 1} {error "User application M_AXI interface was not inferred"}

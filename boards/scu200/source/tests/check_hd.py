@@ -68,15 +68,20 @@ def continuous_reference(model, flatten_colors, playlist, frames):
 
 def check_capture(av1, reference, expected, scaled, packets, manifest_path, capture_dir,
                   continuous=None):
-    """Check native completion records against a repeated closed HEVC playlist."""
+    """Check native completion records against a repeated closed source playlist."""
     manifest = json.loads(manifest_path.read_text())
     run = json.loads((capture_dir / 'run.json').read_text())
     units = manifest['access_units']
     count = len(expected)
+    codec = manifest.get('input_codec', 'hevc')
+    # Current fixture manifests are already checked against the fixed UHD
+    # geometry during preparation. Older manifests also record the dimensions.
+    dimensions = manifest.get(codec, {'width': 2*WIDTH, 'height': 2*HEIGHT})
     if (len(units) != count or run['source_frames'] != count or run['frames'] < 2
             or manifest['time_base'] != [1, 30] or run['time_base'] != manifest['time_base']
             or run['input_sha256'] != manifest['input_sha256']
-            or (manifest['hevc']['width'], manifest['hevc']['height']) != (2*WIDTH, 2*HEIGHT)):
+            or codec not in ('hevc', 'prores') or run.get('input_codec', 'hevc') != codec
+            or (dimensions['width'], dimensions['height']) != (2*WIDTH, 2*HEIGHT)):
         raise ValueError('capture metadata does not match the HD reference playlist')
     require_equal(scaled, [unit['scaled'] for unit in units], 'scaled source reference')
 
@@ -128,7 +133,7 @@ def main():
     p.add_argument("--input-manifest", type=Path, help="source manifest from prepare_capture.py")
     p.add_argument("--capture-dir", type=Path, help="capture.py output directory with run.json and packets.csv")
     p.add_argument("--continuous-reference", action="store_true",
-                   help="carry the AV1 LAST reference across HEVC source playlist repeats")
+                   help="carry the AV1 LAST reference across source playlist repeats")
     args = p.parse_args()
     if (args.input_manifest is None) != (args.capture_dir is None):
         p.error('--input-manifest and --capture-dir must be used together')

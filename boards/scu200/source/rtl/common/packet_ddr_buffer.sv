@@ -63,17 +63,21 @@ module packet_ddr_buffer #(
     logic [31:0] remaining;
     logic read_failed, write_last;
     logic [255:0] scalar_read_data;
-    logic [2:0] receive_index;
-    logic [1:0] output_index;
+    localparam int READ_INDEX_BITS = READ_BURST_BEATS > 1 ? $clog2(READ_BURST_BEATS) : 1;
+    typedef logic [READ_INDEX_BITS-1:0] read_index_t;
+    logic [READ_INDEX_BITS:0] receive_index;
+    read_index_t output_index;
     logic read_error_pending;
-    wire [1:0] last_read_index = arlen[1:0];
-    wire [1:0] packet_read_limit = remaining > 96 ? 2'd3 :
-                                  remaining > 64 ? 2'd2 :
-                                  remaining > 32 ? 2'd1 : 2'd0;
+    wire [READ_INDEX_BITS-1:0] last_read_index = read_index_t'(arlen);
+    // Saturate at the configured burst length before taking the packet tail.
+    wire [READ_INDEX_BITS-1:0] packet_read_limit =
+        remaining > 32 * (READ_BURST_BEATS - 1) ? '1 :
+        read_index_t'(remaining >> 5) - read_index_t'(remaining[4:0] == 0);
     wire [6:0] page_word = araddr[11:5];
-    wire [1:0] page_read_limit = page_word < 7'd125 ? 2'd3 : ~page_word[1:0];
-    wire [1:0] burst_read_limit = packet_read_limit < page_read_limit ?
-                                  packet_read_limit : page_read_limit;
+    wire [READ_INDEX_BITS-1:0] page_read_limit =
+        page_word < 128 - READ_BURST_BEATS ? '1 : ~read_index_t'(page_word);
+    wire [READ_INDEX_BITS-1:0] burst_read_limit =
+        packet_read_limit < page_read_limit ? packet_read_limit : page_read_limit;
     wire write_flush;
     wire [2:0] burst_words = {1'b0, awlen[1:0]} + 3'd1;
     wire aborted = abort || abort_pending;
@@ -90,8 +94,9 @@ module packet_ddr_buffer #(
     if (WRITE_BURST_BEATS != 1 && WRITE_BURST_BEATS != 4) begin : invalid_burst
         initial $fatal(1, "packet write burst must be one or four beats");
     end
-    if (READ_BURST_BEATS != 1 && READ_BURST_BEATS != 4) begin : invalid_read_burst
-        initial $fatal(1, "packet read burst must be one or four beats");
+    if (READ_BURST_BEATS != 1 && READ_BURST_BEATS != 4 &&
+        READ_BURST_BEATS != 8 && READ_BURST_BEATS != 16) begin : invalid_read_burst
+        initial $fatal(1, "packet read burst must be one of 1, 4, 8 or 16 beats");
     end
     if (BASE[4:0] != 0) begin : invalid_base
         initial $fatal(1, "packet store base must be 32-byte aligned");
@@ -107,7 +112,7 @@ module packet_ddr_buffer #(
     assign bready = !rst && state == WRITE_RESP;
     assign rready = !rst && state == READ_RESP;
     // remaining and araddr are held from AR through the complete R burst.
-    assign arlen = READ_BURST_BEATS == 4 ? {6'd0, burst_read_limit} : 8'd0;
+    assign arlen = READ_BURST_BEATS == 1 ? 8'd0 : 8'(burst_read_limit);
     assign out_valid = !rst && !aborted && state == OUTPUT_BEAT;
     // A DDR read failure is a malformed outgoing stream beat. The PCIe
     // mover rejects it and safely fences any host bytes it already wrote.
@@ -117,11 +122,11 @@ module packet_ddr_buffer #(
     if (READ_BURST_BEATS == 1) begin : scalar_read
         assign out_data = scalar_read_data;
     end else begin : burst_read
-        logic [255:0] read_words [4];
+        logic [255:0] read_words [READ_BURST_BEATS];
         assign out_data = read_words[output_index];
         always_ff @(posedge clk) begin
-            if (state == READ_RESP && rvalid && rready && !aborted && !receive_index[2])
-                read_words[receive_index[1:0]] <= rdata;
+            if (state == READ_RESP && rvalid && rready && !aborted && !receive_index[READ_INDEX_BITS])
+                read_words[read_index_t'(receive_index)] <= rdata;
         end
     end
 
@@ -232,8 +237,8 @@ module packet_ddr_buffer #(
                     state <= READ_RESP;
                 end
                 READ_RESP: if (rvalid) begin
-                    if (READ_BURST_BEATS == 4 && !rlast) begin
-                        if (!receive_index[2])
+                    if (READ_BURST_BEATS != 1 && !rlast) begin
+                        if (!receive_index[READ_INDEX_BITS])
                             receive_index <= receive_index + 1'b1;
                         if (rresp != 0 || receive_index >= {1'b0, last_read_index})
                             read_error_pending <= 1;
@@ -245,7 +250,7 @@ module packet_ddr_buffer #(
                                 scalar_read_data <= rdata;
                             output_index <= 0;
                             read_failed <= rresp != 0 ||
-                                (READ_BURST_BEATS == 4 &&
+                                (READ_BURST_BEATS != 1 &&
                                  (read_error_pending || receive_index != {1'b0, last_read_index}));
                             state <= OUTPUT_BEAT;
                         end
@@ -261,7 +266,7 @@ module packet_ddr_buffer #(
                         araddr <= araddr + 32;
                         // araddr and remaining advance together. The receive
                         // count holds the burst's terminal index during output.
-                        if (READ_BURST_BEATS == 4 && {1'b0, output_index} < receive_index)
+                        if (READ_BURST_BEATS != 1 && {1'b0, output_index} < receive_index)
                             output_index <= output_index + 1'b1;
                         else state <= READ_ADDR;
                     end

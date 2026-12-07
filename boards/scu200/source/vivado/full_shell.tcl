@@ -10,7 +10,9 @@ if {[llength $original_app] != 1 || [llength $original_top] != 1} {
 }
 lassign $argv profile jobs stage variant
 if {$profile ni {hevc prores} || $stage ni {wire route}} {error "Expected hevc|prores, jobs and wire|route"}
-if {$variant ni {{} avc-selftest}} {error "Unknown shell variant '$variant'"}
+if {$variant ni {{} avc-selftest} && !($profile eq "prores" && $variant eq "prores-reread16")} {
+    error "Unknown shell variant '$variant' for $profile"
+}
 set physical_pcie [get_ips scu200_pcie]
 if {[llength $physical_pcie] != 1} {error "Expected one cloned PCIe IP"}
 set physical_xci [file normalize [get_property IP_FILE $physical_pcie]]

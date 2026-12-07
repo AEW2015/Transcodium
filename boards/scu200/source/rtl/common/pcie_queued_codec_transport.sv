@@ -14,6 +14,7 @@ module pcie_queued_codec_transport #(
     parameter logic [31:0] INPUT_FOURCC = 32'd0,
     parameter int MAX_RX_REQUEST = 128,
     parameter int INPUT_WRITE_BURST_BEATS = 1,
+    parameter int INPUT_READ_BURST_BEATS = 4,
     parameter bit AVC_SELFTEST = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
@@ -58,7 +59,7 @@ module pcie_queued_codec_transport #(
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARREADY" *)
     input  logic arready,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARADDR",
-       X_INTERFACE_PARAMETER = "XIL_INTERFACENAME M_AXI, PROTOCOL AXI4, ADDR_WIDTH 64, DATA_WIDTH 256, NUM_READ_OUTSTANDING 1, NUM_WRITE_OUTSTANDING 1, MAX_BURST_LENGTH 4, SUPPORTS_NARROW_BURST 0, FREQ_HZ 250000000" *)
+       X_INTERFACE_PARAMETER = "XIL_INTERFACENAME M_AXI, PROTOCOL AXI4, ADDR_WIDTH 64, DATA_WIDTH 256, NUM_READ_OUTSTANDING 1, NUM_WRITE_OUTSTANDING 1, MAX_BURST_LENGTH 16, SUPPORTS_NARROW_BURST 0, FREQ_HZ 250000000" *)
     output logic [63:0] araddr,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARLEN" *)
     output wire [7:0] arlen,
@@ -396,7 +397,8 @@ module pcie_queued_codec_transport #(
 
     compressed_input_slots #(
         .CAPACITY_BEATS(INPUT_CAPACITY_BEATS), .BASE(INPUT_BASE), .SLOT_STRIDE(INPUT_SLOT_STRIDE),
-        .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS)
+        .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS),
+        .INPUT_READ_BURST_BEATS(INPUT_READ_BURST_BEATS)
     ) input_slots (
         .clk, .reset, .quiesce, .storage_idle(input_store_idle), .read_fault(input_fault),
         .fill_valid(input_valid && rx_request_ready), .fill_slot(input_slot), .fill_ready, .fill_bytes(input_bytes),

@@ -32,7 +32,7 @@ docker run --rm --network none --memory 4g --cpus 2 \
 
 | Test | Expected result |
 | --- | --- |
-| Compressed packet store | 129 directed cases across six configurations covering stalls, 4 KiB splits, packet tails, malformed responses, and abort drain |
+| Compressed packet store | 222 directed cases across ten configurations covering single-beat and burst reads, stalls, 4 KiB splits, packet tails, malformed responses, and abort drain |
 | HEVC CABAC | 320 segments, 23,569 bins and 16,384 context-initialization checks |
 | ProRes reconstruction | 18,432 ten-bit samples match stock FFmpeg on the generated 144×64 picture. Directed malformed packets are rejected and a clean packet then reconstructs correctly. |
 | UHD NV12 → HD AV1 | Three frames and 6,357 bytes match the independent models. Libdav1d and libaom verify all reconstructed pictures. |
@@ -52,6 +52,8 @@ vivado/run.sh hevc wire
 ```
 
 Each run starts in a fresh directory under `work/`. The implementation uses the common transport with a profile-specific codec and packet limits. The HEVC profile uses the shared requester from the newer ProRes build. The lab capture rates and image hashes in the [build inventory](../README.md) belong to their original routed images. Both consolidated profiles passed the Vivado 2026.2 wiring flow, which reported AXI USER-width warnings at the SmartConnect-to-LPDDR boundaries.
+
+The experimental `vivado/run.sh prores route prores-reread16` build raises the compressed-input LPDDR read burst from four to sixteen 32-byte beats. Packet writes still use four beats, and the queue still holds two in-flight pictures. The [architecture study](../../../docs/scu200-fpga-transcode-architectures.md) describes the workload and measurement procedure.
 
 The December 6 ProRes route from the consolidated source produced a PDI with SHA-256 `8ff2dccefea48a6dc574c83d5232fd7f4533e8e2e22fed399b7822769e9cc934`. The routed design used 38,728 LUTs, 51,399 FFs, 94.5 BRAM tiles and 48 DSPs. Whole-image setup and hold slack were +0.080 ns and +0.010 ns. The 200 MHz codec domain had +0.110 ns setup slack. The CDC report flagged one critical crossing inside the MicroBlaze debug IP. The consolidated HEVC profile has wiring evidence.
 
