@@ -144,9 +144,13 @@ The instrumented HEVC → AVC image returned `0x9e` on that access unit. The nat
 
 The registered scratch read mailbox matched all 64 prefix bytes in both clock domains on the next board replay. The native and codec-side full-packet signatures still differed from the fixture and from each other. Five of the final 25 visible bytes changed between the two probes. The Annex B parser flagged a `0x0000` header at offset 390, and the frame returned `0x96` with zero encoded outputs. The original bench state was restored. [Physical mailbox retest](physical-hevc-avc-scratch-mailbox-retest.json)
 
+The next 1080p HEVC → AVC image registered the native Bank A return as well. The board reported `0x94` on the first access unit. All 61 responses had valid metadata in both traces. The first captured byte mismatch appeared at offset 48 on the native side and offset 15 on the codec side. The serializer and Annex B parser consumed all 1,945 bytes and recorded the same altered byte signature. Both SFP+ links passed all 50 samples. The campaign restored the original clocks, SRAM and PCIe state. [Registered Bank A board retest](physical-hevc-avc-1080-native-emif-failure.json)
+
 The four-sample PCM path preserved six exact joined HEVC inputs for each of the AVC and HEVC outputs. Worst modeled submit-to-fence time fell from **51.887 to 33.974 ms** with direct AXI memory responses. In the separate native HEVC → AVC model, raising decoder and native write-batch credits to 16 reduced worst service from **75.817 to 48.083 ms**. Raising packed egress write credits to 16 reduced it again to **40.814 ms**. All six native-model frames still exceeded 31.25 ms. The fault tests verified ordered drain and exact output after reset. [Matched packed HEVC PCM models](hevc-pcm-1080-packed-credits-rtl.json)
 
 Overlapping adjacent coding-unit reads, doubling the supported decoder output word to 16 bytes, and reserving 16 reference lines across four ordered bursts reduced the worst native modeled service to **29.562 ms for AVC** and **29.561 ms for HEVC**. Each route matched all six access units across two distinct source reconstructions, with no modeled interval above 31.25 ms. The AVC capture matched FFmpeg, and the HEVC capture matched both FFmpeg and libde265. The tests used preloaded descriptors, a single modeled 256-bit DDR Bank A and 125/200 MHz clocks. Reference faults and output write faults drained without releasing corrupt output and restarted on the exact input. Routed timing and board replays remain open for these variants. [Matched reference-prefetch models](hevc-pcm-1080-reference-prefetch-rtl.json)
+
+The packed models with the registered DDR bridge matched all six outputs per route. With 16 write entries, both reached **30.552 ms** worst submission to fence. Reducing that pool to eight on the same packed AVC path raised worst service to **38.228 ms**. The output path stayed near **9.285 ms**. Fault tests withheld the failed output, drained issued responses and reproduced an exact IDR after reset. The fixture uses two distinct source reconstructions. Host transfers, timing and board cadence remain open. [Registered packed PCM model](hevc-pcm-1080-registered-packed-rtl.json)
 
 ## Native payload fit
 
@@ -181,6 +185,8 @@ Widening the AV1 raster link from four to eight samples per clock reduced the re
 A 32-line local buffer with 16 outstanding DDR reads brought worst high-detail service to **24.967 ms** at the same modeled 40 Hz release rate. With input available only at release, all six high-detail frames exceeded a 25 ms arrival-to-fetch budget and the worst took **26.589 ms**. Allowing safe prefetch brought all 12 exact pictures under 25 ms. Both experiments used immediate checked output fetch. [Matched 40 Hz raster-window model](prores-av1-40hz-raster-window-rtl.json)
 
 The fixed 40 Hz host runner completed separate held-out and high-detail mocks of **24,000 exact pictures** each. Both delivered **39.9997 fps** with a peak scheduled backlog of two and zero 50 ms deadline misses under the injected service timings. The same timings missed every 25 ms deadline. The module compiled unprivileged for the running farm kernel. Physical DMA timing and board cadence remain open. [40 Hz host mock and farm compile](prores-av1-40hz-host-mock.json)
+
+Reading Cb and Cr together and widening the AV1 raster feed to 16 samples reduced the worst high-detail codec interval from **26.065 to 24.624 ms**. All matched bitstreams and independent decodes were exact. In a separate zero-lead model at **123.08 MB/s** input bandwidth, the candidate completed 12 high-detail pictures near **39.95 fps**, with a **46.026 ms** worst release-to-fetch interval, peak backlog two and zero 50 ms deadline misses. Two injected chroma faults drained and recovered exact output after reset. The new source passed board-top lint and awaits routing. [Wider raster model and source seal](prores-av1-1080-fused-raster-rtl.json)
 
 ## Larger-raster joined RTL
 
@@ -302,6 +308,8 @@ The full-resolution ProRes image replayed six distinct UHD camera packets to **3
 | Output fetch and release | 3.636–3.680 ms | 3.654 ms |
 
 The measured serial stages give **1.679 fps**. The mean fenced interval corresponds to **17.30 fps**. TimeQuest reported −4.900 ns worst setup on the ProRes row writer and +0.015 ns worst hold. The 15 fps host-inclusive feasibility target requires faster input transport and a timing-qualified fit.
+
+The eight-sample raster image returned the same six exact UHD outputs. Mean submission to fence fell from **57.812 to 45.372 ms**, equivalent to **22.04 fps** for the codec stage. BAR0 upload still averaged **544.147 ms**, and the serial stages delivered **1.686 fps**. The matched bitstreams decoded in dav1d and libaom, and the campaign verified restoration of the board and farm state. The 15 fps DMA target remains open. [Eight-sample UHD board receipt](physical-prores-av1-uhd-p8-bar0.json)
 
 ## 1440p PCM joined RTL
 

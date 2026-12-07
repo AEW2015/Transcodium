@@ -14,9 +14,11 @@ The 1440p AVC to HEVC I_PCM recipe re-encodes native 2560 × 1440 AVC input and 
 
 The 1440p ProRes to AVC profile pins the standalone image with registered native EMIF write commands and responses. It reuses the original six-picture AVC I_PCM fixture with an independently recorded fit identity. [1440p ProRes to AVC manifest](prores-avc-1440p-registered-write-fence/manifest.json) · [Registered write fence fit receipt](../../../benchmarks/hawkeye/prores-avc-1440-write-fence-fit.json) · [Fixed fixture association](../../../benchmarks/hawkeye/prores-avc-1440-write-fence-association.json)
 
-The 1440p HEVC input recipes scale UHD Main-profile pictures by 3:2 and produce AVC or HEVC I_PCM. The fitted HEVC to AVC image matched one fenced output length and its first 64 bytes over JTAG. The HEVC to HEVC recipe pins the standalone fitted source archive. [1440p HEVC to AVC manifest](hevc-avc-1440p/manifest.json) · [1440p HEVC to HEVC manifest](hevc-hevc-1440p/manifest.json) · [HEVC to AVC prefix receipt](../../../benchmarks/hawkeye/physical-hevc-avc-1440-prefix-jtag.json)
+The 1440p HEVC input recipes scale UHD Main-profile pictures by 3:2 and produce AVC or HEVC I_PCM. Both fitted images matched 18 complete outputs over BAR0. [1440p HEVC to AVC manifest](hevc-avc-1440p/manifest.json) · [1440p HEVC to HEVC manifest](hevc-hevc-1440p/manifest.json) · [HEVC to AVC receipt](../../../benchmarks/hawkeye/physical-hevc-avc-1440-bar0.json) · [HEVC to HEVC receipt](../../../benchmarks/hawkeye/physical-hevc-hevc-1440-bar0.json)
 
 The native UHD recipes retain a 3840 × 2160 raster. The original ProRes image matched six AV1 outputs over BAR0, and the original HEVC image matched 24 over JTAG. Both recipes pin the AV1 coefficient tables through the shared encoder RTL. [UHD ProRes manifest](prores-av1-uhd/manifest.json) · [UHD HEVC manifest](hevc-av1-uhd/manifest.json)
+
+The eight-sample ProRes to UHD AV1 profile matches the same six outputs and reduces the mean physical codec fence from 57.812 to 45.372 ms. It retains the original Quartus assignment order and pins its six changed files. [Eight-sample UHD manifest](prores-av1-uhd-p8/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-prores-av1-uhd-p8-bar0.json)
 
 Generate the board support projects with Quartus Prime Pro 26.3 build 114 and the pinned HawkEye submodule.
 
@@ -58,6 +60,7 @@ python3 prepare.py --profile avc-hevc-1440p "$ASSET_DIRECTORY" "$AVC_HEVC_1440_B
 python3 prepare.py --profile hevc-avc-1440p "$ASSET_DIRECTORY" "$HEVC_AVC_1440_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-hevc-1440p "$ASSET_DIRECTORY" "$HEVC_HEVC_1440_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-uhd "$ASSET_DIRECTORY" "$PRORES_AV1_UHD_BUILD_DIRECTORY"
+python3 prepare.py --profile prores-av1-uhd-p8 "$ASSET_DIRECTORY" "$PRORES_AV1_UHD_P8_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-uhd "$ASSET_DIRECTORY" "$HEVC_AV1_UHD_BUILD_DIRECTORY"
 
 # Compile from a generated directory.
@@ -65,7 +68,7 @@ cd "$AVC_BUILD_DIRECTORY"
 quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit
 ```
 
-All nineteen relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the physical archives except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
+All twenty relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the physical archives except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
 
 | Original fitted image | Exact outputs | Worst setup slack | Worst hold slack |
 | --- | ---: | ---: | ---: |
@@ -84,6 +87,7 @@ All nineteen relocated source trees passed board-top elaboration and matched the
 | [AVC to AVC I_PCM at 1440p](avc-avc-1440p/manifest.json) | 6 | −2.343 ns | −1.044 ns |
 | [AVC to HEVC I_PCM at 1440p](avc-hevc-1440p/manifest.json) | 6 | −2.446 ns | −1.028 ns |
 | [ProRes to AV1 at native UHD](../../../benchmarks/hawkeye/physical-prores-av1-uhd-bar0.json) | 6 | −4.900 ns | +0.015 ns |
+| [Eight-sample ProRes to AV1 at native UHD](../../../benchmarks/hawkeye/physical-prores-av1-uhd-p8-bar0.json) | 6 | −4.872 ns | +0.015 ns |
 | [HEVC to AV1 at native UHD](../../../benchmarks/hawkeye/physical-hevc-wide-jtag.json) | 24 | −3.342 ns | −1.054 ns |
 
 Clean-clone fits still need routed timing reports. [Host replay](../README.md) · [Hardware acceptance plan](../../../docs/hawkeye-hardware-demo-plan.md)
