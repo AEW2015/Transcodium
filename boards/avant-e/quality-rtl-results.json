@@ -514,6 +514,235 @@
       "embedded_memory_blocks": 52,
       "dsp_blocks": 60,
       "critical_path": "ProRes direct-feed entropy reservoir to AV11 staged-input BRAM address"
+    },
+    "prores_av1_buffered3": {
+      "system_clock_mhz": 100,
+      "timing_met": true,
+      "worst_setup_slack_ns": 0.136,
+      "worst_hold_slack_ns": 0.014,
+      "setup_violations_at_85c": 0,
+      "setup_violations_at_0c": 0,
+      "hold_violations": 0,
+      "constraint_coverage_percent": 99.7147,
+      "lut4": 19720,
+      "registers": 11027,
+      "embedded_memory_blocks": 66,
+      "dsp_blocks": 60
+    }
+  },
+  "ft601_receive_simulation": {
+    "command": "bash boards/avant-e/ft601_rx_cdc_sim.sh REFERENCE_DIR BUILD_DIR",
+    "fixture": "Archived FT601 bridge and current receive mailbox, ideal continuous source and always-ready system consumer.",
+    "ft601_clock_mhz": 66.666667,
+    "system_clock_mhz": 100,
+    "clock_phase_offsets_ns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "words_per_offset": 500000,
+    "word_order_and_byte_enable_masks_exact": true,
+    "phy_gap_ns": 105,
+    "system_gap_ns": [
+      100,
+      110
+    ],
+    "full_word_bus_capacity_MB_s": 38.095238,
+    "ideal_av11_full_scene_ingress_ms": [
+      47.888505,
+      47.967465,
+      48.18954
+    ]
+  },
+  "reconnected_board_control": {
+    "date": "2026-12-07",
+    "board": "Avant-E Evaluation Board with FT601 FMC",
+    "link_mbps": 5000,
+    "profile": "prores_avc_superspeed",
+    "system_clock_mhz": 100,
+    "bitstream_sha256": "a55beee99bc8aff03311bc567953b65898f372baecf860de9161e4ee94967189",
+    "scope": "Previous restricted ProRes-to-AVC transport control, two generated pictures and paced replay",
+    "truncated_picture_rejected": true,
+    "smoke": {
+      "codec": "prores_avc_fast",
+      "pictures": 2,
+      "capture_bytes": 6299580,
+      "verified_pixels": 6220800,
+      "fps": 21.864078414555216,
+      "missed_deadlines": null,
+      "host_timing_ms": {
+        "round_trip": {
+          "p50": 46.89,
+          "p99": 48.897,
+          "max": 48.897
+        },
+        "ft601_write": {
+          "p50": 1.626,
+          "p99": 1.767,
+          "max": 1.767
+        },
+        "ft601_read_wait": {
+          "p50": 31.236,
+          "p99": 31.397,
+          "max": 31.397
+        },
+        "unpack": {
+          "p50": 13.655,
+          "p99": 15.484,
+          "max": 15.484
+        },
+        "capture_write": {
+          "p50": 0.607,
+          "p99": 0.615,
+          "max": 0.615
+        }
+      }
+    },
+    "paced_30_fps": {
+      "codec": "prores_avc_fast",
+      "pictures": 120,
+      "capture_bytes": 377974800,
+      "verified_pixels": 373248000,
+      "fps": 28.88925872804621,
+      "missed_deadlines": 120,
+      "host_timing_ms": {
+        "submit_delay": {
+          "p50": 81.475,
+          "p99": 153.288,
+          "max": 154.54
+        },
+        "round_trip": {
+          "p50": 33.665,
+          "p99": 35.317,
+          "max": 35.417
+        },
+        "release_to_output": {
+          "p50": 115.17,
+          "p99": 187.141,
+          "max": 187.835
+        },
+        "ft601_write": {
+          "p50": 1.538,
+          "p99": 2.185,
+          "max": 2.242
+        },
+        "ft601_read_wait": {
+          "p50": 31.311,
+          "p99": 31.843,
+          "max": 32.071
+        },
+        "unpack": {
+          "p50": 0.517,
+          "p99": 2.19,
+          "max": 2.252
+        },
+        "capture_write": {
+          "p50": 0.654,
+          "p99": 1.178,
+          "max": 1.352
+        }
+      }
+    },
+    "paced_capture_sha256": "c87c93726039b8dfab5143b74c6902f24157440418cfc001caa5a2140930a1e0",
+    "paced_26_fps": {
+      "codec": "prores_avc_fast",
+      "pictures": 120,
+      "capture_bytes": 377974800,
+      "verified_pixels": 373248000,
+      "fps": 26.006384194051538,
+      "missed_deadlines": 0,
+      "host_timing_ms": {
+        "submit_delay": {
+          "p50": 0.077,
+          "p99": 0.122,
+          "max": 0.338
+        },
+        "round_trip": {
+          "p50": 33.839,
+          "p99": 35.819,
+          "max": 37.36
+        },
+        "release_to_output": {
+          "p50": 33.92,
+          "p99": 35.918,
+          "max": 37.457
+        },
+        "ft601_write": {
+          "p50": 1.697,
+          "p99": 2.409,
+          "max": 2.805
+        },
+        "ft601_read_wait": {
+          "p50": 31.189,
+          "p99": 31.658,
+          "max": 34.411
+        },
+        "unpack": {
+          "p50": 0.72,
+          "p99": 1.713,
+          "max": 1.732
+        },
+        "capture_write": {
+          "p50": 0.626,
+          "p99": 1.064,
+          "max": 1.233
+        }
+      }
+    },
+    "paced_26_capture_sha256": "c87c93726039b8dfab5143b74c6902f24157440418cfc001caa5a2140930a1e0"
+  },
+  "reconnected_av11_100mhz": {
+    "date": "2026-12-07",
+    "profile": "prores_av1_buffered3",
+    "system_clock_mhz": 100,
+    "link_mbps": 5000,
+    "sram_load_verified": true,
+    "bitstream_sha256": "1bd76e17e11aadbe00b6eac5e278c74b44dc5e74505e6fc7dd9c7a0e534a2020",
+    "truncated_picture_rejected": true,
+    "first_control_accepted": {
+      "input_bytes": 93314,
+      "expected_bytes": 2119,
+      "first_output_bytes": 2152,
+      "first_output_sha256": "0d5baebcf44e9c05db45d9a5ba16d2bf0f71f2cb32a1e6fa1e69ad15ae82b477",
+      "repeat_output_bytes": 2150,
+      "repeat_output_sha256": "d4418efbac15285b284e861c6207328b2b75da4bb954b86401694c2c015c3361",
+      "stock_decoders_agree": true,
+      "differing_luma_samples_per_output": 414720,
+      "differing_flat_luma_blocks_per_output": 408,
+      "differing_chroma_samples": 0,
+      "luma_only_mean_substitution_reproduces_both_captures": true,
+      "affected_block_columns_each_row": [
+        [
+          0,
+          5
+        ],
+        [
+          30,
+          35
+        ]
+      ]
+    },
+    "camera_frames_rejected_at_32768_byte_chunks": 24,
+    "camera_frames_exact_at_32768_byte_chunks": 0,
+    "first_boat_rejected_at_chunk_sizes_bytes": [
+      8192,
+      16384,
+      32768
+    ],
+    "rejection_boundary": "Host submitted the full access units. The FPGA exposes a combined codec error flag.",
+    "camera_first_after_sram_reload_rejected": true,
+    "legacy_super_speed_control": {
+      "image": "prores_parallel",
+      "packet_received_bytes": 512,
+      "fixed_reply_expected_bytes": 16384,
+      "sdk_status": 19
     }
   }
 }

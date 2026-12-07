@@ -332,7 +332,7 @@ At a 30 fps offer, the staged two-lane control verified all 600 pictures on each
 
 The first move to USB-C enumerated at 480 Mb/s on `7-1`. On that connection the wide image verified all 600 generated pictures offered at 26 fps, delivered 24.94 fps and missed 598 deadlines. Changing to a SuperSpeed data cable on the same receptacle enumerated the FT601 at **5,000 Mb/s** on `8-1`. The original wide image's first 16 KiB SDK read timed out after 512 bytes. Reading 512-byte packets individually drained the reply and returned an invalid footer on a fresh replay. Confirm negotiated speed and an exact application reply before measuring end-to-end throughput.
 
-The `avc_hevc_superspeed` and `prores_avc_superspeed` experiments use 1,024-byte FT601 transmit boundaries inside the same 16 KiB XFR1 reply windows. Verilator verified the boundaries, payload, footer, sequence, reset and stalls for both packet sizes. Both variants closed routed setup and hold. The FT601 stopped re-enumerating after a targeted USB reset and Linux reported address timeouts. A port-only recovery left the port enabled and the device was still absent. The timing-qualified wide image was restored in SRAM. SuperSpeed application replay and payload rates remain open. Check the physical link before loading an experimental image. Replay the normal route fixture with `--observe-host` to measure request and reply bytes and host-readable cadence after a byte-exact smoke test.
+The `avc_hevc_superspeed` and `prores_avc_superspeed` experiments use 1,024-byte FT601 transmit boundaries inside the same 16 KiB XFR1 reply windows. Verilator verified the boundaries, payload, footer, sequence, reset and stalls for both packet sizes. Both variants closed routed setup and hold. The FT601 stopped re-enumerating after a targeted USB reset and Linux reported address timeouts. A port-only recovery left the port enabled and the device was still absent. The timing-qualified wide image was restored in SRAM. A board power cycle restored enumeration at 5 Gb/s, and the SuperSpeed ProRes → AVC image rejected a truncated packet and returned the generated pair byte-exactly. It matched all 120 outputs and decoded pixels in a paced 30 fps run, delivered 28.89 fps, and missed 120 deadlines. Check the physical link before loading an experimental image. Replay the normal route fixture with `--observe-host` to measure request and reply bytes and host-readable cadence after a byte-exact smoke test. [Control results](quality-rtl-results.json)
 
 ```sh
 python3 boards/avant-e/ft601_link.py --require-superspeed
@@ -396,12 +396,12 @@ To reproduce the fastest joined RTL timing, set `AVANT_PRORES_LANES=3 AVANT_PROR
 
 The `prores_av1_stream` and `prores_av1_superspeed` images use the restricted flat-block encoder with up to 5 MiB of compressed ProRes input per picture. Both send up to 32 KiB per input exchange and return fixed 16 KiB XFR1 windows tagged `AV11`. The host accumulates output across windows. The two profiles use 512- and 1,024-byte transmit boundaries respectively. Probe USB mode and verify an application replay before testing cadence.
 
-Use `prores_av1_buffered3` for the SuperSpeed profile with three entropy workers and per-worker slice RAM. The host uses `prores_av1_stream` for all AV11 images.
+Use `prores_av1_buffered3` for the SuperSpeed profile with three entropy workers and per-worker slice RAM. The host uses `prores_av1_stream` for all AV11 images. To replay all frozen camera pictures, run `python3 boards/avant-e/prores_fixture.py /tmp/avant-av11-camera --chunked --camera-fixture /tmp/avant-camera` and pass that output directory to the host runner.
 
 ```sh
 python3 boards/avant-e/prores_fixture.py /tmp/avant-av11 --chunked --mov "$PRORES_MOV"
-bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_superspeed /tmp/avant-av11 /tmp/avant-av11-rtl
-radiantc boards/avant-e/build.tcl /tmp/build-avant-av11 "$REFERENCE" prores_av1_superspeed 100
+bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_buffered3 /tmp/avant-av11 /tmp/avant-av11-rtl
+radiantc boards/avant-e/build.tcl /tmp/build-avant-av11 "$REFERENCE" prores_av1_buffered3 100
 python3 boards/avant-e/ft601_link.py --require-superspeed
 # After checking routed timing and loading the image into SRAM:
 PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_stream \
@@ -409,6 +409,16 @@ PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_
 ```
 
 Omit `--mov` on the chunked fixture command for the generated transport control. Its checkerboard yields a 24,366-byte AV1 access unit and exercises two payload windows. The 16 KiB physical window and small control replies still apply to each exchange.
+
+The 100 MHz `prores_av1_buffered3` image passed all three timing corners with +0.136 ns worst setup and +0.014 ns worst hold slack. The 100 MHz direct-feed SuperSpeed build missed setup on the entropy feedback path to the mailbox's staging RAM.
+
+Reproduce the FT601 receive-path limit with the same board reference used for Radiant.
+
+```sh
+bash boards/avant-e/ft601_rx_cdc_sim.sh "$REFERENCE" /tmp/avant-ft601-rx
+```
+
+The ideal-source RTL test matched 5 million words and their byte enables while varying the phase between the FT601 and system clocks. The bridge accepted a word every 105 ns, equivalent to 38.10 MB/s of full words. That gives the tested full-size AV11 camera requests a 47.89–48.19 ms ingress floor through this clock-domain handshake.
 
 ## Simulate
 
