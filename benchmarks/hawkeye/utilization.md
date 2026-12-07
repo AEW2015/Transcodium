@@ -48,6 +48,7 @@ The instrumented trace ran on the board. The fitted native DMA candidates and th
 | [1080p HEVC → AV1 with 44 PCIe capture sites](hevc-av1-1080-native-lease-address-v6-residual-pcie-fit.json) | 13,440 (7.3%) | 195 (13.6%) | 2 (0.1%) |
 | [1080p HEVC → AV1 with AW qualification and separated PCIe transmit priority](hevc-av1-1080-native-lease-address-v6-aw-link-fit.json) | 13,585 (7.4%) | 195 (13.6%) | 2 (0.1%) |
 | [1080p HEVC → AV1 with measured PCIe capture and completion placements](hevc-av1-1080-native-aw-link-residual-placement-fit.json) | 13,564 (7.4%) | 195 (13.6%) | 2 (0.1%) |
+| [1080p HEVC → AV1 with the RX29 completion and receive-valid placements](hevc-av1-1080-native-rx29-valid-placement-fit.json) | 13,549 (7.4%) | 195 (13.6%) | 2 (0.1%) |
 | [UHD ProRes → AV1 native DMA](prores-av1-uhd-native-row-retime-fit.json) | 31,988 (17.4%) | 194 (13.6%) | 34 (2.5%) |
 | [Common PR V13 with its boot persona](pr-common-v13-fit.json) | 42,657 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V14 with its boot persona](pr-common-v14-fit.json) | 42,686 (23.3%) | 154 (10.8%) | 66 (4.8%) |
