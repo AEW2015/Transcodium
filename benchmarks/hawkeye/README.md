@@ -116,7 +116,11 @@ The two standalone AVC-input images each replayed six distinct native 1080p Cons
 | AVC | 1,887.776 ms | 56.102–56.107 ms | 1,825.364 ms | 0.265 fps |
 | HEVC | 1,879.896 ms | 56.101–56.110 ms | 1,825.201 ms | 0.266 fps |
 
-The first HEVC-input images accepted the same 1,945-byte access unit that passed the HEVC → AV1 board run. HEVC → AVC reported `0x96` and HEVC → HEVC reported `0x97`, both Annex B framing failures before any output. The retimed candidates added a registered compressed-byte handoff and the verified static read preflight. Joined RTL matched the original outputs for six HEVC → AVC inputs and 15 HEVC → HEVC inputs. The two retimed routes still need board replay. The playlist restored the initial clocks, SRAM image and farm PCIe state. [First HEVC input attempts](physical-hevc-pcm-first-attempt.json)
+Paired I_PCM ingress and a four-byte egress path reduced the worst modeled AVC → AVC fence time from **33.038 to 22.875 ms** with preloaded input. All six access units matched the board output and FFmpeg reconstruction. The candidate advances the AVC header sequence only after successful output publication. Startup and midstream fault tests drained and reproduced the exact subsequent outputs. [Matched AVC ingress and egress model](avc-avc-1080-paired-pcm-rtl.json)
+
+The first HEVC-input images accepted the same 1,945-byte access unit that passed the HEVC → AV1 board run. HEVC → AVC reported `0x96` and HEVC → HEVC reported `0x97`, both Annex B framing failures before any output. The retimed candidates added a registered compressed-byte handoff and the verified static read preflight. Joined RTL matched the original outputs for six HEVC → AVC inputs and 15 HEVC → HEVC inputs. The playlist restored the initial clocks, SRAM image and farm PCIe state. [First HEVC input attempts](physical-hevc-pcm-first-attempt.json)
+
+The retimed HEVC → AVC image reported `0x92` on the same first access unit. Its Annex B status flags a malformed NAL header. The image produced zero encoded pictures, passed all 50 samples on both SFP+ links and restored the initial clock, SRAM and farm PCIe state. TimeQuest reported −4.483 ns worst setup and −1.056 ns worst hold. The root cause of the header fault remains unresolved. [Retimed HEVC to AVC attempt](physical-hevc-avc-retimed-first-attempt.json)
 
 ## Native payload fit
 
@@ -137,6 +141,8 @@ The four-worker 1080p model replayed 12 exact held-out frames on a 32 fps schedu
 Widening the AV1 raster link from four to eight samples per clock reduced the reader phase by about 1.51 ms on both fixtures. With a modeled 5 ms output lease and 40 Hz arrivals, worst arrival-to-fetch fell from 26.263 to 23.744 ms for the six held-out pictures and from 37.278 to 32.287 ms for the six high-detail pictures. All held-out pictures met 25 ms after the change. All six high-detail pictures exceeded it. Fenced NV12 surfaces, encoded bytes and independent AV1 decodes matched in all four runs. The experiment uses a modeled upload and an immediate checked fetch. [Matched raster-width comparison](prores-av1-raster-width-rtl.json)
 
 A 32-line local buffer with 16 outstanding DDR reads brought worst high-detail service to **24.967 ms** at the same modeled 40 Hz release rate. With input available only at release, all six high-detail frames exceeded a 25 ms arrival-to-fetch budget and the worst took **26.589 ms**. Allowing safe prefetch brought all 12 exact pictures under 25 ms. Both experiments used immediate checked output fetch. [Matched 40 Hz raster-window model](prores-av1-40hz-raster-window-rtl.json)
+
+The fixed 40 Hz host runner completed separate held-out and high-detail mocks of **24,000 exact pictures** each. Both delivered **39.9997 fps** with a peak scheduled backlog of two and zero 50 ms deadline misses under the injected service timings. The same timings missed every 25 ms deadline. The module compiled unprivileged for the running farm kernel. Physical DMA timing and board cadence remain open. [40 Hz host mock and farm compile](prores-av1-40hz-host-mock.json)
 
 ## Larger-raster joined RTL
 
