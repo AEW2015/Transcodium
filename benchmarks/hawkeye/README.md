@@ -32,7 +32,9 @@ An offline replay exercised ProRes → HEVC → ProRes across three generations 
 
 The retimed two-worker common base assembled with **−1.240 ns setup**, **+0.015 ns hold** and **−1.082 ns recovery**. The worst setup path ran from a Bank B return tag to the write readback comparator. The worst recovery path entered the PR bridge’s reset synchronizer. Quartus ignored a vendor PCIe constraint for an optional SKP detection node that the generated configuration disables. [Retimed common base fit](pr-common-retimed-fit.json)
 
-The next common base assembled and exported its static partition with **−0.702 ns setup**, **+0.015 ns hold** and **+0.712 ns recovery**. Worst setup moved to the Bank B read-return path between memory blocks. The Bank A EMIF PHY and PCIe application also have setup violations. Live switching remains open. [Latest common base fit](pr-common-v3-fit.json)
+The next common base assembled and exported its static partition with **−0.702 ns setup**, **+0.015 ns hold** and **+0.712 ns recovery**. Worst setup moved to the Bank B read-return path between memory blocks. The Bank A EMIF PHY and PCIe application also have setup violations. [Third common base fit](pr-common-v3-fit.json)
+
+Pipelining Bank B read returns reduced its total negative setup slack from **−169.297 ns to −38.218 ns**. The fourth base assembled and exported a fresh static QDB. The worst path still missed by **0.653 ns**, from the Bank B return memory to the host response error register. PCIe missed by **0.360 ns**, and codec setup missed by **0.153 ns**. Hold, recovery, removal and pulse-width checks passed. Live switching remains open. [Fourth common base fit](pr-common-v4-fit.json)
 
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
