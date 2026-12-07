@@ -30,6 +30,8 @@ Quartus routed and assembled the four-worker ProRes base and separate ProRes and
 
 An offline replay exercised ProRes → HEVC → ProRes across three generations and a separate failed-load rollback. It checked that the controller drained old work and released output leases before switching. The host verifier sealed the archived partial-image bytes and rejected altered base, interface, static QDB and image identities before invoking the test endpoint. [Offline controller and loader receipt](pr-aba-rtl.json) · [Image verification tools](../../loadouts/hawkeye/README.md#partial-image-verification)
 
+The retimed two-worker common base assembled with **−1.240 ns setup**, **+0.015 ns hold** and **−1.082 ns recovery**. The worst setup path ran from a Bank B return tag to the write readback comparator. The worst recovery path entered the PR bridge’s reset synchronizer. Quartus ignored a vendor PCIe constraint for an optional SKP detection node that the generated configuration disables. [Retimed common base fit](pr-common-retimed-fit.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
@@ -60,6 +62,8 @@ The standalone HEVC image booted persona 2 at generation 1. Fifteen synthetic UH
 | Output fetch and release | 0.227–3.061 ms | 1.313 ms |
 
 The sum of the serial stages gives **24.15 fps** on the small synthetic access units. The codec service time alone corresponds to **25.80 fps**. TimeQuest reported worst codec setup and hold slack of −1.995 ns and −1.048 ns. For this workload, codec service itself exceeds the 31.25 ms release interval. Natural-camera access units and the common PR persona still need board qualification. [Hardware demo plan](../../docs/hawkeye-hardware-demo-plan.md)
+
+An extended run on the same image exercised eight distinct source pictures in 24 UHD I/P/P access units. The board returned **41,320 exact AV1 bytes**, and the matched AV1 stream reconstructed identically in dav1d and libaom. Submission to fence was **37.391–40.166 ms**, and the serial stages gave **24.591 fps**. The original clocks, SRAM image and PCIe state were restored. [Extended 1080p BAR0 receipt](physical-hevc-av1-1080-24-bar0.json)
 
 ## AVC to AV1 flat-image replay
 
