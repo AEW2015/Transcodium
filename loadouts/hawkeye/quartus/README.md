@@ -80,6 +80,7 @@ python3 prepare.py --profile prores-av1-1080p "$ASSET_DIRECTORY" "$PRORES_AV1_BU
 python3 prepare.py --profile hevc-av1-1080p "$ASSET_DIRECTORY" "$HEVC_AV1_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-1080p-credits16 "$ASSET_DIRECTORY" "$HEVC_AV1_CREDITS16_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-1080p-native-duplex "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_DUPLEX_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-av1-1080p-native-lease-address-v3 "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_V3_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-1080p-native-duplex "$ASSET_DIRECTORY" "$PRORES_AV1_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-avc-1080p-native-duplex "$ASSET_DIRECTORY" "$PRORES_AVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-1080p-native-pio-offer "$ASSET_DIRECTORY" "$PRORES_AV1_NATIVE_PIO_OFFER_BUILD_DIRECTORY"
