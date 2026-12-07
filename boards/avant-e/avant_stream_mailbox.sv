@@ -5,7 +5,8 @@
 // and status. Polling with a zero-byte request resumes a pending transfer.
 module avant_stream_mailbox #(
     parameter logic [31:0] ROUTE = 32'h31435648, // HVC1
-    parameter int IDLE_CYCLES = 4096
+    parameter int IDLE_CYCLES = 4096,
+    parameter int INPUT_BYTES = 8192
 ) (
     input logic clk, rst,
     input logic rx_valid,
@@ -26,7 +27,8 @@ module avant_stream_mailbox #(
     input logic [7:0] m_data,
     output logic m_ready
 );
-    localparam int INPUT_BYTES = 8192;
+    localparam int INPUT_BITS = $clog2(INPUT_BYTES+1);
+    localparam int INPUT_ADDR = $clog2(INPUT_BYTES/4);
     localparam int REPLY_WORDS = 4096;
     localparam int PAYLOAD_WORDS = REPLY_WORDS - 4;
     localparam int PAYLOAD_BYTES = 4 * PAYLOAD_WORDS;
@@ -34,9 +36,9 @@ module avant_stream_mailbox #(
     typedef enum logic [2:0] {COMMAND, DESCRIPTOR, CAPTURE, RECOVER, RUN, PAD, FOOTER} state_t;
     state_t state;
     (* ram_style = "block" *) logic [31:0] staging [0:INPUT_BYTES/4-1];
-    logic [10:0] write_at;
+    logic [INPUT_ADDR-1:0] write_at;
     logic [14:0] words_left;
-    logic [13:0] input_count, input_at;
+    logic [INPUT_BITS-1:0] input_count, input_at;
     logic input_last, keep_input, command_ok, protocol_error, frame_done;
     logic [31:0] input_word;
     logic input_loaded;
@@ -67,7 +69,7 @@ module avant_stream_mailbox #(
     assign codec_reset = !rst && state == RECOVER;
     assign s_valid = !rst && codec_online && !protocol_error && !codec_error &&
                      state == RUN && more_input && input_loaded;
-    assign s_last = s_valid && input_last && input_at + 14'd1 == input_count;
+    assign s_last = s_valid && input_last && input_at + 1'b1 == input_count;
     assign s_data = input_word[8*input_at[1:0]+:8];
     assign m_ready = !rst && codec_online && !protocol_error && !codec_error &&
                      state == RUN && !frame_done && !output_loaded && output_count < 14'(PAYLOAD_BYTES);
@@ -87,7 +89,7 @@ module avant_stream_mailbox #(
 
     always_ff @(posedge clk) begin
         if (state == CAPTURE && receive && keep_input) staging[write_at] <= rx_data;
-        if (load_input) input_word <= staging[input_at[12:2]];
+        if (load_input) input_word <= staging[input_at[INPUT_ADDR+1:2]];
     end
 
     always_ff @(posedge clk) begin
@@ -119,7 +121,7 @@ module avant_stream_mailbox #(
                     keep_input <= descriptor_ok && length != 0;
                     if (descriptor_ok && (length != 0 || rx_data[17])) begin
                         input_at <= 0;
-                        input_count <= 14'(length);
+                        input_count <= INPUT_BITS'(length);
                         input_loaded <= 0;
                         input_last <= rx_data[16];
                     end

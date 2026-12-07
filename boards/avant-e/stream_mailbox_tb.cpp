@@ -9,6 +9,11 @@
 
 namespace {
 constexpr unsigned reply_words = 4096;
+#ifdef LARGE_MAILBOX_TEST
+constexpr unsigned input_capacity = 32768;
+#else
+constexpr unsigned input_capacity = 8192;
+#endif
 constexpr unsigned payload_bytes = (reply_words - 4) * 4;
 constexpr uint32_t route = 0x31435648;
 constexpr uint32_t command = 0x31524658;
@@ -120,7 +125,7 @@ int main() try {
     Bench bench;
     if (const auto reset = bench.request({}, 1u << 17); reset.flags != online || !reset.data.empty())
         throw std::runtime_error("reset exchange failed");
-    std::vector<uint8_t> input(8191);
+    std::vector<uint8_t> input(input_capacity - 1);
     for (unsigned i = 0; i < input.size(); ++i) input[i] = uint8_t(i * 17 + i / 13);
     auto first = bench.request(input, 1u << 16);
     if (first.flags != (online | pending) || first.data.size() != payload_bytes)
@@ -128,9 +133,15 @@ int main() try {
     if (auto conflict = bench.request({0xff}); conflict.flags != (online | pending | rejected) ||
                                                !conflict.data.empty())
         throw std::runtime_error("pending request was overwritten");
-    auto second = bench.request({});
-    first.data.insert(first.data.end(), second.data.begin(), second.data.end());
-    if (second.flags != (online | end) || first.data != triple(input))
+    auto flags = first.flags;
+    while (!(flags & end)) {
+        const auto next = bench.request({});
+        flags = next.flags;
+        first.data.insert(first.data.end(), next.data.begin(), next.data.end());
+        if (first.data.size() > input.size() * 3 || next.data.empty())
+            throw std::runtime_error("incomplete or oversized poll reply");
+    }
+    if (flags != (online | end) || first.data != triple(input))
         throw std::runtime_error("poll did not finish the exact stream");
 
     const std::vector<uint8_t> short_input{1, 2, 3, 4, 5};

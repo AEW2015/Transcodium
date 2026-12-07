@@ -223,6 +223,25 @@ verilator --cc --exe --build --assert -j 2 --top-module avant_stream_mailbox \
 /tmp/avant-stream-mailbox/Vavant_stream_mailbox
 ```
 
+### ProRes to AVC over a packed USB link
+
+The `prores_avc_fast` image uses a registered ProRes payload handshake and two on-chip macroblock-row buffers. The FPGA reads the completed strip in AVC sample order while it fills the other strip. It prefetches the next word during serialization and holds the final AVC byte until the ProRes decoder commits the picture. The FPGA generates the same complete AVC I_PCM stream as the LPDDR4-backed image. The `AVR1` transport packs the stream losslessly for USB. A literal byte other than `FF` stands alone. An `FF` marker carries a nonzero run length and the repeated value. The host unpacks it before checking the AVC bytes and independently decoding the captured frames.
+
+```sh
+boards/avant-e/prores_avc_sim.sh /tmp/avant-prores-avc-fixture /tmp/avant-avc-strips strips
+radiantc boards/avant-e/build.tcl /tmp/build-prores-avc-fast "$REFERENCE" prores_avc_fast 100
+cc -O3 -shared -fPIC boards/avant-e/stream_unpack.c -o /tmp/stream_unpack.so
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_avc_fast \
+  /tmp/avant-prores-avc-replay /tmp/avant-packed-board.h264 --chunk 32768 \
+  --unpacker /tmp/stream_unpack.so --count 120 --fps 20
+```
+
+Load the timing-closed fast image before running the host command. The standard Python unpacker is used when `--unpacker` is omitted. The fast image accepts up to 32,768 compressed input bytes per exchange. Reply windows remain 16,384 bytes with the existing footer.
+
+The prefetched strip simulation passed both generated pictures under deterministic stalls in 3,616,879 and 3,607,170 cycles. The Boat crop also matched in RTL. The packing RTL and both host unpackers round-tripped the first 3,149,790-byte AVC picture through 97,950 wire payload bytes. Packing gain depends on the input content.
+
+The 100 MHz image passed final setup and hold at all three reported timing corners. On USB High Speed (480 Mb/s), the alternating generated pair passed a 120-picture run at 20 fps with zero missed deadlines. Each picture returned 97,950 bytes of packed payload and reconstructed exactly 3,149,790 AVC bytes. Physical reply windows totaled 114,688 or 131,072 bytes per picture, including padding and metadata. A separate 600-picture run also passed at 20 fps with zero missed deadlines, 1,889,874,000 exact AVC bytes and 1,866,240,000 verified visible NV12 bytes. Its host latency was 39.3 ms median, 40.4 ms p99 and 41.3 ms maximum. The board rejected a truncated ProRes picture and recovered. The Boat capture reproduced the earlier hardware mismatch byte for byte.
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

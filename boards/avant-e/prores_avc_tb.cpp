@@ -10,6 +10,11 @@
 #include <vector>
 
 namespace {
+#ifdef STRIP_TEST
+constexpr bool strip_test = true;
+#else
+constexpr bool strip_test = false;
+#endif
 constexpr uint64_t frame_base = 0x84000000;
 constexpr size_t pcm_frame_bytes = 120 * 68 * 384;
 constexpr size_t hd_frame_bytes = 1920 * 1080 * 3 / 2;
@@ -73,7 +78,8 @@ int main(int argc, char** argv) try {
                 sent = 0;
             }
             if (phase != Phase::valid) {
-                if (dut.byte_valid || dut.decoded_accept || dut.picture_committed)
+                if ((dut.byte_valid && (!strip_test || dut.byte_last)) ||
+                    (!strip_test && dut.decoded_accept) || dut.picture_committed)
                     throw std::runtime_error("truncated input published a picture");
                 if (phase == Phase::truncated && dut.error && sent == truncated.size()) {
                     saw_error = true;
@@ -118,7 +124,7 @@ int main(int argc, char** argv) try {
     dut.final();
     if (!saw_error || packet != inputs.size() || picture != inputs.size() ||
         pcm_at != pcm.size() || commits != picture || !memory.idle() || !capture ||
-        memory.count.written_bytes - initial_writes != hd_frame_bytes * picture)
+        memory.count.written_bytes - initial_writes != (strip_test ? 0 : hd_frame_bytes * picture))
         throw std::runtime_error("incomplete joined replay");
     std::cout << "JOINED_PRORES_AVC_PASS pictures=" << picture << " pcm_bytes=" << pcm_at
               << " avc_bytes=" << total_avc << " cycles=" << last_picture - checked_start

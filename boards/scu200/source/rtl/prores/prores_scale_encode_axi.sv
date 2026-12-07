@@ -8,7 +8,8 @@ module prores_scale_encode_axi #(
     parameter int WRITE_GATHER_LINES = 4,
     parameter bit EARLY_SCALE = 0,
     parameter bit DIRECT_SUM = 0,
-    parameter bit AVC_PCM_OUTPUT = 0
+    parameter bit AVC_PCM_OUTPUT = 0,
+    parameter bit AVC_STRIPS = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -128,7 +129,7 @@ module prores_scale_encode_axi #(
 
     assign picture_ready = !pipeline_reset && !picture_active && surface_ready;
 
-    assign decoded_accept = decoded_valid && decoded_ready;
+    if (!AVC_STRIPS) assign decoded_accept = decoded_valid && decoded_ready;
 
     always_ff @(posedge clk) begin
         if (pipeline_reset) begin
@@ -213,7 +214,27 @@ module prores_scale_encode_axi #(
         end
     end
 
-    if (DIRECT_SUM) begin : direct_sum
+    if (AVC_STRIPS) begin : avc_strips
+        assign decoded_valid = 0;
+        assign decoded_ready = 0;
+        assign scaled_accept = 0;
+        assign scaled_data = 0;
+        assign info_valid = 0;
+        assign info_supported = 1;
+        assign read_rsp_valid = 0;
+        assign read_error = 0;
+        assign soft_reset_done = soft_reset && !reset;
+        assign keyframe = 1;
+        assign {arvalid, araddr, arlen, rready, awvalid, awaddr, awlen, wvalid, wdata, wstrb, wlast, bready} = '0;
+        prores_avc_strips strips (
+            .clk, .reset(pipeline_reset), .picture_valid(picture_valid && !picture_active),
+            .picture_ready(surface_ready), .result_valid(result_valid && picture_active),
+            .result_supported(successful_result), .planes_idle, .result_ready, .error(encode_error),
+            .plane_valid, .plane_ready, .plane_x, .plane_y, .plane_data,
+            .sample_word_accepted(decoded_accept), .sample_word(decoded_data),
+            .byte_valid, .byte_last, .byte_data, .byte_ready
+        );
+    end else if (DIRECT_SUM) begin : direct_sum
         logic [19:0] counts [3];
         logic fault, finished;
         wire encoder_error;

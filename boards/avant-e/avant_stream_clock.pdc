@@ -1,0 +1,12 @@
+create_clock -period 8.0 -name clk125 [get_ports clk125];
+set sys_pll_cell {sys_pll/lscc_pll_inst/gen_ext_outclkdiv.u_pll.PLLC_MODE_inst}
+create_generated_clock -name sys_clk -source [get_pins ${sys_pll_cell}/CLKI] -multiply_by 4 -divide_by 5 [get_pins ${sys_pll_cell}/CLKOP]
+set_clock_uncertainty -setup 0.250 [get_clocks sys_clk]
+ldc_set_location -site {AL10} [get_ports clk125]
+ldc_set_port -iobuf {IO_TYPE=LVCMOS18} [get_ports clk125]
+# The mailbox source holds its data until a destination ACK returns. Bound the
+# bundled data and handshake paths to one destination period.
+set_max_delay -from [get_clocks ft601_clk] -to [get_clocks sys_clk] 10.0
+set_max_delay -from [get_clocks sys_clk] -to [get_clocks ft601_clk] 15.0
+set_min_delay -from [get_clocks ft601_clk] -to [get_clocks sys_clk] 0.001
+set_min_delay -from [get_clocks sys_clk] -to [get_clocks ft601_clk] 0.001

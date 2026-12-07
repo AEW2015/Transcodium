@@ -9,7 +9,8 @@ module prores_packet_decode_split #(
     parameter bit READ_CLEAR = 0,
     parameter bit STREAM_CAPTURE = 0,
     parameter bit DIRECT_STREAM = 0,
-    parameter bit PARALLEL_PASSES = 0
+    parameter bit PARALLEL_PASSES = 0,
+    parameter bit BUFFER_PAYLOAD = 0
 ) (
     input logic clk, reset,
     input logic in_valid, in_last,
@@ -82,7 +83,10 @@ module prores_packet_decode_split #(
     wire dispatch_valid = slice_valid && !filling && !dispatch_pending && !aborting && !buffer_overflow;
     wire admit = dispatch_valid && schedule_ready;
     wire overflow_rejected = slice_valid && slice_ready && buffer_overflow && !aborting;
-    wire last_slice_byte = payload_valid && payload_ready && payload_last && payload_plane == 2;
+    wire worker_valid, worker_end;
+    wire [7:0] worker_data;
+    wire worker_take = worker_valid && filling && lane_in_ready[fill_lane];
+    wire last_slice_byte = worker_take && worker_end;
     wire accept_transform = transform_valid && transform_state == IDLE;
     wire decoder_failed = accept_transform && transform_status != 0;
     wire [5:0] matrix_write = 6'(matrix_read - 1'b1);
@@ -95,7 +99,39 @@ module prores_packet_decode_split #(
     assign frame_valid = parser_frame_valid && matrices_ready;
     assign slice_ready = aborting || (!filling && !dispatch_pending &&
                          (buffer_overflow ? output_can_abort : schedule_ready));
-    assign payload_ready = aborting || (filling && lane_in_ready[fill_lane]);
+    if (BUFFER_PAYLOAD) begin : registered_payload
+        logic [8:0] queue [2];
+        logic [1:0] occupied;
+        logic head, tail;
+        wire push = !aborting && payload_valid && payload_ready;
+        assign payload_ready = aborting || (filling && occupied != 2);
+        assign worker_valid = occupied != 0;
+        assign {worker_end, worker_data} = queue[head];
+
+        always_ff @(posedge clk) begin
+            if (sub_reset) begin
+                occupied <= 0;
+                head <= 0;
+                tail <= 0;
+            end else begin
+                if (push) begin
+                    queue[tail] <= {payload_last && payload_plane == 2, payload_data};
+                    tail <= !tail;
+                end
+                if (worker_take) head <= !head;
+                case ({push, worker_take})
+                    2'b10: occupied <= occupied + 1'b1;
+                    2'b01: occupied <= occupied - 1'b1;
+                    default: ;
+                endcase
+            end
+        end
+    end else begin : direct_payload
+        assign payload_ready = aborting || (filling && lane_in_ready[fill_lane]);
+        assign worker_valid = payload_valid;
+        assign worker_end = payload_last && payload_plane == 2;
+        assign worker_data = payload_data;
+    end
     assign parser_status_ready = !parser_failed || output_can_abort;
     assign release_valid = transform_state == RECONSTRUCT && transform_done;
     assign out_valid = !aborting && transform_state == RECONSTRUCT && pixels_valid && |out_keep;
@@ -141,8 +177,8 @@ module prores_packet_decode_split #(
             .clk, .reset(sub_reset), .start_valid(lane_start_valid[lane]), .start_ready(lane_start_ready[lane]),
             .start_bank(lane_bank[lane]), .mb_width(desc.mb_width),
             .y_bytes(desc.y_bytes), .cb_bytes(desc.cb_bytes), .cr_bytes(desc.cr_bytes),
-            .in_valid(payload_valid && filling && fill_lane == LANE_BITS'(lane)),
-            .in_last(payload_last && payload_plane == 2), .in_data(payload_data), .in_ready(lane_in_ready[lane]),
+            .in_valid(worker_valid && filling && fill_lane == LANE_BITS'(lane)),
+            .in_last(worker_end), .in_data(worker_data), .in_ready(lane_in_ready[lane]),
             .status_valid(lane_done_valid[lane]), .status_ready(lane_done_ready[lane]), .status(lane_status[lane]),
             .read_enable(transform_read && active_lane == LANE_BITS'(lane)),
             .read_bank(transform_read_bank), .read_row(transform_row), .read_levels(lane_levels[lane])

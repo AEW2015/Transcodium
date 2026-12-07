@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: 0BSD
+module avant_prores_avc_fast (
+    input wire clk125, reset_n,
+    input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
+    inout wire [31:0] ft601_data,
+    inout wire [3:0] ft601_be,
+    output wire ft601_oe_n, ft601_rd_n, ft601_wr_n, ft601_siwu_n, ft601_reset_n
+);
+    (* syn_keep = 1 *) wire sys_clk;
+    wire pll_locked;
+    wire reset_request = !reset_n || !pll_locked;
+    (* syn_preserve = 1, async_reg = "true" *) reg [2:0] sys_reset = '1, usb_reset = '1;
+    always @(posedge sys_clk or posedge reset_request)
+        if (reset_request) sys_reset <= '1;
+        else sys_reset <= {sys_reset[1:0], 1'b0};
+    always @(posedge ft601_clk or posedge reset_request)
+        if (reset_request) usb_reset <= '1;
+        else usb_reset <= {usb_reset[1:0], 1'b0};
+    wire rst = sys_reset[2];
+    wire ft_reset = usb_reset[2];
+
+    avant_pll sys_pll(.clki_i(clk125), .rstn_i(reset_n), .clkop_o(sys_clk), .clkos_o(), .lock_o(pll_locked));
+    assign ft601_reset_n = reset_n;
+    assign ft601_siwu_n = 1'b1;
+
+    wire ft_rx_v, ft_rx_r, ft_tx_v, ft_tx_r, ft_tx_last;
+    wire [31:0] ft_rx_data, ft_tx_data;
+    wire [3:0] ft_rx_be;
+    ft601_bridge phy (
+        .clk(ft601_clk), .reset_n(!ft_reset), .rxf_n(ft601_rxf_n), .txe_n(ft601_txe_n),
+        .data(ft601_data), .be(ft601_be), .oe_n(ft601_oe_n), .rd_n(ft601_rd_n), .wr_n(ft601_wr_n),
+        .bus_released(), .rx_valid(ft_rx_v), .rx_ready(ft_rx_r), .rx_data(ft_rx_data), .rx_be(ft_rx_be),
+        .tx_valid(ft_tx_v), .tx_ready(ft_tx_r), .tx_data(ft_tx_data), .tx_last(ft_tx_last),
+        .rx_gray(), .tx_gray(), .diag_state(), .diag_count(), .diag_packets(), .level_gray()
+    );
+
+    wire rx_valid, rx_ready, tx_valid, tx_ready, tx_last;
+    wire [31:0] rx_data, tx_data;
+    wire [3:0] rx_be;
+    avant_usb_mailbox #(.WIDTH(36)) usb_receive (
+        .wclk(ft601_clk), .wrst(ft_reset), .wvalid(ft_rx_v), .wready(ft_rx_r), .wdata({ft_rx_be, ft_rx_data}),
+        .rclk(sys_clk), .rrst(rst), .rvalid(rx_valid), .rready(rx_ready), .rdata({rx_be, rx_data})
+    );
+    avant_usb_mailbox #(.WIDTH(33)) usb_transmit (
+        .wclk(sys_clk), .wrst(rst), .wvalid(tx_valid), .wready(tx_ready), .wdata({tx_last, tx_data}),
+        .rclk(ft601_clk), .rrst(ft_reset), .rvalid(ft_tx_v), .rready(ft_tx_r), .rdata({ft_tx_last, ft_tx_data})
+    );
+
+    wire flush, flush_done, error, s_valid, s_last, s_ready;
+    wire raw_valid, raw_last, raw_ready, packed_valid, packed_last, packed_ready;
+    wire [7:0] s_data, raw_data, packed_data;
+    avant_stream_mailbox #(.ROUTE(32'h31525641), .INPUT_BYTES(32768)) mailbox (
+        .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
+        .tx_valid, .tx_ready, .tx_data, .tx_last, .codec_online(1'b1),
+        .codec_reset(flush), .codec_reset_done(flush_done), .codec_error(error),
+        .s_valid, .s_last, .s_data, .s_ready,
+        .m_valid(packed_valid), .m_last(packed_last), .m_data(packed_data), .m_ready(packed_ready)
+    );
+
+    prores_transcode_axi #(
+        .FRAME_BASE(0), .DIRECT_STREAM(1), .READ_CLEAR(0), .PARALLEL_PASSES(1), .AVC_PCM_OUTPUT(1), .AVC_STRIPS(1)
+    ) codec (
+        .clk(sys_clk), .reset(rst), .soft_reset(flush), .soft_reset_done(flush_done),
+        .in_valid(s_valid), .in_last(s_last), .in_data(s_data), .in_ready(s_ready),
+        .picture_committed(), .decoder_status_code(), .decoder_diagnostics(), .error,
+        .byte_valid(raw_valid), .byte_ready(raw_ready), .byte_data(raw_data), .byte_last(raw_last), .keyframe(),
+        .decoded_accept(), .decoded_data(), .scaled_accept(), .scaled_data(),
+        .arvalid(), .arready(1'b0), .araddr(), .arlen(), .arsize(), .arburst(),
+        .rvalid(1'b0), .rlast(1'b0), .rready(), .rresp(2'd0), .rdata(256'd0),
+        .awvalid(), .awready(1'b0), .awaddr(), .awlen(), .awsize(), .awburst(),
+        .wvalid(), .wready(1'b0), .wdata(), .wstrb(), .wlast(),
+        .bvalid(1'b0), .bready(), .bresp(2'd0)
+    );
+
+    stream_run_pack pack (
+        .clk(sys_clk), .reset(rst || flush), .in_valid(raw_valid), .in_last(raw_last),
+        .in_data(raw_data), .in_ready(raw_ready), .out_ready(packed_ready),
+        .out_valid(packed_valid), .out_last(packed_last), .out_data(packed_data)
+    );
+endmodule

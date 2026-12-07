@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 if {[llength $argv] ni {3 4}} {
-    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|prores_avc ?SYSTEM_MHZ?"
+    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|prores_avc|prores_avc_fast ?SYSTEM_MHZ?"
 }
 lassign $argv output reference profile system_mhz
 set board [file normalize [file dirname [info script]]]
@@ -8,9 +8,10 @@ set output [file normalize $output]
 set reference [file normalize $reference]
 set codec [file normalize [file join $board .. agilex5 quartus design codec]]
 set scu_rtl [file normalize [file join $board .. scu200 source rtl]]
-set natural_pipeline [expr {$profile in {natural prores prores_fast prores_direct prores_parallel prores_avc}}]
-set use_ddr [expr {$profile eq "gop" || $natural_pipeline}]
-if {$profile ni {echo codec gop natural prores prores_fast prores_direct prores_parallel avc_hevc prores_avc}} {error "unknown Avant-E profile $profile"}
+set natural_pipeline [expr {$profile in {natural prores prores_fast prores_direct prores_parallel prores_avc prores_avc_fast}}]
+set packed_avc [expr {$profile eq "prores_avc_fast"}]
+set use_ddr [expr {$profile eq "gop" || ($natural_pipeline && !$packed_avc)}]
+if {$profile ni {echo codec gop natural prores prores_fast prores_direct prores_parallel avc_hevc prores_avc prores_avc_fast}} {error "unknown Avant-E profile $profile"}
 if {$system_mhz eq ""} {set system_mhz [expr {$natural_pipeline ? 50 : 100}]}
 if {$system_mhz ni {50 62.5 100} || ($system_mhz ne "100" && !$natural_pipeline)} {
     error "natural and prores profiles accept a system clock of 50, 62.5 or 100 MHz"
@@ -26,10 +27,11 @@ prj_add_source [file join $board avant_codec_protocol.sv] -work work
 prj_add_source [file join $board avant_transcodium.sv] -work work
 set constraints [file join $board avant_transcodium.pdc]
 set pll [file join $reference design demos ov5647 ip generated rtl avant_pll.v]
-if {$use_ddr} {
+if {$use_ddr || $packed_avc} {
     # Radiant activates a single physical constraint file per implementation.
     set merged [open [file join $output avant_gop.pdc] w]
-    foreach path [list $constraints [file join $board avant_transcodium_ddr.pdc]] {
+    set extra_constraints [expr {$packed_avc ? "avant_stream_clock.pdc" : "avant_transcodium_ddr.pdc"}]
+    foreach path [list $constraints [file join $board $extra_constraints]] {
         set source [open $path r]
         set pdc [read $source]
         if {$system_mhz ne "100"} {
@@ -58,7 +60,7 @@ if {$use_ddr} {
     }
 }
 prj_add_source $constraints -work work
-if {$profile in {avc_hevc prores_avc}} {
+if {$profile in {avc_hevc prores_avc prores_avc_fast}} {
     prj_add_source [file join $board avant_stream_mailbox.sv] -work work
     prj_add_source [file join $scu_rtl avc avc_pcm.sv] -work work
 }
@@ -69,12 +71,14 @@ if {$profile eq "echo"} {
     prj_add_source [file join $scu_rtl hevc hevc_pcm_encode.sv] -work work
     prj_set_impl_opt -impl impl {HDL_PARAM} "AVC_HEVC_STREAM=1"
 } elseif {$natural_pipeline} {
-    if {$profile in {prores prores_fast prores_direct prores_parallel prores_avc}} {
+    if {$profile in {prores prores_fast prores_direct prores_parallel prores_avc prores_avc_fast}} {
         foreach path [lsort [glob -directory [file join $scu_rtl prores] *.sv]] {
             prj_add_source $path -work work
         }
         prj_add_source [file join $scu_rtl common picture_banks.sv] -work work
-        if {$profile eq "prores_avc"} {
+        if {$profile eq "prores_avc_fast"} {
+            prj_add_source [file join $board stream_run_pack.sv] -work work
+        } elseif {$profile eq "prores_avc"} {
             prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_AVC_STREAM=1"
         } elseif {$profile eq "prores_parallel"} {
             prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_PARALLEL_PASSES=1"
@@ -102,7 +106,9 @@ if {$profile eq "echo"} {
     } {
         prj_add_source [file join $scu_rtl common ${name}.sv] -work work
     }
-    prj_add_source [file join $board avant_natural_codec.sv] -work work
+    if {!$packed_avc} {
+        prj_add_source [file join $board avant_natural_codec.sv] -work work
+    }
 } else {
     foreach name {
         hevc_annexb hevc_annexb_ctu hevc_cabac_ctu_stream hevc_slice_header_reader hevc_ctu_color_map
@@ -124,6 +130,11 @@ if {$use_ddr} {
     prj_add_source $pll -work work
     prj_add_source [file join $reference design vendor mc_1200 mc_1200.ipx] -work work
     prj_set_impl_opt top avant_transcodium_ddr
+} elseif {$packed_avc} {
+    prj_add_source [file join $board avant_usb_mailbox.sv] -work work
+    prj_add_source [file join $board avant_prores_avc_fast.sv] -work work
+    prj_add_source $pll -work work
+    prj_set_impl_opt top avant_prores_avc_fast
 } else {
     prj_set_impl_opt top avant_transcodium
 }
