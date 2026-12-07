@@ -14,12 +14,25 @@ constexpr unsigned packet_words = 256;
 #else
 constexpr unsigned packet_words = 128;
 #endif
-#ifdef LARGE_MAILBOX_TEST
+#if defined(WORD_COUNT_128K_MAILBOX_TEST)
+constexpr unsigned input_capacity = 131072;
+#elif defined(WORD_COUNT_256K_MAILBOX_TEST)
+constexpr unsigned input_capacity = 262140;
+#elif defined(NEAR_64K_MAILBOX_TEST)
+constexpr unsigned input_capacity = 65532;
+#elif defined(LARGE_MAILBOX_TEST)
 constexpr unsigned input_capacity = 32768;
 #else
 constexpr unsigned input_capacity = 8192;
 #endif
 constexpr unsigned payload_bytes = (reply_words - 4) * 4;
+constexpr uint32_t short_window = 1u << 20;
+constexpr uint32_t word_mode = 1u << 21;
+#if defined(WORD_COUNT_128K_MAILBOX_TEST) || defined(WORD_COUNT_256K_MAILBOX_TEST)
+constexpr bool word_mode_test = true;
+#else
+constexpr bool word_mode_test = false;
+#endif
 constexpr uint32_t route = 0x31435648;
 constexpr uint32_t command = 0x31524658;
 constexpr unsigned end = 1, pending = 2, online = 8, rejected = 16;
@@ -66,7 +79,14 @@ struct Bench {
     }
 
     Response request(const std::vector<uint8_t>& input, uint32_t qualifiers = 0) {
-        std::vector<uint32_t> words{command, uint32_t(input.size()) | qualifiers};
+        const unsigned window_words = qualifiers & short_window ? 256 : reply_words;
+        const unsigned window_payload = (window_words - 4) * 4;
+        if (input.size() > 65535 && (!word_mode_test || input.size() % 4))
+            throw std::runtime_error("invalid word-count test request");
+        const uint32_t length = input.size() > 65535
+            ? uint32_t(input.size() / 4) | word_mode
+            : uint32_t(input.size());
+        std::vector<uint32_t> words{command, length | qualifiers};
         for (unsigned i = 0; i < input.size(); ++i) {
             if (i % 4 == 0) words.push_back(0);
             words.back() |= uint32_t(input[i]) << (8 * (i % 4));
@@ -76,7 +96,7 @@ struct Bench {
         bool offered = false, held = false;
         uint32_t held_word = 0;
         bool held_last = false;
-        for (unsigned steps = 0; steps < 250000 && reply.size() < reply_words; ++steps, ++cycle) {
+        for (unsigned steps = 0; steps < 250000 + 6*input.size() && reply.size() < window_words; ++steps, ++cycle) {
             dut.rx_valid = sent < words.size() && (offered || cycle % 7 != 2);
             dut.rx_data = sent < words.size() ? words[sent] : 0;
             dut.rx_be = 15;
@@ -136,13 +156,13 @@ struct Bench {
             }
             tick();
         }
-        if (sent != words.size() || reply.size() != reply_words || reply[reply_words - 4] != route ||
+        if (sent != words.size() || reply.size() != window_words || reply[window_words - 4] != route ||
             reply.back() != exchange_id++)
             throw std::runtime_error("invalid reply window");
-        const unsigned count = reply[reply_words - 2];
-        if (count > payload_bytes) throw std::runtime_error("invalid payload length");
-        Response result{reply[reply_words - 3], {}};
-        for (unsigned i = 0; i < payload_bytes; ++i) {
+        const unsigned count = reply[window_words - 2];
+        if (count > window_payload) throw std::runtime_error("invalid payload length");
+        Response result{reply[window_words - 3], {}};
+        for (unsigned i = 0; i < window_payload; ++i) {
             const uint8_t byte = reply[i / 4] >> (8 * (i % 4));
             if (i < count) result.data.push_back(byte);
             else if (byte) throw std::runtime_error("nonzero reply padding");
@@ -162,6 +182,9 @@ int main() try {
     Bench bench;
     if (const auto reset = bench.request({}, 1u << 17); reset.flags != online || !reset.data.empty())
         throw std::runtime_error("reset exchange failed");
+    if (const auto empty_words = bench.request({}, word_mode);
+        empty_words.flags != (online | rejected) || !empty_words.data.empty())
+        throw std::runtime_error("zero-word request was accepted");
 #ifdef PROFILE_MAILBOX_TEST
     const auto early = bench.request({}, 1u << 19);
     if (early.flags != (online | rejected) || !early.data.empty())
@@ -172,7 +195,18 @@ int main() try {
         throw std::runtime_error("latched diagnostic readback requires the codec's live error flag");
     bench.dut.profile_fault_latched = 0;
 #endif
-    std::vector<uint8_t> input(input_capacity - 1);
+#ifdef NEAR_64K_MAILBOX_TEST
+    const std::vector<uint8_t> too_long_for_staging(65535, 0xcc);
+    const auto oversized = bench.request(too_long_for_staging, short_window | (1u << 16));
+    if (oversized.flags != (online | rejected) || !oversized.data.empty())
+        throw std::runtime_error("oversized 16-bit descriptor was not drained and rejected");
+#endif
+#ifdef WORD_COUNT_128K_MAILBOX_TEST
+    const auto oversized_words = bench.request(std::vector<uint8_t>(input_capacity + 4, 0xee), short_window);
+    if (oversized_words.flags != (online | rejected) || !oversized_words.data.empty())
+        throw std::runtime_error("oversized word-count request was not drained and rejected");
+#endif
+    std::vector<uint8_t> input(word_mode_test ? input_capacity : input_capacity - 1);
     for (unsigned i = 0; i < input.size(); ++i) input[i] = uint8_t(i * 17 + i / 13);
     auto first = bench.request(input, 1u << 16);
     if (first.flags != (online | pending) || first.data.size() != payload_bytes)
@@ -232,16 +266,18 @@ int main() try {
     // Exercise a codec that waits for committed input and emits a picture
     // spanning multiple reply windows, with no unread input.
     bench.buffer_picture = true;
-    const std::vector<uint8_t> first_chunk(32767, 0x55), second_chunk(32768, 0xaa);
+    constexpr size_t picture_limit = 2 * input_capacity;
+    const unsigned tail_size = word_mode_test ? 4 : 1;
+    const std::vector<uint8_t> first_chunk(input_capacity - tail_size, 0x55), second_chunk(input_capacity, 0xaa);
     for (const auto* chunk : {&first_chunk, &second_chunk}) {
         const auto partial = bench.request(*chunk);
         if (partial.flags != online || !partial.data.empty())
             throw std::runtime_error("input-only request did not drain cleanly");
     }
-    const auto too_large = bench.request({1, 2}, 1u << 16);
+    const auto too_large = bench.request(std::vector<uint8_t>(tail_size + 1, 1), 1u << 16);
     if (too_large.flags != (online | rejected) || !too_large.data.empty())
         throw std::runtime_error("cumulative picture limit was not enforced");
-    auto picture = bench.request({0xbb}, 1u << 16);
+    auto picture = bench.request(std::vector<uint8_t>(tail_size, 0xbb), 1u << 16);
     if (picture.flags != online || picture.data.size() != payload_bytes)
         throw std::runtime_error("full response did not consume the final input byte");
     const auto too_early = bench.request({0xff}, 1u << 16);
@@ -251,12 +287,12 @@ int main() try {
         const auto next = bench.request({});
         picture.flags = next.flags;
         picture.data.insert(picture.data.end(), next.data.begin(), next.data.end());
-        if (picture.data.size() > 65536 * 3 || next.data.empty())
+        if (picture.data.size() > picture_limit * 3 || next.data.empty())
             throw std::runtime_error("output-only poll lost picture bytes");
     }
     std::vector<uint8_t> expected = first_chunk;
     expected.insert(expected.end(), second_chunk.begin(), second_chunk.end());
-    expected.push_back(0xbb);
+    expected.insert(expected.end(), tail_size, 0xbb);
     if (picture.flags != (online | end) || picture.data != triple(expected))
         throw std::runtime_error("wrong output after polling a multi-window picture");
     const auto after_end = bench.request(short_input, 1u << 16);
@@ -269,6 +305,27 @@ int main() try {
     if (cleared.flags != online || !cleared.data.empty() ||
         after_reset.flags != (online | end) || after_reset.data != triple(short_input))
         throw std::runtime_error("reset did not clear an abandoned picture's input budget");
+#ifdef COMPACT_MAILBOX_TEST
+    std::vector<uint8_t> compact_input(word_mode_test ? 65536 : 4097);
+    for (unsigned i = 0; i < compact_input.size(); ++i) compact_input[i] = uint8_t(i ^ (i >> 8));
+    const auto ack = bench.request(compact_input, short_window);
+    if (ack.flags != online || !ack.data.empty())
+        throw std::runtime_error("compact chunk did not finish before acknowledging");
+    auto compact_output = bench.request(short_input, short_window | (1u << 16));
+    if (compact_output.flags != online || compact_output.data.size() != 1008)
+        throw std::runtime_error("compact output did not fill the first reply");
+    compact_input.insert(compact_input.end(), short_input.begin(), short_input.end());
+    const auto compact_expected = triple(compact_input);
+    while (!(compact_output.flags & end)) {
+        const auto next = bench.request({}, short_window);
+        compact_output.flags = next.flags;
+        compact_output.data.insert(compact_output.data.end(), next.data.begin(), next.data.end());
+        if (next.data.empty() || compact_output.data.size() > compact_expected.size())
+            throw std::runtime_error("compact output made no progress");
+    }
+    if (compact_output.flags != (online | end) || compact_output.data != compact_expected)
+        throw std::runtime_error("compact output changed staged word order or unaligned bytes");
+#endif
 #endif
     std::cout << "AVANT_STREAM_MAILBOX_PASS\n";
     return 0;

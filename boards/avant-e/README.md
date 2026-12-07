@@ -450,6 +450,18 @@ The experimental `prores_av1_fast_ingress` image uses a 16-word receive FIFO and
 
 Run `ft601_rx_cdc_sim.sh "$REFERENCE" OUTPUT mailbox` and `ft601_rx_cdc_sim.sh "$REFERENCE" OUTPUT fifo` with distinct output directories to compare both receive crossings. The FIFO accepted one word every 15 ns at all ten tested clock phases and preserved byte enables and word order through backpressure, pointer wrap and reset.
 
+The `prores_av1_burst` experiment adds a transmit FIFO, a prefetched staging word, and up to 262,140 input bytes per request. Descriptor bit 21 interprets the low 16 bits as a count of 32-bit words. Unaligned tails use the original byte-count descriptor. The host option `--full-output-drain` switches to 16 KiB replies after the first AV1 payload to reduce the remaining USB exchanges. In the 15 ns receive and transmit model with a 30 µs host gap, all 24 camera pictures matched and the slowest completed in 33.04 ms with full output drain. The checkerboard stress picture took 39.60 ms.
+
+```sh
+AVANT_AV11_FAST_LINK=1 AVANT_AV11_FAST_TX=1 AVANT_AV11_CHUNK=262140 AVANT_AV11_FULL_OUTPUT_DRAIN=1 \
+  bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_burst /tmp/avant-av11-camera /tmp/avant-burst-rtl
+bash boards/avant-e/ft601_tx_cdc_sim.sh "$REFERENCE" /tmp/avant-ft601-tx fifo
+# Run the following after checking routed timing and loading the burst image.
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_stream \
+  /tmp/avant-av11-camera /tmp/avant-burst-board.obu --compact-replies --full-output-drain \
+  --chunk 262140 --test-rejection --observe-host --fps 30 --count 120
+```
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

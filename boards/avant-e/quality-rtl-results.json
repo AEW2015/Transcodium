@@ -1723,5 +1723,70 @@
       "exact_pictures": 2,
       "truncated_input_rejected": true
     }
+  },
+  "av11_burst_experiment": {
+    "system_clock_mhz_reference": 100,
+    "max_chunk_bytes": 262140,
+    "usb_model": {
+      "rx_ns_per_word": 15,
+      "tx_ns_per_word": 15,
+      "host_exchange_gap_us": 30
+    },
+    "tx_phy_rtl": {
+      "phases": 10,
+      "fifo_words": 16,
+      "packet_bytes": 1024,
+      "ideal_fifo_mb_per_second": 263.625,
+      "stalled_fifo_mb_per_second": 199.506365,
+      "packet_padding_boundaries_stalls_and_queued_reset_checked": true
+    },
+    "compact_mode": {
+      "generated": {
+        "pictures": 3,
+        "min_cycles": 2978565,
+        "max_cycles": 4022855,
+        "pictures_within_30fps_service_budget": 2,
+        "median_exchanges": 23
+      },
+      "camera": {
+        "pictures": 24,
+        "min_cycles": 3110974,
+        "max_cycles": 3328423,
+        "pictures_within_30fps_service_budget": 24,
+        "median_exchanges": 52.0
+      }
+    },
+    "full_output_drain_mode": {
+      "generated": {
+        "pictures": 3,
+        "min_cycles": 2980938,
+        "max_cycles": 3959861,
+        "pictures_within_30fps_service_budget": 2,
+        "median_exchanges": 22
+      },
+      "camera": {
+        "pictures": 24,
+        "min_cycles": 3103186,
+        "max_cycles": 3303700,
+        "pictures_within_30fps_service_budget": 24,
+        "median_exchanges": 46.5
+      }
+    },
+    "exact_decoders": [
+      "libdav1d",
+      "libaom-av1"
+    ],
+    "legacy_and_word_count_mailbox_regressions_passed": true,
+    "fast_ingress_32k_default_routed_failure": {
+      "setup_errors_by_corner": [
+        4,
+        0
+      ],
+      "hold_errors": 365,
+      "worst_setup_slack_ns": -0.249,
+      "hold_route_correction_limit": 250,
+      "hold_route_correction_skipped": true,
+      "programmed": false
+    }
   }
 }

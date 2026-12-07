@@ -8,12 +8,13 @@
 #include <iostream>
 #include <iterator>
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
 namespace {
 constexpr bool slow_link = AV11_SLOW_LINK != 0;
-constexpr size_t chunk_bytes = 32768;
+constexpr size_t default_chunk_bytes = 32768;
 constexpr size_t full_reply_words = 4096;
 constexpr size_t compact_reply_words = 256;
 constexpr uint32_t compact = 1u << 20;
@@ -21,6 +22,24 @@ constexpr uint32_t command = 0x31524658; // XFR1
 constexpr uint32_t route = 0x31315641; // AV11
 constexpr unsigned end = 1, pending = 2, codec_error = 4, online = 8;
 constexpr uint32_t last = 1u << 16, reset = 1u << 17;
+constexpr uint32_t word_count = 1u << 21;
+
+size_t request_chunk_bytes() {
+    if (const char* configured = std::getenv("AVANT_AV11_CHUNK")) {
+#ifdef AV11_COMPACT_TEST
+        constexpr size_t maximum = 262140;
+#else
+        constexpr size_t maximum = default_chunk_bytes;
+#endif
+        size_t parsed = 0;
+        const std::string value(configured);
+        const auto chunk = std::stoul(value, &parsed);
+        if (parsed != value.size() || chunk == 0 || chunk > maximum)
+            throw std::runtime_error("AV11 request chunk size out of range");
+        return chunk;
+    }
+    return default_chunk_bytes;
+}
 
 #if defined(AV1_DIAG_TEST) || defined(AV11_COMPACT_TEST)
 constexpr uint32_t profile = 1u << 19;
@@ -62,8 +81,11 @@ struct Reply {
 };
 
 struct Bench {
+    const size_t chunk_bytes = request_chunk_bytes();
     Vavant_prores_stream dut;
     const bool fast_rx_link = std::getenv("AVANT_AV11_FAST_LINK") != nullptr;
+    const bool fast_tx_link = std::getenv("AVANT_AV11_FAST_TX") != nullptr;
+    const bool full_output_drain = std::getenv("AVANT_AV11_FULL_OUTPUT_DRAIN") != nullptr;
     uint64_t cycles = 0;
     uint32_t sequence = 0;
 
@@ -94,7 +116,12 @@ struct Bench {
             dut.tx_ready = 0;
             for (unsigned idle = 0; idle < 3000; ++idle) tick();
         }
-        std::vector<uint32_t> words{command, uint32_t(bytes.size()) | qualifiers};
+        if (bytes.size() > 65535 && bytes.size() % 4)
+            throw std::runtime_error("AV11 word-count request is unaligned");
+        const uint32_t encoded_length = bytes.size() > 65535
+            ? uint32_t(bytes.size() / 4) | word_count
+            : uint32_t(bytes.size());
+        std::vector<uint32_t> words{command, encoded_length | qualifiers};
         for (size_t i = 0; i < bytes.size(); ++i) {
             if (i % 4 == 0) words.push_back(0);
             words.back() |= uint32_t(bytes[i]) << (8 * (i % 4));
@@ -102,11 +129,12 @@ struct Bench {
         std::vector<uint32_t> reply;
         size_t sent = 0;
         bool offered = false;
-        const uint64_t deadline = cycles + 2000000;
+        const uint64_t deadline = cycles + (bytes.size() > default_chunk_bytes ? 6000000 : 2000000);
         while (cycles < deadline && reply.size() < reply_words) {
             const bool rx_slot = fast_rx_link ? cycles % 3 != 2 :
                                  slow_link ? cycles % 11 == 2 : cycles % 7 != 2;
-            const bool tx_slot = slow_link || fast_rx_link ? cycles % 11 == 3 : cycles % 11 != 3;
+            const bool tx_slot = fast_tx_link ? cycles % 3 != 2 :
+                                 slow_link || fast_rx_link ? cycles % 11 == 3 : cycles % 11 != 3;
             dut.rx_valid = sent < words.size() && (offered || rx_slot);
             dut.rx_data = sent < words.size() ? words[sent] : 0;
             dut.rx_be = 15;
@@ -230,11 +258,14 @@ struct Bench {
         bool input_pending = false;
         std::vector<uint8_t> result;
         while (cycles < deadline) {
-            size_t next = input_pending ? at : std::min(source.size(), at + chunk_bytes);
+            size_t length = input_pending ? 0 : std::min(source.size() - at, chunk_bytes);
+            // Keep a final one-to-three-byte tail in byte-count mode.
+            if (length > 65535) length &= ~size_t{3};
+            const size_t next = at + length;
             const bool last_request = next == source.size() && next != at;
             uint32_t qualifiers = last_request ? last : 0;
 #ifdef AV11_COMPACT_TEST
-            qualifiers |= compact;
+            if (!full_output_drain || result.empty()) qualifiers |= compact;
 #endif
             const auto reply = request({source.begin() + at, source.begin() + next}, qualifiers);
             at = next;

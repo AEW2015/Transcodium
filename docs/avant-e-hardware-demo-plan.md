@@ -146,6 +146,8 @@ The unified sign image matched all 27 AV1 bitstreams and every stage fingerprint
 
 The fast-ingress experiment replaces the receive mailbox with a 16-word FIFO, feeds the decoder during request capture, and uses optional 1 KiB XFR1 picture replies. Its receive path reaches 266.67 MB/s in PHY simulation. The joined link model matches all 27 AV1 outputs and takes 32.17–35.83 ms across the 24 camera pictures at 100 MHz. Compare fixed and compact windows on the board and collect device counters separately from timed replays. [Transport measurements](../boards/avant-e/quality-rtl-results.json)
 
+The burst candidate adds a transmit FIFO, one-word staging prefetch and a 16-bit word-count input descriptor. At the modeled USB timing, all 24 camera pictures complete within 33.29 ms with compact replies. Switching to a full reply after the first AV1 payload brings the worst case to 33.04 ms. The generated checkerboard still exceeds the camera cadence budget. Verify the physical 30 fps gate with the frozen camera fixture and check every access unit with both stock decoders. [Burst model measurements](../boards/avant-e/quality-rtl-results.json)
+
 On the same connection, the timing-qualified SuperSpeed ProRes → AVC control matched all 120 generated outputs and their stock-decoded pixels at 26 fps with zero missed deadlines. Use that control to confirm the link before each new AV11 diagnostic. [Board and routed results](../boards/avant-e/quality-rtl-results.json)
 
 [Reproduce the coefficient and streaming tests](../boards/avant-e/README.md#texture-preserving-av1-development)

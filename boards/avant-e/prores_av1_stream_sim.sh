@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [[ $# != 3 ]]; then
-    printf 'Usage: %s prores_av1_stream|prores_av1_superspeed|prores_av1_buffered3|prores_av1_buffered3_diag|prores_av1_fast_ingress FIXTURE OUTPUT\n' "$0" >&2
+    printf 'Usage: %s prores_av1_stream|prores_av1_superspeed|prores_av1_buffered3|prores_av1_buffered3_diag|prores_av1_fast_ingress|prores_av1_burst FIXTURE OUTPUT\n' "$0" >&2
     exit 2
 fi
 board=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -21,6 +21,10 @@ case "$1" in
         ;;
     prores_av1_fast_ingress)
         flag="-GPRORES_AV1_FAST_INGRESS=1'b1"; words=256
+        diag_flags=(-CFLAGS -DAV11_COMPACT_TEST)
+        ;;
+    prores_av1_burst)
+        flag="-GPRORES_AV1_BURST=1'b1"; words=256
         diag_flags=(-CFLAGS -DAV11_COMPACT_TEST)
         ;;
     *) printf 'Unknown ProRes AV1 profile %s\n' "$1" >&2; exit 2 ;;

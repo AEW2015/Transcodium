@@ -30,6 +30,8 @@ END, PENDING, CODEC_ERROR, ONLINE, PROTOCOL_ERROR = (1 << bit for bit in range(5
 LAST, RESET, TRACE, PROFILE, SHORT = (1 << bit for bit in range(16, 21))
 MAX_PICTURE = 5 * 1024 * 1024
 PRORES_CHUNK = 32768
+AV11_COMPACT_MAX_CHUNK = 262140
+AV11_WORD_COUNT = 1 << 21
 ROUTES = {"avc_hevc": b"HVC1", "prores_avc": b"AVC1", "prores_avc_fast": b"AVR1",
           "prores_av1_stream": b"AV11"}
 AV1_DECODERS = ("libdav1d", "libaom-av1")
@@ -100,25 +102,35 @@ def native_unpacker(path):
 
 
 class Mailbox:
-    def __init__(self, backend, device, route, chunk=CHUNK, unpack=unpack_runs, *, compact_replies=False):
+    def __init__(self, backend, device, route, chunk=CHUNK, unpack=unpack_runs, *, compact_replies=False, full_output_drain=False):
+        maximum = AV11_COMPACT_MAX_CHUNK if compact_replies and route == b"AV11" else 0xffff
+        if not 1 <= chunk <= maximum:
+            raise ValueError("Stream chunk exceeds the selected descriptor mode")
         self.backend = backend
         self.device = device
         self.route = route
         self.chunk = chunk
         self.unpack = unpack
         self.compact_replies = compact_replies
+        self.full_output_drain = full_output_drain
         self.sequence = None
         self.exchanges = 0
         self.last_wire_bytes = 0
         self.last_payload_windows = 0
 
-    def exchange(self, payload=b"", *, last=False, reset=False, trace=False, profile=False, timing=None):
+    def exchange(self, payload=b"", *, last=False, reset=False, trace=False, profile=False, timing=None, full_reply=False):
         controls = sum((reset, trace, profile))
         if len(payload) > self.chunk or (last and not payload) or (controls and payload) or controls > 1:
             raise ValueError("Invalid stream request")
-        descriptor = len(payload) | (LAST if last else 0) | (RESET if reset else 0)
+        if len(payload) > 0xffff:
+            if len(payload) % 4:
+                raise ValueError("AV11 word-count request is unaligned")
+            descriptor = len(payload) // 4 | AV11_WORD_COUNT
+        else:
+            descriptor = len(payload)
+        descriptor |= (LAST if last else 0) | (RESET if reset else 0)
         descriptor |= (TRACE if trace else 0) | (PROFILE if profile else 0)
-        reply_size = SHORT_REPLY if self.compact_replies and not controls else REPLY
+        reply_size = SHORT_REPLY if self.compact_replies and not controls and not full_reply else REPLY
         if reply_size == SHORT_REPLY:
             descriptor |= SHORT
         request = struct.pack("<4sI", b"XFR1", descriptor) + payload + bytes(-len(payload) % 4)
@@ -162,9 +174,14 @@ class Mailbox:
         result = bytearray()
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
-            chunk = b"" if pending else source[at:at + self.chunk]
+            length = 0 if pending else min(len(source) - at, self.chunk)
+            # Send any one-to-three-byte tail in a separate byte-count request.
+            if length > 0xffff:
+                length &= ~3
+            chunk = source[at:at + length]
             at += len(chunk)
-            flags, payload = self.exchange(chunk, last=bool(chunk) and at == len(source), timing=timing)
+            flags, payload = self.exchange(chunk, last=bool(chunk) and at == len(source), timing=timing,
+                                           full_reply=self.full_output_drain and bool(result))
             result.extend(payload)
             payload_windows += bool(payload)
             if len(result) > (3 * MAX_PICTURE if self.route == b"AVR1" else MAX_PICTURE):
@@ -240,6 +257,8 @@ def main():
     parser.add_argument("--unpacker", type=Path, help="optional native stream unpacker shared object")
     parser.add_argument("--compact-replies", action="store_true",
                         help="use 1 KiB picture replies on the fast-ingress AV11 image")
+    parser.add_argument("--full-output-drain", action="store_true",
+                        help="switch to 16 KiB replies once a picture starts returning data")
     parser.add_argument("--observe-host", action="store_true",
                         help="include host release, FT601, unpack and capture timing in replay JSON")
     parser.add_argument("--device-profile", action="store_true",
@@ -247,9 +266,14 @@ def main():
     args = parser.parse_args()
     hevc = args.codec == "avc_hevc"
     av1 = args.codec == "prores_av1_stream"
+    if args.full_output_drain and not args.compact_replies:
+        parser.error("--full-output-drain requires --compact-replies")
     if args.compact_replies and not av1:
         parser.error("--compact-replies requires prores_av1_stream")
-    max_chunk = PRORES_CHUNK if av1 or args.codec == "prores_avc_fast" else CHUNK
+    if args.compact_replies:
+        max_chunk = AV11_COMPACT_MAX_CHUNK
+    else:
+        max_chunk = PRORES_CHUNK if av1 or args.codec == "prores_avc_fast" else CHUNK
     chunk = (PRORES_CHUNK if av1 else CHUNK) if args.chunk is None else args.chunk
     if not 0 < chunk <= max_chunk:
         parser.error(f"chunk must be in 1..{max_chunk}")
@@ -292,7 +316,7 @@ def main():
         session.open()
         try:
             mailbox = Mailbox(backend, session.device, ROUTES[args.codec], chunk, unpack,
-                              compact_replies=args.compact_replies)
+                              compact_replies=args.compact_replies, full_output_drain=args.full_output_drain)
             deadline = time.monotonic() + 8
             while True:
                 flags, _ = mailbox.exchange()
