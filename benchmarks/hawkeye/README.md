@@ -40,6 +40,8 @@ The fifth common base cleared the reported Bank A core and codec setup violation
 
 The sixth source revision moves Bank B byte-lane selection into the admitted command, registers Bank A native commands, and directs fitter placement around the PCIe hard IP. The matched RTL test verified 82 native memory commands, 46 write responses, six read responses, and a masked upper-half error. The base and both persona source revisions passed whole-top lint. [Sixth common base source and checks](pr-common-v6-source-model.json)
 
+The sixth base assembled and exported a static QDB. Bank B setup slack improved from **−1.705 to −1.584 ns** and its total negative slack fell from **−1,998.864 to −1,132.137 ns**. The PCIe user clock missed by **0.384 ns**, the PR bridge by **0.451 ns**, the codec clock by **0.121 ns**, and the Bank A core by **0.081 ns**. Hold, recovery, removal and pulse-width checks passed. The board playlist still requires timing closure. [Sixth common base routed checks](pr-common-v6-fit.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
@@ -75,11 +77,13 @@ An extended run on the same image exercised eight distinct source pictures in 24
 
 Increasing the surface-write credit limit and the native Bank A write batch to 16 reduced the worst modeled fence time from **59.129 to 29.742 ms** with the same 24 pictures. Every modeled fence completed within 31.25 ms, and the encoded bytes and independently decoded pixels matched the board baseline. The model uses 300 ns read return and 80 ns write visibility at 125 MHz codec and 200 MHz DDR clocks. The hardware pacing gate includes host upload and output fetch. [Matched HEVC memory-batch model](hevc-av1-1080-write-credits-rtl.json)
 
-The 16-credit hardware image returned **24 exact outputs** totaling **41,320 bytes**. The mean codec fence fell from **38.582 to 22.326 ms** with the same fixture. The measured serial upload, codec and fetch stages correspond to **40.90 fps**, up from **24.59 fps**. The worst sum of the three stages was **39.09 ms** and 23 of 24 completed within 31.25 ms. The image still has routed setup violations, and the ten-minute cadence test remains open. [16-credit board receipt](physical-hevc-av1-1080-credits16-bar0.json)
+The 16-credit hardware image returned **24 exact outputs** totaling **41,320 bytes**. The mean codec fence fell from **38.582 to 22.326 ms** with the same fixture. The measured serial upload, codec and fetch stages correspond to **40.90 fps**, up from **24.59 fps**. The worst sum of the three stages was **39.09 ms** and 23 of 24 completed within 31.25 ms. The image still has routed setup violations. [16-credit board receipt](physical-hevc-av1-1080-credits16-bar0.json)
 
 The separate PIO host mock completed all 96 pictures in a real-clock three-second run and all 19,200 pictures in a virtual-clock ten-minute run. It checked every output packet, both stock-decoder reconstructions for the short run, and PCI state restoration after successful and failed transactions. [PIO host mock receipt](hevc-av1-1080-pio-paced-mock.json)
 
-The board returned all **96 exact outputs** on a **32 Hz** three-second BAR0 schedule. It delivered **32.01 fps** between the first and last host completions, with **zero 50 ms deadline misses** and a maximum observed latency of **40.05 ms**. The scheduled backlog reached **two pictures** against the one-picture diagnostic budget. Dav1d and libaom independently decoded all 96 outputs. The campaign verified the original clocks, SRAM and PCIe state after replay. The ten-minute DMA cadence gate remains open. [Three-second physical pacing receipt](physical-hevc-av1-1080-pio32-3s.json)
+The board returned all **96 exact outputs** on a **32 Hz** three-second BAR0 schedule. It delivered **32.01 fps** between the first and last host completions, with **zero 50 ms deadline misses** and a maximum observed latency of **40.05 ms**. The scheduled backlog reached **two pictures** against the one-picture diagnostic budget. Dav1d and libaom independently decoded all 96 outputs. The campaign verified the original clocks, SRAM and PCIe state after replay. [Three-second physical pacing receipt](physical-hevc-av1-1080-pio32-3s.json)
+
+The same board image returned all **19,200 exact 1080p outputs** over ten minutes at **32.000 fps**. It reused complete 24-picture groups from eight distinct UHD source pictures and delivered **33,056,000 encoded bytes**. Every output arrived within the declared 50 ms budget. Release-to-host latency was **24.95 ms** median, **40.19 ms** p99, and **48.44 ms** maximum. Peak backlog was **two** in every minute against the declared limit of one, and the host verified an empty queue at drain. Dav1d and libaom independently decoded every output to the expected I420 pixels. The original clocks, SRAM and PCIe state were restored. The replay used BAR0 PIO with bus master disabled. The image has timing violations and the ten-minute DMA gate remains open. [Ten-minute physical pacing receipt](physical-hevc-av1-1080-pio32-600s.json)
 
 ## AVC to AV1 flat-image replay
 
@@ -218,6 +222,8 @@ Six distinct UHD camera pictures produced **18,880 exact AV1 bytes** at **2560 �
 The measured serial stages give **1.722 fps**. The mean fenced interval corresponds to **21.83 fps**. TimeQuest reported −4.770 ns worst setup on the ProRes row writer and +0.015 ns worst hold. The first 24 fps target still requires routed timing and faster service and transport.
 
 In a matched 125/200 MHz model, the eight-byte AV1 input reduced worst fenced service from **45.492 to 39.962 ms** on the same six distinct camera pictures. All output bytes and both stock-decoder reconstructions matched the board oracle. The surface-read-to-final-pixel interval fell from **13.824 to 8.295 ms**, with unchanged memory traffic. Read and write fault tests verified drain, reset, and exact retry. The result uses preloaded packets and modeled memory service. [Matched 1440p raster-width result](prores-av1-1440-raster-width-rtl.json)
+
+The two-slot 1440p model uploaded each next compressed picture while its predecessor was encoding. With input available at release, all 12 outputs were exact at **24.002 fps**, worst release-to-fetch was **47.446 ms**, and peak backlog was two. Every output met the 50 ms budget. With 10 ms of file-backed preavailability, worst release-to-fetch fell to **39.973 ms** and peak backlog fell to one. A separate native PCIe and DDR simulation exercised both slots and rejected early or stale release and a malformed completion. Routed timing and physical cadence remain open. [1440p native duplex models](prores-av1-1440-native-duplex-rtl.json)
 
 ## AVC to AV1 at 1440p on HawkEye
 
