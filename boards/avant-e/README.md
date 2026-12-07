@@ -182,6 +182,16 @@ boards/avant-e/prores_avc_sim.sh /tmp/avant-prores-avc-fixture /tmp/avant-prores
 
 The generated fixture produced two AVC pictures of 3,149,790 bytes each. The joined replay matched 6,299,580 AVC bytes and 6,220,800 visible NV12 bytes. With the test's deterministic stalls, the first picture completed after 22,340,035 cycles and the second followed after 19,513,551 cycles. A separate replay of the 159,362-byte cropped and padded Boat input matched 3,149,790 AVC bytes and all 3,110,400 visible NV12 bytes. The Avant-E board replay requires a variable-length FT601 reply that can carry the full access unit.
 
+## Joined AVC to HEVC simulation
+
+The native 1080p route streams padded Y, Cb and Cr samples in macroblock order from the AVC I_PCM decoder into a reusable HEVC Main I_PCM encoder. Each output picture carries VPS, SPS, PPS and one IDR slice. The coded raster is 1920×1088, with an eight-line bottom crop. The encoder restarts arithmetic coding after each PCM block and applies Annex B emulation prevention. Its input contract uses a picture commit after the last sample. The joined wrapper gets that commit from the validated AVC tail. An input error aborts the partial HEVC access unit before its end marker, and the receiver discards the partial output.
+
+```sh
+boards/avant-e/avc_hevc_sim.sh /tmp/avant-avc-hevc-replay
+```
+
+The test generates three distinct native 1080p inputs with bytes that require Annex B emulation prevention, then drives independent input and output stalls. It checks output stability under backpressure, truncated AVC rejection, invalid tail rejection and reset recovery. The 11,638,230-cycle replay matched 9,449,533 HEVC bytes against the bitstream oracle. FFmpeg decoded all three pictures to 9,331,200 byte-exact visible NV12 bytes. A separate replay of the 1080p Boat crop also matched every HEVC byte and decoded pixel. The approximately 3.15 MB access units in both directions require the planned FT601 transfer path for hardware replay.
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

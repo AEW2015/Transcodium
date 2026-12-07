@@ -14,19 +14,19 @@ Demonstrate the nine compressed-to-compressed routes from the HawkEye plan on th
 | 3 | HEVC → AVC | Replay the qualified UHD HEVC GOP through the 1080p AVC encoder. Verify input reference updates and output reconstruction through the GOP. |
 | 3 | HEVC → HEVC | Re-encode the qualified UHD HEVC GOP at 1080p. Verify independent decode and encode reference state, fresh parameter sets and random access. |
 | 3 | AVC → AVC | Use the 1080p PCM/skip fixture. Verify separate decode and encode reference state and a freshly generated AVC stream. |
-| 3 | AVC → HEVC | Use the qualified AVC profile. Qualify changed and skipped pictures and verify HEVC headers, random access and reconstruction. |
+| 3 | AVC → HEVC | Joined RTL passed three native 1080p I_PCM pictures through a reusable HEVC Main I_PCM IDR encoder with byte and pixel checks. Board replay requires multi-megabyte FT601 transfers in both directions. Qualify skip pictures and later delivery profiles separately. |
 
 HEVC → AV1 and ProRes → AV1 have Avant-E hardware results. Use the upstream restricted joined RTL and the Agilex 5 and SCU200 fixtures as oracles for the other seven routes. Record each supported profile and tool subset in the receipt. General AVC residual decoding, High-profile CABAC, UHD AVC input and production compression tools require their own qualification. [Agilex 5 board evidence](../boards/agilex5/README.md) · [SCU200 board evidence](../boards/scu200/README.md)
 
 ## Minimum simulation set
 
-Three routes are the minimum to exercise all three decoders and all three encoders. Keep **HEVC → AV1** for the UHD Main GOP, reference reuse and the Avant command-path regression. Use the joined **ProRes → AVC** replay for 10-bit 4:2:2 decode, chroma and bit-depth conversion, downscaling and the large I_PCM output path. Add **AVC → HEVC** for native 1080p bypass, Annex B emulation-prevention cases and HEVC output. The last route currently uses a software encoder. Completing this set in RTL requires a reusable HEVC RTL encoder and a joined replay. The other three-route choice that retains the baseline pairs ProRes → HEVC with AVC → AVC. It would give a same-codec check and would depend on the same missing HEVC RTL output stage.
+The three-route minimum has joined RTL evidence for all three decoders and all three encoders within the declared profiles. **HEVC → AV1** covers the UHD Main GOP, reference reuse and the Avant command path. **ProRes → AVC** covers 10-bit 4:2:2 decode, chroma and bit-depth conversion, downscaling and large I_PCM output. **AVC → HEVC** covers native 1080p scaler bypass, Annex B emulation prevention and HEVC Main I_PCM output. The two I_PCM routes still require a multi-megabyte FT601 transfer path for board replay.
 
 **ProRes → AV1** was the first new route exercised on the board. It covers the conversion and scaling stages shared with ProRes → AVC. The two observed compressed inputs were 89,264 and 93,314 bytes, and the combined AV1 output was 4,238 bytes. AVC I_PCM access units in the staged tests were approximately 3.15 MB each, above the current Avant-E request and response capacities.
 
 ### Replayed 1080p results
 
-These Verilator replays use the Avant checkout's shared codec sources and SCU200 diagnostic harnesses, with deterministic stalls. Joined codec runs pass compressed input through a single RTL pipeline. Staged runs pass a checked raster or macroblock stream between RTL simulations. The shared codec runs exercise the codec and AXI memory model. The earlier HEVC → AV1 baseline also exercises the Avant command interface.
+These Verilator replays use the Avant checkout's shared codec sources and SCU200 diagnostic harnesses, with deterministic stalls. Joined codec runs pass compressed input through a single RTL pipeline. Staged runs pass a checked raster or macroblock stream between RTL simulations. The shared codec runs exercise the codec and AXI memory model. The HEVC → AV1 baseline also exercises the Avant command interface. The joined native 1080p AVC → HEVC replay streams macroblock samples directly.
 
 | Route | Scope | Verified result |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ These Verilator replays use the Avant checkout's shared codec sources and SCU200
 | HEVC → AVC | Staged RTL | Synthetic UHD IDR/skip-P and a separate original Boat IDR/skip-P test both passed. Each run matched 24,883,200 decoded bytes and 6,220,800 scaled bytes, and produced 6,299,580 exact AVC bytes with exact stock-decoded pixels. |
 | AVC → AV1 | Staged RTL | Three distinct native 1080p AVC I_PCM pictures. 6,358 exact AV1 bytes and matching reconstruction with dav1d and libaom. The AVC decoder also recovered after a malformed input and reset. |
 | AVC → AVC | Staged RTL | Same three AVC inputs. All 9,449,374 emitted bytes matched the independent Annex B fixture. |
-| AVC → HEVC | RTL decode and software encode | Three AVC inputs decoded in RTL. Libx265 emitted 25,247 lossless HEVC bytes, and stock HEVC decode matched the RTL-decoded raster. |
+| AVC → HEVC | Joined codec RTL | Three AVC I_PCM pictures produced 9,449,533 exact HEVC bytes and 9,331,200 exact stock-decoded NV12 bytes. The replay covered emulation prevention, truncated input, invalid tail rejection and reset recovery. [Reproduce the joined test](../boards/avant-e/README.md#joined-avc-to-hevc-simulation) |
 
 ## Output resolution and cadence gates
 
