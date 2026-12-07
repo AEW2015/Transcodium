@@ -41,6 +41,7 @@ module prores_scale_encode_axi #(
     output logic [31:0] decoded_data,
     output logic scaled_accept,
     output logic [15:0] scaled_data,
+    output wire [1:0] addressed_plane_trace,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARVALID" *)
     output logic arvalid,
@@ -215,6 +216,8 @@ module prores_scale_encode_axi #(
         end
     end
 
+    if (!DIRECT_SUM || AVC_STRIPS) assign addressed_plane_trace = 0;
+
     if (AVC_STRIPS) begin : avc_strips
         assign decoded_valid = 0;
         assign decoded_ready = 0;
@@ -253,6 +256,7 @@ module prores_scale_encode_axi #(
         assign plane_ready = {sum_ready && plane == 2, sum_ready && plane == 1, sum_ready && plane == 0};
         assign result_ready = end_frame && (!successful_result || !all_pixels || !sum_ready && finished);
         assign surface_ready = sum_ready;
+        assign addressed_plane_trace = plane;
         assign decoded_valid = pending_pixel;
         assign decoded_ready = sum_ready;
         assign decoded_data = plane_data[plane];

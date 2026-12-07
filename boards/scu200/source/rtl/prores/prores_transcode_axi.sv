@@ -17,6 +17,7 @@ module prores_transcode_axi #(
     parameter bit AVC_WIDE = 0,
     parameter bit TRACE_BLOCK = 0,
     parameter bit TRACE_SLICE = 0,
+    parameter bit TRACE_STAGES = 0,
     parameter bit PROFILE_ACTIVITY = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
@@ -43,6 +44,7 @@ module prores_transcode_axi #(
     output logic [15:0] scaled_data,
     output wire [27:0] decoder_diagnostics,
     output wire [415:0] slice_fault,
+    output wire [8:0][31:0] stage_trace,
     input logic [5:0] trace_index,
     output wire [31:0] trace_word,
     output wire [1:0] trace_seen,
@@ -140,10 +142,13 @@ module prores_transcode_axi #(
         end
     end
 
+    wire [2:0][31:0] coefficient_trace;
+    wire [1:0] addressed_plane_trace;
+
     prores_packet_decode_split #(
         .LANES(DECODER_LANES), .INTERLEAVED_IDCT(1'b1), .READ_CLEAR(READ_CLEAR),
         .STREAM_CAPTURE(1'b1), .DIRECT_STREAM(DIRECT_STREAM), .PARALLEL_PASSES(PARALLEL_PASSES),
-        .BUFFER_PAYLOAD(AVC_STRIPS), .TRACE_BLOCK(TRACE_BLOCK), .TRACE_SLICE(TRACE_SLICE), .PROFILE_ACTIVITY(PROFILE_ACTIVITY)
+        .BUFFER_PAYLOAD(AVC_STRIPS), .TRACE_BLOCK(TRACE_BLOCK), .TRACE_SLICE(TRACE_SLICE), .TRACE_STAGES(TRACE_STAGES), .PROFILE_ACTIVITY(PROFILE_ACTIVITY)
     ) decoder (
         .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready,
         .frame_valid(picture_valid), .frame_ready(picture_ready),
@@ -153,8 +158,47 @@ module prores_transcode_axi #(
         .out_x(sample_x), .out_y(sample_y), .out_slice(),
         .out_pixel(sample_data), .out_keep(sample_keep), .status_valid(frame_status_valid),
         .status_ready(frame_status_ready), .status(decoder_status_code),
-        .trace_index, .trace_word, .trace_seen, .profile_activity(decoder_activity), .slice_fault
+        .trace_index, .trace_word, .trace_seen, .profile_activity(decoder_activity), .slice_fault, .coefficient_trace
     );
+
+    if (TRACE_STAGES) begin : sample_fingerprints
+        logic [2:0][31:0] reconstructed, scaled;
+        logic reconstructed_pending, scaled_pending;
+        logic [1:0] reconstructed_plane, scaled_plane;
+        logic [31:0] reconstructed_word, scaled_word;
+        wire [79:0] pixels = sample_data;
+        wire [31:0] folded = pixels[31:0] ^ {pixels[60:32], pixels[63:61]} ^
+                             {9'd0, pixels[79:64], 7'd0};
+        wire [31:0] prior_reconstructed = reconstructed[reconstructed_plane];
+        wire [31:0] prior_scaled = scaled[scaled_plane];
+        assign stage_trace = {scaled, reconstructed, coefficient_trace};
+        always_ff @(posedge clk) begin
+            if (pipeline_reset || (picture_valid && picture_ready)) begin
+                reconstructed <= '0;
+                scaled <= '0;
+                reconstructed_pending <= 0;
+                scaled_pending <= 0;
+            end else begin
+                reconstructed_pending <= sample_valid && sample_ready;
+                scaled_pending <= decoded_accept;
+                if (sample_valid && sample_ready) begin
+                    reconstructed_plane <= sample_plane;
+                    reconstructed_word <= folded;
+                end
+                if (decoded_accept) begin
+                    scaled_plane <= addressed_plane_trace;
+                    scaled_word <= decoded_data;
+                end
+                if (reconstructed_pending)
+                    reconstructed[reconstructed_plane] <=
+                        {prior_reconstructed[26:0], prior_reconstructed[31:27]} + reconstructed_word;
+                if (scaled_pending)
+                    scaled[scaled_plane] <= {prior_scaled[26:0], prior_scaled[31:27]} + scaled_word;
+            end
+        end
+    end else begin : no_sample_fingerprints
+        assign stage_trace = '0;
+    end
 
     prores_scale_encode_axi #(
         .FRAME_BASE(FRAME_BASE), .READ_BURST_BEATS(READ_BURST_BEATS),

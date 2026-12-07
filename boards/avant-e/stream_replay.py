@@ -18,6 +18,7 @@ from natural import frame_hashes, packets
 
 CHUNK = 8192
 REPLY = 16384
+SHORT_REPLY = 1024
 FOOTER = struct.Struct("<4sIII")
 PROFILE_REPLY = struct.Struct("<4s9I")
 PROFILE_COUNTERS = (
@@ -26,7 +27,7 @@ PROFILE_COUNTERS = (
     "reconstructed_sample_stalled", "encoded_output_stalled",
 )
 END, PENDING, CODEC_ERROR, ONLINE, PROTOCOL_ERROR = (1 << bit for bit in range(5))
-LAST, RESET, TRACE, PROFILE = (1 << bit for bit in range(16, 20))
+LAST, RESET, TRACE, PROFILE, SHORT = (1 << bit for bit in range(16, 21))
 MAX_PICTURE = 5 * 1024 * 1024
 PRORES_CHUNK = 32768
 ROUTES = {"avc_hevc": b"HVC1", "prores_avc": b"AVC1", "prores_avc_fast": b"AVR1",
@@ -99,12 +100,13 @@ def native_unpacker(path):
 
 
 class Mailbox:
-    def __init__(self, backend, device, route, chunk=CHUNK, unpack=unpack_runs):
+    def __init__(self, backend, device, route, chunk=CHUNK, unpack=unpack_runs, *, compact_replies=False):
         self.backend = backend
         self.device = device
         self.route = route
         self.chunk = chunk
         self.unpack = unpack
+        self.compact_replies = compact_replies
         self.sequence = None
         self.exchanges = 0
         self.last_wire_bytes = 0
@@ -116,15 +118,18 @@ class Mailbox:
             raise ValueError("Invalid stream request")
         descriptor = len(payload) | (LAST if last else 0) | (RESET if reset else 0)
         descriptor |= (TRACE if trace else 0) | (PROFILE if profile else 0)
+        reply_size = SHORT_REPLY if self.compact_replies and not controls else REPLY
+        if reply_size == SHORT_REPLY:
+            descriptor |= SHORT
         request = struct.pack("<4sI", b"XFR1", descriptor) + payload + bytes(-len(payload) % 4)
-        reply = transact(self.backend, self.device, request, REPLY,
+        reply = transact(self.backend, self.device, request, reply_size,
                          phase_times=timing.phases if timing is not None else None)
         if timing is not None:
             timing.last_reply_ns = time.monotonic_ns()
             timing.request_bytes += len(request)
             timing.reply_bytes += len(reply)
-        route, flags, count, sequence = FOOTER.unpack_from(reply, REPLY - FOOTER.size)
-        if route != self.route or flags & ~31 or count > REPLY - FOOTER.size:
+        route, flags, count, sequence = FOOTER.unpack_from(reply, reply_size - FOOTER.size)
+        if route != self.route or flags & ~31 or count > reply_size - FOOTER.size:
             raise RuntimeError(f"Invalid stream footer {route!r}, {flags:#x}, {count}")
         if self.sequence is not None and sequence != (self.sequence + 1) & 0xffffffff:
             raise RuntimeError(f"Out-of-sequence window {sequence} after {self.sequence}")
@@ -233,6 +238,8 @@ def main():
     parser.add_argument("--fps", type=float, help="target cadence and per-picture deadline")
     parser.add_argument("--chunk", type=int, help="input bytes per exchange")
     parser.add_argument("--unpacker", type=Path, help="optional native stream unpacker shared object")
+    parser.add_argument("--compact-replies", action="store_true",
+                        help="use 1 KiB picture replies on the fast-ingress AV11 image")
     parser.add_argument("--observe-host", action="store_true",
                         help="include host release, FT601, unpack and capture timing in replay JSON")
     parser.add_argument("--device-profile", action="store_true",
@@ -240,6 +247,8 @@ def main():
     args = parser.parse_args()
     hevc = args.codec == "avc_hevc"
     av1 = args.codec == "prores_av1_stream"
+    if args.compact_replies and not av1:
+        parser.error("--compact-replies requires prores_av1_stream")
     max_chunk = PRORES_CHUNK if av1 or args.codec == "prores_avc_fast" else CHUNK
     chunk = (PRORES_CHUNK if av1 else CHUNK) if args.chunk is None else args.chunk
     if not 0 < chunk <= max_chunk:
@@ -282,7 +291,8 @@ def main():
     with args.capture.open("xb") as capture:
         session.open()
         try:
-            mailbox = Mailbox(backend, session.device, ROUTES[args.codec], chunk, unpack)
+            mailbox = Mailbox(backend, session.device, ROUTES[args.codec], chunk, unpack,
+                              compact_replies=args.compact_replies)
             deadline = time.monotonic() + 8
             while True:
                 flags, _ = mailbox.exchange()

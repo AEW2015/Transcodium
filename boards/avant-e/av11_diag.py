@@ -13,7 +13,7 @@ from stream_replay import CodecRejected, Mailbox, ONLINE, PRORES_CHUNK, load_fix
 
 def diagnostics(mailbox):
     flags, payload = mailbox.exchange(profile=True)
-    if flags != ONLINE or len(payload) not in (40, 64, 84) or payload[:4] != b"AVD1":
+    if flags != ONLINE or len(payload) not in (40, 64, 84, 120) or payload[:4] != b"AVD1":
         raise RuntimeError(f"Invalid AV11 diagnostic reply ({flags:#x}, {len(payload)} bytes)")
     count, crc, status, geometry = struct.unpack_from("<IIII", payload, 4)
     report = {
@@ -52,7 +52,7 @@ def diagnostics(mailbox):
                 "write_crc32": f"{write_crc:08x}",
                 "entropy_crc32": f"{read_crc:08x}",
             }
-            if len(payload) == 84:
+            if len(payload) >= 84:
                 handoff = int.from_bytes(payload[80:84], "little")
                 ram_count, entropy_count = handoff & 15, (handoff >> 4) & 15
                 if max(ram_count, entropy_count) > 8:
@@ -63,6 +63,8 @@ def diagnostics(mailbox):
                     ram_to_spill_mask=(handoff >> 8) & 255,
                     entropy_from_spill_mask=(handoff >> 16) & 255,
                 )
+    if len(payload) >= 120:
+        report["stage_fingerprints"] = [f"{word:08x}" for word in struct.unpack_from("<9I", payload, 84)]
     return report
 
 
@@ -125,10 +127,19 @@ def main():
     parser.add_argument("--serial", default="000000000001")
     parser.add_argument("--count", type=int)
     parser.add_argument("--chunk", type=int, default=PRORES_CHUNK)
+    parser.add_argument("--rtl-log", type=Path, help="compare stage fingerprints with the matching RTL replay")
     args = parser.parse_args()
     if not 1 <= args.chunk <= PRORES_CHUNK or (args.count is not None and args.count < 1):
         parser.error("invalid chunk or picture count")
     pictures = list(load_fixture(args.fixture, "prores_av1_stream"))[:args.count]
+    reference = None
+    if args.rtl_log:
+        prefix = "AV11 fingerprints "
+        with args.rtl_log.open() as log:
+            reference = [line.removeprefix(prefix).split() for line in log if line.startswith(prefix)]
+        if len(reference) < len(pictures) or any(len(words) != 9 for words in reference):
+            parser.error("RTL log must contain nine stage fingerprints per picture")
+        reference = [[f"{int(word, 16):08x}" for word in words] for words in reference]
 
     from ft601_transport.backend import D3XXBackend
     from ft601_transport.session import Session
@@ -147,6 +158,15 @@ def main():
             else:
                 result = {"output_bytes": len(output), "exact": output == expected}
             result.update(diagnostics(mailbox))
+            if reference is not None and "error" not in result:
+                board = result.get("stage_fingerprints")
+                if board is None:
+                    raise RuntimeError("AV11 image does not report stage fingerprints")
+                expected = reference[index]
+                result["stage_matches_rtl"] = {
+                    stage: [actual == golden for actual, golden in zip(board[start:start+3], expected[start:start+3])]
+                    for start, stage in [(0, "coefficients"), (3, "reconstructed"), (6, "scaled")]
+                }
             if "slice_fault" in result:
                 try:
                     compare_slice(source, result["slice_fault"])

@@ -13,6 +13,7 @@ module prores_packet_decode_split #(
     parameter bit BUFFER_PAYLOAD = 0,
     parameter bit TRACE_BLOCK = 0,
     parameter bit TRACE_SLICE = 0,
+    parameter bit TRACE_STAGES = 0,
     parameter bit PROFILE_ACTIVITY = 0
 ) (
     input logic clk, reset,
@@ -37,7 +38,8 @@ module prores_packet_decode_split #(
     output logic [31:0] trace_word,
     output logic [1:0] trace_seen,
     output wire [4:0] profile_activity,
-    output logic [415:0] slice_fault
+    output logic [415:0] slice_fault,
+    output logic [2:0][31:0] coefficient_trace
 );
     localparam int LANE_BITS = LANES > 1 ? $clog2(LANES) : 1;
     localparam int COUNT_BITS = $clog2(2*LANES+1);
@@ -336,6 +338,33 @@ module prores_packet_decode_split #(
                 status_valid <= 1;
         end
     end
+    if (TRACE_STAGES) begin : coefficient_fingerprints
+        logic pending;
+        logic [1:0] plane;
+        wire [9:0] end_y = 10'(active_slice.mb_width) << 5;
+        wire [9:0] end_u = end_y + (10'(active_slice.mb_width) << 4);
+        wire [127:0] levels = lane_levels[active_lane];
+        wire [31:0] folded = levels[31:0] ^ {levels[62:32], levels[63]} ^
+                             {levels[92:64], levels[95:93]} ^
+                             {levels[120:96], levels[127:121]};
+        wire [31:0] prior = coefficient_trace[plane];
+        always_ff @(posedge clk) begin
+            if (reset || (frame_valid && frame_ready)) begin
+                coefficient_trace <= '0;
+                pending <= 0;
+            end else begin
+                pending <= transform_read;
+                if (transform_read)
+                    plane <= 10'(transform_row) < end_y ? 0 :
+                             10'(transform_row) < end_u ? 1 : 2;
+                if (pending)
+                    coefficient_trace[plane] <= {prior[26:0], prior[31:27]} + folded;
+            end
+        end
+    end else begin : no_coefficient_fingerprints
+        assign coefficient_trace = '0;
+    end
+
     if (TRACE_BLOCK) begin : block_trace
         // First differing luma block in the Boat crop, before downscaling.
         logic [127:0] levels [8], pixels [8];

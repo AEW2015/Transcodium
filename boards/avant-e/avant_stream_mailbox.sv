@@ -11,7 +11,9 @@ module avant_stream_mailbox #(
     parameter bit PROFILE = 0,
     parameter int PROFILE_WORDS = 10,
     parameter int USB_PACKET_WORDS = 128,
-    parameter int MAX_PICTURE_BYTES = 0
+    parameter int MAX_PICTURE_BYTES = 0,
+    parameter bit SHORT_REPLY = 0,
+    parameter bit EARLY_INPUT = 0
 ) (
     input logic clk, rst,
     input logic rx_valid,
@@ -42,7 +44,7 @@ module avant_stream_mailbox #(
     localparam int INPUT_ADDR = $clog2(INPUT_BYTES/4);
     localparam int REPLY_WORDS = 4096;
     localparam int PAYLOAD_WORDS = REPLY_WORDS - 4;
-    localparam int PAYLOAD_BYTES = 4 * PAYLOAD_WORDS;
+    localparam int SHORT_REPLY_WORDS = 256;
     localparam int IDLE_BITS = $clog2(IDLE_CYCLES);
     localparam int USB_PACKET_BITS = $clog2(USB_PACKET_WORDS);
     localparam int PICTURE_BITS = $clog2(MAX_PICTURE_BYTES+65536);
@@ -50,6 +52,7 @@ module avant_stream_mailbox #(
     state_t state;
     (* ram_style = "block" *) logic [31:0] staging [0:INPUT_BYTES/4-1];
     logic [INPUT_ADDR-1:0] write_at;
+    logic [INPUT_ADDR:0] captured_words, published_words;
     logic [14:0] words_left;
     logic [INPUT_BITS-1:0] input_count, input_at;
     logic input_last, keep_input, command_ok, protocol_error, frame_done;
@@ -65,6 +68,9 @@ module avant_stream_mailbox #(
     logic profile_complete;
     logic [PICTURE_BITS-1:0] picture_bytes;
     logic awaiting_end;
+    logic short_reply;
+    wire [11:0] footer_at = short_reply ? 12'(SHORT_REPLY_WORDS - 4) : 12'(PAYLOAD_WORDS);
+    wire [13:0] payload_limit = {footer_at, 2'b00};
 
     wire [15:0] length = rx_data[15:0];
     wire [PICTURE_BITS-1:0] picture_after = picture_bytes + PICTURE_BITS'(length);
@@ -75,28 +81,36 @@ module avant_stream_mailbox #(
     wire trace_request = TRACE_BLOCK && rx_data[18] && rx_data[17:0] == 0;
     wire profile_available = profile_complete || profile_fault_latched;
     wire profile_request = PROFILE && profile_available && rx_data[19] && rx_data[18:0] == 0;
-    wire descriptor_ok = command_ok && rx_be == 4'hf && rx_data[31:20] == 0 &&
+    wire descriptor_ok = command_ok && rx_be == 4'hf && rx_data[31:21] == 0 && (!rx_data[20] || SHORT_REPLY) &&
                          (!rx_data[19] || profile_request) &&
                          (!rx_data[18] || trace_request) &&
                          length <= 16'(INPUT_BYTES) && (length != 0 || !rx_data[16]) &&
                          (!rx_data[17] || length == 0) && (!more_input || length == 0) && picture_ok;
     wire receive = rx_valid && rx_ready;
     wire send = tx_valid && tx_ready;
-    wire load_input = state == RUN && more_input && !input_loaded;
+    wire input_service = state == RUN || (EARLY_INPUT && state == CAPTURE);
+    wire [INPUT_ADDR:0] input_word_index = (INPUT_ADDR+1)'(input_at >> 2);
+    // Keep the reader behind the writer's current RAM group while a request
+    // arrives. Once capture ends the final partial group can drain as well.
+    wire published = !EARLY_INPUT ||
+                     (input_word_index >> 4) < (published_words >> 4) ||
+                     (state == RUN && input_word_index < published_words);
+    wire load_input = input_service && more_input && !input_loaded && published;
     wire take_input = s_valid && s_ready;
     wire take_output = m_valid && m_ready;
     wire service_done = protocol_error || codec_error || frame_done ||
-                        output_count == 14'(PAYLOAD_BYTES) ||
+                        output_count == payload_limit ||
+                        (EARLY_INPUT && short_reply && !input_last && !more_input) ||
                         silent == IDLE_BITS'(IDLE_CYCLES - 1);
 
     assign rx_ready = !rst && (state == COMMAND || state == DESCRIPTOR || state == CAPTURE);
     assign codec_reset = !rst && state == RECOVER;
     assign s_valid = !rst && codec_online && !protocol_error && !codec_error &&
-                     state == RUN && more_input && input_loaded;
+                     input_service && more_input && input_loaded;
     assign s_last = s_valid && input_last && input_at + 1'b1 == input_count;
     assign s_data = input_word[8*input_at[1:0]+:8];
     assign m_ready = !rst && codec_online && !protocol_error && !codec_error &&
-                     state == RUN && !frame_done && !output_loaded && output_count < 14'(PAYLOAD_BYTES);
+                     state == RUN && !frame_done && !output_loaded && output_count < payload_limit;
     assign trace_index = tx_at[5:0] - 1'b1;
     assign profile_index = tx_at[4:0];
     assign tx_valid = !rst && ((state == RUN && output_loaded) || state == PAD ||
@@ -122,6 +136,17 @@ module avant_stream_mailbox #(
     end
 
     always_ff @(posedge clk) begin
+        if (rst || (state == DESCRIPTOR && receive && descriptor_ok && (length != 0 || rx_data[17]))) begin
+            captured_words <= 0;
+            published_words <= 0;
+        end else begin
+            if (state == CAPTURE && receive && keep_input)
+                captured_words <= captured_words + 1'b1;
+            published_words <= captured_words;
+        end
+    end
+
+    always_ff @(posedge clk) begin
         if (rst) begin
             state <= COMMAND;
             input_at <= 0;
@@ -135,8 +160,14 @@ module avant_stream_mailbox #(
             profile_complete <= 0;
             picture_bytes <= 0;
             awaiting_end <= 0;
+            short_reply <= 0;
         end else begin
             if (send) tx_at <= tx_at + 1'b1;
+            if (load_input) input_loaded <= 1;
+            if (take_input) begin
+                input_at <= input_at + 1'b1;
+                if (input_at[1:0] == 3 || s_last) input_loaded <= 0;
+            end
             case (state)
                 COMMAND: if (receive) begin
                     command_ok <= rx_data == 32'h31524658 && rx_be == 4'hf; // XFR1
@@ -150,6 +181,7 @@ module avant_stream_mailbox #(
                 end
                 DESCRIPTOR: if (receive) begin
                     protocol_error <= !descriptor_ok;
+                    short_reply <= SHORT_REPLY && rx_data[20];
                     keep_input <= descriptor_ok && length != 0;
                     if (descriptor_ok && (length != 0 || rx_data[17])) begin
                         input_at <= 0;
@@ -188,11 +220,6 @@ module avant_stream_mailbox #(
                 end
                 RECOVER: if (codec_reset_done) state <= RUN;
                 RUN: begin
-                    if (load_input) input_loaded <= 1;
-                    if (take_input) begin
-                        input_at <= input_at + 1'b1;
-                        if (input_at[1:0] == 3 || s_last) input_loaded <= 0;
-                    end
                     if (send) begin
                         output_word <= 0;
                         output_loaded <= 0;
@@ -221,17 +248,17 @@ module avant_stream_mailbox #(
                             input_at <= input_count;
                             input_loaded <= 0;
                         end
-                        state <= tx_at == 12'(PAYLOAD_WORDS) ||
-                                 (send && tx_at == 12'(PAYLOAD_WORDS - 1)) ? FOOTER : PAD;
+                        state <= tx_at == footer_at ||
+                                 (send && tx_at == footer_at - 1'b1) ? FOOTER : PAD;
                     end
                 end
                 TRACE: if (send && tx_at == 64) state <= PAD;
                 STATS: if (send && tx_at == 12'(PROFILE_WORDS - 1)) state <= PAD;
                 PAD: if (send) begin
                     output_word <= 0;
-                    if (tx_at == 12'(PAYLOAD_WORDS - 1)) state <= FOOTER;
+                    if (tx_at == footer_at - 1'b1) state <= FOOTER;
                 end
-                FOOTER: if (send && tx_at == 12'(REPLY_WORDS - 1)) begin
+                FOOTER: if (send && tx_at == footer_at + 12'd3) begin
                     sequence_id <= sequence_id + 1'b1;
                     state <= COMMAND;
                 end

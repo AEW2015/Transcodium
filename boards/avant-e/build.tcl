@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 if {[llength $argv] ni {3 4}} {
-    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|avc_hevc_superspeed|prores_avc|prores_avc_fast|prores_avc_wide|prores_avc_superspeed|prores_avc_profile2|prores_avc_profile3|prores_av1_stream|prores_av1_superspeed|prores_av1_buffered3|prores_av1_buffered3_diag ?SYSTEM_MHZ?"
+    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|avc_hevc_superspeed|prores_avc|prores_avc_fast|prores_avc_wide|prores_avc_superspeed|prores_avc_profile2|prores_avc_profile3|prores_av1_stream|prores_av1_superspeed|prores_av1_buffered3|prores_av1_buffered3_diag|prores_av1_fast_ingress ?SYSTEM_MHZ?"
 }
 lassign $argv output reference profile system_mhz
 set board [file normalize [file dirname [info script]]]
@@ -13,7 +13,8 @@ set profiled_avc [dict exists $profile_lanes $profile]
 set avc_hevc [expr {$profile in {avc_hevc avc_hevc_superspeed}}]
 set packed_avc [expr {$profiled_avc || $profile in {prores_avc_fast prores_avc_wide prores_avc_superspeed}}]
 set av1_params [dict create prores_av1_stream PRORES_AV1=1 prores_av1_superspeed PRORES_AV1_SUPERSPEED=1 \
-    prores_av1_buffered3 PRORES_AV1_BUFFERED3=1 prores_av1_buffered3_diag PRORES_AV1_BUFFERED3_DIAG=1]
+    prores_av1_buffered3 PRORES_AV1_BUFFERED3=1 prores_av1_buffered3_diag PRORES_AV1_BUFFERED3_DIAG=1 \
+    prores_av1_fast_ingress PRORES_AV1_FAST_INGRESS=1]
 set chunked_av1 [dict exists $av1_params $profile]
 set stream_top [expr {$packed_avc || $chunked_av1}]
 set prores [expr {$stream_top || $profile in {prores prores_fast prores_direct prores_parallel prores_avc}}]
@@ -45,6 +46,10 @@ if {$use_ddr || $stream_top} {
         if {$system_mhz ne "100"} {
             set divider [expr {int(4000.0 / $system_mhz)}]
             set pdc [string map [list {-multiply_by 4 -divide_by 5} "-multiply_by 32 -divide_by $divider"] $pdc]
+        }
+        if {$profile eq "prores_av1_fast_ingress"} {
+            # Keep the returning Gray read pointer within one source period.
+            set pdc [string map [list {-to [get_clocks ft601_clk] 15.0} {-to [get_clocks ft601_clk] 10.0}] $pdc]
         }
         puts $merged $pdc
         close $source

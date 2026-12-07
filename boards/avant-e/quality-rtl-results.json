@@ -1497,5 +1497,114 @@
         "truncated_input_rejected": true
       }
     }
+  },
+  "av11_stage_fingerprint_trace": {
+    "system_clock_mhz": 100,
+    "usb_negotiated_mbps": 5000,
+    "bitstream_sha256": "0174a2035e3b8b11a1814acf410b16eed25472fe629e69c4488490d37d5e378e",
+    "timing": {
+      "worst_setup_slack_ns": 0.058,
+      "worst_hold_slack_ns": 0.005,
+      "constraint_coverage_percent": 99.7558,
+      "timing_errors_by_corner": [
+        0,
+        0,
+        0
+      ]
+    },
+    "fingerprint_plane_order": [
+      "y",
+      "cb",
+      "cr"
+    ],
+    "matched_fingerprint_masks": {
+      "generated": {
+        "coefficients": {
+          "111": 2,
+          "100": 1
+        },
+        "reconstructed": {
+          "111": 2,
+          "100": 1
+        },
+        "scaled": {
+          "111": 2,
+          "100": 1
+        }
+      },
+      "camera": {
+        "coefficients": {
+          "000": 24
+        },
+        "reconstructed": {
+          "000": 24
+        },
+        "scaled": {
+          "000": 24
+        }
+      }
+    },
+    "exact_generated_frames": 2,
+    "exact_camera_frames": 0,
+    "decoder_rejections": 0,
+    "slice_anomalies": 0,
+    "first_mismatching_stage_on_checkerboard_and_all_camera_frames": "coefficients",
+    "checkerboard_coefficient_fingerprints_board": [
+      "ea5a5a55",
+      "02cad2d2",
+      "02cad2d2"
+    ],
+    "checkerboard_coefficient_fingerprints_rtl": [
+      "ea5a5a55",
+      "6e72f66a",
+      "6e72f66a"
+    ],
+    "restore_exact_control_frames": 2
+  },
+  "av11_fast_ingress_experiment": {
+    "reference_clock_mhz": 100,
+    "phys_model": {
+      "rx_ns_per_word": 15,
+      "tx_ns_per_word": 110,
+      "host_exchange_gap_us": 30
+    },
+    "ft601_phy_simulation": {
+      "clock_phases": 10,
+      "fifo_words": 16,
+      "ideal_receive_mb_per_second": {
+        "mailbox": 38.095238,
+        "fifo": 266.666667
+      },
+      "stalled_fifo_receive_mb_per_second_range": [
+        201.143313,
+        201.788986
+      ],
+      "checked_stalled_words_per_phase": 32768,
+      "checked_byte_enables_wrap_and_reset": true
+    },
+    "compact_av11_model": {
+      "reply_bytes": 1024,
+      "generated": {
+        "pictures": 3,
+        "minimum_cycles": 2992517,
+        "maximum_cycles": 4096510,
+        "first_picture_cycles": 2992517
+      },
+      "camera": {
+        "pictures": 24,
+        "minimum_cycles": 3217335,
+        "maximum_cycles": 3583184,
+        "first_picture_cycles": 3569940
+      },
+      "exact_av1_and_stock_decoders": [
+        "libdav1d",
+        "libaom-av1"
+      ],
+      "profile_readback_verified": true
+    },
+    "original_slow_link_model": {
+      "first_boat_cycles": 11147543
+    },
+    "legacy_fixed_window_mailbox_passed": true
   }
 }

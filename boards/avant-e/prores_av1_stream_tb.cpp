@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -13,14 +14,15 @@
 namespace {
 constexpr bool slow_link = AV11_SLOW_LINK != 0;
 constexpr size_t chunk_bytes = 32768;
-constexpr size_t reply_words = 4096;
-constexpr size_t payload_bytes = (reply_words - 4) * 4;
+constexpr size_t full_reply_words = 4096;
+constexpr size_t compact_reply_words = 256;
+constexpr uint32_t compact = 1u << 20;
 constexpr uint32_t command = 0x31524658; // XFR1
 constexpr uint32_t route = 0x31315641; // AV11
 constexpr unsigned end = 1, pending = 2, codec_error = 4, online = 8;
 constexpr uint32_t last = 1u << 16, reset = 1u << 17;
 
-#ifdef AV1_DIAG_TEST
+#if defined(AV1_DIAG_TEST) || defined(AV11_COMPACT_TEST)
 constexpr uint32_t profile = 1u << 19;
 
 uint32_t reported_word(const std::vector<uint8_t>& data, size_t index) {
@@ -28,7 +30,9 @@ uint32_t reported_word(const std::vector<uint8_t>& data, size_t index) {
     return uint32_t(data.at(offset)) | uint32_t(data.at(offset + 1)) << 8 |
            uint32_t(data.at(offset + 2)) << 16 | uint32_t(data.at(offset + 3)) << 24;
 }
+#endif
 
+#ifdef AV1_DIAG_TEST
 uint32_t crc32(const std::vector<uint8_t>& data) {
     uint32_t crc = ~uint32_t{0};
     for (uint8_t byte : data) {
@@ -59,6 +63,7 @@ struct Reply {
 
 struct Bench {
     Vavant_prores_stream dut;
+    const bool fast_rx_link = std::getenv("AVANT_AV11_FAST_LINK") != nullptr;
     uint64_t cycles = 0;
     uint32_t sequence = 0;
 
@@ -81,8 +86,10 @@ struct Bench {
     }
 
     Reply request(const std::vector<uint8_t>& bytes, uint32_t qualifiers = 0) {
-        if constexpr (slow_link) {
-            // A 30 us inter-exchange gap and 110 ns word spacing at 100 MHz.
+        const size_t reply_words = qualifiers & compact ? compact_reply_words : full_reply_words;
+        const size_t payload_bytes = (reply_words - 4) * 4;
+        if (slow_link || fast_rx_link) {
+            // Model the host gap even when ingress can hold a USB burst.
             dut.rx_valid = 0;
             dut.tx_ready = 0;
             for (unsigned idle = 0; idle < 3000; ++idle) tick();
@@ -97,8 +104,9 @@ struct Bench {
         bool offered = false;
         const uint64_t deadline = cycles + 2000000;
         while (cycles < deadline && reply.size() < reply_words) {
-            const bool rx_slot = slow_link ? cycles % 11 == 2 : cycles % 7 != 2;
-            const bool tx_slot = slow_link ? cycles % 11 == 3 : cycles % 11 != 3;
+            const bool rx_slot = fast_rx_link ? cycles % 3 != 2 :
+                                 slow_link ? cycles % 11 == 2 : cycles % 7 != 2;
+            const bool tx_slot = slow_link || fast_rx_link ? cycles % 11 == 3 : cycles % 11 != 3;
             dut.rx_valid = sent < words.size() && (offered || rx_slot);
             dut.rx_data = sent < words.size() ? words[sent] : 0;
             dut.rx_be = 15;
@@ -135,10 +143,22 @@ struct Bench {
             throw std::runtime_error("AV11 reset did not clear the codec");
     }
 
+#ifdef AV11_COMPACT_TEST
+    void verify_profile() {
+        const auto reply = request({}, profile);
+        if (reply.flags != online || reply.payload.size() != 40 ||
+            reported_word(reply.payload, 0) != 0x31465250)
+            throw std::runtime_error("missing AV11 cycle profile");
+        const auto elapsed = reported_word(reply.payload, 1);
+        if (!elapsed || reported_word(reply.payload, 7) > elapsed)
+            throw std::runtime_error("invalid AV11 cycle profile");
+    }
+#endif
+
 #ifdef AV1_DIAG_TEST
     void verify_diagnostics(const std::vector<uint8_t>& input, unsigned expected_status, bool worker_fault = false) {
         const auto reply = request({}, profile);
-        if (reply.flags != online || reply.payload.size() != 84 ||
+        if (reply.flags != online || reply.payload.size() != 120 ||
             reported_word(reply.payload, 0) != 0x31445641)
             throw std::runtime_error("missing AV11 diagnostic reply");
         const uint32_t status = reported_word(reply.payload, 3);
@@ -160,6 +180,12 @@ struct Bench {
             const auto repeated = request({}, profile);
             if (repeated.flags != online || repeated.payload != reply.payload)
                 throw std::runtime_error("AV11 fault snapshot changed without reset");
+        }
+        if (expected_status == 0) {
+            std::cout << "AV11 fingerprints";
+            for (unsigned word = 21; word < 30; ++word)
+                std::cout << ' ' << std::hex << reported_word(reply.payload, word);
+            std::cout << std::dec << '\n';
         }
         const auto slice = reported_word(reply.payload, 8);
         if (bool(slice >> 31) != worker_fault)
@@ -206,8 +232,11 @@ struct Bench {
         while (cycles < deadline) {
             size_t next = input_pending ? at : std::min(source.size(), at + chunk_bytes);
             const bool last_request = next == source.size() && next != at;
-            const auto reply = request({source.begin() + at, source.begin() + next},
-                                       last_request ? last : 0);
+            uint32_t qualifiers = last_request ? last : 0;
+#ifdef AV11_COMPACT_TEST
+            qualifiers |= compact;
+#endif
+            const auto reply = request({source.begin() + at, source.begin() + next}, qualifiers);
             at = next;
             if (!(reply.flags & online) || reply.flags & ~(end | pending | codec_error | online))
                 throw std::runtime_error("invalid AV11 status " + std::to_string(reply.flags));
@@ -291,6 +320,9 @@ int main(int argc, char** argv) try {
         capture.write(reinterpret_cast<const char*>(output.data()), output.size());
 #ifdef AV1_DIAG_TEST
         bench.verify_diagnostics(input, 0);
+#endif
+#ifdef AV11_COMPACT_TEST
+        bench.verify_profile();
 #endif
     }
     if (!capture) throw std::runtime_error("could not write capture");

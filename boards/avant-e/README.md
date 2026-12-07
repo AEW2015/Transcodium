@@ -434,6 +434,8 @@ PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/av11_diag.py /tmp/avant-av11
 
 For a full regression after changing the scratch RAM schedule, prepare the three generated pictures with `prores_fixture.py /tmp/avant-av11-generated --chunked` and replay both fixture directories with `av11_diag.py`. Each result must report `"exact": true`. Then run `stream_replay.py` on both directories with `--test-rejection --observe-host` to verify decoded pixels and measure round-trip latency. Add `--fps 30` to the camera replay to count deadline misses against the delivery target.
 
+The 120-byte diagnostic reply appends nine fingerprints in Y, Cb, Cr order for each of three stages. They cover the coefficients read for IDCT, reconstructed 10-bit samples, and scaled 8-bit samples accepted by the AV1 encoder. Pass `--rtl-log` with the Verilator log from the same fixture and picture order to compare the stages. The 100 MHz board comparison found the first differences in checkerboard chroma coefficients and all coefficient planes of the 24 camera pictures. Both simple controls matched at every stage. [Stage trace results](quality-rtl-results.json)
+
 Reproduce the FT601 receive-path limit with the same board reference used for Radiant.
 
 ```sh
@@ -441,6 +443,10 @@ bash boards/avant-e/ft601_rx_cdc_sim.sh "$REFERENCE" /tmp/avant-ft601-rx
 ```
 
 The ideal-source RTL test matched 5 million words and their byte enables while varying the phase between the FT601 and system clocks. The bridge accepted a word every 105 ns, equivalent to 38.10 MB/s of full words. That gives the tested full-size AV11 camera requests a 47.89–48.19 ms ingress floor through this clock-domain handshake.
+
+The experimental `prores_av1_fast_ingress` image uses a 16-word receive FIFO and feeds the ProRes parser from committed staging groups while the USB request arrives. It still accepts ordinary 16 KiB replies. Descriptor bit 20 requests a 1 KiB reply with the same 16-byte footer. Use `--compact-replies` in the host replay for this option, and run `--device-profile` separately to collect cycle counters. `AVANT_AV11_FAST_LINK=1` on the RTL replay models 15 ns receive words, 110 ns transmit words and a 30 µs host gap. The 24 camera pictures matched both decoders in that model and took 32.17–35.83 ms per picture at the 100 MHz reference clock. [Transport RTL measurements](quality-rtl-results.json)
+
+Run `ft601_rx_cdc_sim.sh "$REFERENCE" OUTPUT mailbox` and `ft601_rx_cdc_sim.sh "$REFERENCE" OUTPUT fifo` with distinct output directories to compare both receive crossings. The FIFO accepted one word every 15 ns at all ten tested clock phases and preserved byte enables and word order through backpressure, pointer wrap and reset.
 
 ## Simulate
 
