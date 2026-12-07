@@ -357,6 +357,23 @@ python3 boards/avant-e/quality.py delivery scaled-source.yuv capture.obu softwar
 
 The delivery reference is raw planar `yuv420p`. `--codec avc` and `--codec hevc` accept Annex B elementary streams. Match input frames, crop, color interpretation and latency settings in the fixture and anchor commands. The tool checks sample counts and decoded geometry. Source timing and encoder latency come from the fixture and encoder receipts. Exit status `0` means the gate passed, `1` means the measurements failed a gate and `2` means the measurement could not complete. Keep the JSON summaries with the replay receipt and keep captures and raw rasters local.
 
+### Camera development fixtures
+
+Use the SCU200 four-scene work directory containing `fixture-Boat`, `fixture-FoodMarket`, `fixture-DinnerScene` and `fixture-RollerCoaster`. Its fixtures use ProRes 422 Standard, cropped from the original 4096×2160 Netflix open clips to 3840×2160. The fixture builder checks the compressed source and independent scaled plane hashes before selecting every second picture of each 60 fps source. The supplied manifest records hashes, the chosen indices and the measured development outcomes. [SCU200 source preparation](https://github.com/AEW2015/Transcodium/blob/6b1e430b54b2456a7527865dcdab995ea99c9de7/docs/scu200-streaming-prores.md#four-distinct-uhd-scenes) · [Frozen fixture and results](quality-holdout-results.json)
+
+```sh
+python3 boards/avant-e/quality_camera_fixture.py "$SCU200_FIXTURES" /tmp/avant-camera
+boards/avant-e/prores_avc_sim.sh /tmp/avant-camera /tmp/avant-camera-avc wide
+boards/avant-e/avc_hevc_sim.sh /tmp/avant-camera-hevc /tmp/avant-camera/scaled.nv12
+
+python3 boards/avant-e/quality_anchor.py reference "$SCU200_FIXTURES/fixture-Boat" /tmp/boat.yuv \
+  --source-fps 60 --indices 0 2 4 6 8 10
+python3 boards/avant-e/quality_anchor.py anchor /tmp/boat.yuv /tmp/boat-anchor.obu \
+  --codec av1 --target-kbps 6000 --gop 1 > /tmp/boat-anchor.json
+```
+
+The anchor search selects the nearest measured bitrate among the tried CRFs before running any quality metric. Its JSON records the selected FFmpeg invocation and any missed bitrate tolerance. The 6,000 kb/s all-key point is a development control. Declare a delivery point and latency class before scoring the hardware candidate.
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

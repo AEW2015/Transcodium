@@ -58,6 +58,25 @@ Run reconstruction checks in the joined RTL and hardware replays for changes tha
 
 The Avant scores above use FFmpeg 6.1.1 and VMAF 3.0.0 (`17a67b2`). The clips are generated controls and a single diagnostic camera picture. The delivery gate remains open. As a separate quality baseline, the SCU200 restricted AV1 build scored 0.00 VMAF on q48 *Tears of Steel* at 865 kb/s against software libaom's 93.49 at 844 kb/s. Use held-out Avant captures to establish the branch's matched-rate results. [SCU200 quality baseline](../boards/scu200/README.md#performance-and-quality-decisions)
 
+### Frozen camera development set
+
+Use Boat, FoodMarket, DinnerScene and RollerCoaster, taking source indices `0,2,4,6,8,10` from each 60 fps SCU200 UHD fixture at a 30 fps evaluation cadence. The four six-frame clips cover changing motion, color and detail. The hard-cut sequence combines three DinnerScene frames with three RollerCoaster frames. The grain control applies a seeded noise overlay to the Boat reference. Both stress controls are software-only. They complement the short camera set for development and leave sustained coverage and natural-grain camera qualification open. [Fixture provenance and reproducible commands](../boards/avant-e/README.md#camera-development-fixtures)
+
+| Scope | Test result |
+| --- | --- |
+| Joined RTL, ProRes → AVC I_PCM | All 24 pictures matched 75,594,960 coded bytes and 74,649,600 stock-decoded visible samples. The test also rejected truncated input and recovered. |
+| Joined RTL, AVC → HEVC I_PCM | All 24 AVC pictures generated from the same post-scale camera references matched 75,596,232 HEVC bytes and 74,649,600 stock-decoded visible samples. Both malformed-picture tests recovered. |
+| Joined RTL, ProRes → AV1 cropped Boat compatibility | Six independently encoded camera crops padded to UHD produced ProRes packets of 153,625–153,998 bytes and passed the current mailbox and restricted encoder reconstruction checks. Dav1d and libaom agreed on all six frames. The padded compatibility clip scored 14.05 mean VMAF NEG against its post-scale source. All 24 full-scene ProRes packets exceed the current 196,608-byte AV1 mailbox. |
+| Archived hardware replay | All 600 generated ProRes → AV1 and ProRes → AVC pictures matched their route's reconstructed pixels. The saved AVC → HEVC Boat picture matched the stock-decoded AVC input. The saved ProRes → AV1 Boat picture differed from its encoder oracle in 1,536 samples by one level. The original HEVC → AV1 Boat route returned no hardware output. No archived route has six exact hardware camera pictures. |
+
+The software anchors at the 6,000 kb/s development point are all-key with zero lookahead and meet the ±5% target on all six cases for AVC, HEVC and AV1. The AV1 anchor misses the absolute quality floor on Boat (45.48 mean VMAF NEG), FoodMarket (80.34) and the seeded grain control (45.80). The 6,000 kb/s all-key point therefore needs a different bitrate or coding mode for those clips before it can serve as a delivery target. The restricted Avant AV1 software oracle itself produces 1,371–2,460 kb/s and mean VMAF NEG 0.00–3.53 across the four real scenes, outside the 6,000 kb/s comparison window. In a separate native-rate diagnostic on FoodMarket it scored 3.53 at 1,817 kb/s against the low-delay libaom anchor's 51.14 at 1,791 kb/s. [Compact measurements and anchor settings](../boards/avant-e/quality-holdout-results.json)
+
+The archived one-frame ProRes → AV1 Boat hardware result scored **0.00** VMAF NEG at **941.04 kb/s**. The same-codec, all-key, zero-lookahead libaom anchor scored **51.34** at **910.32 kb/s** (both within 5% of a 941 kb/s diagnostic point). The intended encoder reconstruction also scored **0.00**. The quality deficit is present even when the small hardware reconstruction mismatch is removed. Use a higher-quality encoder profile before running the final delivery gate.
+
+The software-only AV1 rate sweep passed the absolute score thresholds at 36.58 Mb/s for Boat (95.76 mean, 87.26 p05), 11.93 Mb/s for FoodMarket (93.47 mean, 84.65 p05) and 36.77 Mb/s for the grain control (95.16 mean, 86.54 p05). These points were tested with all-key coding. Compare lower-delay inter coding or a higher bitrate before adopting an operating point for hardware delivery.
+
+During the follow-up bench window Linux did not enumerate the FT601. The new full-scene I_PCM and cropped Boat runs are RTL evidence. Live camera replay, camera cadence and held-out hardware delivery remain open.
+
 ## Output resolution and cadence gates
 
 | Output | Acceptance |
