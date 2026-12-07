@@ -65,17 +65,23 @@
     {
       "slack_ns": -0.702,
       "from_node": "ddr|b_bridge|pipelined_read.read_path|return_slot_rtl_0|auto_generated|ram_block1a1~reg0",
-      "to_node": "ddr|b_bridge|pipelined_read.read_path|word_data_rtl_0|auto_generated|ram_block1a148~reg0"
+      "to_node": "ddr|b_bridge|pipelined_read.read_path|word_data_rtl_0|auto_generated|ram_block1a157~reg0",
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 0C Model"
     },
     {
       "slack_ns": -0.436,
-      "from_node": "ddr|a_bridge|data_pool_rtl_0|auto_generated|ram_block1a43~reg0",
-      "to_node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[1].lane_gen[0].lane_inst~phy_reg1"
+      "from_node": "ddr|a_bridge|data_pool_rtl_0|auto_generated|ram_block1a172~reg0",
+      "to_node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[1].lane_gen[0].lane_inst~phy_reg1",
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_1",
+      "corner": "Slow 900mV 0C Model"
     },
     {
       "slack_ns": -0.325,
       "from_node": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
-      "to_node": "pcie|application|rx_error_q"
+      "to_node": "pcie|application|ready_delayed",
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 0C Model"
     }
   ],
   "exported_pr_static_qdb_sha256": "b5f457e7ef2b1af6484e02a0f71a4dece229c397aab2deb67b1feeef1a276255"
