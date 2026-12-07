@@ -27,6 +27,8 @@ V4 decouples the PCIe transmit packet data register from the shared issue enable
 
 V5 keeps shared PCIe link qualification out of packet data selection and captures the stable Bank A PIO request before the bridge grants it. Prepare `hevc-av1-1080p-native-lease-address-v5` and select `--profile 1080p-lease-address-v5`. The exact 24 outputs, stock decoder reconstructions, and all 72 native replay timestamps match V4. Routed Bank A setup passed at +0.143 ns. The PCIe receive and ready captures missed setup by up to 0.252 ns. [V5 model and directed receipt](../../quartus/hevc-av1-1080p-native-lease-address-v5/model-comparison.json) · [V5 routed timing and named audit](../../../../benchmarks/hawkeye/hevc-av1-1080-native-lease-address-v5-fit.json)
 
+V6 keeps the V5 logic and adjusts only PCIe direct-capture placement and the build identity. Prepare `hevc-av1-1080p-native-lease-address-v6` and select `--profile 1080p-lease-address-v6` to use the same replay oracles. The placement audit checks all 37 canonical capture names, their fitted copies, the four RX-error outputs, and setup and hold at each operating corner. V6 routed timing is pending. [Placement audit](../../quartus/hevc-av1-1080p-native-lease-address-v6/timing/README.md)
+
 From a fitted V5 project, reproduce the named link, transmit and PIO queries at the four TimeQuest corners. Check the global setup and hold reports as well.
 
 ```sh
