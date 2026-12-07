@@ -93,3 +93,19 @@ python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py avc \
 The full native replay produced 24 exact outputs at 32.051375 modeled fps with 44.807976 ms maximum release-to-ACK, two waiting pictures and zero 50 ms misses. FFmpeg and JM matched the pinned I420. The receipt records absolute and release-relative phase deltas and the inactive Bank B checks. [Full P8 comparison](../../quartus/hevc-avc-1080p-native-duplex-explicit-m20k/model-comparison.json)
 
 The complete image still needs its own routed timing and physical evidence.
+
+## P8 registered AR address variant
+
+The `ar-lookahead` profile starts its first address on the existing fetch-admission edge, holds the registered offer under a stall, and advances only on an accepted AR. It increments within each plane, changes base at the two chroma boundaries, and retains bottom-edge clamping. The explicit M20Ks and shared port model carry forward. The isolated address proof checked 1,566,720 addresses at four legal bases and the reader scoreboard matched accepted samples and cycles, including reset and response faults. [Reader address and timing proof](../../quartus/hevc-avc-1080p-native-duplex-ar-lookahead/address-proof.json)
+
+```sh
+python3 loadouts/hawkeye/quartus/prepare.py "$HAWKEYE_ASSETS" "$SCRATCH/p8-ar" \
+    --profile hevc-avc-1080p-native-duplex-ar-lookahead
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py avc \
+    "$SCRATCH/p8-ar" "$P8_PCM_ORACLES" "$SCRATCH/p8-ar-model" \
+    --variant ar-lookahead --ldecod "$JM_DECODER" --compare-control "$SCRATCH/p8-explicit-model/result.json"
+```
+
+The native AR replay produced 24 exact AVC captures at 32.051375 modeled fps with a 44.807976 ms maximum release-to-ACK, two waiting pictures and zero 50 ms misses. The comparison includes FFmpeg and JM and all event deltas relative to the explicit-memory control. [Matched native AR replay](../../quartus/hevc-avc-1080p-native-duplex-ar-lookahead/model-comparison.json)
+
+The complete image still needs an exact fit with the Bank A address path and remaining PCIe C2H timing checks.

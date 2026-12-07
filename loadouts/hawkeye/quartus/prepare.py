@@ -39,7 +39,7 @@ PROFILES = (RECIPE.name, AVC_PROFILE, "prores-av1-1080p", "hevc-av1-1080p",
             "hevc-avc-1080p-native-duplex-row-register", "hevc-hevc-1080p-native-duplex-row-register",
             "hevc-avc-1080p-native-duplex-row-memory", "hevc-avc-1080p-native-duplex-octet-read",
             "hevc-hevc-1080p-native-duplex-octet-read",
-            "hevc-avc-1080p-native-duplex-explicit-m20k",
+            "hevc-avc-1080p-native-duplex-explicit-m20k", "hevc-avc-1080p-native-duplex-ar-lookahead",
             "prores-av1-uhd", "prores-av1-uhd-p8", "hevc-av1-uhd", "hevc-av1-uhd-p8", "hevc-av1-uhd-native-single")
 ASSET = re.compile(r"@([a-zA-Z0-9_]+)@")
 
