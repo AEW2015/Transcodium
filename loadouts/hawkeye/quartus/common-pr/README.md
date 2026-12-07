@@ -185,8 +185,10 @@ write data on any accepted mailbox CSR `0x72`. A rejected CSR may therefore
 change the inactive address/data outputs. It still returns the same error in
 the same cycle, with no DDR request. The cut keeps accepted memory requests,
 bank and direction, and the PR and frame lease boundaries cycle-equivalent.
-Clock and CDC assignments remain as in R3. R4 needs its own fitted timing
-and static artifact qualification. [R4 donor evidence](v20-r4/donor-ledger.json)
+Clock and CDC assignments remain as in R3. The fit passed setup for RX101 at
++0.312 ns, LTSSM0 at +0.262 ns and mailbox approval at +1.286 ns. Five other direct
+PCIe capture paths miss setup, with the worst at −0.107 ns. The 147-clock audit
+verified all 37 PR request bits and three live status bits. [R4 source donors](v20-r4/donor-ledger.json) · [R4 routed timing](../../../../benchmarks/hawkeye/pr-common-v20-r4-fit.json) · [R4 clock and CDC audit](../../../../benchmarks/hawkeye/pr-common-v20-r4-clock-cdc.json) · [Residual capture donors](../../../../benchmarks/hawkeye/pr-common-v20-r4-residual-donors.json)
 
 ```sh
 python3 prepare.py v20-r3 "$ASSETS" "$V20_R3_BUILD"

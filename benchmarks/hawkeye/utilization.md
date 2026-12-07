@@ -58,5 +58,6 @@ The instrumented trace ran on the board. The fitted native DMA candidates and th
 | [Common PR V19 with its boot persona](pr-common-v19-fit.json) | 42,651 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V20 R2 with its boot persona](pr-common-v20-r2-fit.json) | 42,629 (23.2%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V20 R3 with its boot persona](pr-common-v20-r3-fit.json) | 42,700 (23.3%) | 154 (10.8%) | 66 (4.8%) |
+| [Common PR V20 R4 with its boot persona](pr-common-v20-r4-fit.json) | 42,718 (23.3%) | 154 (10.8%) | 66 (4.8%) |
 
 The board-test images use **10 of 12 high-speed transceiver channels** in each direction. The largest of the 20 board-test route images is 1440p ProRes → AVC at **36.8% of device ALMs**.
