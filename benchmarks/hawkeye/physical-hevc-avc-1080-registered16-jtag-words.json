@@ -1,0 +1,212 @@
+{
+  "scope": "Independent JTAG 32-bit writes to the registered P8 input aperture with explicit address and cursor checks",
+  "hardware_run": true,
+  "image_sha256": "cf6b2cca527cbd9a8a1eb3e86666a29cd91c0e4b036806a00e07e8b8676bdbcf",
+  "bus_master_enabled": false,
+  "codec_frames_submitted": 0,
+  "route_image_receipt_sha256": "06ae3fe9481e0fb58f6e7dc06e8949248cd9035b8a8819036e7e419e543240a1",
+  "attempts": 21,
+  "accepted_writes": 12,
+  "rejected_writes": 9,
+  "rejected_lanes": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "restoration_verified": true,
+  "log_sha256": "a1de06dc22c6ad5470b47c6eeee73c2bc031c3357ab7e8061a52a164876fc2e3",
+  "writes": [
+    {
+      "label": "lane2-first",
+      "byte_offset": 40,
+      "lane": 2,
+      "write_value": "0x40010000",
+      "write_rejected": false,
+      "cursor_after": 44,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "lane2-zero",
+      "byte_offset": 72,
+      "lane": 2,
+      "write_value": "0x00000000",
+      "write_rejected": false,
+      "cursor_after": 76,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "start-code",
+      "byte_offset": 0,
+      "lane": 0,
+      "write_value": "0x01000000",
+      "write_rejected": true,
+      "cursor_after": 0,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "aud",
+      "byte_offset": 4,
+      "lane": 1,
+      "write_value": "0x00100146",
+      "write_rejected": false,
+      "cursor_after": 8,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "observed-reject",
+      "byte_offset": 8,
+      "lane": 2,
+      "write_value": "0x40010000",
+      "write_rejected": true,
+      "cursor_after": 8,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "same-word-lane0",
+      "byte_offset": 96,
+      "lane": 0,
+      "write_value": "0x40010000",
+      "write_rejected": false,
+      "cursor_after": 100,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "same-word-lane1",
+      "byte_offset": 100,
+      "lane": 1,
+      "write_value": "0x40010000",
+      "write_rejected": false,
+      "cursor_after": 104,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "same-word-lane2",
+      "byte_offset": 104,
+      "lane": 2,
+      "write_value": "0x40010000",
+      "write_rejected": true,
+      "cursor_after": 104,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "same-word-lane3",
+      "byte_offset": 108,
+      "lane": 3,
+      "write_value": "0x40010000",
+      "write_rejected": false,
+      "cursor_after": 112,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "same-word-lane4",
+      "byte_offset": 112,
+      "lane": 4,
+      "write_value": "0x40010000",
+      "write_rejected": true,
+      "cursor_after": 112,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "same-word-lane5",
+      "byte_offset": 116,
+      "lane": 5,
+      "write_value": "0x40010000",
+      "write_rejected": true,
+      "cursor_after": 116,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "same-word-lane6",
+      "byte_offset": 120,
+      "lane": 6,
+      "write_value": "0x40010000",
+      "write_rejected": false,
+      "cursor_after": 124,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "same-word-lane7",
+      "byte_offset": 124,
+      "lane": 7,
+      "write_value": "0x40010000",
+      "write_rejected": false,
+      "cursor_after": 128,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "reordered-lane2",
+      "byte_offset": 136,
+      "lane": 2,
+      "write_value": "0xa5a5a5a5",
+      "write_rejected": false,
+      "cursor_after": 140,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "reordered-lane0",
+      "byte_offset": 128,
+      "lane": 0,
+      "write_value": "0xa5a5a5a5",
+      "write_rejected": true,
+      "cursor_after": 128,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "reordered-lane1",
+      "byte_offset": 132,
+      "lane": 1,
+      "write_value": "0xa5a5a5a5",
+      "write_rejected": false,
+      "cursor_after": 136,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "reordered-lane3",
+      "byte_offset": 140,
+      "lane": 3,
+      "write_value": "0xa5a5a5a5",
+      "write_rejected": true,
+      "cursor_after": 140,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "reordered-lane4",
+      "byte_offset": 144,
+      "lane": 4,
+      "write_value": "0xa5a5a5a5",
+      "write_rejected": false,
+      "cursor_after": 148,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "reordered-lane5",
+      "byte_offset": 148,
+      "lane": 5,
+      "write_value": "0xa5a5a5a5",
+      "write_rejected": true,
+      "cursor_after": 148,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "reordered-lane6",
+      "byte_offset": 152,
+      "lane": 6,
+      "write_value": "0xa5a5a5a5",
+      "write_rejected": true,
+      "cursor_after": 152,
+      "stream_state_after": "0x00000301"
+    },
+    {
+      "label": "reordered-lane7",
+      "byte_offset": 156,
+      "lane": 7,
+      "write_value": "0xa5a5a5a5",
+      "write_rejected": false,
+      "cursor_after": 160,
+      "stream_state_after": "0x00000301"
+    }
+  ]
+}

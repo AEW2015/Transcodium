@@ -50,6 +50,10 @@ The seed 5 repeat passed DDR and codec setup, with **+0.186 ns** Bank A and **+0
 
 The ninth common source directs placement of three existing PCIe link-state capture registers. The ProRes → AV1 1080p, HEVC → AV1 1080p and HEVC → AV1 1440p implementations all passed whole-top lint. They need the timing-qualified static QDB before they can be routed together with this revision. [Ninth common base persona source checks](pr-common-v9-implementations-source-validation.json)
 
+The ninth common base assembled and exported its static QDB. The five PCIe link-state captures passed setup in all four corners with **+0.255 ns** worst slack. All 37 PR request signals passed their audited setup and hold constraints with **+17.535 ns** and **+0.783 ns** worst slack. The remaining setup misses were **0.145 ns** on PCIe RX capture and **0.108 ns** from ProRes row-write control into the codec. The live PR playlist still requires timing closure. [Ninth common base fit and constraint audits](pr-common-v9-fit.json)
+
+The tenth common source places seven PCIe RX capture registers at sites verified in earlier fits and buffers the ProRes row writer input. The matching three implementation source revisions passed whole-top lint. [Tenth common base persona source checks](pr-common-v10-implementations-source-validation.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
@@ -101,6 +105,8 @@ The isolated CABAC change initializes the split context during an existing offse
 
 The combined image assembled with **−0.437 ns** Bank A setup on the codec write-address path and **−0.199 ns** codec setup on the AV1 range writer. The two directly placed PCIe capture registers passed setup and hold at all checked corners. A separate C2H validation path missed PCIe setup by **0.629 ns**, keeping the image out of the bulk DMA campaign. The 24-picture native RTL model delivered **32.012 fps**, matched both stock decoders and met all 50 ms deadlines with a **25.302 ms** worst interval. [Combined fit and exact model](hevc-av1-1080-native-composed-fit.json)
 
+The following C2H validation and AV1 writer fit moved the worst PCIe setup miss to the H2C completion index at **0.470 ns**. The AV1 range multiplier enable still missed by **0.183 ns**. Bank A reset-to-command setup missed by **0.693 ns**. Separate write-address and H2C completion-index candidates each retained all 72 causal event timestamps, matched all 24 modeled outputs and matched both stock decoders. [C2H and range writer fit with follow-up models](hevc-av1-1080-native-c2h-range-writer-fit.json)
+
 ## AVC to AV1 flat-image replay
 
 The banked-memory AVC image accepted seven distinct native 1080p Constrained Baseline I_PCM IDRs and returned all 27,225 expected 1080p AV1 bytes through PCIe Gen3 ×8 BAR0. The byte-exact oracle decoded to the same visible I420 pixels with dav1d and libaom. The campaign verified restoration of the clocks, SRAM image and farm PCIe state. [Per-picture AVC receipt](physical-avc-av1-bar0.json)
@@ -122,6 +128,8 @@ The single-application-bank native PCIe RTL replay matched both six-picture grou
 The alternate AVC parser and fenced reference alias matched **24 exact outputs** in two 32 Hz groups. Each group alternated six distinct I_PCM IDRs with a canonical 17-byte all-P-skip access unit after each IDR. The P-skip path read the fenced reconstruction and performed zero reconstruction writes. Both stock AV1 decoders matched all outputs. Comparing the same position in successive groups gave **32.000–32.004 fps**. Peak backlog was two, worst release to acknowledgement was **35.927 ms**, and the largest acknowledgement gap was **59.766 ms**. All 24 met 50 ms. The separate 31.25 ms check missed on the twelve IDRs. This profile needs routed timing and board replay. [Alternating AVC IDR and P-skip model](avc-av1-1080-native-p-skip-rtl.json)
 
 The matching host scheduler separately verified the 96- and 19,200-picture captures in a mock. It allows a P-skip upload at release and waits for the preceding IDR fence before submitting the P-skip descriptor. Both mocks met 50 ms, with a **35.647 ms** maximum and a peak backlog of two. The long mock drained at every minute boundary. The exact module compiled against the farm kernel, and faults suppressed submission or acknowledgement as appropriate. [Mixed AVC host mock and kernel build](avc-av1-1080-p-skip-paced-mock.json)
+
+The timing sibling with the Bank A PIO capture, C2H validation and AV1 writer stage preserved all 24 mixed output bytes, frame events and decoder results in the matched native comparison. The 12-output all-IDR replay and all eight PIO word lanes passed. Three fault cases verified zero publication for failed work. [AVC to AV1 timing sibling](avc-av1-1080-p-skip-timing-cuts-rtl.json)
 
 ## Retimed ProRes replay
 
@@ -176,6 +184,10 @@ The same fitted SOF rejected the same DDR data register on the same first access
 
 The registered 16-entry follow-up matched the modeled codec replay with **30.552 ms** worst fenced service and all 487 modeled PIO upload words. The fitted board image again booted persona 8, then BAR0 rejected DDR data register `0x72` during the first 1,945-byte access unit before frame submission. It returned zero encoded outputs. The board restored its original clock profile, native SRAM image and farm PCIe state. The PHY setup miss improved to **0.426 ns**, and the image still missed Bank A core setup by **5.657 ns** and recovery by **3.169 ns**. [Registered 16-entry board attempt](physical-hevc-avc-1080-registered16-bar0.json)
 
+JTAG with the same registered SOF rejected register `0x72` at **byte 8**. The mailbox still showed DDR address `0x8` and stream status `0x00000301`. The probe stopped before frame submission. The original clocks, SRAM image and PCIe state were verified after the test. [Registered 16-entry JTAG control](physical-hevc-avc-1080-registered16-jtag.json)
+
+A separate JTAG probe set the address before each of 21 input-aperture writes. It recorded **12 accepted writes and nine rejections** across six byte lanes. The same lane-2 word `0x40010000` passed at byte 40 and was rejected at bytes 8 and 104. All rejected writes held the DDR cursor and stream status `0x00000301`. The campaign submitted zero frames and verified restoration. [Registered 16-entry JTAG word probe](physical-hevc-avc-1080-registered16-jtag-words.json)
+
 The four-sample PCM path preserved six exact joined HEVC inputs for each of the AVC and HEVC outputs. Worst modeled submit-to-fence time fell from **51.887 to 33.974 ms** with direct AXI memory responses. In the separate native HEVC → AVC model, raising decoder and native write-batch credits to 16 reduced worst service from **75.817 to 48.083 ms**. Raising packed egress write credits to 16 reduced it again to **40.814 ms**. All six native-model frames still exceeded 31.25 ms. The fault tests verified ordered drain and exact output after reset. [Matched packed HEVC PCM models](hevc-pcm-1080-packed-credits-rtl.json)
 
 Overlapping adjacent coding-unit reads, doubling the supported decoder output word to 16 bytes, and reserving 16 reference lines across four ordered bursts reduced the worst native modeled service to **29.562 ms for AVC** and **29.561 ms for HEVC**. Each route matched all six access units across two distinct source reconstructions, with no modeled interval above 31.25 ms. The AVC capture matched FFmpeg, and the HEVC capture matched both FFmpeg and libde265. The tests used preloaded descriptors, a single modeled 256-bit DDR Bank A and 125/200 MHz clocks. Reference faults and output write faults drained without releasing corrupt output and restarted on the exact input. Routed timing and board replays remain open for these variants. [Matched reference-prefetch models](hevc-pcm-1080-reference-prefetch-rtl.json)
@@ -204,7 +216,7 @@ The single-application-bank duplex image assembled with **−1.219 ns** worst se
 
 The 16-sample ProRes → AV1 candidate assembled with **−1.143 ns** Bank A setup from the DDR return owner to the BAR0 response register, **−0.452 ns** PCIe setup from C2H length to terminal status, and **−0.203 ns** codec setup in the entropy reader. The remaining four timing checks passed. [16-sample ProRes to AV1 fit](prores-av1-1080-native-p16-fit.json)
 
-The follow-up combines a full-width Bank A PIO capture, a C2H validation cycle, and a ProRes DC-prefix change. Its twelve-picture high-detail 40 Hz model matched every recorded frame event and both independent AV1 reconstructions. It delivered **39.950 fps** with a **46.026 ms** maximum release-to-fetch interval and zero 50 ms misses. The board test requires the routed image. [16-sample ProRes timing changes and 40 Hz model](prores-av1-1080-native-p16-c2h-dc-rtl.json)
+The follow-up combines a full-width Bank A PIO capture, a C2H validation cycle, and a ProRes DC-prefix change. Its twelve-picture high-detail 40 Hz model matched every recorded frame event and both independent AV1 reconstructions. It delivered **39.950 fps** with a **46.026 ms** maximum release-to-fetch interval and zero 50 ms misses. The fitted image still missed Bank A arbitration by **0.983 ns**, codec setup by **0.619 ns**, and PCIe transmit-ready setup by **0.401 ns**. [16-sample ProRes timing changes and 40 Hz model](prores-av1-1080-native-p16-c2h-dc-rtl.json) · [Routed ProRes follow-up](prores-av1-1080-native-p16-c2h-dc-fit.json)
 
 A separate C2H RTL test checked 131,109 bytes through the EMIF read bridge with modeled memory responses. Four-beat DDR reads reduced the request count from 4,098 to 1,025 and increased modeled transfer rate from 97.94 to 342.64 MB/s with 300 ns read return latency. The test checked exact byte enables, guard bytes and an ordered final marker. The larger transfer uses an experimental lease-size parameter. [Burst transfer model](native-c2h-burst-rtl.json)
 
@@ -236,6 +248,8 @@ Four 1080p PCM routes now meet the **50 ms** budget in causal native PCIe and DD
 | AVC → HEVC | 6 | 31.925 | 43.063 ms | 0 |
 
 Both AVC-input PCM models also replayed the six original pictures followed by six higher-detail camera crops. Each matched 12 outputs, delivered **31.966 fps**, met all 50 ms deadlines and drained both slots. Worst latency was **43.061 ms** for AVC output and **43.065 ms** for HEVC output. The higher-detail crop's mean adjacent-luma difference was about **70%** above the held-out group's. Both matching kernel diagnostics compiled on the farm. The active 1080p AVC parsers returned `0x20` with zero provisional pixels on a valid 17-byte P-skip access unit. They decoded the surrounding I_PCM IDRs exactly. [Mixed AVC-input models and parser-profile check](avc-pcm-1080-native-mixed-rtl.json)
+
+The timing siblings with registered Bank A and PCIe read responses each matched the same 12 mixed-camera outputs at about **31.960 fps**. Worst release-to-host latency was **43.093 ms** for AVC and **43.098 ms** for HEVC. The stock decoders matched, both replays met 50 ms, and peak backlog was two. Each injected write error fenced zero bytes, drained outstanding writes and permitted exact same-parity retry. [Paired AVC-input timing siblings](avc-pcm-1080-native-read-cuts-rtl.json)
 
 ## Two-slot ProRes to AV1 pacing model
 

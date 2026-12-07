@@ -1,0 +1,83 @@
+{
+  "scope": "Physical 1080p HEVC to AVC diagnostic with registered 16-entry native EMIF",
+  "hardware_run": true,
+  "base_id": "b71c8cd0ea5a1288c37e07c8f886bb33193a9e9ad3a4e555cd9139c3bd2e2d6d",
+  "preparation_sha256": "d45657baa1adb75452d4fe7c499ae5a415c696db0860eabfcf00616beabe8860",
+  "source_seal_sha256": "61e80aa6845ebe5b9d4c84f215d1a4e56b708899b7d6b3de9949f629f3c1b0a3",
+  "image_sha256": "cf6b2cca527cbd9a8a1eb3e86666a29cd91c0e4b036806a00e07e8b8676bdbcf",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "4e51cfa91b6653f3f2d03e69585cd5475ff4977d6789a4dbfc175d2b411ff8a7",
+  "sta_summary_sha256": "7bed05b9afed6b52d1191d01b82bceb83eb4ec858a79e2c2030ca13030b5bdf1",
+  "sta_report_sha256": "cd5e8ae8d4ebee1079366b9d20b36822a0c9463321c3076669567945fcfd5ce3",
+  "worst_by_check": {
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -5.657,
+      "total_negative_slack_ns": -179735.541,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Hold": {
+      "clock": "clk_125m",
+      "slack_ns": -1.073,
+      "total_negative_slack_ns": -152.015,
+      "corner": "Slow 900mV 0C Model"
+    },
+    "Recovery": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -3.169,
+      "total_negative_slack_ns": -51.468,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Removal": {
+      "clock": "~ALTERA_CLKUSR~",
+      "slack_ns": 0.157,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "slack_ns": 0.124,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "fit_receipt_sha256": "6417ac18b0876bde91db9c5f351ad8aa1136c1c91c41b648b6a324dc13fb6a3a",
+  "routed_timing_pass": false,
+  "bus_master_enabled": false,
+  "output_size": [
+    1920,
+    1080
+  ],
+  "fixture_manifest_sha256": "6f5b1ba6a67a9331cecddd8aa7b3d42845963eb9af534d98bd157d5a37b5e871",
+  "transport": "JTAG PIO",
+  "persona_id": 8,
+  "generation": 1,
+  "first_access_unit": {
+    "pts": 0,
+    "random_access": true,
+    "keyframe": true,
+    "input_bytes": 1945,
+    "input_sha256": "09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055",
+    "output_bytes": 3149811,
+    "output_sha256": "6c71b17c3c085697afecd69d5e5c2d6a18110e3f2b4a710e3cffe9ed78e29e05"
+  },
+  "campaign_log_sha256": "3207903ca50014d300533841e36e791fa287fe55b2091c3975d35643a8a0275c",
+  "restore": {
+    "clocks": true,
+    "sram_sha256": "09e36359a15b78931f86d10afa7df67ea8441f85c68e274f9e423f3d15454c67",
+    "gen3_x8_samples": 30,
+    "farm_preflight_equal": true,
+    "sfp_good_samples_per_link": 50
+  },
+  "requested_output_prefixes": 1,
+  "exact_outputs": 0,
+  "failure": {
+    "phase": "compressed access unit upload",
+    "csr": "0x72",
+    "result": "HawkEye mailbox rejected register 0x72",
+    "byte_offset": 8,
+    "ddr_address": "0x0000000000000008",
+    "stream_status": "0x00000301"
+  }
+}

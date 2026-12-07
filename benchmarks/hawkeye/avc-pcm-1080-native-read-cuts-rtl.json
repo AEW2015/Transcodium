@@ -1,0 +1,117 @@
+{
+  "scope": "P6 and P7 modeled native W16 read-cut replays on the same 12 AVC I_PCM IDRs",
+  "release_period_ns": 31250000,
+  "input_sha256_by_picture": [
+    "5d3fa6eebd8c8060523ad23140b08ac4126cf7330feb766ceac7fef51eeb668f",
+    "1b0618743c261ca83d4ab976e65fe3bfd15f08b4ca793b060d2153bce9931b2e",
+    "c9f1d77c30b406d604a7503d11378b1b76db1658b3e537b892fe1854a3c911c6",
+    "a14be72d9ae88a12301b54f243ca2f73f60bcb51853902f03c8171da09163268",
+    "923c5189630a5c530dde9480c619f7261a840b43c6fc5ef9b1ec7d708ea4eaa8",
+    "541ff295387b0049297de4c4c6dac422c349133de26a2b62ac6882a42f014618",
+    "0e4d307300e36af1e8bbb062bf29b1970287ac205b089007ad2d37d52622479c",
+    "8045a422d0626d1409c45af9b570a8e2aa380708d49ddc56e4245c0d0b70a9dc",
+    "afb84172baa2070ed249b9253c37692103f782d4e1ed4cb6651326aa48c02e8b",
+    "8963628237553d56b93abb6f6bfbdbc117792f11fe5d6f254067ce572daa8836",
+    "899e962d529de11b9e4adf07d017f598d6350f4c2ba21932d995f9d495c1b1f8",
+    "d87febd67938a68c1f37175257b91599ce4f2e4cdbd43398dc774525700c6c93"
+  ],
+  "visible_i420_sha256": "d16a5429c08b130e695b308697fe951f2c869b4adf052dcc487788ad25ac3cf1",
+  "routes": {
+    "6": {
+      "base_id": "7dd04ca69bcfc6155deaf47bb99600fce00f3f0607281bf367cde65d8e0284d4",
+      "source_seal_sha256": "4a93eed0a88a4e28893a53c083a5ff87625909526a48ef333e4b083e9890639f",
+      "mixed_receipt_sha256": "61ebacb48f75f71aec739446175c75cf3c5a1cb6ce225edeabec57b1e5966738",
+      "fault_receipt_sha256": "a2668862582c9d46637a8a7b258b2411c54d2db019ea3a04918a19bfbddefc19",
+      "mixed_model_sha256": {
+        "board_tb.sv": "f7486037f82a242730ba901fc32de626e31522f3ac96243b4e215f8e341f1799",
+        "bank_a_model.sv": "88d98c0098f5f3f48455b6fd92b2fb3b011cf25cd934cabc366003e1f870a892",
+        "ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a6b0fc61b38285c6",
+        "fixed_avc_fixture.svh": "2e9c92cea6fe7c0c678fe2496bcb5e0393abfe51f4e7cbb0a63a3190ac154475"
+      },
+      "fault_model_sha256": {
+        "board_tb.sv": "fe7797880152f31b20dc00ee10a40c6b127768fe9a0ba73053ef17b97fafe9c9",
+        "bank_a_model.sv": "88d98c0098f5f3f48455b6fd92b2fb3b011cf25cd934cabc366003e1f870a892",
+        "ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a6b0fc61b38285c6",
+        "fixed_avc_fixture.svh": "2e9c92cea6fe7c0c678fe2496bcb5e0393abfe51f4e7cbb0a63a3190ac154475"
+      },
+      "capture_sha256": "3a0e5ca7c1eb90f3689d20a7c88833c69937ffd88c16d00f0b0116cb99e1d4f1",
+      "worst_release_to_host_ns": 43092884,
+      "first_to_last_fps": 31.960401272019322,
+      "peak_due_backlog": 2,
+      "misses_50ms": 0,
+      "groups": {
+        "held-out": {
+          "exact_pictures": 6,
+          "peak_due_backlog": 2,
+          "worst_release_to_host_ns": 43092884,
+          "misses_50ms": 0,
+          "first_to_last_fps": 31.78697417605874
+        },
+        "higher-detail-camera-crop": {
+          "exact_pictures": 6,
+          "peak_due_backlog": 2,
+          "worst_release_to_host_ns": 43082292,
+          "misses_50ms": 0,
+          "first_to_last_fps": 32.12493216499324
+        }
+      },
+      "terminal_fault": {
+        "status": 162,
+        "bytes": 0,
+        "writer_pairs": 42,
+        "writer_bad_debt": 9,
+        "ns": 34680832
+      },
+      "retry_capture_sha256": "af359ac8787b7d855e40cb7652f11153f121f3c17154e40828d60b89a2c2d586"
+    },
+    "7": {
+      "base_id": "18b26749eb03298ab65d77e86199a64f2b280bfeb865631cb968a6d3a6980b1f",
+      "source_seal_sha256": "24bcf795dcae2c04fe2f4038462a49a4dc383748275c88195dea8133b60810d3",
+      "mixed_receipt_sha256": "1bf2619cab517ef55a4db3914103b1af05129de3a2f3e2c7f8fce01b8dcbd637",
+      "fault_receipt_sha256": "d2cf1ce87a57d92ce43a4903da968f6f5ccd0ced79aacc3c72ed9bac2f940117",
+      "mixed_model_sha256": {
+        "board_tb.sv": "2794c9d3f64d9a6f3cf7a859d4c3916a19a8f081df49a7ad528aceda3eff3f16",
+        "bank_a_model.sv": "88d98c0098f5f3f48455b6fd92b2fb3b011cf25cd934cabc366003e1f870a892",
+        "ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a6b0fc61b38285c6",
+        "fixed_avc_fixture.svh": "05185bf6e00d5878945e1054015949c070c7590610097f40cb97eca9f9f79304"
+      },
+      "fault_model_sha256": {
+        "board_tb.sv": "f8a56baddfb473b48e4f4771f8f0770ab8d928cd59a8adc63e07821dc0091273",
+        "bank_a_model.sv": "88d98c0098f5f3f48455b6fd92b2fb3b011cf25cd934cabc366003e1f870a892",
+        "ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a6b0fc61b38285c6",
+        "fixed_avc_fixture.svh": "05185bf6e00d5878945e1054015949c070c7590610097f40cb97eca9f9f79304"
+      },
+      "capture_sha256": "0ab659a23c10379874597e2418c0975958f06175b08fda04a548b8c6bab7b153",
+      "worst_release_to_host_ns": 43098004,
+      "first_to_last_fps": 31.959546976791884,
+      "peak_due_backlog": 2,
+      "misses_50ms": 0,
+      "groups": {
+        "held-out": {
+          "exact_pictures": 6,
+          "peak_due_backlog": 2,
+          "worst_release_to_host_ns": 43086116,
+          "misses_50ms": 0,
+          "first_to_last_fps": 31.78911477640452
+        },
+        "higher-detail-camera-crop": {
+          "exact_pictures": 6,
+          "peak_due_backlog": 2,
+          "worst_release_to_host_ns": 43098004,
+          "misses_50ms": 0,
+          "first_to_last_fps": 32.122947523541754
+        }
+      },
+      "terminal_fault": {
+        "status": 162,
+        "bytes": 0,
+        "writer_pairs": 42,
+        "writer_bad_debt": 9,
+        "ns": 34680832
+      },
+      "retry_capture_sha256": "8be701b5dabcb23520dd4def5089c1e3491b09bfdbfa45ff1accc7be50a1ef26"
+    }
+  },
+  "exact_paired_result_sha256": "fedcf5b74530a1b200bf959d62c193991e64176198622348e048ab7e19f916f4",
+  "board_measured": false
+}
