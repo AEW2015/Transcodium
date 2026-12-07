@@ -1,0 +1,258 @@
+{
+  "scope": "Isolated HawkEye RTL simulations with the first two untouched Blackmagic ProRes LT packets. Software surfaces were used only for comparison.",
+  "physical_hardware": false,
+  "source": {
+    "codec": "ProRes 422 LT",
+    "container_tag": "apcs",
+    "geometry": [
+      3840,
+      2160
+    ],
+    "display_rate": "30000/1001",
+    "pixel_format": "yuv422p10le"
+  },
+  "scaled_output": {
+    "geometry": [
+      1920,
+      1080
+    ],
+    "pixel_format": "nv12"
+  },
+  "fixture": {
+    "clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+    "demuxed_packet_sha256": "5b66a01d1acd420be4ed4307f5df8811db2dbd4701b9acace8330cffbcd54675",
+    "uhd_reference_sha256": "6c5a061d5b4cc7319d17581b29e949972e795de629d926ed145938f215ea1b2e",
+    "hd_reference_sha256": "c78e0c32dad876fbd40bffe81d81a9dcf6c7feec9c7111f6f4870580c7f2c2e9",
+    "frames": [
+      {
+        "frame": 0,
+        "packet_sha256": "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+        "offset": 0,
+        "bytes": 1722088,
+        "scaled_reference_sha256": "6ea0426fe597eafb096437cf8c3ce6ce049a816762da51cedbf00416f8b9ba1f"
+      },
+      {
+        "frame": 1,
+        "packet_sha256": "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+        "offset": 1722088,
+        "bytes": 1722116,
+        "scaled_reference_sha256": "bf3bdd8c06185894143dda8df19c02a49aede8a85bc0f6dc99ce994c955f16eb"
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "scope": "HawkEye 10-bit ProRes decoder RTL",
+      "route_recipe": "prores-av1-1080p-native-write-range-v6",
+      "route_manifest_sha256": "a5f38a496fddfb2db9c1a80e0f099e687821a04a06fe79744534e31e2544d5b0",
+      "fixture_sha256": "f9c25e9ae5e0843d508b22f830c0aaba789ea1dc20ef2925ec9a13c1041b7829",
+      "frames": 2,
+      "software_reference_only": true,
+      "rtl_sha256": {
+        "prores_uhd_parser.sv": "956eedffd7956b7036976c96d7b8f680ad5cd459da09022f26cf22753f32c9a1",
+        "prores_coefficients.sv": "a41c3540051caf99eb7e5c9a4f0545e867ced67944c44a7ad1b59008d85944a4",
+        "prores_idct8_1d.sv": "ab4e50241b9c34a462a5fda52e2343643bb8ddb8201e87ba4f4cfb0fc3c7f40f",
+        "prores_idct8x8.sv": "14947500dd6e5f67a04e24cdf4ec284937d942a67e2d70cb3c40ce9e1673ef82",
+        "prores_plane_decode.sv": "fbeb2eaa3fec6d1059668258eddb14035137497abaf56ccbc39f9fbe043f0c25",
+        "prores_frame_decode_worker.sv": "4421b9e18bffc80a41d895aa1fcf83a876effca70388df990d01b3b51a0c7c79",
+        "prores_frame_decode.sv": "a8980e252560b29ab2ef9caae06101e828f701e79ce531c813cae2e94acf5504"
+      },
+      "testbench_sha256": "cd7168aad7326c4692cde966b88f80e45d1783cc5bd90d53bb27eebcee626aa5",
+      "observations": [
+        {
+          "memory_stalls": false,
+          "frame": "blackmagic_lt_0",
+          "completion_status": 0,
+          "exact_samples": 16588800,
+          "cycles": 2084862,
+          "memory_reads": 236885,
+          "memory_bytes": 1747395,
+          "read_request_wait_cycles": 0,
+          "read_response_wait_cycles": 0,
+          "pixel_output_wait_cycles": 0
+        },
+        {
+          "memory_stalls": false,
+          "frame": "blackmagic_lt_1",
+          "completion_status": 0,
+          "exact_samples": 16588800,
+          "cycles": 2083117,
+          "memory_reads": 236934,
+          "memory_bytes": 1747429,
+          "read_request_wait_cycles": 0,
+          "read_response_wait_cycles": 0,
+          "pixel_output_wait_cycles": 0
+        },
+        {
+          "memory_stalls": true,
+          "frame": "blackmagic_lt_0",
+          "completion_status": 0,
+          "exact_samples": 16588800,
+          "cycles": 2288814,
+          "memory_reads": 236885,
+          "memory_bytes": 1747395,
+          "read_request_wait_cycles": 33770,
+          "read_response_wait_cycles": 237077,
+          "pixel_output_wait_cycles": 207522
+        },
+        {
+          "memory_stalls": true,
+          "frame": "blackmagic_lt_1",
+          "completion_status": 0,
+          "exact_samples": 16588800,
+          "cycles": 2289152,
+          "memory_reads": 236934,
+          "memory_bytes": 1747429,
+          "read_request_wait_cycles": 33571,
+          "read_response_wait_cycles": 236084,
+          "pixel_output_wait_cycles": 207708
+        }
+      ],
+      "capture_sha256": null
+    },
+    {
+      "scope": "joined HawkEye ProRes decode and scaler RTL",
+      "route_recipe": "prores-av1-1080p-native-write-range-v6",
+      "route_manifest_sha256": "a5f38a496fddfb2db9c1a80e0f099e687821a04a06fe79744534e31e2544d5b0",
+      "fixture_sha256": "f9c25e9ae5e0843d508b22f830c0aaba789ea1dc20ef2925ec9a13c1041b7829",
+      "frames": 2,
+      "software_reference_only": true,
+      "rtl_sha256": {
+        "prores_uhd_parser.sv": "956eedffd7956b7036976c96d7b8f680ad5cd459da09022f26cf22753f32c9a1",
+        "prores_coefficients.sv": "a41c3540051caf99eb7e5c9a4f0545e867ced67944c44a7ad1b59008d85944a4",
+        "prores_idct8_1d.sv": "ab4e50241b9c34a462a5fda52e2343643bb8ddb8201e87ba4f4cfb0fc3c7f40f",
+        "prores_idct8x8.sv": "14947500dd6e5f67a04e24cdf4ec284937d942a67e2d70cb3c40ce9e1673ef82",
+        "prores_plane_decode.sv": "fbeb2eaa3fec6d1059668258eddb14035137497abaf56ccbc39f9fbe043f0c25",
+        "prores_frame_decode_worker.sv": "4421b9e18bffc80a41d895aa1fcf83a876effca70388df990d01b3b51a0c7c79",
+        "prores_frame_decode.sv": "a8980e252560b29ab2ef9caae06101e828f701e79ce531c813cae2e94acf5504",
+        "prores_nv12.sv": "b7a8ccf2d962da9c359518273a6f99bc4ec49b43ed20dfa44f6a0135e0e8d99a",
+        "prores_half_nv12_columns.sv": "ca0b874d9482ba75c163525e14a91a2acaa1c0e968872f9278e5e18371a94ed2",
+        "prores_frame_half_nv12.sv": "d98461252bc7837c49ff04d85e0d0a0f3972aeff9051a2cae2e79aa15429c804"
+      },
+      "testbench_sha256": "cd7168aad7326c4692cde966b88f80e45d1783cc5bd90d53bb27eebcee626aa5",
+      "observations": [
+        {
+          "memory_stalls": false,
+          "frame": "blackmagic_lt_0",
+          "completion_status": 0,
+          "exact_samples": 3110400,
+          "cycles": 2084863,
+          "memory_reads": 236885,
+          "memory_bytes": 1747395,
+          "read_request_wait_cycles": 0,
+          "read_response_wait_cycles": 0,
+          "pixel_output_wait_cycles": 0
+        },
+        {
+          "memory_stalls": false,
+          "frame": "blackmagic_lt_1",
+          "completion_status": 0,
+          "exact_samples": 3110400,
+          "cycles": 2083118,
+          "memory_reads": 236934,
+          "memory_bytes": 1747429,
+          "read_request_wait_cycles": 0,
+          "read_response_wait_cycles": 0,
+          "pixel_output_wait_cycles": 0
+        },
+        {
+          "memory_stalls": true,
+          "frame": "blackmagic_lt_0",
+          "completion_status": 0,
+          "exact_samples": 3110400,
+          "cycles": 2185082,
+          "memory_reads": 236885,
+          "memory_bytes": 1747395,
+          "read_request_wait_cycles": 33899,
+          "read_response_wait_cycles": 237221,
+          "pixel_output_wait_cycles": 103825
+        },
+        {
+          "memory_stalls": true,
+          "frame": "blackmagic_lt_1",
+          "completion_status": 0,
+          "exact_samples": 3110400,
+          "cycles": 2185342,
+          "memory_reads": 236934,
+          "memory_bytes": 1747429,
+          "read_request_wait_cycles": 33652,
+          "read_response_wait_cycles": 236306,
+          "pixel_output_wait_cycles": 103893
+        }
+      ],
+      "capture_sha256": "c78e0c32dad876fbd40bffe81d81a9dcf6c7feec9c7111f6f4870580c7f2c2e9"
+    },
+    {
+      "scope": "joined HawkEye ProRes decode and scaler RTL",
+      "route_recipe": "prores-hevc-1080p-native-duplex",
+      "route_manifest_sha256": "751bdc648399974b9b72498a26c3cfb695908e32c4f4dc21a8b20b6bb707961a",
+      "fixture_sha256": "f9c25e9ae5e0843d508b22f830c0aaba789ea1dc20ef2925ec9a13c1041b7829",
+      "frames": 2,
+      "software_reference_only": true,
+      "rtl_sha256": {
+        "prores_uhd_parser.sv": "956eedffd7956b7036976c96d7b8f680ad5cd459da09022f26cf22753f32c9a1",
+        "prores_coefficients.sv": "9d4f5bbe2efdf0ff0308700ae6d46decf0d5abad33c371dfba7b6a4fafc8c367",
+        "prores_idct8_1d.sv": "ab4e50241b9c34a462a5fda52e2343643bb8ddb8201e87ba4f4cfb0fc3c7f40f",
+        "prores_idct8x8.sv": "14947500dd6e5f67a04e24cdf4ec284937d942a67e2d70cb3c40ce9e1673ef82",
+        "prores_plane_decode.sv": "fbeb2eaa3fec6d1059668258eddb14035137497abaf56ccbc39f9fbe043f0c25",
+        "prores_frame_decode_worker.sv": "4421b9e18bffc80a41d895aa1fcf83a876effca70388df990d01b3b51a0c7c79",
+        "prores_frame_decode.sv": "a8980e252560b29ab2ef9caae06101e828f701e79ce531c813cae2e94acf5504",
+        "prores_nv12.sv": "b7a8ccf2d962da9c359518273a6f99bc4ec49b43ed20dfa44f6a0135e0e8d99a",
+        "prores_half_nv12_columns.sv": "ca0b874d9482ba75c163525e14a91a2acaa1c0e968872f9278e5e18371a94ed2",
+        "prores_frame_half_nv12.sv": "d98461252bc7837c49ff04d85e0d0a0f3972aeff9051a2cae2e79aa15429c804"
+      },
+      "testbench_sha256": "cd7168aad7326c4692cde966b88f80e45d1783cc5bd90d53bb27eebcee626aa5",
+      "observations": [
+        {
+          "memory_stalls": false,
+          "frame": "blackmagic_lt_0",
+          "completion_status": 0,
+          "exact_samples": 3110400,
+          "cycles": 2084863,
+          "memory_reads": 236885,
+          "memory_bytes": 1747395,
+          "read_request_wait_cycles": 0,
+          "read_response_wait_cycles": 0,
+          "pixel_output_wait_cycles": 0
+        },
+        {
+          "memory_stalls": false,
+          "frame": "blackmagic_lt_1",
+          "completion_status": 0,
+          "exact_samples": 3110400,
+          "cycles": 2083118,
+          "memory_reads": 236934,
+          "memory_bytes": 1747429,
+          "read_request_wait_cycles": 0,
+          "read_response_wait_cycles": 0,
+          "pixel_output_wait_cycles": 0
+        },
+        {
+          "memory_stalls": true,
+          "frame": "blackmagic_lt_0",
+          "completion_status": 0,
+          "exact_samples": 3110400,
+          "cycles": 2185082,
+          "memory_reads": 236885,
+          "memory_bytes": 1747395,
+          "read_request_wait_cycles": 33899,
+          "read_response_wait_cycles": 237221,
+          "pixel_output_wait_cycles": 103825
+        },
+        {
+          "memory_stalls": true,
+          "frame": "blackmagic_lt_1",
+          "completion_status": 0,
+          "exact_samples": 3110400,
+          "cycles": 2185342,
+          "memory_reads": 236934,
+          "memory_bytes": 1747429,
+          "read_request_wait_cycles": 33652,
+          "read_response_wait_cycles": 236306,
+          "pixel_output_wait_cycles": 103893
+        }
+      ],
+      "capture_sha256": "c78e0c32dad876fbd40bffe81d81a9dcf6c7feec9c7111f6f4870580c7f2c2e9"
+    }
+  ]
+}

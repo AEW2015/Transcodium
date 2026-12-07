@@ -12,6 +12,7 @@ Add `--assets "$ASSETS"` and provide Verilator to run the exact fitted P1 PIO-of
 | --- | --- | --- |
 | First- and second-generation P8 diagnostic | [P8 RTL replay and transcript comparator](p8-first-au/README.md) | Exact 1,945-byte synthetic fixture, 487 host writes, 61 codec reads, and duplicate, wrong-mask and wrong-address cases |
 | ProRes → AV1 native model | [P1 40 Hz PIO-offer replay](p1-native-replay/README.md) | Exact board source, 24 pictures, 72 recorded events and two AV1 decoders with locally supplied fixtures |
+| Original Blackmagic ProRes LT UHD ingest | [Decoder, FPGA scaler and board-top RTL replay](prores-lt-functional/README.md) | Original camera packets, exact scaler samples, 1080p AV1 and HEVC output and a modeled 32 Hz release schedule |
 | 1080p and UHD HEVC → AV1 native models | [Full-board HEVC RTL replay and capture scorer](hevc-native-replay/README.md) | Exact 24-picture synthetic GOP inputs and output oracles, timestamp checks and independent AV1 decoding |
 | 1080p HEVC → AVC and HEVC native models | [Registered Bank A row replay](hevc-pcm-native-replay/README.md) | Exact 24-picture PCM outputs, matched DDR and PCIe timing boundaries, and stock decode against pinned local PCM oracles |
 | ProRes → AVC native model | [Mixed-camera and fault replays](p3-native-replay/README.md) | Byte-exact mixed outputs and same-slot recovery with locally supplied, checked camera fixtures |
@@ -25,6 +26,15 @@ Add `--assets "$ASSETS"` and provide Verilator to run the exact fitted P1 PIO-of
 | ProRes → AV1 40 Hz host | [Stretch cadence and farm protocol tests](stretch40/README.md) | Restored-state handling, timing gate, immutable capture checks and archived fixture replay |
 | Linux native DMA module | [Source profile preparation](../transcoder/bench/native_dma/profiles/README.md) | Hash-checked module C sources and firmware identity |
 | Decoded output quality | [PSNR, SSIM and VMAF scorer](score_output_quality.py) and [HEVC baseline replay](run_hevc_quality_baseline.py) | Matched 1080p, 1440p and UHD I420 pairs, frame-level scores, playback bitrate and regression checks |
+
+## Original camera playback
+
+The Blackmagic native capture verifier checks the entire pacing journal and retains one encoded group. Its receipt maps each sequence back to the original packet PTS, DTS, and duration. Use the mux command to package the first occurrence of each retained picture at the camera's 30000/1001 cadence. It stream-copies the encoded video and checks every resulting MP4 packet timestamp. [Native capture verifier](../transcoder/bench/verify_prores_camera_native.py) · [ProRes LT fixture and model commands](prores-lt-functional/README.md)
+
+```sh
+python3 "$REPO/loadouts/hawkeye/transcoder/bench/mux_prores_camera_output.py" \
+  "$CAPTURE_RECEIPT" "$RETAINED_GROUP" "$DEMO_MP4" --ffmpeg "$FFMPEG" --ffprobe "$FFPROBE"
+```
 
 ## Decoded output quality
 

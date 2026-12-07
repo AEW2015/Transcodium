@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+from runpy import run_path
 import shlex
 import shutil
 import subprocess
@@ -165,10 +166,16 @@ def project_arguments(project, recipe, profile):
     require(manifest["base_id"] == profile.base_id and manifest["boot_persona_id"] == profile.persona and
             manifest["project"] == PROJECT, f"use the pinned {profile.recipe} recipe")
     template = f"{PROJECT}.qsf.in"
+    template_path = recipe / template
+    if template in manifest.get("shared_files", {}):
+        prepare = run_path(str(RECIPES / "prepare.py"))
+        common_manifest = prepare["RECIPE"] / "manifest.json"
+        common = json.loads(checked(common_manifest, manifest["base_manifest_sha256"]).read_bytes())
+        template_path = prepare["checked_sources"](recipe, manifest, common)[template]
     sources = manifest["source_files"]
     for name, checksum in sources.items():
-        checked((recipe if name == template else project) / name, checksum)
-    original = list(compile_rows(recipe / template))
+        checked(template_path if name == template else project / name, checksum)
+    original = list(compile_rows(template_path))
     prepared = list(compile_rows(project / f"{PROJECT}.qsf"))
     require(len(original) == len(prepared), "prepared QSF compile assignments differ")
     for (expected_kind, expected), (kind, value) in zip(original, prepared, strict=True):
