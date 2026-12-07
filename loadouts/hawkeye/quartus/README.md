@@ -1,6 +1,6 @@
-# HawkEye 1080p ProRes to PCM projects
+# HawkEye 1080p diagnostic projects
 
-The two standalone 1080p ProRes 422 Standard transcoders exercised on HawkEye PCB 5B23 share the host mailbox, DDR adapters and Quartus assignments. The default HEVC I_PCM recipe pins the device, base ID, common source files and external Quartus assets. The AVC I_PCM recipe pins the shared manifest and supplies the board top, PCM persona and PCM memory wrapper used on the board. [HEVC manifest](prores-hevc-1080p/manifest.json) · [AVC manifest](prores-avc-1080p/manifest.json)
+Four 1080p diagnostic projects exercised on HawkEye PCB 5B23 share the host mailbox, DDR adapters and board support. The manifests pin the common sources, route-specific RTL, external Quartus assets and original fitted image for each route. [ProRes to HEVC manifest](prores-hevc-1080p/manifest.json) · [ProRes to AVC manifest](prores-avc-1080p/manifest.json) · [ProRes to AV1 manifest](prores-av1-1080p/manifest.json) · [HEVC to AV1 manifest](hevc-av1-1080p/manifest.json)
 
 Generate the board support projects with Quartus Prime Pro 26.3 build 114 and the pinned HawkEye submodule.
 
@@ -21,22 +21,26 @@ Create an asset directory with symlinks named as shown below. Point each QIP sym
 | `memory_ref_iopll.qip`, `ed_bank_a_bank_b_emif.qip`, `ed_synth_bank_b_emif.qip` | Dual-bank DDR4-1600 project |
 | `altera_reset_synchronizer.v`, `altera_std_synchronizer_nocut.v` | Matching Quartus simulation support sources |
 
-Run the preparation script with Python 3.11 or newer. It checks every configured source digest before writing a fresh project directory. Select the AVC profile explicitly and use separate output directories for the two routes.
+Run the preparation script with Python 3.11 or newer. It checks every configured source digest before writing a fresh project directory. The default profile is `prores-hevc-1080p`. Use a separate output directory for each profile.
 
 ```sh
 python3 prepare.py "$ASSET_DIRECTORY" "$HEVC_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-avc-1080p "$ASSET_DIRECTORY" "$AVC_BUILD_DIRECTORY"
+python3 prepare.py --profile prores-av1-1080p "$ASSET_DIRECTORY" "$PRORES_AV1_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-av1-1080p "$ASSET_DIRECTORY" "$HEVC_AV1_BUILD_DIRECTORY"
 
 # Compile from either generated directory.
 cd "$AVC_BUILD_DIRECTORY"
 quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit
 ```
 
-Both relocated source trees passed board-top elaboration and matched the original assignment order and direct input hashes. The shared recipe also carries two inactive HEVC ROM files in the AVC output directory. Each original fitted image returned six exact held-out pictures.
+All four relocated source trees passed board-top elaboration and matched the original assignment order and direct input hashes. The ProRes to AVC recipe also carries two inactive HEVC ROM files from the common source manifest.
 
-| Original fitted image | Worst setup slack | Worst hold slack |
-| --- | ---: | ---: |
-| [ProRes to HEVC I_PCM](../../../benchmarks/hawkeye/physical-prores-hevc-bar0.json) | −2.948 ns | −1.028 ns |
-| [ProRes to AVC I_PCM](../../../benchmarks/hawkeye/physical-prores-avc-bar0.json) | −2.648 ns | −1.029 ns |
+| Original fitted image | Exact outputs | Worst setup slack | Worst hold slack |
+| --- | ---: | ---: | ---: |
+| [ProRes to HEVC I_PCM](../../../benchmarks/hawkeye/physical-prores-hevc-bar0.json) | 6 | −2.948 ns | −1.028 ns |
+| [ProRes to AVC I_PCM](../../../benchmarks/hawkeye/physical-prores-avc-bar0.json) | 6 | −2.648 ns | −1.029 ns |
+| [ProRes to AV1](../../../benchmarks/hawkeye/physical-retimed-bar0.json) | 6 | −0.814 ns | +0.015 ns |
+| [HEVC to AV1](../../../benchmarks/hawkeye/physical-hevc-av1-1080-24-bar0.json) | 24 | −1.995 ns | −1.048 ns |
 
-A new fit from either relocated tree still needs a routed timing report. [Host replay](../README.md) · [Hardware acceptance plan](../../../docs/hawkeye-hardware-demo-plan.md)
+Clean-clone fits still need routed timing reports. [Host replay](../README.md) · [Hardware acceptance plan](../../../docs/hawkeye-hardware-demo-plan.md)
