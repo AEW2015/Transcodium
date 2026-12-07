@@ -29,9 +29,9 @@ two-decoder reconstruction verification on a real board output.
 | JPEG | Baseline lossy 4:2:0 stills | [Baseline grayscale encoder](../../codecs/jpeg/README.md), independent decode and resource measurements |
 | MJPEG | AVI with baseline 4:2:0 JPEG pictures | [Grayscale concatenated JPEG images](../../codecs/jpeg/README.md), independent decode and resource measurements |
 | JPEG-LS | Exact RGB over a still sequence | [8-bit lossless grayscale RTL](../../codecs/jpeg-ls/README.md), independent decode and resource measurements |
-| JPEG 2000 | Reversible RGB stills with OpenJPEG | Transform and code-block RTL open |
-| Motion JPEG 2000 | JPEG 2000 video track with an `mjp2` brand and sample entry | Transform and code-block RTL open |
-| JPEG XS | SVT reference encode and decode using 8-bit 4:2:2 at 4 bpp | ST 2110-22 framer has a JPEG XS payload boundary |
+| JPEG 2000 | Reversible RGB stills with OpenJPEG | [Bit-exact 5/3 lifting kernel](../../codecs/primitives/README.md), code-block and stream RTL open |
+| Motion JPEG 2000 | JPEG 2000 video track with an `mjp2` brand and sample entry | Shared 5/3 lifting kernel, code-block and stream RTL open |
+| JPEG XS | SVT reference encode and decode using 8-bit 4:2:2 at 4 bpp | Shared 5/3 lifting kernel and verified ST 2110-22 payload replay |
 | JPEG XL | Exact RGB and a lossy RGB control | Portable codec RTL open |
 | PNG | Exact 8-bit RGB | [Grayscale/RGB/RGBA PNG RTL](../../codecs/png/README.md), exact external decode and generic synthesis |
 | WebP | Lossy 4:2:0 and exact RGBA controls | Portable codec RTL open |
@@ -41,7 +41,7 @@ two-decoder reconstruction verification on a real board output.
 | DNxHR | DNxHR HQ, 8-bit 4:2:2 | Portable codec RTL open |
 | CineForm | 10-bit 4:2:2 | Portable wavelet codec RTL open |
 | FFV1 | Exact, version 3 with slice CRC | Portable codec RTL open |
-| HuffYUV | Exact 4:2:2 | Portable codec RTL open |
+| HuffYUV | Exact 4:2:2 | [8-bit 4:2:2 portable encoder](../../codecs/huffyuv/README.md), independent AVI decode and resource measurements |
 | UT Video | Exact 4:2:2 | Portable codec RTL open |
 | VC-2 | Lossy 10-bit 4:2:2 profile | Portable wavelet codec RTL open |
 | MPEG-1 | MPEG-1 Video elementary stream | Portable codec RTL open |

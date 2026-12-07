@@ -1,0 +1,913 @@
+{
+  "schema_version": 1,
+  "boundary": "origin-zero symmetric reversible 5/3 line lifting",
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "configurations": [
+    {
+      "input_sample_bits": 10,
+      "coefficient_bits": 12,
+      "directions": [
+        {
+          "direction": "forward",
+          "simulation": {
+            "singleton": {
+              "line_samples": 1,
+              "lines": 17,
+              "stalls": 1,
+              "cycles": 96,
+              "max_line_cycles": 9,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 10,
+              "samples": 17,
+              "sample_mismatches": 0,
+              "input_sha256": "588362086c9dbd9a6eb2e5fe8ffa95d15ae26f221ce862021bd9cc173cf8b860",
+              "output_sha256": "588362086c9dbd9a6eb2e5fe8ffa95d15ae26f221ce862021bd9cc173cf8b860",
+              "samples_per_cycle": 0.177083,
+              "fps_at_assumed_clock": {
+                "100": 1041666.6667,
+                "200": 2083333.3333
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0029,
+                "60": 0.0058,
+                "120": 0.0115
+              }
+            },
+            "pair": {
+              "line_samples": 2,
+              "lines": 31,
+              "stalls": 1,
+              "cycles": 178,
+              "max_line_cycles": 9,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 24,
+              "samples": 62,
+              "sample_mismatches": 0,
+              "input_sha256": "76807ce96f1c6181ddac964a0ae126bb0dff25b9dee5c61cd85efa4223b017e1",
+              "output_sha256": "ced6cefe0848e6b949409649fc4fd65e422cd2924f6e1486f20f939f4a087b9a",
+              "samples_per_cycle": 0.348315,
+              "fps_at_assumed_clock": {
+                "100": 561797.7528,
+                "200": 1123595.5056
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0053,
+                "60": 0.0107,
+                "120": 0.0214
+              }
+            },
+            "odd_three": {
+              "line_samples": 3,
+              "lines": 13,
+              "stalls": 1,
+              "cycles": 89,
+              "max_line_cycles": 12,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 13,
+              "samples": 39,
+              "sample_mismatches": 0,
+              "input_sha256": "aa3827b57d1e100a79d53cf04f0fec1fe2972ef5e6672bc9878363c5cc950a7d",
+              "output_sha256": "c4ba00f4e2d967fa027ee8cdc69e21ee8f3aef28e70c4d4fda2cd94a8530f00a",
+              "samples_per_cycle": 0.438202,
+              "fps_at_assumed_clock": {
+                "100": 1123595.5056,
+                "200": 2247191.0112
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0027,
+                "60": 0.0053,
+                "120": 0.0107
+              }
+            },
+            "odd_seven": {
+              "line_samples": 7,
+              "lines": 19,
+              "stalls": 1,
+              "cycles": 207,
+              "max_line_cycles": 14,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 43,
+              "samples": 133,
+              "sample_mismatches": 0,
+              "input_sha256": "6e8179511435db461de9eee23a542193cb4f5ef11ac3ec71718643dfff438a74",
+              "output_sha256": "76da68397302d1ad3d06fb50a4ff9297afc232881b71c695bbe311c45b1e0674",
+              "samples_per_cycle": 0.642512,
+              "fps_at_assumed_clock": {
+                "100": 483091.7874,
+                "200": 966183.5749
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0062,
+                "60": 0.0124,
+                "120": 0.0248
+              }
+            },
+            "odd_tile": {
+              "line_samples": 61,
+              "lines": 43,
+              "stalls": 1,
+              "cycles": 2624,
+              "max_line_cycles": 65,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 663,
+              "samples": 2623,
+              "sample_mismatches": 0,
+              "input_sha256": "d8605038194141fd7bd400e72a89d6b1f17310960b1fb98757a3179a17f288a8",
+              "output_sha256": "7ff260561deefae1b522b06fb680f61c2fcb55dc56915a4e6e383a73fdb9cd9a",
+              "samples_per_cycle": 0.999619,
+              "fps_at_assumed_clock": {
+                "100": 38109.7561,
+                "200": 76219.5122
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0787,
+                "60": 0.1574,
+                "120": 0.3149
+              }
+            },
+            "wide_line": {
+              "line_samples": 8192,
+              "lines": 5,
+              "stalls": 1,
+              "cycles": 37565,
+              "max_line_cycles": 7514,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 9975,
+              "samples": 40960,
+              "sample_mismatches": 0,
+              "input_sha256": "5506d5ab947c94e9b302f7f9bbd7fdbabf983034055b9325d41421c41340f973",
+              "output_sha256": "6a0292b772b86a4a22a9335fb75bd43c655838f1b51628aec3655f6350d9ea7e",
+              "samples_per_cycle": 1.090377,
+              "fps_at_assumed_clock": {
+                "100": 2662.0524,
+                "200": 5324.1049
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.1269,
+                "60": 2.2539,
+                "120": 4.5078
+              }
+            },
+            "max_line": {
+              "line_samples": 65535,
+              "lines": 1,
+              "stalls": 1,
+              "cycles": 60073,
+              "max_line_cycles": 60073,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 15960,
+              "samples": 65535,
+              "sample_mismatches": 0,
+              "input_sha256": "4f2f84cd571f61c2d2dbac2c5ad81575f6ab96b63133d03b5ee9aadd5dbcd062",
+              "output_sha256": "2ed697f7f6300e5f17a3d3badc7f0e6fd0071ca706bda47ff03fc6384e6f00ac",
+              "samples_per_cycle": 1.090923,
+              "fps_at_assumed_clock": {
+                "100": 1664.6414,
+                "200": 3329.2827
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.8022,
+                "60": 3.6044,
+                "120": 7.2088
+              }
+            },
+            "hd_luma": {
+              "line_samples": 1920,
+              "lines": 1080,
+              "stalls": 0,
+              "cycles": 1040040,
+              "max_line_cycles": 963,
+              "first_result_cycle": 3,
+              "output_stall_cycles": 0,
+              "samples": 2073600,
+              "sample_mismatches": 0,
+              "input_sha256": "9beaa3d7a5771bb675d41d641f635a17dd752d2f59b8cf85f9384969d6514acc",
+              "output_sha256": "b90c29b679cccb4a648cacbac38d9447878aafcd775cd8da67525e3215e2a4b9",
+              "samples_per_cycle": 1.993769,
+              "fps_at_assumed_clock": {
+                "100": 96.1501,
+                "200": 192.3003
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.2012,
+                "60": 62.4024,
+                "120": 124.8048
+              }
+            },
+            "hd_422_chroma": {
+              "line_samples": 960,
+              "lines": 1080,
+              "stalls": 0,
+              "cycles": 521640,
+              "max_line_cycles": 483,
+              "first_result_cycle": 3,
+              "output_stall_cycles": 0,
+              "samples": 1036800,
+              "sample_mismatches": 0,
+              "input_sha256": "4bdc5c6a379134a8fcd81f67fb079fa56a8864bb3d6f5b445738f8350afcf3e6",
+              "output_sha256": "3b65349613dd79c66330ad3efee04dcd68b2a36c305f4796653fd10a3c079be4",
+              "samples_per_cycle": 1.987578,
+              "fps_at_assumed_clock": {
+                "100": 191.7031,
+                "200": 383.4062
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 15.6492,
+                "60": 31.2984,
+                "120": 62.5968
+              }
+            },
+            "odd_stalled_crop": {
+              "line_samples": 1919,
+              "lines": 257,
+              "stalls": 1,
+              "cycles": 453253,
+              "max_line_cycles": 1769,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 120438,
+              "samples": 493183,
+              "sample_mismatches": 0,
+              "input_sha256": "22b8c4f11a72271813ca2b2b297b0f357ba30fecb26598e39e13dc2f8062ef15",
+              "output_sha256": "9723f85f4a8838775b6211fdf1ff59f66e1de462ea411a1cf63fd258f3bfebf3",
+              "samples_per_cycle": 1.088096,
+              "fps_at_assumed_clock": {
+                "100": 220.6273,
+                "200": 441.2547
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 13.5976,
+                "60": 27.1952,
+                "120": 54.3904
+              }
+            }
+          },
+          "generic_synthesis": {
+            "lut4": {
+              "luts": 430,
+              "ff_bits": 86,
+              "longest_lut_path_levels": 19
+            },
+            "lut6": {
+              "luts": 329,
+              "ff_bits": 86,
+              "longest_lut_path_levels": 15
+            }
+          }
+        },
+        {
+          "direction": "inverse",
+          "simulation": {
+            "singleton": {
+              "line_samples": 1,
+              "lines": 17,
+              "stalls": 1,
+              "cycles": 96,
+              "max_line_cycles": 9,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 10,
+              "samples": 17,
+              "sample_mismatches": 0,
+              "input_sha256": "588362086c9dbd9a6eb2e5fe8ffa95d15ae26f221ce862021bd9cc173cf8b860",
+              "output_sha256": "588362086c9dbd9a6eb2e5fe8ffa95d15ae26f221ce862021bd9cc173cf8b860",
+              "samples_per_cycle": 0.177083,
+              "fps_at_assumed_clock": {
+                "100": 1041666.6667,
+                "200": 2083333.3333
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0029,
+                "60": 0.0058,
+                "120": 0.0115
+              }
+            },
+            "pair": {
+              "line_samples": 2,
+              "lines": 31,
+              "stalls": 1,
+              "cycles": 178,
+              "max_line_cycles": 9,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 24,
+              "samples": 62,
+              "sample_mismatches": 0,
+              "input_sha256": "ced6cefe0848e6b949409649fc4fd65e422cd2924f6e1486f20f939f4a087b9a",
+              "output_sha256": "76807ce96f1c6181ddac964a0ae126bb0dff25b9dee5c61cd85efa4223b017e1",
+              "samples_per_cycle": 0.348315,
+              "fps_at_assumed_clock": {
+                "100": 561797.7528,
+                "200": 1123595.5056
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0053,
+                "60": 0.0107,
+                "120": 0.0214
+              }
+            },
+            "odd_three": {
+              "line_samples": 3,
+              "lines": 13,
+              "stalls": 1,
+              "cycles": 89,
+              "max_line_cycles": 12,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 13,
+              "samples": 39,
+              "sample_mismatches": 0,
+              "input_sha256": "c4ba00f4e2d967fa027ee8cdc69e21ee8f3aef28e70c4d4fda2cd94a8530f00a",
+              "output_sha256": "aa3827b57d1e100a79d53cf04f0fec1fe2972ef5e6672bc9878363c5cc950a7d",
+              "samples_per_cycle": 0.438202,
+              "fps_at_assumed_clock": {
+                "100": 1123595.5056,
+                "200": 2247191.0112
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0027,
+                "60": 0.0053,
+                "120": 0.0107
+              }
+            },
+            "odd_seven": {
+              "line_samples": 7,
+              "lines": 19,
+              "stalls": 1,
+              "cycles": 207,
+              "max_line_cycles": 14,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 43,
+              "samples": 133,
+              "sample_mismatches": 0,
+              "input_sha256": "76da68397302d1ad3d06fb50a4ff9297afc232881b71c695bbe311c45b1e0674",
+              "output_sha256": "6e8179511435db461de9eee23a542193cb4f5ef11ac3ec71718643dfff438a74",
+              "samples_per_cycle": 0.642512,
+              "fps_at_assumed_clock": {
+                "100": 483091.7874,
+                "200": 966183.5749
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0062,
+                "60": 0.0124,
+                "120": 0.0248
+              }
+            },
+            "odd_tile": {
+              "line_samples": 61,
+              "lines": 43,
+              "stalls": 1,
+              "cycles": 2624,
+              "max_line_cycles": 65,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 663,
+              "samples": 2623,
+              "sample_mismatches": 0,
+              "input_sha256": "7ff260561deefae1b522b06fb680f61c2fcb55dc56915a4e6e383a73fdb9cd9a",
+              "output_sha256": "d8605038194141fd7bd400e72a89d6b1f17310960b1fb98757a3179a17f288a8",
+              "samples_per_cycle": 0.999619,
+              "fps_at_assumed_clock": {
+                "100": 38109.7561,
+                "200": 76219.5122
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0787,
+                "60": 0.1574,
+                "120": 0.3149
+              }
+            },
+            "wide_line": {
+              "line_samples": 8192,
+              "lines": 5,
+              "stalls": 1,
+              "cycles": 37565,
+              "max_line_cycles": 7514,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 9975,
+              "samples": 40960,
+              "sample_mismatches": 0,
+              "input_sha256": "6a0292b772b86a4a22a9335fb75bd43c655838f1b51628aec3655f6350d9ea7e",
+              "output_sha256": "5506d5ab947c94e9b302f7f9bbd7fdbabf983034055b9325d41421c41340f973",
+              "samples_per_cycle": 1.090377,
+              "fps_at_assumed_clock": {
+                "100": 2662.0524,
+                "200": 5324.1049
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.1269,
+                "60": 2.2539,
+                "120": 4.5078
+              }
+            },
+            "max_line": {
+              "line_samples": 65535,
+              "lines": 1,
+              "stalls": 1,
+              "cycles": 60073,
+              "max_line_cycles": 60073,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 15960,
+              "samples": 65535,
+              "sample_mismatches": 0,
+              "input_sha256": "2ed697f7f6300e5f17a3d3badc7f0e6fd0071ca706bda47ff03fc6384e6f00ac",
+              "output_sha256": "4f2f84cd571f61c2d2dbac2c5ad81575f6ab96b63133d03b5ee9aadd5dbcd062",
+              "samples_per_cycle": 1.090923,
+              "fps_at_assumed_clock": {
+                "100": 1664.6414,
+                "200": 3329.2827
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.8022,
+                "60": 3.6044,
+                "120": 7.2088
+              }
+            },
+            "hd_luma": {
+              "line_samples": 1920,
+              "lines": 1080,
+              "stalls": 0,
+              "cycles": 1040040,
+              "max_line_cycles": 963,
+              "first_result_cycle": 3,
+              "output_stall_cycles": 0,
+              "samples": 2073600,
+              "sample_mismatches": 0,
+              "input_sha256": "b90c29b679cccb4a648cacbac38d9447878aafcd775cd8da67525e3215e2a4b9",
+              "output_sha256": "9beaa3d7a5771bb675d41d641f635a17dd752d2f59b8cf85f9384969d6514acc",
+              "samples_per_cycle": 1.993769,
+              "fps_at_assumed_clock": {
+                "100": 96.1501,
+                "200": 192.3003
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.2012,
+                "60": 62.4024,
+                "120": 124.8048
+              }
+            },
+            "hd_422_chroma": {
+              "line_samples": 960,
+              "lines": 1080,
+              "stalls": 0,
+              "cycles": 521640,
+              "max_line_cycles": 483,
+              "first_result_cycle": 3,
+              "output_stall_cycles": 0,
+              "samples": 1036800,
+              "sample_mismatches": 0,
+              "input_sha256": "3b65349613dd79c66330ad3efee04dcd68b2a36c305f4796653fd10a3c079be4",
+              "output_sha256": "4bdc5c6a379134a8fcd81f67fb079fa56a8864bb3d6f5b445738f8350afcf3e6",
+              "samples_per_cycle": 1.987578,
+              "fps_at_assumed_clock": {
+                "100": 191.7031,
+                "200": 383.4062
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 15.6492,
+                "60": 31.2984,
+                "120": 62.5968
+              }
+            },
+            "odd_stalled_crop": {
+              "line_samples": 1919,
+              "lines": 257,
+              "stalls": 1,
+              "cycles": 453253,
+              "max_line_cycles": 1769,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 120438,
+              "samples": 493183,
+              "sample_mismatches": 0,
+              "input_sha256": "9723f85f4a8838775b6211fdf1ff59f66e1de462ea411a1cf63fd258f3bfebf3",
+              "output_sha256": "22b8c4f11a72271813ca2b2b297b0f357ba30fecb26598e39e13dc2f8062ef15",
+              "samples_per_cycle": 1.088096,
+              "fps_at_assumed_clock": {
+                "100": 220.6273,
+                "200": 441.2547
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 13.5976,
+                "60": 27.1952,
+                "120": 54.3904
+              }
+            }
+          },
+          "generic_synthesis": {
+            "lut4": {
+              "luts": 322,
+              "ff_bits": 73,
+              "longest_lut_path_levels": 24
+            },
+            "lut6": {
+              "luts": 264,
+              "ff_bits": 73,
+              "longest_lut_path_levels": 18
+            }
+          }
+        }
+      ],
+      "separable_2d_tile": {
+        "size": [
+          61,
+          43
+        ],
+        "external_transpose": true,
+        "pass_cycles": [
+          2624,
+          2686,
+          2686,
+          2624
+        ],
+        "coefficient_sha256_column_order": "6f5b363b5c27815db4b04454dc4191026526558ef25059914f48bf8950304a5f",
+        "source_sha256": "d8605038194141fd7bd400e72a89d6b1f17310960b1fb98757a3179a17f288a8",
+        "restored_sha256": "d8605038194141fd7bd400e72a89d6b1f17310960b1fb98757a3179a17f288a8"
+      }
+    },
+    {
+      "input_sample_bits": 12,
+      "coefficient_bits": 14,
+      "directions": [
+        {
+          "direction": "forward",
+          "simulation": {
+            "singleton": {
+              "line_samples": 1,
+              "lines": 17,
+              "stalls": 1,
+              "cycles": 96,
+              "max_line_cycles": 9,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 10,
+              "samples": 17,
+              "sample_mismatches": 0,
+              "input_sha256": "2cad85ca9a9e77c33768482c2c233cc585cbfa9facf8a0667b0661b1575327eb",
+              "output_sha256": "2cad85ca9a9e77c33768482c2c233cc585cbfa9facf8a0667b0661b1575327eb",
+              "samples_per_cycle": 0.177083,
+              "fps_at_assumed_clock": {
+                "100": 1041666.6667,
+                "200": 2083333.3333
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0029,
+                "60": 0.0058,
+                "120": 0.0115
+              }
+            },
+            "pair": {
+              "line_samples": 2,
+              "lines": 31,
+              "stalls": 1,
+              "cycles": 178,
+              "max_line_cycles": 9,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 24,
+              "samples": 62,
+              "sample_mismatches": 0,
+              "input_sha256": "56a8106570a3e4fde9dce061683799cf0e54164b89025ce00eb03ef822cd49a6",
+              "output_sha256": "949a89a363ed9ced628810ccf4270edb6a361fde0357ce9a2e18e4353e029797",
+              "samples_per_cycle": 0.348315,
+              "fps_at_assumed_clock": {
+                "100": 561797.7528,
+                "200": 1123595.5056
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0053,
+                "60": 0.0107,
+                "120": 0.0214
+              }
+            },
+            "odd_three": {
+              "line_samples": 3,
+              "lines": 13,
+              "stalls": 1,
+              "cycles": 89,
+              "max_line_cycles": 12,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 13,
+              "samples": 39,
+              "sample_mismatches": 0,
+              "input_sha256": "75fd85cc7afd13f7fad8b05d30ac98ef9a5afe0cde0aa0608ec94caceecf8809",
+              "output_sha256": "2173404544f1baddcd91646ac992b5af37a35a24eaa35cbe8ee659975b50de27",
+              "samples_per_cycle": 0.438202,
+              "fps_at_assumed_clock": {
+                "100": 1123595.5056,
+                "200": 2247191.0112
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0027,
+                "60": 0.0053,
+                "120": 0.0107
+              }
+            },
+            "odd_seven": {
+              "line_samples": 7,
+              "lines": 19,
+              "stalls": 1,
+              "cycles": 207,
+              "max_line_cycles": 14,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 43,
+              "samples": 133,
+              "sample_mismatches": 0,
+              "input_sha256": "98348d882dd0222c25cf4a136b63abdf4b26a972007196ab2afe4ff6a4de2afb",
+              "output_sha256": "110e54db6600e083c9d77acea4ab254f0fb920f9eb685059eba1efd701404722",
+              "samples_per_cycle": 0.642512,
+              "fps_at_assumed_clock": {
+                "100": 483091.7874,
+                "200": 966183.5749
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0062,
+                "60": 0.0124,
+                "120": 0.0248
+              }
+            },
+            "odd_tile": {
+              "line_samples": 61,
+              "lines": 43,
+              "stalls": 1,
+              "cycles": 2624,
+              "max_line_cycles": 65,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 663,
+              "samples": 2623,
+              "sample_mismatches": 0,
+              "input_sha256": "f7cd4b584a60962c8df78cc2c89e619792cd544f26a556f804784d304e84cc40",
+              "output_sha256": "95a52bceb5f9ae10b13f72e7ac55b0771b4eed77c28b4c7707a17efd2b444272",
+              "samples_per_cycle": 0.999619,
+              "fps_at_assumed_clock": {
+                "100": 38109.7561,
+                "200": 76219.5122
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0787,
+                "60": 0.1574,
+                "120": 0.3149
+              }
+            },
+            "wide_line": {
+              "line_samples": 8192,
+              "lines": 5,
+              "stalls": 1,
+              "cycles": 37565,
+              "max_line_cycles": 7514,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 9975,
+              "samples": 40960,
+              "sample_mismatches": 0,
+              "input_sha256": "1b8546ca819537ff113e69615f73b7741a8ddfabf8f9f1822b12c402fc40ce22",
+              "output_sha256": "5a7a64f4510278d0327b84cd875ee3e2dd36d66f307bf3bd14ca87608d71ff8c",
+              "samples_per_cycle": 1.090377,
+              "fps_at_assumed_clock": {
+                "100": 2662.0524,
+                "200": 5324.1049
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.1269,
+                "60": 2.2539,
+                "120": 4.5078
+              }
+            },
+            "max_line": {
+              "line_samples": 65535,
+              "lines": 1,
+              "stalls": 1,
+              "cycles": 60073,
+              "max_line_cycles": 60073,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 15960,
+              "samples": 65535,
+              "sample_mismatches": 0,
+              "input_sha256": "c13397b936f5f3a95e5cc4c26d18f9c7a02dd19e19b5403abc2d9f0bffe8ecff",
+              "output_sha256": "d95ebec6ee30cf317381a667565497e3d9373669e0f0e8a77ffa56abf5def192",
+              "samples_per_cycle": 1.090923,
+              "fps_at_assumed_clock": {
+                "100": 1664.6414,
+                "200": 3329.2827
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.8022,
+                "60": 3.6044,
+                "120": 7.2088
+              }
+            }
+          },
+          "generic_synthesis": {
+            "lut4": {
+              "luts": 486,
+              "ff_bits": 96,
+              "longest_lut_path_levels": 22
+            },
+            "lut6": {
+              "luts": 379,
+              "ff_bits": 96,
+              "longest_lut_path_levels": 17
+            }
+          }
+        },
+        {
+          "direction": "inverse",
+          "simulation": {
+            "singleton": {
+              "line_samples": 1,
+              "lines": 17,
+              "stalls": 1,
+              "cycles": 96,
+              "max_line_cycles": 9,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 10,
+              "samples": 17,
+              "sample_mismatches": 0,
+              "input_sha256": "2cad85ca9a9e77c33768482c2c233cc585cbfa9facf8a0667b0661b1575327eb",
+              "output_sha256": "2cad85ca9a9e77c33768482c2c233cc585cbfa9facf8a0667b0661b1575327eb",
+              "samples_per_cycle": 0.177083,
+              "fps_at_assumed_clock": {
+                "100": 1041666.6667,
+                "200": 2083333.3333
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0029,
+                "60": 0.0058,
+                "120": 0.0115
+              }
+            },
+            "pair": {
+              "line_samples": 2,
+              "lines": 31,
+              "stalls": 1,
+              "cycles": 178,
+              "max_line_cycles": 9,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 24,
+              "samples": 62,
+              "sample_mismatches": 0,
+              "input_sha256": "949a89a363ed9ced628810ccf4270edb6a361fde0357ce9a2e18e4353e029797",
+              "output_sha256": "56a8106570a3e4fde9dce061683799cf0e54164b89025ce00eb03ef822cd49a6",
+              "samples_per_cycle": 0.348315,
+              "fps_at_assumed_clock": {
+                "100": 561797.7528,
+                "200": 1123595.5056
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0053,
+                "60": 0.0107,
+                "120": 0.0214
+              }
+            },
+            "odd_three": {
+              "line_samples": 3,
+              "lines": 13,
+              "stalls": 1,
+              "cycles": 89,
+              "max_line_cycles": 12,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 13,
+              "samples": 39,
+              "sample_mismatches": 0,
+              "input_sha256": "2173404544f1baddcd91646ac992b5af37a35a24eaa35cbe8ee659975b50de27",
+              "output_sha256": "75fd85cc7afd13f7fad8b05d30ac98ef9a5afe0cde0aa0608ec94caceecf8809",
+              "samples_per_cycle": 0.438202,
+              "fps_at_assumed_clock": {
+                "100": 1123595.5056,
+                "200": 2247191.0112
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0027,
+                "60": 0.0053,
+                "120": 0.0107
+              }
+            },
+            "odd_seven": {
+              "line_samples": 7,
+              "lines": 19,
+              "stalls": 1,
+              "cycles": 207,
+              "max_line_cycles": 14,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 43,
+              "samples": 133,
+              "sample_mismatches": 0,
+              "input_sha256": "110e54db6600e083c9d77acea4ab254f0fb920f9eb685059eba1efd701404722",
+              "output_sha256": "98348d882dd0222c25cf4a136b63abdf4b26a972007196ab2afe4ff6a4de2afb",
+              "samples_per_cycle": 0.642512,
+              "fps_at_assumed_clock": {
+                "100": 483091.7874,
+                "200": 966183.5749
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0062,
+                "60": 0.0124,
+                "120": 0.0248
+              }
+            },
+            "odd_tile": {
+              "line_samples": 61,
+              "lines": 43,
+              "stalls": 1,
+              "cycles": 2624,
+              "max_line_cycles": 65,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 663,
+              "samples": 2623,
+              "sample_mismatches": 0,
+              "input_sha256": "95a52bceb5f9ae10b13f72e7ac55b0771b4eed77c28b4c7707a17efd2b444272",
+              "output_sha256": "f7cd4b584a60962c8df78cc2c89e619792cd544f26a556f804784d304e84cc40",
+              "samples_per_cycle": 0.999619,
+              "fps_at_assumed_clock": {
+                "100": 38109.7561,
+                "200": 76219.5122
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0787,
+                "60": 0.1574,
+                "120": 0.3149
+              }
+            },
+            "wide_line": {
+              "line_samples": 8192,
+              "lines": 5,
+              "stalls": 1,
+              "cycles": 37565,
+              "max_line_cycles": 7514,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 9975,
+              "samples": 40960,
+              "sample_mismatches": 0,
+              "input_sha256": "5a7a64f4510278d0327b84cd875ee3e2dd36d66f307bf3bd14ca87608d71ff8c",
+              "output_sha256": "1b8546ca819537ff113e69615f73b7741a8ddfabf8f9f1822b12c402fc40ce22",
+              "samples_per_cycle": 1.090377,
+              "fps_at_assumed_clock": {
+                "100": 2662.0524,
+                "200": 5324.1049
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.1269,
+                "60": 2.2539,
+                "120": 4.5078
+              }
+            },
+            "max_line": {
+              "line_samples": 65535,
+              "lines": 1,
+              "stalls": 1,
+              "cycles": 60073,
+              "max_line_cycles": 60073,
+              "first_result_cycle": 5,
+              "output_stall_cycles": 15960,
+              "samples": 65535,
+              "sample_mismatches": 0,
+              "input_sha256": "d95ebec6ee30cf317381a667565497e3d9373669e0f0e8a77ffa56abf5def192",
+              "output_sha256": "c13397b936f5f3a95e5cc4c26d18f9c7a02dd19e19b5403abc2d9f0bffe8ecff",
+              "samples_per_cycle": 1.090923,
+              "fps_at_assumed_clock": {
+                "100": 1664.6414,
+                "200": 3329.2827
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.8022,
+                "60": 3.6044,
+                "120": 7.2088
+              }
+            }
+          },
+          "generic_synthesis": {
+            "lut4": {
+              "luts": 354,
+              "ff_bits": 81,
+              "longest_lut_path_levels": 26
+            },
+            "lut6": {
+              "luts": 297,
+              "ff_bits": 81,
+              "longest_lut_path_levels": 19
+            }
+          }
+        }
+      ],
+      "separable_2d_tile": {
+        "size": [
+          61,
+          43
+        ],
+        "external_transpose": true,
+        "pass_cycles": [
+          2624,
+          2686,
+          2686,
+          2624
+        ],
+        "coefficient_sha256_column_order": "538969d0112cf5c0d0e22450cc3036590d244f28ec01a022f6ab9ad5d42686b5",
+        "source_sha256": "f7cd4b584a60962c8df78cc2c89e619792cd544f26a556f804784d304e84cc40",
+        "restored_sha256": "f7cd4b584a60962c8df78cc2c89e619792cd544f26a556f804784d304e84cc40"
+      }
+    }
+  ],
+  "source_sha256": {
+    "wavelet53_lift.sv": "3cba6f5396e305fffef9e17cdd29993737645da56711f72b473ba01d0aa1698b",
+    "wavelet53_lift_tb.cpp": "17e482312b713df878f6a056f5cd81dd539a4add398d010896d41bfb886072a9",
+    "test_wavelet53.py": "0d2824986dd4765d585a0aebe2ef9fe939edd255651ee1b938d1b61b448ad17e"
+  }
+}

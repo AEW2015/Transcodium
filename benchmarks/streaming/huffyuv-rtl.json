@@ -1,0 +1,734 @@
+{
+  "schema_version": 1,
+  "profile": "HuffYUV v2 left, progressive YUV 4:2:2 8-bit",
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "configurations": [
+    {
+      "short_delta_table": false,
+      "table_rle_hex": "08ff28",
+      "simulation": [
+        {
+          "sequence": "single_pair",
+          "frames": [
+            {
+              "fixture": "single_pair",
+              "width": 2,
+              "height": 1,
+              "stalls": 1,
+              "phase": 0,
+              "cycles": 5,
+              "first_word_cycle": 4,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 4,
+              "reference_sha256": "dc2027ce179609ffc782ebd6c9e622be7db513f8126829542e368b06ac0f6bf1",
+              "decoded_sha256": "dc2027ce179609ffc782ebd6c9e622be7db513f8126829542e368b06ac0f6bf1",
+              "packet_sha256": "dc2027ce179609ffc782ebd6c9e622be7db513f8126829542e368b06ac0f6bf1",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 20000000.0,
+                "200": 40000000.0
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0001,
+                "60": 0.0003,
+                "120": 0.0006
+              }
+            }
+          ],
+          "total_cycles": 5,
+          "fps_at_assumed_clock": {
+            "100": 20000000.0,
+            "200": 40000000.0
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0001,
+            "60": 0.0003,
+            "120": 0.0006
+          }
+        },
+        {
+          "sequence": "two_pairs",
+          "frames": [
+            {
+              "fixture": "two_pairs",
+              "width": 2,
+              "height": 2,
+              "stalls": 0,
+              "phase": 1,
+              "cycles": 5,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 8,
+              "reference_sha256": "8c19288e8bafaa36328e92285d4e9e6599c1e7e3147dff61a0081b033bae8175",
+              "decoded_sha256": "8c19288e8bafaa36328e92285d4e9e6599c1e7e3147dff61a0081b033bae8175",
+              "packet_sha256": "8fe63105c0cd496bd41169106318c5e64a694b9dee7d47b1198e2d6d6e1cd2cd",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 20000000.0,
+                "200": 40000000.0
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0001,
+                "60": 0.0003,
+                "120": 0.0006
+              }
+            }
+          ],
+          "total_cycles": 5,
+          "fps_at_assumed_clock": {
+            "100": 20000000.0,
+            "200": 40000000.0
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0001,
+            "60": 0.0003,
+            "120": 0.0006
+          }
+        },
+        {
+          "sequence": "deltas",
+          "frames": [
+            {
+              "fixture": "deltas",
+              "width": 524,
+              "height": 3,
+              "stalls": 1,
+              "phase": 9,
+              "cycles": 1171,
+              "first_word_cycle": 4,
+              "stalled_word_cycles": 300,
+              "encoded_bytes": 3144,
+              "reference_sha256": "ca5983af7ef10e60c0f36468121f3cd0d8bf4f24e0294cc137de7283c9105297",
+              "decoded_sha256": "ca5983af7ef10e60c0f36468121f3cd0d8bf4f24e0294cc137de7283c9105297",
+              "packet_sha256": "1fad5dc1327a54fd1f8d145f2127c8b2d061d5a04304a0e48bf72740af1d77e1",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 85397.0965,
+                "200": 170794.193
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0351,
+                "60": 0.0703,
+                "120": 0.1405
+              }
+            }
+          ],
+          "total_cycles": 1171,
+          "fps_at_assumed_clock": {
+            "100": 85397.0965,
+            "200": 170794.193
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0351,
+            "60": 0.0703,
+            "120": 0.1405
+          }
+        },
+        {
+          "sequence": "sequence",
+          "frames": [
+            {
+              "fixture": "sequence_0",
+              "width": 352,
+              "height": 288,
+              "stalls": 0,
+              "phase": 7,
+              "cycles": 50691,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 202752,
+              "reference_sha256": "db0f09ce59c266f2c8c395048e728044b688f6ce19b28009bf20271764909385",
+              "decoded_sha256": "db0f09ce59c266f2c8c395048e728044b688f6ce19b28009bf20271764909385",
+              "packet_sha256": "63ab0cf04e2f0509d71f01ef5620a2afd78e1207b25cca680e32d64130132307",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 1972.7368,
+                "200": 3945.4736
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.5207,
+                "60": 3.0415,
+                "120": 6.0829
+              }
+            },
+            {
+              "fixture": "sequence_1",
+              "width": 352,
+              "height": 288,
+              "stalls": 1,
+              "phase": 8,
+              "cycles": 75234,
+              "first_word_cycle": 4,
+              "stalled_word_cycles": 19311,
+              "encoded_bytes": 202752,
+              "reference_sha256": "1cb79af4b72e51b0fda204708c203fb3bbc3a09dac9ff973cde612b09aae0c1e",
+              "decoded_sha256": "1cb79af4b72e51b0fda204708c203fb3bbc3a09dac9ff973cde612b09aae0c1e",
+              "packet_sha256": "179c931ce35c4545c24635b56eddfe5541bebb96ff00bd127c758339e592d1b2",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 1329.1863,
+                "200": 2658.3725
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 2.257,
+                "60": 4.514,
+                "120": 9.0281
+              }
+            },
+            {
+              "fixture": "sequence_2",
+              "width": 352,
+              "height": 288,
+              "stalls": 0,
+              "phase": 9,
+              "cycles": 50691,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 202752,
+              "reference_sha256": "6f7f7ec632cbd2bc9e813e26a0b1d4732b4f8184ffb42bd6479f2e54fcd4d3e4",
+              "decoded_sha256": "6f7f7ec632cbd2bc9e813e26a0b1d4732b4f8184ffb42bd6479f2e54fcd4d3e4",
+              "packet_sha256": "4c53aea9e29c9d5d9e26a886da924e449ee2f2dd110099894479a2b5f11c346d",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 1972.7368,
+                "200": 3945.4736
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.5207,
+                "60": 3.0415,
+                "120": 6.0829
+              }
+            }
+          ],
+          "total_cycles": 176616,
+          "fps_at_assumed_clock": {
+            "100": 1698.6004,
+            "200": 3397.2007
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.257,
+            "60": 4.514,
+            "120": 9.0281
+          }
+        },
+        {
+          "sequence": "hd_flat",
+          "frames": [
+            {
+              "fixture": "hd_flat",
+              "width": 1920,
+              "height": 1080,
+              "stalls": 0,
+              "phase": 2,
+              "cycles": 1036803,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 4147200,
+              "reference_sha256": "62d9bff2f84fdb191fa57f28c5795ae0779b2dca7c7dc48cfa6b05bc2298297a",
+              "decoded_sha256": "62d9bff2f84fdb191fa57f28c5795ae0779b2dca7c7dc48cfa6b05bc2298297a",
+              "packet_sha256": "a73fd9ab0e81ff4d0a87af9df7fd3fdd3c490709ad49ef50bf4faa6c7b55566c",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 96.4503,
+                "200": 192.9007
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.1041,
+                "60": 62.2082,
+                "120": 124.4164
+              }
+            }
+          ],
+          "total_cycles": 1036803,
+          "fps_at_assumed_clock": {
+            "100": 96.4503,
+            "200": 192.9007
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 31.1041,
+            "60": 62.2082,
+            "120": 124.4164
+          }
+        },
+        {
+          "sequence": "hd_chart",
+          "frames": [
+            {
+              "fixture": "hd_chart",
+              "width": 1920,
+              "height": 1080,
+              "stalls": 0,
+              "phase": 7,
+              "cycles": 1036803,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 4147200,
+              "reference_sha256": "96df766bd6f8411b8d2875d999cb261f45bb8c923252a47c3d1beef36ec156b1",
+              "decoded_sha256": "96df766bd6f8411b8d2875d999cb261f45bb8c923252a47c3d1beef36ec156b1",
+              "packet_sha256": "ae9ab7e4e1e02a6ff6350ab978fe7e31c222263fd36b47ad3def7fe4e0dc9353",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 96.4503,
+                "200": 192.9007
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.1041,
+                "60": 62.2082,
+                "120": 124.4164
+              }
+            }
+          ],
+          "total_cycles": 1036803,
+          "fps_at_assumed_clock": {
+            "100": 96.4503,
+            "200": 192.9007
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 31.1041,
+            "60": 62.2082,
+            "120": 124.4164
+          }
+        },
+        {
+          "sequence": "hd_noise",
+          "frames": [
+            {
+              "fixture": "hd_noise",
+              "width": 1920,
+              "height": 1080,
+              "stalls": 1,
+              "phase": 6761546,
+              "cycles": 1538746,
+              "first_word_cycle": 4,
+              "stalled_word_cycles": 394970,
+              "encoded_bytes": 4147200,
+              "reference_sha256": "38102f4f04a77e35cf0ba886e2b52650170eb1daae75a91f9c2610a6a292e94f",
+              "decoded_sha256": "38102f4f04a77e35cf0ba886e2b52650170eb1daae75a91f9c2610a6a292e94f",
+              "packet_sha256": "342f64fb1bc0b98064c3fe38d52187a76a4aa0364fc8b211b8cbd35f3f316681",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 64.988,
+                "200": 129.976
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 46.1624,
+                "60": 92.3248,
+                "120": 184.6495
+              }
+            }
+          ],
+          "total_cycles": 1538746,
+          "fps_at_assumed_clock": {
+            "100": 64.988,
+            "200": 129.976
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 46.1624,
+            "60": 92.3248,
+            "120": 184.6495
+          }
+        }
+      ],
+      "generic_synthesis": {
+        "lut4": {
+          "luts": 1211,
+          "ff_bits": 172,
+          "longest_lut_path_levels": 25
+        },
+        "lut6": {
+          "luts": 922,
+          "ff_bits": 172,
+          "longest_lut_path_levels": 18
+        }
+      }
+    },
+    {
+      "short_delta_table": true,
+      "table_rle_hex": "2123490afa2923",
+      "simulation": [
+        {
+          "sequence": "single_pair",
+          "frames": [
+            {
+              "fixture": "single_pair",
+              "width": 2,
+              "height": 1,
+              "stalls": 1,
+              "phase": 0,
+              "cycles": 5,
+              "first_word_cycle": 4,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 4,
+              "reference_sha256": "dc2027ce179609ffc782ebd6c9e622be7db513f8126829542e368b06ac0f6bf1",
+              "decoded_sha256": "dc2027ce179609ffc782ebd6c9e622be7db513f8126829542e368b06ac0f6bf1",
+              "packet_sha256": "dc2027ce179609ffc782ebd6c9e622be7db513f8126829542e368b06ac0f6bf1",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 16.0,
+              "fps_at_assumed_clock": {
+                "100": 20000000.0,
+                "200": 40000000.0
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0001,
+                "60": 0.0003,
+                "120": 0.0006
+              }
+            }
+          ],
+          "total_cycles": 5,
+          "fps_at_assumed_clock": {
+            "100": 20000000.0,
+            "200": 40000000.0
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0001,
+            "60": 0.0003,
+            "120": 0.0006
+          }
+        },
+        {
+          "sequence": "two_pairs",
+          "frames": [
+            {
+              "fixture": "two_pairs",
+              "width": 2,
+              "height": 2,
+              "stalls": 0,
+              "phase": 1,
+              "cycles": 6,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 12,
+              "reference_sha256": "8c19288e8bafaa36328e92285d4e9e6599c1e7e3147dff61a0081b033bae8175",
+              "decoded_sha256": "8c19288e8bafaa36328e92285d4e9e6599c1e7e3147dff61a0081b033bae8175",
+              "packet_sha256": "8f3992f5373f686ed17a2b97b6d2c99e844b645f413a664aa5c8ff3213793437",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 24.0,
+              "fps_at_assumed_clock": {
+                "100": 16666666.6667,
+                "200": 33333333.3333
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0002,
+                "60": 0.0004,
+                "120": 0.0007
+              }
+            }
+          ],
+          "total_cycles": 6,
+          "fps_at_assumed_clock": {
+            "100": 16666666.6667,
+            "200": 33333333.3333
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0002,
+            "60": 0.0004,
+            "120": 0.0007
+          }
+        },
+        {
+          "sequence": "deltas",
+          "frames": [
+            {
+              "fixture": "deltas",
+              "width": 524,
+              "height": 3,
+              "stalls": 1,
+              "phase": 9,
+              "cycles": 1529,
+              "first_word_cycle": 4,
+              "stalled_word_cycles": 390,
+              "encoded_bytes": 3888,
+              "reference_sha256": "ca5983af7ef10e60c0f36468121f3cd0d8bf4f24e0294cc137de7283c9105297",
+              "decoded_sha256": "ca5983af7ef10e60c0f36468121f3cd0d8bf4f24e0294cc137de7283c9105297",
+              "packet_sha256": "28352449504fa798b7a4695f26298f7e15a7d9e509ff5f35ace9bde7c9474a83",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 19.78626,
+              "fps_at_assumed_clock": {
+                "100": 65402.2237,
+                "200": 130804.4474
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 0.0459,
+                "60": 0.0917,
+                "120": 0.1835
+              }
+            }
+          ],
+          "total_cycles": 1529,
+          "fps_at_assumed_clock": {
+            "100": 65402.2237,
+            "200": 130804.4474
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0459,
+            "60": 0.0917,
+            "120": 0.1835
+          }
+        },
+        {
+          "sequence": "sequence",
+          "frames": [
+            {
+              "fixture": "sequence_0",
+              "width": 352,
+              "height": 288,
+              "stalls": 0,
+              "phase": 7,
+              "cycles": 50691,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 54612,
+              "reference_sha256": "db0f09ce59c266f2c8c395048e728044b688f6ce19b28009bf20271764909385",
+              "decoded_sha256": "db0f09ce59c266f2c8c395048e728044b688f6ce19b28009bf20271764909385",
+              "packet_sha256": "0f4aeeefb2b86df41f1e0d603154c83f8749204fc8578731f3b7d8a8a35b4ff3",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 4.309659,
+              "fps_at_assumed_clock": {
+                "100": 1972.7368,
+                "200": 3945.4736
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.5207,
+                "60": 3.0415,
+                "120": 6.0829
+              }
+            },
+            {
+              "fixture": "sequence_1",
+              "width": 352,
+              "height": 288,
+              "stalls": 1,
+              "phase": 8,
+              "cycles": 65985,
+              "first_word_cycle": 4,
+              "stalled_word_cycles": 5747,
+              "encoded_bytes": 54612,
+              "reference_sha256": "1cb79af4b72e51b0fda204708c203fb3bbc3a09dac9ff973cde612b09aae0c1e",
+              "decoded_sha256": "1cb79af4b72e51b0fda204708c203fb3bbc3a09dac9ff973cde612b09aae0c1e",
+              "packet_sha256": "30bdde366ca250228ff7f3ef6cbc265cda2f83914d5cb7127edc6f73a0fb4eff",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 4.309659,
+              "fps_at_assumed_clock": {
+                "100": 1515.4959,
+                "200": 3030.9919
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.9795,
+                "60": 3.9591,
+                "120": 7.9182
+              }
+            },
+            {
+              "fixture": "sequence_2",
+              "width": 352,
+              "height": 288,
+              "stalls": 0,
+              "phase": 9,
+              "cycles": 50691,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 54612,
+              "reference_sha256": "6f7f7ec632cbd2bc9e813e26a0b1d4732b4f8184ffb42bd6479f2e54fcd4d3e4",
+              "decoded_sha256": "6f7f7ec632cbd2bc9e813e26a0b1d4732b4f8184ffb42bd6479f2e54fcd4d3e4",
+              "packet_sha256": "f2daf372eb9ae8546cb49429c6e93bafb6dfce92e73baca50622283d9d48a07f",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 4.309659,
+              "fps_at_assumed_clock": {
+                "100": 1972.7368,
+                "200": 3945.4736
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 1.5207,
+                "60": 3.0415,
+                "120": 6.0829
+              }
+            }
+          ],
+          "total_cycles": 167367,
+          "fps_at_assumed_clock": {
+            "100": 1792.468,
+            "200": 3584.9361
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.9795,
+            "60": 3.9591,
+            "120": 7.9182
+          }
+        },
+        {
+          "sequence": "hd_flat",
+          "frames": [
+            {
+              "fixture": "hd_flat",
+              "width": 1920,
+              "height": 1080,
+              "stalls": 0,
+              "phase": 2,
+              "cycles": 1036803,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 518404,
+              "reference_sha256": "62d9bff2f84fdb191fa57f28c5795ae0779b2dca7c7dc48cfa6b05bc2298297a",
+              "decoded_sha256": "62d9bff2f84fdb191fa57f28c5795ae0779b2dca7c7dc48cfa6b05bc2298297a",
+              "packet_sha256": "b07fd682d7df67a03c737fac9b17fdfcbd4209115d9c94d057ba67bfe682f944",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 2.000015,
+              "fps_at_assumed_clock": {
+                "100": 96.4503,
+                "200": 192.9007
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.1041,
+                "60": 62.2082,
+                "120": 124.4164
+              }
+            }
+          ],
+          "total_cycles": 1036803,
+          "fps_at_assumed_clock": {
+            "100": 96.4503,
+            "200": 192.9007
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 31.1041,
+            "60": 62.2082,
+            "120": 124.4164
+          }
+        },
+        {
+          "sequence": "hd_chart",
+          "frames": [
+            {
+              "fixture": "hd_chart",
+              "width": 1920,
+              "height": 1080,
+              "stalls": 0,
+              "phase": 7,
+              "cycles": 1036803,
+              "first_word_cycle": 2,
+              "stalled_word_cycles": 0,
+              "encoded_bytes": 1104436,
+              "reference_sha256": "96df766bd6f8411b8d2875d999cb261f45bb8c923252a47c3d1beef36ec156b1",
+              "decoded_sha256": "96df766bd6f8411b8d2875d999cb261f45bb8c923252a47c3d1beef36ec156b1",
+              "packet_sha256": "43c6d6da5cd003a20b582f82a95d8c1d1b51875e4910f2c0839132ac73122c5a",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 4.260941,
+              "fps_at_assumed_clock": {
+                "100": 96.4503,
+                "200": 192.9007
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 31.1041,
+                "60": 62.2082,
+                "120": 124.4164
+              }
+            }
+          ],
+          "total_cycles": 1036803,
+          "fps_at_assumed_clock": {
+            "100": 96.4503,
+            "200": 192.9007
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 31.1041,
+            "60": 62.2082,
+            "120": 124.4164
+          }
+        },
+        {
+          "sequence": "hd_noise",
+          "frames": [
+            {
+              "fixture": "hd_noise",
+              "width": 1920,
+              "height": 1080,
+              "stalls": 1,
+              "phase": 6761546,
+              "cycles": 1996329,
+              "first_word_cycle": 4,
+              "stalled_word_cycles": 485762,
+              "encoded_bytes": 5131240,
+              "reference_sha256": "38102f4f04a77e35cf0ba886e2b52650170eb1daae75a91f9c2610a6a292e94f",
+              "decoded_sha256": "38102f4f04a77e35cf0ba886e2b52650170eb1daae75a91f9c2610a6a292e94f",
+              "packet_sha256": "72d4de53d26e549c2a914ca2de49e405d6da92340e415846b383dbd394b6147c",
+              "psnr_db": "+inf",
+              "sample_mismatches": 0,
+              "bits_per_pixel": 19.796451,
+              "fps_at_assumed_clock": {
+                "100": 50.0919,
+                "200": 100.1839
+              },
+              "required_mhz_from_worst_frame": {
+                "30": 59.8899,
+                "60": 119.7797,
+                "120": 239.5595
+              }
+            }
+          ],
+          "total_cycles": 1996329,
+          "fps_at_assumed_clock": {
+            "100": 50.0919,
+            "200": 100.1839
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 59.8899,
+            "60": 119.7797,
+            "120": 239.5595
+          }
+        }
+      ],
+      "generic_synthesis": {
+        "lut4": {
+          "luts": 1912,
+          "ff_bits": 172,
+          "longest_lut_path_levels": 40
+        },
+        "lut6": {
+          "luts": 1439,
+          "ff_bits": 172,
+          "longest_lut_path_levels": 29
+        }
+      }
+    }
+  ],
+  "source_sha256": {
+    "huffyuv_yuv422_encoder.sv": "bba0186e6ea30b120939e8d0ed428290f099c3ced4077f17c89e5e36219b4c9c",
+    "huffyuv_yuv422_encoder_tb.cpp": "045d828f21ae67e325ec8efb49bf77fbce101c113360a75f30443081e9b1b169",
+    "test.py": "23eab211c87bc55cb0cb8f030bab429f4cc7e91f32e20fc3e5721c3f7f08f7a4"
+  }
+}
