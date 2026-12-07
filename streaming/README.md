@@ -170,6 +170,33 @@ Both QOI variants produced identical bitstreams for every fixture.
 FFmpeg reconstructed all eight images exactly. The noise cases show
 how output bytes per pixel and backpressure affect frame rate.
 
+### One shared packet output
+
+`shared_stream_bank` connects independent framers to a packet-level
+round-robin arbiter. A grant lasts through the packet's last byte and holds
+the first byte and lane identity stable under backpressure. The arbiter
+allows gaps from the selected producer, so a producer that stalls mid-packet
+can delay other streams until the packet finishes.
+
+The [shared egress benchmark](../benchmarks/streaming/shared-egress.json)
+checked 1,456 exact packets spanning all 13 formats across 1, 2 and 4 active
+lanes. Each lane used distinct headers and payloads. The four-lane unpaced
+case delivered 0.987 bytes/cycle without injected stalls and 0.708
+bytes/cycle with seeded source and sink stalls. At an assumed 200 MHz those
+rates project to 1,579 and 1,133 Mb/s of framed bytes. With the same stalls,
+four lanes missed 201 of 208 packet deadlines at a 320-cycle release period
+per lane. At a 900-cycle period, all 208 met the deadline. The benchmark
+records per-lane grant and delivery latency percentiles as well as cycle counts.
+
+Generic synthesis estimates 32 LUT6 and 5 flip-flops for the four-lane
+arbiter alone. With all four runtime-selectable framers the estimate is
+3,174 LUT6 and 901 flip-flops. These are packet-level sweeps. The raster
+FPS above uses the separate ST 2110-20 test with a fixed-slot shared sink.
+
+```sh
+python3 streaming/shared_benchmark.py --yosys yosys --output shared-egress.json
+```
+
 ## Quality reporting
 
 The [baseline JSON](../benchmarks/streaming/quality.json) records the tool

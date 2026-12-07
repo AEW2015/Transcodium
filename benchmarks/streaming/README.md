@@ -102,7 +102,9 @@ python3 benchmarks/streaming/lcevc_control.py --ffmpeg ffmpeg --sdk-version 3.3.
 
 The [transport benchmark](prototype-benchmarks.json) covers all 13 framer
 profiles under independent-lane and stalled simulation. Its fixed-mode
-resource counts cover the RTL boundary. The [endpoint replay](interop.json)
+resource counts cover the RTL boundary. The [shared egress report](shared-egress.json)
+records exact bytes, contention, deadlines and generic area for packet-level
+round-robin arbitration. The [endpoint replay](interop.json)
 feeds real media through every framer mode and verifies the receivers or
 media boundaries below. Network replay uses local sockets and software
 control planes. Those runs verify reconstruction at the offered frame rate.

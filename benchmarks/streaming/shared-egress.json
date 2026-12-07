@@ -1,0 +1,1027 @@
+{
+  "schema_version": 1,
+  "boundary": "round-robin packet grants, one byte-wide output",
+  "simulation": [
+    {
+      "streams": 1,
+      "seeded_stalls": false,
+      "packet_release_period_cycles": null,
+      "cycles_including_drain": 4694,
+      "exact_packets": 52,
+      "exact_bytes": 4570,
+      "egress_backpressure_cycles": 0,
+      "ready_idle_cycles": 124,
+      "aggregate_bytes_per_cycle": 0.973583,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 778.867,
+        "200": 1557.733
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.973583,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1
+          },
+          "delivery_cycles": {
+            "p50": 74,
+            "p95": 189,
+            "p99": 189,
+            "max": 189
+          },
+          "deadline_misses": null
+        }
+      ]
+    },
+    {
+      "streams": 1,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": null,
+      "cycles_including_drain": 6461,
+      "exact_packets": 52,
+      "exact_bytes": 4570,
+      "egress_backpressure_cycles": 1135,
+      "ready_idle_cycles": 603,
+      "aggregate_bytes_per_cycle": 0.707321,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 565.857,
+        "200": 1131.713
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.707321,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 1,
+            "p95": 2,
+            "p99": 3,
+            "max": 3
+          },
+          "delivery_cycles": {
+            "p50": 107,
+            "p95": 269,
+            "p99": 274,
+            "max": 274
+          },
+          "deadline_misses": null
+        }
+      ]
+    },
+    {
+      "streams": 1,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": 320,
+      "cycles_including_drain": 16474,
+      "exact_packets": 52,
+      "exact_bytes": 4570,
+      "egress_backpressure_cycles": 1177,
+      "ready_idle_cycles": 8551,
+      "aggregate_bytes_per_cycle": 0.277407,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 221.925,
+        "200": 443.851
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.277407,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 1,
+            "p95": 2,
+            "p99": 5,
+            "max": 5
+          },
+          "delivery_cycles": {
+            "p50": 101,
+            "p95": 282,
+            "p99": 292,
+            "max": 292
+          },
+          "deadline_misses": 0
+        }
+      ]
+    },
+    {
+      "streams": 1,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": 900,
+      "cycles_including_drain": 46060,
+      "exact_packets": 52,
+      "exact_bytes": 4570,
+      "egress_backpressure_cycles": 1217,
+      "ready_idle_cycles": 32230,
+      "aggregate_bytes_per_cycle": 0.099218,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 79.375,
+        "200": 158.749
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.099218,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 1,
+            "p95": 2,
+            "p99": 3,
+            "max": 3
+          },
+          "delivery_cycles": {
+            "p50": 100,
+            "p95": 274,
+            "p99": 289,
+            "max": 289
+          },
+          "deadline_misses": 0
+        }
+      ]
+    },
+    {
+      "streams": 2,
+      "seeded_stalls": false,
+      "packet_release_period_cycles": null,
+      "cycles_including_drain": 9969,
+      "exact_packets": 104,
+      "exact_bytes": 9880,
+      "egress_backpressure_cycles": 0,
+      "ready_idle_cycles": 89,
+      "aggregate_bytes_per_cycle": 0.991072,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 792.858,
+        "200": 1585.716
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.458421,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 101,
+            "p95": 188,
+            "p99": 188,
+            "max": 188
+          },
+          "delivery_cycles": {
+            "p50": 139,
+            "p95": 376,
+            "p99": 376,
+            "max": 376
+          },
+          "deadline_misses": null
+        },
+        {
+          "lane": 1,
+          "exact_packets": 52,
+          "bytes": 5310,
+          "elapsed_bytes_per_cycle": 0.532651,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 70,
+            "p95": 188,
+            "p99": 188,
+            "max": 188
+          },
+          "delivery_cycles": {
+            "p50": 213,
+            "p95": 290,
+            "p99": 292,
+            "max": 292
+          },
+          "deadline_misses": null
+        }
+      ]
+    },
+    {
+      "streams": 2,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": null,
+      "cycles_including_drain": 13946,
+      "exact_packets": 104,
+      "exact_bytes": 9880,
+      "egress_backpressure_cycles": 2513,
+      "ready_idle_cycles": 1238,
+      "aggregate_bytes_per_cycle": 0.708447,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 566.757,
+        "200": 1133.515
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.327693,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 131,
+            "p95": 275,
+            "p99": 286,
+            "max": 286
+          },
+          "delivery_cycles": {
+            "p50": 205,
+            "p95": 547,
+            "p99": 553,
+            "max": 553
+          },
+          "deadline_misses": null
+        },
+        {
+          "lane": 1,
+          "exact_packets": 52,
+          "bytes": 5310,
+          "elapsed_bytes_per_cycle": 0.380754,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 98,
+            "p95": 276,
+            "p99": 285,
+            "max": 285
+          },
+          "delivery_cycles": {
+            "p50": 300,
+            "p95": 372,
+            "p99": 437,
+            "max": 437
+          },
+          "deadline_misses": null
+        }
+      ]
+    },
+    {
+      "streams": 2,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": 320,
+      "cycles_including_drain": 16756,
+      "exact_packets": 104,
+      "exact_bytes": 9880,
+      "egress_backpressure_cycles": 2546,
+      "ready_idle_cycles": 3459,
+      "aggregate_bytes_per_cycle": 0.58964,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 471.712,
+        "200": 943.423
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.272738,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 3,
+            "max": 3
+          },
+          "grant_wait_cycles": {
+            "p50": 3,
+            "p95": 100,
+            "p99": 126,
+            "max": 126
+          },
+          "delivery_cycles": {
+            "p50": 117,
+            "p95": 313,
+            "p99": 323,
+            "max": 323
+          },
+          "deadline_misses": 1
+        },
+        {
+          "lane": 1,
+          "exact_packets": 52,
+          "bytes": 5310,
+          "elapsed_bytes_per_cycle": 0.316901,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 97,
+            "p99": 126,
+            "max": 126
+          },
+          "grant_wait_cycles": {
+            "p50": 98,
+            "p95": 281,
+            "p99": 294,
+            "max": 294
+          },
+          "delivery_cycles": {
+            "p50": 324,
+            "p95": 430,
+            "p99": 446,
+            "max": 446
+          },
+          "deadline_misses": 27
+        }
+      ]
+    },
+    {
+      "streams": 2,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": 900,
+      "cycles_including_drain": 46218,
+      "exact_packets": 104,
+      "exact_bytes": 9880,
+      "egress_backpressure_cycles": 2469,
+      "ready_idle_cycles": 27124,
+      "aggregate_bytes_per_cycle": 0.21377,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 171.016,
+        "200": 342.031
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.098879,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 1,
+            "p95": 3,
+            "p99": 3,
+            "max": 3
+          },
+          "delivery_cycles": {
+            "p50": 101,
+            "p95": 273,
+            "p99": 281,
+            "max": 281
+          },
+          "deadline_misses": 0
+        },
+        {
+          "lane": 1,
+          "exact_packets": 52,
+          "bytes": 5310,
+          "elapsed_bytes_per_cycle": 0.11489,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 101,
+            "p95": 273,
+            "p99": 281,
+            "max": 281
+          },
+          "delivery_cycles": {
+            "p50": 293,
+            "p95": 395,
+            "p99": 399,
+            "max": 399
+          },
+          "deadline_misses": 0
+        }
+      ]
+    },
+    {
+      "streams": 4,
+      "seeded_stalls": false,
+      "packet_release_period_cycles": null,
+      "cycles_including_drain": 19861,
+      "exact_packets": 208,
+      "exact_bytes": 19604,
+      "egress_backpressure_cycles": 0,
+      "ready_idle_cycles": 257,
+      "aggregate_bytes_per_cycle": 0.98706,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 789.648,
+        "200": 1579.296
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.230099,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 311,
+            "p95": 418,
+            "p99": 422,
+            "max": 422
+          },
+          "delivery_cycles": {
+            "p50": 407,
+            "p95": 554,
+            "p99": 566,
+            "max": 566
+          },
+          "deadline_misses": null
+        },
+        {
+          "lane": 1,
+          "exact_packets": 52,
+          "bytes": 5310,
+          "elapsed_bytes_per_cycle": 0.267358,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 305,
+            "p95": 378,
+            "p99": 430,
+            "max": 430
+          },
+          "delivery_cycles": {
+            "p50": 404,
+            "p95": 533,
+            "p99": 572,
+            "max": 572
+          },
+          "deadline_misses": null
+        },
+        {
+          "lane": 2,
+          "exact_packets": 52,
+          "bytes": 4606,
+          "elapsed_bytes_per_cycle": 0.231912,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 312,
+            "p95": 405,
+            "p99": 454,
+            "max": 454
+          },
+          "delivery_cycles": {
+            "p50": 418,
+            "p95": 558,
+            "p99": 578,
+            "max": 578
+          },
+          "deadline_misses": null
+        },
+        {
+          "lane": 3,
+          "exact_packets": 52,
+          "bytes": 5118,
+          "elapsed_bytes_per_cycle": 0.257691,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 288,
+            "p95": 397,
+            "p99": 401,
+            "max": 401
+          },
+          "delivery_cycles": {
+            "p50": 383,
+            "p95": 524,
+            "p99": 527,
+            "max": 527
+          },
+          "deadline_misses": null
+        }
+      ]
+    },
+    {
+      "streams": 4,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": null,
+      "cycles_including_drain": 27679,
+      "exact_packets": 208,
+      "exact_bytes": 19604,
+      "egress_backpressure_cycles": 4943,
+      "ready_idle_cycles": 2540,
+      "aggregate_bytes_per_cycle": 0.708263,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 566.61,
+        "200": 1133.22
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.165107,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 438,
+            "p95": 572,
+            "p99": 594,
+            "max": 594
+          },
+          "delivery_cycles": {
+            "p50": 568,
+            "p95": 767,
+            "p99": 801,
+            "max": 801
+          },
+          "deadline_misses": null
+        },
+        {
+          "lane": 1,
+          "exact_packets": 52,
+          "bytes": 5310,
+          "elapsed_bytes_per_cycle": 0.191842,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 427,
+            "p95": 515,
+            "p99": 586,
+            "max": 586
+          },
+          "delivery_cycles": {
+            "p50": 557,
+            "p95": 749,
+            "p99": 759,
+            "max": 759
+          },
+          "deadline_misses": null
+        },
+        {
+          "lane": 2,
+          "exact_packets": 52,
+          "bytes": 4606,
+          "elapsed_bytes_per_cycle": 0.166408,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 443,
+            "p95": 567,
+            "p99": 615,
+            "max": 615
+          },
+          "delivery_cycles": {
+            "p50": 560,
+            "p95": 754,
+            "p99": 836,
+            "max": 836
+          },
+          "deadline_misses": null
+        },
+        {
+          "lane": 3,
+          "exact_packets": 52,
+          "bytes": 5118,
+          "elapsed_bytes_per_cycle": 0.184906,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 404,
+            "p95": 544,
+            "p99": 565,
+            "max": 565
+          },
+          "delivery_cycles": {
+            "p50": 531,
+            "p95": 708,
+            "p99": 742,
+            "max": 742
+          },
+          "deadline_misses": null
+        }
+      ]
+    },
+    {
+      "streams": 4,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": 320,
+      "cycles_including_drain": 27681,
+      "exact_packets": 208,
+      "exact_bytes": 19604,
+      "egress_backpressure_cycles": 4937,
+      "ready_idle_cycles": 2548,
+      "aggregate_bytes_per_cycle": 0.708211,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 566.569,
+        "200": 1133.138
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.165095,
+          "descriptor_wait_cycles": {
+            "p50": 4951,
+            "p95": 10149,
+            "p99": 10525,
+            "max": 10525
+          },
+          "grant_wait_cycles": {
+            "p50": 427,
+            "p95": 572,
+            "p99": 594,
+            "max": 594
+          },
+          "delivery_cycles": {
+            "p50": 5539,
+            "p95": 10556,
+            "p99": 11134,
+            "max": 11134
+          },
+          "deadline_misses": 49
+        },
+        {
+          "lane": 1,
+          "exact_packets": 52,
+          "bytes": 5310,
+          "elapsed_bytes_per_cycle": 0.191828,
+          "descriptor_wait_cycles": {
+            "p50": 5094,
+            "p95": 10240,
+            "p99": 10674,
+            "max": 10674
+          },
+          "grant_wait_cycles": {
+            "p50": 427,
+            "p95": 515,
+            "p99": 586,
+            "max": 586
+          },
+          "delivery_cycles": {
+            "p50": 5633,
+            "p95": 10682,
+            "p99": 11307,
+            "max": 11307
+          },
+          "deadline_misses": 50
+        },
+        {
+          "lane": 2,
+          "exact_packets": 52,
+          "bytes": 4606,
+          "elapsed_bytes_per_cycle": 0.166396,
+          "descriptor_wait_cycles": {
+            "p50": 5145,
+            "p95": 10327,
+            "p99": 10733,
+            "max": 10733
+          },
+          "grant_wait_cycles": {
+            "p50": 436,
+            "p95": 567,
+            "p99": 615,
+            "max": 615
+          },
+          "delivery_cycles": {
+            "p50": 5773,
+            "p95": 10789,
+            "p99": 11332,
+            "max": 11332
+          },
+          "deadline_misses": 51
+        },
+        {
+          "lane": 3,
+          "exact_packets": 52,
+          "bytes": 5118,
+          "elapsed_bytes_per_cycle": 0.184892,
+          "descriptor_wait_cycles": {
+            "p50": 5388,
+            "p95": 10445,
+            "p99": 10992,
+            "max": 10992
+          },
+          "grant_wait_cycles": {
+            "p50": 404,
+            "p95": 544,
+            "p99": 565,
+            "max": 565
+          },
+          "delivery_cycles": {
+            "p50": 5919,
+            "p95": 10894,
+            "p99": 11361,
+            "max": 11361
+          },
+          "deadline_misses": 51
+        }
+      ]
+    },
+    {
+      "streams": 4,
+      "seeded_stalls": true,
+      "packet_release_period_cycles": 900,
+      "cycles_including_drain": 46274,
+      "exact_packets": 208,
+      "exact_bytes": 19604,
+      "egress_backpressure_cycles": 4856,
+      "ready_idle_cycles": 17476,
+      "aggregate_bytes_per_cycle": 0.42365,
+      "aggregate_mbps_at_assumed_clock": {
+        "100": 338.92,
+        "200": 677.841
+      },
+      "lanes": [
+        {
+          "lane": 0,
+          "exact_packets": 52,
+          "bytes": 4570,
+          "elapsed_bytes_per_cycle": 0.09876,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 2,
+            "p95": 556,
+            "p99": 633,
+            "max": 633
+          },
+          "delivery_cycles": {
+            "p50": 150,
+            "p95": 666,
+            "p99": 784,
+            "max": 784
+          },
+          "deadline_misses": 0
+        },
+        {
+          "lane": 1,
+          "exact_packets": 52,
+          "bytes": 5310,
+          "elapsed_bytes_per_cycle": 0.114751,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 49,
+            "p95": 281,
+            "p99": 290,
+            "max": 290
+          },
+          "delivery_cycles": {
+            "p50": 235,
+            "p95": 375,
+            "p99": 424,
+            "max": 424
+          },
+          "deadline_misses": 0
+        },
+        {
+          "lane": 2,
+          "exact_packets": 52,
+          "bytes": 4606,
+          "elapsed_bytes_per_cycle": 0.099538,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 235,
+            "p95": 375,
+            "p99": 424,
+            "max": 424
+          },
+          "delivery_cycles": {
+            "p50": 339,
+            "p95": 539,
+            "p99": 568,
+            "max": 568
+          },
+          "deadline_misses": 0
+        },
+        {
+          "lane": 3,
+          "exact_packets": 52,
+          "bytes": 5118,
+          "elapsed_bytes_per_cycle": 0.110602,
+          "descriptor_wait_cycles": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "grant_wait_cycles": {
+            "p50": 339,
+            "p95": 539,
+            "p99": 568,
+            "max": 568
+          },
+          "delivery_cycles": {
+            "p50": 506,
+            "p95": 705,
+            "p99": 750,
+            "max": 750
+          },
+          "deadline_misses": 0
+        }
+      ]
+    }
+  ],
+  "formats": [
+    "RTP/UDP",
+    "RTSP",
+    "GigE Vision",
+    "USB UVC",
+    "ST 2110-20",
+    "ST 2110-22",
+    "NDI",
+    "SRT",
+    "RTMP",
+    "MPEG-TS",
+    "WebRTC",
+    "HLS",
+    "MPEG-DASH"
+  ],
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "source_sha256": {
+    "stream_framer.sv": "1b5caf19678dddc677b18044a10fbbe409717f0f658088c960fecf7fbf6aeb16",
+    "packet_arbiter.sv": "9b4ecf6b518003c8173a5fa787d3a9e1fd69b918aab1c1897aacf5d5dec33a02",
+    "shared_stream_bank.sv": "2b916ae74e06b2289f553fa32448e07065832c250dc7773f32b656566afc81bd",
+    "shared_stream_bank_tb.cpp": "5a00816f5749cbae371485a79a8c29a16a0a866660bf9e5aae5fae27567604e2",
+    "packet_vectors.hpp": "fa8b536439c977629d9912c2a8376984b0903cb3899f014f069390df2f1ca1f3",
+    "shared_benchmark.py": "045ae9cb62fcd7059bec6a184157f3c3c12d611c10911cab1fac2b62dcd65eb1"
+  },
+  "generic_synthesis": [
+    {
+      "module": "packet_arbiter",
+      "lanes": 1,
+      "lut4": {
+        "luts": 8,
+        "ff_bits": 2,
+        "longest_lut_path_levels": 2
+      },
+      "lut6": {
+        "luts": 8,
+        "ff_bits": 2,
+        "longest_lut_path_levels": 2
+      }
+    },
+    {
+      "module": "packet_arbiter",
+      "lanes": 2,
+      "lut4": {
+        "luts": 22,
+        "ff_bits": 3,
+        "longest_lut_path_levels": 5
+      },
+      "lut6": {
+        "luts": 21,
+        "ff_bits": 3,
+        "longest_lut_path_levels": 5
+      }
+    },
+    {
+      "module": "packet_arbiter",
+      "lanes": 4,
+      "lut4": {
+        "luts": 55,
+        "ff_bits": 5,
+        "longest_lut_path_levels": 10
+      },
+      "lut6": {
+        "luts": 32,
+        "ff_bits": 5,
+        "longest_lut_path_levels": 6
+      }
+    },
+    {
+      "module": "shared_stream_bank",
+      "lanes": 1,
+      "lut4": {
+        "luts": 993,
+        "ff_bits": 226,
+        "longest_lut_path_levels": 45
+      },
+      "lut6": {
+        "luts": 790,
+        "ff_bits": 226,
+        "longest_lut_path_levels": 28
+      }
+    },
+    {
+      "module": "shared_stream_bank",
+      "lanes": 2,
+      "lut4": {
+        "luts": 1987,
+        "ff_bits": 451,
+        "longest_lut_path_levels": 45
+      },
+      "lut6": {
+        "luts": 1591,
+        "ff_bits": 451,
+        "longest_lut_path_levels": 28
+      }
+    },
+    {
+      "module": "shared_stream_bank",
+      "lanes": 4,
+      "lut4": {
+        "luts": 4001,
+        "ff_bits": 901,
+        "longest_lut_path_levels": 45
+      },
+      "lut6": {
+        "luts": 3174,
+        "ff_bits": 901,
+        "longest_lut_path_levels": 28
+      }
+    }
+  ]
+}

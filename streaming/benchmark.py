@@ -167,7 +167,8 @@ def main():
                       "source_sha256": {
                           name: hashlib.sha256((HERE / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
                           for name in ("stream_framer.sv", "stream_bank.sv", "qoi_encoder.sv",
-                                       "stream_bank_tb.cpp", "qoi_encoder_tb.cpp", "test.py", "benchmark.py")},
+                                       "stream_bank_tb.cpp", "packet_vectors.hpp", "qoi_encoder_tb.cpp", "test.py",
+                                       "benchmark.py")},
                       "generic_synthesis": area.result(), "simulation": simulation.result()}
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
