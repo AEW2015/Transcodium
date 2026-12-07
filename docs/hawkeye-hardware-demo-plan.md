@@ -81,6 +81,8 @@ The common shell uses BAR0 and JTAG control plus legacy scatter-gather DMA. Qual
 
 Qualify the declared low-delay profiles with supported random-access restarts and independently fenced decode and encode references. Use complete GOPs and count distinct decoded source pictures. For 1080p HEVC → AVC and HEVC → HEVC, use the eight-GOP fixture and verify input I/P/P framing and all-IDR PCM output separately. Label the exact profile and dimensions in each receipt. [HEVC upload-time board receipt](../benchmarks/hawkeye/physical-hevc-avc-1080-first-au-upload-watch-jtag.json) · [First-invalid replay](../loadouts/hawkeye/tests/p8-first-au/README.md) · [Native HEVC-to-PCM model](../benchmarks/hawkeye/hevc-pcm-1080-native-duplex-rtl.json)
 
+The native HEVC → AVC row-register image assembled. Setup missed by 3.365 ns on Bank A read return into the line store and by 1.299 ns on Bank B read return into the C2H FIFO. All seven named Bank A row arcs missed setup by 0.075–2.875 ns. Measure ordered return buffering and row selection in the next candidate. Verify the same encoded output, both decoders, backpressure, and completion order before fitting it. [Native P8 routed timing and path audit](../benchmarks/hawkeye/hevc-avc-1080-native-row-register-fit.json)
+
 ### Board playlist and evidence
 
 | Order | Gate | Physical evidence required |

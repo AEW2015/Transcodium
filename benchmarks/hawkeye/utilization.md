@@ -28,6 +28,7 @@ The instrumented trace ran on the board. The fitted native DMA candidates and th
 | --- | ---: | ---: | ---: |
 | [1080p HEVC → AVC instrumented trace](physical-hevc-avc-1080-first-au-trace-jtag.json) | 42,475 (23.1%) | 143 (10.0%) | 2 (0.1%) |
 | [1080p HEVC → AVC first-invalid CSR relay](hevc-avc-1080-first-invalid-csr-relay-fit.json) | 42,858 (23.3%) | 146 (10.2%) | 2 (0.1%) |
+| [1080p HEVC → AVC native DMA with Bank A row registers](hevc-avc-1080-native-row-register-fit.json) | 44,508 (24.2%) | 192 (13.4%) | 2 (0.1%) |
 | [1080p ProRes → AV1 native DMA](prores-av1-1080-native-pio-offer-fit.json) | 69,516 (37.9%) | 231 (16.1%) | 129 (9.4%) |
 | [1080p ProRes → AV1 with registered Bank A read head](prores-av1-1080-native-read-head-fit.json) | 69,379 (37.8%) | 229 (16.0%) | 129 (9.4%) |
 | [1080p ProRes → AV1 with PCIe link capture placement and PIO register cuts](prores-av1-1080-native-link-pio-v2-fit.json) | 69,264 (37.7%) | 229 (16.0%) | 129 (9.4%) |
