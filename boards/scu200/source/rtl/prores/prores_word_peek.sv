@@ -8,7 +8,8 @@ module prores_word_peek (
     input logic [7:0] codebook,
     output logic word_valid, invalid_word,
     output logic [5:0] word_bits,
-    output logic [30:0] word_code
+    output logic [30:0] word_code,
+    output wire following_bit
 );
     logic [7:0] nibble_has_one;
     logic [7:0][1:0] nibble_prefix;
@@ -22,7 +23,10 @@ module prores_word_peek (
     wire [6:0] rice_length = 7'(prefix) + 7'(rice_order) + 1;
     wire [6:0] full_length = is_exp ? exp_length : rice_length;
     wire [5:0] length = 6'(full_length);
-    wire [31:0] encoded = lookahead >> (6'd32 - length);
+    // Align the code and its following sign bit with the same barrel shift.
+    wire [32:0] encoded_with_sign = {lookahead, 1'b0} >> (6'd32 - length);
+    wire [31:0] encoded = encoded_with_sign[32:1];
+    assign following_bit = encoded_with_sign[0];
     wire [31:0] rice_mask = (32'd1 << rice_order) - 1;
     wire [30:0] exp_code_bias = ((31'(switch_bits) + 1) << rice_order) - (31'd1 << exp_order);
 

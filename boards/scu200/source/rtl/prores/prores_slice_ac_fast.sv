@@ -62,7 +62,7 @@ module prores_slice_ac_fast (
     wire [11:0] position_limit = 12'd64 << block_shift;
     wire [15:0] magnitude = 16'(word_code) + 1;
     wire has_sign = word_bits < valid_bits;
-    wire negative = lookahead[5'd31 - 5'(word_bits)];
+    wire negative;
 
     assign start_ready = state == IDLE;
     assign in_ready = active && !end_seen && push_ready;
@@ -78,7 +78,7 @@ module prores_slice_ac_fast (
 
     prores_word_peek peek (
         .lookahead, .valid_bits, .codebook, .word_valid, .invalid_word,
-        .word_bits, .word_code
+        .word_bits, .word_code, .following_bit(negative)
     );
 
     always_comb begin

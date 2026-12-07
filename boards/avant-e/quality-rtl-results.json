@@ -1559,7 +1559,18 @@
       "6e72f66a",
       "6e72f66a"
     ],
-    "restore_exact_control_frames": 2
+    "restore_exact_control_frames": 2,
+    "ac_polarity_fault_reproduction": {
+      "simulation": "force negative AC coefficients positive at the store input, with DC unchanged",
+      "board_coefficient_fingerprints_reproduced": 27,
+      "board_av1_packets_reproduced": 27,
+      "board_av1_bytes_reproduced": 209143,
+      "board_av1_sha256": "1bcbf57fa050190c71c64b71272b5f823db8f510707b40ba0c80ce1717df8deb",
+      "original_mapped_ac_coefficient_sign_bit": 0,
+      "unified_shift_mapped_workers_with_sign_register": 3,
+      "unified_shift_sim_exact_generated_frames": 3,
+      "unified_shift_sim_exact_camera_frames": 24
+    }
   },
   "av11_fast_ingress_experiment": {
     "reference_clock_mhz": 100,
@@ -1606,5 +1617,111 @@
       "first_boat_cycles": 11147543
     },
     "legacy_fixed_window_mailbox_passed": true
+  },
+  "av11_unified_ac_polarity_hardware": {
+    "system_clock_mhz": 100,
+    "usb_negotiated_mbps": 5000,
+    "bitstream_sha256": "9cbc1c1ec799ec4ccd2c90525ece9966cc654c0078f4b3f6a05e5dd24a1e93c5",
+    "timing": {
+      "worst_setup_slack_ns": 0.17,
+      "worst_hold_slack_ns": 0.013,
+      "constraint_coverage_percent": 99.7598,
+      "timing_errors_by_corner": [
+        0,
+        0,
+        0
+      ]
+    },
+    "hardware": {
+      "generated": {
+        "pictures": 3,
+        "exact_obu_bytes": 28604,
+        "verified_samples": 9331200,
+        "verified_decoders": [
+          "libdav1d",
+          "libaom-av1"
+        ],
+        "all_stage_fingerprints_matched": true,
+        "slice_anomalies": 0,
+        "truncated_input_rejected": true,
+        "fps": 19.688,
+        "host_timing_ms": {
+          "round_trip": {
+            "p50": 33.777,
+            "p99": 67.745,
+            "max": 67.745
+          },
+          "ft601_write": {
+            "p50": 1.347,
+            "p99": 9.958,
+            "max": 9.958
+          },
+          "ft601_read_wait": {
+            "p50": 32.265,
+            "p99": 57.087,
+            "max": 57.087
+          },
+          "unpack": {
+            "p50": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "capture_write": {
+            "p50": 0.033,
+            "p99": 0.07,
+            "max": 0.07
+          }
+        }
+      },
+      "camera": {
+        "pictures": 24,
+        "exact_obu_bytes": 180428,
+        "verified_samples": 74649600,
+        "verified_decoders": [
+          "libdav1d",
+          "libaom-av1"
+        ],
+        "all_stage_fingerprints_matched": true,
+        "slice_anomalies": 0,
+        "truncated_input_rejected": true,
+        "fps": 10.969,
+        "host_timing_ms": {
+          "round_trip": {
+            "p50": 98.259,
+            "p99": 112.346,
+            "max": 112.346
+          },
+          "ft601_write": {
+            "p50": 21.99,
+            "p99": 26.952,
+            "max": 26.952
+          },
+          "ft601_read_wait": {
+            "p50": 75.018,
+            "p99": 83.668,
+            "max": 83.668
+          },
+          "unpack": {
+            "p50": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "capture_write": {
+            "p50": 0.042,
+            "p99": 0.108,
+            "max": 0.108
+          }
+        }
+      }
+    },
+    "rtl": {
+      "prores_av1_generated_exact": 3,
+      "prores_av1_slow_link_camera_exact": 24,
+      "shared_prores_avc_boat_exact_bitstream_and_decoded_pixels": true
+    },
+    "restored_control": {
+      "exact_pictures": 2,
+      "truncated_input_rejected": true
+    }
   }
 }

@@ -436,6 +436,8 @@ For a full regression after changing the scratch RAM schedule, prepare the three
 
 The 120-byte diagnostic reply appends nine fingerprints in Y, Cb, Cr order for each of three stages. They cover the coefficients read for IDCT, reconstructed 10-bit samples, and scaled 8-bit samples accepted by the AV1 encoder. Pass `--rtl-log` with the Verilator log from the same fixture and picture order to compare the stages. The 100 MHz board comparison found the first differences in checkerboard chroma coefficients and all coefficient planes of the 24 camera pictures. Both simple controls matched at every stage. [Stage trace results](quality-rtl-results.json)
 
+The unified VLC codeword and AC sign alignment corrected the mapped coefficient sign. The 100 MHz diagnostic image matched all 27 AV1 outputs, all stage fingerprints and both stock decoders in the board replay. The fixed-window camera run delivered 10.97 fps over the 5 Gb/s USB link. [Hardware correction and timing](quality-rtl-results.json)
+
 Reproduce the FT601 receive-path limit with the same board reference used for Radiant.
 
 ```sh
