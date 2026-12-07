@@ -33,24 +33,26 @@ enum {
     CSR_MEM_LOW = 0x70, CSR_MEM_HIGH = 0x71, CSR_MEM_DATA = 0x72,
     DESCRIPTOR_WORDS = 16, COMPLETION_WORDS = 10,
     AV1_OUTPUT_CAPACITY = 65536, PCM1080_OUTPUT_CAPACITY = 0x4c0000,
-    PCM1440_OUTPUT_CAPACITY = 0x800000,
+    PCM1440_OUTPUT_CAPACITY = 0x800000, STANDARD_INPUT_CAPACITY = 0x800000,
+    HEVC1440_INPUT_CAPACITY = 65536,
 };
 
 static const uint64_t second_bank = UINT64_C(0x40000000);
-enum frame_layout {LAYOUT_AV1, LAYOUT_PCM1080, LAYOUT_PCM1440};
+enum frame_layout {LAYOUT_AV1, LAYOUT_PCM1080, LAYOUT_PCM1440, LAYOUT_AV1_1440};
 
 struct frame_window {
     uint64_t input_address;
     uint64_t output_address;
+    uint32_t input_capacity;
     uint32_t output_capacity;
 };
 
 struct expected_frame {
+    enum frame_layout layout;
     uint32_t persona;
     uint32_t bytes;
     bool keyframe;
 };
-static const uint64_t input_capacity = UINT64_C(0x800000);
 static const uint64_t poll_timeout_ns = UINT64_C(2000000000);
 
 static void require(bool valid, const char *message)
@@ -164,12 +166,22 @@ static struct frame_window window_for(enum frame_layout layout, unsigned stream)
         [LAYOUT_AV1] = AV1_OUTPUT_CAPACITY,
         [LAYOUT_PCM1080] = PCM1080_OUTPUT_CAPACITY,
         [LAYOUT_PCM1440] = PCM1440_OUTPUT_CAPACITY,
+        [LAYOUT_AV1_1440] = AV1_OUTPUT_CAPACITY,
     };
-    require(stream <= 1 && (layout != LAYOUT_PCM1440 || stream == 0),
-            "the pcm1440 layout is fixed to stream 0");
+    bool stream_zero_only = layout == LAYOUT_PCM1440 || layout == LAYOUT_AV1_1440;
+    require(stream <= 1 && (!stream_zero_only || stream == 0), "the selected layout requires stream 0");
     uint64_t base = stream ? second_bank : 0;
     uint64_t output_offset = layout == LAYOUT_PCM1440 ? UINT64_C(0x800000) : UINT64_C(0xb40000);
-    return (struct frame_window){base, base + output_offset, capacities[layout]};
+    uint32_t input_capacity = layout == LAYOUT_AV1_1440 ? HEVC1440_INPUT_CAPACITY : STANDARD_INPUT_CAPACITY;
+    uint32_t output_capacity = capacities[layout];
+    require(input_capacity <= output_offset && output_offset <= second_bank &&
+            output_capacity <= second_bank - output_offset, "invalid HawkEye frame layout");
+    return (struct frame_window){base, base + output_offset, input_capacity, output_capacity};
+}
+
+static bool fits_padded(uint64_t bytes, uint32_t capacity)
+{
+    return bytes > 0 && bytes <= capacity && ((bytes + 3) & ~UINT64_C(3)) <= capacity;
 }
 
 static bool is_pcm_persona(uint32_t persona)
@@ -181,6 +193,7 @@ static void pack_frame(uint32_t *words, unsigned stream, bool random_access,
                        uint32_t generation, uint32_t epoch, uint32_t sequence,
                        uint64_t pts, uint64_t dts, uint32_t length, struct frame_window window)
 {
+    require(fits_padded(length, window.input_capacity), "compressed picture exceeds the selected ingress window");
     set_bits(words, 1, 1, random_access);
     set_bits(words, 2, 64, dts);
     set_bits(words, 66, 64, pts);
@@ -195,15 +208,16 @@ static void pack_frame(uint32_t *words, unsigned stream, bool random_access,
     set_bits(words, 450, 32, generation);
 }
 
-static uint32_t upload_picture(volatile uint32_t *bar, uint64_t base, const char *input)
+static uint32_t upload_picture(volatile uint32_t *bar, struct frame_window window, const char *input)
 {
     FILE *source = fopen(input, "rb");
     require(source != NULL, "could not open compressed picture");
     struct stat info;
     require(fstat(fileno(source), &info) == 0 && S_ISREG(info.st_mode) && info.st_size > 0 &&
-            (uint64_t)info.st_size <= input_capacity, "compressed input requires a regular file of at most 8 MiB");
+            fits_padded((uint64_t)info.st_size, window.input_capacity),
+            "compressed input requires a regular file within the selected padded ingress window");
     uint32_t length = (uint32_t)info.st_size;
-    set_memory_address(bar, base);
+    set_memory_address(bar, window.input_address);
     for (uint32_t offset = 0; offset < length; offset += 4) {
         uint32_t word = 0;
         uint32_t wanted = length - offset < 4 ? length - offset : 4;
@@ -243,17 +257,19 @@ static void frame(volatile uint32_t *bar, char **arguments, const struct expecte
     bool random_access = value(arguments[4], 1);
     uint32_t generation = transfer(bar, false, CSR_GENERATION, 0);
     uint32_t persona = transfer(bar, false, CSR_PERSONA, 0);
-    require((persona >= 1 && persona <= 9) || persona == 12, "unrecognized HawkEye codec persona");
     if (expected)
-        require(persona == expected->persona, "running persona does not match the pcm1440 fixture");
-    enum frame_layout layout = expected ? LAYOUT_PCM1440 : (is_pcm_persona(persona) ? LAYOUT_PCM1080 : LAYOUT_AV1);
+        require(persona == expected->persona, "running persona does not match the geometry-specific fixture");
+    else
+        require((persona >= 1 && persona <= 9) || persona == 12,
+                "select frame-av1-1440p for persona 10 or verify the running persona");
+    enum frame_layout layout = expected ? expected->layout : (is_pcm_persona(persona) ? LAYOUT_PCM1080 : LAYOUT_AV1);
     struct frame_window window = window_for(layout, stream);
     uint32_t epoch = transfer(bar, false, CSR_EPOCH_A + stream, 0);
     uint32_t stream_state = transfer(bar, false, CSR_STREAM_STATE, 0);
     require(stream_state & (UINT32_C(1) << (8 + stream)), "selected input window is busy or uncalibrated");
     FILE *capture = new_capture(arguments[6]);
     uint64_t upload_started = now_ns();
-    uint32_t length = upload_picture(bar, window.input_address, arguments[5]);
+    uint32_t length = upload_picture(bar, window, arguments[5]);
     uint32_t desc[DESCRIPTOR_WORDS] = {0};
     pack_frame(desc, stream, random_access, generation, epoch, sequence, pts, dts, length, window);
     for (unsigned word = 0; word < DESCRIPTOR_WORDS; word++)
@@ -281,11 +297,12 @@ static void frame(volatile uint32_t *bar, char **arguments, const struct expecte
         exit(EXIT_FAILURE);
     }
     uint32_t encoded = (uint32_t)get_bits(completion, 137, 32);
-    if (expected && (encoded != expected->bytes || get_bits(completion, 0, 1) != expected->keyframe)) {
-        transfer(bar, true, CSR_RELEASE + stream, 1);
-        require(false, "fenced output length or keyframe flag differs from the pcm1440 fixture");
+    if (!fits_padded(encoded, window.output_capacity) ||
+        (expected && (encoded != expected->bytes || get_bits(completion, 0, 1) != expected->keyframe))) {
+        if (encoded != 0)
+            transfer(bar, true, CSR_RELEASE + stream, 1);
+        require(false, "fenced output length or keyframe flag differs from the selected window or fixture");
     }
-    require(encoded > 0 && encoded <= window.output_capacity, "invalid encoded output size");
     uint64_t download_started = now_ns();
     download_picture(bar, window.output_address, encoded, capture);
     transfer(bar, true, CSR_RELEASE + stream, 1);
@@ -364,13 +381,16 @@ static void load_verified(volatile uint32_t *bar, const char *base_id, const cha
 
 int main(int argc, char **argv)
 {
-    if (argc == 2 && (!strcmp(argv[1], "layout") || !strcmp(argv[1], "layout-pcm") ||
-                      !strcmp(argv[1], "layout-pcm1440"))) {
+    bool geometry_layout = argc >= 2 && !strcmp(argv[1], "layout-av1-1440p");
+    if ((geometry_layout && (argc == 2 || argc == 3)) ||
+        (argc == 2 && (!strcmp(argv[1], "layout") || !strcmp(argv[1], "layout-pcm") ||
+                       !strcmp(argv[1], "layout-pcm1440")))) {
         uint32_t words[DESCRIPTOR_WORDS] = {0};
-        enum frame_layout layout = !strcmp(argv[1], "layout") ? LAYOUT_AV1 :
-                                  (!strcmp(argv[1], "layout-pcm") ? LAYOUT_PCM1080 : LAYOUT_PCM1440);
-        unsigned stream = layout == LAYOUT_PCM1440 ? 0 : 1;
-        pack_frame(words, stream, true, 1, 0, 2, 9000, 8995, 40, window_for(layout, stream));
+        enum frame_layout layout = geometry_layout ? LAYOUT_AV1_1440 :
+            (!strcmp(argv[1], "layout") ? LAYOUT_AV1 : (!strcmp(argv[1], "layout-pcm") ? LAYOUT_PCM1080 : LAYOUT_PCM1440));
+        unsigned stream = layout == LAYOUT_PCM1440 || geometry_layout ? 0 : 1;
+        uint32_t length = argc == 3 ? (uint32_t)value(argv[2], HEVC1440_INPUT_CAPACITY) : 40;
+        pack_frame(words, stream, true, 1, 0, 2, 9000, 8995, length, window_for(layout, stream));
         for (unsigned i = 0; i < DESCRIPTOR_WORDS; i++)
             printf("%08" PRIx32 "\n", words[i]);
         return 0;
@@ -390,6 +410,7 @@ int main(int argc, char **argv)
     if (argc == 13 && !strcmp(argv[2], "frame-pcm1440")) {
         (void)value(argv[3], 0);
         struct expected_frame expected = {
+            .layout = LAYOUT_PCM1440,
             .persona = (uint32_t)value(argv[10], UINT32_MAX),
             .bytes = (uint32_t)value(argv[11], PCM1440_OUTPUT_CAPACITY),
             .keyframe = value(argv[12], 1),
@@ -399,13 +420,27 @@ int main(int argc, char **argv)
         frame(open_bar(argv[1]), argv + 3, &expected);
         return 0;
     }
+    if (argc == 12 && !strcmp(argv[2], "frame-av1-1440p")) {
+        (void)value(argv[3], 0);
+        struct expected_frame expected = {
+            .layout = LAYOUT_AV1_1440,
+            .persona = 10,
+            .bytes = (uint32_t)value(argv[10], AV1_OUTPUT_CAPACITY),
+            .keyframe = value(argv[11], 1),
+        };
+        require(fits_padded(expected.bytes, AV1_OUTPUT_CAPACITY), "invalid persona 10 expected length");
+        frame(open_bar(argv[1]), argv + 3, &expected);
+        return 0;
+    }
     if (argc == 6 && !strcmp(argv[2], "load-verified")) {
         load_verified(open_bar(argv[1]), argv[3], argv[4], argv[5]);
         return 0;
     }
     fprintf(stderr, "usage: %s RESOURCE0 info\n"
                     "       %s RESOURCE0 frame STREAM SEQUENCE PTS DTS RANDOM_ACCESS INPUT OUTPUT\n"
-                    "       %s RESOURCE0 frame-pcm1440 0 SEQUENCE PTS DTS RANDOM_ACCESS INPUT OUTPUT PERSONA BYTES KEYFRAME\n",
-            argv[0], argv[0], argv[0]);
+                    "       %s RESOURCE0 frame-pcm1440 0 SEQUENCE PTS DTS RANDOM_ACCESS INPUT OUTPUT PERSONA BYTES KEYFRAME\n"
+                    "       %s RESOURCE0 frame-av1-1440p 0 SEQUENCE PTS DTS RANDOM_ACCESS INPUT OUTPUT BYTES KEYFRAME\n"
+                    "       %s layout-av1-1440p [INPUT_BYTES]\n",
+            argv[0], argv[0], argv[0], argv[0], argv[0]);
     return 2;
 }

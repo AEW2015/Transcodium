@@ -160,6 +160,22 @@ def compare_physical(text, data, expected_tag):
     return result
 
 
+def compare_upload(text, expected_context):
+    context = re.findall(r"^P8_FIRST_INVALID_UPLOAD_CONTEXT (\d+) (\d+) (\d+)$", text, re.M)
+    require(context == [tuple(map(str, expected_context))], "the upload context differs from the reviewed campaign")
+    markers = re.findall(r"^P8_FIRST_INVALID_UPLOAD_PASS words=(\d+) cursor=(\d+) flags=0x([0-9a-f]{8})$", text, re.M)
+    require(len(markers) == 1, "the upload snapshot did not finish")
+    writes, cursor, flags = (int(markers[0][0]), int(markers[0][1]), int(markers[0][2], 16))
+    require((1 <= writes <= 16 or writes == 487) and cursor == writes * 4 and flags & 0x30000000,
+            "upload snapshot has an invalid host cursor or qualification flags")
+    words = trace_rows(text, "P8_FIRST_INVALID_UPLOAD_RAW")
+    require(words.keys() == {0}, "unexpected upload snapshot scenario")
+    snapshot = decode_first_invalid(words[0])
+    require(snapshot["valid"], "the first-invalid upload snapshot was not latched")
+    return {"scope": "pre-submit upload observation", "upload_context": expected_context, "host_completed_writes": writes,
+            "host_cursor_bytes": cursor, "stored_flags": f"0x{flags:08x}", "first_invalid": snapshot}
+
+
 def compare_model(text, data, profile):
     require(profile in PROFILES, "unknown first-AU profile")
     evidence = decode(text)
@@ -201,11 +217,18 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--model", choices=PROFILES)
     mode.add_argument("--tag", nargs=3, type=int, metavar=("GENERATION", "STREAM_EPOCH", "SEQUENCE"))
+    mode.add_argument("--upload-tag", nargs=3, type=int, metavar=("GENERATION", "STREAM_EPOCH", "SEQUENCE"),
+                      help="score the first pre-submit upload snapshot using the planned descriptor context")
     args = parser.parse_args()
     try:
         payload = pinned_fixture(args.fixture)
         text = args.capture.read_text()
-        proof = compare_model(text, payload, args.model) if args.model else compare_physical(text, payload, tuple(args.tag))
+        if args.model:
+            proof = compare_model(text, payload, args.model)
+        elif args.upload_tag:
+            proof = compare_upload(text, tuple(args.upload_tag))
+        else:
+            proof = compare_physical(text, payload, tuple(args.tag))
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(json.dumps(proof, indent=2, sort_keys=True))

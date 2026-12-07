@@ -2,7 +2,6 @@
 namespace eval hawkeye_jtag {
     variable instance 2
     variable ack 0x4000000000000000
-    variable max_packet 0x800000
 }
 
 proc hawkeye_jtag::select {instruction} {
@@ -49,16 +48,23 @@ proc hawkeye_jtag::field {packed offset width} {
 
 proc hawkeye_jtag::output_window {layout} {
     switch -- $layout {
-        av1 {return {0xb40000 65536}}
-        pcm1080 {return {0xb40000 0x4c0000}}
-        pcm1440 {return {0x800000 0x800000}}
+        av1 {return {0xb40000 65536 0x800000}}
+        pcm1080 {return {0xb40000 0x4c0000 0x800000}}
+        pcm1440 {return {0x800000 0x800000 0x800000}}
+        av1-1440p {return {0xb40000 65536 65536}}
         default {error "Unknown HawkEye replay layout $layout"}
     }
 }
 
 proc hawkeye_jtag::descriptor {stream sequence pts dts random generation epoch bytes {layout av1}} {
+    lassign [output_window $layout] offset capacity input_capacity
+    if {$stream ni {0 1} || ($layout in {pcm1440 av1-1440p} && $stream != 0)} {
+        error "The selected layout requires stream 0"
+    }
+    if {$bytes <= 0 || (($bytes + 3) & ~3) > $input_capacity || $input_capacity > $offset || $offset + $capacity > 0x40000000} {
+        error "Compressed input or output range exceeds the selected DDR window"
+    }
     set base [expr {$stream * 0x40000000}]
-    lassign [output_window $layout] offset capacity
     return [expr {($random << 1) | ($dts << 2) | ($pts << 66) | ($capacity << 130) |
         ($bytes << 162) | (($base + $offset) << 194) | ($base << 258) |
         (($stream + 10) << 322) | ($stream << 354) | ($sequence << 386) |
@@ -77,9 +83,8 @@ proc hawkeye_jtag::info {} {
         [read_reg 1] [read_reg 2] [read_reg 3] [read_reg 0x68]]
 }
 
-proc hawkeye_jtag::frame {stream sequence pts dts random input output {layout av1} {prefix 0} {upload_watch {}}} {
-    variable max_packet
-    lassign [output_window $layout] output_offset output_capacity
+proc hawkeye_jtag::frame {stream sequence pts dts random input output {layout av1} {prefix 0} {upload_watch {}} {expected {}}} {
+    lassign [output_window $layout] output_offset output_capacity input_capacity
     if {$prefix ni {0 64} || ($prefix && $layout ni {pcm1080 pcm1440})} {
         error "The prefix capture requires a 64-byte PCM prefix"
     }
@@ -88,7 +93,7 @@ proc hawkeye_jtag::frame {stream sequence pts dts random input output {layout av
         if {![string is entier -strict $value] || $value < 0 || $value > $limit} {error "Invalid descriptor argument $value"}
     }
     set size [file size $input]
-    if {$size <= 0 || $size > $max_packet || ![file isfile $input]} {error "Invalid packet size $size"}
+    if {$size <= 0 || (($size + 3) & ~3) > $input_capacity || ![file isfile $input]} {error "Invalid packet size $size for $layout"}
     if {[file exists $output]} {error "Output already exists: $output"}
     set fd [open $input rb]
     try {set packet [read $fd]} finally {close $fd}
@@ -99,7 +104,10 @@ proc hawkeye_jtag::frame {stream sequence pts dts random input output {layout av
 
     set generation [read_reg 1]
     set epoch [read_reg [expr {0x69 + $stream}]]
+    set persona [read_reg 2]
+    if {($layout eq "av1-1440p") != ($persona == 10)} {error "Persona 10 requires the av1-1440p layout"}
     if {!([read_reg 0x68] & (1 << (8 + $stream)))} {error "Selected DDR input window is busy or uncalibrated"}
+    set command [descriptor $stream $sequence $pts $dts $random $generation $epoch $size $layout]
     set base [expr {$stream * 0x40000000}]
     address $base
     set start [clock milliseconds]
@@ -127,7 +135,6 @@ proc hawkeye_jtag::frame {stream sequence pts dts random input output {layout av
         if {$index % 16384 == 0} {puts "UPLOAD bytes=[expr {$index * 4}]/$size"}
     }
     set upload_ms [expr {[clock milliseconds] - $start}]
-    set command [descriptor $stream $sequence $pts $dts $random $generation $epoch $size $layout]
     for {set i 0} {$i < 16} {incr i} {
         write_reg [expr {0x20 + 16 * $stream + $i}] [field $command [expr {32 * $i}] 32]
     }
@@ -153,7 +160,13 @@ proc hawkeye_jtag::frame {stream sequence pts dts random input output {layout av
     set encoded [field $completion 137 32]
     set fetch_start [clock milliseconds]
     try {
-        if {$encoded <= 0 || $encoded > $output_capacity || $encoded < $prefix} {error "Invalid encoded size $encoded"}
+        if {$encoded <= 0 || (($encoded + 3) & ~3) > $output_capacity || $encoded < $prefix} {error "Invalid encoded size $encoded"}
+        if {$expected ne {}} {
+            lassign $expected expected_bytes expected_keyframe
+            if {$encoded != $expected_bytes || [field $completion 0 1] != $expected_keyframe} {
+                error "Fenced size or keyframe differs from the persona 10 fixture"
+            }
+        }
         set read_bytes [expr {$prefix ? $prefix : $encoded}]
         address [expr {$base + $output_offset}]
         set result ""

@@ -16,11 +16,15 @@ For a volatile programming campaign, add both `--program "$CANDIDATE_SOF" "$CAND
 
 The fixture manifest is a JSON object with `persona_id`, `generation`, optional `stream` (defaults to zero), `layout` (`av1`, `pcm1080`, or `pcm1440`), and a nonempty `frames` list in decode order. Sequence IDs start at zero. Each frame has `input` (a relative file path), `input_sha256`, `pts`, `dts`, `random_access` (integer one or zero), `encoded_bytes`, and `capture_sha256`. For JTAG PCM tests, `capture_prefix` may be set to 64 with a matching prefix hash. Omit it to capture the entire output. A prefix match establishes the recorded prefix and the fenced length.
 
+For persona 10, set `layout` to `av1-1440p`, use stream zero, and set `keyframe` to integer zero or one for each frame. Set `output_size` to `[2560, 1440]` if included. The runner checks the four-byte-padded input against the 64 KiB ingress aperture and the exact fenced size and keyframe before fetching from `0xb40000–0xb4ffff`. This mode captures the complete output. The legacy layouts and commands retain their existing fixture forms.
+
 ## P8 upload watcher
 
 Use the fixed, exact 1,945-byte sequence-zero fixture with persona 8, stream zero, `pcm1080`, and a 64-byte capture prefix. Prepare the matching diagnostic source with `hevc-avc-1080p-first-au-trace` or `hevc-avc-1080p-first-invalid`. Add `--p8-trace first-au --p8-watch` for the original image, or choose `--p8-trace first-invalid` for the extended invalid-return record. Both modes verify the trace schema before upload and dump the read-only diagnostic instances after the frame attempt. The watcher records the cursor and stored-write qualification bits after the first 16 writes and the final write.
 
 `replay.log` preserves the `P8_FIRST_AU`, `P8_FIRST_AU_EXPECTED_TAG`, `P8_FIRST_AU_DUMP_PASS`, and optional `P8_FIRST_INVALID_RAW` markers. The original 96-word snapshot and extended six-word record remain compatible with the first-AU comparator. A completed diagnostic dump can accompany a failed codec replay. The runner preserves the failure and attempts the requested restore.
+
+The first-invalid mode checks its extension schema before the first upload word. With the watcher enabled, the first sampled invalid or overwrite flag also emits the six-word first-invalid snapshot while the descriptor is still pending. This records the planned generation, epoch, and sequence even when a later upload word is rejected. Use the [pre-submit snapshot comparator](../p8-first-au/README.md#compare-a-saved-capture) on that transcript.
 
 ## Serial BAR0 replay
 
@@ -41,4 +45,4 @@ Omit `--execute` to verify the fixture and binary and report the plan. Set up ho
 python3 -B test_board_replay.py
 ```
 
-The test replaces Quartus commands and emulates virtual JTAG scans, descriptor acceptance, output leases and the native link monitor with Tcl. It exercises dry-run, exact captures, fenced errors, stale completion tags, bad bytes, wrong silicon, missing tool success markers and restore failure. On a checkout with the first-AU fixture, it also checks all P8 watcher and dump markers. Pass the path to the exact `first-au.hevc` as the optional test argument to use an external copy. Separate mock BAR0 cases exercise expected identity, exact AV1 and 1440p PCM captures, and capture corruption rejection.
+The test replaces Quartus commands and emulates virtual JTAG scans, descriptor acceptance, output leases and the native link monitor with Tcl. It exercises dry-run, exact captures, fenced errors, stale completion tags, bad bytes, wrong silicon, missing tool success markers and restore failure. On a checkout with the first-AU fixture, it also checks all P8 watcher and dump markers. Pass the path to the exact `first-au.hevc` as the optional test argument to use an external copy. Separate mock BAR0 cases exercise expected identity, exact AV1 and 1440p PCM captures, and capture corruption rejection. With `cc` and Tcl installed, the same test compares the actual persona 10 C and Tcl descriptor words and exercises exact-fit and oversize transfers.

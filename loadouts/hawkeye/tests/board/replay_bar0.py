@@ -28,10 +28,12 @@ def collect_frame(args, binary, resource, stream, persona, generation, layout, f
     sequence = frame['sequence']
     path = args.output/f'input-{sequence}.bin'
     capture = args.output/f'capture-{sequence}.bin'
-    subcommand = 'frame-pcm1440' if layout == 'pcm1440' else 'frame'
+    subcommand = {'pcm1440': 'frame-pcm1440', 'av1-1440p': 'frame-av1-1440p'}.get(layout, 'frame')
     values = [stream, sequence, frame['pts'], frame['dts'], frame['random_access'], path, capture]
     if layout == 'pcm1440':
         values += [persona, frame['encoded_size'], frame['keyframe']]
+    elif layout == 'av1-1440p':
+        values += [frame['encoded_size'], frame['keyframe']]
     log = args.output/f'frame-{sequence}.log'
     command = [str(binary), str(resource), subcommand, *map(str, values)]
     code, text = log_tool(command, log, args.timeout)
@@ -51,7 +53,7 @@ def run(args):
     asset = fixture(args.manifest, args.manifest_sha256, 'none', False)
     persona, generation, stream, layout, frames = asset
     pcm_personas = (3, 4, 6, 7, 8, 9)
-    require((layout != 'av1') == (persona in pcm_personas), 'layout and replay transport persona disagree')
+    require((layout in ('pcm1080', 'pcm1440')) == (persona in pcm_personas), 'layout and replay transport persona disagree')
     require(all(not frame['prefix'] for frame in frames), 'BAR0 batch expects entire encoded pictures')
     if layout == 'pcm1440':
         require(stream == 0 and all(frame['keyframe'] is not None for frame in frames),

@@ -30,6 +30,7 @@ proc mocked::csr {index write address data} {
     variable pending
     variable lease
     set persona $::env(MOCK_PERSONA)
+    set scenario $::env(MOCK_SCENARIO)
     set epoch 5
     if {$index != 2} {
         if {$write} {error "P8 trace tried to write CSR data"}
@@ -38,10 +39,17 @@ proc mocked::csr {index write address data} {
             22,40 {return 0x50384431}
             23,0 {return 0x50385431}
             23,2 {return 0}
-            23,3 {return $epoch}
-            23,4 {return 1}
-            21,41 {return [expr {min(4, $cursor/4)}]}
-            21,44 {return 0x50384931}
+            23,3 {return [expr {$scenario eq "p8-upload-reject" ? 0 : $epoch}]}
+            23,4 {return [expr {$scenario eq "p8-upload-reject" ? 0 : 1}]}
+            21,41 {
+                if {$scenario in {p8-upload-invalid p8-upload-reject} && $cursor >= 8} {return 0x20000002}
+                return [expr {min(4, $cursor/4)}]
+            }
+            21,44 {return [expr {$scenario eq "p8-wrong-schema" ? 0x50384931 : 0x50384631}]}
+            21,45 {return [expr {$scenario in {p8-upload-invalid p8-upload-reject} && $cursor >= 8 ? 0xc8000002 : 0}]}
+            21,47 {return [expr {$scenario in {p8-upload-invalid p8-upload-reject} && $cursor >= 8 ? 0xf0 : 0}]}
+            21,48 {return [expr {$scenario in {p8-upload-invalid p8-upload-reject} && $cursor >= 8 ? 0xf00 : 0}]}
+            21,49 {return [expr {$scenario in {p8-upload-invalid p8-upload-reject} && $cursor >= 8 ? 0xdc04447f : 0}]}
             default {return 0}
         }
     }
@@ -59,12 +67,19 @@ proc mocked::csr {index write address data} {
                     (($descriptor >> 418) & 0xffffffff) != $epoch || ($descriptor >> 450) != 1} {
                     error "Wrong upload or descriptor bytes"
                 }
+                if {$persona == 10 && ((($descriptor >> 130) & 0xffffffff) != 65536 ||
+                    (($descriptor >> 194) & 0xffffffffffffffff) != 0xb40000 ||
+                    (($descriptor >> 258) & 0xffffffffffffffff) != 0 ||
+                    [string length $uploaded] != 65536 || [string index $uploaded end] ne "\x00")} {
+                    error "Persona 10 upload or descriptor window differs"
+                }
                 set pending 1
             }
-            98 {set pending 0; set lease [expr {$::env(MOCK_SCENARIO) ni {frame-error stale}}]}
+            98 {set pending 0; set lease [expr {$scenario ni {frame-error stale p8-upload-invalid}}]}
             100 {
                 if {!$lease} {error "Released an unleased output"}
                 set lease 0
+                puts "MOCK_LEASE_RELEASED"
             }
             112 {set cursor $data}
             113 {if {$data != 0} {error "Selected an unexpected bank"}}
@@ -79,10 +94,11 @@ proc mocked::csr {index write address data} {
     }
     if {$address >= 64 && $address <= 73} {
         if {!$pending} {error "Read a completion without a recorded fence"}
-        set status [expr {$::env(MOCK_SCENARIO) eq "frame-error" ? 0x9e : 0}]
+        set status [expr {$scenario in {frame-error p8-upload-invalid} ? 0x9e : 0}]
         set stream_epoch [expr {$::env(MOCK_SCENARIO) eq "stale" ? $epoch - 1 : $epoch}]
-        set bytes [expr {$persona == 8 ? 3149811 : 64}]
-        set completion [expr {1 | ($status << 1) | ($bytes << 137) | (10 << 169) | ($stream_epoch << 233) | (1 << 265)}]
+        set bytes [expr {$::env(MOCK_SCENARIO) eq "oversize-output" ? 65537 : ($persona == 8 ? 3149811 : 64)}]
+        set keyframe [expr {$::env(MOCK_SCENARIO) ne "bad-keyframe"}]
+        set completion [expr {$keyframe | ($status << 1) | ($bytes << 137) | (10 << 169) | ($stream_epoch << 233) | (1 << 265)}]
         return [expr {($completion >> (32 * ($address - 64))) & 0xffffffff}]
     }
     switch -- $address {
@@ -95,6 +111,7 @@ proc mocked::csr {index write address data} {
         112 {return $cursor}
         113 {return 0}
         114 {
+            if {$::env(MOCK_SCENARIO) in {oversize-output bad-keyframe}} {error "Read an unqualified output lease"}
             if {!$lease || $cursor < 0xb40000 || $cursor >= 0xb40040} {error "Read outside the output lease"}
             set data [expr {$::env(MOCK_SCENARIO) eq "bad-output" ? 0x11111111 : 0x42424242}]
             incr cursor 4
@@ -117,6 +134,11 @@ proc device_virtual_dr_shift {args} {
     if {$ir != 1} {error "Unexpected mailbox instruction"}
     set request [expr "0x[lindex $args end]"]
     if {$request & (1 << 63)} {
+        if {$::env(MOCK_SCENARIO) eq "p8-upload-reject" && $index == 2 && $mocked::cursor == 8 &&
+            (($request >> 40) & 1) && (($request >> 32) & 255) == 114} {
+            set mocked::result($index) 0000000000000006
+            return 0000000000000001
+        }
         set word [mocked::csr $index [expr {($request >> 40) & 1}] [expr {($request >> 32) & 255}] \
                       [expr {$request & 0xffffffff}]]
         set mocked::result($index) [format %016llx [expr {($word << 32) | 2}]]

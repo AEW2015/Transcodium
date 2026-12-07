@@ -48,19 +48,24 @@ proc hawkeye_board::replay {persona generation stream mode watch table} {
     set epoch [hawkeye_jtag::read_reg [expr {0x69 + $stream}]]
     p8_trace::identify $mode
     set callback {}
-    if {$watch} {set callback p8_trace::watch}
+    if {$watch} {set callback [list p8_trace::watch $mode $generation $epoch]}
     set count 0
     set records [open $table r]
     try {
         while {[gets $records line] >= 0} {
             set row [split $line \t]
-            if {[llength $row] != 10} {error "Malformed replay row"}
-            lassign $row sequence pts dts random input output layout prefix size capture_sha
+            if {[llength $row] ni {10 11}} {error "Malformed replay row"}
+            lassign $row sequence pts dts random input output layout prefix size capture_sha keyframe
             if {[hawkeye_jtag::read_reg 1] != $generation || [hawkeye_jtag::read_reg [expr {0x69 + $stream}]] != $epoch} {
                 error "Persona generation or stream epoch changed during replay"
             }
+            set expected {}
+            if {$layout eq "av1-1440p"} {
+                if {$keyframe ni {0 1}} {error "Persona 10 needs a keyframe fixture flag"}
+                set expected [list $size $keyframe]
+            }
             set code [catch {
-                hawkeye_jtag::frame $stream $sequence $pts $dts $random $input $output $layout $prefix $callback
+                hawkeye_jtag::frame $stream $sequence $pts $dts $random $input $output $layout $prefix $callback $expected
             } encoded options]
             if {$mode ne "none" && [catch {p8_trace::dump $mode $generation $epoch} dump_error dump_options]} {
                 puts "P8_FIRST_AU_DUMP_FAILED $dump_error"

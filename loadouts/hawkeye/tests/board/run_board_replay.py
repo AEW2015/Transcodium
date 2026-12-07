@@ -14,7 +14,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 P8_PACKET = '09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055'
-CAPACITY = {'av1': 65536, 'pcm1080': 0x4c0000, 'pcm1440': 0x800000}
+CAPACITY = {'av1': 65536, 'pcm1080': 0x4c0000, 'pcm1440': 0x800000, 'av1-1440p': 65536}
 BOARD_ID = '02E240DD'
 
 
@@ -61,19 +61,29 @@ def fixture(path, expected_digest, mode, watch):
     stream = integer(spec.get('stream', 0), 0, 1, 'stream')
     layout = spec['layout']
     require(layout in CAPACITY and isinstance(spec['frames'], list) and spec['frames'], 'invalid or empty fixture')
+    hevc1440 = layout == 'av1-1440p'
+    require(hevc1440 == (persona == 10), 'persona 10 requires the av1-1440p layout')
+    if hevc1440:
+        require(stream == 0 and spec.get('output_size', [2560, 1440]) == [2560, 1440],
+                'persona 10 requires stream zero and a 2560 by 1440 output fixture')
+    input_capacity = 65536 if hevc1440 else 0x800000
     frames = []
     for sequence, frame in enumerate(spec['frames']):
         source = input_file(verified.parent / frame['input'], frame['input_sha256'])
-        require(0 < source.stat().st_size <= 0x800000, f'input size exceeds replay window at sequence {sequence}')
+        size = source.stat().st_size
+        require(0 < size and (size + 3) // 4 * 4 <= input_capacity, f'padded input exceeds replay window at sequence {sequence}')
         prefix = frame.get('capture_prefix', 0)
-        require(type(prefix) is int and (prefix == 0 or (prefix == 64 and layout != 'av1')), 'invalid prefix capture length')
+        require(type(prefix) is int and (prefix == 0 or (prefix == 64 and layout in ('pcm1080', 'pcm1440'))),
+                'invalid prefix capture length')
+        keyframe = integer(frame['keyframe'], 0, 1, 'keyframe flag') if 'keyframe' in frame else None
+        require(not hevc1440 or keyframe is not None, 'persona 10 requires an exact keyframe flag')
         frames.append({'sequence': sequence, 'pts': integer(frame['pts'], 0, 0xffffffffffffffff, 'PTS'),
                        'dts': integer(frame['dts'], 0, 0xffffffffffffffff, 'DTS'),
                        'random_access': integer(frame['random_access'], 0, 1, 'random access flag'),
                        'input': source, 'input_sha256': frame['input_sha256'], 'prefix': prefix,
                        'encoded_size': integer(frame['encoded_bytes'], max(1, prefix), CAPACITY[layout], 'encoded bytes'),
                        'capture_sha256': checked_digest(frame['capture_sha256']),
-                       'keyframe': integer(frame['keyframe'], 0, 1, 'keyframe flag') if 'keyframe' in frame else None})
+                       'keyframe': keyframe})
     require(not watch or mode != 'none', 'the upload watch requires a P8 trace mode')
     if mode != 'none':
         require((persona, stream, layout, len(frames)) == (8, 0, 'pcm1080', 1) and
@@ -132,7 +142,8 @@ def stage_packets(output, asset):
         require(digest(packet) == item['input_sha256'], f'input packet {sequence} changed while staging')
         capture = output / f'capture-{sequence}.bin'
         rows.append((sequence, item['pts'], item['dts'], item['random_access'], packet, capture, layout,
-                     item['prefix'], item['encoded_size'], item['capture_sha256']))
+                     item['prefix'], item['encoded_size'], item['capture_sha256'],
+                     '' if item['keyframe'] is None else item['keyframe']))
     table = output / 'replay.tsv'
     table.write_text(''.join('\t'.join(map(str, row))+'\n' for row in rows))
     return table
@@ -156,9 +167,9 @@ def verify_captures(output, frames):
 
 
 def run(args, asset, candidate, restore):
-    persona, generation, stream, _, frames = asset
+    persona, generation, stream, layout, frames = asset
     plan = {'cable': args.cable, 'device': args.device, 'jtag_id': BOARD_ID, 'persona_id': persona,
-            'generation': generation, 'stream': stream, 'frame_count': len(frames),
+            'generation': generation, 'stream': stream, 'layout': layout, 'frame_count': len(frames),
             'fixture_sha256': args.manifest_sha256, 'candidate_sof_sha256': candidate[1] if candidate else None,
             'restore_sof_sha256': restore[1] if restore else None, 'p8_trace_mode': args.p8_trace,
             'p8_watch': args.p8_watch, 'clock_and_pcie_host_configuration_managed_by_operator': True}

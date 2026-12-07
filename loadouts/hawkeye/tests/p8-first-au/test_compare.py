@@ -2,7 +2,7 @@
 """Check P8 classifier precedence, framing and first-invalid metadata."""
 import unittest
 
-from compare import (WORD_COUNTS, classify, compare_physical, decode, decode_first_invalid,
+from compare import (WORD_COUNTS, classify, compare_physical, compare_upload, decode, decode_first_invalid,
                      expected_words, pinned_fixture)
 
 
@@ -87,6 +87,21 @@ class P8ComparatorTest(unittest.TestCase):
         self.assertFalse(cutoff["candidate"])
         with self.assertRaisesRegex(ValueError, "stale metadata"):
             decode_first_invalid(first_invalid(0xA00001E6, 1920 << 11, 1))
+
+    def test_upload_snapshot_has_context_without_descriptor(self):
+        words = first_invalid(0xC8000002, 0, 0xf0, 0xf00, 0xdc04447f)
+        transcript = "\n".join(("P8_FIRST_INVALID_UPLOAD_CONTEXT 1 0 0",
+                                text_rows(words, "P8_FIRST_INVALID_UPLOAD_RAW"),
+                                "P8_FIRST_INVALID_UPLOAD_PASS words=2 cursor=8 flags=0x20000002"))
+        result = compare_upload(transcript, self.tag)
+        self.assertEqual(result["host_completed_writes"], 2)
+        self.assertEqual(result["first_invalid"]["expected_word_index"], 2)
+        with self.assertRaisesRegex(ValueError, "upload context"):
+            compare_upload(transcript, (2, 0, 0))
+        with self.assertRaisesRegex(ValueError, "cursor"):
+            compare_upload(transcript.replace("cursor=8", "cursor=12"), self.tag)
+        with self.assertRaisesRegex(ValueError, "incomplete first-invalid"):
+            compare_upload(transcript.replace("P8_FIRST_INVALID_UPLOAD_RAW 0 21 31", "other 0 21 31"), self.tag)
 
 
 if __name__ == "__main__":
