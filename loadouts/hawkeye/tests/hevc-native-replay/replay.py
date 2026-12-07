@@ -103,6 +103,11 @@ PROFILES["1080p-lease-address-v6-aw-link"] = replace(
     base_id="bc5ca31357888f3fa1bf1dc620198a9c7a4da0cf464ed3272f2a6740f41849bf",
     recipe_sha256="4fe57a606aa4fcdb730c478e5163ad204eb0c4d8e474ea8d184bf8a7ebf14610",
 )
+PROFILES["1080p-lease-address-v6-aw-link-residual-placement"] = replace(
+    PROFILES["1080p"], recipe="hevc-av1-1080p-native-lease-address-v6-aw-link-residual-placement",
+    base_id="b771b43af4c689eaac181b42a60f38cc2a5011602209a44bce5e2cc3cd73df7e",
+    recipe_sha256="6ecf94937b2a6f17ed3b4e33eb660f318a88140900e1b4cd4d3132f2729094f4",
+)
 
 
 def require(condition, message):

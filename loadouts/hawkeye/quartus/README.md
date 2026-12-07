@@ -98,6 +98,7 @@ python3 prepare.py --profile hevc-av1-1080p-native-lease-address-v6-no-alias-reg
 python3 prepare.py --profile hevc-av1-1080p-native-lease-address-v6-baseline-optimizer "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_V6_BASELINE_OPTIMIZER_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-1080p-native-lease-address-v6-residual-pcie "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_V6_RESIDUAL_PCIE_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-1080p-native-lease-address-v6-aw-link "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_V6_AW_LINK_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-av1-1080p-native-lease-address-v6-aw-link-residual-placement "$ASSET_DIRECTORY" "$HEVC_AV1_NATIVE_V6_PLACEMENT_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-1080p-native-duplex "$ASSET_DIRECTORY" "$PRORES_AV1_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-avc-1080p-native-duplex "$ASSET_DIRECTORY" "$PRORES_AVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-1080p-native-pio-offer "$ASSET_DIRECTORY" "$PRORES_AV1_NATIVE_PIO_OFFER_BUILD_DIRECTORY"
