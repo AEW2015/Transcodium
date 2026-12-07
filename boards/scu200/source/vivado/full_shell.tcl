@@ -52,4 +52,19 @@ open_run impl_1
 set images [glob -directory [get_property DIRECTORY [get_runs impl_1]] *.pdi]
 if {[llength $images] != 1} {error "Expected one packaged trial image"}
 set physical_pdi [lindex $images 0]
+if {$variant eq "prores-stripe-wide"} {
+    set setup [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
+    if {$setup < 0 && $setup >= -0.200} {
+        phys_opt_design -directive AggressiveExplore
+        set setup [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
+        set hold [get_property SLACK [get_timing_paths -delay_type min -max_paths 1]]
+        if {$setup >= 0 && $hold >= 0} {
+            set stem [file join $outputs postroute]
+            write_checkpoint -force ${stem}.dcp
+            write_bitstream -force ${stem}.bit
+            exec bootgen -arch spartanup -image ${stem}.bif -w -o ${stem}.pdi
+            set physical_pdi ${stem}.pdi
+        }
+    }
+}
 source $platform/verify_full_shell.tcl

@@ -92,6 +92,21 @@ The full wide SCU200 image routed with +0.042 ns setup and +0.010 ns hold slack,
 
 The 256-byte image trained at PCIe Gen4 ×4 on Geto and returned the expected BAR signature. The first ordinary picture and a separate one-picture grain replay both failed in ingress after 50.332 ms. The frozen grain counters recorded one accepted read request, one requester-completion beat and zero input DDR writes. No codec stage started. The endpoint's AER log flagged a malformed completion and recorded a completion-with-data header of 64 DWORDs, with byte count `0x100`. Geto's upstream port had a configured 256-byte maximum payload while the endpoint had a configured 128-byte maximum payload. Both reported a 512-byte maximum read request. The simulation's modeled root sent 64-byte fragments. Geto coalesced the request into a 256-byte completion and the endpoint rejected it. The bench restored the verified HEVC image and matched its retained two-picture output. [AMD PCIe completion coalescing guidance](https://docs.amd.com/r/en-US/pcie4_uscale_plus/Important-Note-For-High-Performance-Applications)
 
+### Geto results with 128-byte reads
+
+The compatible image kept the packed clock crossing, parallel IDCT and four entropy workers. The default board route missed setup by 0.079 ns. An additional post-route physical optimization pass closed it at +0.004 ns setup and +0.009 ns hold, with zero failing pulse-width endpoints. The 250 MHz PCIe user clock had +0.017 ns setup slack. `vivado/run.sh prores route prores-stripe-wide` applies that post-route pass when the default setup miss is near timing closure. The recovered board image used 37,962 LUTs, 48,554 FFs, 111.5 BRAM tiles and 73 DSPs. Its PDI SHA-256 is `5a72d7b8b3b998debf81c3520a9601b0484624567ab10475dd3c8dd375b980c6`. [Vivado physical optimization](https://docs.amd.com/r/en-US/ug904-vivado-implementation/Physical-Optimization)
+
+| UHD ProRes fixture | Test | Pictures | Native steady fps | 100 ms playout misses |
+| --- | --- | ---: | ---: | ---: |
+| Grain, 4.11 MB per picture | Unpaced | 120 | 36.17 | — |
+| Grain, 4.11 MB per picture | Paced at 30 fps | 1,800 | 30.009 | 0 |
+| *Tears of Steel*, 2.08 MB per picture | Unpaced | 120 | 64.93 | — |
+| *Tears of Steel*, 2.08 MB per picture | Paced at 60 fps | 3,600 | 60.001 | 0 |
+
+Both 120-picture grain captures and both 120-picture ordinary captures matched the retained AV1 controls byte for byte. The one-minute grain run returned 8,303,710 bytes and its longest release-to-completion time was 62.94 ms. The earlier pitched-frame image returned 23.27 fps on the same unpaced grain replay. The packed design raised measured throughput by about 55%. Reused native grain slots spent 25.9–26.5 ms in ingress and about 18.55 ms in the codec on the final unpaced telemetry samples. Increasing raw Gen4 link width leaves the one-read-at-a-time service interval exposed. The next practical target is an ordered window of at least two 128-byte requests in flight with enough completion-buffer credit and then a third packet descriptor to absorb slot residence.
+
+The 60 fps capture repeated a two-picture motion playlist for one minute. It produced 12,455,161 AV1 bytes, with 33.33 ms maximum delay from scheduled release and −1.35 ms of backlog change after the first two pictures. Libdav1d and libaom verified every picture of the 3,600-picture motion capture and the 1,800-picture grain capture against the independent reconstruction model. The bench restored the verified HEVC image after both native runs and reproduced its two-picture output hash.
+
 ## What makes the next rates possible
 
 | Objective | FPGA change | Proof before raising the claim |
