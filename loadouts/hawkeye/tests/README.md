@@ -13,6 +13,7 @@ Add `--assets "$ASSETS"` and provide Verilator to run the exact fitted P1 PIO-of
 | First- and second-generation P8 diagnostic | [P8 RTL replay and transcript comparator](p8-first-au/README.md) | Exact 1,945-byte synthetic fixture, 487 host writes, 61 codec reads, and duplicate, wrong-mask and wrong-address cases |
 | ProRes → AV1 native model | [P1 40 Hz PIO-offer replay](p1-native-replay/README.md) | Exact board source, 24 pictures, 72 recorded events and two AV1 decoders with locally supplied fixtures |
 | 1080p and UHD HEVC → AV1 native models | [Full-board HEVC RTL replay and capture scorer](hevc-native-replay/README.md) | Exact 24-picture synthetic GOP inputs and output oracles, timestamp checks and independent AV1 decoding |
+| 1080p HEVC → AVC and HEVC native models | [Registered Bank A row replay](hevc-pcm-native-replay/README.md) | Exact 24-picture PCM outputs, matched DDR and PCIe timing boundaries, and stock decode against pinned local PCM oracles |
 | ProRes → AVC native model | [Mixed-camera and fault replays](p3-native-replay/README.md) | Byte-exact mixed outputs and same-slot recovery with locally supplied, checked camera fixtures |
 | Common PR static shell | [V13–V16 source builds and V13/V14 SG differential](../quartus/common-pr/README.md) | Preserved per-revision inputs and 17,839 matched RTL cycles |
 | Common PR 1440p HEVC to AV1 | [V14–V16 persona 10 source materialization and test](../quartus/common-pr/README.md#materialize-a-source-project) | 11 vendor asset hashes and the 1440p route, CABAC include and AV1 ROM pins |
