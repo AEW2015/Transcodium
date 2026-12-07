@@ -1,0 +1,191 @@
+{
+  "scope": "Source-relative quality of the exact native ProRes-to-AV1 V4 timing model at a 40 Hz release schedule",
+  "profile": "Restricted DC-coefficient AV1 reconstruction",
+  "fixture": "Six distinct synthetic 4:2:2 ProRes texture pictures from the high-detail fixture",
+  "hardware_run": false,
+  "model_capture_sha256": "ab25198bb8961285948b1f83e5a2669bc322b66756e090535c480b2910aadae2",
+  "scored_capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+  "scored_sequence_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "fixture_manifest_sha256": "bef5ec999a31ca4914abf542a5ea31cab10334b4877d95bcddf25d0febd9d88c",
+  "candidate_base_id": "c650eafa11e9ff9d44c3bddd1d190ed2f429617343d272ee723ebe91801ebc5a",
+  "model_receipt_sha256": "2e8f308755194d276a770b7f51d88afdfaa30728795e7a36bf13a997e19e856f",
+  "reference_transform": "Independently decoded UHD ProRes normalized to 8-bit NV12 and reduced by a round-half-up 2x2 box filter on each plane, exported as visible 1920x1080 I420",
+  "reference_generator": "loadouts/hawkeye/transcoder/codec/detail_fixture.py",
+  "reference_generator_sha256": "7cf661e1f6cd1d2faeef47ac2532693c0ecd137fe67bebbc46ae748b6c1e1004",
+  "output_decoders": [
+    "libdav1d",
+    "libaom-av1"
+  ],
+  "quality": {
+    "geometry": [
+      1920,
+      1080
+    ],
+    "frames": 6,
+    "playback_fps": "40",
+    "elementary_bytes": 26854,
+    "elementary_bits_per_second": 1432213.3333333333,
+    "pixel_format": "yuv420p",
+    "decoded_sha256": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+    "reference_sha256": "8a80cd3e3947121f2b59a38d6f3b93552d3dbe56cfdd6be06b462822d7b9ce25",
+    "ffmpeg_version": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+    "libvmaf_version": "86da14d",
+    "vmaf_model": "vmaf_v0.6.1",
+    "vmaf_geometry": [
+      1920,
+      1080
+    ],
+    "vmaf_1440p_scaler": null,
+    "pooled_psnr_db_yuv": {
+      "Y": 16.05,
+      "U": 16.39787700849363,
+      "V": 14.98
+    },
+    "psnr_db_yuv_percentiles": {
+      "Y": {
+        "minimum": 16.05,
+        "p05": 16.05
+      },
+      "U": {
+        "minimum": 16.33,
+        "p05": 16.33
+      },
+      "V": {
+        "minimum": 14.98,
+        "p05": 14.98
+      }
+    },
+    "ssim": {
+      "Y": {
+        "minimum": 0.109063,
+        "p05": 0.109063,
+        "mean": 0.10912266666666667
+      },
+      "U": {
+        "minimum": 0.702465,
+        "p05": 0.702465,
+        "mean": 0.7062116666666667
+      },
+      "V": {
+        "minimum": 0.56204,
+        "p05": 0.56204,
+        "mean": 0.5623953333333334
+      },
+      "All": {
+        "minimum": 0.283646,
+        "p05": 0.283646,
+        "mean": 0.28418283333333333
+      }
+    },
+    "vmaf": {
+      "minimum": 2.241588,
+      "p05": 2.241588,
+      "mean": 6.3402829999999994
+    },
+    "frame_metrics": [
+      {
+        "frame": 0,
+        "psnr_db": {
+          "Y": 16.05,
+          "U": 16.36,
+          "V": 14.98
+        },
+        "ssim": {
+          "Y": 0.10917,
+          "U": 0.702465,
+          "V": 0.562731,
+          "All": 0.283646
+        },
+        "vmaf": 2.241588
+      },
+      {
+        "frame": 1,
+        "psnr_db": {
+          "Y": 16.05,
+          "U": 16.33,
+          "V": 14.98
+        },
+        "ssim": {
+          "Y": 0.109063,
+          "U": 0.707806,
+          "V": 0.562297,
+          "All": 0.284392
+        },
+        "vmaf": 7.180106
+      },
+      {
+        "frame": 2,
+        "psnr_db": {
+          "Y": 16.05,
+          "U": 16.35,
+          "V": 14.98
+        },
+        "ssim": {
+          "Y": 0.109137,
+          "U": 0.705682,
+          "V": 0.562275,
+          "All": 0.284084
+        },
+        "vmaf": 7.161763
+      },
+      {
+        "frame": 3,
+        "psnr_db": {
+          "Y": 16.05,
+          "U": 16.41,
+          "V": 14.98
+        },
+        "ssim": {
+          "Y": 0.109103,
+          "U": 0.705497,
+          "V": 0.562538,
+          "All": 0.284075
+        },
+        "vmaf": 7.158002
+      },
+      {
+        "frame": 4,
+        "psnr_db": {
+          "Y": 16.05,
+          "U": 16.52,
+          "V": 14.98
+        },
+        "ssim": {
+          "Y": 0.1091,
+          "U": 0.711059,
+          "V": 0.56204,
+          "All": 0.284916
+        },
+        "vmaf": 7.141321
+      },
+      {
+        "frame": 5,
+        "psnr_db": {
+          "Y": 16.05,
+          "U": 16.42,
+          "V": 14.98
+        },
+        "ssim": {
+          "Y": 0.109163,
+          "U": 0.704761,
+          "V": 0.562491,
+          "All": 0.283984
+        },
+        "vmaf": 7.158918
+      }
+    ],
+    "independent_decoded_sha256": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+    "checks": {
+      "identical_independent_decodes": true,
+      "expected_decoded_sha256": true
+    }
+  }
+}

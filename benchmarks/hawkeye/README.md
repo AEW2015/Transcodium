@@ -49,6 +49,8 @@ The independent AVC replay decoded the original bytes with FFmpeg and JM 19.0. B
 
 AV1 uses the restricted DC-coefficient profile. The 1080p measurements use the 1080p VMAF model. The 1440p and UHD measurements use the 4K VMAF model, with both 1440p streams scaled to the same UHD viewing raster. PSNR and SSIM use the native raster. Use the sample hashes and exact picture counts to reproduce the per-frame results. [Metrics and physical receipt links](physical-output-quality-diagnostics.json) · [PR output-quality requirements](../../docs/hawkeye-hardware-demo-plan.md#output-quality-requirements)
 
+The ProRes → AV1 V4 development replay also measured the six distinct 1080p high-detail synthetic pictures at the 40 Hz release schedule. Both stock decoders matched. Luma PSNR was **16.05 dB**, mean SSIM **0.284**, mean VMAF **6.34**, and fifth-percentile VMAF **2.24**, at **1.43 Mb/s** of elementary video. The model receipt includes per-picture metrics and the normalized pre-encoder reference hash. [ProRes high-detail model quality](prores-av1-1080-native-high-detail-model-quality.json)
+
 ## Partial-reconfiguration artifacts
 
 Quartus routed and assembled the four-worker ProRes base and separate ProRes and restricted HEVC implementations. It verified the two implementation images against the same static QDB, partition mask, static mask and base SRAM image. All three reported PR bitstream ID `0xF21D9776`. The worst integrated setup slack was approximately −7.41 ns. Timing closure and the on-board ProRes → HEVC → ProRes swap remain open. [Artifact hashes and routed timing](partial-reconfiguration.json)

@@ -46,6 +46,8 @@ python3 "$REPO/loadouts/hawkeye/tests/run_hevc_quality_baseline.py" \
 
 The same baseline command accepts a single 24-picture GOP group from a new HEVC → AV1 board or model capture. Keep the committed baselines fixed for timing, transport and refactor changes. When an intentional codec change alters the reference, publish the new decoded hashes, source-relative scores and bitrate on the same fixtures. [Physical quality baselines](../../../benchmarks/hawkeye/physical-output-quality-diagnostics.json)
 
+For the 40 Hz ProRes → AV1 development replay, verify the complete capture with `p1-native-replay/run.py score`. Take its first six pictures, which occupy 26,854 bytes in the frozen high-detail fixture. Decode those bytes with dav1d and libaom. Use `scaled.i420` from the high-detail fixture generator as the reference, and pass `--fps 40 --elementary-bytes 26854` to the scorer. The receipt pins the capture, reference and both decoded results. [ProRes replay commands](p1-native-replay/README.md) · [Reference generator](../transcoder/codec/detail_fixture.py) · [Measured development baseline](../../../benchmarks/hawkeye/prores-av1-1080-native-high-detail-model-quality.json)
+
 Audit the archived AVC and HEVC PCM fixtures with FFmpeg's `trace_headers` filter. The fixture root contains the original manifest and output packet bundles. The audit checks packet and stream hashes, reports SPS and VUI signaling, and calculates VCL and Annex B rates at the stated picture cadences. Omit `--fixture` to audit all twelve bundles. [Recorded cadence audit](../../../benchmarks/hawkeye/pcm-annexb-cadence.json)
 
 ```sh
