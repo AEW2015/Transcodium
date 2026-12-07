@@ -199,6 +199,8 @@ Six distinct UHD camera pictures produced **18,880 exact AV1 bytes** at **2560 �
 
 The measured serial stages give **1.722 fps**. The mean fenced interval corresponds to **21.83 fps**. TimeQuest reported −4.770 ns worst setup on the ProRes row writer and +0.015 ns worst hold. The first 24 fps target still requires routed timing and faster service and transport.
 
+In a matched 125/200 MHz model, the eight-byte AV1 input reduced worst fenced service from **45.492 to 39.962 ms** on the same six distinct camera pictures. All output bytes and both stock-decoder reconstructions matched the board oracle. The surface-read-to-final-pixel interval fell from **13.824 to 8.295 ms**, with unchanged memory traffic. Read and write fault tests verified drain, reset, and exact retry. The result uses preloaded packets and modeled memory service. [Matched 1440p raster-width result](prores-av1-1440-raster-width-rtl.json)
+
 ## AVC to AV1 at 1440p on HawkEye
 
 The native 1440p bypass replayed six distinct AVC Constrained Baseline I_PCM IDRs and returned **20,977 exact AV1 bytes**. Both dav1d and libaom reconstructed the matched bitstream to the same I420 hash at **2560 × 1440**. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [1440p per-picture BAR0 receipt](physical-avc-av1-1440-bar0.json)
