@@ -1,11 +1,13 @@
 `timescale 1ns/1ps
 module pcie_queued_prores_cdc_tb #(
     parameter int DECODER_LANES = 4,
+    parameter int MAX_RX_REQUEST = 128,
+    parameter int COMPLETION_BYTES = 64,
     parameter int READ_BURST_BEATS = 16,
     parameter int INPUT_WRITE_BURST_BEATS = 1,
     parameter int INPUT_READ_BURST_BEATS = 4
 );
-    localparam int MAX_RX_REQUEST = 256, PACKED_BEAT_WIDTH = 288;
+    localparam int PACKED_BEAT_WIDTH = 288;
     localparam int FRAME_COUNT = 4, CODEC_MHZ = 200;
     localparam int INPUT_BYTES = 4*1024*1024, RESULT_BYTES = 192*1024;
     localparam logic [63:0] FRAME_BASE = 64'h84000000;
@@ -229,7 +231,7 @@ module pcie_queued_prores_cdc_tb #(
             first_byte = 0;
             fragment_left = part_left;
             if (part_left == 0) begin
-                fragment_left = 64 - read_address % 64;
+                fragment_left = COMPLETION_BYTES - read_address % COMPLETION_BYTES;
                 if (fragment_left > read_left) fragment_left = read_left;
                 payload[11:0] = 12'(read_address);
                 payload[28:16] = 13'(read_left);
@@ -409,7 +411,8 @@ module pcie_queued_prores_cdc_tb #(
         if ($value$plusargs("host_rc_extra_cycles=%d",host_rc_extra_cycles) &&
             (host_rc_extra_cycles < 0 || host_rc_extra_cycles > 1024))
             $fatal(1,"invalid modeled PCIe read response latency");
-        $display("PRORES_PCIE_RX_TIMING clock_mhz=250 request_cap=%0d extra_cycles=%0d", MAX_RX_REQUEST, host_rc_extra_cycles);
+        $display("PRORES_PCIE_RX_TIMING clock_mhz=250 request_cap=%0d completion_bytes=%0d extra_cycles=%0d",
+                 MAX_RX_REQUEST, COMPLETION_BYTES, host_rc_extra_cycles);
         stats_file=$fopen({reference,"/frames.csv"},"r");
         if (stats_file == 0 || $fgets(row,stats_file) == 0) $fatal(1,"missing fixture stats");
         for (int i=0; i<FRAME_COUNT; i++) begin
@@ -477,7 +480,8 @@ module pcie_queued_prores_cdc_tb #(
             int expected_rtt, expected_requests, expected_fragments;
             expected_rtt = host_rc_extra_cycles == 0 ? 2 : host_rc_extra_cycles+1;
             expected_requests = (fixture_in[i]+MAX_RX_REQUEST-1)/MAX_RX_REQUEST;
-            expected_fragments = MAX_RX_REQUEST == 32 ? expected_requests : (fixture_in[i]+63)/64;
+            expected_fragments = MAX_RX_REQUEST < COMPLETION_BYTES ? expected_requests :
+                                 (fixture_in[i] + COMPLETION_BYTES - 1) / COMPLETION_BYTES;
             check(request_count[i] == expected_requests && response_count[i] == expected_requests &&
                   terminal_count[i] == expected_requests && fragment_count[i] == expected_fragments &&
                   padded_read_bytes[i] == ((fixture_in[i]+31)/32)*32, "incorrect read geometry or ownership");

@@ -3,6 +3,10 @@ set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 fixture=$(realpath -e -- "${1:?Specify a prepared UHD ProRes fixture with at least two pictures}")
+request_bytes="${SCU200_PACKED_PCIE_REQUEST_BYTES:-128}"
+completion_bytes="${SCU200_PACKED_PCIE_COMPLETION_BYTES:-64}"
+[[ $request_bytes == 128 || $request_bytes == 256 ]]
+[[ $completion_bytes == 64 || $completion_bytes == 128 ]]
 out="${SCU200_PACKED_PCIE_OUT:-}"
 if [[ -z $out ]]; then
     mkdir -p "$root/work"
@@ -60,6 +64,7 @@ xvlog --sv "$vivado_root"/data/ip/xpm/{xpm_cdc/hdl/xpm_cdc.sv,xpm_memory/hdl/xpm
     > compile.log 2>&1
 xvlog "$vivado_root/data/verilog/src/glbl.v" >> compile.log 2>&1
 xelab pcie_queued_prores_cdc_tb glbl -L unisims_ver -mt off -generic_top DECODER_LANES=4 \
+    -generic_top "MAX_RX_REQUEST=$request_bytes" -generic_top "COMPLETION_BYTES=$completion_bytes" \
     -generic_top READ_BURST_BEATS=32 -generic_top INPUT_WRITE_BURST_BEATS=4 \
     -generic_top INPUT_READ_BURST_BEATS=16 -s pin > elaborate.log 2>&1
 timeout --kill-after=10s 30s xsim pin -runall -testplusarg ref=. -testplusarg cold_link -log cold-link.log

@@ -26,7 +26,7 @@ if {$prores} {
     }
 }
 if {$wide} {
-    set_property -dict {CONFIG.INPUT_WIDTH 288 CONFIG.MAX_RX_REQUEST 256} $mover
+    set_property -dict {CONFIG.INPUT_WIDTH 288 CONFIG.MAX_RX_REQUEST 128} $mover
 }
 set video [get_bd_intf_pins -quiet $mover/M_AXI]
 if {[llength $video] != 1} {error "User application M_AXI interface was not inferred"}
