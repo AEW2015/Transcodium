@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-module avant_prores_avc_fast (
+module avant_prores_avc_fast #(parameter bit AVC_WIDE = 0) (
     input wire clk125, reset_n,
     input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
     inout wire [31:0] ft601_data,
@@ -49,20 +49,23 @@ module avant_prores_avc_fast (
     wire flush, flush_done, error, s_valid, s_last, s_ready;
     wire raw_valid, raw_last, raw_ready, packed_valid, packed_last, packed_ready;
     wire [7:0] s_data, raw_data, packed_data;
-    avant_stream_mailbox #(.ROUTE(32'h31525641), .INPUT_BYTES(32768)) mailbox (
+    wire [5:0] trace_index;
+    wire [31:0] trace_word;
+    wire [1:0] trace_seen;
+    avant_stream_mailbox #(.ROUTE(32'h31525641), .INPUT_BYTES(32768), .TRACE_BLOCK(AVC_WIDE)) mailbox (
         .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
         .tx_valid, .tx_ready, .tx_data, .tx_last, .codec_online(1'b1),
         .codec_reset(flush), .codec_reset_done(flush_done), .codec_error(error),
         .s_valid, .s_last, .s_data, .s_ready,
-        .m_valid(packed_valid), .m_last(packed_last), .m_data(packed_data), .m_ready(packed_ready)
+        .m_valid(packed_valid), .m_last(packed_last), .m_data(packed_data), .m_ready(packed_ready), .trace_index, .trace_word, .trace_seen
     );
 
     prores_transcode_axi #(
-        .FRAME_BASE(0), .DIRECT_STREAM(1), .READ_CLEAR(0), .PARALLEL_PASSES(1), .AVC_PCM_OUTPUT(1), .AVC_STRIPS(1)
+        .FRAME_BASE(0), .DIRECT_STREAM(1), .READ_CLEAR(0), .PARALLEL_PASSES(1), .AVC_PCM_OUTPUT(1), .AVC_STRIPS(1), .AVC_WIDE(AVC_WIDE), .TRACE_BLOCK(AVC_WIDE)
     ) codec (
         .clk(sys_clk), .reset(rst), .soft_reset(flush), .soft_reset_done(flush_done),
         .in_valid(s_valid), .in_last(s_last), .in_data(s_data), .in_ready(s_ready),
-        .picture_committed(), .decoder_status_code(), .decoder_diagnostics(), .error,
+        .picture_committed(), .decoder_status_code(), .decoder_diagnostics(), .trace_index, .trace_word, .trace_seen, .error,
         .byte_valid(raw_valid), .byte_ready(raw_ready), .byte_data(raw_data), .byte_last(raw_last), .keyframe(),
         .decoded_accept(), .decoded_data(), .scaled_accept(), .scaled_data(),
         .arvalid(), .arready(1'b0), .araddr(), .arlen(), .arsize(), .arburst(),
@@ -72,9 +75,14 @@ module avant_prores_avc_fast (
         .bvalid(1'b0), .bready(), .bresp(2'd0)
     );
 
-    stream_run_pack pack (
-        .clk(sys_clk), .reset(rst || flush), .in_valid(raw_valid), .in_last(raw_last),
-        .in_data(raw_data), .in_ready(raw_ready), .out_ready(packed_ready),
-        .out_valid(packed_valid), .out_last(packed_last), .out_data(packed_data)
-    );
+    if (AVC_WIDE) begin : packed_output
+        assign {packed_valid, packed_last, packed_data} = {raw_valid, raw_last, raw_data};
+        assign raw_ready = packed_ready;
+    end else begin : pack_output
+        stream_run_pack pack (
+            .clk(sys_clk), .reset(rst || flush), .in_valid(raw_valid), .in_last(raw_last),
+            .in_data(raw_data), .in_ready(raw_ready), .out_ready(packed_ready),
+            .out_valid(packed_valid), .out_last(packed_last), .out_data(packed_data)
+        );
+    end
 endmodule

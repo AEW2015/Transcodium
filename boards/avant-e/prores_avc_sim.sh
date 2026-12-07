@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: 0BSD
 set -euo pipefail
 
-if [[ $# != 2 && $# != 3 ]] || [[ $# == 3 && "$3" != strips ]]; then
-    printf 'Usage: %s PRORES_FIXTURE OUTPUT_DIR [strips]\n' "$0" >&2
+if [[ $# != 2 && $# != 3 ]] || [[ $# == 3 && "$3" != strips && "$3" != wide ]]; then
+    printf 'Usage: %s PRORES_FIXTURE OUTPUT_DIR [strips|wide]\n' "$0" >&2
     exit 2
 fi
 board=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -38,14 +38,18 @@ PY
 
 flags=()
 cflags="-I$coverage"
-if [[ "${3:-}" == strips ]]; then
+if [[ -n "${3:-}" ]]; then
     flags+=(-GAVC_STRIPS=1)
     cflags+=" -DSTRIP_TEST"
+fi
+if [[ "${3:-}" == wide ]]; then
+    flags+=(-GAVC_WIDE=1 -GTRACE_BLOCK=1)
+    cflags+=" -DPACKED_TEST"
 fi
 verilator --cc --exe --build --assert -Wno-fatal -j "${JOBS:-3}" \
     --top-module prores_transcode_axi -GAVC_PCM_OUTPUT=1 -GDIRECT_STREAM=1 -GREAD_CLEAR=0 \
     -GPARALLEL_PASSES=1 "${flags[@]}" --Mdir "$output/obj" -CFLAGS "$cflags" \
-    "$source"/rtl/{common,prores}/*.sv "$source/rtl/avc/avc_pcm.sv" "$board/prores_avc_tb.cpp" \
+    "$source"/rtl/{common,prores}/*.sv "$source"/rtl/avc/{avc_pcm,avc_pcm_encode_wide,avc_run_pack_wide}.sv "$board/prores_avc_tb.cpp" \
     > "$output/build.log" 2>&1
 
 inputs=()

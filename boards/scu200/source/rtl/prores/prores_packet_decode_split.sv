@@ -10,7 +10,8 @@ module prores_packet_decode_split #(
     parameter bit STREAM_CAPTURE = 0,
     parameter bit DIRECT_STREAM = 0,
     parameter bit PARALLEL_PASSES = 0,
-    parameter bit BUFFER_PAYLOAD = 0
+    parameter bit BUFFER_PAYLOAD = 0,
+    parameter bit TRACE_BLOCK = 0
 ) (
     input logic clk, reset,
     input logic in_valid, in_last,
@@ -29,7 +30,10 @@ module prores_packet_decode_split #(
     output logic [7:0] out_keep,
     output logic status_valid,
     input logic status_ready,
-    output logic [3:0] status
+    output logic [3:0] status,
+    input logic [5:0] trace_index,
+    output logic [31:0] trace_word,
+    output logic [1:0] trace_seen
 );
     localparam int LANE_BITS = LANES > 1 ? $clog2(LANES) : 1;
     localparam int COUNT_BITS = $clog2(2*LANES+1);
@@ -276,5 +280,38 @@ module prores_packet_decode_split #(
             if (packet_closed && in_flight == 0)
                 status_valid <= 1;
         end
+    end
+    if (TRACE_BLOCK) begin : block_trace
+        // First differing luma block in the Boat crop, before downscaling.
+        logic [127:0] levels [8], pixels [8];
+        logic level_pending;
+        logic [2:0] level_row;
+        wire target = active_slice.mb_x == 72 && active_slice.mb_y == 40;
+        wire level_request = target && transform_read && transform_row[8:3] == 6;
+        wire pixel_beat = out_valid && out_ready && out_plane == 0 &&
+                          out_x == 1168 && out_y[12:3] == 81;
+        wire [127:0] selected = trace_index[5] ? pixels[trace_index[4:2]] : levels[trace_index[4:2]];
+        assign trace_word = selected[32*trace_index[1:0]+:32];
+
+        always_ff @(posedge clk) begin
+            if (reset || (frame_valid && frame_ready)) begin
+                trace_seen <= 0;
+                level_pending <= 0;
+            end else begin
+                level_pending <= level_request;
+                if (level_request) level_row <= transform_row[2:0];
+                if (level_pending) begin
+                    levels[level_row] <= lane_levels[active_lane];
+                    if (level_row == 7) trace_seen[0] <= 1;
+                end
+                if (pixel_beat) begin
+                    pixels[out_y[2:0]] <= {48'd0, out_pixel};
+                    if (out_y[2:0] == 7) trace_seen[1] <= 1;
+                end
+            end
+        end
+    end else begin : no_trace
+        assign trace_word = 0;
+        assign trace_seen = 0;
     end
 endmodule

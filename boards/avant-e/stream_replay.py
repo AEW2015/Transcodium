@@ -17,7 +17,7 @@ CHUNK = 8192
 REPLY = 16384
 FOOTER = struct.Struct("<4sIII")
 END, PENDING, CODEC_ERROR, ONLINE, PROTOCOL_ERROR = (1 << bit for bit in range(5))
-LAST, RESET = 1 << 16, 1 << 17
+LAST, RESET, TRACE = 1 << 16, 1 << 17, 1 << 18
 MAX_PICTURE = 5 * 1024 * 1024
 
 
@@ -71,10 +71,10 @@ class Mailbox:
         self.exchanges = 0
         self.last_wire_bytes = 0
 
-    def exchange(self, payload=b"", *, last=False, reset=False):
-        if len(payload) > self.chunk or (last and not payload) or (reset and payload):
+    def exchange(self, payload=b"", *, last=False, reset=False, trace=False):
+        if len(payload) > self.chunk or (last and not payload) or ((reset or trace) and payload) or (reset and trace):
             raise ValueError("Invalid stream request")
-        descriptor = len(payload) | (LAST if last else 0) | (RESET if reset else 0)
+        descriptor = len(payload) | (LAST if last else 0) | (RESET if reset else 0) | (TRACE if trace else 0)
         request = struct.pack("<4sI", b"XFR1", descriptor) + payload + bytes(-len(payload) % 4)
         reply = transact(self.backend, self.device, request, REPLY)
         route, flags, count, sequence = FOOTER.unpack_from(reply, REPLY - FOOTER.size)
@@ -147,6 +147,7 @@ def main():
     parser.add_argument("--pixels", type=Path, help="visible 1080p NV12 oracle")
     parser.add_argument("--serial", default="000000000001")
     parser.add_argument("--test-rejection", action="store_true")
+    parser.add_argument("--trace", type=Path, help="save the fixed Boat block trace from the wide image")
     parser.add_argument("--count", type=int, help="number of pictures, cycling through the fixture")
     parser.add_argument("--fps", type=float, help="target cadence and per-picture deadline")
     parser.add_argument("--chunk", type=int, default=CHUNK, help="input bytes per exchange")
@@ -161,6 +162,8 @@ def main():
     count = len(fixtures) if args.count is None else args.count
     if count < 1 or (args.fps is not None and (not math.isfinite(args.fps) or args.fps <= 0)):
         parser.error("count and fps must be positive")
+    if args.trace and (args.codec != "prores_avc_fast" or count != 1):
+        parser.error("the fixed block trace requires one ProRes picture on the wide image")
     if count > len(fixtures) and len(fixtures) % 2:
         parser.error("cycling requires an even number of pictures to preserve AVC IDR parity")
     routes = {"avc_hevc": b"HVC1", "prores_avc": b"AVC1", "prores_avc_fast": b"AVR1"}
@@ -214,6 +217,12 @@ def main():
                 complete = time.monotonic()
                 duration = complete - start
                 capture.write(output)
+                if args.trace:
+                    flags, trace = mailbox.exchange(trace=True)
+                    if flags != ONLINE or len(trace) != 260 or struct.unpack_from("<I", trace)[0] != 3:
+                        raise RuntimeError("Boat block trace missing or incomplete")
+                    with args.trace.open("xb") as trace_file:
+                        trace_file.write(trace)
                 if output != expected:
                     raise ValueError(f"Picture {index + 1} differs from oracle "
                                      f"({len(output)} vs {len(expected)} bytes, SHA-256 {sha256(output)})")

@@ -76,6 +76,8 @@ struct Bench {
             dut.m_data = output_byte;
             dut.eval();
             dut.codec_reset_done = dut.codec_reset;
+            dut.trace_seen = 3;
+            dut.trace_word = 0xaabbcc00 | dut.trace_index;
             dut.eval();
             if (held && (!dut.tx_valid || dut.tx_data != held_word || bool(dut.tx_last) != held_last))
                 throw std::runtime_error("reply changed while stalled");
@@ -148,6 +150,18 @@ int main() try {
     auto short_reply = bench.request(short_input, 1u << 16);
     if (short_reply.flags != (online | end) || short_reply.data != triple(short_input))
         throw std::runtime_error("unaligned input or output failed");
+#ifdef TRACE_MAILBOX_TEST
+    const auto trace = bench.request({}, 1u << 18);
+    if (trace.flags != online || trace.data.size() != 260 ||
+        trace.data[0] != 3 || trace.data[1] || trace.data[2] || trace.data[3])
+        throw std::runtime_error("invalid trace header");
+    for (unsigned index = 0; index < 64; ++index) {
+        const auto offset = 4 + index * 4;
+        if (trace.data[offset] != index || trace.data[offset+1] != 0xcc ||
+            trace.data[offset+2] != 0xbb || trace.data[offset+3] != 0xaa)
+            throw std::runtime_error("incorrect trace word");
+    }
+#endif
     std::cout << "AVANT_STREAM_MAILBOX_PASS\n";
     return 0;
 } catch (const std::exception& error) {

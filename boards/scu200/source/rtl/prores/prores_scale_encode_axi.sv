@@ -9,7 +9,8 @@ module prores_scale_encode_axi #(
     parameter bit EARLY_SCALE = 0,
     parameter bit DIRECT_SUM = 0,
     parameter bit AVC_PCM_OUTPUT = 0,
-    parameter bit AVC_STRIPS = 0
+    parameter bit AVC_STRIPS = 0,
+    parameter bit AVC_WIDE = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -226,7 +227,7 @@ module prores_scale_encode_axi #(
         assign soft_reset_done = soft_reset && !reset;
         assign keyframe = 1;
         assign {arvalid, araddr, arlen, rready, awvalid, awaddr, awlen, wvalid, wdata, wstrb, wlast, bready} = '0;
-        prores_avc_strips strips (
+        prores_avc_strips #(.WIDE(AVC_WIDE)) strips (
             .clk, .reset(pipeline_reset), .picture_valid(picture_valid && !picture_active),
             .picture_ready(surface_ready), .result_valid(result_valid && picture_active),
             .result_supported(successful_result), .planes_idle, .result_ready, .error(encode_error),

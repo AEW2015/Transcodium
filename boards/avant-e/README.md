@@ -242,6 +242,39 @@ The prefetched strip simulation passed both generated pictures under determinist
 
 The 100 MHz image passed final setup and hold at all three reported timing corners. On USB High Speed (480 Mb/s), the alternating generated pair passed a 120-picture run at 20 fps with zero missed deadlines. Each picture returned 97,950 bytes of packed payload and reconstructed exactly 3,149,790 AVC bytes. Physical reply windows totaled 114,688 or 131,072 bytes per picture, including padding and metadata. A separate 600-picture run also passed at 20 fps with zero missed deadlines, 1,889,874,000 exact AVC bytes and 1,866,240,000 verified visible NV12 bytes. Its host latency was 39.3 ms median, 40.4 ms p99 and 41.3 ms maximum. The board rejected a truncated ProRes picture and recovered. The Boat capture reproduced the earlier hardware mismatch byte for byte.
 
+### Faster ProRes to AVC replay
+
+The 100 MHz byte-wide image preserved all AVC bytes and stock-decoded pixels in three 600-picture High Speed runs. Each run alternated the same two generated UHD ProRes inputs.
+
+| Requested rate | Delivered rate | Missed deadlines | Median round trip | P99 round trip |
+| --- | ---: | ---: | ---: | ---: |
+| 22 fps | 22.0008 fps | 0 | 39.1 ms | 40.3 ms |
+| 23 fps | 23.0007 fps | 0 | 39.2 ms | 40.4 ms |
+| 24 fps | 24.0007 fps | 2 | 39.2 ms | 40.4 ms |
+
+The `prores_avc_wide` profile accepts up to two AVC bytes per cycle in the USB packer. The encoder emits one or two bytes depending on syntax and Annex B escaping. The joined RTL replay matched the generated pair, at 2,855,639 and 2,845,893 cycles per picture. The cropped and padded Boat frame took 3,312,937 cycles and matched the AVC and pixel oracles. The serializer also passed an independent fixture with four emulation-prevention sequences.
+
+The wide image passed routed setup and hold at all three timing corners at 100 MHz. The replay used the same generated pair and USB High Speed link. Every run matched the AVC stream and stock-decoded NV12 pixels. The packed payload was 97,950 bytes per picture. Each 600-picture trial matched 1,889,874,000 AVC bytes and 1,866,240,000 visible NV12 bytes.
+
+| Requested rate | Pictures | Delivered rate | Missed deadlines | Median round trip | P99 round trip |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 26 fps | 600 | 26.0013 fps | 0 | 34.4 ms | 35.5 ms |
+| 27 fps | 600 | 27.0018 fps | 3 | 34.2 ms | 35.5 ms |
+| 28 fps | 600 | 28.0010 fps | 90 | 34.2 ms | 35.4 ms |
+| 30 fps | 120 | 28.5175 fps | 120 | 34.0 ms | 35.4 ms |
+
+These runs used 32,768-byte input chunks. At a 30 fps target, 60-picture trials with 16,384- and 24,576-byte chunks delivered 27.06 and 28.05 fps respectively, with all deadlines missed in both trials.
+
+```sh
+boards/avant-e/prores_avc_sim.sh /tmp/avant-prores-avc-fixture /tmp/avant-avc-wide wide
+radiantc boards/avant-e/build.tcl /tmp/build-prores-avc-wide "$REFERENCE" prores_avc_wide 100
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_avc_fast \
+  /tmp/avant-prores-avc-replay /tmp/avant-wide-board.h264 --chunk 32768 \
+  --unpacker /tmp/stream_unpack.so --count 120 --fps 30
+```
+
+For the Boat crop, descriptor bit 18 on the wide image requests the fixed trace at decoded luma coordinates (1168, 648). A `--trace FILE` replay of the single-picture fixture saves 260 bytes before verifying the AVC output. The trace contains two validity bits, 64 signed entropy coefficients and 64 IDCT samples before scaling. Run `prores_block_trace.py RTL_TRACE BOARD_TRACE` to compare the board file with `capture.h264.trace` from the joined simulator. FFmpeg's independent 10-bit ProRes decode matched that raw 8×8 RTL block. The board and RTL agreed on 63 of 64 coefficients. The first AC coefficient (row 0, column 1) was +4 on the board and −4 in RTL. The board's IDCT pixels equal the RTL block rotated 180°. The discrepancy is already present in the coefficients entering the IDCT and the underlying hardware cause remains open.
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

@@ -2,7 +2,7 @@
 
 // Store two 1080p macroblock rows in AVC I_PCM order. The slice-ordered
 // scaler finishes all planes in a strip before it advances to the next one.
-module prores_avc_strips (
+module prores_avc_strips #(parameter bit WIDE = 0) (
     input logic clk, reset,
     input logic picture_valid,
     output logic picture_ready,
@@ -30,7 +30,6 @@ module prores_avc_strips (
     logic [6:0] macroblock, word_in_mb;
     logic [13:0] read_base;
     logic issued_last, word_valid;
-    logic [1:0] lane;
     wire [2:0] eligible;
     for (genvar p=0; p<3; p++) begin : current_strip
         assign eligible[p] = plane_valid[p] && 7'(plane_y[p] >> (p == 0 ? 4 : 3)) == write_strip;
@@ -55,17 +54,13 @@ module prores_avc_strips (
     wire issue_read = active && read_strip < 7'(STRIPS) && bank_ready[read_strip[0]] &&
                       (!word_valid || (sample_word_accepted && !issued_last));
     wire last_word = word_in_mb == 95 && macroblock == 7'(COLUMNS-1);
-    wire raw_valid, raw_last, raw_ready;
     wire finish = byte_valid && byte_ready && byte_last;
 
     assign picture_ready = !reset && !active;
     // Reject a malformed result after the converter relinquishes its pending words.
     assign result_ready = active && result_valid && (!result_supported || (planes_idle && write_strip == 7'(STRIPS)));
     assign plane_ready = {3{intake && |eligible}} & (3'b001 << plane);
-    assign sample_word_accepted = word_valid && raw_ready && lane == 3;
-    assign bank_release = sample_word_accepted && issued_last ? 2'b01 << read_strip[0] : 0;
-    assign byte_valid = raw_valid && (!raw_last || validated) && !error;
-    assign byte_last = raw_last && byte_valid;
+    assign bank_release = sample_word_accepted && issued_last ? 2'b01 << read_strip[0] : 2'b00;
 
     wire [1:0][31:0] memory_word;
     for (genvar bank=0; bank<2; bank++) begin : storage
@@ -93,7 +88,6 @@ module prores_avc_strips (
             read_base <= 0;
             word_valid <= 0;
             issued_last <= 0;
-            lane <= 0;
         end else begin
             bank_ready <= bank_ready & ~bank_release;
             if (take_word) begin
@@ -123,19 +117,44 @@ module prores_avc_strips (
                     end
                 end else word_in_mb <= word_in_mb + 1'b1;
             end
-            if (word_valid && raw_ready) begin
-                lane <= lane + 1'b1;
-                if (lane == 3) begin
-                    word_valid <= issue_read;
-                    if (issued_last) read_strip <= read_strip + 1'b1;
-                end
+            if (sample_word_accepted) begin
+                word_valid <= issue_read;
+                if (issued_last) read_strip <= read_strip + 1'b1;
             end
         end
     end
 
-    avc_pcm_encode encoder (
-        .clk, .reset, .in_valid(word_valid), .in_data(sample_word[8*lane+:8]), .in_ready(raw_ready),
-        .out_ready(byte_ready && (!raw_last || validated) && !error),
-        .out_valid(raw_valid), .out_last(raw_last), .out_data(byte_data)
-    );
+    if (WIDE) begin : packed_words
+        wire raw_valid, raw_last, packed_ready, packed_valid, packed_last;
+        wire [1:0] raw_count;
+        wire [15:0] raw_data;
+        assign byte_valid = packed_valid && !error;
+        assign byte_last = packed_last && byte_valid;
+
+        avc_pcm_encode_wide encoder (
+            .clk, .reset, .in_valid(word_valid), .in_data(sample_word),
+            .in_ready(sample_word_accepted), .out_ready(packed_ready && (!raw_last || validated) && !error),
+            .out_valid(raw_valid), .out_last(raw_last), .out_count(raw_count), .out_data(raw_data)
+        );
+        avc_run_pack_wide pack (
+            .clk, .reset, .in_valid(raw_valid && (!raw_last || validated) && !error),
+            .in_last(raw_last), .in_count(raw_count), .in_data(raw_data), .in_ready(packed_ready),
+            .out_ready(byte_ready && !error), .out_valid(packed_valid), .out_last(packed_last), .out_data(byte_data)
+        );
+    end else begin : byte_stream
+        logic [1:0] lane;
+        wire raw_valid, raw_last, raw_ready;
+        assign sample_word_accepted = word_valid && raw_ready && lane == 3;
+        assign byte_valid = raw_valid && (!raw_last || validated) && !error;
+        assign byte_last = raw_last && byte_valid;
+        always_ff @(posedge clk) begin
+            if (reset) lane <= 0;
+            else if (word_valid && raw_ready) lane <= lane + 1'b1;
+        end
+        avc_pcm_encode encoder (
+            .clk, .reset, .in_valid(word_valid), .in_data(sample_word[8*lane+:8]), .in_ready(raw_ready),
+            .out_ready(byte_ready && (!raw_last || validated) && !error),
+            .out_valid(raw_valid), .out_last(raw_last), .out_data(byte_data)
+        );
+    end
 endmodule

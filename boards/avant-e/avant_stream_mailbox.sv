@@ -6,7 +6,8 @@
 module avant_stream_mailbox #(
     parameter logic [31:0] ROUTE = 32'h31435648, // HVC1
     parameter int IDLE_CYCLES = 4096,
-    parameter int INPUT_BYTES = 8192
+    parameter int INPUT_BYTES = 8192,
+    parameter bit TRACE_BLOCK = 0
 ) (
     input logic clk, rst,
     input logic rx_valid,
@@ -25,7 +26,10 @@ module avant_stream_mailbox #(
     input logic s_ready,
     input logic m_valid, m_last,
     input logic [7:0] m_data,
-    output logic m_ready
+    output logic m_ready,
+    output wire [5:0] trace_index,
+    input logic [31:0] trace_word,
+    input logic [1:0] trace_seen
 );
     localparam int INPUT_BITS = $clog2(INPUT_BYTES+1);
     localparam int INPUT_ADDR = $clog2(INPUT_BYTES/4);
@@ -33,7 +37,7 @@ module avant_stream_mailbox #(
     localparam int PAYLOAD_WORDS = REPLY_WORDS - 4;
     localparam int PAYLOAD_BYTES = 4 * PAYLOAD_WORDS;
     localparam int IDLE_BITS = $clog2(IDLE_CYCLES);
-    typedef enum logic [2:0] {COMMAND, DESCRIPTOR, CAPTURE, RECOVER, RUN, PAD, FOOTER} state_t;
+    typedef enum logic [2:0] {COMMAND, DESCRIPTOR, CAPTURE, RECOVER, RUN, PAD, FOOTER, TRACE} state_t;
     state_t state;
     (* ram_style = "block" *) logic [31:0] staging [0:INPUT_BYTES/4-1];
     logic [INPUT_ADDR-1:0] write_at;
@@ -53,7 +57,9 @@ module avant_stream_mailbox #(
     wire [15:0] length = rx_data[15:0];
     wire [16:0] rounded_length = 17'(length) + 17'd3;
     wire more_input = input_at != input_count;
-    wire descriptor_ok = command_ok && rx_be == 4'hf && rx_data[31:18] == 0 &&
+    wire trace_request = TRACE_BLOCK && rx_data[18] && rx_data[17:0] == 0;
+    wire descriptor_ok = command_ok && rx_be == 4'hf && rx_data[31:19] == 0 &&
+                         (!rx_data[18] || trace_request) &&
                          length <= 16'(INPUT_BYTES) && (length != 0 || !rx_data[16]) &&
                          (!rx_data[17] || length == 0) && (!more_input || length == 0);
     wire receive = rx_valid && rx_ready;
@@ -73,10 +79,13 @@ module avant_stream_mailbox #(
     assign s_data = input_word[8*input_at[1:0]+:8];
     assign m_ready = !rst && codec_online && !protocol_error && !codec_error &&
                      state == RUN && !frame_done && !output_loaded && output_count < 14'(PAYLOAD_BYTES);
-    assign tx_valid = !rst && ((state == RUN && output_loaded) || state == PAD || state == FOOTER);
+    assign trace_index = tx_at[5:0] - 1'b1;
+    assign tx_valid = !rst && ((state == RUN && output_loaded) || state == PAD ||
+                              state == FOOTER || state == TRACE);
     assign tx_last = tx_valid && tx_at[6:0] == 7'd127;
     always_comb begin
         tx_data = output_word;
+        if (TRACE_BLOCK && state == TRACE) tx_data = tx_at == 0 ? {30'd0, trace_seen} : trace_word;
         if (state == FOOTER) begin
             case (tx_at[1:0])
                 0: tx_data = ROUTE;
@@ -129,6 +138,10 @@ module avant_stream_mailbox #(
                         write_at <= 0;
                         words_left <= rounded_length[16:2];
                         state <= CAPTURE;
+                    end else if (descriptor_ok && trace_request) begin
+                        output_count <= 14'd260;
+                        flags <= {1'b0, codec_online, 3'b0};
+                        state <= TRACE;
                     end else if (descriptor_ok && rx_data[17]) begin
                         state <= RECOVER;
                     end else begin
@@ -173,6 +186,7 @@ module avant_stream_mailbox #(
                                  (send && tx_at == 12'(PAYLOAD_WORDS - 1)) ? FOOTER : PAD;
                     end
                 end
+                TRACE: if (send && tx_at == 64) state <= PAD;
                 PAD: if (send) begin
                     output_word <= 0;
                     if (tx_at == 12'(PAYLOAD_WORDS - 1)) state <= FOOTER;

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 if {[llength $argv] ni {3 4}} {
-    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|prores_avc|prores_avc_fast ?SYSTEM_MHZ?"
+    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|prores_avc|prores_avc_fast|prores_avc_wide ?SYSTEM_MHZ?"
 }
 lassign $argv output reference profile system_mhz
 set board [file normalize [file dirname [info script]]]
@@ -8,10 +8,10 @@ set output [file normalize $output]
 set reference [file normalize $reference]
 set codec [file normalize [file join $board .. agilex5 quartus design codec]]
 set scu_rtl [file normalize [file join $board .. scu200 source rtl]]
-set natural_pipeline [expr {$profile in {natural prores prores_fast prores_direct prores_parallel prores_avc prores_avc_fast}}]
-set packed_avc [expr {$profile eq "prores_avc_fast"}]
+set natural_pipeline [expr {$profile in {natural prores prores_fast prores_direct prores_parallel prores_avc prores_avc_fast prores_avc_wide}}]
+set packed_avc [expr {$profile in {prores_avc_fast prores_avc_wide}}]
 set use_ddr [expr {$profile eq "gop" || ($natural_pipeline && !$packed_avc)}]
-if {$profile ni {echo codec gop natural prores prores_fast prores_direct prores_parallel avc_hevc prores_avc prores_avc_fast}} {error "unknown Avant-E profile $profile"}
+if {$profile ni {echo codec gop natural prores prores_fast prores_direct prores_parallel avc_hevc prores_avc prores_avc_fast prores_avc_wide}} {error "unknown Avant-E profile $profile"}
 if {$system_mhz eq ""} {set system_mhz [expr {$natural_pipeline ? 50 : 100}]}
 if {$system_mhz ni {50 62.5 100} || ($system_mhz ne "100" && !$natural_pipeline)} {
     error "natural and prores profiles accept a system clock of 50, 62.5 or 100 MHz"
@@ -60,7 +60,7 @@ if {$use_ddr || $packed_avc} {
     }
 }
 prj_add_source $constraints -work work
-if {$profile in {avc_hevc prores_avc prores_avc_fast}} {
+if {$profile in {avc_hevc prores_avc prores_avc_fast prores_avc_wide}} {
     prj_add_source [file join $board avant_stream_mailbox.sv] -work work
     prj_add_source [file join $scu_rtl avc avc_pcm.sv] -work work
 }
@@ -71,13 +71,18 @@ if {$profile eq "echo"} {
     prj_add_source [file join $scu_rtl hevc hevc_pcm_encode.sv] -work work
     prj_set_impl_opt -impl impl {HDL_PARAM} "AVC_HEVC_STREAM=1"
 } elseif {$natural_pipeline} {
-    if {$profile in {prores prores_fast prores_direct prores_parallel prores_avc prores_avc_fast}} {
+    if {$profile in {prores prores_fast prores_direct prores_parallel prores_avc prores_avc_fast prores_avc_wide}} {
         foreach path [lsort [glob -directory [file join $scu_rtl prores] *.sv]] {
             prj_add_source $path -work work
         }
         prj_add_source [file join $scu_rtl common picture_banks.sv] -work work
-        if {$profile eq "prores_avc_fast"} {
+        if {$packed_avc} {
             prj_add_source [file join $board stream_run_pack.sv] -work work
+        }
+        if {$profile eq "prores_avc_wide"} {
+            prj_add_source [file join $scu_rtl avc avc_pcm_encode_wide.sv] -work work
+            prj_add_source [file join $scu_rtl avc avc_run_pack_wide.sv] -work work
+            prj_set_impl_opt -impl impl {HDL_PARAM} "AVC_WIDE=1"
         } elseif {$profile eq "prores_avc"} {
             prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_AVC_STREAM=1"
         } elseif {$profile eq "prores_parallel"} {
@@ -86,7 +91,7 @@ if {$profile eq "echo"} {
             prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_DIRECT_SUM=1"
         } elseif {$profile eq "prores_fast"} {
             prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_EARLY_SCALE=1"
-        } else {
+        } elseif {!$packed_avc} {
             prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_CODEC=1"
         }
     } else {

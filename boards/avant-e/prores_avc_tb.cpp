@@ -15,6 +15,11 @@ constexpr bool strip_test = true;
 #else
 constexpr bool strip_test = false;
 #endif
+#ifdef PACKED_TEST
+constexpr bool packed_test = true;
+#else
+constexpr bool packed_test = false;
+#endif
 constexpr uint64_t frame_base = 0x84000000;
 constexpr size_t pcm_frame_bytes = 120 * 68 * 384;
 constexpr size_t hd_frame_bytes = 1920 * 1080 * 3 / 2;
@@ -54,7 +59,8 @@ int main(int argc, char** argv) try {
     Phase phase = Phase::truncated;
     size_t packet = 0, sent = 0, picture = 0, pcm_at = 0, stream_at = 0, total_avc = 0;
     uint64_t checked_start = 0, last_picture = 0, initial_writes = 0;
-    unsigned commits = 0;
+    unsigned commits = 0, run_state = 0, run_length = 0;
+    size_t wire_bytes = 0;
     bool pending = false, saw_error = false;
     for (uint64_t cycle = 0; cycle < 50'000'000 * (inputs.size() + 1) && picture < inputs.size(); ++cycle) {
         dut.clk = 0;
@@ -101,17 +107,36 @@ int main(int argc, char** argv) try {
                     }
                 }
                 if (dut.byte_valid && dut.byte_ready) {
-                    verify_byte(expected[picture], stream_at, dut.byte_data, "AVC stream");
-                    capture.put(char(dut.byte_data));
-                    ++stream_at;
-                    ++total_avc;
+                    ++wire_bytes;
+                    const auto data = uint8_t(dut.byte_data);
+                    unsigned count = 1;
+                    if (packed_test) {
+                        if (run_state == 1) {
+                            if (!data) throw std::runtime_error("empty packed run");
+                            run_length = data;
+                            run_state = 2;
+                            count = 0;
+                        } else if (run_state == 2) {
+                            count = run_length;
+                            run_state = 0;
+                        } else if (data == 255) {
+                            run_state = 1;
+                            count = 0;
+                        }
+                    }
+                    for (unsigned i = 0; i < count; ++i) {
+                        verify_byte(expected[picture], stream_at++, data, "AVC stream");
+                        capture.put(char(data));
+                    }
+                    total_avc += count;
                     if (bool(dut.byte_last) != (stream_at == expected[picture].size()) || !dut.keyframe)
                         throw std::runtime_error("incorrect AVC access-unit boundary or type");
                     if (dut.byte_last) {
                         std::cout << "picture=" << picture + 1 << " avc_bytes=" << stream_at
-                                  << " cycles_since_previous_picture=" << cycle - last_picture << '\n';
+                                  << " wire_bytes=" << wire_bytes << " cycles_since_previous_picture=" << cycle - last_picture << '\n';
                         last_picture = cycle;
                         stream_at = 0;
+                        wire_bytes = 0;
                         ++picture;
                     }
                 }
@@ -120,6 +145,21 @@ int main(int argc, char** argv) try {
         }
         dut.clk = 1;
         dut.eval();
+    }
+    if (packed_test) {
+        if (dut.trace_seen != 3)
+            throw std::runtime_error("Boat block trace was not populated");
+        std::ofstream trace(std::string(argv[2]) + ".trace", std::ios::binary);
+        auto write_word = [&trace](uint32_t data) {
+            for (unsigned byte = 0; byte < 4; ++byte) trace.put(char(data >> (byte * 8)));
+        };
+        write_word(dut.trace_seen);
+        for (unsigned index = 0; index < 64; ++index) {
+            dut.trace_index = index;
+            dut.eval();
+            write_word(dut.trace_word);
+        }
+        if (!trace) throw std::runtime_error("cannot write block trace");
     }
     dut.final();
     if (!saw_error || packet != inputs.size() || picture != inputs.size() ||
