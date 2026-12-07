@@ -125,3 +125,24 @@ python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py hevc \
 The P9 AR RTL replay reproduced 24 exact HEVC outputs and matched all 240 timestamps of the P9 octet control. FFmpeg and libde265 reconstructed the same pinned I420 output. Modeled cadence was 32.051336 fps with 44.730216 ms worst release-to-ACK, two waiting pictures and zero 50 ms misses. [Matched P9 AR and fault proof](../../quartus/hevc-hevc-1080p-native-duplex-ar-lookahead/model-comparison.json)
 
 P9 requires its own Quartus memory mapping and routed timing evidence.
+
+## P8 band-base progression and C2H validation
+
+This profile starts from P8 `5958dbe6`. It computes the next luma and chroma band bases when the last column starts, after the current addresses are captured. Successful publication and band ownership still wait for the final read return. The PCIe C2H command stages its extent checks before accepting DDR work. Four-beat reads, exact byte strobes, final marker order and acknowledged slot releases retain their existing interfaces.
+
+```sh
+python3 loadouts/hawkeye/quartus/prepare.py "$HAWKEYE_ASSETS" "$SCRATCH/p8-band-c2h" \
+    --profile hevc-avc-1080p-native-duplex-band-base-c2h-validation
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/reader_directed.py \
+    band-base-c2h-validation "$SCRATCH/p8-band-reader"
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/c2h_validation_directed.py \
+    "$SCRATCH/p8-ar" "$SCRATCH/p8-band-c2h" "$SCRATCH/p8-band-c2h-directed"
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py avc \
+    "$SCRATCH/p8-band-c2h" "$P8_PCM_ORACLES" "$SCRATCH/p8-band-c2h-model" \
+    --variant band-base-c2h-validation --ldecod "$JM_DECODER" \
+    --compare-control "$SCRATCH/p8-ar-model/result.json"
+```
+
+The full native replay produced 24 exact AVC pictures across eight closed I/P/P input GOPs. FFmpeg and JM independently matched the pinned I420. The modeled cadence remained 32.051375 fps. Worst scheduled release to DMA ACK was 44.807976 ms and the deliberately held slot was free within 46.408584 ms. The backlog peaked at two and all 24 pictures met the 50 ms deadline. The absolute release grid was identical. Among the 240 compared timestamps, the largest shift was +410 ns at PCM start. DMA acknowledgements and slot releases moved by −88 to +48 ns. [Matched replay](../../quartus/hevc-avc-1080p-native-duplex-band-base-c2h-validation/model-comparison.json)
+
+The reader matched all five directed cases. The C2H regression checks both slot parities and requires rejection of a short host span, bad DDR status, wrong DDR ID and premature RLAST. The selected profile requires its own fit and physical campaign. [Named timing audit](../../quartus/hevc-avc-1080p-native-duplex-band-base-c2h-validation/timing/audit_band_base_c2h.tcl)
