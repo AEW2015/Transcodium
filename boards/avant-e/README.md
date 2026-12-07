@@ -275,6 +275,71 @@ PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_avc_
 
 For the Boat crop, descriptor bit 18 on the wide image requests the fixed trace at decoded luma coordinates (1168, 648). A `--trace FILE` replay of the single-picture fixture saves 260 bytes before verifying the AVC output. The trace contains two validity bits, 64 signed entropy coefficients and 64 IDCT samples before scaling. Run `prores_block_trace.py RTL_TRACE BOARD_TRACE` to compare the board file with `capture.h264.trace` from the joined simulator. FFmpeg's independent 10-bit ProRes decode matched that raw 8×8 RTL block. The board and RTL agreed on 63 of 64 coefficients. The first AC coefficient (row 0, column 1) was +4 on the board and −4 in RTL. The board's IDCT pixels equal the RTL block rotated 180°. The discrepancy is already present in the coefficients entering the IDCT and the underlying hardware cause remains open.
 
+#### Entropy lanes and transport profiling
+
+`PRORES_DECODER_LANES=2` or `3` selects the worker count in `prores_avc_sim.sh`. Set `PRORES_DIRECT_STREAM=0` to test buffered slice capture. The default is direct slice feed. The test reports stage cycles, compares AVC bytes with the oracle and compares FFmpeg-decoded pixels. The 100 MHz totals below are simulator clocks for the complete fixture with deterministic stalls.
+
+| Fixture | Pictures | Direct, 2 lanes | Direct, 3 lanes | Buffered, 2 lanes | Buffered, 3 lanes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Generated control | 2 | 5,701,532 | 5,701,547 | 5,701,491 | 5,701,553 |
+| Boat crop | 1 | 3,312,937 | 3,312,857 | 3,312,787 | 3,312,686 |
+| Generated texture, about 2.61 MB ProRes per picture | 2 | 19,565,534 | 19,557,113 | 18,613,731 | 18,571,000 |
+
+All twelve runs passed the byte and pixel checks. The Boat block trace was identical across all four simulator configurations. With buffered texture input, the third lane cut reconstruction wait from about 1.89 million to 0.41 million cycles per picture while downstream sample stalls rose from 4.36 million to 5.81 million. Buffered capture saved 4.87% at two lanes on texture. The packed texture output still averaged about 3.12 MB per picture. The generated control spent 2.81 million clocks per picture in reconstruction with either lane count.
+
+Generate the two-picture texture fixture with the same FFmpeg build for an exact cycle comparison.
+
+```sh
+ffmpeg -nostdin -v error -xerror -filter_threads 1 -f lavfi \
+  -i 'testsrc2=size=3840x2160:rate=30,noise=alls=14:allf=t+u:all_seed=12345' \
+  -frames:v 2 -c:v prores_ks -threads 1 -profile:v standard -mbs_per_slice 8 \
+  -qscale:v 11 -pix_fmt yuv422p10le /tmp/avant-texture.mov
+python3 boards/scu200/source/tests/prepare_capture.py prores /tmp/avant-texture.mov /tmp/avant-texture
+mv /tmp/avant-texture/input.bin /tmp/avant-texture/input.prores
+```
+
+Use `--observe-host` on the current image for matching disk and RAM replays. Collect output files on the respective filesystem and keep per-picture JSON on disk. A 600-picture AVC capture needs about 1.89 GB, so a container running the RAM test needs a sufficiently large tmpfs. The read-wait field includes any FPGA work during the USB read. The AV1 `natural.py --observe-host` adds capture-write timing to its CSV.
+
+```sh
+python3 boards/avant-e/ft601_link.py --require-superspeed
+PRORES_DECODER_LANES=3 PRORES_DIRECT_STREAM=0 \
+  boards/avant-e/prores_avc_sim.sh "$PRORES_FIXTURE" /tmp/avant-avc-buffered-three wide
+radiantc boards/avant-e/build.tcl /tmp/build-prores-avc-profile2 "$REFERENCE" prores_avc_profile2 100
+```
+
+There is also a `prores_avc_profile3` build. The diagnostic profiles retain the wide serializer and Boat trace. After output commit, descriptor bit 19 requests the last picture's `PRF1` counters. The reply contains elapsed FPGA clocks, active clocks for three entropy lanes, input starvation, reconstruction activity and wait, and sample and packed-byte stalls. The extra exchange follows each timed picture and stays outside its round trip. Run counter readback separately from cadence tests.
+
+```sh
+PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_avc_fast \
+  "$REPLAY_FIXTURE" /tmp/avant-avc-profile.h264 --chunk 32768 \
+  --unpacker /tmp/stream_unpack.so --observe-host --device-profile --count 2
+```
+
+Both 100 MHz lane experiments passed routed setup and hold and returned the generated pair byte-exact, with exact stock-decoded pixels. Each also reproduced the prior Boat AVC hash and the same coefficient trace. The texture packet completed in about 213 ms on both images and returned the same AVC on both, which differed from the RTL oracle. These stage times overlap and describe one diagnostic replay per image.
+
+| Fixture | Lanes | FPGA elapsed | Parser waiting for input | Reconstruction waiting for a slice |
+| --- | ---: | ---: | ---: | ---: |
+| Generated pair | 2 | 31.35–31.97 ms | 3.01–3.50 ms | 1.56–1.98 ms |
+| Generated pair | 3 | 31.47–32.17 ms | 3.22–3.74 ms | 1.63–2.00 ms |
+| Boat crop | 2 | 39.45 ms | 7.49 ms | 7.34 ms |
+| Boat crop | 3 | 39.74 ms | 7.85 ms | 7.27 ms |
+| First texture picture | 2 | 208.10 ms | 112.05 ms | 176.66 ms |
+| First texture picture | 3 | 208.77 ms | 112.69 ms | 177.14 ms |
+
+For the generated pair both images spent 28.11 ms per picture in reconstruction with no reconstructed-sample stalls. The joined simulation waited about 0.006 ms per picture for a slice. An experimental mailbox let the decoder read words already written to the request buffer while the rest of the USB chunk arrived. Its stalled mailbox test passed and its second placement passed all three timing corners. On hardware it rejected the first valid 93,314-byte ProRes picture at 8,192-, 24,576- and 32,768-byte chunk sizes. The wide staged image passed the same generated control on the same port after rollback, including rejection and reset recovery. The published build profiles use staged chunk capture.
+
+At a 30 fps offer, the staged two-lane control verified all 600 pictures on each storage path and missed every deadline. It delivered 28.12 fps with RAM capture and 28.29 fps with disk capture. RAM and disk p99 request-to-readable times were 35.37 ms and 35.81 ms, well above 33.33 ms. The first picture took about 35.6 ms from scheduled release to readable output on both paths even though it was submitted within 11 µs of release. A deeper packet queue alone cannot shorten that first picture's service time. For the first texture picture, the physical request and reply traffic would require 78.5 MB/s inbound and 98.3 MB/s outbound at 30 fps, each above the raw High Speed line rate.
+
+The first move to USB-C enumerated at 480 Mb/s on `7-1`. On that connection the wide image verified all 600 generated pictures offered at 26 fps, delivered 24.94 fps and missed 598 deadlines. Changing to a SuperSpeed data cable on the same receptacle enumerated the FT601 at **5,000 Mb/s** on `8-1`. The original wide image's first 16 KiB SDK read timed out after 512 bytes. Reading 512-byte packets individually drained the reply and returned an invalid footer on a fresh replay. Confirm negotiated speed and an exact application reply before measuring end-to-end throughput.
+
+The `avc_hevc_superspeed` and `prores_avc_superspeed` experiments use 1,024-byte FT601 transmit boundaries inside the same 16 KiB XFR1 reply windows. Verilator verified the boundaries, payload, footer, sequence, reset and stalls for both packet sizes. Both variants closed routed setup and hold. The FT601 stopped re-enumerating after a targeted USB reset and Linux reported address timeouts. A port-only recovery left the port enabled and the device was still absent. The timing-qualified wide image was restored in SRAM. SuperSpeed application replay and payload rates remain open. Check the physical link before loading an experimental image. Replay the normal route fixture with `--observe-host` to measure request and reply bytes and host-readable cadence after a byte-exact smoke test.
+
+```sh
+python3 boards/avant-e/ft601_link.py --require-superspeed
+radiantc boards/avant-e/build.tcl /tmp/avant-avc-hevc-usb3 "$REFERENCE" avc_hevc_superspeed
+radiantc boards/avant-e/build.tcl /tmp/avant-prores-avc-usb3 "$REFERENCE" prores_avc_superspeed 100
+```
+
 ## Simulate
 
 From the repository root, use Verilator 5, a C++ compiler and FFmpeg with dav1d and libaom. This tests the command interface and codec against the same fixture with reproducible ingress and egress stalls.

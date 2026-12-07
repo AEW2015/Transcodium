@@ -2,6 +2,7 @@
 #include "Vprores_transcode_axi.h"
 #include "axi256_memory.hpp"
 
+#include <array>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -23,6 +24,10 @@ constexpr bool packed_test = false;
 constexpr uint64_t frame_base = 0x84000000;
 constexpr size_t pcm_frame_bytes = 120 * 68 * 384;
 constexpr size_t hd_frame_bytes = 1920 * 1080 * 3 / 2;
+constexpr std::array<const char*, 8> activity_names = {
+    "entropy_lane_0", "entropy_lane_1", "entropy_lane_2", "input_starved",
+    "reconstruct_active", "reconstruct_waiting", "sample_stalled", "output_stalled"
+};
 
 std::vector<uint8_t> read_file(const char* path) {
     std::ifstream file(path, std::ios::binary);
@@ -59,6 +64,7 @@ int main(int argc, char** argv) try {
     Phase phase = Phase::truncated;
     size_t packet = 0, sent = 0, picture = 0, pcm_at = 0, stream_at = 0, total_avc = 0;
     uint64_t checked_start = 0, last_picture = 0, initial_writes = 0;
+    std::array<uint64_t, activity_names.size()> activity_cycles{};
     unsigned commits = 0, run_state = 0, run_length = 0;
     size_t wire_bytes = 0;
     bool pending = false, saw_error = false;
@@ -99,6 +105,8 @@ int main(int argc, char** argv) try {
                 }
             } else {
                 if (dut.error) throw std::runtime_error("codec error after recovery");
+                for (size_t bit = 0; bit < activity_names.size(); ++bit)
+                    activity_cycles[bit] += (dut.profile_activity >> bit) & 1;
                 if (dut.picture_committed) ++commits;
                 if (dut.decoded_accept) {
                     for (unsigned lane = 0; lane < 4; ++lane) {
@@ -134,6 +142,11 @@ int main(int argc, char** argv) try {
                     if (dut.byte_last) {
                         std::cout << "picture=" << picture + 1 << " avc_bytes=" << stream_at
                                   << " wire_bytes=" << wire_bytes << " cycles_since_previous_picture=" << cycle - last_picture << '\n';
+                        std::cout << "activity_cycles picture=" << picture + 1;
+                        for (size_t bit = 0; bit < activity_names.size(); ++bit)
+                            std::cout << ' ' << activity_names[bit] << '=' << activity_cycles[bit];
+                        std::cout << '\n';
+                        activity_cycles.fill(0);
                         last_picture = cycle;
                         stream_at = 0;
                         wire_bytes = 0;

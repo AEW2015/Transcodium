@@ -6,6 +6,16 @@ if [[ $# != 2 && $# != 3 ]] || [[ $# == 3 && "$3" != strips && "$3" != wide ]]; 
     printf 'Usage: %s PRORES_FIXTURE OUTPUT_DIR [strips|wide]\n' "$0" >&2
     exit 2
 fi
+lanes=${PRORES_DECODER_LANES:-2}
+if [[ "$lanes" != 2 && "$lanes" != 3 ]]; then
+    printf '%s\n' 'PRORES_DECODER_LANES must be 2 or 3' >&2
+    exit 2
+fi
+direct_stream=${PRORES_DIRECT_STREAM:-1}
+if [[ "$direct_stream" != 0 && "$direct_stream" != 1 ]]; then
+    printf '%s\n' 'PRORES_DIRECT_STREAM must be 0 or 1' >&2
+    exit 2
+fi
 board=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 source="$board/../scu200/source"
 coverage="$source/tests/codec-coverage"
@@ -47,8 +57,9 @@ if [[ "${3:-}" == wide ]]; then
     cflags+=" -DPACKED_TEST"
 fi
 verilator --cc --exe --build --assert -Wno-fatal -j "${JOBS:-3}" \
-    --top-module prores_transcode_axi -GAVC_PCM_OUTPUT=1 -GDIRECT_STREAM=1 -GREAD_CLEAR=0 \
-    -GPARALLEL_PASSES=1 "${flags[@]}" --Mdir "$output/obj" -CFLAGS "$cflags" \
+    --top-module prores_transcode_axi -GAVC_PCM_OUTPUT=1 -GDIRECT_STREAM="$direct_stream" -GREAD_CLEAR=0 \
+    -GPARALLEL_PASSES=1 -GDECODER_LANES="$lanes" -GPROFILE_ACTIVITY=1 \
+    "${flags[@]}" --Mdir "$output/obj" -CFLAGS "$cflags" \
     "$source"/rtl/{common,prores}/*.sv "$source"/rtl/avc/{avc_pcm,avc_pcm_encode_wide,avc_run_pack_wide}.sv "$board/prores_avc_tb.cpp" \
     > "$output/build.log" 2>&1
 

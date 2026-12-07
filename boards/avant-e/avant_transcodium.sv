@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 module avant_transcodium #(
-    parameter bit WITH_CODEC = 1, AVC_HEVC_STREAM = 0
+    parameter bit WITH_CODEC = 1, AVC_HEVC_STREAM = 0, AVC_HEVC_SUPERSPEED = 0
 ) (
     input wire reset_n, ft601_clk, ft601_rxf_n, ft601_txe_n,
     inout wire [31:0] ft601_data,
@@ -26,10 +26,10 @@ module avant_transcodium #(
         .rx_gray(), .tx_gray(), .diag_state(), .diag_count(), .diag_packets(), .level_gray()
     );
 
-    if (AVC_HEVC_STREAM) begin : avc_stream
+    if (AVC_HEVC_STREAM || AVC_HEVC_SUPERSPEED) begin : avc_stream
         wire codec_reset, codec_error, s_valid, s_last, s_ready, m_valid, m_last, m_ready;
         wire [7:0] s_data, m_data;
-        avant_stream_mailbox mailbox (
+        avant_stream_mailbox #(.USB_PACKET_WORDS(AVC_HEVC_SUPERSPEED ? 256 : 128)) mailbox (
             .clk(ft601_clk), .rst(!active), .rx_valid, .rx_ready, .rx_data, .rx_be,
             .tx_valid, .tx_ready, .tx_data, .tx_last,
             .codec_online(1'b1), .codec_reset, .codec_reset_done(codec_reset),

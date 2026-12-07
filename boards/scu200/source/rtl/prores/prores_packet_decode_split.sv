@@ -11,7 +11,8 @@ module prores_packet_decode_split #(
     parameter bit DIRECT_STREAM = 0,
     parameter bit PARALLEL_PASSES = 0,
     parameter bit BUFFER_PAYLOAD = 0,
-    parameter bit TRACE_BLOCK = 0
+    parameter bit TRACE_BLOCK = 0,
+    parameter bit PROFILE_ACTIVITY = 0
 ) (
     input logic clk, reset,
     input logic in_valid, in_last,
@@ -33,7 +34,8 @@ module prores_packet_decode_split #(
     output logic [3:0] status,
     input logic [5:0] trace_index,
     output logic [31:0] trace_word,
-    output logic [1:0] trace_seen
+    output logic [1:0] trace_seen,
+    output wire [4:0] profile_activity
 );
     localparam int LANE_BITS = LANES > 1 ? $clog2(LANES) : 1;
     localparam int COUNT_BITS = $clog2(2*LANES+1);
@@ -144,6 +146,17 @@ module prores_packet_decode_split #(
         (active_slice.mb_x << 4) + (13'(block_index[4:2]) << 4) + (13'(block_index[0]) << 3) :
         (active_slice.mb_x << 3) + (13'(block_index[4:1]) << 3);
     assign out_y = (active_slice.mb_y << 4) + (13'(lower_block) << 3) + 13'(pixel_row);
+
+    if (PROFILE_ACTIVITY) begin : activity
+        wire [LANES-1:0] entropy_active = ~lane_start_ready;
+        assign profile_activity = {
+            transform_state == IDLE && in_flight != 0 && !transform_valid,
+            transform_state != IDLE,
+            3'(entropy_active)
+        };
+    end else begin : no_activity
+        assign profile_activity = '0;
+    end
 
     for (genvar k = 0; k < 8; k++) begin : visible_pixels
         assign out_keep[k] = 16'(out_y) < height && 16'(out_x) + 16'(k) < component_width;

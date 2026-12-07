@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: 0BSD
-module avant_prores_avc_fast #(parameter bit AVC_WIDE = 0) (
+module avant_prores_avc_fast #(
+    parameter bit AVC_WIDE = 0,
+    parameter int AVC_PROFILE_LANES = 0,
+    parameter bit SUPERSPEED = 0
+) (
     input wire clk125, reset_n,
     input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
     inout wire [31:0] ft601_data,
@@ -52,20 +56,32 @@ module avant_prores_avc_fast #(parameter bit AVC_WIDE = 0) (
     wire [5:0] trace_index;
     wire [31:0] trace_word;
     wire [1:0] trace_seen;
-    avant_stream_mailbox #(.ROUTE(32'h31525641), .INPUT_BYTES(32768), .TRACE_BLOCK(AVC_WIDE)) mailbox (
+    localparam bit PROFILE = AVC_PROFILE_LANES != 0;
+    localparam bit WIDE = AVC_WIDE || PROFILE || SUPERSPEED;
+    wire [3:0] profile_index;
+    wire [31:0] profile_word;
+    wire [7:0] profile_activity;
+    avant_stream_mailbox #(
+        .ROUTE(32'h31525641), .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE),
+        .USB_PACKET_WORDS(SUPERSPEED ? 256 : 128)
+    ) mailbox (
         .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
         .tx_valid, .tx_ready, .tx_data, .tx_last, .codec_online(1'b1),
         .codec_reset(flush), .codec_reset_done(flush_done), .codec_error(error),
         .s_valid, .s_last, .s_data, .s_ready,
-        .m_valid(packed_valid), .m_last(packed_last), .m_data(packed_data), .m_ready(packed_ready), .trace_index, .trace_word, .trace_seen
+        .m_valid(packed_valid), .m_last(packed_last), .m_data(packed_data), .m_ready(packed_ready),
+        .trace_index, .trace_word, .trace_seen, .profile_index, .profile_word
     );
 
     prores_transcode_axi #(
-        .FRAME_BASE(0), .DIRECT_STREAM(1), .READ_CLEAR(0), .PARALLEL_PASSES(1), .AVC_PCM_OUTPUT(1), .AVC_STRIPS(1), .AVC_WIDE(AVC_WIDE), .TRACE_BLOCK(AVC_WIDE)
+        .FRAME_BASE(0), .DIRECT_STREAM(1), .READ_CLEAR(0), .PARALLEL_PASSES(1),
+        .AVC_PCM_OUTPUT(1), .AVC_STRIPS(1), .AVC_WIDE(WIDE), .TRACE_BLOCK(WIDE),
+        .DECODER_LANES(PROFILE ? AVC_PROFILE_LANES : 2), .PROFILE_ACTIVITY(PROFILE)
     ) codec (
         .clk(sys_clk), .reset(rst), .soft_reset(flush), .soft_reset_done(flush_done),
         .in_valid(s_valid), .in_last(s_last), .in_data(s_data), .in_ready(s_ready),
-        .picture_committed(), .decoder_status_code(), .decoder_diagnostics(), .trace_index, .trace_word, .trace_seen, .error,
+        .picture_committed(), .decoder_status_code(), .decoder_diagnostics(), .trace_index, .trace_word, .trace_seen,
+        .profile_activity, .error,
         .byte_valid(raw_valid), .byte_ready(raw_ready), .byte_data(raw_data), .byte_last(raw_last), .keyframe(),
         .decoded_accept(), .decoded_data(), .scaled_accept(), .scaled_data(),
         .arvalid(), .arready(1'b0), .araddr(), .arlen(), .arsize(), .arburst(),
@@ -75,7 +91,7 @@ module avant_prores_avc_fast #(parameter bit AVC_WIDE = 0) (
         .bvalid(1'b0), .bready(), .bresp(2'd0)
     );
 
-    if (AVC_WIDE) begin : packed_output
+    if (WIDE) begin : packed_output
         assign {packed_valid, packed_last, packed_data} = {raw_valid, raw_last, raw_data};
         assign raw_ready = packed_ready;
     end else begin : pack_output
@@ -84,5 +100,29 @@ module avant_prores_avc_fast #(parameter bit AVC_WIDE = 0) (
             .in_data(raw_data), .in_ready(raw_ready), .out_ready(packed_ready),
             .out_valid(packed_valid), .out_last(packed_last), .out_data(packed_data)
         );
+    end
+
+    if (PROFILE) begin : profile_counters
+        logic counting;
+        logic [31:0] clocks;
+        logic [31:0] counts [0:7];
+        wire first = !counting && s_valid && s_ready;
+        wire last = packed_valid && packed_ready && packed_last;
+        always_ff @(posedge sys_clk) begin
+            if (rst || flush || first) begin
+                counting <= first;
+                clocks <= {31'd0, first};
+                for (int i = 0; i < 8; ++i) counts[i] <= {31'd0, first && profile_activity[i]};
+            end else if (counting) begin
+                counting <= !last && !error;
+                clocks <= clocks + 1'b1;
+                for (int i = 0; i < 8; ++i)
+                    if (profile_activity[i]) counts[i] <= counts[i] + 1'b1;
+            end
+        end
+        assign profile_word = profile_index == 0 ? 32'h31465250 :
+                              profile_index == 1 ? clocks : counts[3'(profile_index - 2)];
+    end else begin : no_profile
+        assign profile_word = 0;
     end
 endmodule

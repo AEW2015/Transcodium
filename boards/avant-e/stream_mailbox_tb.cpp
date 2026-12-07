@@ -9,6 +9,11 @@
 
 namespace {
 constexpr unsigned reply_words = 4096;
+#ifdef SUPERSPEED_MAILBOX_TEST
+constexpr unsigned packet_words = 256;
+#else
+constexpr unsigned packet_words = 128;
+#endif
 #ifdef LARGE_MAILBOX_TEST
 constexpr unsigned input_capacity = 32768;
 #else
@@ -78,6 +83,7 @@ struct Bench {
             dut.codec_reset_done = dut.codec_reset;
             dut.trace_seen = 3;
             dut.trace_word = 0xaabbcc00 | dut.trace_index;
+            dut.profile_word = 0xaabbdd00 | dut.profile_index;
             dut.eval();
             if (held && (!dut.tx_valid || dut.tx_data != held_word || bool(dut.tx_last) != held_last))
                 throw std::runtime_error("reply changed while stalled");
@@ -88,8 +94,8 @@ struct Bench {
             if (dut.rx_valid && dut.rx_ready) ++sent;
             if (dut.tx_valid && dut.tx_ready) {
                 reply.push_back(dut.tx_data);
-                if (bool(dut.tx_last) != (reply.size() % 128 == 0))
-                    throw std::runtime_error("incorrect 512-byte packet boundary");
+                if (bool(dut.tx_last) != (reply.size() % packet_words == 0))
+                    throw std::runtime_error("incorrect reply packet boundary");
             }
             if (dut.codec_reset) copies = 0;
             else if (dut.s_valid && dut.s_ready) {
@@ -127,6 +133,11 @@ int main() try {
     Bench bench;
     if (const auto reset = bench.request({}, 1u << 17); reset.flags != online || !reset.data.empty())
         throw std::runtime_error("reset exchange failed");
+#ifdef PROFILE_MAILBOX_TEST
+    const auto early = bench.request({}, 1u << 19);
+    if (early.flags != (online | rejected) || !early.data.empty())
+        throw std::runtime_error("profile request accepted before any picture completed");
+#endif
     std::vector<uint8_t> input(input_capacity - 1);
     for (unsigned i = 0; i < input.size(); ++i) input[i] = uint8_t(i * 17 + i / 13);
     auto first = bench.request(input, 1u << 16);
@@ -161,6 +172,27 @@ int main() try {
             trace.data[offset+2] != 0xbb || trace.data[offset+3] != 0xaa)
             throw std::runtime_error("incorrect trace word");
     }
+#endif
+#ifdef PROFILE_MAILBOX_TEST
+    const auto conflict = bench.request({}, (1u << 18) | (1u << 19));
+    if (conflict.flags != (online | rejected) || !conflict.data.empty())
+        throw std::runtime_error("overlapping trace and profile qualifiers were accepted");
+    const auto profile = bench.request({}, 1u << 19);
+    if (profile.flags != online || profile.data.size() != 40)
+        throw std::runtime_error("invalid profile reply");
+    for (unsigned index = 0; index < 10; ++index) {
+        const auto offset = index * 4;
+        if (profile.data[offset] != index || profile.data[offset+1] != 0xdd ||
+            profile.data[offset+2] != 0xbb || profile.data[offset+3] != 0xaa)
+            throw std::runtime_error("incorrect profile word");
+    }
+    const auto after_profile = bench.request(short_input, 1u << 16);
+    if (after_profile.flags != (online | end) || after_profile.data != triple(short_input))
+        throw std::runtime_error("profile request interfered with codec traffic");
+#else
+    const auto profile = bench.request({}, 1u << 19);
+    if (profile.flags != (online | rejected) || !profile.data.empty())
+        throw std::runtime_error("disabled profile request was accepted");
 #endif
     std::cout << "AVANT_STREAM_MAILBOX_PASS\n";
     return 0;

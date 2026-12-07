@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 if {[llength $argv] ni {3 4}} {
-    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|prores_avc|prores_avc_fast|prores_avc_wide ?SYSTEM_MHZ?"
+    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|avc_hevc_superspeed|prores_avc|prores_avc_fast|prores_avc_wide|prores_avc_superspeed|prores_avc_profile2|prores_avc_profile3 ?SYSTEM_MHZ?"
 }
 lassign $argv output reference profile system_mhz
 set board [file normalize [file dirname [info script]]]
@@ -8,10 +8,14 @@ set output [file normalize $output]
 set reference [file normalize $reference]
 set codec [file normalize [file join $board .. agilex5 quartus design codec]]
 set scu_rtl [file normalize [file join $board .. scu200 source rtl]]
-set natural_pipeline [expr {$profile in {natural prores prores_fast prores_direct prores_parallel prores_avc prores_avc_fast prores_avc_wide}}]
-set packed_avc [expr {$profile in {prores_avc_fast prores_avc_wide}}]
+set profile_lanes [dict create prores_avc_profile2 2 prores_avc_profile3 3]
+set profiled_avc [dict exists $profile_lanes $profile]
+set avc_hevc [expr {$profile in {avc_hevc avc_hevc_superspeed}}]
+set packed_avc [expr {$profiled_avc || $profile in {prores_avc_fast prores_avc_wide prores_avc_superspeed}}]
+set prores [expr {$packed_avc || $profile in {prores prores_fast prores_direct prores_parallel prores_avc}}]
+set natural_pipeline [expr {$prores || $profile eq "natural"}]
 set use_ddr [expr {$profile eq "gop" || ($natural_pipeline && !$packed_avc)}]
-if {$profile ni {echo codec gop natural prores prores_fast prores_direct prores_parallel avc_hevc prores_avc prores_avc_fast prores_avc_wide}} {error "unknown Avant-E profile $profile"}
+if {!$natural_pipeline && !$avc_hevc && $profile ni {echo codec gop}} {error "unknown Avant-E profile $profile"}
 if {$system_mhz eq ""} {set system_mhz [expr {$natural_pipeline ? 50 : 100}]}
 if {$system_mhz ni {50 62.5 100} || ($system_mhz ne "100" && !$natural_pipeline)} {
     error "natural and prores profiles accept a system clock of 50, 62.5 or 100 MHz"
@@ -60,18 +64,19 @@ if {$use_ddr || $packed_avc} {
     }
 }
 prj_add_source $constraints -work work
-if {$profile in {avc_hevc prores_avc prores_avc_fast prores_avc_wide}} {
+if {$packed_avc || $avc_hevc || $profile eq "prores_avc"} {
     prj_add_source [file join $board avant_stream_mailbox.sv] -work work
     prj_add_source [file join $scu_rtl avc avc_pcm.sv] -work work
 }
 if {$profile eq "echo"} {
     prj_set_impl_opt -impl impl {HDL_PARAM} "WITH_CODEC=0"
-} elseif {$profile eq "avc_hevc"} {
+} elseif {$avc_hevc} {
     prj_add_source [file join $board avc_hevc_pcm.sv] -work work
     prj_add_source [file join $scu_rtl hevc hevc_pcm_encode.sv] -work work
-    prj_set_impl_opt -impl impl {HDL_PARAM} "AVC_HEVC_STREAM=1"
+    set stream_param [expr {$profile eq "avc_hevc_superspeed" ? "AVC_HEVC_SUPERSPEED=1" : "AVC_HEVC_STREAM=1"}]
+    prj_set_impl_opt -impl impl {HDL_PARAM} $stream_param
 } elseif {$natural_pipeline} {
-    if {$profile in {prores prores_fast prores_direct prores_parallel prores_avc prores_avc_fast prores_avc_wide}} {
+    if {$prores} {
         foreach path [lsort [glob -directory [file join $scu_rtl prores] *.sv]] {
             prj_add_source $path -work work
         }
@@ -79,10 +84,16 @@ if {$profile eq "echo"} {
         if {$packed_avc} {
             prj_add_source [file join $board stream_run_pack.sv] -work work
         }
-        if {$profile eq "prores_avc_wide"} {
+        if {$profile in {prores_avc_wide prores_avc_superspeed} || $profiled_avc} {
             prj_add_source [file join $scu_rtl avc avc_pcm_encode_wide.sv] -work work
             prj_add_source [file join $scu_rtl avc avc_run_pack_wide.sv] -work work
-            prj_set_impl_opt -impl impl {HDL_PARAM} "AVC_WIDE=1"
+            if {$profiled_avc} {
+                prj_set_impl_opt -impl impl {HDL_PARAM} "AVC_PROFILE_LANES=[dict get $profile_lanes $profile]"
+            } elseif {$profile eq "prores_avc_superspeed"} {
+                prj_set_impl_opt -impl impl {HDL_PARAM} "SUPERSPEED=1"
+            } else {
+                prj_set_impl_opt -impl impl {HDL_PARAM} "AVC_WIDE=1"
+            }
         } elseif {$profile eq "prores_avc"} {
             prj_set_impl_opt -impl impl {HDL_PARAM} "PRORES_AVC_STREAM=1"
         } elseif {$profile eq "prores_parallel"} {

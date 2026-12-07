@@ -103,6 +103,8 @@ def main():
     parser.add_argument("--count", type=int)
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--measure-transport", action="store_true")
+    parser.add_argument("--observe-host", action="store_true",
+                        help="include host-readable output and capture write timestamps in the CSV")
     parser.add_argument("--codec", choices=("hevc", "prores"), default="hevc")
     parser.add_argument("--serial", default="000000000001")
     args = parser.parse_args()
@@ -128,8 +130,11 @@ def main():
     round_trips = []
     with args.capture.open("xb") as capture, args.csv_path.open("x", newline="") as csv_output:
         rows = csv.writer(csv_output)
-        rows.writerow(("sequence", "fixture", "input_bytes", "output_bytes", "release_ns", "submit_ns",
-                       "complete_ns", "deadline_ns", "deadline_met", "usb_write_ns", "usb_read_ns"))
+        columns = ("sequence", "fixture", "input_bytes", "output_bytes", "release_ns", "submit_ns",
+                   "complete_ns", "deadline_ns", "deadline_met", "usb_write_ns", "usb_read_ns")
+        if args.observe_host:
+            columns += ("host_readable_ns", "capture_return_ns", "capture_write_ns")
+        rows.writerow(columns)
         session.open()
         try:
             wait_for_ddr(backend, session.device)
@@ -161,15 +166,22 @@ def main():
                 reply = transact(backend, session.device, upload, RESPONSE_BYTES, phase_times=times)
                 finish = time.monotonic_ns() - origin
                 output = response(reply, prores=prores)
+                if args.observe_host:
+                    host_readable = time.monotonic_ns() - origin
                 capture.write(output)
+                if args.observe_host:
+                    capture_return = time.monotonic_ns() - origin
                 if output != expected:
                     report_profile(reply, prores=prores)
                     verify(output, expected)
                 missed += finish > deadline
                 completed.append(finish)
                 round_trips.append((finish - start) / 1e6)
-                rows.writerow((sequence, index, len(payload), len(output), release, start, finish, deadline,
-                               finish <= deadline, *times))
+                row = (sequence, index, len(payload), len(output), release, start, finish, deadline,
+                       finish <= deadline, *times)
+                if args.observe_host:
+                    row += (host_readable, capture_return, capture_return - host_readable)
+                rows.writerow(row)
         finally:
             session.close()
     expected_hashes = [fixture_hashes[i % len(frames)] for i in range(count)]

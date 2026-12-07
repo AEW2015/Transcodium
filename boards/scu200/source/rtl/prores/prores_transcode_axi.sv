@@ -15,7 +15,8 @@ module prores_transcode_axi #(
     parameter bit AVC_PCM_OUTPUT = 0,
     parameter bit AVC_STRIPS = 0,
     parameter bit AVC_WIDE = 0,
-    parameter bit TRACE_BLOCK = 0
+    parameter bit TRACE_BLOCK = 0,
+    parameter bit PROFILE_ACTIVITY = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -43,6 +44,7 @@ module prores_transcode_axi #(
     input logic [5:0] trace_index,
     output wire [31:0] trace_word,
     output wire [1:0] trace_seen,
+    output wire [7:0] profile_activity,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARVALID" *)
     output logic arvalid,
@@ -104,6 +106,16 @@ module prores_transcode_axi #(
     logic [7:0] sample_keep;
     logic owned, frame_status_valid, frame_status_ready, result_ready;
     logic decoder_error, video_error;
+    wire [4:0] decoder_activity;
+    // Each bit can be counted independently on a rising edge. The low three
+    // bits cover the first three entropy workers. Pipeline stages can overlap.
+    assign profile_activity = PROFILE_ACTIVITY ? {
+        byte_valid && !byte_ready,
+        sample_valid && !sample_ready,
+        decoder_activity[4:3],
+        owned && in_ready && !in_valid,
+        decoder_activity[2:0]
+    } : '0;
     assign decoder_diagnostics = {picture_width[11:0], picture_height[11:0],
                                   owned, frame_status_valid, decoder_error, video_error};
 
@@ -129,7 +141,7 @@ module prores_transcode_axi #(
     prores_packet_decode_split #(
         .LANES(DECODER_LANES), .INTERLEAVED_IDCT(1'b1), .READ_CLEAR(READ_CLEAR),
         .STREAM_CAPTURE(1'b1), .DIRECT_STREAM(DIRECT_STREAM), .PARALLEL_PASSES(PARALLEL_PASSES),
-        .BUFFER_PAYLOAD(AVC_STRIPS), .TRACE_BLOCK(TRACE_BLOCK)
+        .BUFFER_PAYLOAD(AVC_STRIPS), .TRACE_BLOCK(TRACE_BLOCK), .PROFILE_ACTIVITY(PROFILE_ACTIVITY)
     ) decoder (
         .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready,
         .frame_valid(picture_valid), .frame_ready(picture_ready),
@@ -139,7 +151,7 @@ module prores_transcode_axi #(
         .out_x(sample_x), .out_y(sample_y), .out_slice(),
         .out_pixel(sample_data), .out_keep(sample_keep), .status_valid(frame_status_valid),
         .status_ready(frame_status_ready), .status(decoder_status_code),
-        .trace_index, .trace_word, .trace_seen
+        .trace_index, .trace_word, .trace_seen, .profile_activity(decoder_activity)
     );
 
     prores_scale_encode_axi #(

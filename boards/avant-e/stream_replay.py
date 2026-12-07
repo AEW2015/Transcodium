@@ -4,9 +4,11 @@
 
 import argparse
 import ctypes
+from dataclasses import dataclass, field
 import json
 import math
 from pathlib import Path
+from statistics import median
 import struct
 import subprocess
 import time
@@ -16,13 +18,44 @@ from demo import sha256, transact
 CHUNK = 8192
 REPLY = 16384
 FOOTER = struct.Struct("<4sIII")
+PROFILE_REPLY = struct.Struct("<4s9I")
+PROFILE_COUNTERS = (
+    "elapsed", "entropy_lane0_active", "entropy_lane1_active", "entropy_lane2_active",
+    "parser_waiting_input", "reconstruction_active", "reconstruction_waiting_entropy",
+    "reconstructed_sample_stalled", "encoded_output_stalled",
+)
 END, PENDING, CODEC_ERROR, ONLINE, PROTOCOL_ERROR = (1 << bit for bit in range(5))
-LAST, RESET, TRACE = 1 << 16, 1 << 17, 1 << 18
+LAST, RESET, TRACE, PROFILE = (1 << bit for bit in range(16, 20))
 MAX_PICTURE = 5 * 1024 * 1024
+NS_PER_SECOND = 1_000_000_000
+NS_PER_MS = 1_000_000
 
 
 class CodecRejected(ValueError):
     pass
+
+
+@dataclass
+class TransferTiming:
+    phases: list[int] = field(default_factory=list)
+    request_bytes: int = 0
+    reply_bytes: int = 0
+    last_reply_ns: int = 0
+    unpack_ns: int = 0
+
+
+def timing_summary(records):
+    groups = {}
+    for key in ("submit_delay_ns", "round_trip_ns", "release_to_output_ns",
+                "ft601_write_ns", "ft601_read_wait_ns", "unpack_ns", "capture_write_ns"):
+        values = sorted(row[key] for row in records if row[key] is not None)
+        if values:
+            groups[key.removesuffix("_ns")] = {
+                "p50": round(median(values) / NS_PER_MS, 3),
+                "p99": round(values[math.ceil(len(values) * 0.99) - 1] / NS_PER_MS, 3),
+                "max": round(values[-1] / NS_PER_MS, 3),
+            }
+    return groups
 
 
 def unpack_runs(data):
@@ -71,12 +104,19 @@ class Mailbox:
         self.exchanges = 0
         self.last_wire_bytes = 0
 
-    def exchange(self, payload=b"", *, last=False, reset=False, trace=False):
-        if len(payload) > self.chunk or (last and not payload) or ((reset or trace) and payload) or (reset and trace):
+    def exchange(self, payload=b"", *, last=False, reset=False, trace=False, profile=False, timing=None):
+        controls = sum((reset, trace, profile))
+        if len(payload) > self.chunk or (last and not payload) or (controls and payload) or controls > 1:
             raise ValueError("Invalid stream request")
-        descriptor = len(payload) | (LAST if last else 0) | (RESET if reset else 0) | (TRACE if trace else 0)
+        descriptor = len(payload) | (LAST if last else 0) | (RESET if reset else 0)
+        descriptor |= (TRACE if trace else 0) | (PROFILE if profile else 0)
         request = struct.pack("<4sI", b"XFR1", descriptor) + payload + bytes(-len(payload) % 4)
-        reply = transact(self.backend, self.device, request, REPLY)
+        reply = transact(self.backend, self.device, request, REPLY,
+                         phase_times=timing.phases if timing is not None else None)
+        if timing is not None:
+            timing.last_reply_ns = time.monotonic_ns()
+            timing.request_bytes += len(request)
+            timing.reply_bytes += len(reply)
         route, flags, count, sequence = FOOTER.unpack_from(reply, REPLY - FOOTER.size)
         if route != self.route or flags & ~31 or count > REPLY - FOOTER.size:
             raise RuntimeError(f"Invalid stream footer {route!r}, {flags:#x}, {count}")
@@ -93,7 +133,16 @@ class Mailbox:
         if flags != ONLINE or data:
             raise RuntimeError(f"Stream reset failed ({flags:#x}, {len(data)} bytes)")
 
-    def picture(self, source):
+    def profile(self):
+        flags, data = self.exchange(profile=True)
+        if flags != ONLINE or len(data) != PROFILE_REPLY.size:
+            raise RuntimeError(f"Invalid device profile ({flags:#x}, {len(data)} bytes)")
+        magic, *counters = PROFILE_REPLY.unpack(data)
+        if magic != b"PRF1":
+            raise RuntimeError(f"Invalid device profile tag {magic!r}")
+        return dict(zip(PROFILE_COUNTERS, counters))
+
+    def picture(self, source, timing=None):
         if not 1 <= len(source) <= MAX_PICTURE:
             raise ValueError("Invalid source access-unit size")
         at = 0
@@ -103,7 +152,7 @@ class Mailbox:
         while time.monotonic() < deadline:
             chunk = b"" if pending else source[at:at + self.chunk]
             at += len(chunk)
-            flags, payload = self.exchange(chunk, last=bool(chunk) and at == len(source))
+            flags, payload = self.exchange(chunk, last=bool(chunk) and at == len(source), timing=timing)
             result.extend(payload)
             if len(result) > (3 * MAX_PICTURE if self.route == b"AVR1" else MAX_PICTURE):
                 raise RuntimeError("FPGA output exceeded the picture limit")
@@ -118,7 +167,14 @@ class Mailbox:
                 if pending or at != len(source) or not result:
                     raise RuntimeError("FPGA completed an incomplete request")
                 self.last_wire_bytes = len(result)
-                return self.unpack(result) if self.route == b"AVR1" else bytes(result)
+                if self.route != b"AVR1":
+                    return bytes(result)
+                if timing is not None:
+                    unpack_start = time.monotonic_ns()
+                output = self.unpack(result)
+                if timing is not None:
+                    timing.unpack_ns = time.monotonic_ns() - unpack_start
+                return output
         raise TimeoutError("Timed out waiting for a complete picture")
 
 
@@ -152,6 +208,10 @@ def main():
     parser.add_argument("--fps", type=float, help="target cadence and per-picture deadline")
     parser.add_argument("--chunk", type=int, default=CHUNK, help="input bytes per exchange")
     parser.add_argument("--unpacker", type=Path, help="optional native stream unpacker shared object")
+    parser.add_argument("--observe-host", action="store_true",
+                        help="include host release, FT601, unpack and capture timing in replay JSON")
+    parser.add_argument("--device-profile", action="store_true",
+                        help="on a profiling image, read FPGA cycle counters with a separate exchange after each picture")
     args = parser.parse_args()
     hevc = args.codec == "avc_hevc"
     max_chunk = 32768 if args.codec == "prores_avc_fast" else CHUNK
@@ -164,6 +224,8 @@ def main():
         parser.error("count and fps must be positive")
     if args.trace and (args.codec != "prores_avc_fast" or count != 1):
         parser.error("the fixed block trace requires one ProRes picture on the wide image")
+    if args.device_profile and args.codec != "prores_avc_fast":
+        parser.error("device profiling requires the ProRes-to-AVC profiling image")
     if count > len(fixtures) and len(fixtures) % 2:
         parser.error("cycling requires an even number of pictures to preserve AVC IDR parity")
     routes = {"avc_hevc": b"HVC1", "prores_avc": b"AVC1", "prores_avc_fast": b"AVR1"}
@@ -175,6 +237,7 @@ def main():
         raise ValueError("Visible pixel oracle has the wrong extent")
     missed = 0
     completions = []
+    timing_records = []
 
     from ft601_transport.backend import D3XXBackend
     from ft601_transport.session import Session
@@ -203,36 +266,68 @@ def main():
                 else:
                     raise RuntimeError("Truncated input produced a complete picture")
                 mailbox.reset()
-            origin = time.monotonic()
+            origin = time.monotonic_ns()
             for index in range(count):
                 fixture_index = index % len(fixtures)
                 source, expected = fixtures[fixture_index]
+                release = picture_deadline = None
                 if args.fps:
-                    delay = origin + index / args.fps - time.monotonic()
+                    release = origin + int(index * NS_PER_SECOND / args.fps)
+                    picture_deadline = origin + int((index + 1) * NS_PER_SECOND / args.fps)
+                    delay = (release - time.monotonic_ns()) / NS_PER_SECOND
                     if delay > 0:
                         time.sleep(delay)
-                start = time.monotonic()
+                timing = TransferTiming() if args.observe_host else None
                 exchange_at = mailbox.exchanges
-                output = mailbox.picture(source)
-                complete = time.monotonic()
-                duration = complete - start
+                submit = time.monotonic_ns()
+                output = mailbox.picture(source, timing)
+                complete = time.monotonic_ns()
                 capture.write(output)
+                if timing is not None:
+                    captured = time.monotonic_ns()
+                output_windows = mailbox.exchanges - exchange_at
                 if args.trace:
                     flags, trace = mailbox.exchange(trace=True)
                     if flags != ONLINE or len(trace) != 260 or struct.unpack_from("<I", trace)[0] != 3:
                         raise RuntimeError("Boat block trace missing or incomplete")
                     with args.trace.open("xb") as trace_file:
                         trace_file.write(trace)
-                if output != expected:
-                    raise ValueError(f"Picture {index + 1} differs from oracle "
-                                     f"({len(output)} vs {len(expected)} bytes, SHA-256 {sha256(output)})")
+                device_profile = mailbox.profile() if args.device_profile else None
+                matched = output == expected
                 completions.append(complete)
-                if args.fps and complete > origin + (index + 1) / args.fps:
+                if picture_deadline is not None and complete > picture_deadline:
                     missed += 1
-                print(json.dumps({"picture": index + 1, "input_bytes": len(source), "output_bytes": len(output),
-                                  "seconds": round(duration, 4), "windows": mailbox.exchanges - exchange_at,
-                                  "wire_payload_bytes": mailbox.last_wire_bytes,
-                                  "sha256": oracle_digests[fixture_index]}))
+                record = {"picture": index + 1, "input_bytes": len(source), "output_bytes": len(output),
+                          "seconds": round((complete - submit) / NS_PER_SECOND, 4),
+                          "windows": output_windows, "wire_payload_bytes": mailbox.last_wire_bytes,
+                          "sha256": oracle_digests[fixture_index] if matched else sha256(output)}
+                if device_profile is not None:
+                    record["device_profile_cycles"] = device_profile
+                if timing is not None:
+                    observation = {
+                        "scheduled_release_ns": release - origin if release is not None else None,
+                        "deadline_ns": picture_deadline - origin if picture_deadline is not None else None,
+                        "submit_ns": submit - origin,
+                        "last_reply_ns": timing.last_reply_ns - origin,
+                        "host_readable_ns": complete - origin,
+                        "capture_return_ns": captured - origin,
+                        "submit_delay_ns": submit - release if release is not None else None,
+                        "round_trip_ns": complete - submit,
+                        "release_to_output_ns": complete - release if release is not None else None,
+                        "ft601_write_ns": sum(timing.phases[::2]),
+                        "ft601_read_wait_ns": sum(timing.phases[1::2]),
+                        "ft601_request_bytes": timing.request_bytes,
+                        "ft601_reply_bytes": timing.reply_bytes,
+                        "unpack_ns": timing.unpack_ns,
+                        "capture_write_ns": captured - complete,
+                    }
+                    timing_records.append(observation)
+                    record["host_timing"] = observation
+                if matched or device_profile is not None:
+                    print(json.dumps(record))
+                if not matched:
+                    raise ValueError(f"Picture {index + 1} differs from oracle "
+                                     f"({len(output)} vs {len(expected)} bytes, SHA-256 {record['sha256']})")
         finally:
             session.close()
     decoder = "hevc" if hevc else "h264"
@@ -247,10 +342,13 @@ def main():
                 raise ValueError(f"Stock-decoded picture {index + 1} differs from the pixel oracle")
         if stock.stdout.read(1) or stock.wait():
             raise RuntimeError("Stock decoder produced extra pictures or failed")
-    fps = ((count - 1) / (completions[-1] - completions[0])) if count > 1 else None
-    print(json.dumps({"codec": args.codec, "pictures": count, "capture_bytes": args.capture.stat().st_size,
-                      "verified_pixels": frame_bytes * count, "fps": fps,
-                      "missed_deadlines": missed if args.fps else None}))
+    fps = ((count - 1) * NS_PER_SECOND / (completions[-1] - completions[0])) if count > 1 else None
+    summary = {"codec": args.codec, "pictures": count, "capture_bytes": args.capture.stat().st_size,
+               "verified_pixels": frame_bytes * count, "fps": fps,
+               "missed_deadlines": missed if args.fps else None}
+    if args.observe_host:
+        summary["host_timing_ms"] = timing_summary(timing_records)
+    print(json.dumps(summary))
 
 
 if __name__ == "__main__":
