@@ -69,7 +69,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('assets', type=Path)
     parser.add_argument('--shared-repo', type=Path, default=REPOSITORY)
-    parser.add_argument('--profile', choices=('v14','v15','v16','v17','v18'), default='v14')
+    parser.add_argument('--profile', choices=('v14','v15','v16','v17','v18','v19'), default='v14')
     args = parser.parse_args()
     run(args.assets, args.shared_repo, args.profile)
 

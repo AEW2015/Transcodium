@@ -10,8 +10,9 @@ These source profiles target HawkEye PCB 5B23 with Arria 10 FPGA `10AX048E4F29E3
 | `v16` | `6d3e605b198321ac91712725de4fa5a823bc60c9ebb159c569108a16976ab135` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 | `v17` | `93e359295686649845de5913cd1344df28aaf1943531d33e6d0e0b670abcb30d` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 | `v18` | `61e79573752e5a977309e9095f0ab61357a49779a52b9ac509d28d2d81d93b73` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
+| `v19` | `152274a0cf28238b2e60ee70a62c9dc3aea4aacefd046ee86d838989513686c1` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 
-The Quartus revisions are `hawkeye_prores_av1_fit`, `prores_av1_impl`, `hevc_av1_impl` and `hevc_av1_1440_impl`. V13 registers all four. The default V14 through V18 projects register the static base and both 1080p implementations. `--geometry-1440` adds the matching 1440p implementation. All five optional 1440p implementations have been materialized and linted. The V15 base assembled with −0.225 ns worst setup slack. The V16 source stages the Bank A raster token and moves PCIe captures at bits 145 and 154. The V17 source narrows ProRes LEVEL feedback and places eleven PCIe RX capture registers. The V18 source updates four PCIe capture positions and preserves the V17 data path and SDC. A timing-qualified base and its newly exported static QDB and masks are required before assembling matched partial images. [V13 fit receipt](../../../../benchmarks/hawkeye/pr-common-v13-fit.json) · [V14 fit receipt](../../../../benchmarks/hawkeye/pr-common-v14-fit.json) · [V15 fit receipt](../../../../benchmarks/hawkeye/pr-common-v15-fit.json) · [V16 source audit](../../../../benchmarks/hawkeye/pr-common-v16-source-audit.json)
+The Quartus revisions are `hawkeye_prores_av1_fit`, `prores_av1_impl`, `hevc_av1_impl` and `hevc_av1_1440_impl`. V13 registers all four. The default V14 through V19 projects register the static base and both 1080p implementations. `--geometry-1440` adds the matching 1440p implementation. All six optional 1440p implementations have been materialized and linted. The V15 base assembled with −0.225 ns worst setup slack. The V16 source stages the Bank A raster token and moves PCIe captures at bits 145 and 154. The V17 source narrows ProRes LEVEL feedback and places eleven PCIe RX capture registers. The V18 source updates four PCIe capture positions and preserves the V17 data path and SDC. V19 isolates the Bank A PIO read payload register from host admission and updates four PCIe captures. A timing-qualified base and its newly exported static QDB and masks are required before assembling matched partial images. [V13 fit receipt](../../../../benchmarks/hawkeye/pr-common-v13-fit.json) · [V14 fit receipt](../../../../benchmarks/hawkeye/pr-common-v14-fit.json) · [V15 fit receipt](../../../../benchmarks/hawkeye/pr-common-v15-fit.json) · [V16 source audit](../../../../benchmarks/hawkeye/pr-common-v16-source-audit.json)
 
 The four V18 placements and all 37 PR request paths passed their named audits. The base assembled, and the Bank A host response and PCIe receive paths remain open for setup timing. Use the fit receipt to verify the archived base, SOF, static QDB and masks. [V18 fit receipt](../../../../benchmarks/hawkeye/pr-common-v18-fit.json)
 
@@ -46,9 +47,11 @@ python3 prepare.py v17 "$ASSETS" "$V17_BUILD"
 python3 prepare.py v17 "$ASSETS" "$V17_P10_BUILD" --geometry-1440
 python3 prepare.py v18 "$ASSETS" "$V18_BUILD"
 python3 prepare.py v18 "$ASSETS" "$V18_P10_BUILD" --geometry-1440
+python3 prepare.py v19 "$ASSETS" "$V19_BUILD"
+python3 prepare.py v19 "$ASSETS" "$V19_P10_BUILD" --geometry-1440
 ```
 
-The manifest also pins Verilog includes and the 1440p coefficient ROM. `prepare.py` validates those dependencies and records both the archived and relocated QSF hashes in `preparation.json`. The generated QSFs retain the exact source ordering, project revision type, locations and clock constraints. The implementation QSFs name `pr_static.qdb` at the project root. Select the base revision first when building from this source package. The optional V14 through V18 implementations preserve the codec partition ports and advertise persona 10 for 2560×1440 HEVC to AV1. Its output address is `0x00b40000` and its input limit is 65,536 bytes per access unit. Each partial implementation requires the static QDB and assembly masks from its own timing-qualified base. Run `python3 tests/check_geometry_profile.py "$ASSETS" --profile v18` to test the V18 materialization. [Portable source validation](source-validation.json)
+The manifest also pins Verilog includes and the 1440p coefficient ROM. `prepare.py` validates those dependencies and records both the archived and relocated QSF hashes in `preparation.json`. The generated QSFs retain the exact source ordering, project revision type, locations and clock constraints. The implementation QSFs name `pr_static.qdb` at the project root. Select the base revision first when building from this source package. The optional V14 through V19 implementations preserve the codec partition ports and advertise persona 10 for 2560×1440 HEVC to AV1. Its output address is `0x00b40000` and its input limit is 65,536 bytes per access unit. Each partial implementation requires the static QDB and assembly masks from its own timing-qualified base. Run `python3 tests/check_geometry_profile.py "$ASSETS" --profile v19` to test the V19 materialization. [Portable source validation](source-validation.json)
 
 ## Run the SG differential test
 
@@ -67,3 +70,30 @@ your path. The PCIe replay compares all 160 captured bits and the SG/BAR
 handshakes. The ProRes test checks the LEVEL classification over the reachable
 books and compares coefficients, terminal statuses and handshake cycles with
 V16 under stalls and malformed input.
+
+## Compare the V18 and V19 timing cuts
+
+Run `python3 tests/run_v19_equivalence.py` with Icarus Verilog and Verilator.
+The test compares PCIe sampling and native SG and BAR traffic with V18. The
+Bank A test compares both arbiters' payloads and handshakes through stalled
+read replies, persona contention, AXI faults and resets. [V19 source and directed test receipt](../../../../benchmarks/hawkeye/pr-common-v19-source-audit.json)
+
+V19 places RX131 in bit 5 of the existing `dont_replicate` capture bank.
+The attribute requests shared physical use of that capture's Q output. After
+the fit, run the audit from the built project. Use an absolute repository
+path and a new report directory.
+
+```sh
+quartus_sta -t "$REPO/loadouts/hawkeye/quartus/common-pr/tests/audit_v19_rx_captures.tcl" \
+  hawkeye_prores_av1_fit "$V19_CAPTURE_AUDIT"
+quartus_sta -t "$REPO/loadouts/hawkeye/quartus/common-pr/tests/audit_v19_pio_read_word.tcl" \
+  hawkeye_prores_av1_fit "$V19_PIO_AUDIT"
+```
+
+TimeQuest must find each of the four canonical registers. The audit
+enumerates Fitter aliases and any surviving unscoped RX131 name, and reports
+setup and hold from the HIP clock at all four corners. Each RX131 detail
+should originate at `wys|rx_st_data[131]`. Report any duplicate and its
+margins separately from whether the full build meets timing.
+The Bank A audit checks the read payload and arbitration-to-mask timing and
+reports whether any timed path from the original AR FIFO survives.
