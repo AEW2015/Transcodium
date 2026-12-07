@@ -1616,6 +1616,31 @@
     "pr_request_multicycle_source_count": 37,
     "pr_request_multicycle_target_count": 37,
     "ignored_vendor_reset_selector": "reset_status_1sync[*]",
-    "unused_bank_b_command_selector": "ctl2core_avl_cmd_ready"
+    "unused_bank_b_command_selector": "ctl2core_avl_cmd_ready",
+    "postroute_pr_request": {
+      "hold": {
+        "checked_bits": 37,
+        "exceptions": [
+          "codec_fit.sdc:103: set_multicycle_path -hold -from [get_registers {pr_avalon|clock_crossing|request_hold*}] -to [get_registers {pr_avalon|clock_crossing|target_request*}] 1"
+        ],
+        "minimum_slack_ns": 0.746,
+        "relationship_ns": [
+          0.0
+        ],
+        "report_sha256": "3fbed8832d84ed8f6fd86cc78acd85062fc7b7dc74620bd6d4aa51233249c903"
+      },
+      "setup": {
+        "checked_bits": 37,
+        "exceptions": [
+          "codec_fit.sdc:102: set_multicycle_path -setup -from [get_registers {pr_avalon|clock_crossing|request_hold*}] -to [get_registers {pr_avalon|clock_crossing|target_request*}] 2"
+        ],
+        "minimum_slack_ns": 18.005,
+        "relationship_ns": [
+          24.0
+        ],
+        "report_sha256": "d57352a5f4c395d2b4f432e5dcf347f59948a55212ea7a1891aa26fc73da6313"
+      }
+    },
+    "postroute_pr_request_sha256": "71d3d7f9f6cf94d78fd2e23233774f45461c5da365c40c36948864facda388e4"
   }
 }
