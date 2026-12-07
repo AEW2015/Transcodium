@@ -13,6 +13,8 @@
 
 ## Reading list
 
+The [SCU200 architecture study](scu200-fpga-transcode-architectures.md) reviews systolic motion search, banked stripe streaming and elastic slice scheduling, with published results and experiments for this device.
+
 | Paper | Question to extract for the design review |
 | --- | --- |
 | Wiegand et al., *Overview of the H.264/AVC Video Coding Standard*, IEEE TCSVT, 2003. [DOI](https://doi.org/10.1109/TCSVT.2003.815165) | Which prediction, transform, entropy and filtering tools must the first AVC profile include? |
