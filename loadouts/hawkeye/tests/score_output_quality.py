@@ -79,6 +79,10 @@ def measure(ffmpeg, geometry, fps, decoded, reference, elementary_bytes):
             "ssim": {plane: float(ssim[i][plane]) for plane in ("Y", "U", "V", "All")},
             "vmaf": frame["metrics"]["vmaf"],
         })
+    psnr_percentiles = {}
+    for plane in "YUV":
+        ordered = sorted((frame["psnr_db"][plane] for frame in frame_metrics), key=float)
+        psnr_percentiles[plane] = {"minimum": ordered[0], "p05": ordered[math.ceil(count * 0.05) - 1]}
     version = subprocess.check_output([ffmpeg, "-version"], text=True).splitlines()[0]
     return {
         "geometry": [width, height],
@@ -97,6 +101,7 @@ def measure(ffmpeg, geometry, fps, decoded, reference, elementary_bytes):
         "vmaf_geometry": [1920, 1080] if geometry == "1080p" else [3840, 2160],
         "vmaf_1440p_scaler": "lanczos" if geometry == "1440p" else None,
         "pooled_psnr_db_yuv": pooled_psnr,
+        "psnr_db_yuv_percentiles": psnr_percentiles,
         "ssim": {plane: distribution([frame["ssim"][plane] for frame in frame_metrics])
                  for plane in ("Y", "U", "V", "All")},
         "vmaf": distribution([frame["vmaf"] for frame in frame_metrics]),
