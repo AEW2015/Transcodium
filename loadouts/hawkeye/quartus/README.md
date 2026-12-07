@@ -16,6 +16,8 @@ The latest fitted ProRes to AV1 native PIO-offer and HEVC to AV1 native PHY-laun
 
 The ProRes read-head candidate caches the oldest AXI read ID and burst length for each client and targets PCIe RX bit 105 placement. The HEVC transmit and write-credit candidate separates native transmit payload selection from issue and reuses a full write queue's credit after retirement. Both candidates preserve their respective 24 exact modeled pictures, all 72 event timestamps and both stock-decoder reconstructions. The receipts tie the model sources to the sealed fit inputs. [ProRes timing candidate](prores-av1-1080p-native-read-head/model-comparison.json) · [HEVC timing candidate](hevc-av1-1080p-native-tx-credits/model-comparison.json)
 
+The native 1080p P4–P7 profiles preserve the latest model-verified board sources. P4 ProRes to HEVC and P6/P7 AVC to AVC/HEVC compose the single-bank receive cuts with 256-byte H2C requests, eight-beat C2H memory reads, and 16 egress writes. P5 AVC to AV1 includes the guarded P-skip reference path, AV1 writer stage, and Bank A and C2H timing changes. The models matched 12 outputs per PCM route and 24 mixed AVC-to-AV1 outputs at an offered 32 Hz, with zero 50 ms misses. Routed timing and physical cadence remain open. [P4 manifest](prores-hevc-1080p-native-duplex/manifest.json) · [P5 manifest](avc-av1-1080p-native-duplex/manifest.json) · [P6 manifest](avc-avc-1080p-native-duplex/manifest.json) · [P7 manifest](avc-hevc-1080p-native-duplex/manifest.json) · [P4 model](../../../benchmarks/hawkeye/prores-hevc-1080-native-read-cuts-rtl.json) · [P5 model](../../../benchmarks/hawkeye/avc-av1-1080-p-skip-timing-cuts-rtl.json) · [P6/P7 models](../../../benchmarks/hawkeye/avc-pcm-1080-native-read-cuts-rtl.json)
+
 The packed HEVC to AVC 1080p profile pins the wide decoder and 16 outstanding reference reads. The fitted diagnostic image identified the expected persona and its first access-unit upload stopped at a rejected BAR0 DDR write. [Packed HEVC to AVC manifest](hevc-avc-1080p-packed16-ref16/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-avc-1080-packed16-ref16-bar0.json)
 
 The registered HEVC to AVC 1080p profile uses the same codec and 16-entry write pool with registered native EMIF launches, read returns, and verification inputs. Its BAR0 replay stopped at the first access-unit upload. [Registered HEVC to AVC manifest](hevc-avc-1080p-registered16/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-avc-1080-registered16-bar0.json)
@@ -87,6 +89,10 @@ python3 prepare.py --profile hevc-avc-1080p-first-invalid "$ASSET_DIRECTORY" "$H
 python3 prepare.py --profile avc-av1-1080p "$ASSET_DIRECTORY" "$AVC_AV1_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-avc-1080p "$ASSET_DIRECTORY" "$AVC_AVC_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-hevc-1080p "$ASSET_DIRECTORY" "$AVC_HEVC_BUILD_DIRECTORY"
+python3 prepare.py --profile prores-hevc-1080p-native-duplex "$ASSET_DIRECTORY" "$PRORES_HEVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
+python3 prepare.py --profile avc-av1-1080p-native-duplex "$ASSET_DIRECTORY" "$AVC_AV1_NATIVE_DUPLEX_BUILD_DIRECTORY"
+python3 prepare.py --profile avc-avc-1080p-native-duplex "$ASSET_DIRECTORY" "$AVC_AVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
+python3 prepare.py --profile avc-hevc-1080p-native-duplex "$ASSET_DIRECTORY" "$AVC_HEVC_NATIVE_DUPLEX_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-av1-1440p "$ASSET_DIRECTORY" "$AVC_AV1_1440_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-1440p "$ASSET_DIRECTORY" "$PRORES_AV1_1440_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-1440p "$ASSET_DIRECTORY" "$HEVC_AV1_1440_BUILD_DIRECTORY"
