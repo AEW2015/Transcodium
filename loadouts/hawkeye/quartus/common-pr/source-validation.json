@@ -1,7 +1,7 @@
 {
   "bad_asset_rejected_before_output": true,
   "hardware_run": false,
-  "manifest_sha256": "b6eca10cd639b8bbc9de4bae180e9a1e268a47aff4c3a040634fab2dd0488910",
+  "manifest_sha256": "b08bddfb1b0e3f91f5606b82a900e1d0a296c94c5efe552fdc9b9471ad98d087",
   "ordered_source_reconciliation": {
     "v13:hawkeye_prores_av1_fit": {
       "implicit_source_pins_checked": 1,
@@ -62,5 +62,48 @@
   },
   "replayed_sg_cycles": 17839,
   "routed_timing_measured": false,
-  "scope": "Seven materialized Common PR revisions compared to sealed lab QSFs and inputs"
+  "scope": "Seven materialized Common PR revisions compared to sealed lab QSFs and inputs",
+  "v14_geometry_1440": {
+    "all_materialized_revision_vendor_stub_lint_sha256": {
+      "v13": {
+        "hawkeye_prores_av1_fit": "eaf1cbf706a1a9237a92845d1f542427cfb78959b945e7ec48a6b58d9bdd61a7",
+        "hevc_av1_1440_impl": "3350113a97f5883c9398857dea1175122f7936deda77acc660d06a52b7579732",
+        "hevc_av1_impl": "aadac597c6d9cf41396f94c0ca03784c0338a0703d2af771bc8582654466f15e",
+        "prores_av1_impl": "a0a81025faf88801dfd697eafb0838bb5f73b4051560be34cc05f9f2ed2a4f7f"
+      },
+      "v14": {
+        "hawkeye_prores_av1_fit": "e1501db4dfb2bf325d90f590cddc42ad893ffefdc4befec1a37bf91b9ea0a868",
+        "hevc_av1_impl": "70892df05d6f699a0835ea359c53adfa15bf1b2b0d57e63d9dad74dec3357bec",
+        "prores_av1_impl": "b9ec6f5b36a3d00b84d3cf90ce4cd6194db50d43634a60881cc22947a513895b"
+      },
+      "v14-p10": {
+        "hawkeye_prores_av1_fit": "9753a785598c6210ad334c2855da3ba2b2264c4800db188e6796871e23737a2c",
+        "hevc_av1_1440_impl": "e0ae988e068ef893a99f51a07f52ff3e7188495ec70e04550d565d5722b68a09",
+        "hevc_av1_impl": "fbe865a2a7ceb46198a2961219cd6ecbc411cb7020af8fd1a21ca19eb145c2f2",
+        "prores_av1_impl": "4755079888ae4cc4c91e807159c7edb41fa086eec85f29d296d7a0efe281345d"
+      }
+    },
+    "av1_dc_rom_sha256": "a0a86cb1ca13a832e2f5309c17e88cbe78c14210a0174325d72ba18877acf9f9",
+    "base_id": "c81e51db9401235ad5ed1b8efae34c5692a498f760d4e865423575ce754ca2e9",
+    "cabac_table_sha256": "b1f59a597927aa6f449001837bc1be63e38a1bb26d1d64e3ed1b340331a2f0fb",
+    "exact_matched_quartus_device": "10AX048E4F29E3SG",
+    "hardware_run": false,
+    "lab_qsf_sha256": "66987a892837fd98025cb64b624a140c5080515853e2fbe6437f5416fb1c9f75",
+    "legacy_materialized_profiles_byte_exact": [
+      "v13",
+      "v14"
+    ],
+    "matching_file_assignment_operands": 70,
+    "ordered_assignment_lines": 475,
+    "original_direct_inputs_including_qsf": 74,
+    "partial_implementation_routed": false,
+    "persona_id": 10,
+    "qpf_sha256": "ad145afd0bafeae78a617ede602b247142384641bacced8c0aa8b62a16e9c7cf",
+    "relocated_operands": 30,
+    "requires_qualified_static_qdb": true,
+    "scope": "Optional 1440p HEVC to AV1 persona under the sealed V14 static source profile",
+    "template_sha256": "5db490404231b28ba49cc29da6582a3c19f1428f1ead85f1253a1add64fe17f2",
+    "vendor_asset_count": 11,
+    "wrong_vendor_asset_rejected_before_output": true
+  }
 }

@@ -15,6 +15,7 @@ Add `--assets "$ASSETS"` and provide Verilator to run the exact fitted P1 PIO-of
 | 1080p and UHD HEVC → AV1 native models | [Full-board HEVC RTL replay and capture scorer](hevc-native-replay/README.md) | Exact 24-picture synthetic GOP inputs and output oracles, timestamp checks and independent AV1 decoding |
 | ProRes → AVC native model | [Mixed-camera and fault replays](p3-native-replay/README.md) | Byte-exact mixed outputs and same-slot recovery with locally supplied, checked camera fixtures |
 | Common PR static shell | [V13 and V14 source builds and SG differential](../quartus/common-pr/README.md) | Preserved per-revision inputs and 17,839 matched RTL cycles |
+| Common PR 1440p HEVC to AV1 | [Exact V14 persona 10 source materialization and test](../quartus/common-pr/README.md#materialize-a-source-project) | 11 vendor asset hashes and the 1440p route, CABAC include and AV1 ROM pins |
 | Physical JTAG and serial BAR0 | [Portable board replay](board/README.md) | Explicit endpoint and image selection, exact encoded receipts, board lock and optional SRAM restoration |
 | Fixed HEVC BAR0 pace | [1080p 32 Hz package](paced-pio/hevc-1080p-32hz/README.md) and [UHD 15 Hz package](paced-pio/hevc-uhd-15hz/README.md) | Exact producer, scorer and synthetic fixture for each fixed profile |
 | ProRes → AV1 40 Hz host | [Stretch cadence and farm protocol tests](stretch40/README.md) | Restored-state handling, timing gate, immutable capture checks and archived fixture replay |
