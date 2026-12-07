@@ -120,7 +120,7 @@ Paired I_PCM ingress and a four-byte egress path reduced the worst modeled AVC �
 
 The first HEVC-input images accepted the same 1,945-byte access unit that passed the HEVC → AV1 board run. HEVC → AVC reported `0x96` and HEVC → HEVC reported `0x97`, both Annex B framing failures before any output. The retimed candidates added a registered compressed-byte handoff and the verified static read preflight. Joined RTL matched the original outputs for six HEVC → AVC inputs and 15 HEVC → HEVC inputs. The playlist restored the initial clocks, SRAM image and farm PCIe state. [First HEVC input attempts](physical-hevc-pcm-first-attempt.json)
 
-The retimed HEVC → AVC image reported `0x92` on the same first access unit. Its Annex B status flags a malformed NAL header. The image produced zero encoded pictures, passed all 50 samples on both SFP+ links and restored the initial clock, SRAM and farm PCIe state. TimeQuest reported −4.483 ns worst setup and −1.056 ns worst hold. The root cause of the header fault remains unresolved. [Retimed HEVC to AVC attempt](physical-hevc-avc-retimed-first-attempt.json)
+The retimed HEVC → AVC image reported `0x92` on the same first access unit. Its Annex B status flags a malformed NAL header. JTAG reproduced the same failure on the same image, narrowing the investigation to the shared DDR and codec path. Both campaigns produced zero encoded pictures, passed all 50 samples on both SFP+ links and restored the initial clocks, SRAM image and farm PCIe state. TimeQuest reported −4.483 ns worst setup and −1.056 ns worst hold. [Retimed BAR0 and JTAG attempts](physical-hevc-avc-retimed-first-attempt.json)
 
 ## Native payload fit
 
