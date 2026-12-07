@@ -15,7 +15,7 @@ PROFILES = (RECIPE.name, AVC_PROFILE, "prores-av1-1080p", "hevc-av1-1080p",
             "avc-av1-1080p", "avc-avc-1080p", "avc-hevc-1080p", "hevc-av1-1080p-credits16",
             "hevc-av1-1080p-native-duplex", "prores-av1-1080p-native-duplex", "prores-avc-1080p-native-duplex",
             "hevc-avc-1080p-packed16-ref16", "hevc-avc-1080p-registered16", "hevc-avc-1080p-transport-1440",
-            "hevc-hevc-1080p-transport-1440",
+            "hevc-hevc-1080p-transport-1440", "hevc-avc-1080p-first-au-trace",
             "avc-av1-1440p", "prores-av1-1440p", "hevc-av1-1440p", "prores-hevc-1440p",
             "prores-avc-1440p-registered-write-fence", "avc-avc-1440p", "avc-hevc-1440p", "hevc-avc-1440p", "hevc-hevc-1440p",
             "prores-av1-uhd", "prores-av1-uhd-p8", "hevc-av1-uhd", "hevc-av1-uhd-p8", "hevc-av1-uhd-native-single")

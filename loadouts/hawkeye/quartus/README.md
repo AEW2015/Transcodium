@@ -16,6 +16,8 @@ The registered HEVC to AVC 1080p profile uses the same codec and 16-entry write 
 
 The HEVC input 1080p transport controls use the 1440p profiles' eight-entry Bank A write configuration with the packed 1080p codecs. BAR0 uploads completed and first-picture Annex B framing returned `0x97` on AVC output and `0x9f` on HEVC output. [HEVC to AVC transport manifest](hevc-avc-1080p-transport-1440/manifest.json) · [HEVC to HEVC transport manifest](hevc-hevc-1080p-transport-1440/manifest.json) · [HEVC output board receipt](../../../benchmarks/hawkeye/physical-hevc-hevc-1080-transport-1440-bar0.json)
 
+The HEVC to AVC first-access-unit profile adds read-only snapshots of DDR write verification and codec scratch reads to the eight-entry transport. The snapshots carry the frame tag, word and line counts, rolling signatures and exact prefix and tail bytes. [First-access-unit trace manifest](hevc-avc-1080p-first-au-trace/manifest.json)
+
 The 1440p AVC recipe takes native 2560 × 1440 I_PCM input. The 1440p ProRes and HEVC recipes scale UHD input by 3:2. All three use the same pinned AV1 coefficient ROM bytes at the paths specified by their archived designs. [1440p AVC manifest](avc-av1-1440p/manifest.json) · [1440p ProRes manifest](prores-av1-1440p/manifest.json) · [1440p HEVC manifest](hevc-av1-1440p/manifest.json)
 
 The 1440p ProRes to HEVC I_PCM recipe scales UHD camera input by 3:2 and uses pinned HEVC header and prefix ROMs. The original fitted image matched six distinct outputs over BAR0. [1440p ProRes to HEVC manifest](prores-hevc-1440p/manifest.json)
@@ -70,6 +72,7 @@ python3 prepare.py --profile hevc-avc-1080p-packed16-ref16 "$ASSET_DIRECTORY" "$
 python3 prepare.py --profile hevc-avc-1080p-registered16 "$ASSET_DIRECTORY" "$HEVC_AVC_REGISTERED_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-avc-1080p-transport-1440 "$ASSET_DIRECTORY" "$HEVC_AVC_1080_TRANSPORT_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-hevc-1080p-transport-1440 "$ASSET_DIRECTORY" "$HEVC_HEVC_1080_TRANSPORT_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-avc-1080p-first-au-trace "$ASSET_DIRECTORY" "$HEVC_AVC_1080_TRACE_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-av1-1080p "$ASSET_DIRECTORY" "$AVC_AV1_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-avc-1080p "$ASSET_DIRECTORY" "$AVC_AVC_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-hevc-1080p "$ASSET_DIRECTORY" "$AVC_HEVC_BUILD_DIRECTORY"
@@ -93,7 +96,7 @@ cd "$AVC_BUILD_DIRECTORY"
 quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit
 ```
 
-All twenty-nine relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the sealed project sources except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
+All thirty relocated source trees passed board-top elaboration and matched their original assignment order. Direct input hashes match the sealed project sources except for one 1080p AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. The 1080p AVC to HEVC recipe uses the same relative paths and includes the active ROMs. The 1440p AVC to AVC source already uses project-relative literals in its disabled HEVC branch. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
 
 | Original fitted image | Exact outputs | Worst setup slack | Worst hold slack |
 | --- | ---: | ---: | ---: |
