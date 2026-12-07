@@ -19,6 +19,8 @@ Pass `--ffmpeg "$FFMPEG"` before `run` or `--verilator "$VERILATOR"` after the p
 
 To replay the transmit and write-credit candidate, prepare `hevc-av1-1080p-native-tx-credits` and pass `--profile 1080p-tx-credits` before `run`. The original 1080p input, encoded and event oracles also apply to this candidate. [Transmit and write-credit candidate](../../quartus/hevc-av1-1080p-native-tx-credits/model-comparison.json)
 
+The follow-up separates C2H descriptor clearing from lease retirement and validates the captured Bank A write address. Prepare `hevc-av1-1080p-native-lease-address` and select `--profile 1080p-lease-address` to run it against the same oracles. [Lease and address candidate](../../quartus/hevc-av1-1080p-native-lease-address/model-comparison.json)
+
 To verify an existing model capture and transcript:
 
 ```sh

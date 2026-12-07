@@ -58,6 +58,11 @@ PROFILES["1080p-tx-credits"] = replace(
     base_id="824c6442b40ef37a94268413a6789f112c1b4dcd80ecd0dedb80ae8d64d42c66",
     recipe_sha256="c0b68b6f2f8d9c0dfbf318319cb4ae19b12ce0c9c1e231c2d431639c46642268",
 )
+PROFILES["1080p-lease-address"] = replace(
+    PROFILES["1080p"], recipe="hevc-av1-1080p-native-lease-address",
+    base_id="ec131dae933a2d20947222e800ae286153768e32725ed1ad820845f4417bf7f8",
+    recipe_sha256="2282fbf1fc33fc3324e30f1c0296c5654419456dd624e93c55f008fbff549c7a",
+)
 
 
 def require(condition, message):

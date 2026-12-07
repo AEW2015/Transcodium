@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
 module hawkeye_dma_c2h_top_tb;
+    parameter bit CHECK_DEFERRED_CLEAR = 0;
     import hawkeye_mem_pkg::*;
     import hawkeye_frame_pkg::*;
     logic core_clk = 0, bank_a_clk = 0, bank_b_clk = 0;
@@ -26,6 +27,7 @@ module hawkeye_dma_c2h_top_tb;
     mem_response_t b_reply;
     int reads = 0, posts = 0;
 
+    wire release_ok;
     hawkeye_dma_c2h_top #(.DUAL_SLOT(1'b1), .RESERVE_TIMEOUT(32)) dut (.*);
     assign bank_response[0] = '0;
     assign bank_response[1] = b_reply;
@@ -129,6 +131,16 @@ module hawkeye_dma_c2h_top_tb;
         release_ready = 1;
         @(negedge core_clk);
         expect_word(12'h4d8, 1, 0);
+        if (CHECK_DEFERRED_CLEAR) begin
+            // The next descriptor can begin on the first idle cycle.
+            bar_address = 12'h490;
+            bar_writedata = 32'h89ab_cdef;
+            bar_write = 1;
+            @(negedge core_clk);
+            bar_write = 0;
+            if (dut.cmd_host_base != 64'h0000_0000_89ab_cdef || dut.cmd_host_span != 0)
+                $fatal(1, "stale lease descriptor leaked or the first new write was lost");
+        end
         $display("HAWKEYE_C2H_BAR_CDC_PASS complete lease tags, guarded Bank B slot 1, exact 9 bytes and final marker, host ACK");
         $finish;
     end

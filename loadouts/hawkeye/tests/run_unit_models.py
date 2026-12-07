@@ -115,11 +115,13 @@ def main():
         prepare = LOADOUT / "quartus/prepare.py"
         pio, hevc = output / "pio-offer", output / "hevc-phy-launch"
         read_head, tx_credits = output / "prores-read-head", output / "hevc-tx-credits"
+        lease_address = output / "hevc-lease-address"
         for profile, destination in (
             ("prores-av1-1080p-native-pio-offer", pio),
             ("hevc-av1-1080p-native-phy-launch", hevc),
             ("prores-av1-1080p-native-read-head", read_head),
             ("hevc-av1-1080p-native-tx-credits", tx_credits),
+            ("hevc-av1-1080p-native-lease-address", lease_address),
         ):
             logged([sys.executable, "-B", str(prepare), "--profile", profile,
                     str(args.assets.resolve(strict=True)), str(destination)], output / f"{profile}.prepare.log", output)
@@ -161,6 +163,12 @@ def main():
         test(compiler, runtime, native_timing, timing / "read_head_replace_tb.sv", "READ_HEAD_SAME_EDGE_REPLACE_PASS",
              [read_head / "rtl/support/hawkeye_mem_pkg.sv",
               read_head / "prepared/native_dma/hawkeye_dma_bank_arbiter.sv"])
+        support = lease_address / "rtl/support"
+        lease_dma = lease_address / "prepared/native_dma"
+        test(compiler, runtime, native_timing, DMA / "hawkeye_dma_c2h_top_tb.sv", "HAWKEYE_C2H_BAR_CDC_PASS",
+             [support / "hawkeye_frame_pkg.sv", support / "hawkeye_mem_pkg.sv",
+              support / "hawkeye_transaction_cdc.sv", lease_dma / "hawkeye_dma_c2h.sv",
+              lease_dma / "hawkeye_dma_c2h_top.sv"], ("-Phawkeye_dma_c2h_top_tb.CHECK_DEFERRED_CLEAR=1",))
 
 
 if __name__ == "__main__":
