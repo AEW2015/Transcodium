@@ -11,7 +11,8 @@ import shutil
 
 RECIPE = Path(__file__).resolve().with_name("prores-hevc-1080p")
 AVC_PROFILE = "prores-avc-1080p"
-PROFILES = (RECIPE.name, AVC_PROFILE, "prores-av1-1080p", "hevc-av1-1080p")
+PROFILES = (RECIPE.name, AVC_PROFILE, "prores-av1-1080p", "hevc-av1-1080p",
+            "avc-av1-1080p", "avc-avc-1080p", "avc-hevc-1080p")
 ASSET = re.compile(r"@([a-zA-Z0-9_]+)@")
 
 
@@ -31,6 +32,34 @@ def tcl_path(path):
     return '"' + re.sub(r'(["\\\[\]\$])', r"\\\1", value) + '"'
 
 
+def checked_sources(recipe, manifest, common):
+    sources = manifest["source_files"]
+    shared = manifest.get("shared_files", {})
+    if shared.keys() - sources.keys():
+        raise ValueError("Shared Quartus source is absent from the recipe")
+    providers = {RECIPE.name: common}
+    for name, sha in manifest.get("shared_manifests", {}).items():
+        if name not in PROFILES or name in (recipe.name, RECIPE.name):
+            raise ValueError(f"Invalid shared Quartus recipe {name!r}")
+        path = checked_file(RECIPE.with_name(name) / "manifest.json", sha)
+        providers[name] = json.loads(path.read_text())
+    checked = {}
+    for name, sha in sources.items():
+        path = recipe / name
+        if name in shared:
+            entry = shared[name]
+            if isinstance(entry, str):
+                provider, origin = RECIPE.name, entry
+            else:
+                provider, origin = entry["profile"], entry["path"]
+            inventory = providers.get(provider, {})
+            if origin in inventory.get("shared_files", {}) or inventory.get("source_files", {}).get(origin) != sha:
+                raise ValueError(f"Shared Quartus source {name!r} differs from {provider}/{origin}")
+            path = RECIPE.with_name(provider) / origin
+        checked[name] = checked_file(path, sha)
+    return checked
+
+
 def prepare(assets, output, profile=RECIPE.name):
     if profile not in PROFILES:
         raise ValueError(f"Unknown HawkEye profile {profile!r}")
@@ -48,13 +77,7 @@ def prepare(assets, output, profile=RECIPE.name):
         checked.update({name: checked_file(recipe / name, sha) for name, sha in overlay.items()})
         manifest = common
     else:
-        shared = manifest.get("shared_files", {})
-        sources = manifest["source_files"]
-        if shared.keys() - sources.keys() or any(common["source_files"].get(origin) != sources[name]
-                                                for name, origin in shared.items()):
-            raise ValueError("Shared Quartus sources differ from the common recipe")
-        checked = {name: checked_file(RECIPE / shared[name] if name in shared else recipe / name, sha)
-                   for name, sha in sources.items()}
+        checked = checked_sources(recipe, manifest, common)
     external = {
         token: checked_file(assets / spec["filename"], spec["sha256"])
         for token, spec in manifest["external_assets"].items()
