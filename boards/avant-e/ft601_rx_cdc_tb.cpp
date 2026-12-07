@@ -65,14 +65,15 @@ void run(unsigned sys_phase, bool stressed) {
                 dut.source_word = 0xffffffff;
                 dut.source_be = 15;
                 inputs_changed = true;
-            } else if (ns == 380) {
-                if (warm_words == 0 || (FT601_RX_FIFO_TEST && warm_words != 16))
+            } else if (ns == 410) {
+                const unsigned capacity = 16 + FT601_FIFO_REGISTER_TEST;
+                if (warm_words == 0 || (FT601_RX_FIFO_TEST && warm_words != capacity))
                     throw std::runtime_error("reset test did not exercise an occupied receive buffer");
                 dut.ft_reset_n = dut.sys_reset_n = dut.source_valid = 0;
                 inputs_changed = true;
             }
         }
-        if (ns == 410) {
+        if (ns == 420) {
             dut.ft_reset_n = 1;
             inputs_changed = true;
         }
@@ -132,8 +133,8 @@ void run(unsigned sys_phase, bool stressed) {
     if (FT601_RX_FIFO_TEST && !stressed && (phy.gaps.size() != 1 || phy.gaps.begin()->first != 15))
         throw std::runtime_error("receive FIFO did not sustain a continuous 66.67 MHz PHY burst");
     std::cout << std::fixed << std::setprecision(6) << "sys_phase_ns=" << sys_phase
-              << " profile=" << (FT601_RX_FIFO_TEST ? "fifo" : "mailbox")
-              << " stressed=" << stressed;
+              << " profile=" << (FT601_RX_FIFO_TEST ? (FT601_FIFO_REGISTER_TEST ? "fifo-registered" : "fifo") : "mailbox")
+              << " stressed=" << stressed << " reset_queued_words=" << warm_words;
     phy.print("phy");
     sink.print("sink");
     std::cout << '\n';

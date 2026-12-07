@@ -57,7 +57,9 @@ void run(unsigned phase, bool stressed) {
             dut.source_last = warm_words % packet_words == packet_words - 1;
         }
         if (ns == 51000) {
-            if (stressed && warm_words <= packet_words)
+            const unsigned fifo_capacity = 1024 + 16 + FT601_FIFO_REGISTER_TEST;
+            if (stressed && (warm_words <= packet_words ||
+                             (FT601_TX_FIFO_TEST && warm_words != fifo_capacity)))
                 throw std::runtime_error("reset test never queued a complete transmit packet");
             dut.ft_reset_n = dut.sys_reset_n = dut.source_valid = 0;
         }
@@ -113,8 +115,9 @@ void run(unsigned phase, bool stressed) {
     if (sent != words || received != words || (FT601_TX_FIFO_TEST && stressed && !blocked))
         throw std::runtime_error("transmit test did not transfer all words or exercise backpressure");
     std::cout << std::fixed << std::setprecision(6) << "sys_phase_ns=" << phase
-              << " profile=" << (FT601_TX_FIFO_TEST ? "fifo" : "mailbox")
+              << " profile=" << (FT601_TX_FIFO_TEST ? (FT601_FIFO_REGISTER_TEST ? "fifo-registered" : "fifo") : "mailbox")
               << " stressed=" << stressed << " packets=" << received / packet_words
+              << " reset_queued_words=" << warm_words
               << " backpressure_clocks=" << blocked
               << " phy_MB_s=" << (received - 1) * 4000.0 / (previous - first) << '\n';
 }

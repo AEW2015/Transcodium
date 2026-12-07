@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 if {[llength $argv] ni {3 4}} {
-    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|avc_hevc_superspeed|prores_avc|prores_avc_fast|prores_avc_wide|prores_avc_superspeed|prores_avc_profile2|prores_avc_profile3|prores_av1_stream|prores_av1_superspeed|prores_av1_buffered3|prores_av1_buffered3_diag|prores_av1_fast_ingress|prores_av1_burst ?SYSTEM_MHZ?"
+    error "usage: radiantc build.tcl OUTPUT_DIR REFERENCE_DIR echo|codec|gop|natural|prores|prores_fast|prores_direct|prores_parallel|avc_hevc|avc_hevc_superspeed|prores_avc|prores_avc_fast|prores_avc_wide|prores_avc_superspeed|prores_avc_profile2|prores_avc_profile3|prores_av1_stream|prores_av1_superspeed|prores_av1_buffered3|prores_av1_buffered3_diag|prores_av1_fast_ingress|prores_av1_burst|prores_av1_burst_regout ?SYSTEM_MHZ?"
 }
 lassign $argv output reference profile system_mhz
 set board [file normalize [file dirname [info script]]]
@@ -14,7 +14,8 @@ set avc_hevc [expr {$profile in {avc_hevc avc_hevc_superspeed}}]
 set packed_avc [expr {$profiled_avc || $profile in {prores_avc_fast prores_avc_wide prores_avc_superspeed}}]
 set av1_params [dict create prores_av1_stream PRORES_AV1=1 prores_av1_superspeed PRORES_AV1_SUPERSPEED=1 \
     prores_av1_buffered3 PRORES_AV1_BUFFERED3=1 prores_av1_buffered3_diag PRORES_AV1_BUFFERED3_DIAG=1 \
-    prores_av1_fast_ingress PRORES_AV1_FAST_INGRESS=1 prores_av1_burst PRORES_AV1_BURST=1]
+    prores_av1_fast_ingress PRORES_AV1_FAST_INGRESS=1 prores_av1_burst PRORES_AV1_BURST=1 \
+    prores_av1_burst_regout PRORES_AV1_BURST_REGISTERED_READ=1]
 set chunked_av1 [dict exists $av1_params $profile]
 set stream_top [expr {$packed_avc || $chunked_av1}]
 set prores [expr {$stream_top || $profile in {prores prores_fast prores_direct prores_parallel prores_avc}}]
@@ -47,9 +48,23 @@ if {$use_ddr || $stream_top} {
             set divider [expr {int(4000.0 / $system_mhz)}]
             set pdc [string map [list {-multiply_by 4 -divide_by 5} "-multiply_by 32 -divide_by $divider"] $pdc]
         }
-        if {$profile in {prores_av1_fast_ingress prores_av1_burst}} {
+        if {$profile in {prores_av1_fast_ingress prores_av1_burst prores_av1_burst_regout}} {
             # Keep the returning Gray read pointer within one source period.
             set pdc [string map [list {-to [get_clocks ft601_clk] 15.0} {-to [get_clocks ft601_clk] 10.0}] $pdc]
+        }
+        if {$profile eq "prores_av1_burst_regout"} {
+            # The FIFO's synchronized Gray pointer guarantees that each
+            # slot is stable before the receiving register may capture it.
+            # Bound datapath delay and keep both domains' local timing.
+            set pdc [string map [list \
+                {set_max_delay -from [get_clocks ft601_clk]} \
+                {set_max_delay -datapath_only -from [get_clocks ft601_clk]} \
+                {set_max_delay -from [get_clocks sys_clk]} \
+                {set_max_delay -datapath_only -from [get_clocks sys_clk]} \
+                {set_min_delay -from [get_clocks ft601_clk] -to [get_clocks sys_clk] 0.001} \
+                {set_false_path -hold -from [get_clocks ft601_clk] -to [get_clocks sys_clk]} \
+                {set_min_delay -from [get_clocks sys_clk] -to [get_clocks ft601_clk] 0.001} \
+                {set_false_path -hold -from [get_clocks sys_clk] -to [get_clocks ft601_clk]}] $pdc]
         }
         puts $merged $pdc
         close $source

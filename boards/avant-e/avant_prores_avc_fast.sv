@@ -8,7 +8,8 @@ module avant_prores_avc_fast #(
     parameter bit PRORES_AV1_BUFFERED3 = 0,
     parameter bit PRORES_AV1_BUFFERED3_DIAG = 0,
     parameter bit PRORES_AV1_FAST_INGRESS = 0,
-    parameter bit PRORES_AV1_BURST = 0
+    parameter bit PRORES_AV1_BURST = 0,
+    parameter bit PRORES_AV1_BURST_REGISTERED_READ = 0
 ) (
     input wire clk125, reset_n,
     input wire ft601_clk, ft601_rxf_n, ft601_txe_n,
@@ -16,6 +17,7 @@ module avant_prores_avc_fast #(
     inout wire [3:0] ft601_be,
     output wire ft601_oe_n, ft601_rd_n, ft601_wr_n, ft601_siwu_n, ft601_reset_n
 );
+    localparam bit BURST = PRORES_AV1_BURST || PRORES_AV1_BURST_REGISTERED_READ;
     (* syn_keep = 1 *) wire sys_clk;
     wire pll_locked;
     wire reset_request = !reset_n || !pll_locked;
@@ -47,8 +49,10 @@ module avant_prores_avc_fast #(
     wire rx_valid, rx_ready, tx_valid, tx_ready, tx_last;
     wire [31:0] rx_data, tx_data;
     wire [3:0] rx_be;
-    if (PRORES_AV1_FAST_INGRESS || PRORES_AV1_BURST) begin : fast_receive
-        avant_usb_rx_fifo #(.WIDTH(36), .DEPTH(16)) usb_receive_fifo (
+    if (PRORES_AV1_FAST_INGRESS || BURST) begin : fast_receive
+        avant_usb_rx_fifo #(
+            .WIDTH(36), .DEPTH(16), .REGISTER_OUTPUT(PRORES_AV1_BURST_REGISTERED_READ)
+        ) usb_receive_fifo (
             .wclk(ft601_clk), .wrst(ft_reset), .wvalid(ft_rx_v), .wready(ft_rx_r), .wdata({ft_rx_be, ft_rx_data}),
             .rclk(sys_clk), .rrst(rst), .rvalid(rx_valid), .rready(rx_ready), .rdata({rx_be, rx_data})
         );
@@ -58,8 +62,10 @@ module avant_prores_avc_fast #(
             .rclk(sys_clk), .rrst(rst), .rvalid(rx_valid), .rready(rx_ready), .rdata({rx_be, rx_data})
         );
     end
-    if (PRORES_AV1_BURST) begin : fast_transmit
-        avant_usb_rx_fifo #(.WIDTH(33), .DEPTH(16)) usb_transmit_fifo (
+    if (BURST) begin : fast_transmit
+        avant_usb_rx_fifo #(
+            .WIDTH(33), .DEPTH(16), .REGISTER_OUTPUT(PRORES_AV1_BURST_REGISTERED_READ)
+        ) usb_transmit_fifo (
             .wclk(sys_clk), .wrst(rst), .wvalid(tx_valid), .wready(tx_ready), .wdata({tx_last, tx_data}),
             .rclk(ft601_clk), .rrst(ft_reset), .rvalid(ft_tx_v), .rready(ft_tx_r), .rdata({ft_tx_last, ft_tx_data})
         );
@@ -74,7 +80,7 @@ module avant_prores_avc_fast #(
         .AVC_WIDE(AVC_WIDE), .AVC_PROFILE_LANES(AVC_PROFILE_LANES),
         .SUPERSPEED(SUPERSPEED), .PRORES_AV1(PRORES_AV1), .PRORES_AV1_SUPERSPEED(PRORES_AV1_SUPERSPEED),
         .PRORES_AV1_BUFFERED3(PRORES_AV1_BUFFERED3), .PRORES_AV1_BUFFERED3_DIAG(PRORES_AV1_BUFFERED3_DIAG),
-        .PRORES_AV1_FAST_INGRESS(PRORES_AV1_FAST_INGRESS), .PRORES_AV1_BURST(PRORES_AV1_BURST)
+        .PRORES_AV1_FAST_INGRESS(PRORES_AV1_FAST_INGRESS), .PRORES_AV1_BURST(BURST)
     ) stream (
         .clk(sys_clk), .rst, .rx_valid, .rx_ready, .rx_data, .rx_be,
         .tx_valid, .tx_ready, .tx_data, .tx_last

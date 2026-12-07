@@ -452,14 +452,20 @@ Run `ft601_rx_cdc_sim.sh "$REFERENCE" OUTPUT mailbox` and `ft601_rx_cdc_sim.sh "
 
 The `prores_av1_burst` experiment adds a transmit FIFO, a prefetched staging word, and up to 262,140 input bytes per request. Descriptor bit 21 interprets the low 16 bits as a count of 32-bit words. Unaligned tails use the original byte-count descriptor. The host option `--full-output-drain` switches to 16 KiB replies after the first AV1 payload to reduce the remaining USB exchanges. In the 15 ns receive and transmit model with a 30 µs host gap, all 24 camera pictures matched and the slowest completed in 33.04 ms with full output drain. The checkerboard stress picture took 39.60 ms.
 
+Build `prores_av1_burst_regout` for the registered-FIFO hardware variant. It captures each FIFO word in the receiving domain and retains one extra word per direction. The independent clock crossings have 10 ns datapath bounds. Hold checks within each domain and the FT601 I/O timing constraints remain active. This variant passed all three routed timing corners at 100 MHz.
+
+Over the 5 Gb/s FT601 link, all three generated and 24 camera outputs matched the AV1 oracle byte for byte and decoded with libdav1d and libaom. The camera sweep reached 29.41 fps unpaced with 128 KiB requests and full output drain. At a 30 fps release rate, the board delivered 29.10 fps with a 36.58 ms p99 round trip and missed all 120 release deadlines. At 27 fps it missed 3 of 600. Separate device counters show a median 2.41 ms waiting for input and 2.15 ms waiting for entropy during reconstruction. [Routed timing, counters and cadence](quality-rtl-results.json)
+
 ```sh
 AVANT_AV11_FAST_LINK=1 AVANT_AV11_FAST_TX=1 AVANT_AV11_CHUNK=262140 AVANT_AV11_FULL_OUTPUT_DRAIN=1 \
   bash boards/avant-e/prores_av1_stream_sim.sh prores_av1_burst /tmp/avant-av11-camera /tmp/avant-burst-rtl
-bash boards/avant-e/ft601_tx_cdc_sim.sh "$REFERENCE" /tmp/avant-ft601-tx fifo
+bash boards/avant-e/ft601_tx_cdc_sim.sh "$REFERENCE" /tmp/avant-ft601-tx fifo-registered
+radiantc boards/avant-e/build.tcl /tmp/build-avant-burst "$REFERENCE" prores_av1_burst_regout 100
 # Run the following after checking routed timing and loading the burst image.
 PYTHONPATH="$REFERENCE/host" python3 boards/avant-e/stream_replay.py prores_av1_stream \
   /tmp/avant-av11-camera /tmp/avant-burst-board.obu --compact-replies --full-output-drain \
-  --chunk 262140 --test-rejection --observe-host --fps 30 --count 120
+  --chunk 131072 --test-rejection --observe-host --fps 30 --count 120
+# Add --device-profile to a separate unpaced replay to collect FPGA counters.
 ```
 
 ## Simulate

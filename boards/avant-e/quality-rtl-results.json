@@ -1788,5 +1788,248 @@
       "hold_route_correction_skipped": true,
       "programmed": false
     }
+  },
+  "av11_registered_burst_hardware": {
+    "profile": "prores_av1_burst_regout",
+    "system_mhz": 100,
+    "usb_mbps": 5000,
+    "verified_decoders": [
+      "libdav1d",
+      "libaom-av1"
+    ],
+    "byte_exact": true,
+    "generated_distinct_pictures": 3,
+    "camera_distinct_pictures": 24,
+    "camera_oracle_sha256": "2aca66371c224706df59d32998ff578a3217b1ab7c868257fa7070f56c1c57e2",
+    "truncated_picture_rejected_and_recovered": true,
+    "timing": {
+      "setup_slack_ns": 0.224,
+      "hold_slack_ns": 0.059,
+      "constraint_coverage_percent": 99.7382
+    },
+    "mapped_resources": {
+      "lut4": 21103,
+      "registers": 11310,
+      "ram32k": 122,
+      "dsp": 60
+    },
+    "unpaced_camera_full_output_drain": {
+      "32768": {
+        "pictures": 24,
+        "fps": 27.691,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 36.483,
+          "p99": 38.773,
+          "max": 38.773
+        }
+      },
+      "65532": {
+        "pictures": 24,
+        "fps": 28.48,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 35.068,
+          "p99": 37.184,
+          "max": 37.184
+        }
+      },
+      "131072": {
+        "pictures": 24,
+        "fps": 29.407,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 33.827,
+          "p99": 36.286,
+          "max": 36.286
+        }
+      },
+      "262140": {
+        "pictures": 24,
+        "fps": 29.269,
+        "missed_deadlines": null,
+        "round_trip_ms": {
+          "p50": 34.038,
+          "p99": 37.76,
+          "max": 37.76
+        }
+      }
+    },
+    "unpaced_camera_compact_only_131072": {
+      "pictures": 24,
+      "fps": 28.773,
+      "missed_deadlines": null,
+      "round_trip_ms": {
+        "p50": 34.693,
+        "p99": 36.566,
+        "max": 36.566
+      }
+    },
+    "paced_camera_chunk_131072": [
+      {
+        "pictures": 120,
+        "fps": 29.096,
+        "missed_deadlines": 120,
+        "round_trip_ms": {
+          "p50": 34.172,
+          "p99": 36.577,
+          "max": 36.87
+        },
+        "release_to_output_ms": {
+          "p50": 99.48,
+          "p99": 156.425,
+          "max": 158.331
+        },
+        "target_fps": 30
+      },
+      {
+        "pictures": 120,
+        "fps": 29.017,
+        "missed_deadlines": 78,
+        "round_trip_ms": {
+          "p50": 33.804,
+          "p99": 36.018,
+          "max": 36.027
+        },
+        "release_to_output_ms": {
+          "p50": 36.563,
+          "p99": 42.386,
+          "max": 42.902
+        },
+        "target_fps": 29
+      },
+      {
+        "pictures": 120,
+        "fps": 28.013,
+        "missed_deadlines": 8,
+        "round_trip_ms": {
+          "p50": 33.924,
+          "p99": 35.976,
+          "max": 37.008
+        },
+        "release_to_output_ms": {
+          "p50": 33.998,
+          "p99": 37.068,
+          "max": 37.076
+        },
+        "target_fps": 28
+      },
+      {
+        "pictures": 120,
+        "fps": 27.003,
+        "missed_deadlines": 0,
+        "round_trip_ms": {
+          "p50": 33.952,
+          "p99": 36.051,
+          "max": 36.346
+        },
+        "release_to_output_ms": {
+          "p50": 34.019,
+          "p99": 36.116,
+          "max": 36.481
+        },
+        "target_fps": 27
+      },
+      {
+        "pictures": 600,
+        "fps": 27.003,
+        "missed_deadlines": 3,
+        "round_trip_ms": {
+          "p50": 33.902,
+          "p99": 36.664,
+          "max": 38.363
+        },
+        "release_to_output_ms": {
+          "p50": 33.963,
+          "p99": 36.723,
+          "max": 38.485
+        },
+        "target_fps": 27
+      },
+      {
+        "pictures": 120,
+        "fps": 26.0,
+        "missed_deadlines": 0,
+        "round_trip_ms": {
+          "p50": 33.989,
+          "p99": 36.769,
+          "max": 36.868
+        },
+        "release_to_output_ms": {
+          "p50": 34.053,
+          "p99": 36.834,
+          "max": 36.933
+        },
+        "target_fps": 26
+      },
+      {
+        "pictures": 600,
+        "fps": 26.0,
+        "missed_deadlines": 3,
+        "round_trip_ms": {
+          "p50": 34.357,
+          "p99": 36.562,
+          "max": 41.872
+        },
+        "release_to_output_ms": {
+          "p50": 34.472,
+          "p99": 37.057,
+          "max": 42.059
+        },
+        "target_fps": 26
+      }
+    ],
+    "device_profile_cycles_chunk_131072": {
+      "elapsed": {
+        "min": 3241746,
+        "median": 3404728.5,
+        "max": 3568917
+      },
+      "entropy_lane0_active": {
+        "min": 1230977,
+        "median": 2094983.0,
+        "max": 2404153
+      },
+      "entropy_lane1_active": {
+        "min": 1222513,
+        "median": 2067070.5,
+        "max": 2406921
+      },
+      "entropy_lane2_active": {
+        "min": 1271754,
+        "median": 2099943.5,
+        "max": 2398336
+      },
+      "parser_waiting_input": {
+        "min": 160468,
+        "median": 240952.5,
+        "max": 460201
+      },
+      "reconstruction_active": {
+        "min": 2810700,
+        "median": 2810700.0,
+        "max": 2810700
+      },
+      "reconstruction_waiting_entropy": {
+        "min": 148982,
+        "median": 214941.0,
+        "max": 448619
+      },
+      "reconstructed_sample_stalled": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "encoded_output_stalled": {
+        "min": 5045,
+        "median": 9682.0,
+        "max": 18220
+      }
+    },
+    "exchanges_per_picture": {
+      "min": 20,
+      "median": 38.0,
+      "max": 57
+    }
   }
 }

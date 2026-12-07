@@ -284,8 +284,8 @@ def main():
         parser.error("count and fps must be positive")
     if args.trace and (args.codec != "prores_avc_fast" or count != 1):
         parser.error("the fixed block trace requires one ProRes picture on the wide image")
-    if args.device_profile and args.codec != "prores_avc_fast":
-        parser.error("device profiling requires the ProRes-to-AVC profiling image")
+    if args.device_profile and args.codec not in ("prores_avc_fast", "prores_av1_stream"):
+        parser.error("device profiling requires a ProRes profiling image")
     if not av1 and count > len(fixtures) and len(fixtures) % 2:
         parser.error("cycling requires an even number of pictures to preserve AVC IDR parity")
     unpack = native_unpacker(args.unpacker) if args.unpacker else unpack_runs

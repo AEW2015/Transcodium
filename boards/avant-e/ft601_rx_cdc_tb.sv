@@ -1,6 +1,9 @@
 `timescale 1ns/1ps
 // SPDX-License-Identifier: 0BSD
-module ft601_rx_cdc_tb #(parameter bit FAST_RX = 0) (
+module ft601_rx_cdc_tb #(
+    parameter bit FAST_RX = 0,
+    parameter bit REGISTER_OUTPUT = 0
+) (
     input wire ft_clk, sys_clk, ft_reset_n, sys_reset_n,
     input wire source_valid,
     input wire [31:0] source_word,
@@ -29,7 +32,7 @@ module ft601_rx_cdc_tb #(parameter bit FAST_RX = 0) (
         .rx_gray(), .tx_gray(), .diag_state(), .diag_count(), .diag_packets(), .level_gray()
     );
     if (FAST_RX) begin : fifo_rx
-        avant_usb_rx_fifo #(.WIDTH(36)) cdc (
+        avant_usb_rx_fifo #(.WIDTH(36), .REGISTER_OUTPUT(REGISTER_OUTPUT)) cdc (
             .wclk(ft_clk), .wrst(!ft_reset_n), .wvalid(rx_valid), .wready(rx_ready),
             .wdata({rx_be, rx_data}), .rclk(sys_clk), .rrst(!sys_reset_n), .rvalid(sink_valid),
             .rready(sink_ready), .rdata({sink_be, sink_word})

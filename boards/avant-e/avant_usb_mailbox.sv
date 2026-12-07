@@ -51,7 +51,8 @@ endmodule
 // domain. Each data slot remains held until its read pointer returns.
 module avant_usb_rx_fifo #(
     parameter int WIDTH = 36,
-    parameter int DEPTH = 16
+    parameter int DEPTH = 16,
+    parameter bit REGISTER_OUTPUT = 0
 ) (
     input wire wclk, wrst, wvalid,
     output wire wready,
@@ -71,11 +72,33 @@ module avant_usb_rx_fifo #(
     logic full, empty;
 
     assign wready = !wrst && !full;
-    assign rvalid = !rrst && !empty;
-    assign rdata = slots[read_pointer[ADDR_BITS-1:0]];
+    wire [WIDTH-1:0] read_slot = slots[read_pointer[ADDR_BITS-1:0]];
+    wire take_slot;
+    if (REGISTER_OUTPUT) begin : registered_read
+        (* syn_preserve = 1 *) logic [WIDTH-1:0] output_word;
+        logic output_valid;
+        wire replace_word = !output_valid || rready;
+
+        // The RAM slot is released only after this local register captures
+        // it. Refill on the same clock that the prior word is consumed.
+        assign take_slot = !rrst && !empty && replace_word;
+        assign rvalid = !rrst && output_valid;
+        assign rdata = output_word;
+        always_ff @(posedge rclk) begin
+            if (take_slot) output_word <= read_slot;
+        end
+        always_ff @(posedge rclk or posedge rrst) begin
+            if (rrst) output_valid <= 0;
+            else if (replace_word) output_valid <= !empty;
+        end
+    end else begin : fallthrough_read
+        assign rvalid = !rrst && !empty;
+        assign rdata = read_slot;
+        assign take_slot = rvalid && rready;
+    end
 
     wire [ADDR_BITS:0] next_write = write_pointer + (ADDR_BITS+1)'(wvalid && wready);
-    wire [ADDR_BITS:0] next_read = read_pointer + (ADDR_BITS+1)'(rvalid && rready);
+    wire [ADDR_BITS:0] next_read = read_pointer + (ADDR_BITS+1)'(take_slot);
     wire [ADDR_BITS:0] next_write_gray = next_write ^ (next_write >> 1);
     wire [ADDR_BITS:0] next_read_gray = next_read ^ (next_read >> 1);
 
