@@ -9,6 +9,11 @@ if {$variant eq "avc-selftest" &&
     [llength [get_cells -quiet -hier -filter {REF_NAME == avc_pcm_selftest || ORIG_REF_NAME == avc_pcm_selftest}]] != 1} {
     error "Missing routed AVC self-test"
 }
+if {$variant in {prores-stripe prores-stripe3} &&
+    ([llength [get_cells -quiet -hier -filter {REF_NAME == prores_stripe_av1 || ORIG_REF_NAME == prores_stripe_av1}]] != 1 ||
+     [llength [get_cells -quiet -hier -filter {REF_NAME == pitched_word_ddr || ORIG_REF_NAME == pitched_word_ddr}]] != 0)} {
+    error "Expected one streaming ProRes pipeline with zero pixel frame stores"
+}
 report_timing_summary -report_unconstrained -file timing.rpt
 report_utilization -hierarchical -file hierarchy.rpt
 report_route_status -file route_status.rpt

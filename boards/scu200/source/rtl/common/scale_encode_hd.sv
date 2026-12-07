@@ -28,6 +28,8 @@ module scale_encode_hd (
     color_hd_spatial #(.INTER_RESIDUALS(1), .EXACT_RATE(1)) encoder (
         .clk, .reset, .pixel_valid, .pixel_ready, .pixel_data(scaled_data), .force_key(1'b0),
         .byte_valid, .byte_ready, .byte_data, .byte_last, .keyframe, .error,
-        .recon_address(11'd0), .recon_block()
+        .recon_address(11'd0), .recon_block(),
+        .stats_valid(1'b0), .stats_ready(), .stats_address(11'd0),
+        .stats_y(20'd0), .stats_u(20'd0), .stats_v(20'd0)
     );
 endmodule

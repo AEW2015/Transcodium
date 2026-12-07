@@ -1,20 +1,21 @@
 `timescale 1ns/1ps
 
-// Four adjacent samples per beat. Each chroma row pair arrives even row first
+// Adjacent samples per beat. Each chroma row pair arrives even row first
 // at each x. Pairs in different columns may be processed independently.
 module prores_plane_to_nv12 #(
     parameter bit CHROMA = 0,
-    parameter int ROW_SAMPLES = 1920
+    parameter int ROW_SAMPLES = 1920,
+    parameter int LANES = 4
 ) (
     input logic clk, reset,
     input logic in_valid,
     output logic in_ready,
     input logic [12:0] in_x, in_y,
-    input logic [39:0] in_data,
+    input logic [10*LANES-1:0] in_data,
     output logic out_valid,
     input logic out_ready,
     output logic [12:0] out_x, out_y,
-    output logic [31:0] out_data
+    output logic [8*LANES-1:0] out_data
 );
     function automatic logic [7:0] reduce_depth(input logic [9:0] sample);
         logic [8:0] rounded;
@@ -30,12 +31,13 @@ module prores_plane_to_nv12 #(
 
     wire advance = !out_valid || out_ready;
     if (CHROMA) begin : chroma_plane
-        localparam int ADDR_WIDTH = $clog2(ROW_SAMPLES/4);
-        (* ram_style = "block" *) logic [39:0] previous_row [0:ROW_SAMPLES/4-1];
-        logic [39:0] even_samples, odd_samples;
+        localparam int LANE_BITS = $clog2(LANES);
+        localparam int ADDR_WIDTH = $clog2(ROW_SAMPLES/LANES);
+        (* ram_style = "block" *) logic [10*LANES-1:0] previous_row [0:ROW_SAMPLES/LANES-1];
+        logic [10*LANES-1:0] even_samples, odd_samples;
         logic [12:0] odd_x, odd_y;
         logic pending;
-        wire [ADDR_WIDTH-1:0] address = in_x[ADDR_WIDTH+1:2];
+        wire [ADDR_WIDTH-1:0] address = in_x[LANE_BITS+:ADDR_WIDTH];
         wire take = in_valid && in_ready;
         assign in_ready = !reset && (!pending || advance);
 
@@ -54,7 +56,7 @@ module prores_plane_to_nv12 #(
                     if (pending) begin
                         out_x <= odd_x;
                         out_y <= odd_y >> 1;
-                        for (int lane = 0; lane < 4; lane++)
+                        for (int lane = 0; lane < LANES; lane++)
                             out_data[8*lane+:8] <= average_pair(even_samples[10*lane+:10],
                                                                odd_samples[10*lane+:10]);
                     end
@@ -78,7 +80,7 @@ module prores_plane_to_nv12 #(
                 if (in_valid) begin
                     out_x <= in_x;
                     out_y <= in_y;
-                    for (int lane = 0; lane < 4; lane++)
+                    for (int lane = 0; lane < LANES; lane++)
                         out_data[8*lane+:8] <= reduce_depth(in_data[10*lane+:10]);
                 end
             end

@@ -5,7 +5,8 @@
 // INTER_RESIDUALS enables zero-MV LAST. Sample force_key on the first input beat.
 module color_hd_spatial #(
     parameter bit INTER_RESIDUALS = 0,
-    parameter bit EXACT_RATE = 0
+    parameter bit EXACT_RATE = 0,
+    parameter bit PRECOMPUTED_SUMS = 0
 ) (
     input  logic clk, reset, pixel_valid,
     output logic pixel_ready,
@@ -17,7 +18,11 @@ module color_hd_spatial #(
     output logic byte_last, keyframe,
     input  logic [10:0] recon_address,
     output logic [23:0] recon_block,
-    output logic error
+    output logic error,
+    input  logic stats_valid,
+    output logic stats_ready,
+    input  logic [10:0] stats_address,
+    input  logic [19:0] stats_y, stats_u, stats_v
 );
     typedef enum logic [4:0] {
         INPUT, READ_SUM, READ_LEFT, COMPUTE_MEAN, CHECK_REFERENCE, PREDICT,
@@ -99,7 +104,13 @@ module color_hd_spatial #(
         cached_y <= y_sum[sum_address];
         cached_u <= u_sum[sum_address];
         cached_v <= v_sum[sum_address];
-        if (state == INPUT && pixel_valid && beat_in_block == 15) begin
+        if (PRECOMPUTED_SUMS) begin
+            if (stats_valid && stats_ready) begin
+                y_sum[stats_address] <= stats_y;
+                u_sum[stats_address] <= stats_u;
+                v_sum[stats_address] <= stats_v;
+            end
+        end else if (state == INPUT && pixel_valid && beat_in_block == 15) begin
             if (input_uv) begin
                 u_sum[input_block] <= (input_block_row == 0 ? 20'd0 : cached_u) + {7'd0,row_u};
                 v_sum[input_block] <= (input_block_row == 0 ? 20'd0 : cached_v) + {7'd0,row_v};
@@ -291,7 +302,8 @@ module color_hd_spatial #(
     assign tile_ready = counting ? count_ready : write_ready;
     assign tile_done = counting ? count_done : write_done;
     assign tile_error = counting ? count_error : write_error;
-    assign pixel_ready = state == INPUT && !reset;
+    assign pixel_ready = !PRECOMPUTED_SUMS && state == INPUT && !reset;
+    assign stats_ready = PRECOMPUTED_SUMS && state == INPUT && !reset;
     assign error = tile_error;
     assign keyframe = !INTER_RESIDUALS || use_keyframe;
     assign byte_last = byte_valid && state == TILE_OUT && {1'b0,tile_address} == tile_size - 1'b1;
@@ -377,7 +389,17 @@ module color_hd_spatial #(
             rate_pass <= EMIT;
             reference_bank <= 0;
         end else case (state)
-            INPUT: if (pixel_valid) begin
+            INPUT: if (PRECOMPUTED_SUMS) begin
+                if (stats_valid && stats_ready) begin
+                    if (stats_address == 0) force_requested <= force_key;
+                    if (stats_address == LAST_BLOCK) begin
+                        start_blocks();
+                        use_keyframe <= 1;
+                        scanning_reference <= INTER_RESIDUALS && have_reference && !force_requested;
+                        state <= READ_SUM;
+                    end
+                end
+            end else if (pixel_valid) begin
                 if (INTER_RESIDUALS && !input_uv && input_line == 0 &&
                     input_column == 0 && beat_in_block == 0)
                     force_requested <= force_key;
