@@ -12,6 +12,7 @@ These source profiles target HawkEye PCB 5B23 with Arria 10 FPGA `10AX048E4F29E3
 | `v18` | `61e79573752e5a977309e9095f0ab61357a49779a52b9ac509d28d2d81d93b73` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 | `v19` | `152274a0cf28238b2e60ee70a62c9dc3aea4aacefd046ee86d838989513686c1` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 | `v20` | `0523c1e6e6525c8cb3cd1341d70d872d705f20baf93264026e8dc91afb1c3b7c` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
+| `v20-r2` | `26152833f258dbe74afbc19208bc5d4e812deef51815dad3b4dcfb9ec5db1516` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 
 The Quartus revisions are `hawkeye_prores_av1_fit`, `prores_av1_impl`, `hevc_av1_impl` and `hevc_av1_1440_impl`. V13 registers all four. The default V14 through V20 projects register the static base and both 1080p implementations. `--geometry-1440` adds the matching 1440p implementation. All seven optional 1440p implementations have been materialized and linted. The V15 base assembled with −0.225 ns worst setup slack. The V16 source stages the Bank A raster token and moves PCIe captures at bits 145 and 154. The V17 source narrows ProRes LEVEL feedback and places eleven PCIe RX capture registers. The V18 source updates four PCIe capture positions and preserves the V17 data path and SDC. V19 isolates the Bank A PIO read payload register from host admission and updates four PCIe captures. V20 updates seven PCIe capture locations and preserves the V19 Bank A reply logic and timing constraints. A timing-qualified base and its newly exported static QDB and masks are required before assembling matched partial images. [V13 fit receipt](../../../../benchmarks/hawkeye/pr-common-v13-fit.json) · [V14 fit receipt](../../../../benchmarks/hawkeye/pr-common-v14-fit.json) · [V15 fit receipt](../../../../benchmarks/hawkeye/pr-common-v15-fit.json) · [V16 source audit](../../../../benchmarks/hawkeye/pr-common-v16-source-audit.json)
 
@@ -52,6 +53,8 @@ python3 prepare.py v19 "$ASSETS" "$V19_BUILD"
 python3 prepare.py v19 "$ASSETS" "$V19_P10_BUILD" --geometry-1440
 python3 prepare.py v20 "$ASSETS" "$V20_BUILD"
 python3 prepare.py v20 "$ASSETS" "$V20_P10_BUILD" --geometry-1440
+python3 prepare.py v20-r2 "$ASSETS" "$V20_R2_BUILD"
+python3 prepare.py v20-r2 "$ASSETS" "$V20_R2_P10_BUILD" --geometry-1440
 ```
 
 The manifest also pins Verilog includes and the 1440p coefficient ROM. `prepare.py` validates those dependencies and records both the archived and relocated QSF hashes in `preparation.json`. The generated QSFs retain the exact source ordering, project revision type, locations and clock constraints. The implementation QSFs name `pr_static.qdb` at the project root. Select the base revision first when building from this source package. The optional V14 through V20 implementations preserve the codec partition ports and advertise persona 10 for 2560×1440 HEVC to AV1. Its output address is `0x00b40000` and its input limit is 65,536 bytes per access unit. Each partial implementation requires the static QDB and assembly masks from its own timing-qualified base. Run `python3 tests/check_geometry_profile.py "$ASSETS" --profile v20` to test the V20 materialization. [Portable source validation](source-validation.json)
@@ -122,4 +125,23 @@ surviving original names for the scoped bits.
 
 ```sh
 quartus_sta -t "$COMMON_PR_RECIPE/tests/audit_v20_pcie_captures.tcl"   hawkeye_prores_av1_fit "$V20_CAPTURE_AUDIT"
+```
+
+## V20 placement failure and guarded revision
+
+Original V20 synthesized successfully. Fitter placement validation rejected
+`ltssmstate_r[1]` at `FF_X13_Y45_N49` inside the reserved `codec_region`.
+The `v20` profile preserves the exact failing inputs. [V20 fit failure receipt](../../../../benchmarks/hawkeye/pr-common-v20-fit-failure.json)
+
+V20 R2 uses `FF_X11_Y18_N2`, which is outside both its reservation and the
+Common V2 donor reservation. The same Common V2 hard-IP capture had at least
++0.280 ns setup and +0.987 ns hold at that site across four corners. The
+materializer checks every explicit PCIe FF placement in each R2 revision
+against its reserved codec rectangles. R2 has source and simulation evidence.
+The routed timing and live PR gates remain open. [V20 R2 donor ledger](v20-r2/donor-ledger.json)
+
+```sh
+python3 tests/check_v20_r2_placement.py
+python3 tests/check_geometry_profile.py "$ASSETS" --profile v20-r2
+python3 tests/run_v20_equivalence.py --profile v20-r2
 ```

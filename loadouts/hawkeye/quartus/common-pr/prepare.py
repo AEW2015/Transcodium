@@ -13,6 +13,9 @@ REPOSITORY = RECIPE.parents[3]
 ASSET = re.compile(r'@([A-Za-z0-9_]+)@')
 
 
+from common_pr_place_guard import verify_placement
+
+
 def digest(path):
     with path.open('rb') as source:
         return hashlib.file_digest(source, 'sha256').hexdigest()
@@ -79,10 +82,13 @@ def materialize(profile_name, assets, output, repository=REPOSITORY, geometry_14
         checked_assets[name] = checked_file(assets / relative(spec['filename']), spec['sha256'])
     project = record['project']
     qsf = {}
+    placement = profile.get('placement_guard')
     for revision, spec in revisions.items():
         template = checked_file(RECIPE / relative(spec['template']), spec['template_sha256']).read_text()
         if len(template.splitlines()) != spec['ordered_assignment_lines']:
             raise ValueError(f'{revision} template line inventory changed')
+        if placement:
+            verify_placement(template, placement['required'], placement['reserved_codec_rectangles'])
         for operand, pin in spec['source_pins'].items():
             asset = ASSET.fullmatch(operand)
             if asset:

@@ -29,11 +29,13 @@ def execute(command, cwd):
 def run(args):
     profiles = manifest()['profiles']
 
+    candidate = args.profile
+
     def source(generation, relative):
         return checked_source(profiles[generation]['project_files'][relative], args.shared_repo)
 
     for name in ('prepared/pcie/native_sg_writer.sv', 'prepared/emif/hawkeye_host_emif_port.sv', 'codec_fit.sdc'):
-        if digest(source('v19', name)) != digest(source('v20', name)):
+        if digest(source('v19', name)) != digest(source(candidate, name)):
             raise ValueError(f'V20 changed a preserved input: {name}')
     with tempfile.TemporaryDirectory(prefix='hawkeye-v20-equivalence-') as temporary:
         scratch = Path(temporary)
@@ -47,8 +49,8 @@ def run(args):
                    '-o', str(program)]
         if args.ivl:
             compile += ['-B', str(args.ivl.resolve(strict=True))]
-        files = (TESTS / 'v20_capture_equivalence_tb.sv', reference, source('v20', mailbox),
-                 source('v20', 'prepared/pcie/native_sg_writer.sv'))
+        files = (TESTS / 'v20_capture_equivalence_tb.sv', reference, source(candidate, mailbox),
+                 source(candidate, 'prepared/pcie/native_sg_writer.sv'))
         execute(compile + list(map(str, files)), scratch)
         output = execute([args.vvp, str(program)], scratch)
         if not REPLAY.search(output) or COVERAGE not in output:
@@ -58,6 +60,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', choices=('v20', 'v20-r2'), default='v20')
     parser.add_argument('--shared-repo', type=Path, default=REPOSITORY)
     parser.add_argument('--iverilog', default='iverilog')
     parser.add_argument('--vvp', default='vvp')

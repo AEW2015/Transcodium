@@ -1,7 +1,7 @@
 {
   "bad_asset_rejected_before_output": true,
   "hardware_run": false,
-  "manifest_sha256": "ed04772008cfe85e74dd4ad65bc83431af1b76851e8633eae84c580e1e57c955",
+  "manifest_sha256": "34202da005f9f659a12454c0e157ada6d85e687ffdd99d44b7a9e5f98850714e",
   "ordered_source_reconciliation": {
     "v13:hawkeye_prores_av1_fit": {
       "implicit_source_pins_checked": 1,
@@ -454,6 +454,77 @@
         "portable_qsf_sha256": "d221ab8476a094ee8d2cfc0241d997285665d21e1469da8f97396b8fb4668293",
         "relocated_operands": 68,
         "whole_top_stub_lint_sha256": "855ddcd5f21f9475d72a6f0d250b5bbd74185ba3bae30771b2efcfa9478014c0"
+      }
+    }
+  },
+  "v20_r2_portable": {
+    "all_external_vendor_assets_verified": 11,
+    "bad_asset_rejected_before_output": true,
+    "base_id": "26152833f258dbe74afbc19208bc5d4e812deef51815dad3b4dcfb9ec5db1516",
+    "geometry_scope": "60 explicit PCIe FF locations per revision",
+    "hardware_run": false,
+    "placement_evidence_sha256": "33cdd763588965c882ffadc2f1d0ad3e552e71b7c35e89b5b1dee004fbd13509",
+    "placement_test_sha256": "660eb29645ebddc5ebeee0f2503282473bfcb1e05cdaa39ab59aa92d153f3cce",
+    "qualified_qdb_imported": false,
+    "quartus_settings_readback_sha256": "c2bedd375096cc2000d96b27e6abaab6ae2863cd8f21f7f87f864fb880ed6fa4",
+    "scope": "V20 R2 source-only validation for static, ProRes 1080p, HEVC 1080p and HEVC 1440p revisions",
+    "source_equivalence_sha256": "cb74bfaf8d4b9f066dccc6d5f60a69d02984f151eae4d316ec4f3ef2715a02a0",
+    "source_seal_sha256": "5c926e796f1f61c702defbd910c67d5e34433990ee8520188200404f4c14e4d7",
+    "the_original_v20_failed_fit_sha256": "c31fdfb9e125a78076d53c989164e4cd1e2ec9fa79fcb437449ee2a2b99d807d",
+    "timing_measured": false,
+    "unchanged_prior_materializations": [
+      "v13",
+      "v14",
+      "v14-p10",
+      "v15",
+      "v15-p10",
+      "v16",
+      "v16-p10",
+      "v17",
+      "v17-p10",
+      "v18",
+      "v18-p10",
+      "v19",
+      "v19-p10",
+      "v20",
+      "v20-p10"
+    ],
+    "verified_revisions": {
+      "hawkeye_prores_av1_fit": {
+        "matching_file_operands": 91,
+        "ordered_qsf_lines": 551,
+        "original_direct_pins": 93,
+        "original_qsf_sha256": "f1a47e892a84d46aa8fe7aa868987404be2005fd79d25b3d9be33bcb9ed3f194",
+        "portable_qsf_sha256": "a5efd5f9d5a86778256053715a746972539a2ed37b8e32f673a67010d7c1759c",
+        "relocated_operands": 68,
+        "whole_top_stub_lint_sha256": "a3ee3c3fd550c8ec2214ba3fada2d516e84aeea0d8fd47e187ed3d96d54f36e5"
+      },
+      "hevc_av1_1440_impl": {
+        "matching_file_operands": 70,
+        "ordered_qsf_lines": 531,
+        "original_direct_pins": 74,
+        "original_qsf_sha256": "a78931706b5f3585562d9527317d5970ac7c1c95354c632c7fad44abee6abb5a",
+        "portable_qsf_sha256": "06c010b15f30e876a55d95f4d56aa8f409774dc276a6430f0fcdde25bdb1aabc",
+        "relocated_operands": 29,
+        "whole_top_stub_lint_sha256": "4f3739660d2eff918421ca8b44a716796ac3b133fdace9c977fc4e45db42d244"
+      },
+      "hevc_av1_impl": {
+        "matching_file_operands": 70,
+        "ordered_qsf_lines": 531,
+        "original_direct_pins": 73,
+        "original_qsf_sha256": "7c9a1d8e1eb576bde1d68c3ee4ac873d4193e1d8f12e163b9ce5dd47478261c0",
+        "portable_qsf_sha256": "c19d62821b85e4c44ed640228ce9dd67f50287c140d169ecc472f5d40ee407bd",
+        "relocated_operands": 54,
+        "whole_top_stub_lint_sha256": "b8ea730622412d78d21e215dec3fd3686c14fb006dcfaf31f156e015097655b4"
+      },
+      "prores_av1_impl": {
+        "matching_file_operands": 91,
+        "ordered_qsf_lines": 551,
+        "original_direct_pins": 93,
+        "original_qsf_sha256": "3c97d2c66080eb6d2a091acc40d78b3ca360d33af742f0a2340e18a1a074385e",
+        "portable_qsf_sha256": "a0b9703b6945be24557def892467a943d4192ad400a85602af32e3a4cce174b0",
+        "relocated_operands": 68,
+        "whole_top_stub_lint_sha256": "86ca898cd2372f91e00654bec78133cd6db68a3a2e5799351c896562bb84546a"
       }
     }
   }
