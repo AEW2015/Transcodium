@@ -52,6 +52,12 @@ verilator --cc --exe --build -j 2 -Wno-fatal --top-module prores_packet_decode_s
 ./obj_prores/Vprores_packet_decode_split prores 144 64 negative | tee prores.log
 grep -q '^PRORES_FULL_PICTURE_PASS ' prores.log
 
+verilator --binary --timing --assert -j 2 -Wno-fatal --top-module prores_dc_error_tb \
+    --Mdir obj_prores_dc_error "$root"/rtl/prores/{prores_slice_entropy,prores_bit_reservoir,prores_word_peek}.sv \
+    "$root/tests/prores_dc_error_tb.sv" > prores-dc-build.log 2>&1
+timeout 20s ./obj_prores_dc_error/Vprores_dc_error_tb | tee prores-dc.log
+grep -q '^PRORES_DC_ERROR_PASS ' prores-dc.log
+
 python3 "$root/tests/make_raster.py"
 verilator --cc --exe --build -j 2 -Wno-fatal --top-module scale_encode_hd \
     "$root"/rtl/common/{scale_encode_hd,nv12_down2,color_hd_spatial,tile_size_counter,entropy_step,tile_bytes}.sv \

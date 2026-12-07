@@ -123,7 +123,9 @@ module prores_slice_entropy (
         pop_bits = word_bits;
         pop_valid = 0;
         case (state)
-            DC: pop_valid = want_dc && word_valid && !(reduce_dc && bad_dc);
+            // A bad previous DC retires the plane below. The next reservoir
+            // pop is then discarded with the rest of that plane's bits.
+            DC: pop_valid = want_dc && word_valid;
             RUN: pop_valid = word_valid && !bad_level;
             LEVEL: begin
                 pop_bits = word_bits + 1;
@@ -183,7 +185,7 @@ module prores_slice_entropy (
                             coeff_run <= 0;
                         end
                     end
-                    if (pop_valid && pop_ready) begin
+                    if (pop_valid && pop_ready && !(reduce_dc && bad_dc)) begin
                         dc_pending <= 1;
                         dc_read <= dc_read + 1;
                         dc_bits <= dc_bits + 10'(word_bits);
