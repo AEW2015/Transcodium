@@ -31,6 +31,15 @@ Prepare `prores-av1-1080p-native-readback-verify-v4` and select `--profile readb
 
 The routed V4 audit verified the removal of the old return-valid path and measured +0.011 ns on the Bank A readback comparison. It also bound the four proposed PCIe sites. [V4 timing and checks](../../quartus/prores-av1-1080p-native-readback-verify-v4/timing/README.md)
 
+Prepare `prores-av1-1080p-native-write-admission-v5` and select `--profile write-admission-v5` for the new AW capture, LEVEL lookup and PCIe link placement. The full replay matched the V4 stream and 72 timestamps. The directed regression compares both DDR widths and arbitration modes, and tests the LEVEL lookup against the exact V4 decoder.
+
+```sh
+python3 "$REPO/loadouts/hawkeye/tests/p1-native-replay/level_only.py" \
+  "$V4/codec-rtl/prores_coefficients.sv" "$V5/codec-rtl/prores_coefficients.sv"
+```
+
+The [V5 model receipt](../../quartus/prores-av1-1080p-native-write-admission-v5/model-comparison.json) records the transport results. The [LEVEL test receipt](../../quartus/prores-av1-1080p-native-write-admission-v5/level-proof.json) and [link-site measurements](../../quartus/prores-av1-1080p-native-write-admission-v5/link-placement-witnesses.json) identify the tested logic and donor fit.
+
 V3 passed the named BAR completion and Bank A write-ID timing checks. The worst Bank A setup path missed by 0.505 ns in readback verification, and PCIe receive capture missed by 0.215 ns. Run the named audit from the fitted project to examine these scopes separately. [V3 routed timing](../../../../benchmarks/hawkeye/prores-av1-1080-native-bar-write-id-v3-fit.json)
 
 ```sh

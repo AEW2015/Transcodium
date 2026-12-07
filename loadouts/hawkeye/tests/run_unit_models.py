@@ -152,6 +152,7 @@ def main():
         lease_address = output / "hevc-lease-address"
         p1_v2, p1_v3 = output / "prores-link-pio-v2", output / "prores-bar-write-id-v3"
         p1_v4 = output / "prores-readback-verify-v4"
+        p1_v5 = output / "prores-write-admission-v5"
         for profile, destination in (
             ("prores-av1-1080p-native-pio-offer", pio),
             ("hevc-av1-1080p-native-phy-launch", hevc),
@@ -161,6 +162,7 @@ def main():
             ("prores-av1-1080p-native-link-pio-v2", p1_v2),
             ("prores-av1-1080p-native-bar-write-id-v3", p1_v3),
             ("prores-av1-1080p-native-readback-verify-v4", p1_v4),
+            ("prores-av1-1080p-native-write-admission-v5", p1_v5),
         ):
             logged([sys.executable, "-B", str(prepare), "--profile", profile,
                     str(args.assets.resolve(strict=True)), str(destination)], output / f"{profile}.prepare.log", output)
@@ -212,7 +214,7 @@ def main():
         logged(bar_command, native_timing / "p1-bar-completion.log", output)
         print("PASS p1_bar_completion", flush=True)
         readback_traces = []
-        for project in (p1_v3, p1_v4):
+        for project in (p1_v3, p1_v4, p1_v5):
             evidence = native_timing / project.name
             evidence.mkdir()
             batch = SHELL / "hawkeye_emif_batch_tb.sv"
@@ -222,10 +224,14 @@ def main():
                  ("-DHAWKEYE_EMIF_VERIFY_TRACE",))
             readback_traces.append([row for row in (evidence / f"{batch.stem}.log").read_text().splitlines()
                                     if row.startswith("VERIFY_TRACE ")])
-        baseline, candidate = readback_traces
-        if baseline != candidate or len(candidate) != 910:
-            raise RuntimeError("P1 DDR readback comparison differs. See the two native timing traces")
-        print("PASS P1 DDR readback comparison, 910 matching interface cycles", flush=True)
+        baseline, *candidates = readback_traces
+        if len(baseline) != 910 or any(candidate != baseline for candidate in candidates):
+            raise RuntimeError("P1 DDR admission or readback differs. See the native timing traces")
+        print("PASS P1 DDR admission and readback, 910 matching interface cycles", flush=True)
+        coeff = "codec-rtl/prores_coefficients.sv"
+        logged([sys.executable, "-B", str(HERE / "p1-native-replay/level_only.py"), str(p1_v4 / coeff),
+                str(p1_v5 / coeff), "--verilator", args.verilator], native_timing / "p1-level-only.log", output)
+        print("PASS P1 LEVEL decoder lookup and streaming behavior", flush=True)
         support = lease_address / "rtl/support"
         lease_dma = lease_address / "prepared/native_dma"
         test(compiler, runtime, native_timing, DMA / "hawkeye_dma_c2h_top_tb.sv", "HAWKEYE_C2H_BAR_CDC_PASS",
