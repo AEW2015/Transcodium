@@ -1,0 +1,220 @@
+{
+  "base_id": "99ba55b99dc574cb0f3c1be0fd06de7151e93b24698be064c8d72e22d8299ee1",
+  "candidate_hardware_tested": false,
+  "candidate_route_measured": false,
+  "device": "10AX048E4F29E3SG",
+  "locations": {
+    "146": {
+      "capture_data_pin": "asdata",
+      "donor_active_hip_qip_sha256": "4729473d5b01fe1f405bc6822387c106ec978f3f8f061fd28e14a86ea9255785",
+      "donor_path_table_sha256": "e9d627f2ea96f403bff3950a870f554568fba088b41e9ec0c2a0c52c6c098538",
+      "donor_qsf_sha256": "e1b51edb678439a365d321dc0e4df088db79c9c55933031852cd74121d53d4e3",
+      "donor_regions": [
+        [
+          12,
+          12,
+          145,
+          34
+        ],
+        [
+          22,
+          35,
+          145,
+          35
+        ],
+        [
+          12,
+          36,
+          145,
+          39
+        ],
+        [
+          19,
+          40,
+          145,
+          40
+        ],
+        [
+          12,
+          41,
+          145,
+          116
+        ]
+      ],
+      "donor_revision": "two-worker-physical-pr-jtag-close-v13-pcie-two-capture",
+      "four_corner_min_hold_ns": 0.796,
+      "four_corner_min_setup_ns": 0.332,
+      "measurements": [
+        {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "detail_sha256": "2653481895986958e87630054e209403d90c3e3abf4683cf5f5333255ed0ffea",
+          "slack_ns": 0.588
+        },
+        {
+          "check": "hold",
+          "corner": "Slow 900mV 100C Model",
+          "detail_sha256": "8e2c3245a3be81f533cedab3b42ac53f98f6453c5e56f7b93110d2a5f671e4cd",
+          "slack_ns": 2.022
+        },
+        {
+          "check": "setup",
+          "corner": "Slow 900mV 0C Model",
+          "detail_sha256": "ed241e34cd403fe60c71b333557b2ee8cc83ade56465b81c1477e6c2eb30d8f0",
+          "slack_ns": 0.332
+        },
+        {
+          "check": "hold",
+          "corner": "Slow 900mV 0C Model",
+          "detail_sha256": "a9e9947748b84d382759c8de2a014fb4fcd496381b3359319bb93cf47c319e35",
+          "slack_ns": 2.028
+        },
+        {
+          "check": "setup",
+          "corner": "Fast 900mV 100C Model",
+          "detail_sha256": "c38301e13ea60d1d74a200857ae0a23b90b96c5f5c5672e46885e7f51f15ede3",
+          "slack_ns": 2.239
+        },
+        {
+          "check": "hold",
+          "corner": "Fast 900mV 100C Model",
+          "detail_sha256": "1ccf7f63a9b46cb0f40d990ca00dd1bd6b52b923b2b07a4c43906a5544e00049",
+          "slack_ns": 0.938
+        },
+        {
+          "check": "setup",
+          "corner": "Fast 900mV 0C Model",
+          "detail_sha256": "8c229ac659595f4a6cc1ab968556afec11d56b1b08f76b2f38a6ea7a75dc98d4",
+          "slack_ns": 2.429
+        },
+        {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "detail_sha256": "2f32d2b6b81d32de87f6fe99260be8fec2b49cf04231d1e15d1755e74c21c0b2",
+          "slack_ns": 0.796
+        }
+      ],
+      "selected_site": "FF_X11_Y16_N59",
+      "target": "pcie|application|rx_sample[146]"
+    },
+    "86": {
+      "capture_data_pin": "asdata",
+      "donor_active_hip_qip_sha256": "4729473d5b01fe1f405bc6822387c106ec978f3f8f061fd28e14a86ea9255785",
+      "donor_path_table_sha256": "01025226ff090948e134ac594c232671ff9281ff09193190040f98cb890d0721",
+      "donor_qsf_sha256": "a59bc472bb2facdc09b5d9b6c22b6be9fedc2f97dac5469b978bfa125d37078b",
+      "donor_regions": [
+        [
+          12,
+          12,
+          145,
+          116
+        ]
+      ],
+      "donor_revision": "two-worker-physical-pr-jtag-close-v7-single-bank",
+      "four_corner_min_hold_ns": 0.728,
+      "four_corner_min_setup_ns": 0.575,
+      "measurements": [
+        {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "detail_sha256": "d3bb8e98518f7ceab644b28ce03c6ee059f53bfd21cdc84ba0caf55a5f40ecbb",
+          "slack_ns": 0.758
+        },
+        {
+          "check": "hold",
+          "corner": "Slow 900mV 100C Model",
+          "detail_sha256": "ecd5587144e833aa02c72db5f1e01592f8045336aa04ad79331699f5451cfa81",
+          "slack_ns": 1.858
+        },
+        {
+          "check": "setup",
+          "corner": "Slow 900mV 0C Model",
+          "detail_sha256": "46e23a8af4dc8147073f857e58294a594ac2a1036fde274d1636287b829c7d47",
+          "slack_ns": 0.575
+        },
+        {
+          "check": "hold",
+          "corner": "Slow 900mV 0C Model",
+          "detail_sha256": "d521104f623553942eb32240dd346c4ac65882cbeff0570226ea435f6d771a9e",
+          "slack_ns": 1.845
+        },
+        {
+          "check": "setup",
+          "corner": "Fast 900mV 100C Model",
+          "detail_sha256": "13b83e0923c2ccb912e662664501f775ee08301153868c609cdf35f55da87d3e",
+          "slack_ns": 2.352
+        },
+        {
+          "check": "hold",
+          "corner": "Fast 900mV 100C Model",
+          "detail_sha256": "65d6a275913384f50fcaf6a93f02d0d157fcf7569598bc173bc7ac287f4fbbc2",
+          "slack_ns": 0.894
+        },
+        {
+          "check": "setup",
+          "corner": "Fast 900mV 0C Model",
+          "detail_sha256": "88334ea6e19694b8654854a7e410b01f5b34cecf92ccf532edd6d9ec144042eb",
+          "slack_ns": 2.54
+        },
+        {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "detail_sha256": "279f39a3351355093e808f3308f39c55fd520ee847353170509b7e4a86a95516",
+          "slack_ns": 0.728
+        }
+      ],
+      "selected_site": "FF_X11_Y21_N20",
+      "target": "pcie|application|rx_sample[86]"
+    }
+  },
+  "prior_r2_base_id": "26152833f258dbe74afbc19208bc5d4e812deef51815dad3b4dcfb9ec5db1516",
+  "prior_r2_fit_receipt_sha256": "c1ddb685f6d4c122aaefa0b773d0e27db04f2b8da3f0aa0f718d8a02b7c97405",
+  "prior_r2_negative_captures": [
+    {
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.07,
+      "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "target": "pcie|application|rx_sample[146]"
+    },
+    {
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.016,
+      "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "target": "pcie|application|rx_sample[86]"
+    }
+  ],
+  "prior_r2_negative_table_sha256": "148def7be3adf6cc929a6d288e3bd99f258c096a882a5748f0b5fe239f949662",
+  "reserved_codec_rectangles": [
+    [
+      12,
+      12,
+      145,
+      34
+    ],
+    [
+      22,
+      35,
+      145,
+      35
+    ],
+    [
+      12,
+      36,
+      145,
+      39
+    ],
+    [
+      19,
+      40,
+      145,
+      40
+    ],
+    [
+      12,
+      41,
+      145,
+      116
+    ]
+  ],
+  "scope": "R3 exact same-PR, same-device positive donor paths for RX146 and RX86"
+}

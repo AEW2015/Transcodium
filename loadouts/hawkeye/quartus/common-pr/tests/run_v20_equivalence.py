@@ -60,7 +60,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', choices=('v20', 'v20-r2'), default='v20')
+    parser.add_argument('--profile', choices=('v20', 'v20-r2', 'v20-r3'), default='v20')
     parser.add_argument('--shared-repo', type=Path, default=REPOSITORY)
     parser.add_argument('--iverilog', default='iverilog')
     parser.add_argument('--vvp', default='vvp')

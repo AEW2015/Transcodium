@@ -1,7 +1,7 @@
 {
   "bad_asset_rejected_before_output": true,
   "hardware_run": false,
-  "manifest_sha256": "34202da005f9f659a12454c0e157ada6d85e687ffdd99d44b7a9e5f98850714e",
+  "manifest_sha256": "1d3e5a53e62d3d6ae5f5ed8dfcc1a237b88ead5114279cd0a8fe73c6f135f6b9",
   "ordered_source_reconciliation": {
     "v13:hawkeye_prores_av1_fit": {
       "implicit_source_pins_checked": 1,
@@ -525,6 +525,79 @@
         "portable_qsf_sha256": "a0b9703b6945be24557def892467a943d4192ad400a85602af32e3a4cce174b0",
         "relocated_operands": 68,
         "whole_top_stub_lint_sha256": "86ca898cd2372f91e00654bec78133cd6db68a3a2e5799351c896562bb84546a"
+      }
+    }
+  },
+  "v20_r3_portable": {
+    "all_external_vendor_assets_verified": 11,
+    "bad_asset_rejected_before_output": true,
+    "base_id": "99ba55b99dc574cb0f3c1be0fd06de7151e93b24698be064c8d72e22d8299ee1",
+    "donor_ledger_sha256": "f4a4c6d3b65856e2ae546e937a94890e871fb3a99f85dd7a726189f46973ddc0",
+    "geometry_guard_count": 61,
+    "hardware_run": false,
+    "parent_r2_fit_sha256": "c1ddb685f6d4c122aaefa0b773d0e27db04f2b8da3f0aa0f718d8a02b7c97405",
+    "placement_guard_test_sha256": "ed646711ff43f5dd340d1daea5617912b4da1009f56a0481f4222de42622c3e7",
+    "quartus_settings_readback_sha256": "91670b6d903cccac86366df7e92c7843d236ac46cf13b213b71b187f8fa6c2ec",
+    "routed_timing_measured": false,
+    "scope": "Common R3 portable source verification for four Quartus revisions",
+    "source_equivalence_sha256": "cb74bfaf8d4b9f066dccc6d5f60a69d02984f151eae4d316ec4f3ef2715a02a0",
+    "source_seal_sha256": "a32b144fc703903d387f4d63d6ba5a205f4c2a0d3e3fa78e02ad4a74eee40a67",
+    "static_imported": false,
+    "unchanged_prior_materializations": [
+      "v13",
+      "v14",
+      "v14-p10",
+      "v15",
+      "v15-p10",
+      "v16",
+      "v16-p10",
+      "v17",
+      "v17-p10",
+      "v18",
+      "v18-p10",
+      "v19",
+      "v19-p10",
+      "v20",
+      "v20-p10",
+      "v20-r2",
+      "v20-r2-p10"
+    ],
+    "verified_revisions": {
+      "hawkeye_prores_av1_fit": {
+        "matching_file_operands": 91,
+        "ordered_qsf_lines": 552,
+        "original_direct_pins": 93,
+        "original_qsf_sha256": "c2e6b3feede74c4f682885d246332ad39b1c9653252c21e41e7d324b6dad038c",
+        "portable_qsf_sha256": "85c669780523f13d430268ceccd953741d32ffd84f2ff291c4584582ee8194e0",
+        "relocated_operands": 68,
+        "whole_top_stub_lint_sha256": "5443395578ac350e843e8340d4ce71da51d822ab9bf87094d1758cc4de08dc99"
+      },
+      "hevc_av1_1440_impl": {
+        "matching_file_operands": 70,
+        "ordered_qsf_lines": 532,
+        "original_direct_pins": 74,
+        "original_qsf_sha256": "faac91a59adc4b5afa2941b72d3e4d0993ba77123c9b3b4e15eeca93588c9b60",
+        "portable_qsf_sha256": "92e98f412fb1a952ba2dc60928c978d76d3f22c9812f07227e4d0082d35ac776",
+        "relocated_operands": 29,
+        "whole_top_stub_lint_sha256": "e76add57bb2b0a97aab7b62622e641c2141bb8b945964e364895e3e725ec5868"
+      },
+      "hevc_av1_impl": {
+        "matching_file_operands": 70,
+        "ordered_qsf_lines": 532,
+        "original_direct_pins": 73,
+        "original_qsf_sha256": "47afcfe30fcfa37f099fff29639999f3fb8947a8ddbab966a30ba591108a59f6",
+        "portable_qsf_sha256": "5e4e82967ad3c3f06b1e3ffbc02b3eb372e4f6ee4f1c379e8ff44fb84248bd69",
+        "relocated_operands": 54,
+        "whole_top_stub_lint_sha256": "d7419f7ae1660ca6de8d060b6e908823f5b08933bf732895e74380a54c6bb67f"
+      },
+      "prores_av1_impl": {
+        "matching_file_operands": 91,
+        "ordered_qsf_lines": 552,
+        "original_direct_pins": 93,
+        "original_qsf_sha256": "5036bea38f13c9baae46152996ed80357e8cf5bb063026e6729c935f4db804b3",
+        "portable_qsf_sha256": "a6f9192be97ef85f84232c38434f90bfb3bcce705302b5136abea4dcce2ea068",
+        "relocated_operands": 68,
+        "whole_top_stub_lint_sha256": "c558c69ec7f9b19033615fdceaee28090c0c12f03b6ae17997529fa9ba4eba3b"
       }
     }
   }

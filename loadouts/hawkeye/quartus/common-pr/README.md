@@ -13,6 +13,7 @@ These source profiles target HawkEye PCB 5B23 with Arria 10 FPGA `10AX048E4F29E3
 | `v19` | `152274a0cf28238b2e60ee70a62c9dc3aea4aacefd046ee86d838989513686c1` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 | `v20` | `0523c1e6e6525c8cb3cd1341d70d872d705f20baf93264026e8dc91afb1c3b7c` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 | `v20-r2` | `26152833f258dbe74afbc19208bc5d4e812deef51815dad3b4dcfb9ec5db1516` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
+| `v20-r3` | `99ba55b99dc574cb0f3c1be0fd06de7151e93b24698be064c8d72e22d8299ee1` | Static base, 1080p ProRes → AV1, 1080p HEVC → AV1, optional 1440p HEVC → AV1 |
 
 The Quartus revisions are `hawkeye_prores_av1_fit`, `prores_av1_impl`, `hevc_av1_impl` and `hevc_av1_1440_impl`. V13 registers all four. The default V14 through V20 projects register the static base and both 1080p implementations. `--geometry-1440` adds the matching 1440p implementation. All seven optional 1440p implementations have been materialized and linted. The V15 base assembled with −0.225 ns worst setup slack. The V16 source stages the Bank A raster token and moves PCIe captures at bits 145 and 154. The V17 source narrows ProRes LEVEL feedback and places eleven PCIe RX capture registers. The V18 source updates four PCIe capture positions and preserves the V17 data path and SDC. V19 isolates the Bank A PIO read payload register from host admission and updates four PCIe captures. V20 updates seven PCIe capture locations and preserves the V19 Bank A reply logic and timing constraints. A timing-qualified base and its newly exported static QDB and masks are required before assembling matched partial images. [V13 fit receipt](../../../../benchmarks/hawkeye/pr-common-v13-fit.json) · [V14 fit receipt](../../../../benchmarks/hawkeye/pr-common-v14-fit.json) · [V15 fit receipt](../../../../benchmarks/hawkeye/pr-common-v15-fit.json) · [V16 source audit](../../../../benchmarks/hawkeye/pr-common-v16-source-audit.json)
 
@@ -144,4 +145,26 @@ The routed timing and live PR gates remain open. [V20 R2 donor ledger](v20-r2/do
 python3 tests/check_v20_r2_placement.py
 python3 tests/check_geometry_profile.py "$ASSETS" --profile v20-r2
 python3 tests/run_v20_equivalence.py --profile v20-r2
+```
+
+## V20 R3 PCIe placement follow-up
+
+R2 assembled, exported the static partition and passed its clock and CDC
+checks. PCIe setup fell short by 0.070 ns at RX146 and 0.016 ns at RX86.
+[List of routed paths and checks](../../../../benchmarks/hawkeye/pr-common-v20-r2-fit.json)
+
+V20 R3 pins RX146 at `FF_X11_Y16_N59` and moves RX86 to `FF_X11_Y21_N20`.
+Both locations have positive setup and hold witnesses at all four operating
+conditions in earlier Common PR builds. They are outside the reserved codec
+region. Each R3 template preserves all other assignments and the complete
+clock and CDC constraints. The static base has a new identity. Its routing
+and its own static export must qualify before building or loading matched
+partial images. [R3 donor evidence](v20-r3/donor-ledger.json)
+
+```sh
+python3 prepare.py v20-r3 "$ASSETS" "$V20_R3_BUILD"
+python3 prepare.py v20-r3 "$ASSETS" "$V20_R3_P10_BUILD" --geometry-1440
+python3 tests/check_v20_r3_placement.py
+python3 tests/check_geometry_profile.py "$ASSETS" --profile v20-r3
+python3 tests/run_v20_equivalence.py --profile v20-r3
 ```
