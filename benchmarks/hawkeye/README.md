@@ -227,6 +227,10 @@ Six distinct UHD camera pictures returned **33,350,988 exact HEVC I_PCM bytes** 
 
 The serial stages give **0.256 fps**. Fetching each 5.56 MB access unit was the longest stage. The mean fenced interval corresponds to **8.02 fps**. TimeQuest reported −4.580 ns worst setup and −1.051 ns worst hold.
 
+## ProRes to AVC at 1440p on HawkEye
+
+The first BAR0 replay reported `0xb2` before producing the first AVC picture. The lane encodes the UHD ProRes surface writer's `0xf2` write-response fault as `0xb2`. The same input packet passed in the fitted ProRes to HEVC image. The two projects use identical ProRes and PCM RTL files, with separate top and persona configurations. The failing image missed setup by **2.547 ns** on the Bank A write-response path and **3.224 ns** on the Bank A write-data path to the PHY. The campaign restored the starting clocks, native SRAM image and farm PCIe state. [First 1440p ProRes to AVC attempt](physical-prores-avc-1440-first-attempt.json)
+
 ## Native UHD ProRes to AV1 on HawkEye
 
 The full-resolution ProRes image replayed six distinct UHD camera packets to **3840 × 2160 AV1**. The board returned all 37,818 expected bytes. The matched AV1 stream reconstructed to the same I420 SHA-256 with dav1d and libaom. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [UHD per-picture BAR0 receipt](physical-prores-av1-uhd-bar0.json)
