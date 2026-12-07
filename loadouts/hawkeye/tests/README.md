@@ -16,6 +16,7 @@ Add `--assets "$ASSETS"` and provide Verilator to run the exact fitted P1 PIO-of
 | 1080p HEVC → AVC and HEVC native models | [Registered Bank A row replay](hevc-pcm-native-replay/README.md) | Exact 24-picture PCM outputs, matched DDR and PCIe timing boundaries, and stock decode against pinned local PCM oracles |
 | ProRes → AVC native model | [Mixed-camera and fault replays](p3-native-replay/README.md) | Byte-exact mixed outputs and same-slot recovery with locally supplied, checked camera fixtures |
 | AVC → AV1 camera replay | [Local camera model runner](run_avc_camera_replay.py) | Twelve distinct 1080p AVC I_PCM inputs derived from camera video, exact AV1 model comparison and decoded quality |
+| P2 BAR staged-read experiment | [Directed completion test](p2-bar-read-stage/README.md) | Full completion payload and framing, posted-write cycle order, malformed requests and transmitter backpressure |
 | Common PR static shell | [V13–V18 source builds and SG, BAR and ProRes comparisons](../quartus/common-pr/README.md) | Preserved per-revision inputs, 18,150 V17 capture comparison cycles and 145 checked ProRes vectors |
 | Common PR 1440p HEVC to AV1 | [V14–V18 persona 10 source materialization and test](../quartus/common-pr/README.md#materialize-a-source-project) | 11 vendor asset hashes and the 1440p route, CABAC include and AV1 ROM pins |
 | Physical JTAG and serial BAR0 | [Portable board replay](board/README.md) | Explicit endpoint and image selection, exact encoded receipts, board lock and optional SRAM restoration |

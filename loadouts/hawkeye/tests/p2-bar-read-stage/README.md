@@ -1,0 +1,20 @@
+# Native P2 BAR read timing experiment
+
+The ac8c2b63 routed build measures −0.144 ns from `pcie|application|rx_sample[29]` to `completion_data[31]` on the 250 MHz native PCIe fabric clock. The path has seven logic levels and 4.257 ns of data delay. The report traces it through two H2C upload BAR decode levels, a PIO mailbox decode, and the application completion payload mux. RX29 is the TLP format bit that selects the 3-DW or 4-DW offset. RX66 is offset bit 2 for 3-DW requests and participates in both the alignment guard and register decode. Nearby paths miss into completion bits 4, 21, and 25. The separately placed receive-valid input meets setup and hold. [Routed evidence](../../../../benchmarks/hawkeye/hevc-av1-1080-native-rx29-valid-placement-fit.json)
+
+The experiment registers the decoded read address, requester ID, and tag after the existing HIP capture. It captures the selected 32-bit register value on the following cycle and retains the completion under backpressure. Posted writes keep the existing address, payload, qualifiers, and commit cycle. The read incurs one extra PCIe fabric cycle, 4 ns, when the transmitter is ready. The fixed host profile issues one outstanding non-posted BAR read at a time. The read stage can advance and refill on one edge when the prior completion issues.
+
+Prepare the `hevc-av1-1080p-native-lease-address-v6-aw-link-residual-placement-rx29-valid` project using the regular Quartus recipe. Run the test with Python 3.8+ and Icarus Verilog. The runner pins the exact mailbox and native scatter writer RTL, derives the prototype in the new output directory, and runs the original and candidate against the same directed traffic. [Quartus recipes](../../quartus/README.md)
+
+```sh
+python3 stage_leaf.py "$P2_PREPARED_PROJECT" "$OUTPUT_DIRECTORY"
+```
+
+The test compares all 256 bits and framing for 12 completions and checks two exact-cycle posted writes. It covers 3-DW and 4-DW formats, seven malformed requests, read/write adjacency in both orders, adjacent reads, stable completion data with TX stalled, link loss, reset, and config-invalid writes. The downstream register data in this test comes from a small model. The experiment has no registered hardware profile.
+
+## Integration and timing checks
+
+- Carry a dedicated read address to the legacy wrapper, H2C and C2H BAR readers, and the PIO mailbox. Keep the write address on the posted path. In `hawkeye_payload_fit.svh` select bulk versus PIO from the read address and use the H2C/C2H read decode in `hawkeye_payload_transport.sv`. The register-write selects, C2H ACK, command issue, and native completion receive retain their current qualifiers.
+- Check the actual BAR0 address ranges, holes, alignment, byte enables and status snapshot ordering. A following posted write can execute on the edge that the older read captures its data. Check that its new value becomes visible to the subsequent read. Check config loss and reset while each stage holds a request or completion. Check completion stability and re-arbitration with scatter and native read/write TLPs stalled mid-packet.
+- Run the 24-picture native model with the existing two decoder oracles. Compare encoded bytes, tag/order, fence and retirement, malformed completion quarantine, and the 50 ms deadline. Report BAR request-to-completion cycle deltas and measured cadence for the new scheduling path.
+- Fit the joined candidate and report four-corner setup and hold from the raw RX capture to the read-stage registers and from the read-stage registers to every completion bit. The PCIe direct-input audit should also include the vendor speed captures and the application endpoints that regressed in ac8c2b63.

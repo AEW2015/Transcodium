@@ -23,6 +23,8 @@ COMMON_PINS = {"ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a
                "arria10_pr_avmm_bfm.sv": "5a8e2cc16b4d28e0cddbd5ee04dc74cd7a98c60e386ab6d9af61faff3d8b786c"}
 ROW_PIN = "d15583d00eea28ced947a954f78e5ee64673c55665fe7f20459a9d72e4d6a958"
 P8_VARIANTS = {
+    "verify-response": ("921bc26a6e6922ca9376fec07b70ab7474cfa5a02893db31edd4ea1ec6794105",
+                        "de6807a2604215c18fcf59b41f53997f48601abbb2a57040647972cdddb02aec"),
     "band-base-c2h-validation": ("ddf1beb61c80b0f250be6f7f572075a291bac81193b92d28ab3e0dd5ded9e74d",
                                   "de6807a2604215c18fcf59b41f53997f48601abbb2a57040647972cdddb02aec"),
     "ar-lookahead": ("5958dbe6146ec669f5b2a9718add54c86b26a0de80b6f537a960dfc6e002104e",
@@ -40,7 +42,7 @@ P9_VARIANTS = {
     "octet-read": ("60a0061168f41f74764e24192eda586058c2f4470d809ae389e0076968b4d5cb",
                    "dec43f22ec4a2b552be8fb08ab9b6c98e07b5eae9f009a66122ab7ce40a9e1f0"),
 }
-BANK_B_VARIANTS = {"octet-read", "explicit-m20k", "ar-lookahead", "band-base-c2h-validation"}
+BANK_B_VARIANTS = {"octet-read", "explicit-m20k", "ar-lookahead", "band-base-c2h-validation", "verify-response"}
 BANK_B_PROBE_PIN = "4d37f0014d7e2283ad10279e136c7fe8ed3e0889d1f726a7ae41e8593e7e0ce7"
 BANK_B_MARKER = "NATIVE_P{persona}_INACTIVE_BANK_PASS pio_read=1 pio_write=1 h2c=7 c2h=7"
 I420_SHA = "de543fc514c039e090542f15bb4b45b41aeddeb3ef6f9924c0e2aabdb9da84e0"
@@ -130,7 +132,7 @@ def fixture(route, oracles):
 
 
 def explicit_ram_model(variant):
-    if variant in {"explicit-m20k", "ar-lookahead", "band-base-c2h-validation"}:
+    if variant in {"explicit-m20k", "ar-lookahead", "band-base-c2h-validation", "verify-response"}:
         return [checked(HERE / "rtl/altsyncram_row_model.sv",
                         "bc63fa5b9b114b6b28dff9ba1f64e675fddf23d24d758216d0ae09b0e11460e6")]
     return []
