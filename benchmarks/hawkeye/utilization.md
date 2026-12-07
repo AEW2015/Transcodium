@@ -36,6 +36,7 @@ The instrumented trace ran on the board. The fitted native DMA candidates and th
 | [1080p ProRes → AV1 with PCIe link capture placement and PIO register cuts](prores-av1-1080-native-link-pio-v2-fit.json) | 69,264 (37.7%) | 229 (16.0%) | 129 (9.4%) |
 | [1080p ProRes → AV1 with split BAR completion and write-ID capture](prores-av1-1080-native-bar-write-id-v3-fit.json) | 69,297 (37.7%) | 229 (16.0%) | 129 (9.4%) |
 | [1080p ProRes → AV1 with DDR readback comparison capture](prores-av1-1080-native-readback-verify-v4-fit.json) | 69,376 (37.8%) | 229 (16.0%) | 129 (9.4%) |
+| [1080p ProRes → AV1 with write admission checks and the eight-bit LEVEL lookup](prores-av1-1080-native-write-admission-v5-fit.json) | 69,323 (37.8%) | 229 (16.0%) | 129 (9.4%) |
 | [1080p ProRes → AVC native DMA](prores-avc-1080-native-combined-fit.json) | 71,391 (38.9%) | 217 (15.2%) | 128 (9.4%) |
 | [1080p HEVC → AV1 native DMA](hevc-av1-1080-native-early-w-h2c-phy-fit.json) | 13,337 (7.3%) | 197 (13.8%) | 2 (0.1%) |
 | [1080p HEVC → AV1 with registered lease retirement and Bank A address check](hevc-av1-1080-native-lease-address-fit.json) | 13,331 (7.3%) | 197 (13.8%) | 2 (0.1%) |
