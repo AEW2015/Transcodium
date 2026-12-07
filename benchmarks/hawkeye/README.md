@@ -65,6 +65,8 @@ The sum of the serial stages gives **24.15 fps** on the small synthetic access u
 
 An extended run on the same image exercised eight distinct source pictures in 24 UHD I/P/P access units. The board returned **41,320 exact AV1 bytes**, and the matched AV1 stream reconstructed identically in dav1d and libaom. Submission to fence was **37.391–40.166 ms**, and the serial stages gave **24.591 fps**. The original clocks, SRAM image and PCIe state were restored. [Extended 1080p BAR0 receipt](physical-hevc-av1-1080-24-bar0.json)
 
+Increasing the surface-write credit limit and the native Bank A write batch to 16 reduced the worst modeled fence time from **59.129 to 29.742 ms** with the same 24 pictures. Every modeled fence completed within 31.25 ms, and the encoded bytes and independently decoded pixels matched the board baseline. The model uses 300 ns read return and 80 ns write visibility at 125 MHz codec and 200 MHz DDR clocks. The hardware pacing gate includes host upload and output fetch. [Matched HEVC memory-batch model](hevc-av1-1080-write-credits-rtl.json)
+
 ## AVC to AV1 flat-image replay
 
 The banked-memory AVC image accepted seven distinct native 1080p Constrained Baseline I_PCM IDRs and returned all 27,225 expected 1080p AV1 bytes through PCIe Gen3 ×8 BAR0. The byte-exact oracle decoded to the same visible I420 pixels with dav1d and libaom. The campaign verified restoration of the clocks, SRAM image and farm PCIe state. [Per-picture AVC receipt](physical-avc-av1-bar0.json)
@@ -76,6 +78,8 @@ The banked-memory AVC image accepted seven distinct native 1080p Constrained Bas
 | Output fetch and release | 0.250–2.643 ms | 2.286 ms |
 
 The measured serial stages give **0.521 fps**. The roughly 3.15 MB AVC access units need about 101 MB/s of H2C payload at the 32 fps release schedule. The fenced interval also exceeds 31.25 ms in this run. Bulk ingress and codec overlap both need hardware qualification. TimeQuest reported worst setup and hold slack of −2.509 ns and −1.044 ns.
+
+Holding two decoded bands in flight and allowing two outstanding input reads reduced the worst modeled fence time from **41.076 to 34.400 ms** across the same seven distinct AVC pictures. All four matched variants produced the same exact bytes and decoded pixels, and the two malformed-input checks retained their expected outcomes. [Matched AVC overlap model](avc-av1-1080-overlap-rtl.json)
 
 ## Retimed ProRes replay
 
@@ -111,6 +115,8 @@ The first HEVC-input images accepted the same 1,945-byte access unit that passed
 ## Native payload fit
 
 Quartus routed and assembled two fenced PCIe payload candidates. The first missed 250 MHz PCIe setup by **2.031 ns** from the H2C byte counter to the asynchronous write FIFO. Registering the H2C write reduced that miss to **1.427 ns**. The worst PCIe path now runs from the host source address to completion payload storage. The retime also reported −1.531 ns on Bank A setup and +0.015 ns worst hold. Physical bulk transfer testing requires a timing-qualified image. [First fit](native-payload-fit.json) · [Retimed fit](native-payload-retimed-fit.json)
+
+The next assembled candidate moved the worst PCIe path to the completion address check and reduced the PCIe setup miss to **1.234 ns**. Bank A setup was −1.206 ns, codec setup was −0.278 ns and Bank B setup was −0.021 ns. Worst hold was +0.014 ns. The physical DMA test remains open. [Latest routed payload fit](native-payload-v9-fit.json)
 
 The two-slot host scheduler passed 19,200 exact pictures in a deterministic transport mock at 32 fps. The mock reached 31.9998 fps between the first and last completion, with zero misses at a 50 ms playout budget and a peak backlog of two. Injected stale tags, timeouts and corrupt data prevented release. The trace records modeled stage times. The integrated hardware run remains open. [Paced host mock](native-duplex-paced-mock.json)
 
