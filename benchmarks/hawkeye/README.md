@@ -93,6 +93,8 @@ The V15 routed base assembled. The targeted Bank A write-address and PCIe host-p
 
 The V16 routed base assembled with **+0.400 ns** setup in Bank A. The registered raster path and both moved PCIe captures passed all four corners. All 37 PR request paths passed, with **+17.613 ns** setup and **+0.778 ns** hold minimums. Setup still missed by **0.277 ns** at a PCIe receive capture and **0.043 ns** in a ProRes entropy worker. Hold, recovery, removal and minimum pulse width passed. [V16 routed fit and named timing audits](pr-common-v16-fit.json)
 
+The V17 routed base assembled and the setup minima were **+0.305 ns** for the codec and **+0.025 ns** for Bank A. All 11 updated PCIe captures and all 37 PR request paths passed their named audits. Four PCIe captures still missed setup, with worst slack of **−0.078 ns**. V18 moves those four captures to positions with positive four-corner timing from prior routes and preserves the V17 logic and timing constraints. [V17 routed fit](pr-common-v17-fit.json) · [V18 source and placement audit](pr-common-v18-source-audit.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
