@@ -36,6 +36,10 @@ The next common base assembled and exported its static partition with **−0.702
 
 Pipelining Bank B read returns reduced its total negative setup slack from **−169.297 ns to −38.218 ns**. The fourth base assembled and exported a fresh static QDB. The worst path still missed by **0.653 ns**, from the Bank B return memory to the host response error register. PCIe missed by **0.360 ns**, and codec setup missed by **0.153 ns**. Hold, recovery, removal and pulse-width checks passed. Live switching remains open. [Fourth common base fit](pr-common-v4-fit.json)
 
+The fifth common base cleared the reported Bank A core and codec setup violations. Its remaining setup paths missed by **1.705 ns** from the Bank B address memory to the PHY byte enables, **0.440 ns** from the PCIe hard IP to the fabric TX-ready register, and **0.075 ns** into the Bank A PHY. Hold, recovery, removal and pulse-width checks passed. Its static QDB was exported and the base awaits timing closure before the on-board switches. [Fifth common base fit](pr-common-v5-fit.json)
+
+The sixth source revision moves Bank B byte-lane selection into the admitted command, registers Bank A native commands, and directs fitter placement around the PCIe hard IP. The matched RTL test verified 82 native memory commands, 46 write responses, six read responses, and a masked upper-half error. The base and both persona source revisions passed whole-top lint. [Sixth common base source and checks](pr-common-v6-source-model.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
@@ -160,6 +164,8 @@ The compact PCM host mock compared every captured byte against the six-picture A
 
 A separate one-slot native C2H RTL test delivered a preloaded **3,149,811-byte** ProRes to AVC output in **10.600 ms** from GO to the ordered marker. The compact host verifier compared the complete payload and guards before issuing the modeled BAR acknowledgement and releasing the codec lease. Injecting corruption near the tail left both reservations held with zero success records. The result covers output transport and retirement in simulation. [Native C2H retirement receipt](native-pcm-c2h-retirement-rtl.json)
 
+The two-slot 1080p ProRes → AVC candidate kept decoded and encoded buffers disjoint and transferred **3,149,811 bytes** through each modeled native C2H slot in **10.335 ms**. The joined RTL replay matched all 12 outputs in each fixture. Held-out pictures reached **31.994 fps**, with a peak backlog of two and no 50 ms deadline misses. High-detail pictures reached **31.918 fps**, with **12 of 12** exceeding 50 ms. The kernel module compiled on the farm, and the compact verifier checked a synthetic 19,200-picture journal and retained one complete group in **20.7 MB**. The DMA image and the pace figures await physical qualification. [Two-slot PCM model and host evidence](prores-avc-1080-native-duplex-rtl.json)
+
 ## Two-slot ProRes to AV1 pacing model
 
 The four-worker 1080p model replayed 12 exact held-out frames on a 32 fps schedule. At modeled 125 MHz codec and 200 MHz DDR clocks, the first-to-last completion rate was **31.994 fps**. All 12 met a 50 ms deadline. The replay checked concurrent upload and codec work, submission during an existing output lease, and rejection of stale releases. It used bounded DDR upload service and an immediate checked fetch followed by a 25 ms output lease. PCIe calibration and physical pacing remain open. [Two-slot model receipt](prores-av1-two-slot-rtl.json)
@@ -269,7 +275,13 @@ The serial stages give **0.150 fps**. The mean fenced interval corresponds to **
 
 ## HEVC to AVC at 1440p on HawkEye
 
-The first UHD HEVC access unit reached a successful AVC output fence in **138 ms** through JTAG. The board reported the expected **5,558,451-byte** output length. Its first 64 bytes matched the oracle. Both SFP+ links passed 50 samples, and the bench restored the original clocks, SRAM image and farm PCIe state. The complete encoded stream and host-inclusive throughput await the BAR0 replay. [First 1440p JTAG diagnostic](physical-hevc-avc-1440-prefix-jtag.json)
+The first UHD HEVC access unit reached a successful AVC output fence in **138 ms** through JTAG. The board reported the expected **5,558,451-byte** output length. Its first 64 bytes matched the oracle. Both SFP+ links passed 50 samples, and the bench restored the original clocks, SRAM image and farm PCIe state. [First 1440p JTAG diagnostic](physical-hevc-avc-1440-prefix-jtag.json)
+
+The full BAR0 replay scaled six distinct UHD Main pictures in 18 I/P/P access units and returned **100,052,118 exact AVC bytes**. FFmpeg verified the 1440p I420 reconstruction. Mean upload, fenced service and fetch took **1.232 ms**, **132.577 ms** and **3,248.735 ms**, for **0.296 fps** across the serial stages. [1440p per-picture BAR0 receipt](physical-hevc-avc-1440-bar0.json)
+
+## HEVC to HEVC at 1440p on HawkEye
+
+The same 18 UHD HEVC access units returned **100,052,964 exact HEVC bytes** through BAR0. FFmpeg and libde265 produced the expected 1440p I420 hash. Mean upload, fenced service and fetch took **1.240 ms**, **132.573 ms** and **3,268.244 ms**, for **0.294 fps** across the serial stages. Both SFP+ links passed all 50 samples in each HEVC route. Their shared campaign restored the original clock profile and native SRAM, returned 30 Gen3 ×8 link samples, and verified unchanged farm PCIe state. [1440p per-picture BAR0 receipt](physical-hevc-hevc-1440-bar0.json)
 
 ## Native UHD ProRes to AV1 on HawkEye
 
