@@ -12,7 +12,7 @@ import shutil
 RECIPE = Path(__file__).resolve().with_name("prores-hevc-1080p")
 AVC_PROFILE = "prores-avc-1080p"
 PROFILES = (RECIPE.name, AVC_PROFILE, "prores-av1-1080p", "hevc-av1-1080p",
-            "avc-av1-1080p", "avc-avc-1080p", "avc-hevc-1080p")
+            "avc-av1-1080p", "avc-avc-1080p", "avc-hevc-1080p", "hevc-av1-1080p-credits16")
 ASSET = re.compile(r"@([a-zA-Z0-9_]+)@")
 
 

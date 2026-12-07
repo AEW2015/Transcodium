@@ -2,6 +2,8 @@
 
 Seven 1080p diagnostic projects exercised on HawkEye PCB 5B23 share the host mailbox, DDR adapters and board support. The manifests pin the common sources, route-specific RTL, external Quartus assets and original fitted image for each route. [ProRes to HEVC manifest](prores-hevc-1080p/manifest.json) · [ProRes to AVC manifest](prores-avc-1080p/manifest.json) · [ProRes to AV1 manifest](prores-av1-1080p/manifest.json) · [HEVC to AV1 manifest](hevc-av1-1080p/manifest.json) · [AVC to AV1 manifest](avc-av1-1080p/manifest.json) · [AVC to AVC manifest](avc-avc-1080p/manifest.json) · [AVC to HEVC manifest](avc-hevc-1080p/manifest.json)
 
+The 16-credit HEVC to AV1 profile reproduces the project used for the 40.90 fps short BAR0 replay. It shares the baseline source set and assignment order and changes the top-level base identity, Bank A write batch and decoder surface write credits. [16-credit manifest](hevc-av1-1080p-credits16/manifest.json) · [Board receipt](../../../benchmarks/hawkeye/physical-hevc-av1-1080-credits16-bar0.json)
+
 Generate the board support projects with Quartus Prime Pro 26.3 build 114 and the pinned HawkEye submodule.
 
 ```sh
@@ -28,6 +30,7 @@ python3 prepare.py "$ASSET_DIRECTORY" "$HEVC_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-avc-1080p "$ASSET_DIRECTORY" "$AVC_BUILD_DIRECTORY"
 python3 prepare.py --profile prores-av1-1080p "$ASSET_DIRECTORY" "$PRORES_AV1_BUILD_DIRECTORY"
 python3 prepare.py --profile hevc-av1-1080p "$ASSET_DIRECTORY" "$HEVC_AV1_BUILD_DIRECTORY"
+python3 prepare.py --profile hevc-av1-1080p-credits16 "$ASSET_DIRECTORY" "$HEVC_AV1_CREDITS16_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-av1-1080p "$ASSET_DIRECTORY" "$AVC_AV1_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-avc-1080p "$ASSET_DIRECTORY" "$AVC_AVC_BUILD_DIRECTORY"
 python3 prepare.py --profile avc-hevc-1080p "$ASSET_DIRECTORY" "$AVC_HEVC_BUILD_DIRECTORY"
@@ -37,7 +40,7 @@ cd "$AVC_BUILD_DIRECTORY"
 quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit
 ```
 
-All seven relocated source trees passed board-top elaboration and matched the original assignment order. Direct input hashes match the physical archives except for one AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. AVC to HEVC uses the same relative paths and includes the active ROMs. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
+All eight relocated source trees passed board-top elaboration and matched the original assignment order. Direct input hashes match the physical archives except for one AVC to AVC source. That source uses project-relative literals for two ROMs in the disabled HEVC generate branch, and its manifest records both hashes. AVC to HEVC uses the same relative paths and includes the active ROMs. The ProRes to AVC recipe carries two inactive HEVC ROM files from the common source manifest.
 
 | Original fitted image | Exact outputs | Worst setup slack | Worst hold slack |
 | --- | ---: | ---: | ---: |
@@ -45,6 +48,7 @@ All seven relocated source trees passed board-top elaboration and matched the or
 | [ProRes to AVC I_PCM](../../../benchmarks/hawkeye/physical-prores-avc-bar0.json) | 6 | −2.648 ns | −1.029 ns |
 | [ProRes to AV1](../../../benchmarks/hawkeye/physical-retimed-bar0.json) | 6 | −0.814 ns | +0.015 ns |
 | [HEVC to AV1](../../../benchmarks/hawkeye/physical-hevc-av1-1080-24-bar0.json) | 24 | −1.995 ns | −1.048 ns |
+| [HEVC to AV1 with 16 write credits](../../../benchmarks/hawkeye/physical-hevc-av1-1080-credits16-bar0.json) | 24 | −2.452 ns | −1.045 ns |
 | [AVC to AV1](../../../benchmarks/hawkeye/physical-avc-av1-bar0.json) | 7 | −2.509 ns | −1.044 ns |
 | [AVC to AVC I_PCM](../../../benchmarks/hawkeye/physical-avc-avc-bar0.json) | 6 | −2.850 ns | −1.063 ns |
 | [AVC to HEVC I_PCM](../../../benchmarks/hawkeye/physical-avc-hevc-bar0.json) | 6 | −3.039 ns | −1.057 ns |
