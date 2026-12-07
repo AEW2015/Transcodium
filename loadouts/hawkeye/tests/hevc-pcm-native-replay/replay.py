@@ -28,8 +28,12 @@ P8_VARIANTS = {
     "octet-read": ("75170877ada9f1ab5ba5c1c2dc5662a381e3f0488bd430dd10b95a7c40244d33",
                    "dec43f22ec4a2b552be8fb08ab9b6c98e07b5eae9f009a66122ab7ce40a9e1f0"),
 }
+P9_VARIANTS = {
+    "octet-read": ("60a0061168f41f74764e24192eda586058c2f4470d809ae389e0076968b4d5cb",
+                   "dec43f22ec4a2b552be8fb08ab9b6c98e07b5eae9f009a66122ab7ce40a9e1f0"),
+}
 BANK_B_PROBE_PIN = "4d37f0014d7e2283ad10279e136c7fe8ed3e0889d1f726a7ae41e8593e7e0ce7"
-BANK_B_MARKER = "NATIVE_P8_INACTIVE_BANK_PASS pio_read=1 pio_write=1 h2c=7 c2h=7"
+BANK_B_MARKER = "NATIVE_P{persona}_INACTIVE_BANK_PASS pio_read=1 pio_write=1 h2c=7 c2h=7"
 I420_SHA = "de543fc514c039e090542f15bb4b45b41aeddeb3ef6f9924c0e2aabdb9da84e0"
 COUNT = 24
 RATE = 32
@@ -60,8 +64,9 @@ def relevant_assignments(text):
 def identity(route, variant):
     if variant == "row-register":
         return BASES[route][1], ROW_PIN
-    require(route == "avc", "synchronous row-memory variants require the AVC output route")
-    return P8_VARIANTS[variant]
+    variants = P8_VARIANTS if route == "avc" else P9_VARIANTS
+    require(variant in variants, f"{variant} is unavailable for {route} output")
+    return variants[variant]
 
 
 def check_project(project, recipes, route, variant="row-register"):
@@ -142,7 +147,9 @@ def prepare_model(output, route, oracles, rows, variant="row-register"):
     if variant == "octet-read":
         probe = checked(HERE / "rtl/bank_b_probe.svh", BANK_B_PROBE_PIN).read_text()
         anchor = "        posts_before = payload_posts;\n        reads_before = read_requests;\n"
-        require(source.count(anchor) == 1, "fixed native bench fault anchor differs")
+        marker = BANK_B_MARKER.format(persona=8)
+        require(source.count(anchor) == 1 and probe.count(marker) == 1, "fixed native probe anchor differs")
+        probe = probe.replace(marker, BANK_B_MARKER.format(persona=persona))
         source = source.replace(anchor, probe + "\n" + anchor)
     (output / "board_tb.sv").write_text(source)
     return staged
@@ -153,7 +160,7 @@ def score(transcript, capture, rows, route, ffmpeg, dec265, ldecod=None, variant
     persona, _, extension, fixture_pin = BASES[route]
     base, _ = identity(route, variant)
     if variant == "octet-read":
-        helper.one_match(rf"^{BANK_B_MARKER}$", text)
+        helper.one_match(rf"^{BANK_B_MARKER.format(persona=persona)}$", text)
     helper.one_match(rf"^HEVC_DUPLEX_IDENTIFIED persona={persona} ns=\d+$", text)
     helper.one_match(r"^HAWKEYE_HEVC_NATIVE_DUPLEX_EXACT frames=24 read_tlps=\d+ payload_posts=\d+ transactions=\d+$", text)
     overlap = helper.one_match(r"^PCM_NATIVE_OVERLAP (.+)$", text)

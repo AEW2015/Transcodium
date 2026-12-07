@@ -89,6 +89,8 @@ The native HEVC → AVC row-register image assembled. Setup missed by 3.365 ns o
 
 The synchronous row-memory and mixed-width P8 models each delivered 24 exact pictures at 32.051 modeled fps, with peak backlog two and zero 50 ms misses. They matched the original encoded bytes, both decoders and all transport timestamps. The mixed-width model also isolated inactive Bank B requests from Bank A ownership and fencing. Verify the inferred memory shape, Bank A paths and codec context timing in the fitted candidate. [P8 variant sources, tests and model receipts](../loadouts/hawkeye/tests/hevc-pcm-native-replay/README.md#p8-synchronous-row-memory)
 
+The P9 HEVC → HEVC mixed-width model delivered 24 exact pictures at 32.051 modeled fps. FFmpeg and libde265 matched the frozen reconstruction. Every ingress, fence and output timestamp matched the original model. Peak backlog was two and no picture missed 50 ms. Carry these checks into the P9 fit and paced board capture. [P9 source and model receipt](../loadouts/hawkeye/quartus/hevc-hevc-1080p-native-duplex-octet-read/model-comparison.json)
+
 ### Board playlist and evidence
 
 | Order | Gate | Physical evidence required |

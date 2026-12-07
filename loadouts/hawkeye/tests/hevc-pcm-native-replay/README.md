@@ -54,3 +54,19 @@ The directed reader test uses an independent synthetic I420 oracle. It compares 
 | Mixed-width `75170877…` | 24/24 | 32.051375 | 44.807976 ms | [Matched native replay and inactive Bank B guard](../../quartus/hevc-avc-1080p-native-duplex-octet-read/model-comparison.json) |
 
 Both candidate replays matched the registered-row control's absolute and release-relative timing events, with peak backlog two and zero 50 ms misses. FFmpeg and JM19 matched the same I420 hash. Bank A fencing and the malformed completion quarantine passed. The synchronous memory mapping and the new native transport still need routed timing evidence.
+
+## P9 mixed-width row memory
+
+P9 `octet-read` uses the same checked reader, CABAC initialization and Bank A-only transport as P8. It retains the P9 HEVC encoder and ROMs, the 48 MiB Bank A aperture, 16 Bank A write credits, a 128-byte H2C limit, and four-beat C2H transport. The P9 recipe references the existing source providers and reuses the Bank B refusal and malformed-completion tests.
+
+```sh
+python3 loadouts/hawkeye/quartus/prepare.py "$HAWKEYE_ASSETS" "$SCRATCH/p9-octet" \
+    --profile hevc-hevc-1080p-native-duplex-octet-read
+python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py hevc \
+    "$SCRATCH/p9-octet" "$P9_PCM_ORACLES" "$SCRATCH/p9-octet-model" \
+    --variant octet-read --compare-control "$SCRATCH/p9-model/result.json"
+```
+
+The octet replay delivered 32.051336 modeled fps with 44.730216 ms worst release-to-ACK. FFmpeg and libde265 matched the pinned I420. Absolute and release-relative timing events matched the registered-row P9 control. [Matched P9 replay and inactive Bank B guard](../../quartus/hevc-hevc-1080p-native-duplex-octet-read/model-comparison.json)
+
+The candidate still needs its own RAM inference, routed timing and physical results.
