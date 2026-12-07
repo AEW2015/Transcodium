@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-profile=${1:?Usage: vivado/run.sh hevc|prores wire|route [avc-selftest|prores-reread16|prores-stripe|prores-stripe3|prores-stripe-wide]}
+profile=${1:?Usage: vivado/run.sh hevc|prores wire|route [avc-selftest|prores-reread16|prores-stripe|prores-stripe3|prores-stripe-wide|prores-stripe-dual|prores-stripe-dual-dma|prores-stripe-dual-striped|prores-stripe-four]}
 stage=${2:?Specify wire or route}
 variant=${3:-}
 jobs=${SCU200_VIVADO_JOBS:-1}
@@ -9,7 +9,9 @@ jobs=${SCU200_VIVADO_JOBS:-1}
 [[ $stage == wire || $stage == route ]]
 [[ $# -le 3 && ( -z $variant || $variant == avc-selftest ||
     ( $profile == prores && ( $variant == prores-reread16 || $variant == prores-stripe || $variant == prores-stripe3 ||
-        $variant == prores-stripe-wide ) ) ) ]]
+        $variant == prores-stripe-wide || $variant == prores-stripe-dual ||
+        $variant == prores-stripe-dual-dma || $variant == prores-stripe-dual-striped ||
+        $variant == prores-stripe-four ) ) ) ]]
 [[ $jobs =~ ^[1-9][0-9]*$ ]]
 vivado=$(realpath -e -- "${VIVADO_HOST_PATH:?Set VIVADO_HOST_PATH to Vivado 2026.2}")
 board_xdc=$(realpath -e -- "${SCU200_PCIE_BOARD_XDC:?Set SCU200_PCIE_BOARD_XDC to the authorized Rev B endpoint XDC}")

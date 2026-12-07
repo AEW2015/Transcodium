@@ -10,7 +10,10 @@ if {[llength $original_app] != 1 || [llength $original_top] != 1} {
 }
 lassign $argv profile jobs stage variant
 if {$profile ni {hevc prores} || $stage ni {wire route}} {error "Expected hevc|prores, jobs and wire|route"}
-if {$variant ni {{} avc-selftest} && !($profile eq "prores" && $variant in {prores-reread16 prores-stripe prores-stripe3 prores-stripe-wide})} {
+if {$variant ni {{} avc-selftest} && !($profile eq "prores" && $variant in {
+    prores-reread16 prores-stripe prores-stripe3 prores-stripe-wide
+    prores-stripe-dual prores-stripe-dual-dma prores-stripe-dual-striped prores-stripe-four
+})} {
     error "Unknown shell variant '$variant' for $profile"
 }
 set physical_pcie [get_ips scu200_pcie]
@@ -21,6 +24,11 @@ if {![string match "[file normalize $outputs/project]/*" $physical_xci]} {
 }
 set flr_property CONFIG.PF0_DEV_CAP_FUNCTION_LEVEL_RESET_CAPABLE
 set_property $flr_property true $physical_pcie
+if {$variant in {prores-stripe-dual-dma prores-stripe-dual-striped prores-stripe-four}} {
+    set tag_property CONFIG.axisten_if_enable_client_tag
+    set_property $tag_property true $physical_pcie
+    if {![get_property $tag_property $physical_pcie]} {error "Requester client tags did not apply"}
+}
 generate_target {synthesis simulation} $physical_pcie
 if {![get_property $flr_property $physical_pcie]} {error "PF0 FLR capability did not apply"}
 source $platform/lpddr_interface.tcl
@@ -52,7 +60,7 @@ open_run impl_1
 set images [glob -directory [get_property DIRECTORY [get_runs impl_1]] *.pdi]
 if {[llength $images] != 1} {error "Expected one packaged trial image"}
 set physical_pdi [lindex $images 0]
-if {$variant eq "prores-stripe-wide"} {
+if {$wide} {
     set setup [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
     if {$setup < 0 && $setup >= -0.200} {
         phys_opt_design -directive AggressiveExplore

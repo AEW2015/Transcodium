@@ -440,7 +440,7 @@ module packet_ddr_buffer_tb #(
         if (aw_count != 0) $fatal(1,"Oversized request wrote DDR");
         passed++;
 
-        if (WRITE_BURST_BEATS == 4 && PAGE_OFFSET != 4064) begin
+        if (WRITE_BURST_BEATS > 1 && PAGE_OFFSET != 4064) begin
             begin_packet(161);
             send_word(0);
             if (awvalid) $fatal(1,"Incomplete burst advertised prematurely");

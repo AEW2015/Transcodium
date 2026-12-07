@@ -8,7 +8,8 @@ module prores_word_peek (
     input logic [7:0] codebook,
     output logic word_valid, invalid_word,
     output logic [5:0] word_bits,
-    output logic [30:0] word_code
+    output logic [30:0] word_code,
+    output logic [3:0] small_code
 );
     logic [7:0] nibble_has_one;
     logic [7:0][1:0] nibble_prefix;
@@ -25,6 +26,16 @@ module prores_word_peek (
     wire [31:0] encoded = lookahead >> (6'd32 - length);
     wire [31:0] rice_mask = (32'd1 << rice_order) - 1;
     wire [30:0] exp_code_bias = ((31'(switch_bits) + 1) << rice_order) - (31'd1 << exp_order);
+
+    // Adaptive tables saturate at 15. When the Exp-Golomb suffix is at
+    // least nine bits, the encoded value is at least 512 and the negative
+    // bias has magnitude at most 128. Only smaller prefixes need the sum.
+    wire [9:0] bounded_exp = {1'b0, encoded[8:0]} + 10'(exp_code_bias);
+    wire [8:0] bounded_rice = (9'(prefix) << rice_order) | 9'(encoded & rice_mask);
+    wire exp_wide = 7'(prefix) + 7'(exp_order) > 7'(switch_bits) + 7'd9;
+    assign small_code = !word_valid ? 4'd0 : is_exp ?
+        ((exp_wide || (|bounded_exp[9:4])) ? 4'd15 : bounded_exp[3:0]) :
+        ((|bounded_rice[8:4]) ? 4'd15 : bounded_rice[3:0]);
 
     // Find the first nonzero nibble and the first one within it in parallel.
     for (genvar group = 0; group < 8; group++) begin : leading_nibble

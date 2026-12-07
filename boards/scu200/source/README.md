@@ -1,6 +1,6 @@
 # SCU200 source and tests
 
-This implements two selectable UHD-to-1080p paths with shared PCIe transport, LPDDR packet and surface stores, scaling, and restricted AV1 output. The HEVC path accepts the scoped Main IDR/skip-P subset. The ProRes path uses two entropy lanes and a shared inverse transform for progressive ProRes 422 Standard. Both use one stream with two in-flight jobs.
+The HEVC and ProRes images share PCIe transport, LPDDR, scaling, and restricted AV1 output. The HEVC path handles one stream of the Main IDR/skip-P subset. The ProRes images accept progressive ProRes 422 Standard. The paired variants use two physical pipelines for 2×60 fps or 4×30 fps UHD-to-1080p workloads. Each DMA job contains two compressed pictures and returns both outputs in order.
 
 | Directory | Source |
 | --- | --- |
@@ -32,7 +32,8 @@ docker run --rm --network none --memory 4g --cpus 2 \
 
 | Test | Expected result |
 | --- | --- |
-| Compressed packet store | 222 directed cases across ten configurations covering single-beat and burst reads, stalls, 4 KiB splits, packet tails, malformed responses, and abort drain |
+| Compressed packet store | Directed 1-, 4-, 8- and 16-beat configurations covering stalls, 4 KiB splits, packet tails, malformed responses, and abort drain |
+| Tagged packet reads | Four and eight credits exercise reversed completion order, split and straddled responses, odd tails, and error drain |
 | Packet descriptor scheduler | Two- and three-slot ordered dispatch, fencing and retirement with at most two active codec pictures. The three-slot regression covers prefetch, ring wrap and drain on reset. |
 | HEVC CABAC | 320 segments, 23,569 bins and 16,384 context-initialization checks |
 | ProRes reconstruction | 18,432 ten-bit samples match stock FFmpeg on the generated 144×64 picture. Directed malformed packets are rejected and a clean packet then reconstructs correctly. |
@@ -61,6 +62,12 @@ The experimental `vivado/run.sh prores route prores-reread16` build raises the c
 The `prores-stripe` and `prores-stripe3` variants use the streaming pixel path with two and three ProRes entropy lanes respectively. They retain compressed packets in LPDDR and pass reconstructed rows directly to the AV1 block accumulator. Run `bash tests/run_prores_stripe.sh` for a generated UHD ProRes A/B or supply a prepared ProRes fixture directory. Set `SCU200_STRIPE_LANES=3` to exercise the three-lane candidate. [Streaming experiment and bandwidth budgets](../../../docs/scu200-streaming-prores.md)
 
 Use `vivado/run.sh prores wire prores-stripe-wide` to recreate the four-lane wide-input candidate with parallel IDCT passes and 128-byte host reads. `tests/run_prores_packed_pcie.sh work/fixture` runs the four-picture PCIe simulation with a prepared ProRes fixture and the Vivado simulator. Set `SCU200_PACKED_PCIE_REQUEST_BYTES=256` to reproduce the wider-request simulation. The host capture tool accepts `--pace-fps 60` to replay a reference playlist at 60 submissions per second while preserving its source metadata. [Wide path timing and rate measurements](../../../docs/scu200-streaming-prores.md#design-a-60-fps-datapath)
+
+The `prores-stripe-dual` diagnostic uses two codec contexts and the existing PCIe queue. Pass two prepared fixtures to `tests/run_prores_packed_pcie.sh` to verify independent AV1 references through alternating packets and reused DMA descriptors. [Dual-stream build and replay](../../../docs/scu200-streaming-prores.md#alternating-stream-board-diagnostic)
+
+The `prores-stripe-dual-striped` build uses four concurrent tagged 128-byte PCIe reads and delivers each paired submission to two decoder FIFOs. Run `vivado/run.sh prores route prores-stripe-dual-striped` to build it. Use `tests/prores_interleaved.py prepare` with `--stripe-pairs` to create a paired replay. Each completed job contains one AV1 picture from each stream. The verifier separates the streams and checks both against the independent reconstruction with libdav1d and libaom. [Paired replay and timing measurements](../../../docs/scu200-streaming-prores.md#tagged-dma-for-dual-4k60)
+
+The `prores-stripe-four` build uses the same two pipelines with two reference histories per pipeline. Run `vivado/run.sh prores route prores-stripe-four`. Supply four prepared inputs to `tests/prores_interleaved.py prepare --stripe-pairs --weighted-stripes`, then pace at 60 paired jobs per second for 30 fps per output. [Four-stream build, simulation, and replay](../../../docs/scu200-streaming-prores.md#four-4k30-streams)
 
 The December 6 ProRes route from the consolidated source produced a PDI with SHA-256 `8ff2dccefea48a6dc574c83d5232fd7f4533e8e2e22fed399b7822769e9cc934`. The routed design used 38,728 LUTs, 51,399 FFs, 94.5 BRAM tiles and 48 DSPs. Whole-image setup and hold slack were +0.080 ns and +0.010 ns. The 200 MHz codec domain had +0.110 ns setup slack. The CDC report flagged one critical crossing inside the MicroBlaze debug IP. The consolidated HEVC profile has wiring evidence.
 

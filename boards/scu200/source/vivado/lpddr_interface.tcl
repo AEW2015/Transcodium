@@ -1,7 +1,9 @@
 # Join the selected codec and common PCIe transport to the Vivado board preset.
 set prores [expr {$profile eq "prores"}]
-set stripe [expr {$variant in {prores-stripe prores-stripe3 prores-stripe-wide}}]
-set wide [expr {$variant eq "prores-stripe-wide"}]
+set striped_pairs [expr {$variant in {prores-stripe-dual-striped prores-stripe-four}}]
+set dual [expr {$striped_pairs || $variant in {prores-stripe-dual prores-stripe-dual-dma}}]
+set wide [expr {$dual || $variant eq "prores-stripe-wide"}]
+set stripe [expr {$wide || $variant in {prores-stripe prores-stripe3}}]
 set rtl [file join $platform .. rtl]
 add_files [concat [glob $rtl/common/*.sv] [glob $rtl/$profile/*.sv]]
 if {$variant eq "avc-selftest"} {
@@ -27,6 +29,10 @@ if {$prores} {
 }
 if {$wide} {
     set_property -dict {CONFIG.INPUT_WIDTH 288 CONFIG.MAX_RX_REQUEST 128} $mover
+}
+if {$striped_pairs || $variant eq "prores-stripe-dual-dma"} {
+    set credits [expr {$striped_pairs ? 4 : 8}]
+    set_property -dict [list CONFIG.READ_WINDOW $credits CONFIG.INPUT_WRITE_BURST_BEATS 16] $mover
 }
 set video [get_bd_intf_pins -quiet $mover/M_AXI]
 if {[llength $video] != 1} {error "User application M_AXI interface was not inferred"}
@@ -57,7 +63,13 @@ set_property -dict [list CONFIG.CLKOUT2_USED true CONFIG.CLKOUT2_REQUESTED_OUT_F
 set cdc [create_bd_cell -type module -reference codec_clock_bridge codec_cdc]
 if {$wide} {
     set_property CONFIG.INPUT_WIDTH 288 $cdc
-    set codec [create_bd_cell -type module -reference prores_transcode_stripe_packed uhd_transcode]
+    if {$striped_pairs} {
+        set codec_ref prores_transcode_stripe_striped
+    } else {
+        set codec_ref [expr {$dual ?
+            "prores_transcode_stripe_interleaved" : "prores_transcode_stripe_packed"}]
+    }
+    set codec [create_bd_cell -type module -reference $codec_ref uhd_transcode]
 } elseif {$stripe} {
     set codec [create_bd_cell -type module -reference prores_transcode_stripe uhd_transcode]
     if {$variant eq "prores-stripe3"} {set_property CONFIG.DECODER_LANES 3 $codec}
@@ -68,6 +80,12 @@ if {$wide} {
 } else {
     set codec [create_bd_cell -type module -reference hevc_natural_scale_encode_axi uhd_transcode]
     set_property -dict [list CONFIG.FRAME_BASE 2214592512 CONFIG.READ_BURST_BEATS 32] $codec
+}
+if {$variant eq "prores-stripe-dual-dma"} {
+    set_property CONFIG.PAIR_BATCHES 1 $codec
+}
+if {$variant eq "prores-stripe-four"} {
+    set_property CONFIG.REFERENCE_CONTEXTS 2 $codec
 }
 set codec_reset [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_codec]
 connect_bd_net [get_bd_pins clk_wiz_1/clk_out2] [get_bd_pins $cdc/codec_clk] \

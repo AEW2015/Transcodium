@@ -3,7 +3,10 @@
 // Experimental UHD ProRes reconstruction to restricted HD AV1 path.
 // Eight 10-bit samples arrive in decoder block order with plane coordinates.
 // Keep only line pairs and the rounded box filter's encoded block sums.
-module prores_stripe_av1 (
+module prores_stripe_av1 #(
+    parameter int REFERENCE_CONTEXTS = 1,
+    parameter bit LEVEL_41 = 0
+) (
     input  logic clk, reset,
     input  logic sample_valid,
     output logic sample_ready,
@@ -61,7 +64,10 @@ module prores_stripe_av1 (
         );
     end
 
-    color_hd_spatial #(.INTER_RESIDUALS(1), .EXACT_RATE(1), .PRECOMPUTED_SUMS(1)) encoder (
+    color_hd_spatial #(
+        .INTER_RESIDUALS(1), .EXACT_RATE(1), .PRECOMPUTED_SUMS(1),
+        .REFERENCE_CONTEXTS(REFERENCE_CONTEXTS), .LEVEL_41(LEVEL_41)
+    ) encoder (
         .clk, .reset, .pixel_valid(1'b0), .pixel_ready(), .pixel_data(16'd0), .force_key(1'b0),
         .byte_valid, .byte_ready, .byte_data, .byte_last, .keyframe, .error,
         .recon_address(11'd0), .recon_block(),

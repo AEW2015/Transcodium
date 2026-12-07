@@ -29,7 +29,9 @@ endmodule
 // consumed on in_valid && in_ready. Consume the second only on pair_ready.
 module prores_transcode_stripe_wide #(
     parameter int DECODER_LANES = 4,
-    parameter bit PARALLEL_IDCT_PASSES = 1
+    parameter bit PARALLEL_IDCT_PASSES = 1,
+    parameter int REFERENCE_CONTEXTS = 1,
+    parameter bit LEVEL_41 = 0
 ) (
     input  logic clk, reset,
     input  logic in_valid, in_last,
@@ -45,7 +47,8 @@ module prores_transcode_stripe_wide #(
     output logic stream_error
 );
     prores_transcode_stripe_core #(
-        .DECODER_LANES(DECODER_LANES), .PARALLEL_IDCT_PASSES(PARALLEL_IDCT_PASSES), .WIDE_INPUT(1)
+        .DECODER_LANES(DECODER_LANES), .PARALLEL_IDCT_PASSES(PARALLEL_IDCT_PASSES),
+        .WIDE_INPUT(1), .REFERENCE_CONTEXTS(REFERENCE_CONTEXTS), .LEVEL_41(LEVEL_41)
     ) codec (
         .clk, .reset, .in_valid, .in_last, .in_data, .in_ready,
         .in_pair, .in_second, .in_second_last, .pair_ready,
@@ -57,7 +60,9 @@ endmodule
 // with data through the FIFO so the decoder can stop on a partial tail.
 module prores_transcode_stripe_packed #(
     parameter int DECODER_LANES = 4,
-    parameter bit PARALLEL_IDCT_PASSES = 1
+    parameter bit PARALLEL_IDCT_PASSES = 1,
+    parameter int REFERENCE_CONTEXTS = 1,
+    parameter bit LEVEL_41 = 0
 ) (
     input  logic clk, reset,
     input  logic in_valid, in_last,
@@ -79,7 +84,8 @@ module prores_transcode_stripe_packed #(
         .second_valid, .second_last, .second_data, .pair_ready
     );
     prores_transcode_stripe_wide #(
-        .DECODER_LANES(DECODER_LANES), .PARALLEL_IDCT_PASSES(PARALLEL_IDCT_PASSES)
+        .DECODER_LANES(DECODER_LANES), .PARALLEL_IDCT_PASSES(PARALLEL_IDCT_PASSES),
+        .REFERENCE_CONTEXTS(REFERENCE_CONTEXTS), .LEVEL_41(LEVEL_41)
     ) codec (
         .clk, .reset, .in_valid(first_valid), .in_ready(first_ready), .in_last(first_last), .in_data(first_data),
         .in_pair(second_valid), .in_second_last(second_last), .in_second(second_data), .pair_ready,
@@ -90,7 +96,9 @@ endmodule
 module prores_transcode_stripe_core #(
     parameter int DECODER_LANES = 4,
     parameter bit PARALLEL_IDCT_PASSES = 0,
-    parameter bit WIDE_INPUT = 0
+    parameter bit WIDE_INPUT = 0,
+    parameter int REFERENCE_CONTEXTS = 1,
+    parameter bit LEVEL_41 = 0
 ) (
     input  logic clk, reset,
     input  logic in_valid, in_last,
@@ -129,7 +137,7 @@ module prores_transcode_stripe_core #(
         .status_valid, .status_ready(capture_ready), .status
     );
 
-    prores_stripe_av1 video (
+    prores_stripe_av1 #(.REFERENCE_CONTEXTS(REFERENCE_CONTEXTS), .LEVEL_41(LEVEL_41)) video (
         .clk, .reset, .sample_valid(sample_valid && (&sample_keep)), .sample_ready,
         .sample_plane, .sample_x, .sample_y, .sample_data,
         .frame_valid(status_valid), .frame_supported(status == 0 && width == 3840 && height == 2160),

@@ -6,7 +6,9 @@
 module color_hd_spatial #(
     parameter bit INTER_RESIDUALS = 0,
     parameter bit EXACT_RATE = 0,
-    parameter bit PRECOMPUTED_SUMS = 0
+    parameter bit PRECOMPUTED_SUMS = 0,
+    parameter int REFERENCE_CONTEXTS = 1,
+    parameter bit LEVEL_41 = 0
 ) (
     input  logic clk, reset, pixel_valid,
     output logic pixel_ready,
@@ -37,7 +39,7 @@ module color_hd_spatial #(
     rate_pass_t rate_pass;
     localparam bit USE_RATE = INTER_RESIDUALS && EXACT_RATE;
     localparam logic [7:0] LEAD_BYTES [0:15] = '{
-        8'h12, 8'h00, 8'h0a, 8'h0b, 8'h00, 8'h00, 8'h00, 8'h42,
+        8'h12, 8'h00, 8'h0a, 8'h0b, 8'h00, 8'h00, 8'h00, LEVEL_41 ? 8'h4a : 8'h42,
         8'hab, 8'hbf, 8'hc3, 8'h71, 8'hd6, 8'h00, 8'h20, 8'h32
     };
     localparam logic [7:0] HEADER_BYTES [0:5] = '{
@@ -61,7 +63,7 @@ module color_hd_spatial #(
     logic [10:0] input_line;
     logic [10:0] input_row_base;
     logic input_uv;
-    logic have_reference, force_requested, scanning_reference, use_keyframe;
+    logic force_requested, scanning_reference, use_keyframe;
     wire [10:0] input_block = input_row_base + {5'd0,input_column};
 
     // One read and at most one write per bank, per beat. The capture side
@@ -75,13 +77,24 @@ module color_hd_spatial #(
     logic [13:0] segment_y;
     logic [12:0] segment_u, segment_v;
 
-    // The single read port accesses the intra neighbors or the old LAST.
-    // A second bank preserves LAST while both rate candidates are evaluated.
-    localparam int COLOR_AW = USE_RATE ? 12 : 11;
-    localparam int COLOR_ENTRIES = USE_RATE ? 2048+BLOCKS : BLOCKS;
+    // Keep one LAST bank per stream and share one trial bank. On commit,
+    // the stream's old LAST becomes the trial bank for the next picture.
+    localparam int BANK_BITS = REFERENCE_CONTEXTS == 2 ? 2 : 1;
+    localparam int COLOR_AW = USE_RATE ? 11 + BANK_BITS : 11;
+    localparam int COLOR_ENTRIES = USE_RATE ? 2048 * REFERENCE_CONTEXTS + BLOCKS : BLOCKS;
+    typedef logic [BANK_BITS-1:0] color_bank_t;
+    logic [REFERENCE_CONTEXTS-1:0] have_reference;
+    logic [REFERENCE_CONTEXTS-1:0][BANK_BITS-1:0] reference_banks;
+    logic next_context;
+    wire context_index = REFERENCE_CONTEXTS == 2 && next_context;
+    color_bank_t shared_trial_bank;
+    wire [BANK_BITS-1:0] reference_bank = reference_banks[context_index];
+    wire [BANK_BITS-1:0] trial_bank = REFERENCE_CONTEXTS == 2 ? shared_trial_bank :
+                                                   color_bank_t'(USE_RATE && !reference_bank);
     (* ram_style = "block" *) logic [23:0] colors [0:COLOR_ENTRIES-1];
-    logic reference_bank;
-    wire trial_bank = USE_RATE && !reference_bank;
+    if (REFERENCE_CONTEXTS != 1 && (REFERENCE_CONTEXTS != 2 || !USE_RATE || !PRECOMPUTED_SUMS)) begin
+        initial $fatal(1, "Two alternating AV1 references require precomputed sums and exact-rate inter coding");
+    end
     (* ram_style = "block" *) logic [35:0] coefficients [0:BLOCKS-1];
     logic [23:0] cached_colors, above_colors;
     logic [7:0] next_y, next_u;
@@ -127,8 +140,8 @@ module color_hd_spatial #(
     wire [10:0] color_address = state == INPUT ? recon_address :
                                 scanning_reference || !keyframe ? block_id :
                                 state == READ_SUM ? above_block : left_block;
-    wire color_read_bank = state == INPUT || scanning_reference || !keyframe ?
-                           reference_bank : trial_bank;
+    wire [BANK_BITS-1:0] color_read_bank = state == INPUT || scanning_reference || !keyframe ?
+                                         reference_bank : trial_bank;
     wire [COLOR_AW-1:0] color_read_address = COLOR_AW'({color_read_bank,color_address});
     wire [COLOR_AW-1:0] color_write_address = COLOR_AW'({trial_bank,block_id});
     wire [10:0] coeff_address = state == READ_COEFF_LEFT ? left_block :
@@ -387,7 +400,10 @@ module color_hd_spatial #(
             force_requested <= 0;
             scanning_reference <= 0;
             rate_pass <= EMIT;
-            reference_bank <= 0;
+            next_context <= 0;
+            shared_trial_bank <= color_bank_t'(REFERENCE_CONTEXTS);
+            for (int context_id = 0; context_id < REFERENCE_CONTEXTS; context_id++)
+                reference_banks[context_id] <= color_bank_t'(context_id);
         end else case (state)
             INPUT: if (PRECOMPUTED_SUMS) begin
                 if (stats_valid && stats_ready) begin
@@ -395,7 +411,7 @@ module color_hd_spatial #(
                     if (stats_address == LAST_BLOCK) begin
                         start_blocks();
                         use_keyframe <= 1;
-                        scanning_reference <= INTER_RESIDUALS && have_reference && !force_requested;
+                        scanning_reference <= INTER_RESIDUALS && have_reference[context_index] && !force_requested;
                         state <= READ_SUM;
                     end
                 end
@@ -425,7 +441,7 @@ module color_hd_spatial #(
                             if (input_uv) begin
                                 start_blocks();
                                 use_keyframe <= 1;
-                                scanning_reference <= INTER_RESIDUALS && have_reference && !force_requested;
+                                scanning_reference <= INTER_RESIDUALS && have_reference[context_index] && !force_requested;
                                 state <= READ_SUM;
                             end
                         end else begin
@@ -506,8 +522,9 @@ module color_hd_spatial #(
             end
             TILE_START: begin
                 if (!counting) begin
-                    have_reference <= 1;
-                    reference_bank <= trial_bank;
+                    have_reference[context_index] <= 1;
+                    reference_banks[context_index] <= trial_bank;
+                    shared_trial_bank <= reference_bank;
                 end
                 start_blocks();
                 header_index <= 0;
@@ -603,6 +620,7 @@ module color_hd_spatial #(
             TILE_READ: state <= TILE_OUT;
             TILE_OUT: if (byte_ready) begin
                 tile_address <= tile_address + 1'b1;
+                if (REFERENCE_CONTEXTS == 2 && byte_last) next_context <= !next_context;
                 state <= byte_last ? INPUT : TILE_READ;
             end
             default: state <= INPUT;

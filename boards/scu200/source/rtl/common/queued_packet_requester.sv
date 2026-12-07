@@ -2,7 +2,8 @@
 // One PCIE4CE requester serves both queued packet directions. The caller
 // enables admission and owns outstanding RQ/RC across function recovery.
 module queued_packet_requester #(
-    parameter int MAX_RX_REQUEST = 128
+    parameter int MAX_RX_REQUEST = 128,
+    parameter int READ_WINDOW = 1
 ) (
     input logic clk, rst, stop_admission,
     output logic requester_idle, rc_pending,
@@ -90,7 +91,7 @@ module queued_packet_requester #(
     // A read failure in the compressed DDR store may follow prior posted
     // host writes. An empty keep beat invokes the existing DMA engine's
     // error path, including its fence if any host payload was issued.
-    pcie_packet_dma_rx128 #(.MAX_RX_REQUEST(MAX_RX_REQUEST)) dma (
+    pcie_packet_dma_rx128 #(.MAX_RX_REQUEST(MAX_RX_REQUEST), .READ_WINDOW(READ_WINDOW)) dma (
         .clk, .rst, .command_valid(command_pending), .command_to_host(active_tx), .command_ready(dma_ready),
         .command_address(active_address), .command_bytes(expected_bytes),
         .result_valid(dma_done), .result_ready(retire_ready), .result_error(dma_error), .transferred_bytes,

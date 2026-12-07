@@ -1,12 +1,23 @@
 # SCU200 prototype build and evidence inventory
 
-**Evidence snapshot · December 6, 2026.** The consolidated ProRes rebuild passed its 18,000-picture pacing gate on Geto. The target is the AMD SCU200 Rev B, part `xcsu200p-sbva1024-2-e`, with 4 GiB LPDDR5X and Vivado 2026.2. The bench host negotiated PCIe Gen4 ×4. Qualified codec images use a 200 MHz codec domain and an independent 250 MHz PCIe domain. [Consolidated build and replay](source/README.md#recreate-the-board-project)
+**Evidence snapshot · December 7, 2026.** The SCU200 on Geto sustained two UHD ProRes inputs at 60 fps apiece and four UHD ProRes inputs at 30 fps apiece. Both images downscale and encode restricted 1080p AV1. The Rev B board has part `xcsu200p-sbva1024-2-e` and 4 GiB LPDDR5X. Vivado 2026.2 implemented a 200 MHz codec domain and an independent 250 MHz PCIe domain. The host negotiated PCIe Gen4 ×4. [Consolidated build and replay](source/README.md#recreate-the-board-project)
 
 The FPGA accepts compressed pictures, decodes them, downscales to 1080p, encodes AV1 and returns compressed bytes over PCIe. Linux supplies packet data, timestamps and controls, and collects output and telemetry. Software decoding is used to verify the capture. The qualified HEVC and ProRes designs are **separate FPGA images**.
 
 ## Native compressed-to-compressed results
 
-All rows use one progressive 3840×2160 → 1920×1080 stream. Endurance runs use repeat playlists paced at 30 FPS. Throughput is measured after warm-up. Each capture passed stock libdav1d and libaom reconstruction checks, including the stress case below the cadence target. [Capture records](../../benchmarks/scu200/native-captures.json)
+The multi-stream runs use progressive 3840×2160 ProRes 422 Standard input and 1920×1080 AV1 output. FPGA logic decodes, scales, and encodes all streams. The host submits compressed packets and captures the DMA-fenced outputs. The tests replay short segments of distinct natural scenes. [Workloads and reproduction](../../docs/scu200-streaming-prores.md#four-distinct-uhd-scenes)
+
+| Mode | Duration | Pictures checked against the model | Peak release-to-completion | 100 ms misses |
+| --- | ---: | ---: | ---: | ---: |
+| 2×60 fps, AV1 Level 4.1 | 30 min | 216,000 | 30.98 ms | 0 |
+| 4×30 fps, four AV1 histories | 60 min | 432,000 | 31.63 ms | 0 |
+| 4×30 fps, queued capture to disk | 20 min | 144,000 | 30.60 ms | 0 |
+| 4×31 fps, alternate stream pairing | 1 min | 7,440 | 28.64 ms | 0 |
+
+Libdav1d and libaom each verified the first 120 pictures per stream of the endurance runs and every picture of a separate five-minute four-stream run. The four-stream image reuses two physical pipes, alternating inputs and keeping reference state for four independent outputs.
+
+The single-stream records below use progressive 3840×2160 → 1920×1080 pictures. Endurance runs use repeat playlists paced at 30 fps. Throughput is measured after warm-up. Each capture passed stock libdav1d and libaom reconstruction checks, including the stress case below the cadence target. [Single-stream capture records](../../benchmarks/scu200/native-captures.json)
 
 | FPGA input route and fixture | Pictures | Steady FPS | Backlog change (ms) | Verified AV1 bytes |
 | --- | ---: | ---: | ---: | ---: |
@@ -31,7 +42,7 @@ The earlier queued HEVC baseline delivered 24.207 FPS across the same 18,000-pic
 | AV1 output | Stock-readable keyframes and selected inter tools, fixed quantization and limited coding decisions. General partition, motion, residual, loop filter and practical rate control are open. The 200 MHz 4K30 wide-search experiment is an isolated sizing route for a different workload. |
 | Scaling | Native 2:1 UHD → HD qualified. Raw 1080p NV12 → 720p AV1 passed a joined RTL check and its scaler wrapper routed out of context. Native 720p and same-size or arbitrary-ratio transcode are open. |
 | Codec matrix | Two input routes to AV1 have physical evidence. Of the nine eventual AVC/HEVC/AV1 delivery-to-delivery directions, only restricted HEVC → AV1 has a qualified native route. AVC and AV1 input, AVC and HEVC output, and same-codec re-encodes remain open. |
-| Parallelism | Ordered overlap of two pictures with independent DMA and codec progress within a stream. Two independent streams, 60/120 FPS, mixed formats and seamless runtime codec switching require separate results. |
+| Parallelism | Two independent ProRes streams at 60 fps or four at 30 fps through two physical engines. Mixed codec formats, 120 fps on one stream and seamless runtime codec switching require separate results. |
 | System | Linux native capture and independent FFmpeg-based verification. Integrated FFmpeg acceleration, Jellyfin, M.2 link/thermal sizing, DFX and power qualification remain project work. |
 
 ## Routed image comparison
@@ -51,8 +62,10 @@ Counts include the PCIe, LPDDR and codec shell. BRAM tiles use 36 Kb equivalents
 | ProRes with single-beat packet store and codec timing cuts | 38,046 | 52,296 | 94.5 | 48 | +0.045 ns | 201.8 MHz |
 | ProRes with four-beat packet writes and codec timing cuts | 38,302 | 51,755 | 94.5 | 48 | +0.064 ns | 202.6 MHz |
 | ProRes with four-beat packet writes and rereads | 38,747 | 51,340 | 94.5 | 48 | +0.071 ns | 202.9 MHz |
+| Two ProRes streams, AV1 Level 4.1 | 55,666 | 61,939 | 172 | 142 | +0.087 ns | 203.5 MHz |
+| Four ProRes streams, shared physical pipelines | 55,685 | 61,951 | 175 | 142 | +0.101 ns | 204.1 MHz |
 
-200 MHz is the highest qualified codec operating point in this inventory. The estimates use `1000 / (5.000 − codec setup slack in ns)` on the existing route. Qualifying a higher frequency requires revised clock generation, integrated setup, hold, pulse-width and CDC sign-off, and native replay. The latest ProRes image has +0.039 ns whole-image setup slack and +0.010 ns hold slack. Its LUT, FF, BRAM and DSP use is 38.8%, 25.7%, 49.2% and 12.5%, respectively. The HEVC read32 IDR/skip-P image uses 75.3% of BRAM and has 3 ps codec setup margin.
+200 MHz is the highest qualified codec operating point in this inventory. The estimates use `1000 / (5.000 − codec setup slack in ns)` on the existing route. Qualifying a higher frequency requires new clock generation, full timing and CDC checks, and native replay. The two- and four-stream images use 89.6% and 91.1% of available BRAM. The HEVC read32 IDR/skip-P image uses 75.3% of BRAM and has 3 ps codec setup margin.
 
 ### Retained image identifiers
 
@@ -66,6 +79,8 @@ SHA-256 receipts identify historical PDIs. Build data and receipts are in the SC
 | HEVC IDR/skip-P read32 | `68bca955a5f2dd07309a6ecb1228e105c5296617fd75710c8c84d92251c66a99` |
 | ProRes read16 | `eea094500543ea23fc869621a5d60cd8492c47541031d1bdd61c5f68abf728ab` |
 | ProRes four-beat writes and rereads | `b42ec309d3b084c3f506263cea98311dd8efe23cdaf3abd92a539d48235268c5` |
+| ProRes two streams, AV1 Level 4.1 | `260f167de7b3c1d65097116c74ee9aa800ea23a2f37e7b547cc9f2e9d994082a` |
+| ProRes four streams | `ecd5205a8a3a4316a06bed41a4d341352d2b6a702f6a53b028b0a25a710d56b6` |
 
 ## Platform and block experiments
 

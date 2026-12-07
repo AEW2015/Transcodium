@@ -11,7 +11,7 @@ module packet_dma_read_rc #(
     output logic         request_ready,
     input  logic [11:0]  request_low_address,
     input  logic [LENGTH_BITS-1:0] request_padded_bytes, request_logical_bytes,
-    input  logic         rc_valid,
+    input  logic         rc_valid, rc_half,
     input  logic [255:0] rc_data,
     input  logic [42:0]  rc_user,
     output logic         rc_pending,
@@ -33,7 +33,7 @@ module packet_dma_read_rc #(
     logic [DWORD_BITS-1:0] request_words;
     row_t output_index;
 
-    logic captured_valid, verify_valid;
+    logic captured_valid, captured_half, verify_valid;
     logic [255:0] captured_data;
     logic [42:0] captured_user;
     logic [7:0] full_keep, empty_keep;
@@ -69,7 +69,8 @@ module packet_dma_read_rc #(
     wire retire = (lower_retires || upper_retires) && !next_open;
 
     wire [7:0] lower_payload, incoming_full, incoming_empty;
-    wire [7:0] lower_scope = upper_starts ? 8'h0f : 8'hff;
+    // A separately routed upper fragment arrives in the low four lanes.
+    wire [7:0] lower_scope = upper_starts || captured_half ? 8'h0f : 8'hff;
     for (genvar lane = 0; lane < 8; lane++) begin : masks
         assign lower_payload[lane] = lower_scope[lane] &&
                                       (!lower_starts || lane >= 3) && lane <= lower_end;
@@ -190,6 +191,7 @@ module packet_dma_read_rc #(
             captured_valid <= state == RECEIVE && rc_valid;
             verify_valid <= process_beat;
             if (rc_valid) begin
+                captured_half <= rc_half;
                 captured_data <= rc_data;
                 captured_user <= rc_user;
                 full_keep <= incoming_full;

@@ -2,11 +2,39 @@
 set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-fixture=$(realpath -e -- "${1:?Specify a prepared UHD ProRes fixture with at least two pictures}")
+if [[ $# != 1 && $# != 2 && $# != 4 ]]; then
+    echo "Supply one, two or four prepared UHD ProRes fixtures" >&2
+    exit 2
+fi
+fixtures=()
+for source in "$@"; do fixtures+=("$(realpath -e -- "$source")"); done
+fixture=${fixtures[0]}
+dual=0
+reference_contexts=1
+if (( $# >= 2 )); then dual=1; fi
+if (( $# == 4 )); then reference_contexts=2; fi
 request_bytes="${SCU200_PACKED_PCIE_REQUEST_BYTES:-128}"
 completion_bytes="${SCU200_PACKED_PCIE_COMPLETION_BYTES:-64}"
+read_window="${SCU200_PACKED_PCIE_READ_WINDOW:-1}"
+batches="${SCU200_PACKED_PCIE_PAIR_BATCHES:-0}"
+stripe_pairs="${SCU200_PACKED_PCIE_STRIPE_PAIRS:-0}"
+weighted_stripes="${SCU200_PACKED_PCIE_WEIGHTED_STRIPES:-0}"
+stripe_fifo_depth="${SCU200_PACKED_PCIE_STRIPE_FIFO_DEPTH:-512}"
+write_beats=4
 [[ $request_bytes == 128 || $request_bytes == 256 ]]
 [[ $completion_bytes == 64 || $completion_bytes == 128 ]]
+[[ $read_window =~ ^[1248]$ ]]
+[[ $batches =~ ^[01]$ ]]
+[[ $stripe_pairs =~ ^[01]$ ]]
+[[ $weighted_stripes =~ ^[01]$ ]]
+[[ $stripe_fifo_depth =~ ^(256|512|1024|2048)$ ]]
+if (( batches || stripe_pairs )); then [[ $dual == 1 && $((batches + stripe_pairs)) == 1 ]]; fi
+if (( weighted_stripes )); then [[ $stripe_pairs == 1 ]]; fi
+if (( reference_contexts == 2 )); then [[ $stripe_pairs == 1 ]]; fi
+if (( read_window > 1 )); then
+    [[ $request_bytes == 128 ]]
+    write_beats=16
+fi
 out="${SCU200_PACKED_PCIE_OUT:-}"
 if [[ -z $out ]]; then
     mkdir -p "$root/work"
@@ -17,9 +45,16 @@ cd "$out"
 printf 'Queued packed ProRes test in %s\n' "$PWD"
 export PYTHONDONTWRITEBYTECODE=1
 
-# Reuse both physical descriptors once. Keep the codec reference history
-# continuous across repeats, so a reset or old result cannot pass the check.
-PYTHONPATH="$root/tests" python3 - "$fixture" <<'PY'
+if (( dual )); then
+    batch_arguments=()
+    if (( batches )); then batch_arguments=(--pair-batches); fi
+    if (( stripe_pairs )); then batch_arguments=(--stripe-pairs); fi
+    if (( weighted_stripes )); then batch_arguments+=(--weighted-stripes); fi
+    if (( stripe_pairs && reference_contexts == 1 )); then batch_arguments+=(--level-41); fi
+    python3 "$root/tests/prores_interleaved.py" prepare "${fixtures[@]}" . "${batch_arguments[@]}"
+else
+    # Reuse both physical descriptors once with continuous codec history.
+    PYTHONPATH="$root/tests" python3 - "$fixture" <<'PY'
 import csv
 import hashlib
 import json
@@ -57,6 +92,7 @@ with open("frames.csv", "w", newline="") as table, open("reference.obu", "wb") a
         reference.write(packet)
         writer.writerow((index, size, len(packet), 0, int(key), 0, 0))
 PY
+fi
 
 vivado_root=$(dirname "$(dirname "$(realpath "$(command -v vivado)")")")
 xvlog --sv "$vivado_root"/data/ip/xpm/{xpm_cdc/hdl/xpm_cdc.sv,xpm_memory/hdl/xpm_memory.sv,xpm_fifo/hdl/xpm_fifo.sv} \
@@ -64,8 +100,11 @@ xvlog --sv "$vivado_root"/data/ip/xpm/{xpm_cdc/hdl/xpm_cdc.sv,xpm_memory/hdl/xpm
     > compile.log 2>&1
 xvlog "$vivado_root/data/verilog/src/glbl.v" >> compile.log 2>&1
 xelab pcie_queued_prores_cdc_tb glbl -L unisims_ver -mt off -generic_top DECODER_LANES=4 \
-    -generic_top "MAX_RX_REQUEST=$request_bytes" -generic_top "COMPLETION_BYTES=$completion_bytes" \
-    -generic_top READ_BURST_BEATS=32 -generic_top INPUT_WRITE_BURST_BEATS=4 \
+    -generic_top "MAX_RX_REQUEST=$request_bytes" -generic_top "COMPLETION_BYTES=$completion_bytes" -generic_top "DUAL_CODEC=$dual" \
+    -generic_top "PAIR_BATCHES=$batches" -generic_top "STRIPE_PAIRS=$stripe_pairs" \
+    -generic_top "STRIPE_FIFO_DEPTH=$stripe_fifo_depth" -generic_top "REFERENCE_CONTEXTS=$reference_contexts" \
+    -generic_top READ_BURST_BEATS=32 -generic_top "INPUT_WRITE_BURST_BEATS=$write_beats" \
+    -generic_top "READ_WINDOW=$read_window" \
     -generic_top INPUT_READ_BURST_BEATS=16 -s pin > elaborate.log 2>&1
 timeout --kill-after=10s 30s xsim pin -runall -testplusarg ref=. -testplusarg cold_link -log cold-link.log
 grep '^QUEUED_CDC_COLD_LINK_PASS ' cold-link.log
@@ -74,6 +113,13 @@ timeout --kill-after=10s 18m xsim pin -runall -testplusarg ref=. \
     -testplusarg packet_read_extra=20 -log xsim.log
 grep '^QUEUED_CDC_PASS frames=4 .* pcie_fences=4$' xsim.log
 grep '^QUEUED_CDC_DDR .* frame_reads=0 frame_writes=0 ' xsim.log
+if (( read_window > 1 )); then
+    grep "^PRORES_PCIE_READ_WINDOW credits=$read_window peak_queued=$read_window$" xsim.log
+fi
 cmp reference.obu native-pins.obu
-python3 "$root/tests/check_hd.py" scaled.nv12 native-pins.obu 4 \
-    --spatial --spatial-exact --report quality.json
+if (( dual )); then
+    python3 "$root/tests/prores_interleaved.py" verify . decoded --av1 native-pins.obu
+else
+    python3 "$root/tests/check_hd.py" scaled.nv12 native-pins.obu 4 \
+        --spatial --spatial-exact --report quality.json
+fi

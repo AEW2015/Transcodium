@@ -13,6 +13,7 @@ module pcie_queued_codec_transport #(
     parameter logic [63:0] INPUT_SLOT_STRIDE = SLOT_STRIDE,
     parameter logic [31:0] INPUT_FOURCC = 32'd0,
     parameter int MAX_RX_REQUEST = 128,
+    parameter int READ_WINDOW = 1,
     parameter int INPUT_WRITE_BURST_BEATS = 1,
     parameter int INPUT_READ_BURST_BEATS = 4,
     parameter bit AVC_SELFTEST = 0,
@@ -377,7 +378,7 @@ module pcie_queued_codec_transport #(
         .result_ready(packet_ready), .result_data(packet_data), .*
     );
 
-    queued_packet_requester #(.MAX_RX_REQUEST(MAX_RX_REQUEST)) requester (
+    queued_packet_requester #(.MAX_RX_REQUEST(MAX_RX_REQUEST), .READ_WINDOW(READ_WINDOW)) requester (
         .rst(reset || requester_abort), .stop_admission(quiesce), .rc_pending,
         .rx_request_valid(input_valid && fill_ready), .rx_request_slot(input_slot), .rx_request_ready,
         .rx_request_address(input_source), .rx_request_bytes(input_bytes),

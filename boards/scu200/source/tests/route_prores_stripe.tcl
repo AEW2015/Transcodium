@@ -1,8 +1,8 @@
 lassign $argv top lanes parallel_idct
-if {$top ni {prores_transcode_axi prores_transcode_stripe prores_transcode_stripe_wide}} {
+if {$top ni {prores_transcode_axi prores_transcode_stripe prores_transcode_stripe_wide prores_transcode_stripe_dual}} {
     error "Select a ProRes transcode top"
 }
-if {$lanes eq ""} {set lanes [expr {$top eq "prores_transcode_stripe_wide" ? 4 : 2}]}
+if {$lanes eq ""} {set lanes [expr {$top in {prores_transcode_stripe_wide prores_transcode_stripe_dual} ? 4 : 2}]}
 if {$lanes ni {2 3 4 5}} {error "Select two to five entropy lanes"}
 set tests [file dirname [file normalize [info script]]]
 set rtl $tests/../rtl

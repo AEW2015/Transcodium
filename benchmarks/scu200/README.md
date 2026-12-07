@@ -1,5 +1,7 @@
 # SCU200 native evidence
 
+[Multi-stream capture data](multistream-captures.json) reports actual ProRes-to-AV1 hardware jobs at 2×60 and 4×30 fps. Each capture records the programmed image, checked byte count, separately stock-decoded picture count, and paced deadline results. `max_release_to_completion_ms` runs from the scheduled job release through receipt of the paired DMA completion. Verification paths are relative to the lab's `work/transcode-demo/` directory. [Replay recipes and workload details](../../docs/scu200-streaming-prores.md)
+
 [Native capture data](native-captures.json) contains selected fields from eight physical bench runs. All inputs are 3840×2160. AV1 output is 1920×1080. The JSON retains the original measurement precision and source filenames relative to the lab's `work/transcode-demo/` directory.
 
 - `verification.result` measures functional verification, with stock AV1 decoders listed in `verification.decoders`.

@@ -79,10 +79,13 @@ module packet_ddr_buffer #(
     wire [READ_INDEX_BITS-1:0] burst_read_limit =
         packet_read_limit < page_read_limit ? packet_read_limit : page_read_limit;
     wire write_flush;
-    wire [2:0] burst_words = {1'b0, awlen[1:0]} + 3'd1;
+    wire [8:0] burst_words = {1'b0, awlen} + 9'd1;
     wire aborted = abort || abort_pending;
     wire [31:0] mask = remaining >= 32 ? '1 : (32'd1 << remaining[4:0]) - 1;
     wire final_beat = remaining <= 32;
+    logic final_burst;
+    logic [31:0] tail_keep;
+    wire burst_end = {1'b0, output_index} == receive_index;
     wire [5:0] kept_bytes = 6'($countones(in_keep));
     wire valid_variable_beat = in_keep != 0 &&
                                (in_keep & (in_keep+32'd1)) == 0 &&
@@ -91,8 +94,9 @@ module packet_ddr_buffer #(
                                            (in_keep == mask && in_last == final_beat);
     wire stage_beat = in_valid && in_ready && state == INPUT_BEAT && valid_input_beat;
 
-    if (WRITE_BURST_BEATS != 1 && WRITE_BURST_BEATS != 4) begin : invalid_burst
-        initial $fatal(1, "packet write burst must be one or four beats");
+    if (WRITE_BURST_BEATS != 1 && WRITE_BURST_BEATS != 4 &&
+        WRITE_BURST_BEATS != 8 && WRITE_BURST_BEATS != 16) begin : invalid_burst
+        initial $fatal(1, "packet write burst must be one of 1, 4, 8 or 16 beats");
     end
     if (READ_BURST_BEATS != 1 && READ_BURST_BEATS != 4 &&
         READ_BURST_BEATS != 8 && READ_BURST_BEATS != 16) begin : invalid_read_burst
@@ -116,8 +120,8 @@ module packet_ddr_buffer #(
     assign out_valid = !rst && !aborted && state == OUTPUT_BEAT;
     // A DDR read failure is a malformed outgoing stream beat. The PCIe
     // mover rejects it and safely fences any host bytes it already wrote.
-    assign out_keep = read_failed ? '0 : mask;
-    assign out_last = final_beat;
+    assign out_keep = read_failed ? '0 : READ_BURST_BEATS == 1 ? mask : out_last ? tail_keep : '1;
+    assign out_last = READ_BURST_BEATS == 1 ? final_beat : final_burst && burst_end;
 
     if (READ_BURST_BEATS == 1) begin : scalar_read
         assign out_data = scalar_read_data;
@@ -141,12 +145,13 @@ module packet_ddr_buffer #(
     end else begin : burst_write
         // Collect a complete burst before offering AW. An abort can cancel
         // an incomplete burst but never truncates an advertised W stream.
-        logic [255:0] staged_data [4];
-        logic [31:0] staged_keep [4];
-        logic [1:0] collect_index, last_index, send_index;
-        wire [6:0] page_word = awaddr[11:5] + {5'b0, collect_index};
-        assign write_flush = in_last || collect_index == 2'd3 || (&page_word);
-        assign awlen = {6'd0, last_index};
+        localparam int INDEX_BITS = $clog2(WRITE_BURST_BEATS);
+        logic [255:0] staged_data [WRITE_BURST_BEATS];
+        logic [31:0] staged_keep [WRITE_BURST_BEATS];
+        logic [INDEX_BITS-1:0] collect_index, last_index, send_index;
+        wire [6:0] page_word = awaddr[11:5] + 7'(collect_index);
+        assign write_flush = in_last || (&collect_index) || (&page_word);
+        assign awlen = 8'(last_index);
         assign wlast = send_index == last_index;
         assign wdata = staged_data[send_index];
         assign wstrb = staged_keep[send_index];
@@ -223,7 +228,7 @@ module packet_ddr_buffer #(
                     end else begin
                         if (WRITE_BURST_BEATS == 1)
                             remaining <= remaining - 32;
-                        awaddr <= awaddr + {56'd0, burst_words, 5'd0};
+                        awaddr <= awaddr + {50'd0, burst_words, 5'd0};
                         state <= INPUT_BEAT;
                     end
                 end
@@ -234,6 +239,9 @@ module packet_ddr_buffer #(
                 READ_ADDR: if (arready) begin
                     receive_index <= 0;
                     read_error_pending <= 0;
+                    // Keep the wide remaining count out of the output beat path.
+                    final_burst <= remaining <= {18'd0, (9'(arlen) + 9'd1), 5'd0};
+                    tail_keep <= remaining[4:0] == 0 ? '1 : (32'd1 << remaining[4:0]) - 1;
                     state <= READ_RESP;
                 end
                 READ_RESP: if (rvalid) begin
@@ -258,7 +266,7 @@ module packet_ddr_buffer #(
                 end
                 OUTPUT_BEAT: if (aborted) state <= IDLE;
                 else if (out_ready) begin
-                    if (read_failed || final_beat) begin
+                    if (read_failed || out_last) begin
                         completion_error <= read_failed;
                         state <= COMPLETE;
                     end else begin

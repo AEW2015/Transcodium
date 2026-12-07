@@ -1,9 +1,10 @@
 `timescale 1ns/1ps
 
-// Private single-outstanding receiver fed by the existing TX and fence FSM.
+// Host packet DMA with ordered reads and a posted-write readback fence.
 // Host buffers are 32-byte aligned and owned through the rounded-up length.
 module pcie_packet_dma_rx128 #(
-    parameter integer MAX_RX_REQUEST = 128
+    parameter integer MAX_RX_REQUEST = 128,
+    parameter integer READ_WINDOW = 1
 ) (
     input logic clk, rst,
     input logic command_valid, command_to_host,
@@ -46,6 +47,11 @@ module pcie_packet_dma_rx128 #(
     logic [31:0] remaining;
     logic [255:0] payload;
     logic rx_ready, rx_pending, rx_out_valid, rx_done, rx_error;
+    logic rx_issue_valid, rx_packet_last;
+    logic [63:0] rx_issue_address;
+    logic [10:0] rx_issue_dwords;
+    logic [7:0] rx_issue_tag;
+    localparam logic [7:0] FENCE_TAG = 8'h1f;
     localparam int RECEIVE_BYTES = MAX_RX_REQUEST > 128 ? MAX_RX_REQUEST : 128;
     localparam int LENGTH_BITS = $clog2(RECEIVE_BYTES + 1);
     localparam int ALIGN_BITS = $clog2(RECEIVE_BYTES);
@@ -62,15 +68,16 @@ module pcie_packet_dma_rx128 #(
                      rc_data[30];
     wire fence_good = head_good && rc_user[34] && rc_data[42:32] == 11'd1 &&
                       rc_user[37:35] == 3'd3 && rc_user[31:0] == 32'h0000f000 &&
-                      rc_data[127:96] == payload[31:0];
+                      rc_data[127:96] == payload[31:0] &&
+                      (READ_WINDOW == 1 || rc_data[71:64] == FENCE_TAG);
 
     assign command_ready = phase == IDLE && !rst;
     assign write_ready = phase == CAPTURE_WRITE && !rst;
     assign read_valid = phase == READ_WAIT && rx_out_valid && !rst;
-    assign read_last = remaining <= 32;
+    assign read_last = rx_packet_last;
     assign result_valid = phase == COMPLETE && !rst;
     assign rc_pending = rx_pending || phase == FENCE_REPLY;
-    assign telemetry_rx_rq_valid = !rst && phase == READ_REQUEST && rq_valid;
+    assign telemetry_rx_rq_valid = !rst && rx_issue_valid;
     assign telemetry_rx_rc_beat = !rst && phase == READ_WAIT && rx_pending && rc_valid;
 
     // Request alignment divides the 4 KiB PCIe boundary.
@@ -87,22 +94,55 @@ module pcie_packet_dma_rx128 #(
     if (MAX_RX_REQUEST != 32 && MAX_RX_REQUEST != 128 && MAX_RX_REQUEST != 256) begin : unsupported_cap
         initial $fatal(1, "MAX_RX_REQUEST must be 32, 128 or 256");
     end
-    packet_dma_read_rc #(.MAX_RX_REQUEST(RECEIVE_BYTES)) receiver (
-        .clk, .reset(rst), .request_start(phase == READ_REQUEST && request_fire),
-        .request_ready(rx_ready), .request_low_address(address[11:0]),
-        .request_padded_bytes(rx_length), .request_logical_bytes(rx_logical_length),
-        .rc_valid(rc_valid && phase == READ_WAIT), .rc_data, .rc_user, .rc_pending(rx_pending),
-        .out_valid(rx_out_valid), .out_last(), .out_ready(read_ready && phase == READ_WAIT),
-        .out_data(read_data), .out_keep(read_keep), .result_valid(rx_done),
-        .result_error(rx_error), .result_ready(phase == READ_WAIT),
-        .telemetry_rc_terminal(telemetry_rx_rc_terminal)
-    );
+    if (READ_WINDOW == 1) begin : single_read
+        assign rx_issue_valid = phase == READ_REQUEST && rx_ready;
+        assign rx_issue_address = address;
+        assign rx_issue_dwords = 11'(rx_length >> 2);
+        assign rx_issue_tag = 0;
+        assign rx_packet_last = remaining <= 32;
+        packet_dma_read_rc #(.MAX_RX_REQUEST(RECEIVE_BYTES)) receiver (
+            .clk, .reset(rst), .request_start(phase == READ_REQUEST && request_fire),
+            .request_ready(rx_ready), .request_low_address(address[11:0]),
+            .request_padded_bytes(rx_length), .request_logical_bytes(rx_logical_length),
+            .rc_valid(rc_valid && phase == READ_WAIT), .rc_half(1'b0),
+            .rc_data, .rc_user, .rc_pending(rx_pending),
+            .out_valid(rx_out_valid), .out_last(), .out_ready(read_ready && phase == READ_WAIT),
+            .out_data(read_data), .out_keep(read_keep), .result_valid(rx_done),
+            .result_error(rx_error), .result_ready(phase == READ_WAIT),
+            .telemetry_rc_terminal(telemetry_rx_rc_terminal)
+        );
+    end else begin : tagged_reads
+        logic [7:0] request_length;
+        logic completion_valid;
+        logic [255:0] completion_data;
+        logic [42:0] completion_user;
+        if (MAX_RX_REQUEST != 128) begin : invalid_tagged_cap
+            initial $fatal(1, "tagged packet reads require a 128-byte request cap");
+        end
+        // Isolate the hard endpoint from the per-tag completion enables.
+        always_ff @(posedge clk) begin
+            completion_valid <= !rst && rc_valid && phase == READ_WAIT;
+            completion_data <= rc_data;
+            completion_user <= rc_user;
+        end
+        assign rx_issue_dwords = {5'd0, request_length[7:2]};
+        packet_dma_read_window #(.REQUESTS(READ_WINDOW)) receiver (
+            .clk, .reset(rst), .start(phase == READ_REQUEST),
+            .start_address(address), .start_bytes(remaining), .done(rx_done), .error(rx_error),
+            .issue_valid(rx_issue_valid), .issue_ready(rq_ready && phase == READ_WAIT),
+            .issue_address(rx_issue_address), .issue_length(request_length), .issue_tag(rx_issue_tag),
+            .rc_valid(completion_valid), .rc_data(completion_data), .rc_user(completion_user),
+            .rc_pending(rx_pending), .rc_terminal(telemetry_rx_rc_terminal),
+            .out_valid(rx_out_valid), .out_ready(read_ready && phase == READ_WAIT), .out_last(rx_packet_last),
+            .out_data(read_data), .out_keep(read_keep)
+        );
+    end
 
     always_comb begin
         rq_data = 0;
         rq_user = 0;
         rq_keep = 8'h0f;
-        rq_valid = (phase == READ_REQUEST && rx_ready) || phase == FENCE ||
+        rq_valid = rx_issue_valid || phase == FENCE ||
                    phase == WRITE_HEAD || phase == WRITE_TAIL;
         rq_last = phase != WRITE_HEAD;
         if (phase == WRITE_TAIL) begin
@@ -110,7 +150,11 @@ module pcie_packet_dma_rx128 #(
         end else begin
             rq_data[63:2] = address[63:2];
             rq_data[74:64] = phase == FENCE ? 11'd1 : 11'd8;
-            if (phase == READ_REQUEST) rq_data[74:64] = 11'(rx_length >> 2);
+            if (rx_issue_valid) begin
+                rq_data[63:2] = rx_issue_address[63:2];
+                rq_data[74:64] = rx_issue_dwords;
+                rq_data[103:96] = rx_issue_tag;
+            end else if (phase == FENCE && READ_WINDOW > 1) rq_data[103:96] = FENCE_TAG;
             rq_user[7:0] = phase == FENCE ? 8'h0f : 8'hff;
             if (phase == WRITE_HEAD) begin
                 rq_data[78:75] = 4'd1;
@@ -138,7 +182,7 @@ module pcie_packet_dma_rx128 #(
                     end else if (command_to_host) phase <= CAPTURE_WRITE;
                     else phase <= READ_REQUEST;
                 end
-                READ_REQUEST: if (request_fire) phase <= READ_WAIT;
+                READ_REQUEST: if (READ_WINDOW > 1 || request_fire) phase <= READ_WAIT;
                 READ_WAIT: begin
                     if (read_valid && read_ready) begin
                         transferred_bytes <= transferred_bytes + byte_count;
@@ -147,7 +191,7 @@ module pcie_packet_dma_rx128 #(
                     end
                     if (rx_done) begin
                         if (rx_error) result_error <= 1;
-                        phase <= rx_error || remaining == 0 ? COMPLETE : READ_REQUEST;
+                        phase <= READ_WINDOW > 1 || rx_error || remaining == 0 ? COMPLETE : READ_REQUEST;
                     end
                 end
                 CAPTURE_WRITE: if (write_valid && write_ready) begin

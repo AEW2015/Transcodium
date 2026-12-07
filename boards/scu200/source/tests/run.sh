@@ -6,8 +6,14 @@ out="${SCU200_TEST_OUT:-$root/work/test}"
 mkdir -p "$out"
 cd "$out"
 
+cc -std=c11 -O3 -fPIC -shared -Wall -Wextra -Werror \
+    "$root/host/prores_pack.c" -o prores_pack.so
+PYTHONDONTWRITEBYTECODE=1 python3 "$root/tests/prores_pack_test.py" prores_pack.so
+PYTHONDONTWRITEBYTECODE=1 python3 "$root/tests/capture_writer_test.py"
+
 for config in '1 1 0' '4 1 0' '4 4 0' '4 4 4000' '4 4 4032' '4 4 4064' \
-              '4 8 0' '4 16 0' '4 16 3808' '4 16 4064'; do
+              '4 8 0' '4 16 0' '4 16 3808' '4 16 4064' \
+              '8 16 0' '16 16 0' '16 16 3808' '16 16 4064'; do
     read -r writes reads offset <<< "$config"
     iverilog -g2012 -s packet_ddr_buffer_tb -o packet.vvp \
         -P "packet_ddr_buffer_tb.WRITE_BURST_BEATS=$writes" \
@@ -17,6 +23,21 @@ for config in '1 1 0' '4 1 0' '4 4 0' '4 4 4000' '4 4 4032' '4 4 4064' \
     timeout 20s vvp packet.vvp | tee "packet-$writes-$reads-$offset.log"
     grep -q "^PACKET_REREAD_UNIT_PASS write=$writes read=$reads offset=$offset " "packet-$writes-$reads-$offset.log"
 done
+
+for credits in 4 8; do
+    verilator --binary --timing --assert -j 2 -Wno-fatal --top-module packet_dma_read_window_tb \
+        -GREQUESTS="$credits" --Mdir "obj-window-$credits" \
+        "$root"/rtl/common/{packet_dma_read_rc,packet_dma_read_window}.sv \
+        "$root/tests/packet_dma_read_window_tb.sv" > "window-$credits-build.log" 2>&1
+    timeout 20s "./obj-window-$credits/Vpacket_dma_read_window_tb" | tee "window-$credits.log"
+    grep -q "^PACKET_READ_WINDOW_PASS credits=$credits$" "window-$credits.log"
+done
+
+verilator --binary --timing --assert -j 2 -Wno-fatal --top-module prores_word_peek_tb \
+    --Mdir obj-vlc "$root/rtl/prores/prores_word_peek.sv" "$root/tests/prores_word_peek_tb.sv" \
+    > vlc-build.log 2>&1
+timeout 30s ./obj-vlc/Vprores_word_peek_tb | tee vlc.log
+grep -q '^VLC_SMALL_CODE_PASS ' vlc.log
 
 for depth in 2 3; do
     verilator --binary --timing --assert -j 2 -Wno-fatal --top-module codec_descriptor_queue_tb \

@@ -78,7 +78,7 @@ module prores_slice_ac_fast (
 
     prores_word_peek peek (
         .lookahead, .valid_bits, .codebook, .word_valid, .invalid_word,
-        .word_bits, .word_code
+        .word_bits, .word_code, .small_code()
     );
 
     always_comb begin

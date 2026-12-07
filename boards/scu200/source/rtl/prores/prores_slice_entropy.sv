@@ -62,6 +62,7 @@ module prores_slice_entropy (
     logic [31:0] lookahead;
     logic [5:0] valid_bits, word_bits, pop_bits;
     logic [30:0] word_code;
+    logic [3:0] small_code;
     logic word_valid, invalid_word, push_ready, pop_valid, pop_ready;
     wire start_accept = start_valid && start_ready;
     wire active = state == DC || state == RUN || state == LEVEL;
@@ -106,16 +107,15 @@ module prores_slice_entropy (
 
     prores_word_peek peek (
         .lookahead, .valid_bits, .codebook, .word_valid, .invalid_word,
-        .word_bits, .word_code
+        .word_bits, .word_code, .small_code
     );
 
-    function automatic logic [7:0] next_dc_book(input logic [30:0] value);
-        if ((|value[30:3]) || value[2:0] >= 5)
-            return 8'h70;
-        case (value[2:0])
+    function automatic logic [7:0] next_dc_book(input logic [3:0] value);
+        case (value)
             0: return 8'h04;
             1, 2: return 8'h28;
-            default: return 8'h4d;
+            3, 4: return 8'h4d;
+            default: return 8'h70;
         endcase
     endfunction
 
@@ -192,7 +192,7 @@ module prores_slice_entropy (
                         dc_index <= 5'(dc_read);
                         dc_code <= word_code[16:0];
                         dc_overflow <= |word_code[30:17];
-                        dc_book <= dc_read == 0 ? 8'h70 : next_dc_book(word_code);
+                        dc_book <= dc_read == 0 ? 8'h70 : next_dc_book(small_code);
                     end
                     if (reduce_dc && bad_dc) begin
                         status <= 3;
@@ -208,7 +208,7 @@ module prores_slice_entropy (
                     if (word_valid) begin
                         run_value <= 11'(word_code);
                         run_overflow <= |word_code[30:11];
-                        run_book <= RUN_BOOKS[(|word_code[30:4]) ? 4'd15 : 4'(word_code)];
+                        run_book <= RUN_BOOKS[small_code];
                         state <= LEVEL;
                     end else if (end_seen && valid_bits <= 7 && lookahead == 0) begin
                         status <= 0;
@@ -234,8 +234,7 @@ module prores_slice_entropy (
                             level_negative <= negative_ac;
                             coeff_pending <= 1;
                             coeff_dc <= 0;
-                            level_book <= LEVEL_BOOKS[(|word_code[30:3]) ?
-                                          4'd9 : 4'(word_code[2:0]) + 1];
+                            level_book <= LEVEL_BOOKS[small_code >= 8 ? 4'd9 : small_code + 1'b1];
                             state <= RUN;
                         end
                     end else if (invalid_word || end_seen) begin

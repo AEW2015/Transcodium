@@ -5,7 +5,13 @@ module pcie_queued_prores_cdc_tb #(
     parameter int COMPLETION_BYTES = 64,
     parameter int READ_BURST_BEATS = 16,
     parameter int INPUT_WRITE_BURST_BEATS = 1,
-    parameter int INPUT_READ_BURST_BEATS = 4
+    parameter int INPUT_READ_BURST_BEATS = 4,
+    parameter bit DUAL_CODEC = 0,
+    parameter bit PAIR_BATCHES = 0,
+    parameter bit STRIPE_PAIRS = 0,
+    parameter int STRIPE_FIFO_DEPTH = 512,
+    parameter int REFERENCE_CONTEXTS = 1,
+    parameter int READ_WINDOW = 1
 );
     localparam int PACKED_BEAT_WIDTH = 288;
     localparam int FRAME_COUNT = 4, CODEC_MHZ = 200;
@@ -66,7 +72,8 @@ module pcie_queued_prores_cdc_tb #(
     pcie_queued_codec_transport #(
         .CAPACITY_BEATS(RESULT_BYTES/32), .INPUT_BASE(BASE), .RESULT_BASE(BASE+2*INPUT_BYTES),
         .SLOT_STRIDE(STRIDE), .INPUT_CAPACITY_BEATS(INPUT_BYTES/32), .INPUT_SLOT_STRIDE(INPUT_BYTES),
-        .INPUT_FOURCC(32'h66706369), .MAX_RX_REQUEST(MAX_RX_REQUEST), .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS),
+        .INPUT_FOURCC(32'h66706369), .MAX_RX_REQUEST(MAX_RX_REQUEST), .READ_WINDOW(READ_WINDOW),
+        .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS),
         .INPUT_READ_BURST_BEATS(INPUT_READ_BURST_BEATS), .INPUT_WIDTH(PACKED_BEAT_WIDTH)
     ) dut (.*);
 
@@ -103,12 +110,40 @@ module pcie_queued_prores_cdc_tb #(
     );
 
     wire write_wait, read_wait, primary_ref, parallel_ref;
-    prores_transcode_stripe_packed #(.DECODER_LANES(DECODER_LANES)) codec (
-        .clk(codec_clk), .reset(core_reset),
-        .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
-        .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
-        .keyframe(core_av1_keyframe), .error(), .frame_rejected(), .stream_error(core_error)
-    );
+    int stripe_blocked_cycles=0, stripe_peer_ready_cycles=0;
+    if (STRIPE_PAIRS) begin : striped_codecs
+        prores_transcode_stripe_striped #(
+            .DECODER_LANES(DECODER_LANES), .INPUT_FIFO_DEPTH(STRIPE_FIFO_DEPTH),
+            .REFERENCE_CONTEXTS(REFERENCE_CONTEXTS)
+        ) codec (
+            .clk(codec_clk), .reset(core_reset),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .stream_error(core_error)
+        );
+        always @(posedge codec_clk) if (!core_reset && core_hevc_valid && !core_hevc_ready &&
+                                        !codec.fifo_ready[codec.selected]) begin
+            stripe_blocked_cycles <= stripe_blocked_cycles+1;
+            if (codec.fifo_ready[!codec.selected])
+                stripe_peer_ready_cycles <= stripe_peer_ready_cycles+1;
+        end
+    end else if (DUAL_CODEC) begin : two_codecs
+        prores_transcode_stripe_interleaved #(
+            .DECODER_LANES(DECODER_LANES), .PAIR_BATCHES(PAIR_BATCHES)
+        ) codec (
+            .clk(codec_clk), .reset(core_reset),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .stream_error(core_error)
+        );
+    end else begin : one_codec
+        prores_transcode_stripe_packed #(.DECODER_LANES(DECODER_LANES)) codec (
+            .clk(codec_clk), .reset(core_reset),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .error(), .frame_rejected(), .stream_error(core_error)
+        );
+    end
     assign {f_arvalid, f_rready, f_awvalid, f_wvalid, f_wlast, f_bready} = '0;
     assign {f_araddr, f_awaddr, f_arlen, f_awlen, f_wdata, f_wstrb} = '0;
     assign {write_wait, read_wait, primary_ref, parallel_ref, decoded_accept, scaled_accept} = '0;
@@ -182,12 +217,17 @@ module pcie_queued_prores_cdc_tb #(
     end
 
     int fixture_in[FRAME_COUNT], fixture_out[FRAME_COUNT], fixture_key[FRAME_COUNT];
-    // Model a single read with the same calibrated delay at either request
-    // cap. Split at RCB boundaries and emit each TLP on separate beats.
+    // Model host latency per request and split each completion at RCB
+    // boundaries. A second modelled tag can mature while another fills RC.
     byte unsigned host_memory[0:FRAME_COUNT*(INPUT_BYTES+STRIDE)+1024*1024-1];
     int host_reads=0, host_writes=0, host_fences=0, write_host_addr;
     int host_rc_extra_cycles=0, eligible_tick;
     int read_address, read_left, part_left, active_slot, latest_rq;
+    int queued_address[READ_WINDOW], queued_bytes[READ_WINDOW];
+    int queued_slot[READ_WINDOW], queued_tick[READ_WINDOW];
+    bit [READ_WINDOW-1:0] queued_tags=0;
+    logic [7:0] reply_tag;
+    int peak_queued_tags=0;
     bit has_write=0, pending_read=0, first_beat=0;
     bit rc_is_first=0, rc_is_terminal=0, rc_starts_fragment=0;
     int request_count[FRAME_COUNT]='{default:0}, response_count[FRAME_COUNT]='{default:0};
@@ -198,13 +238,36 @@ module pcie_queued_prores_cdc_tb #(
     longint first_rc_sum[FRAME_COUNT]='{default:0};
     logic [127:0] first_half;
 
-    assign rq_ready = cycles % 3 != 0 && !rc_valid && !pending_read;
+    assign rq_ready = cycles % 3 != 0 && (READ_WINDOW > 1 || (!rc_valid && !pending_read));
 
     always @(posedge clk) if (!reset) begin
         rc_valid <= 0;
         rc_is_first <= 0;
         rc_is_terminal <= 0;
         rc_starts_fragment <= 0;
+        if (READ_WINDOW > 1) begin
+            if ($countones(queued_tags) > peak_queued_tags) peak_queued_tags <= $countones(queued_tags);
+            if (!pending_read) begin
+                int selected;
+                selected = -1;
+                for (int tag_index = 0; tag_index < READ_WINDOW; tag_index++)
+                    if (queued_tags[tag_index] && cycles >= queued_tick[tag_index] + host_rc_extra_cycles &&
+                        (selected < 0 || queued_tick[tag_index] < queued_tick[selected]))
+                        selected = tag_index;
+                if (selected >= 0) begin
+                    queued_tags[selected] <= 0;
+                    active_slot <= queued_slot[selected];
+                    latest_rq <= queued_tick[selected];
+                    read_address <= queued_address[selected];
+                    read_left <= queued_bytes[selected];
+                    reply_tag <= 8'(selected);
+                    part_left <= 0;
+                    eligible_tick <= cycles;
+                    pending_read <= 1;
+                    first_beat <= 1;
+                end
+            end
+        end
         if (dut.rx_done_valid) begin
             if (dut.rx_done_slot != active_slot[0])
                 $fatal(1,"DMA completed the wrong physical slot for picture %0d", active_slot);
@@ -237,7 +300,7 @@ module pcie_queued_prores_cdc_tb #(
                 payload[28:16] = 13'(read_left);
                 payload[30] = fragment_left == read_left;
                 payload[42:32] = 11'(fragment_left / 4);
-                payload[71:64] = 8'(host_reads);
+                payload[71:64] = READ_WINDOW == 1 ? 8'(host_reads) : reply_tag;
                 sideband[32] = 1;
                 first_byte = 12;
                 rc_starts_fragment <= 1;
@@ -296,14 +359,26 @@ module pcie_queued_prores_cdc_tb #(
                 padded_read_bytes[slot] <= padded_read_bytes[slot] + length;
                 if (!request_count[slot]) first_rq_tick[slot] <= cycles;
                 host_reads <= host_reads+1;
-                eligible_tick <= cycles + host_rc_extra_cycles;
-                latest_rq <= cycles;
-                active_slot <= slot;
-                read_address <= address;
-                read_left <= length;
-                part_left <= 0;
-                pending_read <= 1;
-                first_beat <= 1;
+                if (READ_WINDOW == 1) begin
+                    eligible_tick <= cycles + host_rc_extra_cycles;
+                    latest_rq <= cycles;
+                    active_slot <= slot;
+                    read_address <= address;
+                    read_left <= length;
+                    part_left <= 0;
+                    pending_read <= 1;
+                    first_beat <= 1;
+                end else begin
+                    int tag_index;
+                    tag_index = int'(rq_data[103:96]);
+                    check(tag_index < READ_WINDOW && !queued_tags[tag_index] &&
+                          (!pending_read || tag_index != int'(reply_tag)), "requester reused a live tag");
+                    queued_address[tag_index] <= address;
+                    queued_bytes[tag_index] <= length;
+                    queued_slot[tag_index] <= slot;
+                    queued_tick[tag_index] <= cycles;
+                    queued_tags[tag_index] <= 1;
+                end
             end else begin
                 check(rq_data[74:64] == 1 && rq_user[7:0] == 8'h0f &&
                       rq_data[63:0] == 64'(write_host_addr),"invalid PCIe readback fence");
@@ -314,6 +389,7 @@ module pcie_queued_prores_cdc_tb #(
                 rc_data[28:16] <= 13'd4;
                 rc_data[30] <= 1;
                 rc_data[42:32] <= 11'd1;
+                rc_data[71:64] <= rq_data[103:96];
                 for (int i=0; i<4; i++) rc_data[96+8*i +: 8] <= host_memory[write_host_addr+i];
                 rc_user <= 43'h01d_0000_f000;
                 rc_valid <= 1;
@@ -476,6 +552,14 @@ module pcie_queued_prores_cdc_tb #(
               published_count==FRAME_COUNT && frame_read_beats==0 && frame_write_beats==0 &&
               packet_read_beats>0 && packet_write_beats>0,
               "incomplete codec workload or shared memory stress");
+        if (READ_WINDOW > 1) begin
+            check(!pending_read && queued_tags == 0 && peak_queued_tags == READ_WINDOW,
+                  "tagged reads failed to fill or drain their window");
+            $display("PRORES_PCIE_READ_WINDOW credits=%0d peak_queued=%0d",READ_WINDOW,peak_queued_tags);
+        end
+        if (STRIPE_PAIRS)
+            $display("PRORES_STRIPE_FIFO depth=%0d blocked_cycles=%0d other_ready_cycles=%0d",
+                     STRIPE_FIFO_DEPTH,stripe_blocked_cycles,stripe_peer_ready_cycles);
         for (int i=0; i<FRAME_COUNT; i++) begin
             int expected_rtt, expected_requests, expected_fragments;
             expected_rtt = host_rc_extra_cycles == 0 ? 2 : host_rc_extra_cycles+1;
@@ -485,8 +569,11 @@ module pcie_queued_prores_cdc_tb #(
             check(request_count[i] == expected_requests && response_count[i] == expected_requests &&
                   terminal_count[i] == expected_requests && fragment_count[i] == expected_fragments &&
                   padded_read_bytes[i] == ((fixture_in[i]+31)/32)*32, "incorrect read geometry or ownership");
-            check(first_rc_min[i] == expected_rtt && first_rc_max[i] == expected_rtt &&
-                  first_rc_sum[i] == longint'(expected_requests)*expected_rtt, "incorrect modeled response latency");
+            if (READ_WINDOW == 1)
+                check(first_rc_min[i] == expected_rtt && first_rc_max[i] == expected_rtt &&
+                      first_rc_sum[i] == longint'(expected_requests)*expected_rtt, "incorrect modeled response latency");
+            else
+                check(first_rc_min[i] >= expected_rtt, "tagged completion bypassed the modeled host latency");
             check(dma_end_tick[i] > first_rq_tick[i] && dma_end_tick[i] <= inputs_at[i],
                   "codec input did not follow the final DMA response");
             $display("PRORES_PCIE_RX_INPUT frame=%0d input_bytes=%0d bus_bytes=%0d requests=%0d fragments=%0d terminal=%0d first_rq=%0d dma_end=%0d rtt_min=%0d rtt_max=%0d",

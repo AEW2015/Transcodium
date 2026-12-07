@@ -2,6 +2,8 @@
 
 Recreate the SCU200 Rev B project from Transcodium and qualify one progressive 3840×2160 input to 1920×1080 AV1 output stream at 30 fps. Run ProRes 422 Standard and restricted HEVC Main as separate FPGA images at **200 MHz codec and 250 MHz PCIe**. Linux handles containers, timestamps, DMA submission and capture. The FPGA performs picture decode, chroma conversion where required, scaling and encode. Stock software decoders independently verify the captured output. Then qualify added codec routes, output sizes and switching against the same evidence contract. [HawkEye plan, PR #3](https://github.com/AEW2015/Transcodium/blob/9af0957bb4fcfd070065ceb9cbade76a0cf3642b/docs/hawkeye-hardware-demo-plan.md) · [SCU200 build inventory](../boards/scu200/README.md) · [Source and reproduction](../boards/scu200/source/README.md)
 
+The multi-stream ProRes demo has two measured operating points. The Level 4.1 image sustained 2×60 fps for 30 minutes. The four-history image sustained 4×30 fps for one hour on four distinct natural scenes with RAM-backed capture. Both passed the 100 ms deadline gate. Use the multi-stream receipts to present each output separately and show the matched AV1 packets and stock decoder checks. Both modes reuse two physical engines. [Multi-stream captures](../benchmarks/scu200/multistream-captures.json) · [Streaming architecture and test recipes](scu200-streaming-prores.md)
+
 ## Route order and current evidence
 
 | Wave | Route | SCU200 evidence | Hardware objective |
