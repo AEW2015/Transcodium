@@ -115,6 +115,8 @@ def main():
     parser.add_argument("--geometry", choices=GEOMETRIES, required=True)
     parser.add_argument("--fps", type=Fraction, required=True)
     parser.add_argument("--decoded", type=Path, required=True)
+    parser.add_argument("--independent-decoded", type=Path,
+                        help="visible I420 from a second decoder to compare sample for sample")
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--elementary-bytes", type=int)
     parser.add_argument("--require-identical", action="store_true",
@@ -137,9 +139,13 @@ def main():
     try:
         result = measure(os.path.realpath(ffmpeg), args.geometry, args.fps, args.decoded.resolve(),
                          args.reference.resolve(), args.elementary_bytes)
+        if args.independent_decoded is not None:
+            result["independent_decoded_sha256"] = sha256(args.independent_decoded)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"quality measurement failed: {error}\n")
     checks = {}
+    if args.independent_decoded is not None:
+        checks["identical_independent_decodes"] = result["independent_decoded_sha256"] == result["decoded_sha256"]
     if args.require_identical:
         checks["identical_samples"] = result["reference_sha256"] == result["decoded_sha256"]
     if args.expect_decoded_sha256 is not None:

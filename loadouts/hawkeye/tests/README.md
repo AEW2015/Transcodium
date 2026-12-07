@@ -23,16 +23,17 @@ Add `--assets "$ASSETS"` and provide Verilator to run the exact fitted P1 PIO-of
 | Linux native DMA module | [Source profile preparation](../transcoder/bench/native_dma/profiles/README.md) | Hash-checked module C sources and firmware identity |
 | Decoded output quality | [PSNR, SSIM and VMAF scorer](score_output_quality.py) and [HEVC baseline replay](run_hevc_quality_baseline.py) | Matched 1080p, 1440p and UHD I420 pairs, frame-level scores, playback bitrate and regression checks |
 
-After capture, align the decoded output and the source-derived reference in presentation order. Export both as visible-plane, tightly packed 8-bit I420 with matching frame counts and geometry. Run the scorer with FFmpeg built with libvmaf. The byte count is the encoded elementary stream size for exactly the pictures measured.
+After capture, align the decoded output and the source-derived reference in presentation order. Export both as visible-plane, tightly packed 8-bit I420 with matching frame counts and geometry. Run the scorer with FFmpeg built with libvmaf. The byte count is the encoded elementary stream size for exactly the pictures measured. Use `--fps` to convert bytes to bitrate at the evaluated cadence. Record header timing and presentation timestamps separately.
 
 ```sh
 python3 "$REPO/loadouts/hawkeye/tests/score_output_quality.py" \
   --ffmpeg "$FFMPEG" --geometry 1080p --fps 32 --elementary-bytes "$ELEMENTARY_BYTES" \
   --decoded "$DECODED_I420" --reference "$REFERENCE_I420" \
+  --independent-decoded "$OTHER_DECODER_I420" \
   --expect-decoded-sha256 "$FROZEN_RECONSTRUCTION_SHA256" > "$QUALITY_JSON"
 ```
 
-Use `--require-identical` on all-I_PCM outputs to require exact visible samples after normalization. For full-encoder qualification, pass `--min-vmaf-mean 90 --min-vmaf-p05 85 --max-elementary-bps "$BITRATE_LIMIT"` for each held-out clip at its declared bitrate. The scorer prints the measured results and exits with a failure when a requested check fails.
+For board qualification, `--independent-decoded` checks that the second decoder reconstructed the same visible samples. Record both decoder versions with the receipt. Use `--require-identical` on all-I_PCM outputs to require exact visible samples after normalization. For full-encoder qualification, pass `--min-vmaf-mean 90 --min-vmaf-p05 85 --max-elementary-bps "$BITRATE_LIMIT"` for each held-out clip at its declared bitrate. The scorer prints the measured results and exits with a failure when a requested check fails.
 
 Pass `--quality-ffmpeg "$FFMPEG"` to `run_unit_models.py` to regenerate the pinned HEVC → AV1 1080p and UHD quality receipts from the committed synthetic fixtures. This uses FFmpeg with dav1d, libaom and libvmaf, plus NumPy for integer area scaling. It checks both decoder hashes, the normalized reference hash, the byte count, and measured metric bounds against the physical baseline. The 1440p command uses the archived 24-picture board capture.
 
@@ -42,6 +43,16 @@ python3 "$REPO/loadouts/hawkeye/tests/run_hevc_quality_baseline.py" \
 ```
 
 The same baseline command accepts a single 24-picture GOP group from a new HEVC → AV1 board or model capture. Keep the committed baselines fixed for timing, transport and refactor changes. When an intentional codec change alters the reference, publish the new decoded hashes, source-relative scores and bitrate on the same fixtures. [Physical quality baselines](../../../benchmarks/hawkeye/physical-output-quality-diagnostics.json)
+
+Audit the archived AVC and HEVC PCM fixtures with FFmpeg's `trace_headers` filter. The fixture root contains the original manifest and output packet bundles. The audit checks packet and stream hashes, reports SPS and VUI signaling, and calculates VCL and Annex B rates at the stated picture cadences. Omit `--fixture` to audit all twelve bundles. [Recorded cadence audit](../../../benchmarks/hawkeye/pcm-annexb-cadence.json)
+
+```sh
+python3 "$REPO/loadouts/hawkeye/tests/audit_pcm_annexb.py" \
+  "$PCM_FIXTURE_ROOT" --ffmpeg "$FFMPEG" --fixture avc-avc-physical-v1 \
+  --ldecod "$JM_DECODER" > "$PCM_AUDIT_JSON"
+```
+
+With `--ldecod`, the audit replays the original AVC bytes through FFmpeg and JM. It checks the exact visible I420 size and frozen hash. The archived replay used JM 19.0 at commit `fab245b35f55bdea1ccace6cb334642015b7fffc`, built on Linux with GCC 13 using `CFLAGS=-fcommon make -j1 ldecod`. Point `JM_DECODER` to `bin/ldecod.exe` with the stock `decoder.cfg` beside it. [JM source mirror](https://github.com/linzhenan/JM) · [Recorded decoder hashes](../../../benchmarks/hawkeye/pcm-annexb-cadence.json)
 
 The 1080p PIO source-pin manifest has SHA-256 `690570eb4194182ceb565526e29493446328a604d03c63acd52f0c141d733355`. The UHD PIO source-pin manifest has SHA-256 `828d08999d4ab93a74c39dc960057341704ba1d5f6404622818cfdc7d72f5a86`. Run `prepare_host.py` in a fresh ordinary-user copy of the selected package to verify the pins and compile the BAR helper. Schedule physical runs only with the stated board profile and locally supplied access, fitted image and clock settings. [Measured 1080p PIO receipt](../../../benchmarks/hawkeye/physical-hevc-av1-1080-pio32-600s.json)
 

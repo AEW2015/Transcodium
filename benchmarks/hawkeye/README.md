@@ -43,6 +43,10 @@ The source-relative measurements cover all **nine 1440p routes**, the **seven 10
 
 All ten all-IDR AVC or HEVC I_PCM samples matched every normalized visible sample. Their PSNR is infinite on all three planes and SSIM is 1.000. The four 1080p PCM streams carry approximately **806 Mb/s at 32 fps**. The six 1440p PCM streams carry approximately **1,067 Mb/s at 24 fps**.
 
+An Annex B audit tied all ten PCM captures to their original output bytes and also checked the two 1080p HEVC-input model oracles. AVC signals Constrained Baseline Level 6.2 at a fixed 30 fps. HEVC signals Main profile, High tier, Level 6.2 with a 30 Hz VUI timing basis and no POC-proportional timing. At 1080p32 the VCL NALs alone require **806.34 Mb/s**, and at 1440p24 they require **1,067.21 Mb/s**. Both exceed the 800 Mb/s VCL limit of the declared profiles and levels. Use these captures to measure exact reconstruction and transport throughput. Report compliant playback separately after validating stream timing and bitrate. [Annex B audit](pcm-annexb-cadence.json) · [AVC limits](https://www.itu.int/myworkspace/t-rec/item?number=H.264) · [HEVC limits](https://www.itu.int/rec/T-REC-H.265)
+
+The independent AVC replay decoded the original bytes with FFmpeg and JM 19.0. Both engines matched all 48 pictures across six groups, including 42 pictures that match archived board captures. The HEVC board receipts record matching FFmpeg and libde265 reconstructions. [Decoder hashes and physical capture references](pcm-annexb-cadence.json)
+
 AV1 uses the restricted DC-coefficient profile. The 1080p measurements use the 1080p VMAF model. The 1440p and UHD measurements use the 4K VMAF model, with both 1440p streams scaled to the same UHD viewing raster. PSNR and SSIM use the native raster. Use the sample hashes and exact picture counts to reproduce the per-frame results. [Metrics and physical receipt links](physical-output-quality-diagnostics.json) · [PR output-quality requirements](../../docs/hawkeye-hardware-demo-plan.md#output-quality-requirements)
 
 ## Partial-reconfiguration artifacts
