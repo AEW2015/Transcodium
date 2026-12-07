@@ -1,0 +1,704 @@
+{
+  "schema_version": 1,
+  "measurement": "host decode-only MPEG-5 LCEVC",
+  "ffmpeg_version": "ffmpeg version 8.0 Copyright (c) 2000-2025 the FFmpeg developers",
+  "binary": {
+    "name": "ffmpeg.exe",
+    "sha256": "b250ea66f9a3bd6298f97c0564d866a8049f901bdfcee69a730844954842063e"
+  },
+  "lcevc_sdk_version": "3.3.9",
+  "fixture": "in-band LCEVC and AVC in MPEG-TS from the public Shaka/V-Nova 480p demo",
+  "frames_per_stream": 24,
+  "repetitions": 3,
+  "inputs": [
+    {
+      "name": "lcevc-480p-segment1.ts",
+      "sha256": "7f3b23465af1d8119310549899833b85c17aca055e05a59377f94ab2cb3b9f1f"
+    },
+    {
+      "name": "lcevc-480p-segment2.ts",
+      "sha256": "120dd0d0e37199a68d4e1c4176b3d96540547ca013d65dd376f5e8442119a94f"
+    },
+    {
+      "name": "lcevc-480p-segment3.ts",
+      "sha256": "76265d13dbed62fc06585e23d1ded17378582fa624eeb3bc3647fd62bf71e66c"
+    },
+    {
+      "name": "lcevc-480p-segment4.ts",
+      "sha256": "94ee093bb342fd7dbdc9500aba728821166be4f981ecacdaeaa2bb6543a215b4"
+    }
+  ],
+  "runs": [
+    {
+      "streams": 1,
+      "base": {
+        "aggregate_decode_fps": 300.269,
+        "aggregate_decode_fps_trials": [
+          300.269,
+          327.145,
+          283.909
+        ],
+        "lanes": [
+          {
+            "lane": 0,
+            "size": [
+              428,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+            "wall_seconds": 0.078785,
+            "decode_fps": 304.628,
+            "frame_hash_trials": [
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff"
+            ]
+          }
+        ]
+      },
+      "enhanced": {
+        "aggregate_decode_fps": 222.899,
+        "aggregate_decode_fps_trials": [
+          217.083,
+          225.573,
+          222.899
+        ],
+        "lanes": [
+          {
+            "lane": 0,
+            "size": [
+              856,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "d91ad445aad5a816fd89acb506a3e27f06049216f2a90fbfc728f18bb11021c8",
+            "wall_seconds": 0.107343,
+            "decode_fps": 223.583,
+            "frame_hash_trials": [
+              "d91ad445aad5a816fd89acb506a3e27f06049216f2a90fbfc728f18bb11021c8",
+              "9b29748b677696567423de90c75a985c60ff360069ae4ac2d49c10672d3c7930",
+              "f962e57ba69c2cc5f5d2dd77ff1ff6126978c502e16cf78bc0c110923b179cb5"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "streams": 2,
+      "base": {
+        "aggregate_decode_fps": 599.412,
+        "aggregate_decode_fps_trials": [
+          599.412,
+          9.459,
+          626.503
+        ],
+        "lanes": [
+          {
+            "lane": 0,
+            "size": [
+              428,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+            "wall_seconds": 0.076223,
+            "decode_fps": 314.865,
+            "frame_hash_trials": [
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff"
+            ]
+          },
+          {
+            "lane": 1,
+            "size": [
+              428,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "d22d159f84ec8709b58555e9f488c03c42ea08ab8c869beeffdf054eed00e526",
+            "wall_seconds": 0.078757,
+            "decode_fps": 304.734,
+            "frame_hash_trials": [
+              "d22d159f84ec8709b58555e9f488c03c42ea08ab8c869beeffdf054eed00e526",
+              "d22d159f84ec8709b58555e9f488c03c42ea08ab8c869beeffdf054eed00e526",
+              "d22d159f84ec8709b58555e9f488c03c42ea08ab8c869beeffdf054eed00e526"
+            ]
+          }
+        ]
+      },
+      "enhanced": {
+        "aggregate_decode_fps": 422.049,
+        "aggregate_decode_fps_trials": [
+          422.049,
+          318.934,
+          424.207
+        ],
+        "lanes": [
+          {
+            "lane": 0,
+            "size": [
+              856,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "a14297c3fa825aaf4d08146482bdf19ad9e3eff6e36e5081ed49843a398a04b5",
+            "wall_seconds": 0.113328,
+            "decode_fps": 211.775,
+            "frame_hash_trials": [
+              "a14297c3fa825aaf4d08146482bdf19ad9e3eff6e36e5081ed49843a398a04b5",
+              "7ab42785672fd4924b106897c87cf1ed669f794c470c92dd562f435b893a60c3",
+              "609b7d23917d08284c769a8bd714dea3f10f721bf7cfc88d94556802e615ff10"
+            ]
+          },
+          {
+            "lane": 1,
+            "size": [
+              856,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "0ac6f4f10b964b0a980c24f4e818657522c45c8f0e726942abc31f8e7e849791",
+            "wall_seconds": 0.112701,
+            "decode_fps": 212.953,
+            "frame_hash_trials": [
+              "0ac6f4f10b964b0a980c24f4e818657522c45c8f0e726942abc31f8e7e849791",
+              "b82f565fda0f3570b1728eca6bfc52a33bfc8fa3b35bc4c392d608f21b0a1ab3",
+              "10a3a077d9b4547a9ed97a62fa741671860d418059914ede758d2384a9f1e625"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "streams": 4,
+      "base": {
+        "aggregate_decode_fps": 1032.609,
+        "aggregate_decode_fps_trials": [
+          1032.609,
+          973.961,
+          1032.634
+        ],
+        "lanes": [
+          {
+            "lane": 0,
+            "size": [
+              428,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+            "wall_seconds": 0.092524,
+            "decode_fps": 259.392,
+            "frame_hash_trials": [
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff",
+              "5761c7e2932bb0d7bf23da68edec3e057d06b0d0c8a4e882290c5d524e4517ff"
+            ]
+          },
+          {
+            "lane": 1,
+            "size": [
+              428,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "d22d159f84ec8709b58555e9f488c03c42ea08ab8c869beeffdf054eed00e526",
+            "wall_seconds": 0.092103,
+            "decode_fps": 260.578,
+            "frame_hash_trials": [
+              "d22d159f84ec8709b58555e9f488c03c42ea08ab8c869beeffdf054eed00e526",
+              "d22d159f84ec8709b58555e9f488c03c42ea08ab8c869beeffdf054eed00e526",
+              "d22d159f84ec8709b58555e9f488c03c42ea08ab8c869beeffdf054eed00e526"
+            ]
+          },
+          {
+            "lane": 2,
+            "size": [
+              428,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "8438bea216b278934c0fe5277d8987b974153407dddf8e68a33ff8db6b71ee73",
+            "wall_seconds": 0.092028,
+            "decode_fps": 260.79,
+            "frame_hash_trials": [
+              "8438bea216b278934c0fe5277d8987b974153407dddf8e68a33ff8db6b71ee73",
+              "8438bea216b278934c0fe5277d8987b974153407dddf8e68a33ff8db6b71ee73",
+              "8438bea216b278934c0fe5277d8987b974153407dddf8e68a33ff8db6b71ee73"
+            ]
+          },
+          {
+            "lane": 3,
+            "size": [
+              428,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "5de1b150bebad1423ecb6588d2237670f2e0233d32a17294bc56e53a56a5236c",
+            "wall_seconds": 0.091355,
+            "decode_fps": 262.712,
+            "frame_hash_trials": [
+              "5de1b150bebad1423ecb6588d2237670f2e0233d32a17294bc56e53a56a5236c",
+              "5de1b150bebad1423ecb6588d2237670f2e0233d32a17294bc56e53a56a5236c",
+              "5de1b150bebad1423ecb6588d2237670f2e0233d32a17294bc56e53a56a5236c"
+            ]
+          }
+        ]
+      },
+      "enhanced": {
+        "aggregate_decode_fps": 18.776,
+        "aggregate_decode_fps_trials": [
+          18.776,
+          18.756,
+          673.303
+        ],
+        "lanes": [
+          {
+            "lane": 0,
+            "size": [
+              856,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "b7b2c60e185103aa418de82909f39dee4e0343c09cefe60451675d4a8bb1264e",
+            "wall_seconds": 0.128494,
+            "decode_fps": 186.78,
+            "frame_hash_trials": [
+              "b7b2c60e185103aa418de82909f39dee4e0343c09cefe60451675d4a8bb1264e",
+              "57bc9883c8bb1f8d3f85c3c1490bc83d7ba120b49d4694ee26e8dcb90c491ee8",
+              "6ca2f1b25a26bb58eabed829f4bc8ef5a93507c06a65eb0195f4a36ecc5af77d"
+            ]
+          },
+          {
+            "lane": 1,
+            "size": [
+              856,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "36dceede41a676b278007b61a6c1e8e4c59fd6e9688fda5697bfbfde47243040",
+            "wall_seconds": 0.138545,
+            "decode_fps": 173.229,
+            "frame_hash_trials": [
+              "36dceede41a676b278007b61a6c1e8e4c59fd6e9688fda5697bfbfde47243040",
+              "710f5f40a8926b114b816605cae6f1d8ca6e4a6fb275933d56d7eaa93a20b50e",
+              "da7172ef425772c1cb00f3e48d5b81a0675b5f89fce01c548b78c132280d28ea"
+            ]
+          },
+          {
+            "lane": 2,
+            "size": [
+              856,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "406ef38f278d8370d75230a45081934d09fc3031a060abef9e7eaecf37e6ad71",
+            "wall_seconds": 0.13656,
+            "decode_fps": 175.747,
+            "frame_hash_trials": [
+              "406ef38f278d8370d75230a45081934d09fc3031a060abef9e7eaecf37e6ad71",
+              "7f973361dc3f67dea1015a3b9532642b09571de2eb529435c12a85ac601a2694",
+              "57379b52ec84d7e61d7b83063974c66116bc552d4a62ccdd70d537c6dd7bf186"
+            ]
+          },
+          {
+            "lane": 3,
+            "size": [
+              856,
+              480
+            ],
+            "frame_count": 24,
+            "time_base": "1/30",
+            "pts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "ordered_frame_hashes_sha256": "d08429b8fa150d299c0b4541a9ecbd1bc416b9ba7c5d348c7b35011ea2733087",
+            "wall_seconds": 0.136669,
+            "decode_fps": 175.607,
+            "frame_hash_trials": [
+              "d08429b8fa150d299c0b4541a9ecbd1bc416b9ba7c5d348c7b35011ea2733087",
+              "8efb3b44683c02fb3b5fc69601c841363637cdfd13c58d95fd1a20465411cc59",
+              "f0ef7cda39e5a3d89ff0018cb6c863f97fc3e071dfae9ede512c92571584cc95"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

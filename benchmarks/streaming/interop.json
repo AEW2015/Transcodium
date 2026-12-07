@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "source_fps": 30,
+  "endpoint_fixture": "24-frame H.264 synthetic clip",
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers"
+  },
+  "results": {
+    "mpeg-ts": {
+      "rtl_output_packets": 666,
+      "rtl_handshake_cycles": 125874,
+      "status": "verified",
+      "decoded_frames": 24,
+      "exact": true,
+      "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+    },
+    "hls": {
+      "rtl_output_packets": 624,
+      "rtl_handshake_cycles": 117936,
+      "status": "verified",
+      "http_segments": 2,
+      "decoded_frames": 24,
+      "exact": true,
+      "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+    },
+    "dash": {
+      "rtl_output_packets": 4,
+      "rtl_handshake_cycles": 129906,
+      "status": "verified",
+      "http_segments": 4,
+      "bit_exact_mdat_boxes": 4,
+      "representations": [
+        {
+          "decoded_frames": 24,
+          "exact": true,
+          "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+        },
+        {
+          "decoded_frames": 24,
+          "exact": true,
+          "ordered_decoded_frame_hashes_sha256": "e88d3bded8bd78e260935cb590fdfb71f2c9b921b1481ce41a434ea1c66d339e"
+        }
+      ]
+    },
+    "uvc": {
+      "rtl_output_packets": 240,
+      "rtl_handshake_cycles": 238372,
+      "status": "verified",
+      "bit_exact_jpegs": 24,
+      "decoded_frames": 24,
+      "exact": true,
+      "ordered_decoded_frame_hashes_sha256": "5f944aab742cbb81087617a397b3e7950ee9a819373d2601c363cc1ccf4b8961"
+    },
+    "ndi": {
+      "rtl_output_packets": 2,
+      "rtl_handshake_cycles": 3732482,
+      "status": "verified",
+      "frames": 2,
+      "size": [
+        1280,
+        720
+      ],
+      "pixel_format": "uyvy422",
+      "visible_bytes": 3686400,
+      "exact": true,
+      "sha256": "84cd56c765aa5614bdf1ea8877b44ebc43a48f14c9a17095d991e489b943f75d"
+    },
+    "gvsp": {
+      "rtl_output_packets": 210,
+      "rtl_handshake_cycles": 306018,
+      "status": "verified",
+      "frames": 3,
+      "size": [
+        352,
+        288
+      ],
+      "pixel_format": "gray",
+      "exact": true,
+      "sha256": "e2c8ba9bf4e8d397f322af17466d172538f254333b6c2842b9c5df3351ac761b"
+    },
+    "rtp": {
+      "rtl_output_packets": 310,
+      "rtl_handshake_cycles": 243657,
+      "status": "verified",
+      "offered_fps": 30,
+      "payload": "H.264 including FU-A fragments",
+      "decoded_frames": 24,
+      "exact": true,
+      "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+    },
+    "rtsp": {
+      "rtl_output_packets": 167,
+      "rtl_handshake_cycles": 131760,
+      "status": "verified",
+      "offered_fps": 30,
+      "transport": "RTSP 1.0 with TCP interleaved RTP",
+      "decoded_frames": 24,
+      "exact": true,
+      "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+    },
+    "st2110-20": {
+      "rtl_output_packets": 1216,
+      "rtl_handshake_cycles": 414656,
+      "status": "verified",
+      "size": [
+        128,
+        32
+      ],
+      "offered_fps": 30,
+      "payload": "RFC 4175 10-bit 4:2:2",
+      "receiver_frames": 18,
+      "acquisition_frames": 0,
+      "fixture_start_phase": 0,
+      "decoded_frames": 12,
+      "exact": true,
+      "ordered_decoded_frame_hashes_sha256": "248ba9fb63f1067037fe8f0c8d4c6ae546e5025681ed24c01ad8fe5b05bdeed5"
+    },
+    "srt": {
+      "rtl_output_packets": 634,
+      "rtl_handshake_cycles": 119826,
+      "status": "verified",
+      "exact_srt_bytes": 119192,
+      "decoded_frames": 24,
+      "exact": true,
+      "ordered_decoded_frame_hashes_sha256": "560d13247f5193d3be03d2a5514be8ae1b6c3b1ebd63fcbfc0c49721efd3f43e"
+    },
+    "st2110-22": {
+      "rtl_output_packets": 282,
+      "rtl_handshake_cycles": 309282,
+      "status": "verified",
+      "size": [
+        352,
+        288
+      ],
+      "frames": 6,
+      "exact_codestream": true,
+      "picture_segment_boxes": true,
+      "decoded_sha256": "a96827ad55542b957b5de636baeaa64698a2d5e4859350c5d88fcef31f75916c"
+    },
+    "rtmp": {
+      "rtl_output_packets": 25,
+      "rtl_handshake_cycles": 1264,
+      "status": "verified",
+      "size": [
+        32,
+        16
+      ],
+      "offered_fps": 30,
+      "max_message_bytes": 42,
+      "decoded_frames": 24,
+      "exact": true,
+      "ordered_decoded_frame_hashes_sha256": "9c6af38b00f271b0b62e825182b40572a44ce30b11175dfe505c5e3e6b618761"
+    },
+    "webrtc": {
+      "rtl_output_packets": 1740,
+      "rtl_handshake_cycles": 1369307,
+      "status": "verified",
+      "offered_fps": 30,
+      "transport": "RTL clear H.264 RTP through MediaMTX WHEP",
+      "relay": "v1.15.6",
+      "displayed_size": [
+        352,
+        288
+      ],
+      "video_frames": 16,
+      "dropped_frames": 2,
+      "browser_version": "158.0.4370.61"
+    }
+  },
+  "source_sha256": {
+    "stream_framer.sv": "1b5caf19678dddc677b18044a10fbbe409717f0f658088c960fecf7fbf6aeb16",
+    "stream_framer_replay.cpp": "df7b07425110579d5e536b6fc4d41c8c9c0954ab828081e8aeb94a0d0aedec78",
+    "interop.py": "053d9aeaa4bf38eae447cf923f6640cb6eba6742d16feb7cd4e395175a2dcfa6",
+    "rtmp_fixture.py": "f34386943179814f735b1e4cf2da34fab81f4038b1ef8baf23bd58819688492d"
+  }
+}

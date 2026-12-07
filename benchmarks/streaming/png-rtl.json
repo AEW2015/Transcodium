@@ -1,0 +1,931 @@
+{
+  "schema_version": 1,
+  "profile": "8-bit PNG fixed Huffman, None or Sub filter",
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "zlib": "1.3.1",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "idat_max_bytes": 1024,
+  "configurations": [
+    {
+      "channels": 3,
+      "distance_one_matches": true,
+      "simulation": [
+        {
+          "fixture": "single",
+          "width": 1,
+          "height": 1,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 139,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 45,
+          "raw_bytes": 3,
+          "encoded_bytes": 69,
+          "idat_chunks": 1,
+          "source_sha256": "4977021028c4a74c2bca8061786cd88afc96837ef6007265acc4f8cda2d945e0",
+          "decoded_sha256": "4977021028c4a74c2bca8061786cd88afc96837ef6007265acc4f8cda2d945e0",
+          "encoded_sha256": "56c5a65b18ed49ea63ff7a95742cc3ef674039d5ab3a4723139268e63827ad49",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 23.0,
+          "fps_at_assumed_clock": {
+            "100": 719424.4604,
+            "200": 1438848.9209
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0042,
+            "60": 0.0083,
+            "120": 0.0167
+          }
+        },
+        {
+          "fixture": "runs",
+          "width": 523,
+          "height": 30,
+          "sub_filter": 0,
+          "stalls": 1,
+          "cycles": 139370,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 7916,
+          "raw_bytes": 47070,
+          "encoded_bytes": 12662,
+          "idat_chunks": 13,
+          "source_sha256": "f77c507cd0a8bca0a64d3616d3b693ba4d85a2069926d402e491392e4d4ee98c",
+          "decoded_sha256": "f77c507cd0a8bca0a64d3616d3b693ba4d85a2069926d402e491392e4d4ee98c",
+          "encoded_sha256": "323dd83d2746265fad9f0ae04a1f3ff08daae220ecc907a60bf87885cc880f12",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.269004,
+          "fps_at_assumed_clock": {
+            "100": 717.5145,
+            "200": 1435.0291
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 4.1811,
+            "60": 8.3622,
+            "120": 16.7244
+          }
+        },
+        {
+          "fixture": "wide_constant",
+          "width": 1021,
+          "height": 7,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 43241,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 21441,
+          "encoded_bytes": 220,
+          "idat_chunks": 1,
+          "source_sha256": "9e56d3c5955806ab67a5bed33b9ae6e907ba81c9bb1f49ba16c6628e296c9c81",
+          "decoded_sha256": "9e56d3c5955806ab67a5bed33b9ae6e907ba81c9bb1f49ba16c6628e296c9c81",
+          "encoded_sha256": "b45e723aa588086bf22d2b6af787a8034b0179ff68c6a4db36bba1ac679ab0b6",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.010261,
+          "fps_at_assumed_clock": {
+            "100": 2312.62,
+            "200": 4625.2399
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.2972,
+            "60": 2.5945,
+            "120": 5.1889
+          }
+        },
+        {
+          "fixture": "chart_none",
+          "width": 91,
+          "height": 73,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 81268,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 19929,
+          "encoded_bytes": 21309,
+          "idat_chunks": 21,
+          "source_sha256": "fbca766e71c9b4664ea879016dcb8e3bbea1f30890054311b83eed13e86327e8",
+          "decoded_sha256": "fbca766e71c9b4664ea879016dcb8e3bbea1f30890054311b83eed13e86327e8",
+          "encoded_sha256": "8681b99328f4f2a989b5f77be364b63a93576f286b50e6c3a66f70f5412feb2c",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.069246,
+          "fps_at_assumed_clock": {
+            "100": 1230.4966,
+            "200": 2460.9933
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.438,
+            "60": 4.8761,
+            "120": 9.7522
+          }
+        },
+        {
+          "fixture": "chart_sub",
+          "width": 91,
+          "height": 73,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 50063,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 1181,
+          "raw_bytes": 19929,
+          "encoded_bytes": 1893,
+          "idat_chunks": 2,
+          "source_sha256": "fbca766e71c9b4664ea879016dcb8e3bbea1f30890054311b83eed13e86327e8",
+          "decoded_sha256": "fbca766e71c9b4664ea879016dcb8e3bbea1f30890054311b83eed13e86327e8",
+          "encoded_sha256": "f51333eb3c0a1b7a88aa29e55fe77147a28e78fdc7a5cb9f20dcca5e70e05a99",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.094987,
+          "fps_at_assumed_clock": {
+            "100": 1997.4832,
+            "200": 3994.9663
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.5019,
+            "60": 3.0038,
+            "120": 6.0076
+          }
+        },
+        {
+          "fixture": "noise",
+          "width": 117,
+          "height": 121,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 201781,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 28434,
+          "raw_bytes": 42471,
+          "encoded_bytes": 45500,
+          "idat_chunks": 44,
+          "source_sha256": "e517a363cfa6929829c1f3346a723f509cddf2ad320a2ce189e00bb8d762e4c3",
+          "decoded_sha256": "e517a363cfa6929829c1f3346a723f509cddf2ad320a2ce189e00bb8d762e4c3",
+          "encoded_sha256": "3a8df7b5f2bf7d08de56f0ec1af2a9e79a995417f443e3d02607af882b624869",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.071319,
+          "fps_at_assumed_clock": {
+            "100": 495.5868,
+            "200": 991.1736
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 6.0534,
+            "60": 12.1069,
+            "120": 24.2137
+          }
+        },
+        {
+          "fixture": "hd_chart_none",
+          "width": 1920,
+          "height": 1080,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 25287179,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 6220800,
+          "encoded_bytes": 6638996,
+          "idat_chunks": 6409,
+          "source_sha256": "987e66bdff43d545514e37f4d694024839c02c022988b6a6ea1940e4c6b3bb4f",
+          "decoded_sha256": "987e66bdff43d545514e37f4d694024839c02c022988b6a6ea1940e4c6b3bb4f",
+          "encoded_sha256": "3ff3b89eef987d87c8b3828ed6fb50963793d287c1e9ab0ae0105cd2e3769919",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.067225,
+          "fps_at_assumed_clock": {
+            "100": 3.9546,
+            "200": 7.9091
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 758.6154,
+            "60": 1517.2307,
+            "120": 3034.4615
+          }
+        },
+        {
+          "fixture": "hd_chart_sub",
+          "width": 1920,
+          "height": 1080,
+          "sub_filter": 1,
+          "stalls": 0,
+          "cycles": 13519333,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 6220800,
+          "encoded_bytes": 445574,
+          "idat_chunks": 431,
+          "source_sha256": "987e66bdff43d545514e37f4d694024839c02c022988b6a6ea1940e4c6b3bb4f",
+          "decoded_sha256": "987e66bdff43d545514e37f4d694024839c02c022988b6a6ea1940e4c6b3bb4f",
+          "encoded_sha256": "7650bab36ea18b51f090380f490dfb469abc00aa835e18a9cba0e6f5c86d97c9",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.071626,
+          "fps_at_assumed_clock": {
+            "100": 7.3968,
+            "200": 14.7936
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 405.58,
+            "60": 811.16,
+            "120": 1622.32
+          }
+        },
+        {
+          "fixture": "hd_noise",
+          "width": 1920,
+          "height": 1080,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 29464038,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 4148337,
+          "raw_bytes": 6220800,
+          "encoded_bytes": 6639078,
+          "idat_chunks": 6409,
+          "source_sha256": "19d82cae92fe5520847f628e8605024ba87f4d1fd619e02fc09aca17ed1f0187",
+          "decoded_sha256": "19d82cae92fe5520847f628e8605024ba87f4d1fd619e02fc09aca17ed1f0187",
+          "encoded_sha256": "b843857cafbb771547bf3a3088d313751e769a57579fb1e7be9226ec900bd501",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.067239,
+          "fps_at_assumed_clock": {
+            "100": 3.394,
+            "200": 6.7879
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 883.9211,
+            "60": 1767.8423,
+            "120": 3535.6846
+          }
+        }
+      ],
+      "generic_synthesis": {
+        "logical_memories": [
+          {
+            "name": "bank",
+            "bits": 8192
+          }
+        ],
+        "logical_memory_bits": 8192,
+        "lut6_excluding_memories": 1317,
+        "ff_bits_excluding_memories": 277
+      }
+    },
+    {
+      "channels": 3,
+      "distance_one_matches": false,
+      "simulation": [
+        {
+          "fixture": "single",
+          "width": 1,
+          "height": 1,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 139,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 46,
+          "raw_bytes": 3,
+          "encoded_bytes": 69,
+          "idat_chunks": 1,
+          "source_sha256": "4977021028c4a74c2bca8061786cd88afc96837ef6007265acc4f8cda2d945e0",
+          "decoded_sha256": "4977021028c4a74c2bca8061786cd88afc96837ef6007265acc4f8cda2d945e0",
+          "encoded_sha256": "56c5a65b18ed49ea63ff7a95742cc3ef674039d5ab3a4723139268e63827ad49",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 23.0,
+          "fps_at_assumed_clock": {
+            "100": 719424.4604,
+            "200": 1438848.9209
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0042,
+            "60": 0.0083,
+            "120": 0.0167
+          }
+        },
+        {
+          "fixture": "runs",
+          "width": 523,
+          "height": 30,
+          "sub_filter": 0,
+          "stalls": 1,
+          "cycles": 222748,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 31369,
+          "raw_bytes": 47070,
+          "encoded_bytes": 50198,
+          "idat_chunks": 49,
+          "source_sha256": "f77c507cd0a8bca0a64d3616d3b693ba4d85a2069926d402e491392e4d4ee98c",
+          "decoded_sha256": "f77c507cd0a8bca0a64d3616d3b693ba4d85a2069926d402e491392e4d4ee98c",
+          "encoded_sha256": "70a47f800f0de15ccf1d4ca9c680b833882410fcaf886c71984ede9663f56f3a",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.066454,
+          "fps_at_assumed_clock": {
+            "100": 448.9378,
+            "200": 897.8756
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 6.6824,
+            "60": 13.3649,
+            "120": 26.7298
+          }
+        },
+        {
+          "fixture": "wide_constant",
+          "width": 1021,
+          "height": 7,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 86049,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 21441,
+          "encoded_bytes": 21753,
+          "idat_chunks": 21,
+          "source_sha256": "9e56d3c5955806ab67a5bed33b9ae6e907ba81c9bb1f49ba16c6628e296c9c81",
+          "decoded_sha256": "9e56d3c5955806ab67a5bed33b9ae6e907ba81c9bb1f49ba16c6628e296c9c81",
+          "encoded_sha256": "e71653f094823bff87ff9e75bb95de5facb09f718fd21be736d9252299d9eb8b",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.014552,
+          "fps_at_assumed_clock": {
+            "100": 1162.1286,
+            "200": 2324.2571
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.5815,
+            "60": 5.1629,
+            "120": 10.3259
+          }
+        },
+        {
+          "fixture": "chart_none",
+          "width": 91,
+          "height": 73,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 81268,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 19929,
+          "encoded_bytes": 21309,
+          "idat_chunks": 21,
+          "source_sha256": "fbca766e71c9b4664ea879016dcb8e3bbea1f30890054311b83eed13e86327e8",
+          "decoded_sha256": "fbca766e71c9b4664ea879016dcb8e3bbea1f30890054311b83eed13e86327e8",
+          "encoded_sha256": "8681b99328f4f2a989b5f77be364b63a93576f286b50e6c3a66f70f5412feb2c",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.069246,
+          "fps_at_assumed_clock": {
+            "100": 1230.4966,
+            "200": 2460.9933
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.438,
+            "60": 4.8761,
+            "120": 9.7522
+          }
+        },
+        {
+          "fixture": "chart_sub",
+          "width": 91,
+          "height": 73,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 92985,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 12703,
+          "raw_bytes": 19929,
+          "encoded_bytes": 20322,
+          "idat_chunks": 20,
+          "source_sha256": "fbca766e71c9b4664ea879016dcb8e3bbea1f30890054311b83eed13e86327e8",
+          "decoded_sha256": "fbca766e71c9b4664ea879016dcb8e3bbea1f30890054311b83eed13e86327e8",
+          "encoded_sha256": "9ab2d4fa99b2a710745b1f33f2bc642d42abdef7dca2a1b4923b57710c47eae9",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.01972,
+          "fps_at_assumed_clock": {
+            "100": 1075.4423,
+            "200": 2150.8846
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.7896,
+            "60": 5.5791,
+            "120": 11.1582
+          }
+        },
+        {
+          "fixture": "noise",
+          "width": 117,
+          "height": 121,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 201586,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 28424,
+          "raw_bytes": 42471,
+          "encoded_bytes": 45500,
+          "idat_chunks": 44,
+          "source_sha256": "e517a363cfa6929829c1f3346a723f509cddf2ad320a2ce189e00bb8d762e4c3",
+          "decoded_sha256": "e517a363cfa6929829c1f3346a723f509cddf2ad320a2ce189e00bb8d762e4c3",
+          "encoded_sha256": "3a8df7b5f2bf7d08de56f0ec1af2a9e79a995417f443e3d02607af882b624869",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.071319,
+          "fps_at_assumed_clock": {
+            "100": 496.0662,
+            "200": 992.1324
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 6.0476,
+            "60": 12.0952,
+            "120": 24.1903
+          }
+        },
+        {
+          "fixture": "hd_chart_none",
+          "width": 1920,
+          "height": 1080,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 25287168,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 6220800,
+          "encoded_bytes": 6638996,
+          "idat_chunks": 6409,
+          "source_sha256": "987e66bdff43d545514e37f4d694024839c02c022988b6a6ea1940e4c6b3bb4f",
+          "decoded_sha256": "987e66bdff43d545514e37f4d694024839c02c022988b6a6ea1940e4c6b3bb4f",
+          "encoded_sha256": "3ff3b89eef987d87c8b3828ed6fb50963793d287c1e9ab0ae0105cd2e3769919",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.067225,
+          "fps_at_assumed_clock": {
+            "100": 3.9546,
+            "200": 7.9091
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 758.615,
+            "60": 1517.2301,
+            "120": 3034.4602
+          }
+        },
+        {
+          "fixture": "hd_chart_sub",
+          "width": 1920,
+          "height": 1080,
+          "sub_filter": 1,
+          "stalls": 0,
+          "cycles": 24947869,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 6220800,
+          "encoded_bytes": 6300439,
+          "idat_chunks": 6082,
+          "source_sha256": "987e66bdff43d545514e37f4d694024839c02c022988b6a6ea1940e4c6b3bb4f",
+          "decoded_sha256": "987e66bdff43d545514e37f4d694024839c02c022988b6a6ea1940e4c6b3bb4f",
+          "encoded_sha256": "e66918efa8b1c9397f2b06cd4057e22c86d4e7130b3e342f2bc20fe165e6d417",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.012802,
+          "fps_at_assumed_clock": {
+            "100": 4.0084,
+            "200": 8.0167
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 748.4361,
+            "60": 1496.8721,
+            "120": 2993.7443
+          }
+        },
+        {
+          "fixture": "hd_noise",
+          "width": 1920,
+          "height": 1080,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 29435780,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 4148615,
+          "raw_bytes": 6220800,
+          "encoded_bytes": 6639078,
+          "idat_chunks": 6409,
+          "source_sha256": "19d82cae92fe5520847f628e8605024ba87f4d1fd619e02fc09aca17ed1f0187",
+          "decoded_sha256": "19d82cae92fe5520847f628e8605024ba87f4d1fd619e02fc09aca17ed1f0187",
+          "encoded_sha256": "b843857cafbb771547bf3a3088d313751e769a57579fb1e7be9226ec900bd501",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.067239,
+          "fps_at_assumed_clock": {
+            "100": 3.3972,
+            "200": 6.7945
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 883.0734,
+            "60": 1766.1468,
+            "120": 3532.2936
+          }
+        }
+      ],
+      "generic_synthesis": {
+        "logical_memories": [
+          {
+            "name": "bank",
+            "bits": 8192
+          }
+        ],
+        "logical_memory_bits": 8192,
+        "lut6_excluding_memories": 1299,
+        "ff_bits_excluding_memories": 268
+      }
+    },
+    {
+      "channels": 1,
+      "distance_one_matches": true,
+      "simulation": [
+        {
+          "fixture": "single",
+          "width": 1,
+          "height": 1,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 129,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 44,
+          "raw_bytes": 1,
+          "encoded_bytes": 67,
+          "idat_chunks": 1,
+          "source_sha256": "620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731",
+          "decoded_sha256": "620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731",
+          "encoded_sha256": "2bb5fd6a0bae888318fa299edce44bb59f764d0b9c6d800fac9fc4bc1d8fd4c7",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 67.0,
+          "fps_at_assumed_clock": {
+            "100": 775193.7984,
+            "200": 1550387.5969
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0039,
+            "60": 0.0077,
+            "120": 0.0155
+          }
+        },
+        {
+          "fixture": "runs",
+          "width": 523,
+          "height": 30,
+          "sub_filter": 0,
+          "stalls": 1,
+          "cycles": 46670,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 2682,
+          "raw_bytes": 15690,
+          "encoded_bytes": 4300,
+          "idat_chunks": 5,
+          "source_sha256": "26d8049a0d199719f1e06b5f60a54ad4c73d9c53ee383aeb1a032fd4152400bf",
+          "decoded_sha256": "26d8049a0d199719f1e06b5f60a54ad4c73d9c53ee383aeb1a032fd4152400bf",
+          "encoded_sha256": "fde674f789c21aa5f3eed6ede0bd3781e418f595d3912afe0781c7b9b3ac5d90",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.27406,
+          "fps_at_assumed_clock": {
+            "100": 2142.7041,
+            "200": 4285.4082
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.4001,
+            "60": 2.8002,
+            "120": 5.6004
+          }
+        },
+        {
+          "fixture": "wide_constant",
+          "width": 1021,
+          "height": 7,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 14506,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 7147,
+          "encoded_bytes": 129,
+          "idat_chunks": 1,
+          "source_sha256": "ffa5ad93a9e7dd72dd42564537166b61dc34c02df3f782164ff3de22a0c735e7",
+          "decoded_sha256": "ffa5ad93a9e7dd72dd42564537166b61dc34c02df3f782164ff3de22a0c735e7",
+          "encoded_sha256": "51e77f46c04db12c27ebbef80c9db3b91bf75d6c548242895b80a803e5b37579",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.01805,
+          "fps_at_assumed_clock": {
+            "100": 6893.6992,
+            "200": 13787.3983
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.4352,
+            "60": 0.8704,
+            "120": 1.7407
+          }
+        },
+        {
+          "fixture": "chart_none",
+          "width": 91,
+          "height": 73,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 27364,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 6643,
+          "encoded_bytes": 7221,
+          "idat_chunks": 7,
+          "source_sha256": "2b81c04915b650f142b6c3c67b21b4cf8406bb35ea275d8eceabc0b27e7c9f43",
+          "decoded_sha256": "2b81c04915b650f142b6c3c67b21b4cf8406bb35ea275d8eceabc0b27e7c9f43",
+          "encoded_sha256": "dacc0354becf430df730d44dc7e0a2c5fb2e38b46110f5df08994dccd8341f70",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.087009,
+          "fps_at_assumed_clock": {
+            "100": 3654.4365,
+            "200": 7308.873
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.8209,
+            "60": 1.6418,
+            "120": 3.2837
+          }
+        },
+        {
+          "fixture": "chart_sub",
+          "width": 91,
+          "height": 73,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 18434,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 795,
+          "raw_bytes": 6643,
+          "encoded_bytes": 1272,
+          "idat_chunks": 2,
+          "source_sha256": "2b81c04915b650f142b6c3c67b21b4cf8406bb35ea275d8eceabc0b27e7c9f43",
+          "decoded_sha256": "2b81c04915b650f142b6c3c67b21b4cf8406bb35ea275d8eceabc0b27e7c9f43",
+          "encoded_sha256": "11faf316b3a3f8825cb46f05e77ad5b4c6a11c598d4dd6502058e2f31feca5cf",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.19148,
+          "fps_at_assumed_clock": {
+            "100": 5424.7586,
+            "200": 10849.5172
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.553,
+            "60": 1.106,
+            "120": 2.2121
+          }
+        },
+        {
+          "fixture": "noise",
+          "width": 117,
+          "height": 121,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 67712,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 9555,
+          "raw_bytes": 14157,
+          "encoded_bytes": 15286,
+          "idat_chunks": 15,
+          "source_sha256": "627e46298c4514bd42efa18857e02c319289c147c66e99f205d78ca673e24bf5",
+          "decoded_sha256": "627e46298c4514bd42efa18857e02c319289c147c66e99f205d78ca673e24bf5",
+          "encoded_sha256": "acf191568a60fbb8cac0e98d42e3d58b236ec4acfc918476183a634512d6b0ef",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.079749,
+          "fps_at_assumed_clock": {
+            "100": 1476.8431,
+            "200": 2953.6862
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 2.0314,
+            "60": 4.0627,
+            "120": 8.1254
+          }
+        }
+      ],
+      "generic_synthesis": {
+        "logical_memories": [
+          {
+            "name": "bank",
+            "bits": 8192
+          }
+        ],
+        "logical_memory_bits": 8192,
+        "lut6_excluding_memories": 1286,
+        "ff_bits_excluding_memories": 244
+      }
+    },
+    {
+      "channels": 4,
+      "distance_one_matches": true,
+      "simulation": [
+        {
+          "fixture": "single",
+          "width": 1,
+          "height": 1,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 138,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 45,
+          "raw_bytes": 4,
+          "encoded_bytes": 68,
+          "idat_chunks": 1,
+          "source_sha256": "365475d471c68745e3881c3743e1669911103607f18d88d9db7292e29177c0bf",
+          "decoded_sha256": "365475d471c68745e3881c3743e1669911103607f18d88d9db7292e29177c0bf",
+          "encoded_sha256": "821f05431a04d75398cbb1011da547ce86b83a20bc070d7d822fb971d9c4da51",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 17.0,
+          "fps_at_assumed_clock": {
+            "100": 724637.6812,
+            "200": 1449275.3623
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 0.0041,
+            "60": 0.0083,
+            "120": 0.0166
+          }
+        },
+        {
+          "fixture": "runs",
+          "width": 523,
+          "height": 30,
+          "sub_filter": 0,
+          "stalls": 1,
+          "cycles": 185792,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 10522,
+          "raw_bytes": 62760,
+          "encoded_bytes": 16839,
+          "idat_chunks": 17,
+          "source_sha256": "99c7a2602333f3ff1fa998a12720fbd62eddfd0a03fd1d0150e290470e46b339",
+          "decoded_sha256": "99c7a2602333f3ff1fa998a12720fbd62eddfd0a03fd1d0150e290470e46b339",
+          "encoded_sha256": "01be9e9b165b7a313d50559e1187c2f0954e5b6bcdc085f9acc7d189e2fbac9f",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.268308,
+          "fps_at_assumed_clock": {
+            "100": 538.2363,
+            "200": 1076.4726
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 5.5738,
+            "60": 11.1475,
+            "120": 22.295
+          }
+        },
+        {
+          "fixture": "wide_constant",
+          "width": 1021,
+          "height": 7,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 57608,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 28588,
+          "encoded_bytes": 265,
+          "idat_chunks": 1,
+          "source_sha256": "74853244c553023313941a0092f989de5770792dcb38ba9cf2421423c9b3ca05",
+          "decoded_sha256": "74853244c553023313941a0092f989de5770792dcb38ba9cf2421423c9b3ca05",
+          "encoded_sha256": "7ea12db0b99f66616506a7d58646b3d1a061f7354624b3475a0bd73c8283760f",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.00927,
+          "fps_at_assumed_clock": {
+            "100": 1735.87,
+            "200": 3471.74
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.7282,
+            "60": 3.4565,
+            "120": 6.913
+          }
+        },
+        {
+          "fixture": "chart_none",
+          "width": 91,
+          "height": 73,
+          "sub_filter": 0,
+          "stalls": 0,
+          "cycles": 108209,
+          "first_byte_cycle": 1,
+          "stalled_output_cycles": 0,
+          "raw_bytes": 26572,
+          "encoded_bytes": 28341,
+          "idat_chunks": 28,
+          "source_sha256": "69d0293b13cb4d3a602ed4761757a3fd368dddeac74ecc25183708efddeb988a",
+          "decoded_sha256": "69d0293b13cb4d3a602ed4761757a3fd368dddeac74ecc25183708efddeb988a",
+          "encoded_sha256": "4c68ec901646a8354129aecb6acb3f3daebc39bdf34cc0f4a81691605ef42154",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.066574,
+          "fps_at_assumed_clock": {
+            "100": 924.1375,
+            "200": 1848.2751
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 3.2463,
+            "60": 6.4925,
+            "120": 12.9851
+          }
+        },
+        {
+          "fixture": "chart_sub",
+          "width": 91,
+          "height": 73,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 64727,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 1164,
+          "raw_bytes": 26572,
+          "encoded_bytes": 1860,
+          "idat_chunks": 2,
+          "source_sha256": "69d0293b13cb4d3a602ed4761757a3fd368dddeac74ecc25183708efddeb988a",
+          "decoded_sha256": "69d0293b13cb4d3a602ed4761757a3fd368dddeac74ecc25183708efddeb988a",
+          "encoded_sha256": "26ec282dfc32ad6a34d812f556723136bcc037fed3f5cac1f3f9ef5876d2347e",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 0.069998,
+          "fps_at_assumed_clock": {
+            "100": 1544.9503,
+            "200": 3089.9007
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 1.9418,
+            "60": 3.8836,
+            "120": 7.7672
+          }
+        },
+        {
+          "fixture": "noise",
+          "width": 117,
+          "height": 121,
+          "sub_filter": 1,
+          "stalls": 1,
+          "cycles": 268745,
+          "first_byte_cycle": 5,
+          "stalled_output_cycles": 37836,
+          "raw_bytes": 56628,
+          "encoded_bytes": 60575,
+          "idat_chunks": 59,
+          "source_sha256": "23ccfd8005df5616559701fd064a952178fb0501d7abce811cb5e82fcbbcccc1",
+          "decoded_sha256": "23ccfd8005df5616559701fd064a952178fb0501d7abce811cb5e82fcbbcccc1",
+          "encoded_sha256": "70301863d2e420cb194dcb0429769a2e604ff9d9bf3426e95d2588ddd825deb5",
+          "sample_mismatches": 0,
+          "psnr_db": "+inf",
+          "compressed_to_raw_ratio": 1.069701,
+          "fps_at_assumed_clock": {
+            "100": 372.0999,
+            "200": 744.1999
+          },
+          "required_mhz_from_worst_frame": {
+            "30": 8.0624,
+            "60": 16.1247,
+            "120": 32.2494
+          }
+        }
+      ],
+      "generic_synthesis": {
+        "logical_memories": [
+          {
+            "name": "bank",
+            "bits": 8192
+          }
+        ],
+        "logical_memory_bits": 8192,
+        "lut6_excluding_memories": 1310,
+        "ff_bits_excluding_memories": 268
+      }
+    }
+  ],
+  "source_sha256": {
+    "deflate_fixed_zlib.sv": "b895345183c84dd0c8eb5b378d161a46344c60431769e42c0966b8200868ff31",
+    "png_stream_encoder.sv": "ee0bfd56428ce13be283e22c87198acaefef0753592fd34c395703187943b101",
+    "png_stream_encoder_tb.cpp": "d217f19f416522560e329449a0c5bf9b24be8f10d71dc78b310c530d5129b864",
+    "test.py": "8ff0ea37e15409681776518a2a31df5f8ea0972af7268f516546d28b9c04f4ee"
+  }
+}

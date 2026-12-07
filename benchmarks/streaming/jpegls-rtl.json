@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "profile": "8-bit grayscale JPEG-LS lossless",
+  "tools": {
+    "verilator": "Verilator 5.024 2024-04-05 rev UNKNOWN.REV",
+    "ffmpeg": "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "yosys": "Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)"
+  },
+  "clock_scenarios_mhz": [
+    100,
+    200
+  ],
+  "simulation": [
+    {
+      "fixture": "zero_1x1",
+      "width": 1,
+      "height": 1,
+      "stalls": 0,
+      "pixels": 1,
+      "cycles": 404,
+      "encoded_bytes": 28,
+      "stuffed_bits": 0,
+      "source_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "decoded_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "encoded_sha256": "14c5eaab40e8fcaf165a37d64d027b1357eb15846597672e4e87ef4c04547aa1",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 224.0,
+      "fps_at_assumed_clock": {
+        "100": 247524.7525,
+        "200": 495049.505
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 0.0121,
+        "60": 0.0242,
+        "120": 0.0485
+      }
+    },
+    {
+      "fixture": "column",
+      "width": 1,
+      "height": 37,
+      "stalls": 1,
+      "pixels": 37,
+      "cycles": 593,
+      "encoded_bytes": 69,
+      "stuffed_bits": 0,
+      "source_sha256": "3ab410573b9a13cb65e121d618d88a2ec37e0c95c3d8b78d84261b2154c7dd59",
+      "decoded_sha256": "3ab410573b9a13cb65e121d618d88a2ec37e0c95c3d8b78d84261b2154c7dd59",
+      "encoded_sha256": "244de62a0f404d9f94172e08b4e2842a9ed936ac00b50074a1ac3caf1ed93472",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 14.918919,
+      "fps_at_assumed_clock": {
+        "100": 168634.0641,
+        "200": 337268.1282
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 0.0178,
+        "60": 0.0356,
+        "120": 0.0712
+      }
+    },
+    {
+      "fixture": "constant_run",
+      "width": 257,
+      "height": 19,
+      "stalls": 0,
+      "pixels": 4883,
+      "cycles": 19952,
+      "encoded_bytes": 72,
+      "stuffed_bits": 20,
+      "source_sha256": "21c455a123552f08634616c67e8d28ec3b902d79d9c7f1de2c1c8b110f8bf9b1",
+      "decoded_sha256": "21c455a123552f08634616c67e8d28ec3b902d79d9c7f1de2c1c8b110f8bf9b1",
+      "encoded_sha256": "84b344dc3fd2634219bb33cad3f1d884255f749533956b76f0ab7246e798e320",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 0.11796,
+      "fps_at_assumed_clock": {
+        "100": 5012.0289,
+        "200": 10024.0577
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 0.5986,
+        "60": 1.1971,
+        "120": 2.3942
+      }
+    },
+    {
+      "fixture": "horizontal_runs",
+      "width": 73,
+      "height": 23,
+      "stalls": 1,
+      "pixels": 1679,
+      "cycles": 7149,
+      "encoded_bytes": 269,
+      "stuffed_bits": 105,
+      "source_sha256": "839831a3ffca6706a6eb1405bcffd063c362d5cb669f0a05499addb98ac5e757",
+      "decoded_sha256": "839831a3ffca6706a6eb1405bcffd063c362d5cb669f0a05499addb98ac5e757",
+      "encoded_sha256": "9e351c4faaa0d939e04da54d9d32fc27ac8b270f03a2866905fc24fc98778612",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 1.281715,
+      "fps_at_assumed_clock": {
+        "100": 13987.9703,
+        "200": 27975.9407
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 0.2145,
+        "60": 0.4289,
+        "120": 0.8579
+      }
+    },
+    {
+      "fixture": "run_interruptions",
+      "width": 64,
+      "height": 29,
+      "stalls": 0,
+      "pixels": 1856,
+      "cycles": 8035,
+      "encoded_bytes": 201,
+      "stuffed_bits": 18,
+      "source_sha256": "1c4993099affb6be759b1379f3183385d0a4afa5afc326942347c2f0f766eb7b",
+      "decoded_sha256": "1c4993099affb6be759b1379f3183385d0a4afa5afc326942347c2f0f766eb7b",
+      "encoded_sha256": "1463cbc69e25d86879ad4e29bca94de60a5bdd527656aa9bd5fc185ae65903f0",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 0.866379,
+      "fps_at_assumed_clock": {
+        "100": 12445.5507,
+        "200": 24891.1014
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 0.241,
+        "60": 0.4821,
+        "120": 0.9642
+      }
+    },
+    {
+      "fixture": "chart",
+      "width": 129,
+      "height": 97,
+      "stalls": 1,
+      "pixels": 12513,
+      "cycles": 50577,
+      "encoded_bytes": 1892,
+      "stuffed_bits": 763,
+      "source_sha256": "f98c2fbcfdf30028c8a47011fdbb28e8140c4282d4db345700d903d179b86c62",
+      "decoded_sha256": "f98c2fbcfdf30028c8a47011fdbb28e8140c4282d4db345700d903d179b86c62",
+      "encoded_sha256": "c91a13b35b9882945757f07bc59653538e461f77b4b4e8e8d44e79d7a1162163",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 1.209622,
+      "fps_at_assumed_clock": {
+        "100": 1977.1833,
+        "200": 3954.3666
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 1.5173,
+        "60": 3.0346,
+        "120": 6.0692
+      }
+    },
+    {
+      "fixture": "noise",
+      "width": 97,
+      "height": 75,
+      "stalls": 1,
+      "pixels": 7275,
+      "cycles": 29807,
+      "encoded_bytes": 8185,
+      "stuffed_bits": 19,
+      "source_sha256": "4f443484249f6d3904eccb4ec9aa8f860114c2e69e59f6c80036346eb9633156",
+      "decoded_sha256": "4f443484249f6d3904eccb4ec9aa8f860114c2e69e59f6c80036346eb9633156",
+      "encoded_sha256": "1dc4d858fb40d20bad5f7d386b492bfcae145e2927eae6b080281f9a58b287b9",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 9.000687,
+      "fps_at_assumed_clock": {
+        "100": 3354.9166,
+        "200": 6709.8333
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 0.8942,
+        "60": 1.7884,
+        "120": 3.5768
+      }
+    },
+    {
+      "fixture": "hd_chart",
+      "width": 1920,
+      "height": 1080,
+      "stalls": 0,
+      "pixels": 2073600,
+      "cycles": 8296152,
+      "encoded_bytes": 294748,
+      "stuffed_bits": 129129,
+      "source_sha256": "38d93c3528b9d7b21ff737d33e779450a4850ea2e463bdbdeb8fa6faedfc71be",
+      "decoded_sha256": "38d93c3528b9d7b21ff737d33e779450a4850ea2e463bdbdeb8fa6faedfc71be",
+      "encoded_sha256": "a2a9d590bcd0d91d311ce459810e9f15084135e2100d08280dbabad3bae3d8bb",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 1.137145,
+      "fps_at_assumed_clock": {
+        "100": 12.0538,
+        "200": 24.1076
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 248.8846,
+        "60": 497.7691,
+        "120": 995.5382
+      }
+    },
+    {
+      "fixture": "hd_noise",
+      "width": 1920,
+      "height": 1080,
+      "stalls": 1,
+      "pixels": 2073600,
+      "cycles": 8296365,
+      "encoded_bytes": 2204630,
+      "stuffed_bits": 5948,
+      "source_sha256": "baa01df456a54213d0209d608e6ed09121fe539ee2ad3f27b6423c68db5c0c54",
+      "decoded_sha256": "baa01df456a54213d0209d608e6ed09121fe539ee2ad3f27b6423c68db5c0c54",
+      "encoded_sha256": "75d7514b0e58c56fe69f5e8d13a3b66f11ee8cb772dd2e3a5ceeb2212a4e0a8f",
+      "sample_mismatches": 0,
+      "psnr_db": "+inf",
+      "encoded_bits_per_pixel": 8.505517,
+      "fps_at_assumed_clock": {
+        "100": 12.0535,
+        "200": 24.1069
+      },
+      "required_mhz_from_worst_frame": {
+        "30": 248.891,
+        "60": 497.7819,
+        "120": 995.5638
+      }
+    }
+  ],
+  "source_sha256": {
+    "jpegls_entropy_bytes.sv": "a40504b8bba8bb7572044407c31fdc9187d6af90c5711e96abb8d79cbbcb0153",
+    "jpegls_gray_encoder.sv": "d07fc7503e35d2185f857103a22b59afaf84c2c46c42850a9767d99215d5b716",
+    "jpegls_gray_encoder_tb.cpp": "69362bf59d71496ae2e57427986865ae38971bacbd25596384a0e26010ef03be",
+    "test.py": "347ea86adb792a1e56279161fb1d3e90987b9130db7e6a8aaff84b86ede0311e"
+  },
+  "generic_synthesis": {
+    "logical_memories": [
+      {
+        "name": "$auto$proc_rom.cc:155:do_switch$371",
+        "width": 4,
+        "depth": 32,
+        "read_ports": 1,
+        "write_ports": 0
+      },
+      {
+        "name": "contexts",
+        "width": 39,
+        "depth": 367,
+        "read_ports": 1,
+        "write_ports": 1
+      },
+      {
+        "name": "line_pixels",
+        "width": 8,
+        "depth": 2048,
+        "read_ports": 1,
+        "write_ports": 1
+      }
+    ],
+    "logical_memory_bits": 30825,
+    "lut6_excluding_memories": 1987,
+    "ff_bits_excluding_memories": 202
+  },
+  "generic_netlist_verification": {
+    "status": "failed",
+    "exact_codestreams": 1,
+    "first_mismatch": "column",
+    "replay_error": "constant_run: missing stuffed bit after FF at 25"
+  }
+}

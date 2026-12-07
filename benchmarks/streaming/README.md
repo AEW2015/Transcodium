@@ -28,12 +28,12 @@ two-decoder reconstruction verification on a real board output.
 | --- | --- | --- |
 | JPEG | Baseline lossy 4:2:0 stills | [Baseline grayscale encoder](../../codecs/jpeg/README.md), independent decode and resource measurements |
 | MJPEG | AVI with baseline 4:2:0 JPEG pictures | [Grayscale concatenated JPEG images](../../codecs/jpeg/README.md), independent decode and resource measurements |
-| JPEG-LS | Exact RGB over a still sequence | Regular/run-mode predictor and entropy are the next portable codec target |
+| JPEG-LS | Exact RGB over a still sequence | [8-bit lossless grayscale RTL](../../codecs/jpeg-ls/README.md), independent decode and resource measurements |
 | JPEG 2000 | Reversible RGB stills with OpenJPEG | Transform and code-block RTL open |
 | Motion JPEG 2000 | JPEG 2000 video track with an `mjp2` brand and sample entry | Transform and code-block RTL open |
 | JPEG XS | SVT reference encode and decode using 8-bit 4:2:2 at 4 bpp | ST 2110-22 framer has a JPEG XS payload boundary |
 | JPEG XL | Exact RGB and a lossy RGB control | Portable codec RTL open |
-| PNG | Exact 8-bit RGB | Predictors and DEFLATE are separate implementation work |
+| PNG | Exact 8-bit RGB | [Grayscale/RGB/RGBA PNG RTL](../../codecs/png/README.md), exact external decode and generic synthesis |
 | WebP | Lossy 4:2:0 and exact RGBA controls | Portable codec RTL open |
 | QOI | Exact RGB | Portable RGB/RGBA encoder, 1080p benchmarks, independent decoded hashes |
 | ProRes | ProRes 422 Standard | SCU200, Agilex 5, HawkEye and Avant-E route evidence |
@@ -55,7 +55,7 @@ two-decoder reconstruction verification on a real board output.
 | VP9 | libvpx-vp9 realtime control | Portable codec RTL open |
 | AV1 | libaom control | Restricted board encoders and independently decoded captures |
 | VC-1 | Decode-only Advanced Profile FATE vectors under 1, 2 and 4 lanes | Portable codec RTL open |
-| LCEVC | Enhancement-aware decode requires the base/enhancement fixture and decoder | Separate enhancement-layer RTL and matched-rate quality gate open |
+| LCEVC | [Base and enhanced AVC decode control](lcevc-control.json) with 1, 2, and 4 streams | Enhancement RTL and matched-rate quality gate open |
 
 The VVC control uses elementary framing. During fixture qualification,
 this FFmpeg 7.1.1 build decoded all 12 encoder-output pictures from the
@@ -85,25 +85,52 @@ Add `--format` one or more times to isolate profiles. Missing tools or
 external fixtures produce explicit availability rows. A decoder error,
 wrong frame count or changed lossless sample fails the run.
 
+The [LCEVC report](lcevc-control.json) uses four AVC plus LCEVC segments from
+the [public Shaka/V-Nova demo](https://raw.githubusercontent.com/shaka-project/shaka-player/main/demo/common/assets.js).
+It pairs the first 24 timestamps at 428×480 base resolution and 856×480
+enhanced resolution. It records output hashes and all three throughput trials
+per stream count. The enhanced hashes vary across repetitions, and the clips
+have no aligned original for a PSNR, SSIM or VMAF score. Use FFmpeg 8.0 built
+with the [LCEVC decoder SDK 3.3.9](https://github.com/v-novaltd/LCEVCdec/releases/tag/3.3.9).
+
+```sh
+python3 benchmarks/streaming/lcevc_control.py --ffmpeg ffmpeg --sdk-version 3.3.9 \
+  --output lcevc-control.json segment1.ts segment2.ts segment3.ts segment4.ts
+```
+
 ## Streaming and device formats
 
 The [transport benchmark](prototype-benchmarks.json) covers all 13 framer
 profiles under independent-lane and stalled simulation. Its fixed-mode
-resource counts cover the listed RTL boundary. The portable endpoints
-still need the following integration checks.
+resource counts cover the RTL boundary. The [endpoint replay](interop.json)
+feeds real media through every framer mode and verifies the receivers or
+media boundaries below. Network replay uses local sockets and software
+control planes. Those runs verify reconstruction at the offered frame rate.
+Network capacity and FPGA link timing remain separate measurements.
 
-| Format | Verified RTL surface | Endpoint evidence still needed |
+| Format | Endpoint replay | Open integration work |
 | --- | --- | --- |
-| RTP/UDP | RTP header and payload under stalls and concurrency | UDP/IP loopback, fragmentation/MTU and receiver jitter |
-| RTSP | RTP over RTSP TCP interleaving | SETUP/PLAY/TEARDOWN, SDP and TCP server |
-| GigE Vision | Legacy GVSP data fragment header | Camera discovery, GVCP, leaders/trailers and packet resend |
-| USB UVC | UVC two-byte payload, FID and EOF | Descriptors, control exchange and real USB transfers |
-| ST 2110-20 | RFC 4175 scan-line payload and exact 1080p samples | Network interoperability, PTP and traffic shaping |
-| ST 2110-22 | RFC 9134 JPEG XS framing boundary | Picture header and fragment integration, PTP and network pacing |
-| NDI | Packed UYVY stride/padding removal | NDI runtime, discovery and physical sender/receiver |
-| SRT | MPEG-TS payload framing for a sender | SRT handshake, network loss/retransmit and recovery |
-| RTMP | Single type-0 video message chunk | Handshake, AMF and multi-chunk transport |
-| MPEG-TS | 188-byte packet and adaptation stuffing | PSI/PES/PCR timeline and independent demux of a multiplex |
-| WebRTC | Clear RTP media boundary | ICE, DTLS-SRTP, browser decode and feedback |
-| HLS | TS packet framing for segment data | Playlists, duration, boundaries and HTTP client playback |
-| MPEG-DASH | `mdat` box and sample data | Media fragments, initialization and MPD with representation switching |
+| RTP/UDP | FFmpeg decoded 24 exact H.264 frames, including FU-A fragmentation | MTU, jitter, loss, and receiver cadence under load |
+| RTSP | FFmpeg decoded 24 exact frames via RTSP/TCP with SDP and interleaved RTP | UDP sessions, authentication and endurance |
+| GigE Vision | GVSP data parser reassembled three exact 352×288 Mono8 images | Camera discovery, GVCP, leaders/trailers and resend |
+| USB UVC | FID/EOF boundaries reassembled 24 exact JPEG pictures for FFmpeg decode | Descriptors, control exchange and real USB transfers |
+| ST 2110-20 | FFmpeg received an exact 12-frame 10-bit 4:2:2 sequence over local UDP | PTP, traffic shaping and hardware transport |
+| ST 2110-22 | RFC 9134 depacketization reconstructed six exact JPEG XS codestreams with picture boxes, then SVT decoded them | PTP, network pacing and a stock RTP endpoint |
+| NDI | Stride removal preserved 3,686,400 visible UYVY bytes across two 720p images | NDI runtime, discovery and network sender/receiver |
+| SRT | libsrt carried 119,192 exact MPEG-TS bytes, with 24 exact decoded frames | Impaired-network delivery, latency and retransmission |
+| RTMP | Handshake and AMF publishing fixture delivered 24 exact frames in small one-chunk messages | Multi-chunk media, acknowledgments and reconnect |
+| MPEG-TS | Independently demuxed and decoded 24 exact frames with the source mux supplying PSI/PES metadata | RTL mux, PCR scheduling and program continuity |
+| WebRTC | Edge browser played 352×288 after MediaMTX converted the RTL RTP output to WHEP | Browser sample hashes, sustained playback, feedback and recovery |
+| HLS | HTTP client decoded 24 exact frames across two TS segments | Multiple renditions, switching, and live playlist edges |
+| MPEG-DASH | HTTP client decoded 24 exact frames per representation and verified four `mdat` boxes | Adaptive switching and live MPD updates |
+
+Use FFmpeg with libx264 and libsrt, the SVT JPEG XS applications, and
+Playwright with a Chromium browser and [MediaMTX v1.15.6](https://github.com/bluenviron/mediamtx/releases/tag/v1.15.6).
+Use `--profile` to isolate one path. The browser case records playback and
+drop counts independently from pixel hashes.
+
+```sh
+python3 streaming/interop.py --ffmpeg ffmpeg \
+  --jpeg-xs-encoder SvtJpegxsEncApp --jpeg-xs-decoder SvtJpegxsDecApp \
+  --mediamtx mediamtx --browser /path/to/chromium --output interop.json
+```
