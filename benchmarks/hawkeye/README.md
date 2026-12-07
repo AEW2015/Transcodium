@@ -265,6 +265,10 @@ The same six distinct native AVC I_PCM pictures produced **33,350,988 exact HEVC
 
 The serial stages give **0.150 fps**. The mean fenced interval corresponds to **8.46 fps**. TimeQuest reported −2.446 ns worst setup and −1.028 ns worst hold.
 
+## HEVC to AVC at 1440p on HawkEye
+
+The first UHD HEVC access unit reached a successful AVC output fence in **138 ms** through JTAG. The board reported the expected **5,558,451-byte** output length. Its first 64 bytes matched the oracle. Both SFP+ links passed 50 samples, and the bench restored the original clocks, SRAM image and farm PCIe state. The complete encoded stream and host-inclusive throughput await the BAR0 replay. [First 1440p JTAG diagnostic](physical-hevc-avc-1440-prefix-jtag.json)
+
 ## Native UHD ProRes to AV1 on HawkEye
 
 The full-resolution ProRes image replayed six distinct UHD camera packets to **3840 × 2160 AV1**. The board returned all 37,818 expected bytes. The matched AV1 stream reconstructed to the same I420 SHA-256 with dav1d and libaom. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [UHD per-picture BAR0 receipt](physical-prores-av1-uhd-bar0.json)
