@@ -32,6 +32,8 @@ An offline replay exercised ProRes → HEVC → ProRes across three generations 
 
 The retimed two-worker common base assembled with **−1.240 ns setup**, **+0.015 ns hold** and **−1.082 ns recovery**. The worst setup path ran from a Bank B return tag to the write readback comparator. The worst recovery path entered the PR bridge’s reset synchronizer. Quartus ignored a vendor PCIe constraint for an optional SKP detection node that the generated configuration disables. [Retimed common base fit](pr-common-retimed-fit.json)
 
+The next common base assembled and exported its static partition with **−0.702 ns setup**, **+0.015 ns hold** and **+0.712 ns recovery**. Worst setup moved to the Bank B read-return path between memory blocks. The Bank A EMIF PHY and PCIe application also have setup violations. Live switching remains open. [Latest common base fit](pr-common-v3-fit.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
@@ -130,9 +132,13 @@ The next assembled candidate moved the worst PCIe path to the completion address
 
 The two-slot host scheduler passed 19,200 exact pictures in a deterministic transport mock at 32 fps. The mock reached 31.9998 fps between the first and last completion, with zero misses at a 50 ms playout budget and a peak backlog of two. Injected stale tags, timeouts and corrupt data prevented release. The trace records modeled stage times. The integrated hardware run remains open. [Paced host mock](native-duplex-paced-mock.json)
 
+The two-slot native image routed and assembled with setup misses of **2.560 ns on Bank A**, **2.118 ns on the codec clock**, **1.948 ns on PCIe** and **0.945 ns on Bank B**. The worst hold slack was +0.014 ns. Physical DMA remains gated by routed timing. [Two-slot native fit](native-duplex-v1-fit.json)
+
 A separate C2H RTL test checked 131,109 bytes through the EMIF read bridge with modeled memory responses. Four-beat DDR reads reduced the request count from 4,098 to 1,025 and increased modeled transfer rate from 97.94 to 342.64 MB/s with 300 ns read return latency. The test checked exact byte enables, guard bytes and an ordered final marker. The larger transfer uses an experimental lease-size parameter. [Burst transfer model](native-c2h-burst-rtl.json)
 
 A one-slot PCM wrapper with a burst-aware asynchronous read crossing transferred a complete **3.15 MB** AVC or HEVC output in about **10.60 ms** at **297 MB/s** in the model. Both captures matched the first packet of the corresponding board replay, and FFmpeg reconstructed the expected frame. Ordered responses, backpressure, guards, malformed replies and quarantine passed. Fitted CDC timing and transfer performance alongside a running codec remain open. [Full-frame PCM transfer model](native-pcm-c2h-async-rtl.json)
+
+The compact PCM host mock compared every captured byte against the six-picture AVC oracle before releasing each lease. It retained those six outputs and one timing and integrity record per picture. The 19,200-picture nominal trace occupied **20.7 MB**, reached a modeled 32 fps with zero 50 ms deadline misses, and the scorer detected the single late picture in a separate fault run. [Compact PCM cadence mock](avc-pcm-compact-paced-mock.json)
 
 ## Two-slot ProRes to AV1 pacing model
 
