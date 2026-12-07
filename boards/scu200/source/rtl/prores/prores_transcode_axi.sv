@@ -42,7 +42,7 @@ module prores_transcode_axi #(
     output logic scaled_accept,
     output logic [15:0] scaled_data,
     output wire [27:0] decoder_diagnostics,
-    output wire [255:0] slice_fault,
+    output wire [415:0] slice_fault,
     input logic [5:0] trace_index,
     output wire [31:0] trace_word,
     output wire [1:0] trace_seen,

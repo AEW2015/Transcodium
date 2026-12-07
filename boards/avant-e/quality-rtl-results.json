@@ -1163,5 +1163,214 @@
         "verified_visible_samples": 6220800
       }
     }
+  },
+  "av11_ram_handoff_byte_trace": {
+    "simulation": {
+      "generated": {
+        "exact_frames": 3,
+        "av1_sha256": "7cc1c750238b0dd4095a8dbaa2875460cd166171ca361b880d4800b2b0dfc046",
+        "injected_first_slice_fault_verified": true,
+        "ram_and_entropy_prefixes_match_simulated_source": true,
+        "spill_masks_match_for_entropy_prefix": true,
+        "slow_link": false
+      },
+      "camera": {
+        "exact_frames": 24,
+        "av1_sha256": "2aca66371c224706df59d32998ff578a3217b1ab7c868257fa7070f56c1c57e2",
+        "injected_first_slice_fault_verified": true,
+        "ram_and_entropy_prefixes_match_simulated_source": true,
+        "spill_masks_match_for_entropy_prefix": true,
+        "slow_link": true
+      }
+    },
+    "legacy_mailbox_regression": true,
+    "host_reply_lengths_checked": [
+      40,
+      64,
+      84
+    ],
+    "captured_prefix_bytes_per_stage": 8,
+    "timing": {
+      "profile": "prores_av1_buffered3_diag",
+      "system_clock_mhz": 100,
+      "constraint_coverage_percent": 99.7475,
+      "worst_setup_slack_ns": 0.241,
+      "worst_hold_slack_ns": 0.013,
+      "timing_errors_by_corner": [
+        0,
+        0,
+        0
+      ]
+    },
+    "hardware": {
+      "sram_load_verified": true,
+      "image_sha256": "89f22a6b66df608f04e34b8b5032e13d71df019bcd4dfddeca178b5adc2a804e",
+      "link_mbps": 5000,
+      "generated": {
+        "replays": 3,
+        "matching_input_and_scratch_write_crc": 3,
+        "ram_already_differs_at_entropy_prefix": 3,
+        "entropy_prefix_equals_ram_handoff_prefix": 3,
+        "ram_differing_offsets_counts": {
+          "0,1": 3
+        },
+        "first_two_match_previous_fixture_slice_zero": 2,
+        "examples": [
+          {
+            "picture": 0,
+            "index": 0,
+            "lane": 0,
+            "worker_status": 3,
+            "mb_x": 0,
+            "mb_y": 0,
+            "mb_width": 8,
+            "qscale": 5,
+            "plane_bytes": [
+              7,
+              4,
+              4
+            ],
+            "written_bytes": 15,
+            "read_requests": 6,
+            "entropy_bytes": 4,
+            "write_crc32": "30bc5cad",
+            "entropy_crc32": "b05db415",
+            "ram_prefix_hex": "00008fffff",
+            "entropy_prefix_hex": "00008fff",
+            "ram_to_spill_mask": 17,
+            "entropy_from_spill_mask": 1,
+            "write_reference_crc32": "30bc5cad",
+            "write_matches_source": true,
+            "entropy_reference_crc32": "2845c70f",
+            "entropy_matches_source": false,
+            "descriptor_matches_source": true,
+            "ram_expected_prefix_hex": "041f8fffff",
+            "ram_first_differing_byte": 0,
+            "entropy_expected_prefix_hex": "041f8fff",
+            "entropy_first_differing_byte": 0
+          },
+          {
+            "picture": 1,
+            "index": 0,
+            "lane": 0,
+            "worker_status": 2,
+            "mb_x": 0,
+            "mb_y": 0,
+            "mb_width": 8,
+            "qscale": 6,
+            "plane_bytes": [
+              6,
+              4,
+              4
+            ],
+            "written_bytes": 14,
+            "read_requests": 8,
+            "entropy_bytes": 6,
+            "write_crc32": "6e3fd41a",
+            "entropy_crc32": "8f5192bf",
+            "ram_prefix_hex": "041ffffffffc37",
+            "entropy_prefix_hex": "041ffffffffc",
+            "ram_to_spill_mask": 65,
+            "entropy_from_spill_mask": 1,
+            "write_reference_crc32": "6e3fd41a",
+            "write_matches_source": true,
+            "entropy_reference_crc32": "ffdcf8d0",
+            "entropy_matches_source": false,
+            "descriptor_matches_source": true,
+            "ram_expected_prefix_hex": "1e08fffffffc37",
+            "ram_first_differing_byte": 0,
+            "entropy_expected_prefix_hex": "1e08fffffffc",
+            "entropy_first_differing_byte": 0
+          },
+          {
+            "picture": 2,
+            "index": 0,
+            "lane": 0,
+            "worker_status": 2,
+            "mb_x": 0,
+            "mb_y": 0,
+            "mb_width": 8,
+            "qscale": 4,
+            "plane_bytes": [
+              10,
+              8,
+              8
+            ],
+            "written_bytes": 26,
+            "read_requests": 12,
+            "entropy_bytes": 10,
+            "write_crc32": "58a600ce",
+            "entropy_crc32": "a39e43de",
+            "ram_prefix_hex": "1e088fffc006d8c7",
+            "entropy_prefix_hex": "1e088fffc006d8c7",
+            "ram_to_spill_mask": 1,
+            "entropy_from_spill_mask": 1,
+            "write_reference_crc32": "58a600ce",
+            "write_matches_source": true,
+            "entropy_reference_crc32": "b084c644",
+            "entropy_matches_source": false,
+            "descriptor_matches_source": true,
+            "ram_expected_prefix_hex": "071f8fffc006d8c7",
+            "ram_first_differing_byte": 0,
+            "entropy_expected_prefix_hex": "071f8fffc006d8c7",
+            "entropy_first_differing_byte": 0
+          }
+        ]
+      },
+      "camera": {
+        "replays": 24,
+        "matching_input_and_scratch_write_crc": 24,
+        "ram_already_differs_at_entropy_prefix": 24,
+        "entropy_prefix_equals_ram_handoff_prefix": 24,
+        "ram_differing_offsets_counts": {
+          "0,1": 22,
+          "1": 2
+        },
+        "first_two_match_slice_three_positions_earlier": 24,
+        "examples": [
+          {
+            "picture": 0,
+            "stale_prefix_source_slice": 5,
+            "index": 8,
+            "lane": 2,
+            "worker_status": 2,
+            "mb_x": 64,
+            "mb_y": 0,
+            "mb_width": 8,
+            "qscale": 10,
+            "plane_bytes": [
+              9,
+              4,
+              5
+            ],
+            "written_bytes": 18,
+            "read_requests": 11,
+            "entropy_bytes": 9,
+            "write_crc32": "663103d2",
+            "entropy_crc32": "02fb1d55",
+            "ram_prefix_hex": "1557feec96fbe72e",
+            "entropy_prefix_hex": "1557feec96fbe72e",
+            "ram_to_spill_mask": 1,
+            "entropy_from_spill_mask": 1,
+            "write_reference_crc32": "663103d2",
+            "write_matches_source": true,
+            "entropy_reference_crc32": "3bf28af1",
+            "entropy_matches_source": false,
+            "descriptor_matches_source": true,
+            "ram_expected_prefix_hex": "1988feec96fbe72e",
+            "ram_first_differing_byte": 0,
+            "entropy_expected_prefix_hex": "1988feec96fbe72e",
+            "entropy_first_differing_byte": 0
+          }
+        ]
+      },
+      "restored_avc_control": {
+        "sram_load_verified": true,
+        "image_sha256": "a55beee99bc8aff03311bc567953b65898f372baecf860de9161e4ee94967189",
+        "truncated_rejected": true,
+        "exact_outputs": 2,
+        "verified_visible_samples": 6220800
+      }
+    }
   }
 }

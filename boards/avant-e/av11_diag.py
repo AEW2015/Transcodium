@@ -13,7 +13,7 @@ from stream_replay import CodecRejected, Mailbox, ONLINE, PRORES_CHUNK, load_fix
 
 def diagnostics(mailbox):
     flags, payload = mailbox.exchange(profile=True)
-    if flags != ONLINE or len(payload) not in (40, 64) or payload[:4] != b"AVD1":
+    if flags != ONLINE or len(payload) not in (40, 64, 84) or payload[:4] != b"AVD1":
         raise RuntimeError(f"Invalid AV11 diagnostic reply ({flags:#x}, {len(payload)} bytes)")
     count, crc, status, geometry = struct.unpack_from("<IIII", payload, 4)
     report = {
@@ -32,7 +32,7 @@ def diagnostics(mailbox):
     }
 
 
-    if len(payload) == 64:
+    if len(payload) >= 64:
         fault, position, chroma_v, planes, io, consumed, write_crc, read_crc = struct.unpack_from(
             "<8I", payload, 32
         )
@@ -52,6 +52,17 @@ def diagnostics(mailbox):
                 "write_crc32": f"{write_crc:08x}",
                 "entropy_crc32": f"{read_crc:08x}",
             }
+            if len(payload) == 84:
+                handoff = int.from_bytes(payload[80:84], "little")
+                ram_count, entropy_count = handoff & 15, (handoff >> 4) & 15
+                if max(ram_count, entropy_count) > 8:
+                    raise RuntimeError("Invalid AV11 byte trace count")
+                report["slice_fault"].update(
+                    ram_prefix_hex=payload[64:64 + ram_count].hex(),
+                    entropy_prefix_hex=payload[72:72 + entropy_count].hex(),
+                    ram_to_spill_mask=(handoff >> 8) & 255,
+                    entropy_from_spill_mask=(handoff >> 16) & 255,
+                )
     return report
 
 
@@ -97,6 +108,15 @@ def compare_slice(packet, fault):
         fault[f"{name}_reference_crc32"] = crc
         fault[f"{name}_matches_source"] = prefix <= len(payload) and crc == fault[crc_key]
     fault["descriptor_matches_source"] = all(fault[key] == value for key, value in expected.items())
+    for stream in ("ram", "entropy"):
+        key = f"{stream}_prefix_hex"
+        if key in fault:
+            observed = bytes.fromhex(fault[key])
+            fault[f"{stream}_expected_prefix_hex"] = payload[:len(observed)].hex()
+            fault[f"{stream}_first_differing_byte"] = next(
+                (i for i, value in enumerate(observed) if i >= len(payload) or value != payload[i]),
+                None,
+            )
 
 
 def main():

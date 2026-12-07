@@ -37,7 +37,7 @@ module prores_packet_decode_split #(
     output logic [31:0] trace_word,
     output logic [1:0] trace_seen,
     output wire [4:0] profile_activity,
-    output logic [255:0] slice_fault
+    output logic [415:0] slice_fault
 );
     localparam int LANE_BITS = LANES > 1 ? $clog2(LANES) : 1;
     localparam int COUNT_BITS = $clog2(2*LANES+1);
@@ -187,7 +187,7 @@ module prores_packet_decode_split #(
         .transform_status, .transform_release_valid(release_valid), .transform_release_ready(release_ready)
     );
 
-    wire [LANES-1:0][127:0] lane_io_trace;
+    wire [LANES-1:0][287:0] lane_io_trace;
     if (TRACE_SLICE) begin : first_failed_slice
         slice_t descriptor [LANES];
         logic [LANES-1:0] failed;
@@ -212,7 +212,7 @@ module prores_packet_decode_split #(
                         slice_fault[95:64] <= {descriptor[lane].cr_bytes, 6'd0,
                                                descriptor[lane].qscale};
                         slice_fault[127:96] <= {descriptor[lane].cb_bytes, descriptor[lane].y_bytes};
-                        slice_fault[255:128] <= lane_io_trace[lane];
+                        slice_fault[415:128] <= lane_io_trace[lane];
                     end
                 end
             end

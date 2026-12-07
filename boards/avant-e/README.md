@@ -420,6 +420,8 @@ Set `AVANT_AV11_SLOW_LINK=1` on the AV11 simulation command to model one 32-bit 
 
 The opt-in `prores_av1_buffered3_diag` profile holds the first decoder fault until reset. The `AVD1` reply contains the accepted input length, CRC-32 and first eight bytes, the decoder status, and the decoder and video error flags. The extended reply includes the first failing slice worker's descriptor, scratch bytes written, read requests, bytes consumed by entropy, and the write and entropy prefix CRC-32 values. The host compares both prefixes with the named slice in the submitted ProRes packet. Verilator tests malformed and truncated packets, an injected first-slice entropy error, status readback before reset, and exact recovery with a valid stream.
 
+The 84-byte `AVD1` reply also reports the first eight registered RAM bytes handed off to entropy or the spill buffer, and the first eight bytes accepted by entropy. The two spill masks mark which RAM bytes entered the spill buffer and which entropy bytes came from it. Bit zero corresponds to byte zero in each prefix. The host reports the first differing offset within each captured prefix. It also accepts the earlier 40- and 64-byte replies.
+
 At 100 MHz the diagnostic image passed routed timing and matched all 27 source lengths, prefixes and CRC-32 values over the 5 Gb/s link. It returned slice-worker errors on the generated and camera fixtures. The SuperSpeed AVC control was restored and passed the exact two-picture smoke test after diagnosis. [Hardware readback and timing](quality-rtl-results.json)
 
 ```sh

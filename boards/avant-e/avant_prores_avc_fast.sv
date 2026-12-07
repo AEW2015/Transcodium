@@ -95,17 +95,17 @@ module avant_prores_stream #(
     localparam bit PROFILE = !AV1 && AVC_PROFILE_LANES != 0;
     localparam bit WIDE = !AV1 && (AVC_WIDE || PROFILE || SUPERSPEED);
     localparam int DECODER_LANES = PROFILE ? AVC_PROFILE_LANES : BUFFERED_AV1 ? 3 : 2;
-    wire [3:0] profile_index;
+    wire [4:0] profile_index;
     wire [31:0] profile_word;
     wire [7:0] profile_activity;
     wire profile_fault_latched;
     wire picture_committed;
     wire [3:0] decoder_status_code;
     wire [27:0] decoder_diagnostics;
-    wire [255:0] slice_fault;
+    wire [415:0] slice_fault;
     avant_stream_mailbox #(
         .ROUTE(AV1 ? 32'h31315641 : 32'h31525641), // AV11 / AVR1
-        .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE || AV1_DIAG), .PROFILE_WORDS(AV1_DIAG ? 16 : 10),
+        .INPUT_BYTES(32768), .TRACE_BLOCK(WIDE), .PROFILE(PROFILE || AV1_DIAG), .PROFILE_WORDS(AV1_DIAG ? 21 : 10),
         .USB_PACKET_WORDS(SUPERSPEED || PRORES_AV1_SUPERSPEED || BUFFERED_AV1 ? 256 : 128),
         .MAX_PICTURE_BYTES(AV1 ? 5*1024*1024 : 0)
     ) stream_mailbox (

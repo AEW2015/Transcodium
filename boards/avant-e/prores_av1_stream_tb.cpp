@@ -138,7 +138,7 @@ struct Bench {
 #ifdef AV1_DIAG_TEST
     void verify_diagnostics(const std::vector<uint8_t>& input, unsigned expected_status, bool worker_fault = false) {
         const auto reply = request({}, profile);
-        if (reply.flags != online || reply.payload.size() != 64 ||
+        if (reply.flags != online || reply.payload.size() != 84 ||
             reported_word(reply.payload, 0) != 0x31445641)
             throw std::runtime_error("missing AV11 diagnostic reply");
         const uint32_t status = reported_word(reply.payload, 3);
@@ -174,6 +174,19 @@ struct Bench {
                 reported_word(reply.payload, 14) != crc32({input.begin()+payload, input.begin()+payload+written}) ||
                 reported_word(reply.payload, 15) != crc32({input.begin()+payload, input.begin()+payload+consumed}))
                 throw std::runtime_error("first slice trace does not match accepted and consumed prefixes");
+            const auto handoff = reported_word(reply.payload, 20);
+            const size_t ram_prefix_count = handoff & 15;
+            const size_t entropy_prefix_count = (handoff >> 4) & 15;
+            const unsigned entropy_mask = (1u << std::min(consumed, size_t{8})) - 1;
+            if (ram_prefix_count < std::min(consumed, size_t{8}) ||
+                ram_prefix_count > std::min(written, size_t{8}) ||
+                entropy_prefix_count != std::min(consumed, size_t{8}) ||
+                !std::equal(reply.payload.begin()+64, reply.payload.begin()+64+ram_prefix_count,
+                            input.begin()+payload) ||
+                !std::equal(reply.payload.begin()+72, reply.payload.begin()+72+entropy_prefix_count,
+                            input.begin()+payload) ||
+                (((handoff >> 8) ^ (handoff >> 16)) & entropy_mask))
+                throw std::runtime_error("RAM and spill trace differs from the simulated byte handoff");
             std::cout << "AV11 slice fault index=0 written=" << written
                       << " requests=" << (reported_word(reply.payload, 12) >> 16)
                       << " consumed=" << consumed << '\n';

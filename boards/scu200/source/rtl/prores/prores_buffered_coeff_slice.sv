@@ -28,7 +28,7 @@ module prores_buffered_coeff_slice #(
     input logic [BANK_BITS-1:0] read_bank,
     input logic [8:0] read_row,
     output logic [7:0][15:0] read_levels,
-    output wire [127:0] slice_io_trace
+    output wire [287:0] slice_io_trace
 );
     localparam int ADDR_BITS = $clog2(BUFFER_BYTES);
     typedef enum logic [2:0] {IDLE, CAPTURE, START, DECODE, DRAIN, RESULT} state_t;
@@ -81,10 +81,20 @@ module prores_buffered_coeff_slice #(
         logic [7:0] write_data, read_data;
         logic [31:0] write_crc, read_crc;
         logic [15:0] written, consumed;
+        logic [63:0] ram_prefix, entropy_prefix;
+        logic [7:0] spill_saved, spill_selected;
+        logic [3:0] ram_prefix_count, entropy_prefix_count;
+        // Sample each registered RAM byte once, when its slot is consumed
+        // directly or the byte is handed off to the spill register.
+        wire ram_handoff = state == DECODE && read_valid && !spill_valid;
         // Include any byte captured on the cycle that produced the lane error.
         wire [31:0] write_result = write_pending ? crc_byte(write_crc, write_data) : write_crc;
         wire [31:0] read_result = read_pending ? crc_byte(read_crc, read_data) : read_crc;
-        assign slice_io_trace = {~read_result, ~write_result, 16'd0, consumed, 16'(read_cursor), written};
+        assign slice_io_trace = {
+            8'd0, spill_selected, spill_saved, entropy_prefix_count, ram_prefix_count,
+            entropy_prefix, ram_prefix, ~read_result, ~write_result, 16'd0, consumed,
+            16'(read_cursor), written
+        };
 
         always_ff @(posedge clk) begin
             if (reset || (start_valid && start_ready)) begin
@@ -94,6 +104,12 @@ module prores_buffered_coeff_slice #(
                 read_pending <= 0;
                 written <= 0;
                 consumed <= 0;
+                ram_prefix <= '0;
+                entropy_prefix <= '0;
+                spill_saved <= '0;
+                spill_selected <= '0;
+                ram_prefix_count <= 0;
+                entropy_prefix_count <= 0;
             end else begin
                 write_pending <= write_byte;
                 read_pending <= entropy_take;
@@ -102,6 +118,16 @@ module prores_buffered_coeff_slice #(
                 if (write_byte) begin
                     write_data <= in_data;
                     written <= written + 1'b1;
+                end
+                if (ram_handoff && ram_prefix_count < 8) begin
+                    ram_prefix[8*ram_prefix_count[2:0]+:8] <= read_byte;
+                    spill_saved[ram_prefix_count[2:0]] <= !entropy_in_ready;
+                    ram_prefix_count <= ram_prefix_count + 1'b1;
+                end
+                if (entropy_take && entropy_prefix_count < 8) begin
+                    entropy_prefix[8*entropy_prefix_count[2:0]+:8] <= entropy_byte;
+                    spill_selected[entropy_prefix_count[2:0]] <= spill_valid;
+                    entropy_prefix_count <= entropy_prefix_count + 1'b1;
                 end
                 if (entropy_take) begin
                     read_data <= entropy_byte;

@@ -34,7 +34,7 @@ module avant_stream_mailbox #(
     output wire [5:0] trace_index,
     input logic [31:0] trace_word,
     input logic [1:0] trace_seen,
-    output wire [3:0] profile_index,
+    output wire [4:0] profile_index,
     input logic [31:0] profile_word,
     input logic profile_fault_latched
 );
@@ -98,7 +98,7 @@ module avant_stream_mailbox #(
     assign m_ready = !rst && codec_online && !protocol_error && !codec_error &&
                      state == RUN && !frame_done && !output_loaded && output_count < 14'(PAYLOAD_BYTES);
     assign trace_index = tx_at[5:0] - 1'b1;
-    assign profile_index = tx_at[3:0];
+    assign profile_index = tx_at[4:0];
     assign tx_valid = !rst && ((state == RUN && output_loaded) || state == PAD ||
                               state == FOOTER || state == TRACE || state == STATS);
     assign tx_last = tx_valid && (&tx_at[USB_PACKET_BITS-1:0]);
