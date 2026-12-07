@@ -124,6 +124,8 @@ The first HEVC-input images accepted the same 1,945-byte access unit that passed
 
 The retimed HEVC → AVC image reported `0x92` on the same first access unit. Its Annex B status flags a malformed NAL header. JTAG reproduced the same failure on the same image, narrowing the investigation to the shared DDR and codec path. Both campaigns produced zero encoded pictures, passed all 50 samples on both SFP+ links and restored the initial clocks, SRAM image and farm PCIe state. TimeQuest reported −4.483 ns worst setup and −1.056 ns worst hold. [Retimed BAR0 and JTAG attempts](physical-hevc-avc-retimed-first-attempt.json)
 
+The retimed HEVC → HEVC image also returned `0x92` on the same first access unit. It produced zero encoded pictures, passed all 50 samples on both SFP+ links, and restored the initial clocks, SRAM image and farm PCIe state. TimeQuest reported −4.335 ns worst setup and −1.074 ns worst hold. [Retimed HEVC to HEVC attempt](physical-hevc-hevc-retimed-first-attempt.json)
+
 ## Native payload fit
 
 Quartus routed and assembled two fenced PCIe payload candidates. The first missed 250 MHz PCIe setup by **2.031 ns** from the H2C byte counter to the asynchronous write FIFO. Registering the H2C write reduced that miss to **1.427 ns**. The worst PCIe path now runs from the host source address to completion payload storage. The retime also reported −1.531 ns on Bank A setup and +0.015 ns worst hold. Physical bulk transfer testing requires a timing-qualified image. [First fit](native-payload-fit.json) · [Retimed fit](native-payload-retimed-fit.json)
