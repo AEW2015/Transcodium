@@ -89,6 +89,8 @@ The V14 routed base assembled. The targeted PCIe captures at bits 96 and 105 pas
 
 The V15 routed base assembled. The targeted Bank A write-address and PCIe host-pattern paths passed at **+0.256 ns** and **+0.981 ns** setup. All 37 PR request paths passed, with **+16.488 ns** setup and **+0.797 ns** hold minimums. Bank A raster FIFO setup missed by **0.225 ns**, and PCIe receive setup missed by **0.194 ns**. Quartus used **42,659 ALMs (23.2%)**, **154 M20Ks** and **66 DSP blocks**. [V15 routed fit and named timing audits](pr-common-v15-fit.json)
 
+The V16 routed base assembled with **+0.400 ns** setup in Bank A. The registered raster path and both moved PCIe captures passed all four corners. All 37 PR request paths passed, with **+17.613 ns** setup and **+0.778 ns** hold minimums. Setup still missed by **0.277 ns** at a PCIe receive capture and **0.043 ns** in a ProRes entropy worker. Hold, recovery, removal and minimum pulse width passed. [V16 routed fit and named timing audits](pr-common-v16-fit.json)
+
 | Persona region | ALMs needed | M20Ks | DSP blocks needed |
 | --- | ---: | ---: | ---: |
 | ProRes base | 61,611.1 | 148 | 130 |
