@@ -1,7 +1,7 @@
 {
   "bad_asset_rejected_before_output": true,
   "hardware_run": false,
-  "manifest_sha256": "1d3e5a53e62d3d6ae5f5ed8dfcc1a237b88ead5114279cd0a8fe73c6f135f6b9",
+  "manifest_sha256": "e62e2267666cf649ed4deecd685b347d30e3ab81a912a5e0f4a819e609ca8a36",
   "ordered_source_reconciliation": {
     "v13:hawkeye_prores_av1_fit": {
       "implicit_source_pins_checked": 1,
@@ -598,6 +598,80 @@
         "portable_qsf_sha256": "a6f9192be97ef85f84232c38434f90bfb3bcce705302b5136abea4dcce2ea068",
         "relocated_operands": 68,
         "whole_top_stub_lint_sha256": "c558c69ec7f9b19033615fdceaee28090c0c12f03b6ae17997529fa9ba4eba3b"
+      }
+    }
+  },
+  "v20_r4_portable": {
+    "bad_vendor_asset_rejected": true,
+    "base_id": "a69d216d1702235c02a61cc54326d3eeb681fd94b17be1fa5c9cd1483410c973",
+    "checked_pcie_locations_per_revision": 62,
+    "checked_vendor_assets": 11,
+    "donor_ledger_sha256": "56459fc1a6d4c6c83fa2830e819e6ac3b1fc38c7acf9bc147e21ba93e710ac8e",
+    "hardware_run": false,
+    "mailbox_replay_sha256": "14e1e6c628501e216013261e5c103e00da04ad1cf0ea6f4a8693e55e9817a4cd",
+    "prior_r3_fit_sha256": "91d89922a0328b50716a66b0f378af9e9749c686c87f4b89e1b57d8a935a9592",
+    "quartus_settings_sha256": "27e441477d3792f0b4fe5768cd48eeed5e147b8467eea4627b36cb2cfe1c3f4b",
+    "routed_timing_measured": false,
+    "rx_replay_sha256": "b6b026ef52e3817876db2ea4a9757af35eefb40b57ac97271772262f58ef6d85",
+    "scope": "Common R4 portable exact source, mailbox and PCIe replays",
+    "source_seal_sha256": "143f71ff447da7e18cf4f260f9997b1339b6f3ea0dd07731e0fde5441a2b8d33",
+    "unchanged_prior_materializations": [
+      "v13",
+      "v14",
+      "v14-p10",
+      "v15",
+      "v15-p10",
+      "v16",
+      "v16-p10",
+      "v17",
+      "v17-p10",
+      "v18",
+      "v18-p10",
+      "v19",
+      "v19-p10",
+      "v20",
+      "v20-p10",
+      "v20-r2",
+      "v20-r2-p10",
+      "v20-r3",
+      "v20-r3-p10"
+    ],
+    "verified_revisions": {
+      "hawkeye_prores_av1_fit": {
+        "matching_file_operands": 91,
+        "ordered_qsf_lines": 553,
+        "original_direct_pins": 93,
+        "original_qsf_sha256": "7fde2ca1e0d74d4ae0aea97842f56e13351c27518a7d9febd2b4e7960003ea42",
+        "portable_qsf_sha256": "2dbe2291c392bcb8d2d41acf05926297ab9a5c2ca7ccc652b88c9ff50e831804",
+        "relocated_operands": 68,
+        "whole_top_stub_lint_sha256": "e3674464209b51b6a580b1b48431a2c25672db04ed17b7e79c94caf07b9f6b4a"
+      },
+      "hevc_av1_1440_impl": {
+        "matching_file_operands": 70,
+        "ordered_qsf_lines": 533,
+        "original_direct_pins": 74,
+        "original_qsf_sha256": "04ca802414ed150fa07fc4ee4dba73af5926e4fdd47c32b02be215960beefbae",
+        "portable_qsf_sha256": "dc7247171b50ebb746749d2edeea16b7fd17289a7dea3e7f5fcad4ea44a58e9c",
+        "relocated_operands": 29,
+        "whole_top_stub_lint_sha256": "392bcb417de2adf4b3f16901b034a87636f11514cb1ed70a41c03c4e4aeac069"
+      },
+      "hevc_av1_impl": {
+        "matching_file_operands": 70,
+        "ordered_qsf_lines": 533,
+        "original_direct_pins": 73,
+        "original_qsf_sha256": "2bd017593fe441e363ebefdfc8ba4a47a9301a404ba96acd396770f1b205307e",
+        "portable_qsf_sha256": "4d5a4e94f95cc0a581300dc56edd331c11dd7141fa9ff39c3a40340f56d6f1fa",
+        "relocated_operands": 54,
+        "whole_top_stub_lint_sha256": "f6ad397ce6bf84e2212bc1516429ebcbc340b270977bae7a6f8080a401c5ab90"
+      },
+      "prores_av1_impl": {
+        "matching_file_operands": 91,
+        "ordered_qsf_lines": 553,
+        "original_direct_pins": 93,
+        "original_qsf_sha256": "2c5ec3227355ca440fbbb3e72a45bc8a3f20e348d513823cd3d8195c16b3ed0f",
+        "portable_qsf_sha256": "9a9716b1bf29e9caf7ea3fbb16f4e3d7dca838cd80169c9ef9e368d2e1ccb906",
+        "relocated_operands": 68,
+        "whole_top_stub_lint_sha256": "3e04d6338cf6f0764bf6b87390ae839b3b01b9601edb9116514a387ac202ed63"
       }
     }
   }

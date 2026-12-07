@@ -49,18 +49,20 @@ def run(args):
                    '-o', str(program)]
         if args.ivl:
             compile += ['-B', str(args.ivl.resolve(strict=True))]
-        files = (TESTS / 'v20_capture_equivalence_tb.sv', reference, source(candidate, mailbox),
+        tb = 'v20_r4_capture_equivalence_tb.sv' if candidate == 'v20-r4' else 'v20_capture_equivalence_tb.sv'
+        files = (TESTS / tb, reference, source(candidate, mailbox),
                  source(candidate, 'prepared/pcie/native_sg_writer.sv'))
         execute(compile + list(map(str, files)), scratch)
         output = execute([args.vvp, str(program)], scratch)
-        if not REPLAY.search(output) or COVERAGE not in output:
+        coverage = COVERAGE.replace('RX103,', 'RX101,RX103,') if candidate == 'v20-r4' else COVERAGE
+        if not REPLAY.search(output) or coverage not in output:
             raise ValueError('V20 capture coverage differs from the checked replay')
         print('\n'.join(line for line in output.splitlines() if line.startswith('V20_')))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', choices=('v20', 'v20-r2', 'v20-r3'), default='v20')
+    parser.add_argument('--profile', choices=('v20', 'v20-r2', 'v20-r3', 'v20-r4'), default='v20')
     parser.add_argument('--shared-repo', type=Path, default=REPOSITORY)
     parser.add_argument('--iverilog', default='iverilog')
     parser.add_argument('--vvp', default='vvp')
