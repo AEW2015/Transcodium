@@ -13,6 +13,7 @@ RECIPE = Path(__file__).resolve().with_name("prores-hevc-1080p")
 AVC_PROFILE = "prores-avc-1080p"
 PROFILES = (RECIPE.name, AVC_PROFILE, "prores-av1-1080p", "hevc-av1-1080p",
             "avc-av1-1080p", "avc-avc-1080p", "avc-hevc-1080p", "hevc-av1-1080p-credits16",
+            "hevc-avc-1080p-packed16-ref16",
             "avc-av1-1440p", "prores-av1-1440p", "hevc-av1-1440p", "prores-hevc-1440p",
             "prores-avc-1440p-registered-write-fence", "avc-avc-1440p", "avc-hevc-1440p", "hevc-avc-1440p", "hevc-hevc-1440p",
             "prores-av1-uhd", "prores-av1-uhd-p8", "hevc-av1-uhd", "hevc-av1-uhd-p8")
