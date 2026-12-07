@@ -237,6 +237,18 @@ The serial stages give **0.256 fps**. Fetching each 5.56 MB access unit was the 
 
 The first BAR0 replay reported `0xb2` before producing the first AVC picture. The lane encodes the UHD ProRes surface writer's `0xf2` write-response fault as `0xb2`. The same input packet passed in the fitted ProRes to HEVC image. The two projects use identical ProRes and PCM RTL files, with separate top and persona configurations. The failing image missed setup by **2.547 ns** on the Bank A write-response path and **3.224 ns** on the Bank A write-data path to the PHY. The campaign restored the starting clocks, native SRAM image and farm PCIe state. [First 1440p ProRes to AVC attempt](physical-prores-avc-1440-first-attempt.json)
 
+## AVC to AVC at 1440p on HawkEye
+
+Six distinct native 1440p AVC I_PCM inputs produced **33,350,706 exact AVC bytes** through BAR0. FFmpeg verified the corresponding **2560 × 1440** I420 reconstruction. Both SFP+ links passed the 50-sample check, and the original clocks, native SRAM image and farm PCIe state were restored. [1440p per-picture BAR0 receipt](physical-avc-avc-1440-bar0.json)
+
+| Boundary | Range | Mean |
+| --- | ---: | ---: |
+| Host upload and descriptor staging | 3,315.553–3,379.064 ms | 3,348.378 ms |
+| Submission to fenced status | 118.146–118.156 ms | 118.151 ms |
+| Output fetch and release | 3,229.432–3,259.086 ms | 3,248.956 ms |
+
+The serial stages give **0.149 fps**. The mean fenced interval corresponds to **8.46 fps**. TimeQuest reported −2.343 ns worst setup and −1.044 ns worst hold.
+
 ## Native UHD ProRes to AV1 on HawkEye
 
 The full-resolution ProRes image replayed six distinct UHD camera packets to **3840 × 2160 AV1**. The board returned all 37,818 expected bytes. The matched AV1 stream reconstructed to the same I420 SHA-256 with dav1d and libaom. Both SFP+ links passed the 50-sample check. The campaign verified restoration of the starting clocks, native SRAM image and farm PCIe state. [UHD per-picture BAR0 receipt](physical-prores-av1-uhd-bar0.json)
