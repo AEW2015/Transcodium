@@ -5,6 +5,32 @@ The table distinguishes a software codec control, a portable RTL codec or
 framer, and a previously measured board route. Those results answer different
 questions about syntax, decoded quality, and deployable throughput.
 
+## Portable RTL benchmark summary
+
+FPS uses measured Verilator cycles and an assumed 200 MHz clock. The figures
+are for one stream at each row's stated operating point. LUT6 and flip-flop
+counts come from generic synthesis. Each linked report records how memories
+were treated during mapping, the logical storage, and the modeled I/O boundary.
+
+| Tested RTL configuration | Picture and conditions | Projected FPS | LUT6 | Flip-flops | Independent reconstruction |
+| --- | --- | ---: | ---: | ---: | --- |
+| [QOI encoder](prototype-benchmarks.json), overlapping output | 1080p RGB gradient | 96.30 | 3,074 | 2,223 | Exact |
+| [JPEG/MJPEG encoder](jpeg-rtl.json), 8 MAC lanes | 1080p grayscale chart, quantization step 4 | 21.51 | 4,811 | 2,242 | 49.87 dB PSNR, 0.999393 SSIM |
+| [JPEG-LS encoder](jpegls-rtl.json), NEAR=0 | 1080p grayscale chart | 24.11 | 2,236 | 202 | Exact |
+| [PNG encoder](png-rtl.json), Sub filter and distance-one matches | 1080p RGB chart | 14.79 | 1,317 | 277 | Exact |
+| [HuffYUV encoder](huffyuv-rtl.json), short-delta table | 1080p 4:2:2 chart | 192.90 | 1,476 | 173 | Exact |
+| [UT Video slice encoder](ut-video-rtl.json), short-delta table | 1080p 4:2:2 chart, host assembles frame | 192.90 | 1,350 | 123 | Exact |
+| [AVC PCM encoder](native-codec-controls.json) | Six 1080p pictures | 55.01 | 156 | 35 | Exact |
+| [AVC PCM decoder](native-codec-controls.json) | Six 1080p pictures | 55.02 | 169 | 38 | Exact |
+| [Restricted AV1 encoder](native-codec-controls.json), block means with LAST | Six 1080p pictures | 105.18 | 5,412 | 929 | 28.36 dB PSNR, 0.934 SSIM, 13.58 VMAF |
+| [ProRes decoder](prores-frame-rtl.json), overlapping reads | Two UHD 10-bit 4:2:2 pictures, eight-cycle read latency and stalls | 35.51 | 37,136 | 3,384 | Exact against the FFmpeg reconstruction |
+
+Image content and stalls change throughput. The same QOI variant reached
+19.31 FPS on 1080p RGBA noise and 14.48 FPS with stalls on that fixture.
+Exact encoder rows compare against source samples. ProRes separately scores
+reconstruction against the source before software encoding. Lower-level kernels
+and multi-stream egress tests retain their own workload and cycle boundaries.
+
 ## Codec controls
 
 The [software control report](codec-controls.json) records encoder and
@@ -168,6 +194,23 @@ feeds real media through every framer mode and verifies the receivers or
 media boundaries below. Network replay uses local sockets and software
 control planes. Those runs verify reconstruction at the offered frame rate.
 Network capacity and FPGA link timing remain separate measurements.
+
+The shared byte-wide egress delivered these per-stream rates for paced
+1080p ST 2110-20 at an assumed 200 MHz. Each lane delivered all four offered
+frames with exact visible samples. Deadline misses count frames completed after
+their next release time.
+
+| Streams | Offered FPS each | Delivered FPS each | Deadline misses each |
+| ---: | ---: | ---: | ---: |
+| 1 | 30 | 30.00 | 0 / 4 |
+| 1 | 60 | 34.85 | 4 / 4 |
+| 2 | 30 and 60 | 17.44 | 4 / 4 |
+| 4 | 30 and 60 | 8.72 | 4 / 4 |
+
+The four-lane shared framer and arbiter mapped to 3,174 generic LUT6 and
+901 flip-flops. Separate local RTP and SRT tests each decoded 24 exact
+frames per stream across four concurrent connections. The SRT loss case
+recovered after 32 dropped first transmissions and 45 delayed datagrams.
 
 | Format | Endpoint replay | Open integration work |
 | --- | --- | --- |
