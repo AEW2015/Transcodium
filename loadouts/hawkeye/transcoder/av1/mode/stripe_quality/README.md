@@ -113,6 +113,8 @@ The q118 candidate stages separately from the corrected progressive `6aa0d188` p
 
 The q118 board-top model for `c4fbc711` reproduced all **365,850** AV1 bytes from those six original Blackmagic ProRes LT packets. Dav1d and libaom decoded identical samples. With 32 Hz modeled releases, it delivered **31.907 fps** across completions with **34.578 ms** worst release-to-host latency and **0/6** 50 ms misses. The encoder began reading fenced stripes **16.534–17.013 ms** before each complete scaler surface. The replay verified the read-only C2H capability, and an injected bad H2C completion quarantined its slot and produced zero additional C2H posts. A separate frame gate test covered the 128 KiB boundary and rejected over-cap descriptors and results. Routed timing, physical performance and ten-second q118 quality qualification remain open. [q118 board-top replay and edge-test receipt](p1-q118-profile-result.json)
 
+The `cb064258` child stages the packed transpose memory for the 16×16 and 32×32 transforms. Its board-top replay produced the same six packets, decoder hashes, transaction trace and timestamps as `c4fbc711`, including fault quarantine. The simulation therefore measures the same cadence and latency. Arria 10 memory utilization and routed timing remain open. [q118 transpose memory replay receipt](p1-q118-ram-replay-result.json)
+
 ```sh
 python3 "$stripe/capture_p1_q118_oracle.py" "$Q118_STRIPE_MODEL" "$Q118_PROBE_RECEIPT" \
   "$ORIGINAL_P1_SCALER_NV12" "$Q118_CAMERA_ORACLE" --ffmpeg "$FFMPEG"
@@ -120,6 +122,10 @@ python3 "$stripe/stage_p1_q118_av1.py" "$CORRECTED_WIDE_Q120_PROFILE" "$ORIGINAL
   "$Q118_CAMERA_ORACLE" "$Q118_WIDE_PROFILE"
 python3 "$stripe/replay_p1_wide_av1.py" "$Q118_WIDE_PROFILE" "$ORIGINAL_PACKETS" \
   "$Q118_CAMERA_ORACLE/camera-q118.obu" "$Q118_BOARD_MODEL" \
+  --oracle-receipt "$Q118_CAMERA_ORACLE/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/stage_p1_q118_ram.py" "$Q118_WIDE_PROFILE" "$Q118_RAM_PROFILE"
+python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_PROFILE" "$ORIGINAL_PACKETS" \
+  "$Q118_CAMERA_ORACLE/camera-q118.obu" "$Q118_RAM_BOARD_MODEL" \
   --oracle-receipt "$Q118_CAMERA_ORACLE/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
 

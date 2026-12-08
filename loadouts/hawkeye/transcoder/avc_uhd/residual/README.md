@@ -59,3 +59,21 @@ The continuous macroblock replay starts from the checked post-QP state once per 
 The continuous Intra8 replay uses `original-i-slices.txt` and `original-i-residual-seams.json` from the same checked I-syntax run. Use the unpacked FFmpeg 8.0 source as `FFMPEG_SOURCE_DIR` for the independent progressive CABAC tables. The RTL carries its arithmetic state through all four luma blocks, both chroma planes, and the first macroblock's source terminate bin. The complete UHD first I picture and the eight asserted terminate bins also have an independent software reference. [Intra8 macroblock receipt](original-i8-macroblock.json) · [First I-picture reference](../reference/README.md)
 
 Both map blocks and both level configurations passed Quartus analysis and elaboration on the HawkEye Arria 10 target with zero errors and warnings. [Elaboration receipt](elaboration.json)
+
+## Original inter 4×4 luma residual
+
+The progressive category-2 worker decodes all 16 luma blocks in native block order, including each transform's coefficient zero. It accepts effective left and top coded flags from the current slice and translates the shared CABAC residual requests to category-2 contexts. The pixel worker inverse-scales the signed raster levels with the active inter PPS weights, adds the four-by-four motion predictor and clips to eight bits.
+
+The replay seeds the unchanged CABAC arithmetic from the stock post-QP boundary of Sony AU3 MB8674. It consumes 143 original bits and matches all 16 coded-block decisions and context states, 26 signed levels, and 256 reconstructed luma samples under both stall schedules. The final bit cursor, range, and offset are `(33589, 320, 212)`. The original bits, context seed, predictor and stock pixels stay in private scratch. [Native 4×4 luma receipt](sony-inter-luma4-mb8674.json)
+
+Use the private FFmpeg source already instrumented with `HAWKEYE_NEXT_LEVEL`, `HAWKEYE_NEXT_PRED` and `HAWKEYE_NEXT_RECON` for Sony AU3 through row 36. Copy that source tree to `ORACLE_COPY` so the earlier oracle stays available. Use the original four-access-unit `NATIVE_PREFIX` and fresh paths for the generated source, trace and replay output.
+
+```sh
+python3 "$residual/instrument_inter_luma4.py" "$ORACLE_COPY/libavcodec/h264_cabac.c" "$TRACE_SOURCE"
+cp "$TRACE_SOURCE" "$ORACLE_COPY/libavcodec/h264_cabac.c"
+make -j1 -C "$ORACLE_COPY"
+"$ORACLE_COPY/ffmpeg" -hide_banner -nostdin -v repeat+info -xerror -threads 1 -f h264 \
+  -i "$NATIVE_PREFIX" -map 0:v:0 -f null - 2> "$STOCK_TRACE"
+python3 "$residual/test_inter_luma4_native.py" "$NATIVE_PREFIX" "$STOCK_TRACE" "$REPLAY" \
+  --verilator "$VERILATOR"
+```
