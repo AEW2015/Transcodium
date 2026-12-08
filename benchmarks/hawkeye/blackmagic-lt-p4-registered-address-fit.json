@@ -1,0 +1,200 @@
+{
+  "assembler_report_sha256": "2cc9dd2d7222c37ed6cb2a23308e0552b7b3e6fbc32bf2f86e93bc4d4e68d0b5",
+  "base_id": "c2be9a262e640d59962af760c5d661f6c95a9dff1cf125307060e2f60b612dec",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "38ff41dba9beb3899938594180c7712bebc5aa6d5c3f1e101a4818573b5dd089",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -2.761,
+        "tns_ns": -14717.73
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.409,
+        "tns_ns": -14.609
+      },
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.336,
+        "tns_ns": -8.851
+      }
+    ]
+  },
+  "preparation_sha256": "692a2a874c118f0aa1da715b7c27e8d836152ca18523e2069f430a61442118ba",
+  "routed_timing_pass": false,
+  "scope": "Blackmagic ProRes LT P4 attempted registered-address fit with the original packed NV12 reader still elaborated",
+  "sof_sha256": "17a68e945662a09a46746e6abd9327ae0d57a46417fbb70bef8caf50f8176dc1",
+  "sta_report_sha256": "c8645bd33f6dc570f7b2a6044690eae6bdaf24924638af94ad4f6842282f4bfd",
+  "sta_summary_sha256": "702ae1bf9337297654db68f704523df370d7cf0f9b5133996f8eec4c82d0bf33",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.013,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.872,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.166,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -2.761,
+      "tns_ns": -14717.73
+    }
+  },
+  "physical_hardware": false,
+  "quartus_release": "26.3.0 Build 114",
+  "source_camera_case": "original Blackmagic UHD ProRes 422 LT to 1080p HEVC I_PCM, native PCIe",
+  "predecessor_base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+  "board_top_model_sha256": "7c46abc14de8af89a7783c86b605b730c9dc530cf80cd728779daa4a48335aed",
+  "resources": {
+    "alm": 71244,
+    "registers": 112296,
+    "m20k": 217,
+    "dsp": 128
+  },
+  "codec_125mhz_setup_slack_ns": -0.336,
+  "limiting_setup_paths": [
+    {
+      "slack_ns": -2.761,
+      "launch_register": "codec_region|codec|stage|source|reader|reader|band[3]",
+      "capture_register": "ddr|a_address_buffer|head[62]",
+      "launch_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "capture_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "period_ns": 5.0,
+      "data_delay_ns": 7.966,
+      "corner": "Slow 900mV 0C Model",
+      "failing_setup_endpoints": 15872
+    },
+    {
+      "slack_ns": -0.409,
+      "launch_register": "payload_dma|bulk_upload|upload|padded_left[18]~DUPLICATE",
+      "capture_register": "payload_dma|bulk_upload|upload|packet_halves[4]",
+      "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "period_ns": 4.0,
+      "data_delay_ns": 4.659,
+      "corner": "Slow 900mV 0C Model",
+      "failing_setup_endpoints": 198
+    },
+    {
+      "slack_ns": -0.336,
+      "launch_register": "codec_region|codec|stage|source|source|packet|writer|stage_line[0]",
+      "capture_register": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|transform|read_col[2]~DUPLICATE",
+      "launch_clock": "clk_125m",
+      "capture_clock": "clk_125m",
+      "period_ns": 8.0,
+      "data_delay_ns": 8.198,
+      "corner": "Slow 900mV 100C Model",
+      "failing_setup_endpoints": 156
+    }
+  ],
+  "named_timing_pass": false,
+  "routed_timing_audit_sha256": "0f0bf58133b5d4da0737cd14644ad93e096301d20b3e5ffa6d832d8decc0dc4d",
+  "named_audit_sha256": "9bc0e528e6793035b36eb789198b7e638515becf4268486c3ed5ab39618a6454",
+  "minimum_named_slack_ns": {
+    "bank-a-read-address": -2.761,
+    "bank-a-read-return": -1.696,
+    "codec-egress": 0.025,
+    "native-c2h-bank-a": -0.829,
+    "native-c2h-core": 0.019,
+    "native-h2c-packet-halves": -0.409
+  },
+  "named_path_worst": {
+    "bank-a-read-address": {
+      "source": "codec_region|codec|stage|source|reader|reader|band[3]",
+      "target": "ddr|a_address_buffer|head[62]",
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "endpoint_count": 69,
+      "slack_ns": -2.761,
+      "detail_sha256": "a68638a322b53d9495bbb3aca215135e708c89c93a7a20347f766f55914cda90"
+    },
+    "bank-a-read-return": {
+      "source": "payload_dma|banks[0].arbitration|read_head[1][0]~DUPLICATE",
+      "target": "payload_dma|banks[0].arbitration|base_read_return|spare[79]",
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "endpoint_count": 574,
+      "slack_ns": -1.696,
+      "detail_sha256": "d33e9cb5a4c2db14a7a069bf0f7d95c358c3e5ac51dd07434e4b53b7fb1b1284"
+    },
+    "codec-egress": {
+      "source": "codec_region|codec|stage|writer|pending_b[2]",
+      "target": "codec_region|codec|stage|writer|pending_b[2]",
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "endpoint_count": 5,
+      "slack_ns": 0.025,
+      "detail_sha256": "a64e706abeab7fa189746c0e99e0f4679b9bf5a5edbcb3b34f51a1b6fc9a1cd7"
+    },
+    "native-c2h-bank-a": {
+      "source": "payload_dma|banks[0].arbitration|read_ids_rtl_1|auto_generated|ram_block1a5~reg0",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|mem_remaining[2]~DUPLICATE",
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "endpoint_count": 5,
+      "slack_ns": -0.829,
+      "detail_sha256": "ed395be8ad91895f55bcadfbfe8b59fb174f9ce9c07870ecda2efc8589a4b2b8"
+    },
+    "native-c2h-core": {
+      "source": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[0]",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[0]~DUPLICATE",
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "endpoint_count": 6,
+      "slack_ns": 0.019,
+      "detail_sha256": "493b0839df07b7bd17c6777d3f4bf19ad104767c1e7798c374071dcfde9b919a"
+    },
+    "native-h2c-packet-halves": {
+      "source": "payload_dma|bulk_upload|upload|padded_left[18]~DUPLICATE",
+      "target": "payload_dma|bulk_upload|upload|packet_halves[4]",
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "endpoint_count": 5,
+      "slack_ns": -0.409,
+      "detail_sha256": "5d4782b845e49f803b4d3e4fbf751395cf5e004cf2d3041d70098e752e372e39"
+    }
+  },
+  "source_clock_constraints_sha256": "d554b670f6db72ce1e7c075a0f6d5bc7eb281b3eeba4918ac5b799a2e4e698a0",
+  "fit_qsf_sha256": "e68a43f57f8eb0dda12dd43dde64da535f777427f274f35ffe03bd8ef3aa08c1",
+  "quartus_seed": 3,
+  "generated_ip_timing_warnings": [
+    "332049: Bank B EMIF command-ready multicycle selector matched no node.",
+    "332049: PCIe HIP reset false-path destination selector matched no node."
+  ],
+  "qualification": "inactive_reader_change",
+  "staged_inactive_reader_sha256": "d5c4f0ce04eb5ba53c0d72dc7e8a4231c63613a9cde0f9ae1ad42fdd76aea590",
+  "synthesized_reader": {
+    "source": "codec-rtl/nv12_coding_unit_reader_window_avc4.sv",
+    "sha256": "19b1304a95a3c3a53d180c77d724b6af44bd20eedb9f59ad4469679994581c63",
+    "instance": "codec_region|codec|stage|source|reader|reader",
+    "synthesis_log_sha256": "ced13540f4cb95c53c7688a5dea5561dfae3e73af091009473386a881b905a4d"
+  }
+}
