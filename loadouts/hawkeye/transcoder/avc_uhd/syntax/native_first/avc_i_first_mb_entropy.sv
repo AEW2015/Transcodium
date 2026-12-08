@@ -1,7 +1,11 @@
-// Native progressive 4:2:0 I16/I8 CABAC from slice header through the first macroblock.
-// The caller supplies aligned RBSP from the VCL header parser. A zero terminate bin
-// reports a continuing original slice. This bounded client drains its unread suffix.
-module avc_i_first_mb_entropy (
+// Native progressive 4:2:0 I16/I8 CABAC across a bounded prefix of a slice's first row.
+// The VCL header parser supplies aligned RBSP. After each real terminate bin, the
+// client can continue right on the same row or drain the remaining native suffix.
+module avc_i_first_mb_entropy #(
+    parameter int MAX_MACROBLOCKS = 1,
+    parameter int MB_COLUMNS = 240,
+    localparam int MB_COUNT_BITS = $clog2(MAX_MACROBLOCKS + 1)
+) (
     input logic clk, rst,
     input logic event_valid,
     output logic event_ready,
@@ -39,11 +43,12 @@ module avc_i_first_mb_entropy (
     output logic done_valid,
     input logic done_ready,
     output logic end_of_slice, done_error,
+    output logic mb_terminate_valid, mb_terminate_end,
     output logic [15:0] bits_read,
     output logic [8:0] cod_range, cod_offset
 );
     typedef enum logic [3:0] {IDLE, INIT, TYPE, PRED, QP, HEADER, RESIDUAL, TERMINATE_CMD,
-                              TERMINATE_RSP, DRAIN, DONE} phase_t;
+                              TERMINATE_RSP, NEXT_TYPE, DRAIN, DONE} phase_t;
     phase_t phase;
     typedef enum logic [1:0] {TYPE_WORKER, PRED_WORKER, QP_WORKER, RESIDUAL_WORKER} owner_t;
     owner_t owner;
@@ -56,6 +61,16 @@ module avc_i_first_mb_entropy (
     logic [1:0] type_cbp_chroma;
     logic [5:0] initial_qp;
     logic allowed;
+    logic [MB_COUNT_BITS-1:0] mb_ordinal;
+    logic left_available, left_i16, left_transform_8x8, left_chroma_mode_nonzero, left_delta_nonzero;
+    logic [5:0] left_qp;
+    logic [15:0] left_modes;
+    logic [3:0] left_luma_ac, left_chroma_ac;
+    logic [1:0] left_luma_pattern, left_chroma_pattern, left_chroma_dc;
+    logic left_luma_dc;
+    logic [4:0] chroma_offset;
+    logic can_continue;
+
 
     logic [3:0] lookup_valid, update_valid, worker_cmd_valid, worker_rsp_ready;
     logic [8:0] lookup_index[4], update_index[4];
@@ -95,7 +110,13 @@ module avc_i_first_mb_entropy (
     assign event_ready = phase == IDLE && feeder_ready;
     assign event_fire = event_valid && event_ready;
     assign local_rst = rst || phase == IDLE || phase == DRAIN || phase == DONE;
-    assign type_start = phase == INIT && start_done && !start_error;
+    assign type_start = (phase == INIT && start_done && !start_error) || phase == NEXT_TYPE;
+    assign mb_terminate_valid = !rst && phase == TERMINATE_RSP && rsp_valid && !rsp_error;
+    assign mb_terminate_end = rsp_bin;
+    assign can_continue = MAX_MACROBLOCKS > 1 && mb_ordinal < MB_COUNT_BITS'(MAX_MACROBLOCKS - 1) &&
+                          mb_address % 16'(MB_COLUMNS) != 16'(MB_COLUMNS - 1);
+    assign chroma_offset = block_index - (transform_8x8 ? 5'd4 : 5'd17);
+
     assign pred_start = phase == TYPE && syntax_valid[0] && !syntax_error[0] && mb_type < 25 &&
                         (mb_type != 0 || transform_8x8);
     assign qp_start = phase == PRED && syntax_valid[1] && !syntax_error[1];
@@ -156,7 +177,7 @@ module avc_i_first_mb_entropy (
     avc_cabac_i_mb_type type_worker (
         .clk, .rst(local_rst), .mb_valid(type_start), .mb_ready(syntax_ready[0]), .mb_address,
         .mb_transform_8x8_allowed(allowed),
-        .left_available(1'b0), .left_i16_or_pcm(1'b0), .left_transform_8x8(1'b0),
+        .left_available, .left_i16_or_pcm(left_i16), .left_transform_8x8,
         .top_available(1'b0), .top_i16_or_pcm(1'b0), .top_transform_8x8(1'b0),
         .lookup_valid(lookup_valid[0]), .lookup_ready(1'b1), .lookup_index(lookup_index[0]),
         .context_valid, .context_ready(), .context_state, .context_mps,
@@ -172,8 +193,9 @@ module avc_i_first_mb_entropy (
 
     avc_cabac_i_pred pred_worker (
         .clk, .rst(local_rst), .mb_valid(pred_start), .mb_ready(syntax_ready[1]), .mb_address,
-        .mb_type, .mb_transform_8x8(transform_8x8), .left_available(1'b0), .top_available(1'b0),
-        .left_luma_modes('0), .top_luma_modes('0), .left_nonzero_chroma(1'b0), .top_nonzero_chroma(1'b0),
+        .mb_type, .mb_transform_8x8(transform_8x8), .left_available, .top_available(1'b0),
+        .left_luma_modes(left_modes), .top_luma_modes('0), .left_nonzero_chroma(left_chroma_mode_nonzero),
+        .top_nonzero_chroma(1'b0),
         .lookup_valid(lookup_valid[1]), .lookup_ready(1'b1), .lookup_index(lookup_index[1]),
         .context_valid, .context_ready(), .context_state, .context_mps,
         .update_valid(update_valid[1]), .update_ready(1'b1), .update_index(update_index[1]),
@@ -187,9 +209,11 @@ module avc_i_first_mb_entropy (
 
     avc_cabac_i_cbp_qp qp_worker (
         .clk, .rst(local_rst), .mb_valid(qp_start), .mb_ready(syntax_ready[2]), .mb_address, .mb_type,
-        .mb_i16_cbp_luma(type_cbp_luma), .mb_i16_cbp_chroma(type_cbp_chroma), .previous_qp_y(initial_qp),
-        .previous_delta_nonzero(1'b0), .left_available(1'b0), .top_available(1'b0), .left_pcm(1'b0), .top_pcm(1'b0),
-        .left_luma_right_edge('0), .top_luma_bottom_edge('0), .left_cbp_chroma('0), .top_cbp_chroma('0),
+        .mb_i16_cbp_luma(type_cbp_luma), .mb_i16_cbp_chroma(type_cbp_chroma),
+        .previous_qp_y(left_available ? left_qp : initial_qp), .previous_delta_nonzero(left_available && left_delta_nonzero),
+        .left_available, .top_available(1'b0), .left_pcm(1'b0), .top_pcm(1'b0),
+        .left_luma_right_edge(left_luma_pattern), .top_luma_bottom_edge('0), .left_cbp_chroma(left_chroma_pattern),
+        .top_cbp_chroma('0),
         .lookup_valid(lookup_valid[2]), .lookup_ready(1'b1), .lookup_index(lookup_index[2]),
         .context_valid, .context_ready(), .context_state, .context_mps,
         .update_valid(update_valid[2]), .update_ready(1'b1), .update_index(update_index[2]),
@@ -215,10 +239,11 @@ module avc_i_first_mb_entropy (
     avc_cabac_i16_macroblock420 intra16 (
         .clk, .rst(local_rst), .start_valid(residual_start && !transform_8x8), .start_ready(residual_ready[0]),
         .luma_pattern(cbp_luma), .chroma_pattern(cbp_chroma),
-        .left_available(1'b0), .left_pcm(1'b0), .left_i16(1'b0), .left_luma_dc_coded(1'b0),
+        .left_available, .left_pcm(1'b0), .left_i16, .left_luma_dc_coded(left_luma_dc),
         .top_available(1'b0), .top_pcm(1'b0), .top_i16(1'b0), .top_luma_dc_coded(1'b0),
-        .left_luma_ac_coded('0), .top_luma_ac_coded('0), .left_chroma_dc_coded('0), .top_chroma_dc_coded('0),
-        .left_chroma_ac_coded('0), .top_chroma_ac_coded('0),
+        .left_luma_ac_coded(left_luma_ac), .top_luma_ac_coded('0),
+        .left_chroma_dc_coded(left_chroma_dc), .top_chroma_dc_coded('0),
+        .left_chroma_ac_coded(left_chroma_ac), .top_chroma_ac_coded('0),
         .bin_req_valid(residual_req[0]), .bin_req_ready(phase == RESIDUAL && !transform_8x8 && request_ready),
         .bin_req_mode(residual_mode[0]), .bin_req_context(residual_context[0]), .bin_rsp_valid(!transform_8x8 && response_valid),
         .bin_rsp_ready(residual_rsp_ready[0]), .bin_rsp_value(response_bin), .bin_rsp_error(response_error),
@@ -230,8 +255,9 @@ module avc_i_first_mb_entropy (
     avc_cabac_i8_macroblock420 intra8 (
         .clk, .rst(local_rst), .start_valid(residual_start && transform_8x8), .start_ready(residual_ready[1]),
         .luma_pattern(cbp_luma), .chroma_pattern(cbp_chroma),
-        .left_available(1'b0), .left_pcm(1'b0), .top_available(1'b0), .top_pcm(1'b0),
-        .left_chroma_dc_coded('0), .top_chroma_dc_coded('0), .left_chroma_ac_coded('0), .top_chroma_ac_coded('0),
+        .left_available, .left_pcm(1'b0), .top_available(1'b0), .top_pcm(1'b0),
+        .left_chroma_dc_coded(left_chroma_dc), .top_chroma_dc_coded('0),
+        .left_chroma_ac_coded(left_chroma_ac), .top_chroma_ac_coded('0),
         .bin_req_valid(residual_req[1]), .bin_req_ready(phase == RESIDUAL && transform_8x8 && request_ready),
         .bin_req_mode(residual_mode[1]), .bin_req_context(residual_context[1]), .bin_rsp_valid(transform_8x8 && response_valid),
         .bin_rsp_ready(residual_rsp_ready[1]), .bin_rsp_value(response_bin), .bin_rsp_error(response_error),
@@ -239,6 +265,35 @@ module avc_i_first_mb_entropy (
         .block_index(i8_index), .block_coded(residual_coded[1]), .block_significant(i8_significant),
         .block_levels(i8_levels), .block_last(residual_last[1]), .block_error(residual_error[1])
     );
+
+    // Save right-edge CBFs as the current macroblock retires its coefficient blocks.
+    // Each residual worker samples its previous neighbor flags when it starts.
+    always_ff @(posedge clk) begin
+        if (!rst && can_continue && block_valid && block_ready && !block_error) begin
+            if (transform_8x8) begin
+                if (block_index == 1) left_luma_ac[1:0] <= {2{block_coded}};
+                if (block_index == 3) left_luma_ac[3:2] <= {2{block_coded}};
+            end else begin
+                case (block_index)
+                    0: left_luma_dc <= block_coded;
+                    6: left_luma_ac[0] <= block_coded;
+                    8: left_luma_ac[1] <= block_coded;
+                   14: left_luma_ac[2] <= block_coded;
+                   16: left_luma_ac[3] <= block_coded;
+                    default: begin end
+                endcase
+            end
+            case (chroma_offset)
+                0: left_chroma_dc[0] <= block_coded;
+                1: left_chroma_dc[1] <= block_coded;
+                3: left_chroma_ac[0] <= block_coded;
+                5: left_chroma_ac[1] <= block_coded;
+                7: left_chroma_ac[2] <= block_coded;
+                9: left_chroma_ac[3] <= block_coded;
+                default: begin end
+            endcase
+        end
+    end
 
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -248,6 +303,8 @@ module avc_i_first_mb_entropy (
             done_error <= 0;
             end_of_slice <= 0;
             drained <= 0;
+            left_available <= 0;
+            mb_ordinal <= 0;
         end else begin
             if (context_lookup) begin
                 cache <= context_bank[lookup_index[owner]];
@@ -266,6 +323,8 @@ module avc_i_first_mb_entropy (
             end else case (phase)
                 IDLE: if (event_fire) begin
                     mb_address <= first_mb;
+                    mb_ordinal <= 0;
+                    left_available <= 0;
                     initial_qp <= slice_qpy;
                     allowed <= transform_8x8_allowed;
                     bits_read <= 0;
@@ -281,6 +340,7 @@ module avc_i_first_mb_entropy (
                     done_error <= start_error || !syntax_ready[0];
                     phase <= start_error || !syntax_ready[0] ? DRAIN : TYPE;
                 end
+                NEXT_TYPE: phase <= TYPE;
                 TYPE: if (syntax_valid[0]) begin
                     done_error <= !pred_start || !syntax_ready[1];
                     phase <= pred_start && syntax_ready[1] ? PRED : DRAIN;
@@ -304,7 +364,21 @@ module avc_i_first_mb_entropy (
                     end_of_slice <= rsp_bin;
                     terminal_range <= arithmetic_range;
                     terminal_offset <= arithmetic_offset;
-                    phase <= DRAIN;
+                    if (!rsp_error && !rsp_bin && can_continue) begin
+                        mb_address <= mb_address + 1'b1;
+                        mb_ordinal <= mb_ordinal + 1'b1;
+                        left_available <= 1;
+                        left_i16 <= mb_type != 0;
+                        left_transform_8x8 <= transform_8x8;
+                        left_modes <= transform_8x8 ?
+                            {luma_modes[63:60], luma_modes[47:44], luma_modes[31:28], luma_modes[15:12]} : 16'h2222;
+                        left_chroma_mode_nonzero <= chroma_mode != 0;
+                        left_qp <= qp_y;
+                        left_delta_nonzero <= qp_delta != 0;
+                        left_luma_pattern <= {cbp_luma[3], cbp_luma[1]};
+                        left_chroma_pattern <= cbp_chroma;
+                        phase <= NEXT_TYPE;
+                    end else phase <= DRAIN;
                 end
                 DRAIN: if (slice_complete || drained) phase <= DONE;
                 DONE: if (done_ready) phase <= IDLE;

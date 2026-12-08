@@ -116,7 +116,7 @@ def write_vectors(args, work, manifest, tables):
                      **totals}
 
 
-def build(work, verilator):
+def build(work, verilator, macroblocks=1):
     env = runpy.run_path(str(AVC.parents[1] / "tests/hevc-native-replay/replay.py"))["verilator_environment"]
     syntax = AVC / "syntax"
     residual = AVC / "residual"
@@ -131,7 +131,8 @@ def build(work, verilator):
                                              "avc_cabac_chroma420_residual.sv")]
     with (work / "build.log").open("wb") as output:
         subprocess.run([verilator, "--cc", "--exe", "--build", "--Wall", "-Wno-PINCONNECTEMPTY", "-j", "2",
-                        "--Mdir", work / "obj", "--top-module", TOP, f"-I{CABAC}", *sources], env=env(verilator),
+                        "--Mdir", work / "obj", "--top-module", TOP, f"-I{CABAC}", f"-GMAX_MACROBLOCKS={macroblocks}",
+                        *sources], env=env(verilator),
                        stdout=output, stderr=subprocess.STDOUT, check=True, timeout=180)
     return work / "obj" / f"V{TOP}", {path.name: digest(path) for path in sources}
 

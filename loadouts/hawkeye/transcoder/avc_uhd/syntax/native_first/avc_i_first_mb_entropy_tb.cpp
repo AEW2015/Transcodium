@@ -47,36 +47,48 @@ struct Block {
     VlWide<32> levels;
 };
 
-struct Slice {
-    unsigned au, address, slice_qp, cabac_start, prefix_size, initial_offset, block_count;
-    unsigned type, transform_8x8, chroma_mode, delta_present, cbp_luma, cbp_chroma, qp_y;
+struct Macroblock {
+    unsigned block_count, type, transform_8x8, chroma_mode, delta_present, cbp_luma, cbp_chroma, qp_y;
     int delta;
     uint64_t modes;
     Boundary header, terminal;
     unsigned ending;
     std::vector<Block> blocks;
+};
+
+struct Slice {
+    unsigned au, address, slice_qp, cabac_start, prefix_size, initial_offset;
+    std::vector<Macroblock> macroblocks;
     std::vector<uint8_t> rbsp;
 };
 
-bool read(std::istream& input, Slice& slice) {
+bool read(std::istream& input, Slice& slice, unsigned count) {
     std::string modes, source, levels;
     if (!(input >> slice.au)) return false;
-    input >> slice.address >> slice.slice_qp >> slice.cabac_start >> slice.prefix_size >> slice.initial_offset
-          >> slice.block_count >> slice.type >> slice.transform_8x8 >> slice.chroma_mode >> modes >> slice.delta_present
-          >> slice.cbp_luma >> slice.cbp_chroma >> slice.delta >> slice.qp_y >> slice.header.bits >> slice.header.range
-          >> slice.header.offset >> source;
-    require(bool(input), "incomplete slice header vector");
-    slice.modes = std::stoull(modes, nullptr, 16);
-    slice.rbsp = bytes(source);
-    slice.blocks.resize(slice.block_count);
-    for (auto& block : slice.blocks) {
-        input >> block.coded >> block.significant >> block.boundary.bits >> block.boundary.range
-              >> block.boundary.offset >> levels;
-        require(bool(input), "incomplete block vector");
-        read_wide(levels, block.levels);
+    input >> slice.address >> slice.slice_qp >> slice.cabac_start >> slice.prefix_size >> slice.initial_offset;
+    slice.macroblocks.resize(count);
+    for (unsigned index = 0; index < count; ++index) {
+        Macroblock& mb = slice.macroblocks[index];
+        input >> mb.block_count >> mb.type >> mb.transform_8x8 >> mb.chroma_mode >> modes >> mb.delta_present
+              >> mb.cbp_luma >> mb.cbp_chroma >> mb.delta >> mb.qp_y >> mb.header.bits >> mb.header.range
+              >> mb.header.offset;
+        require(bool(input), "incomplete macroblock header vector");
+        if (index == 0) {
+            input >> source;
+            require(bool(input), "missing source bytes");
+            slice.rbsp = bytes(source);
+        }
+        mb.modes = std::stoull(modes, nullptr, 16);
+        mb.blocks.resize(mb.block_count);
+        for (auto& block : mb.blocks) {
+            input >> block.coded >> block.significant >> block.boundary.bits >> block.boundary.range
+                  >> block.boundary.offset >> levels;
+            require(bool(input), "incomplete block vector");
+            read_wide(levels, block.levels);
+        }
+        input >> mb.ending >> mb.terminal.bits >> mb.terminal.range >> mb.terminal.offset;
+        require(bool(input), "incomplete terminate result");
     }
-    input >> slice.ending >> slice.terminal.bits >> slice.terminal.range >> slice.terminal.offset;
-    require(bool(input), "incomplete terminate result");
     return true;
 }
 
@@ -143,7 +155,7 @@ public:
 
     unsigned run(const Slice& slice, unsigned gap) {
         start(slice);
-        unsigned cycle = 0, block_count = 0, decode_cycles = 0;
+        unsigned cycle = 0, block_count = 0, decode_cycles = 0, retired = 0;
         unsigned sent = slice.prefix_size, pending = 0;
         bool initialized = false, header_seen = false;
         while (true) {
@@ -171,30 +183,45 @@ public:
                 pending = 0;
             }
             if (dut.header_valid) {
+                require(retired < slice.macroblocks.size(), "extra macroblock header");
+                const Macroblock& mb = slice.macroblocks[retired];
                 const int delta = (dut.qp_delta & 64) ? int(dut.qp_delta) - 128 : int(dut.qp_delta);
-                require(initialized && !header_seen && dut.mb_address == slice.address && dut.mb_type == slice.type &&
-                        dut.transform_8x8 == slice.transform_8x8 && dut.chroma_mode == slice.chroma_mode &&
-                        dut.luma_modes == slice.modes && dut.cbp_luma == slice.cbp_luma &&
-                        dut.cbp_chroma == slice.cbp_chroma && dut.qp_y == slice.qp_y &&
-                        dut.delta_present == slice.delta_present && delta == slice.delta && at_boundary(slice.header),
-                        "header fields or post-QP arithmetic differ");
-                if (slice.type != 0)
-                    require(dut.intra16_mode == (slice.type - 1) % 4, "Intra16 prediction mode differs");
+                require(initialized && !header_seen && dut.mb_address == slice.address + retired && dut.mb_type == mb.type &&
+                        dut.transform_8x8 == mb.transform_8x8 && dut.chroma_mode == mb.chroma_mode &&
+                        dut.luma_modes == mb.modes && dut.cbp_luma == mb.cbp_luma &&
+                        dut.cbp_chroma == mb.cbp_chroma && dut.qp_y == mb.qp_y &&
+                        dut.delta_present == mb.delta_present && delta == mb.delta && at_boundary(mb.header),
+                        "header fields or post-QP arithmetic differ at ordinal " + std::to_string(retired));
+                if (mb.type != 0)
+                    require(dut.intra16_mode == (mb.type - 1) % 4, "Intra16 prediction mode differs");
                 if (dut.header_ready) header_seen = true;
             }
             if (dut.block_valid) {
-                require(header_seen && block_count < slice.blocks.size(), "unexpected residual block");
-                const Block& expected = slice.blocks[block_count];
-                require(dut.block_index == block_count && dut.block_last == (block_count + 1 == slice.blocks.size()) &&
+                require(retired < slice.macroblocks.size(), "extra residual macroblock");
+                const Macroblock& mb = slice.macroblocks[retired];
+                require(header_seen && block_count < mb.blocks.size(), "unexpected residual block");
+                const Block& expected = mb.blocks[block_count];
+                require(dut.block_index == block_count && dut.block_last == (block_count + 1 == mb.blocks.size()) &&
                         !dut.block_error && dut.block_coded == expected.coded &&
                         dut.block_significant == expected.significant && !(dut.block_levels != expected.levels) &&
-                        at_boundary(expected.boundary), "residual or arithmetic differs at block " + std::to_string(block_count));
-                if (dut.block_ready && ++block_count == slice.blocks.size()) decode_cycles = cycle + 1;
+                        at_boundary(expected.boundary), "residual or arithmetic differs at macroblock " +
+                        std::to_string(retired) + ", block " + std::to_string(block_count));
+                if (dut.block_ready && ++block_count == mb.blocks.size()) decode_cycles = cycle + 1;
+            }
+            if (dut.mb_terminate_valid) {
+                require(retired < slice.macroblocks.size(), "extra live terminate bin");
+                const Macroblock& mb = slice.macroblocks[retired];
+                require(dut.mb_address == slice.address + retired && dut.mb_terminate_end == mb.ending &&
+                        at_boundary(mb.terminal) && block_count == mb.blocks.size(), "live terminate bin differs");
+                ++retired;
+                header_seen = false;
+                block_count = 0;
             }
             const bool complete = dut.done_valid && dut.done_ready;
             if (dut.done_valid) {
-                require(!dut.done_error && dut.end_of_slice == slice.ending && at_boundary(slice.terminal) &&
-                        block_count == slice.blocks.size() && sent == slice.rbsp.size(),
+                const Macroblock& final = slice.macroblocks.back();
+                require(!dut.done_error && dut.end_of_slice == final.ending && at_boundary(final.terminal) &&
+                        retired == slice.macroblocks.size() && sent == slice.rbsp.size(),
                         "actual terminate state or original slice drain differs");
             }
             tick();
@@ -206,16 +233,18 @@ public:
 }
 
 int main(int argc, char** argv) try {
-    require(argc == 3, "expected native vectors and stall count");
+    require(argc == 3 || argc == 4, "expected native vectors, stall count, and optional macroblock count");
     std::ifstream input(argv[1]);
     require(bool(input), "could not open native vectors");
     const unsigned gap = std::stoul(argv[2]);
+    const unsigned count = argc == 4 ? std::stoul(argv[3]) : 1;
+    require(count == 1 || count == 2, "expected one or two macroblocks");
     Replay replay;
     replay.truncated();
     Slice slice;
     unsigned slices = 0, blocks = 0, bits = 0, continued = 0;
     unsigned shortest = std::numeric_limits<unsigned>::max(), longest = 0;
-    while (read(input, slice)) {
+    while (read(input, slice, count)) {
         try {
             const unsigned cycles = replay.run(slice, gap);
             shortest = std::min(shortest, cycles);
@@ -225,9 +254,11 @@ int main(int argc, char** argv) try {
                                      ": " + error.what());
         }
         ++slices;
-        blocks += slice.block_count;
-        bits += slice.terminal.bits;
-        continued += slice.ending == 0;
+        for (const Macroblock& mb : slice.macroblocks) {
+            blocks += mb.block_count;
+            continued += mb.ending == 0;
+        }
+        bits += slice.macroblocks.back().terminal.bits;
     }
     require(input.eof(), "malformed trailing native vector");
     std::cout << slices << ' ' << blocks << ' ' << bits << ' ' << continued << " 1 "
