@@ -235,7 +235,7 @@ def one_match(pattern, text):
     return matches[0]
 
 
-def score(transcript, capture, manifest, expected_capture, profile, ffmpeg):
+def score(transcript, capture, manifest, expected_capture, profile, ffmpeg, *, compare_timestamps=True):
     text = transcript.read_text()
     require(capture.read_bytes() == expected_capture, "native PCIe capture differs from the 24 encoded oracles")
     stats = tuple(map(int, one_match(r"^HAWKEYE_HEVC_NATIVE_DUPLEX_EXACT frames=(\d+) "
@@ -256,7 +256,8 @@ def score(transcript, capture, manifest, expected_capture, profile, ffmpeg):
                 f"incorrect ordering or byte count in {name} events")
         events[name] = [stamp for _, _, stamp in rows]
     event_digest = sha256(json.dumps(events, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    require(event_digest == profile.timestamps_sha256, "the 72 modeled event timestamps differ from the reference")
+    if compare_timestamps:
+        require(event_digest == profile.timestamps_sha256, "the 72 modeled event timestamps differ from the reference")
     complete = events["NATIVE_EXACT"]
     for order in zip(release, *events.values(), strict=True):
         require(list(order) == sorted(order), "release, upload, fence and ACK violated their timestamp order")

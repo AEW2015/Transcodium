@@ -12,6 +12,20 @@ python3 stage_leaf.py "$P2_PREPARED_PROJECT" "$OUTPUT_DIRECTORY"
 
 The test compares all 256 bits and framing for 12 completions and checks two exact-cycle posted writes. It covers 3-DW and 4-DW formats, seven malformed requests, read/write adjacency in both orders, adjacent reads, stable completion data with TX stalled, link loss, reset, and config-invalid writes. The downstream register data in this test comes from a small model. The experiment has no registered hardware profile.
 
+## Joined native replay
+
+The joined P2 candidate carries separate posted-write and registered read addresses through the normal and JTAG mailbox variants, H2C and C2H BAR readers, and the bulk-versus-PIO response selection. The resulting full board-top replay matched all 24 HEVC-to-AV1 packets and both stock decoders. It delivered 32.011 modeled fps with 25.298 ms worst release-to-acknowledgment latency. It kept one picture of peak scheduled backlog and no 50 ms misses, and quarantined the deliberately malformed native completion. The BAR leaf test matched all 12 complete 256-bit responses, the two posted writes, and all seven rejected requests. Unstalled reads add one 4 ns PCIe fabric cycle. [Joined model and timing deltas](joined-model-result.json)
+
+```sh
+reader=loadouts/hawkeye/tests/p2-bar-read-stage
+python3 "$reader/stage_joined.py" stage "$P2_PREPARED_PROJECT" "$P2_STAGED"
+python3 "$reader/stage_joined.py" replay "$P2_STAGED" "$P2_FIXTURE" "$P2_REPLAY" \
+  --ffmpeg "$FFMPEG" --verilator "$VERILATOR"
+python3 "$reader/stage_joined.py" fit-project "$P2_STAGED" "$MOUNT_SOURCE" "$P2_FIT"
+```
+
+The fit recipe verifies the full source QSF and generated asset digests before relocating the host workspace path to `/workspace`. Run `audit_read_stage.tcl` on the completed fit to check the address-admission, readback and requester/tag paths at four corners.
+
 ## Integration and timing checks
 
 - Carry a dedicated read address to the legacy wrapper, H2C and C2H BAR readers, and the PIO mailbox. Keep the write address on the posted path. In `hawkeye_payload_fit.svh` select bulk versus PIO from the read address and use the H2C/C2H read decode in `hawkeye_payload_transport.sv`. The register-write selects, C2H ACK, command issue, and native completion receive retain their current qualifiers.

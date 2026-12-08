@@ -17,41 +17,26 @@ def replace(text, old, new):
     return text.replace(old, new, 1)
 
 
-def main():
-    cli = ArgumentParser(description=__doc__)
-    cli.add_argument("project", type=Path, help="prepared P2 Quartus project; only two pinned RTL leaves are read")
-    cli.add_argument("output", type=Path, help="new test output directory")
-    cli.add_argument("--iverilog", default="iverilog")
-    cli.add_argument("--vvp", default="vvp")
-    cli.add_argument("--iverilog-support", type=Path)
-    args = cli.parse_args()
-    donor = args.project / "hawkeye_native_dma_mailbox.sv"
-    scatter = args.project / "rtl/support/native_sg_writer.sv"
-    for path, expected in ((donor, MAILBOX_SHA), (scatter, SCATTER_SHA)):
-        if sha256(path.read_bytes()).hexdigest() != expected:
-            raise ValueError(f"pinned application input differs at {path.name}")
-    source = donor.read_text()
-    old = replace(source, "module hawkeye_native_dma_mailbox (", "module reference_mailbox (")
-    candidate = replace(source, "module hawkeye_native_dma_mailbox (", "module pipelined_mailbox (")
-    candidate = replace(candidate, "    input  wire [31:0]   mailbox_readdata,",
+def stage_read_address(source):
+    source = replace(source, "    input  wire [31:0]   mailbox_readdata,",
         "    output wire [11:0]   mailbox_read_address,\n    input  wire [31:0]   mailbox_readdata,")
-    candidate = replace(candidate, "    logic [31:0] completion_data;\n", """    logic [31:0] completion_data;
+    source = replace(source, "    logic [31:0] completion_data;\n", """    logic [31:0] completion_data;
     logic read_pending;
     logic [11:0] read_address;
     logic [15:0] read_requester;
     logic [7:0] read_tag;
     assign mailbox_read_address = read_address;
 """)
-    candidate = replace(candidate, "    wire completion_issue = tx_ready && completion_offer;\n", """    wire completion_issue = tx_ready && completion_offer;
+    source = replace(source, "    wire completion_issue = tx_ready && completion_offer;\n", """    wire completion_issue = tx_ready && completion_offer;
     wire read_response_take = read_pending && (!completion_pending || completion_issue);
 """)
-    candidate = replace(candidate, "            completion_data <= 0;\n", """            completion_data <= 0;
+    source = replace(source, "            completion_data <= 0;\n", """            completion_data <= 0;
             read_pending <= 0;
             read_address <= 0;
             read_requester <= 0;
             read_tag <= 0;
 """)
-    candidate = replace(candidate, """            if (bar_read && (!completion_pending || completion_issue)) begin
+    source = replace(source, """            if (bar_read && (!completion_pending || completion_issue)) begin
                 completion_pending <= 1'b1;
                 completion_requester <= dw1[31:16];
                 completion_tag <= dw1[15:8];
@@ -74,6 +59,26 @@ def main():
                 end
             end
 """)
+    return source
+
+
+def main():
+    cli = ArgumentParser(description=__doc__)
+    cli.add_argument("project", type=Path, help="prepared P2 Quartus project; only two pinned RTL leaves are read")
+    cli.add_argument("output", type=Path, help="new test output directory")
+    cli.add_argument("--iverilog", default="iverilog")
+    cli.add_argument("--vvp", default="vvp")
+    cli.add_argument("--iverilog-support", type=Path)
+    args = cli.parse_args()
+    donor = args.project / "hawkeye_native_dma_mailbox.sv"
+    scatter = args.project / "rtl/support/native_sg_writer.sv"
+    for path, expected in ((donor, MAILBOX_SHA), (scatter, SCATTER_SHA)):
+        if sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"pinned application input differs at {path.name}")
+    source = donor.read_text()
+    old = replace(source, "module hawkeye_native_dma_mailbox (", "module reference_mailbox (")
+    candidate = stage_read_address(source)
+    candidate = replace(candidate, "module hawkeye_native_dma_mailbox (", "module pipelined_mailbox (")
     args.output.mkdir()
     files = []
     for name, text in (("reference_mailbox.sv", old), ("pipelined_mailbox.sv", candidate)):

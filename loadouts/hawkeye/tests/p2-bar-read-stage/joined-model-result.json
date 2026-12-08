@@ -1,0 +1,151 @@
+{
+  "scope": "Exact native P2 HEVC to AV1 board-top RTL model with registered BAR read address",
+  "hardware_run": false,
+  "base_id": "0d7de291b9102d7e6a76e7cd69a9876abffa6f4e02d221b44361c5723b3a366e",
+  "model_preparation_sha256": "cf1cce5cda2422962eb9a8baaf6e17efb6c04eb443534603ebccceb6aecd5cfa",
+  "fit_preparation_sha256": "33f143c7ef0c8d03ff32a205ddcbfe794d96488ed7d07f1f1875f84bc609465b",
+  "prior_model_sha256": "29e52a870bf6c505019ee95fc95bad0bdc84183dc411840463dd378d8643c875",
+  "prior_base_id": "bc5ca31357888f3fa1bf1dc620198a9c7a4da0cf464ed3272f2a6740f41849bf",
+  "prior_first_to_last_model_fps": 32.01156611843955,
+  "prior_worst_release_to_ack_ns": 25302280,
+  "modeled_timing_delta_ns": {
+    "FENCED": {
+      "minimum": -6144,
+      "maximum": 4920,
+      "count": 24
+    },
+    "NATIVE_EXACT": {
+      "minimum": -6248,
+      "maximum": 4908,
+      "count": 24
+    },
+    "UPLOADED": {
+      "minimum": -2892,
+      "maximum": 2676,
+      "count": 24
+    }
+  },
+  "leaf_case_counts": {
+    "exact_completions": 12,
+    "posted_writes": 2,
+    "rejected_malformed": 7,
+    "extra_unstalled_fabric_cycles": 1
+  },
+  "model_result_sha256": "c4a98e23c8a3c7278e109b8001dbdeb3c3f999211b8d053b9e69d63efac4295b",
+  "model_result": {
+    "base_id": "0d7de291b9102d7e6a76e7cd69a9876abffa6f4e02d221b44361c5723b3a366e",
+    "bfm_sha256": {
+      "arria10_pr_avmm_bfm.sv": "5a8e2cc16b4d28e0cddbd5ee04dc74cd7a98c60e386ab6d9af61faff3d8b786c",
+      "board_1080p_tb.sv": "7c09f56c95a4576fb130baea27939fa882ecea0371b35a897316c54d76d3dc32",
+      "ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a6b0fc61b38285c6",
+      "memory.sv": "fc47f5b9dbccc977e27afd905c6ccac578d85a8962c401f5001344ae8bebb1b0"
+    },
+    "capture_sha256": "ca44531f839376ecd9d8151d2418985123646816e4512abe5e9a4ebfa6aca0d7",
+    "first_to_last_model_fps": 32.011411606159825,
+    "fixture_manifest_sha256": "1414878a0c88f211363d11a1a0c234c511a9653189f6a264aaec3a7c31d15881",
+    "independent_decoded_i420_sha256": {
+      "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+      "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+    },
+    "misses_50ms": 0,
+    "native_traffic": {
+      "payload_posts": 1303,
+      "read_tlps": 304,
+      "transactions": 281711
+    },
+    "negative_completion_quarantine": true,
+    "output_size": [
+      1920,
+      1080
+    ],
+    "peak_codec_write_credits": 16,
+    "peak_due": 1,
+    "persona": 2,
+    "pictures": 24,
+    "preparation_sha256": "cf1cce5cda2422962eb9a8baaf6e17efb6c04eb443534603ebccceb6aecd5cfa",
+    "scheduled_hz": 32,
+    "scope": "HawkEye board-top RTL with modeled native PCIe TLP and DDR",
+    "timestamps_ns": {
+      "FENCED": [
+        23236548,
+        53975276,
+        85225388,
+        117050196,
+        147725660,
+        178975772,
+        210874380,
+        241612836,
+        272862676,
+        307492332,
+        336199980,
+        367454004,
+        399957652,
+        430162276,
+        461410756,
+        492052988,
+        522749404,
+        553999380,
+        585839852,
+        616573172,
+        647823148,
+        679732164,
+        710465212,
+        741714916
+      ],
+      "NATIVE_EXACT": [
+        23241724,
+        53980452,
+        85230564,
+        117055372,
+        147730836,
+        178980948,
+        210889828,
+        241628284,
+        272878124,
+        307548868,
+        336256516,
+        367510540,
+        400024460,
+        430229084,
+        461477564,
+        492063300,
+        522759716,
+        554009692,
+        585850164,
+        616583484,
+        647833460,
+        679752748,
+        710485796,
+        741735500
+      ],
+      "UPLOADED": [
+        1032884,
+        32277724,
+        63527836,
+        94788540,
+        126028108,
+        157278220,
+        188533644,
+        219778212,
+        251028052,
+        282357436,
+        313527108,
+        344781132,
+        376056404,
+        407278524,
+        438527004,
+        469786060,
+        501030764,
+        532280740,
+        563536020,
+        594780724,
+        626030700,
+        657285988,
+        688530420,
+        719780124
+      ]
+    },
+    "timestamps_sha256": "aff50a128cb6f41b66f24d44f8badb076bafe14a892c1f3ee247e613b3f221c7",
+    "worst_release_to_ack_ns": 25298272
+  }
+}
