@@ -132,5 +132,70 @@
   "source_clock_constraints_sha256": "ddb8145511216d9e1109209e034952c21389c9c9ed0859d321d1a3c154ce53dd",
   "fit_qsf_sha256": "f3ef693fe67daacf7952a13ce88fd0e5635e336fefbd741bbe936e8381ea32cb",
   "quartus_seed": 3,
-  "registered_aw_source_sha256": "67407b6a03e2803d66bc90c03ce0d624baf68a96de537b071557b03c6beb52ea"
+  "registered_aw_source_sha256": "67407b6a03e2803d66bc90c03ce0d624baf68a96de537b071557b03c6beb52ea",
+  "named_setup_worst": {
+    "bank-a-readback-compare": {
+      "group": "bank-a-readback-compare",
+      "corner": "Slow 900mV 100C Model",
+      "check": "setup",
+      "endpoint_count": 4,
+      "source": "ddr|a_bridge|verify_head[0]",
+      "target": "ddr|a_bridge|mismatch_groups[0]",
+      "slack_ns": 0.225
+    },
+    "bank-a-verify-head": {
+      "group": "bank-a-verify-head",
+      "corner": "Slow 900mV 100C Model",
+      "check": "setup",
+      "endpoint_count": 5,
+      "source": "ddr|a_bridge|count[1]",
+      "target": "ddr|a_bridge|verify_head[1]",
+      "slack_ns": 1.381
+    },
+    "bank-a-verify-stage": {
+      "group": "bank-a-verify-stage",
+      "corner": "Slow 900mV 100C Model",
+      "check": "setup",
+      "endpoint_count": 1,
+      "source": "ddr|a_bridge|return_valid",
+      "target": "ddr|a_bridge|verification_arrived",
+      "slack_ns": 1.040
+    },
+    "bank-a-write-control": {
+      "group": "bank-a-write-control",
+      "corner": "Slow 900mV 100C Model",
+      "check": "setup",
+      "endpoint_count": 32,
+      "source": "ddr|a_bridge|send[2]",
+      "target": "payload_dma|banks[0].arbitration|write_count[0][0]~DUPLICATE",
+      "slack_ns": -0.107
+    },
+    "bank-a-write-id": {
+      "group": "bank-a-write-id",
+      "corner": "Slow 900mV 0C Model",
+      "check": "setup",
+      "endpoint_count": 112,
+      "source": "ddr|a_bridge|send[2]",
+      "target": "payload_dma|banks[0].arbitration|write_ids[0][6][1]",
+      "slack_ns": 0.207
+    },
+    "bar-local": {
+      "group": "bar-local",
+      "corner": "Slow 900mV 100C Model",
+      "check": "setup",
+      "endpoint_count": 32,
+      "source": "pcie|link_up_sync",
+      "target": "pcie|application|completion_local_data[11]",
+      "slack_ns": -0.179
+    },
+    "bar-mailbox": {
+      "group": "bar-mailbox",
+      "corner": "Slow 900mV 100C Model",
+      "check": "setup",
+      "endpoint_count": 32,
+      "source": "pcie|requester_id[8]",
+      "target": "pcie|application|completion_mailbox_data[18]",
+      "slack_ns": -0.253
+    }
+  }
 }
