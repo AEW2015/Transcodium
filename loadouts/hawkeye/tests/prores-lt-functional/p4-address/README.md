@@ -52,6 +52,8 @@ python3 "$tools/p4-address/stage_c2h_ar.py" verify-model "$TRANSPORT" "$TRANSPOR
 python3 "$tools/p4-address/stage_c2h_ar.py" verify-synthesis "$TRANSPORT" "$TRANSPORT_SYNTHESIS_PROOF"
 ```
 
+The routed DMA-command revision removed the former C2H FIFO-output path into the reader prefetch state. The registered AR offer into that state had +1.011 ns minimum setup slack across four corners. The H2C packet-half check reached +0.043 ns. The remaining worst global paths were the Bank A write ID RAM into the codec bridge B-channel FIFO at −1.450 ns, the writer backpressure into a vertical IDCT enable at −1.222 ns, and the PCIe C2H length into the read-state register at −0.361 ns. The named Bank A read address, read return, and C2H checks also missed setup. This routed image has no physical run. [DMA-command routed fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-dma-command-fit.json)
+
 ## Historical scalar-reader experiment
 
 Use `run.py --scalar` to reproduce the isolated scalar-reader prototype. The historical whole-board experiment staged that scalar source while the P4 route elaborated the original packed reader. Its **31.994 fps**, **38.578 ms** maximum modeled latency, and exact output hashes describe the baseline packed path. Its routed image repeated the baseline Bank A, PCIe, and codec setup failures. [Scalar comparison](comparison.json) [Historical replay](native-replay.json) [Historical fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-registered-address-fit.json)
