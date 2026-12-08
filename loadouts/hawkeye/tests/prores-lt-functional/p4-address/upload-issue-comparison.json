@@ -1,0 +1,18 @@
+{
+  "scope": "P4 dual-clock H2C write issue and Bank A arbiter, Verilator directed comparison",
+  "base_id": "6994b4ae8414fadcac65cc9b463112ec001d8a3c880e38deb0fee3a63ef08eb4",
+  "physical_hardware": false,
+  "sources": {
+    "prepared/native_dma/hawkeye_dma_bank_arbiter.sv": "a5711d56dd56414d631f47b0864b29b638a65797d2b89bf948c0ed80b320ecfe",
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "a43deafa84da294cf0899a0bfb683982504068248a13851594524e4ae983cd38",
+    "codec-rtl/native_stream_async_fifo.sv": "f5c13940d178fc9e2124dd35efb27c91480c8931fdd96efd1bc736e45fe56910",
+    "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+    "prepared/native_dma/hawkeye_dma_write_cdc.sv": "5f7730af815f29635e4fb77509fa5b207f6e754348e5ce11d69013bc73a52ad5"
+  },
+  "candidate_sha256": "9a163ad30a2069e659f5cd671a4f1338df7b202e9ee836079d0f01d5deb13c40",
+  "testbench_sha256": "0cd2507892a44c7b9e347590c44a1b0f6fca8525c613eb6306e2d1f53d422909",
+  "observed": {
+    "control": "P4_UPLOAD_ISSUE_PASS buffered=0 writes=31 split_orders=2 fences=31 blocked_fault=1 locked_fault=1 reset_writes=5",
+    "candidate": "P4_UPLOAD_ISSUE_PASS buffered=1 writes=31 split_orders=2 fences=31 blocked_fault=1 locked_fault=1 reset_writes=5"
+  }
+}

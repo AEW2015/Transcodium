@@ -1,0 +1,217 @@
+{
+  "scope": "Original Sony B and P macroblock reference-cache traffic and model cycles",
+  "physical_hardware": false,
+  "sealed_reconstruction_receipt_sha256": "1441697f479beadef7b213c9844489dd21a85baede798fb7d1a5dada853abba8",
+  "reference_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "compiled_sources_sha256": {
+    "sony_cached_inter_tb.sv": "a1b0747b376391296b6264e2bc12896118113ddd3434372175f2fe67876e06d3",
+    "sony_cached_inter_tb.cpp": "f8b4292980ad41df6d47cdbb70b14c06f0055e3da51695e5e2cf4d4280f9a2e6",
+    "avc_uhd_inter_reference_cache.sv": "dd8641a140244637bd2bceefe6dc1afd401c55b0157beade7bc5c35cc344c89a",
+    "pb_first_inter_tail_replay_top.sv": "20e73c31ff2a0e55278b9780c76c84aebff4e4a0430504de52a6eef82884dfa5",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_uhd_inter_first_predict.sv": "51d8c5dfd678fdd183c5a0ef0db31f99de6e4e4171d94a2650fd0f428b9648c8",
+    "avc_cabac_inter_cbp_qp.sv": "07a4f5d0577704329ca54bfcfaef0973d54a85453ea1002ec9912049af3313de",
+    "avc_cabac_inter_transform8_tail.sv": "eea50cc53650cac5894646e7dd0ecf4c2b26a455d55387b74436ea187d3023de",
+    "avc_uhd_inter_transform8_reconstruct.sv": "13300144451daf4da34978037b3cc138293e6ad10c8f643e44a28c7754e21855",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "directed_control_tests": {
+    "transactions_passed": 17,
+    "testbench_sha256": "fe93d2c2969e90f944b46c6fb44890b0aacb6e6b8ae6f96ab7279d6346b7a49f",
+    "scope": [
+      "same-slot address collisions",
+      "chroma plane isolation",
+      "foreign handle bypass",
+      "same-handle macroblock invalidation",
+      "fetch error retry",
+      "backpressure"
+    ]
+  },
+  "observations": [
+    {
+      "configured_gap_cycles": 0,
+      "uncached": [
+        {
+          "native_au": 1,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "predictor_reference_requests": 9728,
+          "unique_reference_coordinates": 501,
+          "external_reference_requests": 9728,
+          "cache_hits": 0,
+          "clamped_predictor_requests": 992,
+          "cycles_mvd_accept_to_prediction_done": 19840,
+          "cycles_mvd_accept_to_reconstruction_done": 20320,
+          "stall_cycles": {
+            "header": 0,
+            "residual": 0,
+            "terminate": 0,
+            "reconstruction": 0
+          }
+        },
+        {
+          "native_au": 3,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "predictor_reference_requests": 384,
+          "unique_reference_coordinates": 384,
+          "external_reference_requests": 384,
+          "cache_hits": 0,
+          "clamped_predictor_requests": 0,
+          "cycles_mvd_accept_to_prediction_done": 1152,
+          "cycles_mvd_accept_to_reconstruction_done": 1632,
+          "stall_cycles": {
+            "header": 0,
+            "residual": 0,
+            "terminate": 0,
+            "reconstruction": 0
+          }
+        }
+      ],
+      "cached": [
+        {
+          "native_au": 1,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "predictor_reference_requests": 9728,
+          "unique_reference_coordinates": 501,
+          "external_reference_requests": 501,
+          "cache_hits": 9227,
+          "clamped_predictor_requests": 992,
+          "cycles_mvd_accept_to_prediction_done": 19840,
+          "cycles_mvd_accept_to_reconstruction_done": 20320,
+          "stall_cycles": {
+            "header": 0,
+            "residual": 0,
+            "terminate": 0,
+            "reconstruction": 0
+          }
+        },
+        {
+          "native_au": 3,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "predictor_reference_requests": 384,
+          "unique_reference_coordinates": 384,
+          "external_reference_requests": 384,
+          "cache_hits": 0,
+          "clamped_predictor_requests": 0,
+          "cycles_mvd_accept_to_prediction_done": 1152,
+          "cycles_mvd_accept_to_reconstruction_done": 1632,
+          "stall_cycles": {
+            "header": 0,
+            "residual": 0,
+            "terminate": 0,
+            "reconstruction": 0
+          }
+        }
+      ],
+      "fractional_b_reductions": {
+        "external_reference_requests": 9227,
+        "cycles_mvd_accept_to_prediction_done": 0,
+        "cycles_mvd_accept_to_reconstruction_done": 0
+      }
+    },
+    {
+      "configured_gap_cycles": 3,
+      "uncached": [
+        {
+          "native_au": 1,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "predictor_reference_requests": 9728,
+          "unique_reference_coordinates": 501,
+          "external_reference_requests": 9728,
+          "cache_hits": 0,
+          "clamped_predictor_requests": 992,
+          "cycles_mvd_accept_to_prediction_done": 48640,
+          "cycles_mvd_accept_to_reconstruction_done": 49136,
+          "stall_cycles": {
+            "header": 3,
+            "residual": 29,
+            "terminate": 3,
+            "reconstruction": 16
+          }
+        },
+        {
+          "native_au": 3,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "predictor_reference_requests": 384,
+          "unique_reference_coordinates": 384,
+          "external_reference_requests": 384,
+          "cache_hits": 0,
+          "clamped_predictor_requests": 0,
+          "cycles_mvd_accept_to_prediction_done": 2304,
+          "cycles_mvd_accept_to_reconstruction_done": 2800,
+          "stall_cycles": {
+            "header": 3,
+            "residual": 29,
+            "terminate": 3,
+            "reconstruction": 16
+          }
+        }
+      ],
+      "cached": [
+        {
+          "native_au": 1,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "predictor_reference_requests": 9728,
+          "unique_reference_coordinates": 501,
+          "external_reference_requests": 501,
+          "cache_hits": 9227,
+          "clamped_predictor_requests": 992,
+          "cycles_mvd_accept_to_prediction_done": 22028,
+          "cycles_mvd_accept_to_reconstruction_done": 22524,
+          "stall_cycles": {
+            "header": 3,
+            "residual": 29,
+            "terminate": 3,
+            "reconstruction": 16
+          }
+        },
+        {
+          "native_au": 3,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "predictor_reference_requests": 384,
+          "unique_reference_coordinates": 384,
+          "external_reference_requests": 384,
+          "cache_hits": 0,
+          "clamped_predictor_requests": 0,
+          "cycles_mvd_accept_to_prediction_done": 2304,
+          "cycles_mvd_accept_to_reconstruction_done": 2800,
+          "stall_cycles": {
+            "header": 3,
+            "residual": 29,
+            "terminate": 3,
+            "reconstruction": 16
+          }
+        }
+      ],
+      "fractional_b_reductions": {
+        "external_reference_requests": 9227,
+        "cycles_mvd_accept_to_prediction_done": 26612,
+        "cycles_mvd_accept_to_reconstruction_done": 26612
+      }
+    }
+  ]
+}

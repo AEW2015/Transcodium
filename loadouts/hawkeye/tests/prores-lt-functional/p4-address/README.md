@@ -94,3 +94,30 @@ python3 "$tools/p4-address/stage_c2h_range.py" "$P4_CONTROL_VARIANT" "$RANGE_CAN
 ```
 
 The combined writer ingress, Bank A write-response, and C2H range candidate matched 12 native board-top model outputs from six original pictures. It measured 31.994 modeled fps and 38.681 ms maximum latency with zero 50 ms misses. The capture and both independent decoder outputs match the write-response-only revision. The full fit uses the same clock constraints as the earlier registered DMA image. [Combined native replay](b-response-c2h-range-native-replay.json)
+
+## Bank A upload issue
+
+The 6994 routed fit missed Bank A setup by 1.165 ns at the slow 100 °C corner. Its ten worst Bank A paths all start at the same EMIF read-response ID bit, cross write quarantine and the upload AW/W handshake, and end at upload FIFO RAM read addresses. Each has nine logic levels and 4.766 ns of routing delay. The PCIe link still misses setup by 0.311 ns and the codec clock has 0.072 ns setup slack. [Routed fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-b-response-c2h-range-fit.json)
+
+The candidate adds a two-entry issue buffer in the DDR clock domain. Registered local capacity advances the asynchronous FIFO read pointer, and each write command stays in the issue buffer until both AW and W retire. The arbiter still quarantines new writes on the cycle it sees a malformed response. Both RTL variants completed 31 ordered writes and responses under independent AW and W stalls. The candidate accepted two additional FIFO entries under backpressure. Both variants allowed a locked AW to complete W through quarantine and completed five fresh writes after reset. [Directed comparison](upload-issue-comparison.json)
+
+The 45b9 board-top model delivered 12 exact HEVC outputs from six original UHD camera pictures at **31.978 modeled fps**, with **38.846 ms** maximum latency and zero 50 ms misses. The HEVC bytes and the FFmpeg and libde265 decoded-frame hashes matched 6994. The model elaborated all five Bank A issue registers. The candidate is ready for fitting and the timing audit. [Native camera replay](upload-issue-native-replay.json) [Model elaboration](upload-issue-active-model.json)
+
+Use the staged 6994 candidate as `RANGE_CANDIDATE`. The following builds the candidate and runs the native camera replay using one compile worker.
+
+```sh
+python3 "$tools/p4-address/stage_upload_issue.py" compare "$RANGE_CANDIDATE/model-project" \
+  "$UPLOAD_DIRECTED" --verilator "$VERILATOR"
+python3 "$tools/p4-address/stage_upload_issue.py" stage "$RANGE_CANDIDATE" "$UPLOAD_CANDIDATE"
+python3 "$tools/qualify_timing_candidate.py" p4 replay "$CONTROL" "$UPLOAD_CANDIDATE/model-project" \
+  "$ORACLE" "$ORACLE" "$UPLOAD_CANDIDATE/board-top-replay" --jobs 1 --verilator "$VERILATOR" \
+  --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+python3 "$tools/p4-address/stage_upload_issue.py" verify-model "$UPLOAD_CANDIDATE" "$UPLOAD_MODEL_PROOF"
+```
+
+From the respective fit directories, run the supplementary boundary report for the original and candidate builds. It checks the original arc in the control, then checks that the candidate removed it and that both paths through the issue buffer bind across all four setup and hold corners. The standard whole-design audit still gates programming.
+
+```sh
+quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit upload-control "$CONTROL_BOUNDARIES"
+quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit upload-issue "$UPLOAD_BOUNDARIES"
+```

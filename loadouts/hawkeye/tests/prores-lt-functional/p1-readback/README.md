@@ -105,6 +105,8 @@ The reset-only board-top model matched all six AV1 outputs and both stock decode
 
 The reported setup path also crosses `a_memory_ready` before the command queue's push enable. The follow-up uses local reset release for the command bridge's calibration gate and the queue's downstream ready gate. Its six-picture model matched every release and completion timestamp from the BAR and duplicate-check control, plus the exact encoded bytes and both independent decodes. Add `--local-calibration` to both `compare` and `stage` and choose fresh output directories for that variant. [Local calibration comparison](command-calibration-comparison.json) [Board-top replay](command-calibration-native-replay.json) [Model elaboration](command-calibration-active-model.json)
 
+The full Arria 10 fit of the local-calibration variant passed Bank A user-clock setup at +0.029 ns and codec setup at +0.053 ns. All seven named BAR and Bank A groups passed setup and hold at all four corners. Two setup paths still block programming. The EMIF reset anchor to its internal PHY control register missed by 0.249 ns, and the PCIe HIP launch to `rx_sample[102]` missed by 0.026 ns. [Routed timing receipt](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-local-calibration-fit.json)
+
 ```sh
 python3 "$tools/p1-readback/stage_command_reset.py" compare \
   "$BAR_AW_CANDIDATE/model-project" "$RESET_DIRECTED" --verilator "$VERILATOR"
@@ -112,4 +114,21 @@ python3 "$tools/p1-readback/stage_command_reset.py" stage "$BAR_AW_CANDIDATE" "$
 python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$RESET_CANDIDATE/model-project" \
   "$ORACLE" "$ORACLE" "$RESET_CANDIDATE/board-top-replay" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 python3 "$tools/p1-readback/stage_command_reset.py" verify-model "$RESET_CANDIDATE" "$RESET_MODEL_PROOF"
+```
+
+## Local calibration placement experiment
+
+The seed-3 fit has one failing endpoint on each of the two setup paths. At the 100 °C slow corner, the Bank A reset anchor at `FF_X41_Y46_N52` drives the internal PHY register at `TILECTRL_X78_Y114_N2` with 5.133 ns of data delay and −0.249 ns slack. At the 0 °C slow corner, the direct PCIe hard-block route into `rx_sample[102]` has 1.540 ns of interconnect delay and −0.026 ns slack. The Fitter chose site `FF_X17_Y22_N26` for that capture. The existing QSF preserves its explicit locations for nearby capture registers. [Seed-3 fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-local-calibration-fit.json)
+
+Try seed 2 on this exact calibration deck. An earlier P1 revision reached +0.336 ns worst setup slack on the Bank A PHY clock with that seed. The stager changes one fit QSF line and writes the control and candidate hashes to `placement.json`. The source-defined runtime base ID is still `2eb0e7ac2fe2`. The original model project, Blackmagic test firmware, and generated host inputs matched byte-for-byte in both preparations. Each fitted image gets a separate SOF hash and fresh timing receipts for the farm campaign. [Earlier seed-2 fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-readback-seed2-fit.json)
+
+```sh
+python3 "$tools/p1-readback/stage_placement.py" "$CALIBRATION_CANDIDATE" "$PLACEMENT_CANDIDATE" --seed 2
+```
+
+Run the [global and named timing audits](../farm-campaign.md#prepare-the-exact-native-host) on the candidate built with Quartus 26.3. Compare Bank A PHY, Bank A user, PCIe, and codec setup slack across all four corners against seed 3. The supplementary audit reports setup and hold for the two original launch and capture pairs even when another path becomes critical. Run it from each corresponding fit directory with new output paths.
+
+```sh
+quartus_sta -t "$AUDIT_DIR/audit_placement.tcl" hawkeye_prores_av1_fit "$SEED3_PATHS"
+quartus_sta -t "$AUDIT_DIR/audit_placement.tcl" hawkeye_prores_av1_fit "$SEED2_PATHS"
 ```

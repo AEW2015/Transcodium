@@ -2,7 +2,7 @@ package require ::quartus::project
 package require ::quartus::sta
 
 if {[llength $quartus(args)] != 3} {
-    error "Usage: quartus_sta -t audit_changed_boundaries.tcl project dma|writer report_directory"
+    error "Usage: quartus_sta -t audit_changed_boundaries.tcl project dma|writer|b-response|upload-control|upload-issue report_directory"
 }
 lassign $quartus(args) project mode output
 set output [file normalize $output]
@@ -20,9 +20,26 @@ switch $mode {
     writer {
         set checks [list \
             [list previous-writer-line-to-idct {codec_region|codec|stage|source|source|packet|writer|stage_line*} \
-                {codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers*|plane|transform|vertical|mult*}] \
+                {codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers*|plane|transform|vertical|add_32*}] \
             [list writer-ingress-occupancy-to-idct {codec_region|codec|stage|source|source|packet|writer|write_ingress|occupied*} \
-                {codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers*|plane|transform|vertical|mult*}]]
+                {codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers*|plane|transform|vertical|add_32*}]]
+    }
+    b-response {
+        set checks [list \
+            [list previous-write-id-to-bridge {payload_dma|*arbitration|write_ids*} \
+                {codec_region|codec|stage|source|source|bridge|b|queue|w_gray*}] \
+            [list registered-write-response-to-bridge {payload_dma|*arbitration|base_write_return|occupied*} \
+                {codec_region|codec|stage|source|source|bridge|b|queue|w_gray*}]]
+    }
+    upload-control - upload-issue {
+        set emif_read {ddr|a_read_buffer|head*}
+        set upload_fifo {payload_dma|bulk_upload|crossing?0?.port_cdc|writes|memory_rtl*|auto_generated|ram_block*~reg*}
+        set issue_state {payload_dma|bulk_upload|crossing?0?.port_cdc|write_issue|occupied*}
+        set checks [list [list emif-read-to-upload-fifo $emif_read $upload_fifo]]
+        if {$mode eq "upload-issue"} {
+            lappend checks [list emif-read-to-upload-issue $emif_read $issue_state] \
+                [list upload-issue-to-fifo $issue_state $upload_fifo]
+        }
     }
     default {error "Unknown audit mode $mode"}
 }
@@ -57,6 +74,13 @@ try {
                     set flags [list -$check -from $sources -to $targets -npaths 1]
                     set paths [get_timing_paths {*}$flags]
                     set count [get_collection_size $paths]
+                    if {$mode eq "upload-issue" && $label eq "emif-read-to-upload-fifo" && $count != 0} {
+                        error "$label still has a $check path at $name"
+                    }
+                    if {(($mode eq "upload-control") ||
+                         ($mode eq "upload-issue" && $label ne "emif-read-to-upload-fifo")) && $count == 0} {
+                        error "$label did not contain the expected $check path at $name"
+                    }
                     if {$count == 0} {
                         puts $table [join [list $label $name $check $source_count $target_count 0 {} {} {}] "\t"]
                     }
