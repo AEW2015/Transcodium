@@ -52,3 +52,16 @@ python3 "$BLOCKS/generate_av1_qcoeff_tables.py" "$AOM/av1/common/quant_common.c"
 ```
 
 These results measure diagnostic coefficient and reconstructed-pixel fidelity. The closed-loop run uses testbench-managed reconstructed borders. AV1 mode scheduling, hardware border storage, entropy contexts, tile assembly and bounded egress remain to be joined before scoring a full encoded stream. [Diagnostic receipt](camera-reconstruction.json)
+
+## Transpose banks for the Arria 10 q118 profile
+
+The q120 wide synthesis mapped the eight transform cores to 78,342 direct ALUTs and 106,352 registers with zero block-memory bits. The transpose experiment preserves the conflict-free bank mapping and combines the capture and vector writes into a single synchronous write port per bank. Reads and writes occupy separate states. The M20K request will be checked in synthesis and fit.
+
+The original and staged transforms matched libaom on 332,800 forward coefficients and 327,680 inverse samples at 16×16 and 32×32. Both had the same stall observations and peak no-stall cycles for each size. The paired q118 stage reuses the original camera oracle and exact Linux sources with a new image identity. [Comparison and staged profile](transpose-ram-comparison.json)
+
+```sh
+python3 "$BLOCKS/stage_av1_dct_ram.py" "$BLOCKS/av1_dct_square_core.sv" "$RUN/av1_dct_square_core.sv"
+python3 "$BLOCKS/test_av1_fdct_square.py" --libaom "$LIBAOM" --verilator "$VERILATOR" \
+  --build-jobs 1 --square-core "$RUN/av1_dct_square_core.sv"
+python3 "$BLOCKS/../mode/stripe_quality/stage_p1_q118_ram.py" "$Q118_PROFILE" "$Q118_RAM_PROFILE"
+```
