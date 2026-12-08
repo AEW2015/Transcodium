@@ -32,6 +32,26 @@ python3 "$tools/qualify_timing_candidate.py" p4 verify-elaboration \
 
 The Quartus 26.3 synthesis report also confirms the active packed-reader instance and source. [Packed synthesis receipt](packed-active-synthesis.json)
 
+The full active-reader fit improved Bank A setup from −2.761 ns to −1.190 ns. The worst Bank A path now starts at the C2H command FIFO and crosses the shared read-arbitration logic into the reader's prefetch state. PCIe setup was −0.336 ns and codec setup was −0.511 ns. The image remains pending timing closure before hardware testing. [Packed routed fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-packed-address-fit.json)
+
+## Registered native DMA command paths
+
+The C2H experiment captures each asynchronous FIFO descriptor in the memory clock domain, reserves capacity for all return beats, and holds a registered AR offer until the arbiter accepts it. Both versions passed the one- through eight-beat cases, with 20 addresses, 75 checked responses, stalled AR and R channels, five protocol faults, and reset recovery. The C2H-only board-top replay delivered 12 exact outputs at **31.994 fps** with **38.712 ms** maximum modeled latency and zero 50 ms deadline misses. The revised memory-side registers are present in the model and the C2H instance is present in Quartus synthesis. [C2H directed test](c2h-ar-comparison.json) [C2H board-top replay](c2h-ar-native-replay.json) [Model elaboration](c2h-ar-active-model.json) [Synthesis elaboration](c2h-ar-active-synthesis.json)
+
+The H2C experiment uses the request size captured when PCIe accepts a read. It validates each subsequent completion against that size. Both versions passed 256-byte requests with full and split completions, a partially filled final DDR word, the existing lease and bounds checks, and fault cases. The 4,096-byte transfer took 5,965 cycles in both variants. [H2C directed test](h2c-issued-length-comparison.json)
+
+Use the staged packed-address P4 candidate as `PACKED`. Choose fresh paths for the two directed test outputs, the combined candidate, and the board-top replay. Omit `--h2c-issued-length` to regenerate the separate C2H-only candidate.
+
+```sh
+python3 "$tools/p4-address/run_c2h_ar.py" "$PACKED/model-project" "$C2H_DIRECTED"
+python3 "$tools/p4-address/run_h2c_issued_length.py" "$PACKED/model-project" "$H2C_DIRECTED"
+python3 "$tools/p4-address/stage_c2h_ar.py" stage "$PACKED" "$TRANSPORT" --h2c-issued-length
+python3 "$tools/qualify_timing_candidate.py" p4 replay "$CONTROL" "$TRANSPORT/model-project" \
+  "$ORACLE" "$ORACLE" "$TRANSPORT/board-top-replay" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+python3 "$tools/p4-address/stage_c2h_ar.py" verify-model "$TRANSPORT" "$TRANSPORT_MODEL_PROOF"
+python3 "$tools/p4-address/stage_c2h_ar.py" verify-synthesis "$TRANSPORT" "$TRANSPORT_SYNTHESIS_PROOF"
+```
+
 ## Historical scalar-reader experiment
 
 Use `run.py --scalar` to reproduce the isolated scalar-reader prototype. The historical whole-board experiment staged that scalar source while the P4 route elaborated the original packed reader. Its **31.994 fps**, **38.578 ms** maximum modeled latency, and exact output hashes describe the baseline packed path. Its routed image repeated the baseline Bank A, PCIe, and codec setup failures. [Scalar comparison](comparison.json) [Historical replay](native-replay.json) [Historical fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-registered-address-fit.json)
