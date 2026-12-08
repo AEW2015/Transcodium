@@ -19,13 +19,23 @@ NAMED_TIMING="$TIMING/bound-audit.json"
 
 The global receipt records worst setup, hold, recovery, removal and minimum-pulse-width slack from the compiled TimeQuest summary. The named audit checks setup and hold at four corners for BAR and Bank A readback paths plus the direct HIP clock pair on P1. It checks H2C, C2H, Bank A read address and return, and codec egress on P4. Negative slack in either receipt keeps the exact image out of the hardware campaign.
 
-For progressive 128 KiB AV1, use the matched wide Linux profile and the six-picture wide board model receipt. The adapter checks the all-intra scheduler policy, read-only C2H capability, sealed Linux source inventory, original camera packets and AV1 capture. Prepare the smoke bundle under its own farm profile. The q120 and q118 profiles bind separate capabilities, firmware names and farm commands. Both replay six original packets with all-intra output.
+For progressive 128 KiB AV1, use the matched wide Linux profile and the six-picture wide board model receipt. The adapter checks the all-intra scheduler policy, read-only C2H capability, sealed Linux source inventory, original camera packets and AV1 capture. Prepare the smoke bundle under its own farm profile. The q120 and q118 profiles bind separate capabilities, firmware names and farm commands. Both three-second profiles replay six original packets with all-intra output. The ten-minute q118 profile uses its own firmware and fixed command. It retains all sixty unique AV1 packets and one compact timing record for each of the 19,200 exact outputs.
 
 ```sh
 python3 loadouts/hawkeye/transcoder/bench/prepare_wide_av1_camera_campaign.py \
   "$WIDE_PROFILE" "$ORIGINAL_FIXTURE" "$WIDE_MODEL_RECEIPT" "$WIDE_CAMPAIGN"
 HOST="$WIDE_CAMPAIGN/host"
 FIXTURE="$WIDE_CAMPAIGN/fixture"
+```
+
+Build the sustained profile only after the matched 60-picture RTL replay. Use the same `b85a2c5f` wide profile and pass the existing six-picture host source and the verified 60-picture model inputs.
+
+```sh
+python3 loadouts/hawkeye/transcoder/bench/prepare_q118_sustained_campaign.py \
+  "$WIDE_PROFILE" "$ORIGINAL_PACKETS_60" "$Q118_CAMERA_ORACLE_60" \
+  "$Q118_BOARD_MODEL_60" "$WIDE_CAMPAIGN/host" "$WIDE_CAMPAIGN_60"
+HOST="$WIDE_CAMPAIGN_60/host"
+FIXTURE="$WIDE_CAMPAIGN_60/fixture"
 ```
 
 ```sh

@@ -123,7 +123,7 @@ def wide_bench(text):
     initial begin : host_responder""")
 
 
-def surface_fences(trace):
+def surface_fences(trace, count=6):
     fences = {}
     for sequence, stripe, lines, stamp in re.findall(
         r"^PRORES_STRIPE_FENCED sequence=(\d+) stripe=(\d+) lines=(\d+) ns=(\d+)$", trace, re.M
@@ -135,8 +135,8 @@ def surface_fences(trace):
     surfaces = [(int(seq), int(stamp)) for seq, stamp in re.findall(
         r"^PRORES_STRIPE_SURFACE sequence=(\d+) ns=(\d+)$", trace, re.M
     )]
-    if [seq for seq, _ in surfaces] != list(range(6)):
-        raise ValueError("expected six ordered, fenced scaler surfaces")
+    if [seq for seq, _ in surfaces] != list(range(count)):
+        raise ValueError(f"expected {count} ordered, fenced scaler surfaces")
     return [{
         "sequence_id": seq,
         "complete_surface_ns": stamp,

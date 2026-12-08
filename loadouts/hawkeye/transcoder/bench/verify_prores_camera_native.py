@@ -11,7 +11,7 @@ from struct import Struct
 import subprocess
 from tempfile import TemporaryDirectory
 
-from camera_native_farm import WIDE_AV1_VARIANTS
+from camera_native_farm import WIDE_AV1_Q118_SUSTAINED, WIDE_AV1_VARIANTS
 from native_dma.slots.host.farm_duplex_capture import (BDF, INSPECT_PREFIXES, KERNEL_RELEASE,
                                                         classify_transport, transcript_outcome, transport_markers)
 from prepare_prores_camera_input import digest
@@ -95,7 +95,7 @@ def capture_rows(capture, host, frames, compact):
     if compact:
         magic, fps, count, pictures, persona, generation, start, drained, epoch, outstanding, fixture = header.unpack_from(raw)
         require((magic, fps, count, pictures, persona, generation, epoch, outstanding, fixture.hex()) ==
-                (b"HWPPCM01", FPS, frame_count, group, 4, 1, 0, 0, host["manifest_sha256"]),
+                (b"HWPPCM01", FPS, frame_count, group, host["persona_id"], 1, 0, 0, host["manifest_sha256"]),
                 "compact capture metadata differs from the fixed firmware and route")
     else:
         magic, count, pictures, start, drained = header.unpack_from(raw)
@@ -188,14 +188,17 @@ def verify(staged, capture, output, ffmpeg, dec265, hardware):
     require(host["manifest_sha256"] == digest(fixture_path), "native fixture digest differs")
     fixture = json.loads(fixture_path.read_text())
     persona = fixture["persona_id"]
-    compact = persona == 4
+    variant = fixture.get("profile_variant")
+    compact = persona == 4 or variant == WIDE_AV1_Q118_SUSTAINED
     group = fixture["group"]
     seconds = fixture["duration_seconds"]
     expected_count = FPS * seconds
-    require((persona, group, seconds) in ((1, 6, 3), (4, 12, 3), (4, 60, 600)) and
+    valid_group = ((persona, group, seconds) in ((1, 6, 3), (4, 12, 3), (4, 60, 600)) or
+                   (persona, group, seconds, variant) == (1, 60, 600, WIDE_AV1_Q118_SUSTAINED))
+    require(valid_group and
             host["release_count"] == fixture["release_count"] == expected_count and expected_count % group == 0 and
             host["duration_seconds"] == seconds and len(fixture["frames"]) == group, "invalid route or frame grouping")
-    all_keyframes = compact or fixture.get("profile_variant") in WIDE_AV1_VARIANTS
+    all_keyframes = compact or variant in WIDE_AV1_VARIANTS
     frames = [{**frame, "keyframe": all_keyframes or index % 3 == 0}
               for index, frame in enumerate(fixture["frames"])]
     start, drained, observations, encoded, capture_sha = capture_rows(capture, host, frames, compact)
@@ -206,7 +209,7 @@ def verify(staged, capture, output, ffmpeg, dec265, hardware):
               "outstanding_at_drain": 0}
     report = score([header, *observations], {"persona_id": persona, "frames": frames}, FPS, seconds, 50_000_000, 2)
     reference = fixture["stock_decoder_i420_sha256"]
-    require(reference.keys() == ({"ffmpeg", "libde265"} if compact else {"libdav1d", "libaom-av1"}),
+    require(reference.keys() == ({"ffmpeg", "libde265"} if persona == 4 else {"libdav1d", "libaom-av1"}),
             "two independent stock decoders are required")
     observed = stock_decodes(encoded, output, persona, group, reference, ffmpeg, dec265)
     scope = "ten-minute native camera qualification" if seconds == 600 else "three-second native camera smoke"

@@ -19,9 +19,11 @@ CHECKS = ("Setup", "Hold", "Recovery", "Removal", "Minimum Pulse Width")
 WIDE_AV1_PROFILE = "progressive-wide-av1"
 WIDE_AV1_FIRMWARE = "prores-lt-av1-wide-6.hwp"
 WIDE_AV1_CAPABILITIES = "0x00800002"
+WIDE_AV1_Q118_SUSTAINED = "progressive-wide-av1-q118-60"
 WIDE_AV1_VARIANTS = {
     WIDE_AV1_PROFILE: (WIDE_AV1_CAPABILITIES, WIDE_AV1_FIRMWARE, "-wide"),
     "progressive-wide-av1-q118": ("0x00800003", "prores-lt-av1-q118-wide-6.hwp", "-wide-q118"),
+    WIDE_AV1_Q118_SUSTAINED: ("0x00800003", "prores-lt-av1-q118-wide-60.hwp", "-wide-q118"),
 }
 
 
@@ -119,7 +121,7 @@ def capture_helper(profile, host):
              "magic, fps, count, group, persona, generation, start_ns, drained_ns, epoch, outstanding, fixture = "
              "CAPTURE_HEADER.unpack_from(capture)\n"
              "    require((fps, persona, generation, epoch, outstanding, fixture.hex()) == "
-             f"(32, {profile.persona}, 1, 0, 0, {host['manifest_sha256']!r}), \"unexpected PCM capture identity\")"),
+             f"(32, {profile.persona}, 1, 0, 0, {host['manifest_sha256']!r}), \"unexpected compact capture identity\")"),
             ('magic == b"HWPTR001" and', 'magic == b"HWPPCM01" and'),
         ))
     return render(NATIVE / "farm_paced_capture.py", changes)

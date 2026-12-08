@@ -22,6 +22,7 @@ from farm_bar0_smoke import frame_paths
 MIB = 1024 * 1024
 PROFILES = {
     (1, 6, 3): "hawkeye-blackmagic-lt-p1",
+    (1, 60, 600): "hawkeye-blackmagic-lt-p1-600s",
     (4, 12, 3): "hawkeye-blackmagic-lt-p4",
     (4, 60, 600): "hawkeye-blackmagic-lt-p4-600s",
 }
@@ -57,10 +58,13 @@ def checked_host(sources):
             host["release_count"] == 32 * seconds and len(host["frames"]) == group and
             re.fullmatch(r"[a-f0-9]{64}", host["base_id"]), "invalid fixed camera profile")
     if variant is not None:
-        require(wide_av1 is not None and (persona, group, seconds) == (1, 6, 3) and
+        expected = (1, 60, 600) if variant == packager.WIDE_AV1_Q118_SUSTAINED else (1, 6, 3)
+        require(wide_av1 is not None and (persona, group, seconds) == expected and
                 host.get("minimum_configured_read_request_bytes") == 256 and
                 host.get("keyframe_policy") == "all-intra" and
                 host.get("c2h_capabilities") == wide_av1[0], "invalid fixed camera profile")
+    require((persona, group, seconds) != (1, 60, 600) or variant == packager.WIDE_AV1_Q118_SUSTAINED,
+            "the sustained AV1 campaign requires the wide q118 module")
     firmware_name = wide_av1[1] if wide_av1 else f"blackmagic-prores-lt-p{persona}-{group}.hwp"
     require(host["firmware"] == f"hawkeye/{firmware_name}", "unexpected native firmware name")
     files = host["sources"]
@@ -75,6 +79,9 @@ def checked_host(sources):
             all(native[field] == host[field] for field in native), "the native fixture identity changed")
     input_sizes = [row["input_bytes"] for row in host["frames"]]
     output_sizes = [row["output_bytes"] for row in host["frames"]]
+    if variant == packager.WIDE_AV1_Q118_SUSTAINED:
+        require(host["distinct_source_pictures"] == len({row["input_sha256"] for row in host["frames"]}) == group,
+                "the sustained AV1 campaign must use sixty distinct pictures")
     firmware = sources / firmware_name
     layout = Struct(f"<8s{group * 2}I")
     with firmware.open("rb") as stream:
@@ -88,10 +95,10 @@ def checked_host(sources):
                 require(size > 0 and file_digest_limited(stream, size) == row[f"{kind}_sha256"],
                         f"sealed firmware {kind} bytes differ at picture {index}")
         require(not stream.read(1), "trailing bytes in native firmware")
-    if persona == 4:
+    if persona == 4 or variant == packager.WIDE_AV1_Q118_SUSTAINED:
         capture_bytes = 84 + host["release_count"] * 92 + sum(output_sizes)
         require(host["compact_capture_limit"] == capture_bytes and
-                host["minimum_configured_read_request_bytes"] == 256, "P4 host capture or PCIe read boundary differs")
+                host["minimum_configured_read_request_bytes"] == 256, "compact capture or PCIe read boundary differs")
     else:
         capture_bytes = 32 + host["release_count"] * 40 + host["release_count"] // group * sum(output_sizes)
     return host, firmware, max(capture_bytes, firmware.stat().st_size)
@@ -138,7 +145,8 @@ def profile_for(sources, host, firmware, limit, build):
     if wide_av1:
         suffix += wide_av1[2]
     return packager.Profile(suffix=suffix, source_dir=str(sources), fixture=firmware.name, persona=key[0],
-                            group=key[1], seconds=(key[2],), allowed_base=host["base_id"], compact=key[0] == 4,
+                            group=key[1], seconds=(key[2],), allowed_base=host["base_id"],
+                            compact=key[0] == 4 or host.get("profile_variant") == packager.WIDE_AV1_Q118_SUSTAINED,
                             artifact_limit_mib=max(64, (limit + MIB - 1) // MIB),
                             module_sha=build["module_sha256"], build_id=build["module_build_id"])
 

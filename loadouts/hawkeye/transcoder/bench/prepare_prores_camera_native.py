@@ -35,10 +35,10 @@ def c_array(checksum):
     return "{ " + ", ".join(f"0x{byte:02x}" for byte in bytes.fromhex(checksum)) + " }"
 
 
-def allocate_large_p4_group(source):
+def allocate_large_group(source):
     """Keep the sixty-frame fixture arrays off the farm kernel stack."""
     prefix, separator, run = source.partition("static int run_paced_duplex(")
-    require(bool(separator), "P4 paced runner is missing")
+    require(bool(separator), "paced runner is missing")
     run = configure(run, r"struct paced_group group = \{\};\n\tstruct hk_config config = \{[\s\S]*?\n\t\};",
                     "struct paced_group *group;\n\tstruct hk_config *config;")
     run = configure(run, r"\tinput_limit = HK_MAX_INPUT;",
@@ -156,7 +156,7 @@ def prepare_camera_native(fixture, board_preparation, model_receipt, output, *, 
             header_path = staged / "hawkeye_paced_two_slot_linux.h"
             header = header_path.read_text()
             if group == 60:
-                header = allocate_large_p4_group(header)
+                header = allocate_large_group(header)
             header = configure(header, r"pcm_manifest_sha256\[32\] = \{[^}]+\};",
                                f"pcm_manifest_sha256[32] = {c_array(manifest_sha)};")
             hash_rows = ",\n\t".join(c_array(row["output_sha256"]) for row in record["frames"])

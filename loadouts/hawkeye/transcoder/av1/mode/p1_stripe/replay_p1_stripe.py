@@ -73,27 +73,28 @@ def native_proof(project):
 
 def score(proof, trace, capture, ffmpeg, dec265, *, packet_sizes=None):
     BOARD["checked"](capture, proof["capture_sha256"])
+    count = proof["frames"]
     log = trace.read_text()
     origin, = re.findall(r"^PRORES_DUPLEX_RELEASE_START ns=(\d+)$", log, re.M)
     completions = re.findall(r"^PRORES_DUPLEX_NATIVE_EXACT sequence=(\d+) bytes=(\d+) ns=(\d+)$", log, re.M)
     phases = re.findall(r"^PRORES_PHASE (\S+) slot=(\d+) ns=(\d+)$", log, re.M)
     if packet_sizes is None:
         packet_sizes = [row["packet_bytes"] for row in STRIPE["frames"]]
-    if ([int(index) for index, _, _ in completions] != list(range(6)) or
+    if ([int(index) for index, _, _ in completions] != list(range(count)) or
             [int(size) for _, size, _ in completions] != packet_sizes or
-            "HAWKEYE_PRORES_NATIVE_DUPLEX_EXACT frames=6 " not in log):
-        raise ValueError("the P1 model failed to retire all six original pictures in order")
+            f"HAWKEYE_PRORES_NATIVE_DUPLEX_EXACT frames={count} " not in log):
+        raise ValueError(f"the P1 model failed to retire all {count} original pictures in order")
     points = [[int(origin) + i * BOARD["PERIOD_NS"], int(stamp)] for i, (_, _, stamp) in enumerate(completions)]
     latency = [completion - release for release, completion in points]
     if any(value < 0 for value in latency) or any(a[1] >= b[1] for a, b in zip(points, points[1:])):
         raise ValueError("invalid modeled release or completion timestamp")
     starts = [(int(slot), int(stamp)) for kind, slot, stamp in phases if kind == "surface_read_started"]
     fences = [(int(slot), int(stamp)) for kind, slot, stamp in phases if kind == "pixels_retired"]
-    if (len(starts) != 6 or len(fences) != 6 or
+    if (len(starts) != count or len(fences) != count or
             any(slot != fence_slot or start >= fence for (slot, start), (fence_slot, fence) in zip(starts, fences))):
         raise ValueError("native stripe reads and tagged surface fences differ")
     BOARD["check_decoders"](capture, "obu", proof["stock_decoder_i420_sha256"], ffmpeg, dec265)
-    fps = 5e9 / (points[-1][1] - points[0][1])
+    fps = (count - 1) * 1e9 / (points[-1][1] - points[0][1])
     return {**proof, "captured_packet_bytes": capture.stat().st_size, "fps_first_to_last": fps,
             "real_time_30fps_model_pass": fps > 30, "misses_50ms": sum(value > 50_000_000 for value in latency),
             "worst_release_to_host_ns": max(latency), "release_and_completion_times_ns": points,

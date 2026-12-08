@@ -142,6 +142,20 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_REGULAR_PROFILE" "$ORIGINAL_P
   --oracle-receipt "$Q118_CAMERA_ORACLE/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
 
+## Sixty original Blackmagic q118 pictures
+
+Use the first 60 unchanged ProRes packets and the verified 1080p NV12 capture from the joined FPGA decoder and scaler. The sixty-picture oracle checks the pinned packet and surface hashes, encodes the 60 distinct surfaces in the tested q118 stripe model and checks the first six output packets against the sealed camera oracle. The native board model then compares all 60 output packets and both stock decodes, and checks the original PTS and DTS at retirement while releasing work at 32 Hz. The commands use the `b85a2c5f` deck and preserve the profile's six-picture farm firmware. [Original camera packet and scaler preparation](../../../../tests/prores-lt-functional/README.md#sixty-distinct-hevc-pictures)
+
+```sh
+python3 "$stripe/capture_p1_q118_oracle.py" \
+  "$Q118_REGULAR/av1_camera_bank_a_packet_tb-obj/Vav1_camera_bank_a_packet_tb" \
+  "$Q118_REGULAR/result.json" "$SCALER_NV12_60" "$Q118_CAMERA_ORACLE_60" \
+  --packets60 "$ORIGINAL_PACKETS_60" --ffmpeg "$FFMPEG"
+python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_REGULAR_PROFILE" "$ORIGINAL_PACKETS_60" \
+  "$Q118_CAMERA_ORACLE_60/camera-q118.obu" "$Q118_BOARD_MODEL_60" --sixty \
+  --oracle-receipt "$Q118_CAMERA_ORACLE_60/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
 For an existing standalone stripe capture, `score_captured_stripe.py` streams both decoder checks and scores the fenced packets directly against the NV12 reference. It records per-frame VMAF, luma and chroma PSNR and SSIM without writing full-size raw decodes. Its fifth percentile uses nearest rank, matching the branch's board quality scorer. The earlier standalone one- and 16-picture receipts use linear interpolation.
 
 Production qualification requires a rate control profile that fits the tile and packet limits, meets the real-time deadlines and achieves mean VMAF ≥90 and p05 ≥85 for at least ten seconds of each held-out content class. A candidate quantizer selection policy needs to predict tile demand before encoding and reserve margin for packet syntax. A whole-frame retry would add roughly 32 ms of stripe service before retirement, exceeding the remaining latency margin in the progressive camera model. Measure the packet budget and quality across every frame of each clip.

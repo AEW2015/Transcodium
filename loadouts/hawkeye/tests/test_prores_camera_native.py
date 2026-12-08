@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the bounded and qualification-size native HEVC journal parser."""
+"""Check the bounded and qualification-size compact native journal parser."""
 
 from hashlib import sha256
 from pathlib import Path
@@ -13,7 +13,7 @@ from verify_prores_camera_native import capture_rows, PCM_HEADER, PCM_ROW
 from verify_paced_trace import score
 
 
-def capture_fixture(group, count):
+def capture_fixture(group, count, persona=4):
     start = 1_000_000_000
     period = 31_250_000
     packets = [index.to_bytes(3, "little") for index in range(group)]
@@ -21,8 +21,9 @@ def capture_fixture(group, count):
                    input_sha256=sha256(bytes([index])).hexdigest(), output_sha256=sha256(packet).hexdigest(),
                    keyframe=True) for index, packet in enumerate(packets)]
     retained = b"".join(packets)
-    host = {"release_count": count, "manifest_sha256": "00"*32, "capture_sha256": sha256(retained).hexdigest()}
-    data = bytearray(PCM_HEADER.pack(b"HWPPCM01", 32, count, group, 4, 1, start, start + count * period,
+    host = {"release_count": count, "manifest_sha256": "00"*32, "capture_sha256": sha256(retained).hexdigest(),
+            "persona_id": persona}
+    data = bytearray(PCM_HEADER.pack(b"HWPPCM01", 32, count, group, persona, 1, start, start + count * period,
                                     0, 0, bytes.fromhex(host["manifest_sha256"])))
     for sequence in range(count):
         index = sequence % group
@@ -57,6 +58,17 @@ class ProResCameraJournal(unittest.TestCase):
             capture.write_bytes(data)
             with self.assertRaisesRegex(ValueError, "picture 18000"):
                 capture_rows(capture, host, frames, True)
+
+    def test_sustained_av1_binds_persona_and_retains_original_group(self):
+        data, host, frames, retained = capture_fixture(60, 19_200, persona=1)
+        with TemporaryDirectory() as directory:
+            capture = Path(directory) / "journal.bin"
+            capture.write_bytes(data)
+            _, _, trace, encoded, _ = capture_rows(capture, host, frames, True)
+            self.assertEqual(len(trace), 19_200)
+            self.assertEqual(encoded, retained)
+            with self.assertRaisesRegex(ValueError, "metadata differs"):
+                capture_rows(capture, {**host, "persona_id": 4}, frames, True)
 
 
 if __name__ == "__main__":
