@@ -92,10 +92,10 @@ def h2c_candidate(original):
     return source.encode()
 
 
-def checked_deck(project):
+def checked_deck(project, expected_base=PARENT):
     manifest = json.loads((project / "preparation.json").read_text())
-    if manifest["expected_base_id"] != PARENT or manifest["boot_persona_id"] != 4:
-        raise ValueError("expected the source-pinned packed-address P4 control")
+    if manifest["expected_base_id"] != expected_base or manifest["boot_persona_id"] != 4:
+        raise ValueError("expected the source-pinned P4 control")
     sources = {}
     for name, expected in manifest["direct_files"].items():
         data = (project / name).read_bytes()
@@ -106,6 +106,25 @@ def checked_deck(project):
             raise ValueError(f"source differs from the sealed packed-address deck: {name}")
         sources[name] = data
     return manifest, sources
+
+
+def write_decks(output, decks, changes, identity):
+    base_id = digest(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode())
+    predecessor = identity["parent"]
+    output.mkdir()
+    for project, (manifest, sources) in decks.items():
+        root = output / project
+        top = f"{PROJECT}.sv"
+        sources.update(changes)
+        sources[top] = replace(sources[top].decode(), predecessor, base_id).encode()
+        for name, data in sources.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        manifest.update(expected_base_id=base_id, predecessor_base_id=predecessor, base_id_preimage=identity,
+                        direct_files={name: digest(data) for name, data in sources.items()})
+        (root / "preparation.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return base_id
 
 
 def stage_decks(control, output, *, h2c_issued_length=False):
@@ -127,21 +146,8 @@ def stage_decks(control, output, *, h2c_issued_length=False):
         if source_hash != proof["candidate_sha256"]:
             raise ValueError("the staged H2C validation differs from the directed regression")
         identity["p4_h2c_issued_length_sha256"] = source_hash
-    base_id = digest(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode())
-    output.mkdir()
-    for project, manifest, sources in (("fit-project", fit, fit_sources), ("model-project", model, model_sources)):
-        root = output / project
-        top = f"{PROJECT}.sv"
-        sources.update(changes)
-        sources[top] = replace(sources[top].decode(), PARENT, base_id).encode()
-        for name, data in sources.items():
-            path = root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-        manifest.update(expected_base_id=base_id, predecessor_base_id=PARENT, base_id_preimage=identity,
-                        direct_files={name: digest(data) for name, data in sources.items()})
-        (root / "preparation.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(base_id)
+    decks = {"fit-project": (fit, fit_sources), "model-project": (model, model_sources)}
+    print(write_decks(output, decks, changes, identity))
 
 
 def verify_elaboration(root, output, model):
@@ -151,7 +157,7 @@ def verify_elaboration(root, output, model):
     source_hash = digest((project / SOURCE).read_bytes())
     identity = manifest["base_id_preimage"]
     base_id = manifest["expected_base_id"]
-    if (identity["parent"] != PARENT or identity["p4_c2h_registered_ar_sha256"] != source_hash or
+    if (identity["parent"] != manifest["predecessor_base_id"] or identity["p4_c2h_registered_ar_sha256"] != source_hash or
             manifest["direct_files"][SOURCE] != source_hash or
             digest(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()) != base_id):
         raise ValueError("C2H command source must match the staged board image identity")
