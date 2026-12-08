@@ -10,3 +10,5 @@ The directed simulation covers aligned first and final plane words, interleaved 
 python3 loadouts/hawkeye/transcoder/av1/mode/bank_a/test_av1_camera_axi_lines.py \
   "$BANK_A_RUN" --verilator "$VERILATOR"
 ```
+
+Quartus Prime Pro 26.3 Build 114 synthesized the test-verified adapter for the 10AX048E4F29E3SG with zero errors and five warnings. The standalone estimate is 899 ALMs and 1,401 registers. To reproduce, set the project and top name to `av1_camera_axi_lines`, add the adapter source and constrain `clk` to 8 ns. Run `quartus_syn av1_camera_axi_lines -c av1_camera_axi_lines`. [Synthesis receipt](camera-bank-a-line-arria10-synthesis.json)
