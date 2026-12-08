@@ -59,6 +59,8 @@ The ten-second q118 baseline retired all **300 distinct pictures** from the deta
 
 Folding regular normalization into interval calculation removes a state visit for each regular token and preserves the range and carry arithmetic. On the same first detailed q118 picture, stripe release improved from **4,133,095 to 3,812,893 cycles**, or **32.784 modeled fps** at 125 MHz. The AV1 packet was still exactly **79,414 bytes**, both decoder hashes matched, and VMAF remained **90.410874**. The candidate also matched all 12 coded tile payloads in the frozen **3,013,255-symbol** libaom trace. The first picture has **93,357 cycles** of modeled margin at 32 Hz. Routed timing and sustained acceptance remain open. [Regular normalization result](q118-regular-interval-result.json)
 
+An isolated candidate commits fixed one- and two-bit shifts in the interval stage. The same frozen libaom trace matched all **3,013,267 arithmetic checkpoints** and all **314,750 bytes** across 12 tiles. The writer alone took **9,541,612 cycles**, down from **10,471,287** with separate short shifts. Full-frame throughput and routed timing remain open. [Fixed-shift token comparison](regular-fixed-shift-result.json)
+
 Across the same six distinct detailed pictures, every AV1 byte matched the previous q118 capture and both decoders agreed. Worst stripe service was **3,821,419 cycles / 32.710 modeled fps**, with **84,831 cycles** of margin at 32 Hz. The six pictures kept **90.394 mean VMAF / 90.368 nearest-rank p05**, **35.20/47.32/42.51 dB** PSNR for Y/Cb/Cr and **0.968830** mean SSIM. This is a 0.2002-second simulation. [Six-picture normalization result](q118-regular-interval-result.json)
 
 The quantizer comparison uses the same 18 mixer pictures in three contiguous windows at source indices 0–5, 148–153 and 239–244. These windows include the q118 control's largest packet and longest modeled stripe release. The original q118 packets score **89.598 mean VMAF** on those same windows. The candidates use the faster regular interval writer.
@@ -84,6 +86,8 @@ python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_ZERO_SHIFT" \
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$Q118_REGULAR" \
   --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --probe-qindex 118 --luma-frequencies 22 \
   --merge-regular-normalize
+python3 "$stripe/probe_regular_fixed_shifts.py" "$Q118_REGULAR/av1_tile_range_writer.sv" \
+  "$LIBAOM_TOKEN_TRACE" "$FIXED_SHIFT_PROBE" --verilator "$VERILATOR"
 python3 "$stripe/probe_stripe_quality_windows.py" prepare "$SCALER_NV12" "$Q118_CAPTURE" \
   "$Q118_SCORE" "$QUALITY_WINDOWS" --ffmpeg "$FFMPEG"
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$QINDEX_PROFILE" \
