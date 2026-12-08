@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from camera_native_campaign import checked_host, checked_module, digest, profile_for, reviewed_timing, stage_replay, write
 import camera_native_farm as farm
+from native_dma.slots.host.farm_duplex_capture import BDF, transcript_outcome
 
 
 class CameraCampaignTest(unittest.TestCase):
@@ -101,6 +102,29 @@ class CameraCampaignTest(unittest.TestCase):
         self.firmware.write_bytes(b"changed firmware")
         with self.assertRaisesRegex(ValueError, "staged host file differs"):
             checked_host(self.sources)
+
+    def test_full_clip_has_one_exact_release_count_in_both_capture_layouts(self):
+        count, command_seconds = farm.FULL_CLIP_PICTURES, farm.FULL_CLIP_COMMAND_SECONDS
+        sizes = [1] * (count * 2)
+        firmware = Struct(f"<8s{count * 2}I").pack(b"HWPFX001", *sizes) + bytes(sum(sizes))
+        for compact in (True, False):
+            with self.subTest(compact=compact):
+                profile = farm.Profile("approved", "", "camera.hwp", (command_seconds,), 4 if compact else 1,
+                                       count, compact, self.base_id, "a" * 64, self.build_id, 64, release_count=count)
+                functions = {"__name__": "capture_fixture_test"}
+                exec(farm.capture_helper(profile, {"manifest_sha256": "b" * 64}), functions)
+                expected = functions["CAPTURE_HEADER"].size + count * functions["FRAME_HEADER"].size + count
+                self.assertEqual(functions["expected_capture_bytes"](firmware, command_seconds), expected)
+                with self.assertRaisesRegex(RuntimeError, "duration differs"):
+                    functions["expected_capture_bytes"](firmware, 3)
+                records = [f"{BDF} HAWKEYE_NATIVE_BEGIN",
+                           f"{BDF} HAWKEYE_NATIVE_PACED_DUPLEX_PASS sequence_count={count} capture_bytes={expected}",
+                           f"{BDF} HAWKEYE_NATIVE_FINISH result=0 quarantined=0"]
+                self.assertEqual(transcript_outcome(records, BDF, expected, command_seconds, release_count=count),
+                                 (True, True, True))
+                records[1] = records[1].replace(f"sequence_count={count}", "sequence_count=160")
+                self.assertEqual(transcript_outcome(records, BDF, expected, command_seconds, release_count=count),
+                                 (True, True, False))
 
     def test_wide_av1_uses_its_own_command_and_all_keyframes(self):
         fixture = self.root / "wide-fixture"

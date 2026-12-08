@@ -11,7 +11,8 @@ from struct import Struct
 import subprocess
 from tempfile import TemporaryDirectory
 
-from camera_native_farm import WIDE_AV1_Q118_SUSTAINED, WIDE_AV1_VARIANTS
+from camera_native_farm import (FULL_CLIP_COMMAND_SECONDS, FULL_CLIP_PICTURES, WIDE_AV1_Q116_FULL,
+                                WIDE_AV1_Q118_SUSTAINED, WIDE_AV1_VARIANTS)
 from native_dma.slots.host.farm_duplex_capture import (BDF, INSPECT_PREFIXES, KERNEL_RELEASE,
                                                         classify_transport, transcript_outcome, transport_markers)
 from prepare_prores_camera_input import digest
@@ -66,7 +67,9 @@ def physical_identity(host, capture, capture_sha, image, timing, named_audit, mo
     _, replay = passed[0]
     kernel = [line for line in lines[:safe[0][0]] if any(marker in line for marker in INSPECT_PREFIXES)]
     seconds = host["duration_seconds"]
-    require(transcript_outcome(kernel, BDF, capture.stat().st_size, seconds)[2],
+    release_count = host["release_count"] if seconds == FULL_CLIP_COMMAND_SECONDS else None
+    require(transcript_outcome(kernel, BDF, capture.stat().st_size, seconds, release_count=release_count)[2] and
+            (release_count is None or timing_record.get("release_count") == replay.get("release_count") == release_count),
             "the farm kernel transcript lacks the expected exact capture and terminal fence")
     builds = re.findall(r"^\s*Build ID: ([a-f0-9]+)\s*$",
                         subprocess.check_output(["readelf", "-n", module], text=True, timeout=20), re.M)
@@ -189,30 +192,46 @@ def verify(staged, capture, output, ffmpeg, dec265, hardware):
     fixture = json.loads(fixture_path.read_text())
     persona = fixture["persona_id"]
     variant = fixture.get("profile_variant")
-    compact = persona == 4 or variant == WIDE_AV1_Q118_SUSTAINED
+    compact = persona == 4 or variant in (WIDE_AV1_Q118_SUSTAINED, WIDE_AV1_Q116_FULL)
     group = fixture["group"]
     seconds = fixture["duration_seconds"]
-    expected_count = FPS * seconds
+    full_clip = (group, seconds) == (FULL_CLIP_PICTURES, FULL_CLIP_COMMAND_SECONDS)
+    expected_count = group if full_clip else FPS * seconds
     valid_group = ((persona, group, seconds) in ((1, 6, 3), (4, 12, 3), (4, 60, 600)) or
-                   (persona, group, seconds, variant) == (1, 60, 600, WIDE_AV1_Q118_SUSTAINED))
+                   (persona, group, seconds, variant) == (1, 60, 600, WIDE_AV1_Q118_SUSTAINED) or
+                   (full_clip and ((persona == 1 and variant in (None, WIDE_AV1_Q116_FULL)) or
+                                   (persona == 4 and variant is None))))
     require(valid_group and
             host["release_count"] == fixture["release_count"] == expected_count and expected_count % group == 0 and
             host["duration_seconds"] == seconds and len(fixture["frames"]) == group, "invalid route or frame grouping")
     all_keyframes = compact or variant in WIDE_AV1_VARIANTS
     frames = [{**frame, "keyframe": all_keyframes or index % 3 == 0}
               for index, frame in enumerate(fixture["frames"])]
+    if full_clip:
+        require(len({row["input_sha256"] for row in frames}) == group and fixture["source_time_base"] == "1/30000" and
+                all((row["original_index"], row["source_pts"], row["source_dts"], row["duration"]) ==
+                    (index, 1001 * index, 1001 * index, 1001) for index, row in enumerate(frames)),
+                "full-clip capture requires all distinct original pictures and timestamps")
     start, drained, observations, encoded, capture_sha = capture_rows(capture, host, frames, compact)
     identity = (physical_identity(host, capture, capture_sha, *hardware) if hardware else
                 {"physical_hardware": False, "transport": "mock", "routed_timing_pass": False})
     header = {**identity, "scheduled_fps": FPS, "output_size": OUTPUT_SIZE, "persona_id": persona,
               "release_clock": "CLOCK_MONOTONIC", "start_ns": start, "drained_ns": drained,
               "outstanding_at_drain": 0}
-    report = score([header, *observations], {"persona_id": persona, "frames": frames}, FPS, seconds, 50_000_000, 2)
+    report = score([header, *observations], {"persona_id": persona, "frames": frames}, FPS, seconds, 50_000_000, 2,
+                   release_count=expected_count if full_clip else None)
     reference = fixture["stock_decoder_i420_sha256"]
     require(reference.keys() == ({"ffmpeg", "libde265"} if persona == 4 else {"libdav1d", "libaom-av1"}),
             "two independent stock decoders are required")
     observed = stock_decodes(encoded, output, persona, group, reference, ffmpeg, dec265)
-    scope = "ten-minute native camera qualification" if seconds == 600 else "three-second native camera smoke"
+    scope = {FULL_CLIP_COMMAND_SECONDS: "single complete native camera replay",
+             600: "ten-minute native camera qualification"}.get(seconds, "three-second native camera smoke")
+    if full_clip:
+        report["full_clip_exact"] = True
+        report["full_clip_paced_hardware_pass"] = (identity["physical_hardware"] and report["cadence_pass"] and
+                                                  report["deadline_misses"] == 0 and
+                                                  report["peak_scheduled_backlog"] <= report["queue_capacity"])
+        report["scheduled_source_release_span_ns"] = (group - 1) * NS_PER_SECOND // FPS
     report.update(identity, scope=scope, persona_id=persona,
                   capture_sha256=capture_sha, retained_group_sha256=sha256(encoded).hexdigest(),
                   native_fixture_sha256=digest(fixture_path), model_receipt_sha256=fixture["model_receipt_sha256"],

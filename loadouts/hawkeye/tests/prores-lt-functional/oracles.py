@@ -8,7 +8,7 @@ from pathlib import Path
 from runpy import run_path
 import subprocess
 
-from board_top import HERE, QUARTUS, HELPER, check_decoders, checked, require
+from board_top import HERE, QUARTUS, HELPER, check_decoders, checked, checked_planar_frames, full_camera_scaler, require
 
 
 def write_packet(path, data, row):
@@ -52,18 +52,22 @@ def av1_encode(output, planar, verilator, source, driver):
     return encoded, recon
 
 
-def hevc_access_units(planar, source):
+def hevc_planar_pictures(frames, source):
     pcm = run_path(str(HERE.parents[1] / 'transcoder/hevc/replay_pcm.py'))
     header = bytes.fromhex(source('header.hex').read_text())
     prefix = [bytes.fromhex(line) for line in source('prefixes.hex').read_text().splitlines()]
     block = pcm['CTU_BYTES']
+    for frame in frames:
+        require(len(frame) == pcm['FRAME_BYTES'], 'truncated I420 picture')
+        samples = pcm['to_ctus'](frame)
+        body = b''.join(prefix[min(index, len(prefix) - 1)] + samples[offset:offset + block]
+                        for index, offset in enumerate(range(0, len(samples), block)))
+        yield header + pcm['escape'](body + pcm['END'])
+
+
+def hevc_access_units(planar, source):
     with planar.open('rb') as src:
-        while frame := src.read(pcm['FRAME_BYTES']):
-            require(len(frame) == pcm['FRAME_BYTES'], 'truncated I420 picture')
-            samples = pcm['to_ctus'](frame)
-            body = b''.join(prefix[min(index, len(prefix) - 1)] + samples[offset:offset + block]
-                            for index, offset in enumerate(range(0, len(samples), block)))
-            yield header + pcm['escape'](body + pcm['END'])
+        yield from hevc_planar_pictures(iter(lambda: src.read(1920 * 1080 * 3 // 2), b''), source)
 
 
 def hevc_encode(output, planar, source):
@@ -133,6 +137,60 @@ def hevc_sixty(args):
     print(report_path)
 
 
+def hevc_full_clip(args):
+    report = full_camera_scaler()
+    frames = report['frames']
+    fixture = json.loads(checked(args.work / 'fixture.json', report['original_fixture_sha256']).read_text())
+    require(frames == len(fixture['frames']) == 135 and fixture['clip_sha256'] == report['source_clip_sha256'],
+            'expected the full original 135-picture Blackmagic fixture')
+    capture = checked(args.work / 'p4-hd/rtl-1080p.nv12', report['rtl_1080p_nv12_sha256'])
+    source = source_resolver(json.loads((HERE / 'board.json').read_text()))
+    output = args.output.resolve()
+    output.mkdir()
+    packets = []
+    packet_hash = sha256()
+    with (args.work / 'input.prores').open('rb') as stream:
+        for index, (row, timing) in enumerate(zip(fixture['frames'], report['source_timestamps'], strict=True)):
+            pts, dts, duration = timing
+            require(row['frame'] == index and row['offset'] == stream.tell(),
+                    f'wrong original ProRes packet index at picture {index}')
+            data = stream.read(row['bytes'])
+            packet_hash.update(data)
+            write_packet(output / f'frame-{index}.prores', data,
+                         {'bytes': row['bytes'], 'sha256': row['packet_sha256']})
+            packets.append({'frame': index, 'input_bytes': row['bytes'], 'input_sha256': row['packet_sha256'],
+                            'pts': pts, 'dts': dts, 'duration': duration, 'random_access': True})
+        require(not stream.read(1), 'extra original ProRes packets')
+    require(len(packets) == frames and packet_hash.hexdigest() == report['source_camera_packet_sha256'],
+            'wrong full-clip ProRes picture count or stream hash')
+    (output / 'input-manifest.json').write_text(json.dumps({
+        'input_source': 'vid-prores-lt-blackmagic.mov', 'codec': 'prores',
+        'source_sha256': report['source_clip_sha256'], 'geometry': report['input_dimensions'],
+        'time_base': report['source_time_base'], 'frame_rate': report['source_fps'], 'frames': packets,
+    }, indent=2) + '\n')
+    decoded_hash, stream_hash = sha256(), sha256()
+
+    def pictures():
+        for planar in checked_planar_frames(capture, frames, fixture['frames']):
+            decoded_hash.update(planar)
+            yield planar
+
+    rows = []
+    for index, frame in enumerate(hevc_planar_pictures(pictures(), source)):
+        (output / f'frame-{index}.hevc').write_bytes(frame)
+        stream_hash.update(frame)
+        rows.append({'frame': index, 'bytes': len(frame), 'sha256': sha256(frame).hexdigest()})
+    require(len(rows) == frames, 'wrong full-clip HEVC picture count')
+    result = {'scope': 'full original Blackmagic clip with deterministic PCM HEVC comparison from FPGA scaler RTL',
+              'physical_hardware': False, 'frames': frames, 'capture_sha256': report['rtl_1080p_nv12_sha256'],
+              'source_clip_sha256': report['source_clip_sha256'],
+              'hevc': {'frames': rows, 'elementary_sha256': stream_hash.hexdigest(),
+                       'decoded_i420_sha256': decoded_hash.hexdigest()}}
+    report_path = output / 'result.json'
+    report_path.write_text(json.dumps(result, indent=2) + '\n')
+    print(report_path)
+
+
 def generate(args):
     receipt = json.loads((HERE / 'board.json').read_text())
     inputs = receipt['oracle_generation']
@@ -169,11 +227,15 @@ def main():
     parser.add_argument('--verilator', default='verilator')
     parser.add_argument('--ffmpeg', default='ffmpeg')
     parser.add_argument('--dec265', default='dec265')
-    parser.add_argument('--hevc-sixty', action='store_true', help='prepare the sixty-picture P4 HEVC comparison')
+    sizes = parser.add_mutually_exclusive_group()
+    sizes.add_argument('--hevc-sixty', action='store_true', help='prepare the sixty-picture P4 HEVC comparison')
+    sizes.add_argument('--hevc-full-clip', action='store_true', help='prepare the full 135-picture P4 HEVC comparison')
     try:
         args = parser.parse_args()
         if args.hevc_sixty:
             hevc_sixty(args)
+        elif args.hevc_full_clip:
+            hevc_full_clip(args)
         else:
             generate(args)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

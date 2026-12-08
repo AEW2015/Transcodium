@@ -2,6 +2,7 @@
 """Run the six-picture native ProRes LT board-top replay with modeled endpoints."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -22,6 +23,25 @@ EXTENSIONS = {'p1': 'obu', 'p4': 'hevc'}
 PERIOD_NS = 31_250_000
 
 
+def full_camera_scaler():
+    return json.loads((HERE / 'blackmagic-all-135-scaler.json').read_text())
+
+
+def checked_planar_frames(nv12, frame_count, fixture=None):
+    luma_bytes = 1920 * 1080
+    frame_bytes = luma_bytes * 3 // 2
+    require(nv12.stat().st_size == frame_count * frame_bytes, 'full-clip NV12 extent differs')
+    with nv12.open('rb') as src:
+        for index in range(frame_count):
+            frame = src.read(frame_bytes)
+            require(len(frame) == frame_bytes, f'truncated NV12 picture {index}')
+            if fixture is not None:
+                require(sha256(frame).hexdigest() == fixture[index]['scaled_reference_sha256'],
+                        f'full-clip scaler picture {index} differs')
+            chroma = frame[luma_bytes:]
+            yield frame[:luma_bytes] + chroma[::2] + chroma[1::2]
+
+
 def stage(receipt, route, packets, oracle, output):
     proof = route['proof']
     repeat = proof['frames'] // proof['distinct_source_pictures']
@@ -39,31 +59,76 @@ def stage(receipt, route, packets, oracle, output):
             (fixture / f'frame-{index}.{suffix}').symlink_to(path)
         sizes = ', '.join(str(row['bytes']) for row in rows * repeat)
         header.append(f"localparam int {field}_bytes [{proof['frames']}] = '{{{sizes}}};")
+    if proof.get('source_timestamps') is not None and proof['route'] == 'p4':
+        for column, field in enumerate(('pts', 'dts')):
+            values = ', '.join(f"64'sd{row[column]}" for row in proof['source_timestamps'])
+            header.append(f"localparam logic signed [63:0] source_{field} [{proof['frames']}] = '{{{values}}};")
     return fixture, '\n'.join(header) + '\n'
 
 
-def expand_p4_testbench(source, input_stride, output_stride):
-    """Expand the historical fixed twelve-picture paced bench for the distinct camera run."""
+def expand_p4_testbench(source, input_stride, output_stride, frames=60, *, full_clip=False):
+    """Expand the historical fixed twelve-picture paced bench for a distinct camera run."""
     changes = (
         ('INPUT_STRIDE = 3150000, ORACLE_STRIDE = 3150000',
          f'INPUT_STRIDE = {input_stride}, ORACLE_STRIDE = {output_stride}', 1),
-        ('fixture_inputs [12*INPUT_STRIDE]', 'fixture_inputs [60*INPUT_STRIDE]', 1),
-        ('fixture_outputs [12*OUTPUT_STRIDE]', 'fixture_outputs [60*ORACLE_STRIDE]', 1),
-        ('dma_c2h_slot_beats [12]', 'dma_c2h_slot_beats [60]', 1),
-        ('download_sequence >= 12', 'download_sequence >= 60', 1),
-        ('upload_started[12], uploaded_at[12], submitted_at[12]', 'upload_started[60], uploaded_at[60], submitted_at[60]', 1),
-        ('fenced_at[12], fetched_at[12]', 'fenced_at[60], fetched_at[60]', 1),
-        ('retired < 12', 'retired < 60', 1),
-        ('retired == 12', 'retired == 60', 1),
-        ('next_input < 12', 'next_input < 60', 1),
+        ('fixture_inputs [12*INPUT_STRIDE]', f'fixture_inputs [{frames}*INPUT_STRIDE]', 1),
+        ('fixture_outputs [12*OUTPUT_STRIDE]', f'fixture_outputs [{frames}*ORACLE_STRIDE]', 1),
+        ('dma_c2h_slot_beats [12]', f'dma_c2h_slot_beats [{frames}]', 1),
+        ('download_sequence >= 12', f'download_sequence >= {frames}', 1),
+        ('upload_started[12], uploaded_at[12], submitted_at[12]',
+         f'upload_started[{frames}], uploaded_at[{frames}], submitted_at[{frames}]', 1),
+        ('fenced_at[12], fetched_at[12]', f'fenced_at[{frames}], fetched_at[{frames}]', 1),
+        ('retired < 12', f'retired < {frames}', 1),
+        ('retired == 12', f'retired == {frames}', 1),
+        ('next_input < 12', f'next_input < {frames}', 1),
         ('completed_uploads != 12 || completed_downloads != 12',
-         'completed_uploads != 60 || completed_downloads != 60', 2),
-        ('seq<12', 'seq<60', 3),
-        ('frames=12', 'frames=60', 2),
+         f'completed_uploads != {frames} || completed_downloads != {frames}', 2),
+        ('seq<12', f'seq<{frames}', 3),
+        ('frames=12', f'frames={frames}', 2),
     )
+    if full_clip:
+        changes += (('int limit_ns = 475000000;', 'longint unsigned limit_ns = 475000000;', 1),)
+        changes += tuple((old, new, 1) for field in ('pts', 'dts') for old, new in (
+            (f"row.{field} = 64'(seq)", f'row.{field} = source_{field}[seq]'),
+            (f"result.{field} != 64'(seq)", f'result.{field} != source_{field}[seq]'),
+        ))
+        fence = '        $display("AVC_DUPLEX_FENCED sequence=%0d bytes=%0d ns=%0t",'
+        changes += ((fence, '        $display("PCM_NATIVE_CAMERA_TAG sequence=%0d pts=%0d dts=%0d",\n'
+                            '                 seq, $signed(result.pts), $signed(result.dts));\n' + fence, 1),)
+        # The full clip exceeds Verilator's capacity for a single unpacked byte array.
+        # Each simulated host DMA direction has one outstanding packet, so the host
+        # model can load its source or expected bytes just before starting that DMA.
+        changes += (
+            ('int capture_fd;', 'int capture_fd;\n    string fixture_dir;', 1),
+            ('string fixture_dir, out;', 'string out;', 1),
+            ('int fd, loaded, reads_before, posts_before;', 'int reads_before, posts_before;', 1),
+            (f'fixture_inputs [{frames}*INPUT_STRIDE]', 'fixture_inputs [INPUT_STRIDE]', 1),
+            (f'fixture_outputs [{frames}*ORACLE_STRIDE]', 'fixture_outputs [ORACLE_STRIDE]', 1),
+            ('fixture_index(download_sequence)*ORACLE_STRIDE+download_next', 'download_next', 2),
+            ('fixture_index(local_seq)*INPUT_STRIDE+', '', 2),
+            ('        upload_sequence = seq;', '''        int fd, loaded;
+        fd = $fopen($sformatf("%s/frame-%0d.prores", fixture_dir, seq), "rb");
+        if (fd == 0) $fatal(1, "failed to open source ProRes picture %0d", seq);
+        loaded = $fread(fixture_inputs, fd, 0, input_bytes[seq]);
+        $fclose(fd);
+        if (loaded != input_bytes[seq]) $fatal(1, "wrong source ProRes length for picture %0d", seq);
+        upload_sequence = seq;''', 1),
+            ('        download_sequence = seq;', '''        int fd, loaded;
+        fd = $fopen($sformatf("%s/frame-%0d.hevc", fixture_dir, seq), "rb");
+        if (fd == 0) $fatal(1, "failed to open HEVC oracle picture %0d", seq);
+        loaded = $fread(fixture_outputs, fd, 0, output_bytes[seq]);
+        $fclose(fd);
+        if (loaded != output_bytes[seq]) $fatal(1, "wrong HEVC oracle length for picture %0d", seq);
+        download_sequence = seq;''', 1),
+        )
     for anchor, replacement, count in changes:
         require(source.count(anchor) == count, f'expected {count} P4 testbench occurrences of {anchor}')
         source = source.replace(anchor, replacement)
+    if full_clip:
+        source, count = re.subn(r'        for \(int seq=0; seq<\d+; seq\+\+\) begin\n'
+                                r'            fd = \$fopen\(.*?\n        end\n(?=        repeat \(8\))',
+                                '', source, flags=re.S)
+        require(count == 1, 'expected one P4 fixture preload')
     return source
 
 
@@ -84,10 +149,11 @@ def run(args, receipt, route, *, model_sources=None, check_capture=None):
         require(source.count('COUNT = 24,') == 1, 'P1 fixture-count declaration differs')
         testbench = output / 'board_tb.sv'
         testbench.write_text(source.replace('COUNT = 24,', f"COUNT = {proof['frames']},"))
-    elif proof['frames'] == 60:
+    elif proof['frames'] != 12:
         input_stride = max(row['bytes'] for row in receipt['source_packets'])
         output_stride = max(row['bytes'] for row in route['encoded_oracles']['frames'])
-        source = expand_p4_testbench(testbench.read_text(), input_stride, output_stride)
+        source = expand_p4_testbench(testbench.read_text(), input_stride, output_stride, proof['frames'],
+                                    full_clip='source_timestamps' in proof)
         testbench = output / 'board_tb.sv'
         testbench.write_text(source)
     checked(testbench, proof['model_testbench_sha256'])
@@ -102,8 +168,8 @@ def run(args, receipt, route, *, model_sources=None, check_capture=None):
     if not args.lint:
         capture, trace = output / f'capture.{EXTENSIONS[args.route]}', output / 'replay.log'
         pacing = ['+pace-ns=31250000', '+timeout-ns=420000000'] if p1 else ['+paced32', '+timeout-ns=650000000']
-        if not p1 and proof['frames'] == 60:
-            pacing[-1] = '+timeout-ns=2025000000'
+        if not p1 and proof['frames'] != 12:
+            pacing[-1] = f"+timeout-ns={proof['frames'] * PERIOD_NS + 150_000_000}"
         HELPER['run_logged']([obj / 'Vhawkeye_pio_replay_tb', f'+fixture={fixture}', f'+capture={capture}', *pacing],
                              project, trace)
         if check_capture is None:

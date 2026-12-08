@@ -29,7 +29,7 @@ def percentile(values, fraction):
     return sorted(values)[math.ceil(fraction * len(values)) - 1]
 
 
-def score(trace, manifest, fps, seconds, playout_ns, queue_capacity, group_pictures=None):
+def score(trace, manifest, fps, seconds, playout_ns, queue_capacity, group_pictures=None, *, release_count=None):
     output_size = manifest.get("output_size", [1920, 1080])
     require(fps in REPLAY_SIZES and output_size == REPLAY_SIZES[fps] and
             seconds > 0 and playout_ns > 0 and queue_capacity > 0,
@@ -43,7 +43,10 @@ def score(trace, manifest, fps, seconds, playout_ns, queue_capacity, group_pictu
     distinct_outputs = len({frame["output_sha256"] for frame in expected})
     require(min(distinct_inputs, distinct_outputs) >= 6,
             "qualification needs at least six distinct input and output access units")
-    expected_count = fps * seconds
+    expected_count = fps * seconds if release_count is None else release_count
+    if release_count is not None:
+        require(expected_count == group_pictures and expected_count <= fps * seconds,
+                "a finite replay must offer its approved fixture exactly once")
     require(len(frames) == expected_count, f"expected {expected_count} completed frames, got {len(frames)}")
     require(expected[0].get("random_access", True) and expected[0]["keyframe"] and
             expected_count % group_pictures == 0,
@@ -116,7 +119,7 @@ def score(trace, manifest, fps, seconds, playout_ns, queue_capacity, group_pictu
     # cadence the measured span may include at most one extra release interval.
     cadence_pass = ((expected_count - 1) * NS_PER_SECOND > 30 * completion_span if fps == 32 else
                     completion_span <= seconds * NS_PER_SECOND)
-    duration_pass = seconds == 600 if fps in (32, 40) else True
+    duration_pass = release_count is None and (seconds == 600 if fps in (32, 40) else True)
     passed = (duration_pass and cadence_pass and no_growth and late == 0 and high_water <= queue_capacity and
               header["transport"] == "pcie-dma" and header["routed_timing_pass"] is True)
     return {"qualified": passed, "completed_pictures": expected_count, "scheduled_fps": fps,

@@ -96,6 +96,8 @@ On the detailed held-out mixer clip, the q116 all-intra stripe RTL passed both V
 
 The HEVC C7 board-top model matched all 60 unchanged Blackmagic inputs, both stock decoders, and the C6 transport timestamps. It sustained 31.996 modeled fps, with 40.300 ms worst release-to-host and zero deadline misses. The exact C7 fit is the next gate for a short hardware replay. [Sixty-picture C7 model](../benchmarks/hawkeye/blackmagic-lt-p4-c7-sixty.json)
 
+The full Blackmagic campaign tests all 135 original UHD ProRes packets once. The timing-qualified restricted AV1 candidate has a sealed exact software and RTL comparison for every picture, with its first six packets matched to the earlier physical capture. The full-clip verifier requires ordered PCIe DMA output, the programmed image and module identities, oracle agreement, and a restored board before the separate VMAF step. The original playback lasts 4.5045 seconds at 30000/1001. The 32 Hz hardware release test preserves the source timestamp map. [Full-clip campaign](../loadouts/hawkeye/tests/prores-lt-functional/farm-campaign.md#one-complete-blackmagic-clip) [Restricted AV1 offline oracle](../benchmarks/hawkeye/blackmagic-full135-restricted-av1-oracle.json)
+
 ## Output resolution and cadence requirements
 
 | Output | Required evidence |

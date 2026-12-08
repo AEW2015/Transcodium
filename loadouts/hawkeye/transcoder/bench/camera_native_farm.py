@@ -20,11 +20,15 @@ WIDE_AV1_PROFILE = "progressive-wide-av1"
 WIDE_AV1_FIRMWARE = "prores-lt-av1-wide-6.hwp"
 WIDE_AV1_CAPABILITIES = "0x00800002"
 WIDE_AV1_Q118_SUSTAINED = "progressive-wide-av1-q118-60"
+WIDE_AV1_Q116_FULL = "progressive-wide-av1-q116-135"
+FULL_CLIP_PICTURES = 135
+FULL_CLIP_COMMAND_SECONDS = 5
 WIDE_AV1_VARIANTS = {
     WIDE_AV1_PROFILE: (WIDE_AV1_CAPABILITIES, WIDE_AV1_FIRMWARE, "-wide"),
     "progressive-wide-av1-q118": ("0x00800003", "prores-lt-av1-q118-wide-6.hwp", "-wide-q118"),
     "progressive-wide-av1-q116": ("0x00800003", "prores-lt-av1-q116-wide-6.hwp", "-wide-q116"),
     WIDE_AV1_Q118_SUSTAINED: ("0x00800003", "prores-lt-av1-q118-wide-60.hwp", "-wide-q118"),
+    WIDE_AV1_Q116_FULL: ("0x00800003", "prores-lt-av1-q116-wide-135.hwp", "-wide-q116"),
 }
 
 
@@ -43,6 +47,7 @@ class Profile:
     artifact_limit_mib: int
     fps: int = 32
     explicit_gop_flags: bool = False
+    release_count: int | None = None
 
     @property
     def firmware_layout(self):
@@ -112,7 +117,13 @@ def capture_helper(profile, host):
         ('FIRMWARE_HEADER = Struct("<8s6I6I")', f"FIRMWARE_HEADER = Struct({layout.format!r})"),
         ('seconds in range(3, 601, 3), "duration must be a multiple of three seconds from 3 through 600"',
          f'seconds == {profile.seconds[0]}, "duration differs from the fixed camera campaign"'),
+        ("choices=range(3, 601, 3)", f"choices={profile.seconds!r}"),
     ]
+    if profile.release_count is not None:
+        changes.extend((
+            ("count = seconds * PACING_FPS", f"count = {profile.release_count}"),
+            ("count == seconds * PACING_FPS", f"count == {profile.release_count}"),
+        ))
     if profile.compact:
         changes.extend((
             ('CAPTURE_HEADER = Struct("<8sIIQQ")', 'CAPTURE_HEADER = Struct("<8sIIIIIQQII32s")'),
@@ -161,6 +172,10 @@ def package(profile, image, timing, module, output, expiry):
               "firmware_sha256": firmware_sha, "sof_sha256": digest(image), "routed_timing_pass": True,
               "routed_timing_receipt_sha256": digest(timing), "base_id": profile.allowed_base, "timing_min_ns": minima,
               "minimum_configured_read_request_bytes": host["minimum_configured_read_request_bytes"]}
+    if profile.release_count is not None:
+        require(json.loads(timing.read_text()).get("release_count") == host["release_count"] == profile.release_count,
+                "the exact release count must be bound to the timing receipt")
+        permit["release_count"] = profile.release_count
     output.mkdir()
     for origin, name in ((module, "hawkeye_native_diag.ko"), (firmware, firmware.name), (timing, "timing-receipt.json"),
                          (HERE / "farm_bar0_smoke.py", "farm_bar0_smoke.py"),

@@ -123,3 +123,28 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q116_PROFILE" "$PACKETS_SIXTY" \
   "$Q116_ORACLE_SIXTY/camera-q116-sixty.obu" "$Q116_BOARD_SIXTY" --sixty \
   --oracle-receipt "$Q116_ORACLE_SIXTY/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
+
+## One complete Blackmagic clip
+
+The full-clip profile submits the 135 original UHD ProRes LT packets once at 32 Hz. The fixed administrator command uses `--seconds 5` as its profile selector. The module and verifier require exactly 135 releases and retain the original 30000/1001 presentation timestamps in the source map.
+
+The timing-qualified restricted AV1 image can use an offline oracle made from the full decoder and scaler RTL capture and the standalone restricted encoder RTL. Its first six packets must match the previous physical campaign. The q116 and HEVC host profiles require their complete joined board-top replays and corresponding routed timing audits.
+
+```sh
+bench=loadouts/hawkeye/transcoder/bench
+tests=loadouts/hawkeye/tests/prores-lt-functional
+python3 "$tests/restricted_fullclip_oracle.py" "$FULL_SCALE_REPLAY" "$FULL_ORACLE" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$bench/prepare_full_camera_native.py" "$FULL_ORACLE/fixture" "$MODEL_PROJECT" \
+  "$FULL_ORACLE/result.json" "$PILOT_HOST" "$FULL_PROFILE" --restricted-oracle
+python3 "$bench/camera_native_campaign.py" "$FULL_PROFILE/host" prepare "$FULL_ORACLE/fixture" "$FULL_STAGING"
+```
+
+The host uploads the compressed ProRes access units and retrieves the encoded output through PCIe DMA. Each output uses a cleared host DMA buffer and must carry the expected sequence, completion marker and nonce. The driver compares the returned bytes against the offline oracle and journals the same DMA bytes. The physical verifier binds the journal to the programmed SOF, kernel module, exact firmware and restored link state.
+
+After physical verification, score the captured elementary stream against the independent 1080p reference whose samples matched the FPGA scaler. The scorer requires a complete physical PCIe journal and checks every presentation index before measuring mean VMAF, nearest-rank p05, PSNR and SSIM offline at the original cadence.
+
+```sh
+python3 "$tests/score_physical_fullclip.py" "$PHYSICAL_RECEIPT" "$DMA_ELEMENTARY_STREAM" \
+  "$FULL_SCALE_REPLAY/reference-1080p.nv12" "$FULL_QUALITY" --ffmpeg "$FFMPEG"
+```

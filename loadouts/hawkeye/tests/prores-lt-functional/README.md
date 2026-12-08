@@ -84,3 +84,15 @@ python3 loadouts/hawkeye/transcoder/av1/mode/stripe_quality/run_stripe_quality.p
   --probe-qindex 118 --luma-frequencies 22 --probe-tile-capacity 65534 --probe-packet-capacity 131072 \
   --merge-regular-normalize --compare-software --ffmpeg "$FFMPEG" --verilator "$VERILATOR"
 ```
+
+To replay the full clip through the P4 board-top RTL, use the 135-picture scaler capture to build expected PCM HEVC packets, then give the native model the original ProRes packets. The testbench compares every C2H byte and records the original camera PTS and DTS from each completion. It releases the pictures on the 32 Hz test grid and measures quality at the original 30000/1001 playback rate. The host testbench loads one packet per active DMA direction to keep simulator memory bounded.
+
+```sh
+python3 "$tests/oracles.py" "$FULL_SCALER" "$FULL_P4_FIXTURE" --hevc-full-clip
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$P4_CONTROL" "$P4_CANDIDATE/model-project" \
+  "$FULL_P4_FIXTURE" "$FULL_P4_FIXTURE" "$FULL_P4_MODEL" --full-clip --jobs 1 \
+  --quality-reference "$FULL_SCALER/reference-1080p.nv12" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+```
+
+The full-clip score uses VMAF v0.6.1, arithmetic mean, and nearest-rank p05. FFmpeg and libde265 must first decode the captured HEVC to the exact I420 reference. Keep `result.json` and `quality.json` together as simulation evidence for the matched hardware capture.

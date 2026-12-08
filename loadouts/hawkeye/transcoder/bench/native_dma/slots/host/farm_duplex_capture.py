@@ -95,7 +95,7 @@ class StderrBoard:
             self.board.log(marker, data)
 
 
-def transcript_outcome(records, bdf, extent, seconds):
+def transcript_outcome(records, bdf, extent, seconds, *, release_count=None):
     begin, finish, passed = [], [], []
     quarantined = touched = False
     for number, record in enumerate(records):
@@ -123,8 +123,9 @@ def transcript_outcome(records, bdf, extent, seconds):
             passed.append((number, int(match[1]), int(match[2])))
     safe = (not quarantined and len(finish) == 1 and finish[0][2] == 0 and
             len(begin) <= 1 and (not begin or begin[0] < finish[0][0]))
+    count = seconds * 32 if release_count is None else release_count
     exact = (safe and len(begin) == len(passed) == 1 and begin[0] < passed[0][0] < finish[0][0] and
-             finish[0][1] == 0 and passed[0][1:] == (seconds * 32, extent))
+             finish[0][1] == 0 and passed[0][1:] == (count, extent))
     return touched, safe, exact
 
 
@@ -226,7 +227,8 @@ def run(board, payload, paced, permit, firmware, seconds):
             proc = subprocess.run(command, check=False, stdout=subprocess.DEVNULL, timeout=seconds + 90, cwd="/")
             with redirect_stdout(sys.stderr):
                 records = payload.kernel_receipt(kernel.fileno())
-            touched, safe, exact = transcript_outcome(records, BDF, extent, seconds)
+            touched, safe, exact = transcript_outcome(records, BDF, extent, seconds,
+                                                      release_count=permit.get("release_count"))
             module_present = payload.MODULE_STATE.exists()
             safe_unload = safe and module_present and running_build(paced, permit)
             rejected_before_probe = proc.returncode > 0 and not module_present and not touched

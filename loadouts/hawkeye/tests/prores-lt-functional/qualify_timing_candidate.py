@@ -2,6 +2,7 @@
 """Stage and replay the original-camera P1 and P4 timing candidates."""
 
 from argparse import ArgumentParser
+from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -153,31 +154,68 @@ def verify_packed_elaboration(project, output):
     print(output)
 
 
-def sixty_camera_receipt(args):
+def camera_receipt(args):
     if args.route != "p4":
-        raise ValueError("the sixty-distinct replay is specific to P4")
+        raise ValueError("the distinct original-camera replay is specific to P4")
     packets = json.loads((args.packets / "input-manifest.json").read_text())
     oracles = json.loads((args.oracle / "result.json").read_text())
+    count = 135 if args.full_clip else 60
     if (packets["source_sha256"] != RECEIPT["source_clip_sha256"] or packets["geometry"] != [3840, 2160] or
-            oracles.get("physical_hardware") is not False or oracles["frames"] != 60 or
-            len(packets["frames"]) != 60 or len(oracles["hevc"]["frames"]) != 60):
-        raise ValueError("the sixty-picture replay requires the original P4 camera and verified scaler oracles")
+            oracles.get("physical_hardware") is not False or oracles["frames"] != count or
+            len(packets["frames"]) != count or len(oracles["hevc"]["frames"]) != count):
+        raise ValueError("the P4 replay requires the original camera packets and checked scaler oracles")
     sources = [{"bytes": row["input_bytes"], "sha256": row["input_sha256"]} for row in packets["frames"]]
     originals = [row["sha256"] for row in sources]
-    if len(set(originals)) != 60:
-        raise ValueError("the P4 source campaign must contain sixty distinct original packets")
+    if len(set(originals)) != count:
+        raise ValueError("the P4 source campaign must contain distinct original packets")
     hevc = oracles["hevc"]
     original_route = RECEIPT["routes"]["p4"]
     original_tb = BOARD["checked"](BOARD["P4_BENCH"], original_route["source_testbench_sha256"])
     testbench = BOARD["expand_p4_testbench"](original_tb.read_text(), max(row["bytes"] for row in sources),
-                                             max(row["bytes"] for row in hevc["frames"]))
+                                             max(row["bytes"] for row in hevc["frames"]), count,
+                                             full_clip=args.full_clip)
     proof = {**original_route["proof"], "scope": "sixty consecutive original camera packets through the full P4 board model",
-             "frames": 60, "distinct_source_pictures": 60, "original_packet_sha256": originals,
+             "frames": count, "distinct_source_pictures": count, "original_packet_sha256": originals,
              "submitted_packet_sha256": originals, "capture_sha256": hevc["elementary_sha256"],
              "model_testbench_sha256": sha(testbench.encode()),
              "stock_decoder_i420_sha256": dict.fromkeys(("ffmpeg", "libde265"), hevc["decoded_i420_sha256"])}
+    if args.full_clip:
+        scaler = BOARD['full_camera_scaler']()
+        timestamps = [[row[key] for key in ('pts', 'dts', 'duration')] for row in packets['frames']]
+        if (scaler['source_clip_sha256'] != packets['source_sha256'] or scaler['source_timestamps'] != timestamps or
+                scaler['source_fps'] != packets['frame_rate'] or scaler['source_time_base'] != packets['time_base'] or
+                scaler['rtl_1080p_nv12_sha256'] != oracles['capture_sha256']):
+            raise ValueError("P4 full-clip packet timestamps or scaler comparison differ from the sealed replay")
+        proof.update(scope="full original 135-picture Blackmagic clip through the P4 board-top RTL simulation",
+                     source_clip_sha256=packets['source_sha256'], source_fps=packets['frame_rate'],
+                     source_time_base=packets['time_base'], source_timestamps=timestamps,
+                     scaled_surface_sha256=oracles['capture_sha256'])
     route = {**original_route, "proof": proof, "encoded_oracles": hevc}
     return {**RECEIPT, "source_packets": sources}, route
+
+
+def score_full_camera(ffmpeg, reference, proof, capture, output):
+    scaler = BOARD['full_camera_scaler']()
+    reference_hash = scaler['reference_1080p_nv12_sha256']
+    if reference_hash != proof['scaled_surface_sha256']:
+        raise ValueError("expected the original source comparison to match the verified FPGA scaler exactly")
+    BOARD['checked'](reference, reference_hash)
+    measure = run_path(str(HERE.parent / 'score_output_quality.py'))['measure']
+    ffmpeg = BOARD['HELPER']['resolve_tool'](ffmpeg)
+    with TemporaryDirectory(prefix='p4-full-quality-', dir=output) as scratch:
+        planar = Path(scratch) / 'source-reference.i420'
+        with planar.open('wb') as stream:
+            for frame in BOARD['checked_planar_frames'](reference, proof['frames']):
+                stream.write(frame)
+        # Both independent decoders have already matched this exact raster.
+        BOARD['checked'](planar, proof['stock_decoder_i420_sha256']['ffmpeg'])
+        quality = measure(str(ffmpeg), '1080p', Fraction(proof['source_fps']), planar, planar,
+                          capture.stat().st_size)
+    (output / 'quality.json').write_text(json.dumps(quality, indent=2) + '\n')
+    return {**proof, 'source_timestamps_verified_on_completion': True,
+            'quality': {key: quality[key] for key in ('vmaf', 'vmaf_model', 'libvmaf_version',
+                                                      'elementary_bits_per_second', 'frames')},
+            'quality_receipt_sha256': sha((output / 'quality.json').read_bytes())}
 
 
 def replay(args):
@@ -202,8 +240,11 @@ def replay(args):
             points = [[int(origin) + i * BOARD["PERIOD_NS"], int(stamp)] for i, (_, stamp) in enumerate(done)]
             marker = f"HAWKEYE_PRORES_NATIVE_DUPLEX_EXACT frames={count} "
         else:
-            rows = re.findall(r"^PCM_NATIVE_PACED .*?scheduled_release_ns=(\d+) .*?host_complete_ns=(\d+)$", log, re.M)
-            points = [list(map(int, row)) for row in rows]
+            rows = re.findall(r"^PCM_NATIVE_PACED sequence=(\d+) scheduled_release_ns=(\d+) "
+                              r".*?host_complete_ns=(\d+)$", log, re.M)
+            if [int(index) for index, _, _ in rows] != list(range(count)):
+                raise ValueError("P4 replay completed pictures out of order")
+            points = [[int(release), int(completion)] for _, release, completion in rows]
             marker = f"PCM_NATIVE_PACED_PASS frames={count} "
         if len(points) != count or marker not in log:
             raise ValueError("native candidate did not complete the exact ordered replay")
@@ -232,10 +273,16 @@ def replay(args):
                 raise ValueError("the generated P4 board-top model did not elaborate the packed running address registers")
             result["elaborated_reader"] = {"source": PACKED_READER, "source_sha256": packed_hash,
                                            "instance": PACKED_INSTANCE, "address_registers": ("araddr", *registers)}
+        if args.full_clip:
+            completed_tags = [tuple(map(int, row)) for row in re.findall(
+                r'^PCM_NATIVE_CAMERA_TAG sequence=(\d+) pts=(-?\d+) dts=(-?\d+)$', log, re.M)]
+            if completed_tags != [(index, pts, dts) for index, (pts, dts, _) in enumerate(proof['source_timestamps'])]:
+                raise ValueError("P4 full-clip completion timestamps differ from the original camera timestamps")
+            result = score_full_camera(ffmpeg, args.quality_reference, result, capture, args.output)
         return result
 
     args.lint = False
-    receipt, route = sixty_camera_receipt(args) if args.sixty else (RECEIPT, RECEIPT["routes"][args.route])
+    receipt, route = camera_receipt(args) if args.sixty or args.full_clip else (RECEIPT, RECEIPT["routes"][args.route])
     BOARD["run"](args, receipt, route, model_sources=sources, check_capture=score)
     print(args.output / "result.json")
 
@@ -259,7 +306,11 @@ def main():
     test.add_argument("--ffmpeg", default="ffmpeg")
     test.add_argument("--dec265", default="dec265")
     test.add_argument("--jobs", type=int, default=2)
-    test.add_argument("--sixty", action="store_true", help="replay sixty distinct native P4 camera packets")
+    sizes = test.add_mutually_exclusive_group()
+    sizes.add_argument("--sixty", action="store_true", help="replay sixty distinct native P4 camera packets")
+    sizes.add_argument("--full-clip", action="store_true", help="replay all 135 original P4 camera packets")
+    test.add_argument("--quality-reference", type=lambda value: Path(value).resolve(),
+                      help="independent original-source 1080p NV12 reference for the full-clip score")
     verify = commands.add_parser("verify-elaboration", help="check the active P4 packed reader in the Quartus synthesis report")
     verify.add_argument("project", type=lambda value: Path(value).resolve())
     verify.add_argument("output", type=lambda value: Path(value).resolve())
@@ -268,6 +319,8 @@ def main():
         stage(args.control, args.output, args.workspace, args.fit_workspace, args.route,
               seed=args.seed, threads=args.fit_threads, aw_match_hip=args.aw_match_hip)
     elif args.action == "replay":
+        if args.full_clip and args.quality_reference is None:
+            parser.error("--full-clip requires --quality-reference")
         replay(args)
     elif args.route == "p4":
         verify_packed_elaboration(args.project, args.output)

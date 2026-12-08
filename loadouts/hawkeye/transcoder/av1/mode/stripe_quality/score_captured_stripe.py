@@ -30,7 +30,7 @@ def decoded_digest(ffmpeg, codec, encoded, expected_bytes):
     return result.hexdigest()
 
 
-def score(ffmpeg, encoded, scaler, work, count, fps):
+def score(ffmpeg, encoded, scaler, work, count, fps, *, container="obu", decoder="libdav1d"):
     canonical = run_path(str(HAWKEYE / "tests/score_output_quality.py"))
     distribution, frame_stats = canonical["distribution"], canonical["frame_stats"]
     timebase = f"settb={fps.denominator}/{fps.numerator},setpts=N"
@@ -40,7 +40,7 @@ def score(ffmpeg, encoded, scaler, work, count, fps):
              "[c][f]libvmaf=log_fmt=json:log_path=vmaf.json:model=version=vmaf_v0.6.1:"
              "n_threads=1:shortest=1:repeatlast=0[v]")
     command = [ffmpeg, "-nostdin", "-hide_banner", "-v", "error", "-xerror", "-filter_complex_threads", "1",
-               "-threads", "1", "-f", "obu", "-c:v", "libdav1d", "-i", encoded,
+               "-threads", "1", "-f", container, "-c:v", decoder, "-i", encoded,
                "-f", "rawvideo", "-video_size", "1920x1080", "-framerate", str(fps), "-pixel_format", "nv12", "-i", scaler,
                "-filter_complex", graph, "-map", "[p]", "-map", "[s]", "-map", "[v]",
                "-enc_time_base", "filter", "-fps_mode", "passthrough", "-frames:v", str(count), "-f", "null", "-"]

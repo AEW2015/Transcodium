@@ -2,6 +2,7 @@
 """Replay original Blackmagic ProRes packets with the paired 128 KiB P1 AV1 profile."""
 
 import argparse
+from itertools import accumulate
 import json
 from pathlib import Path
 from runpy import run_path
@@ -56,10 +57,73 @@ def q116_sixty_fixture(profile, packets, receipt_path):
     return inputs, timestamps
 
 
-def sixty_bench(testbench, inputs):
+def checked_full_clip(profile, packets, camera_obu):
+    quality_path = HERE / "p1-q116-blackmagic-all135-quality.json"
+    quality = json.loads(quality_path.read_text())
+    scaler_path = HAWKEYE.parents[1] / quality["original_scaler_receipt"]
+    opening = json.loads((HERE / "p1-q116-sixty-oracle.json").read_text())
+    sources = profile["source_identity"]
+    if (profile["base_id"] != opening["eligible_p1_base_id"] or sha(canonical(sources)) != profile["base_id"]
+            or sources["parent"] != sixty.TRANSPORT_BASE or sources["codec_profile"]["qindex"] != 116
+            or digest(scaler_path) != quality["original_scaler_receipt_sha256"]):
+        raise ValueError("the full clip requires the paired q116 deck and exact scaler proof")
+
+    scaler = json.loads(scaler_path.read_text())
+    manifest_path = packets / "fixture.json"
+    packet_path = packets / "input.prores"
+    manifest = json.loads(manifest_path.read_text())
+    timestamps = scaler["source_timestamps"]
+    rows = manifest["frames"]
+    lengths = [row["bytes"] for row in rows]
+    offsets = list(accumulate([0, *lengths]))
+    packet_hashes = [row["packet_sha256"] for row in rows]
+    if (len(rows) != scaler["frames"] or len(set(packet_hashes)) != len(rows)
+            or [row["frame"] for row in rows] != list(range(len(rows)))
+            or not all(0 < size <= 4_194_304 for size in lengths)
+            or [row["offset"] for row in rows] != offsets[:-1] or offsets[-1] != packet_path.stat().st_size
+            or digest(manifest_path) != scaler["original_fixture_sha256"]
+            or digest(packet_path) != manifest["demuxed_packet_sha256"]):
+        raise ValueError("the original compressed fixture differs from the full-clip scaler replay")
+    if (manifest["demuxed_packet_sha256"] != scaler["source_camera_packet_sha256"]
+            or manifest["clip_sha256"] != scaler["source_clip_sha256"] or scaler["source_clip_sha256"] != sixty.SOURCE_CLIP_SHA
+            or packet_hashes[:sixty.COUNT] != opening["submitted_prores_packet_sha256"]
+            or timestamps != [[index * 1001, index * 1001, 1001] for index in range(len(rows))]
+            or scaler["source_time_base"] != "1/30000" or scaler["source_fps"] != "30000/1001"):
+        raise ValueError("the full clip must preserve every original compressed packet and timestamp")
+    if (quality["source_sha256"] != scaler["rtl_1080p_nv12_sha256"]
+            or quality["original_clip_sha256"] != scaler["source_clip_sha256"]
+            or quality["qindex"] != 116 or quality["retired_frames"] != len(rows)
+            or len(quality["packets"]) != len(rows) or quality["distinct_source_pictures"] != len(rows)
+            or quality["physical_hardware"] is not False or digest(camera_obu) != quality["encoded_sha256"]):
+        raise ValueError("the AV1 oracle differs from the exact full-clip quality capture")
+    decoders = quality["stock_decoded_i420_sha256"]
+    if set(decoders) != {"libaom-av1", "libdav1d"} or len(set(decoders.values())) != 1:
+        raise ValueError("the full-clip AV1 oracle must agree in both stock decoders")
+    output_lengths = [row["bytes"] for row in quality["packets"]]
+    frames = camera_packets(camera_obu.read_bytes(), output_lengths, count=len(rows))
+    if frames[:sixty.COUNT] != opening["encoded_oracle_packets"] or not all(0 < n <= CAPACITY for n in output_lengths):
+        raise ValueError("the whole-clip AV1 oracle must reproduce the pinned opening sixty packets")
+    return rows, frames, timestamps, {
+        "source_clip_sha256": scaler["source_clip_sha256"],
+        "submitted_packet_sha256": packet_hashes,
+        "compressed_input_sha256": manifest["demuxed_packet_sha256"],
+        "input_manifest_sha256": digest(manifest_path),
+        "source_time_base": scaler["source_time_base"],
+        "source_frame_rate": scaler["source_fps"],
+        "expected_hd_nv12_sha256": scaler["rtl_1080p_nv12_sha256"],
+        "capture_sha256": quality["encoded_sha256"],
+        "stock_decoder_i420_sha256": decoders,
+        "quality_receipt_sha256": digest(quality_path),
+        "quality_reference": "verified 1080p scaler raster",
+        "vmaf_model": quality["vmaf_model"],
+        "vmaf": {key: quality["vmaf"][key] for key in ("mean", "p05", "minimum")},
+    }
+
+
+def paced_bench(testbench, inputs):
     stride = (max(row["bytes"] for row in inputs) + 255) // 256 * 256
     testbench = replace(testbench, "COUNT = 6, INPUT_STRIDE = 4194304,",
-                        f"COUNT = {sixty.COUNT}, INPUT_STRIDE = {stride},")
+                        f"COUNT = {len(inputs)}, INPUT_STRIDE = {stride},")
     testbench = replace(testbench, "row.pts = 64'(seq);", "row.pts = fixture_pts[seq];")
     testbench = replace(testbench, "row.dts = 64'(seq);", "row.dts = fixture_dts[seq];")
     return replace(testbench, "result.pts != 64'(seq) || result.dts != 64'(seq)",
@@ -74,6 +138,27 @@ def fixture_timestamps(timestamps):
     return "\n".join(lines) + "\n"
 
 
+def stage_full_clip(testbench, output, packets, camera_obu, inputs, outputs):
+    fixture = output / "fixture"
+    fixture.mkdir(parents=True, mode=0o700)
+    (fixture / "input.prores").symlink_to(packets / "input.prores")
+    (fixture / "expected.obu").symlink_to(camera_obu)
+    lines = []
+    for field, name, rows in (("input", "input.prores", inputs), ("output", "expected.obu", outputs)):
+        lengths = [row["bytes"] for row in rows]
+        for signal, values in (("bytes", lengths), ("offsets", list(accumulate([0, *lengths]))[:-1])):
+            numbers = ", ".join(map(str, values))
+            lines.append(f"localparam int {field}_{signal} [{len(rows)}] = '{{{numbers}}};")
+        suffix = "prores" if field == "input" else "obu"
+        testbench = replace(testbench, f'$sformatf("%s/frame-%0d.{suffix}",fixture_dir,seq)',
+                            f'$sformatf("%s/{name}",fixture_dir)')
+        testbench = replace(testbench, f"            loaded = $fread(fixture_{field}s,",
+                            f"            if ($fseek(fd, {field}_offsets[seq], 0) != 0)\n"
+                            f'                $fatal(1, "failed to seek fixture {field} %d", seq);\n'
+                            f"            loaded = $fread(fixture_{field}s,")
+    return fixture, "\n".join(lines) + "\n", testbench
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("wide_profile", "packets", "camera_obu", "output"):
@@ -81,7 +166,9 @@ def main():
     parser.add_argument("--verilator", default="verilator")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--oracle-receipt", type=lambda value: Path(value).resolve(), help="source-pinned oracle for the staged quantizer")
-    parser.add_argument("--sixty", action="store_true", help="replay the pinned sixty original Blackmagic pictures")
+    clips = parser.add_mutually_exclusive_group()
+    clips.add_argument("--sixty", action="store_true", help="replay the pinned sixty original Blackmagic pictures")
+    clips.add_argument("--full-clip", action="store_true", help="replay all original Blackmagic pictures with the paired q116 deck")
     execution = parser.add_mutually_exclusive_group()
     execution.add_argument("--prepare-only", action="store_true")
     execution.add_argument("--lint-only", action="store_true")
@@ -105,9 +192,9 @@ def main():
     if (proof["base_id"] != manifest["base_id"] or sources["packet_capacity_bytes"] != CAPACITY or
             wide_caps not in (WIDE_CAPS, PROGRESSIVE_WIDE_CAPS, Q118_CAPS)):
         raise ValueError("the staged model does not match the paired wide profile")
-    if args.sixty and (wide_caps != Q118_CAPS
+    if (args.sixty or args.full_clip) and (wide_caps != Q118_CAPS
                        or proof["candidate_preparation_sha256"] != manifest["preparation_sha256"]["model-project"]):
-        raise ValueError("the sixty-picture model requires a verified paired q116 or q118 deck")
+        raise ValueError("the paced clip model requires a verified paired q116 or q118 deck")
     progressive = wide_caps in (PROGRESSIVE_WIDE_CAPS, Q118_CAPS)
     testbench = replace(testbench, "OUTPUT_STRIDE = 65536;", f"OUTPUT_STRIDE = {CAPACITY};")
     testbench = replace(testbench, "row.output_capacity = 65536;", f"row.output_capacity = {CAPACITY};")
@@ -125,11 +212,23 @@ def main():
                  c2h_read_only_caps=f"0x{wide_caps:08x}", h2c_request_bytes=256 if progressive else 128)
     board = native["BOARD"]
     oracle = args.output / "oracle"
-    oracle.mkdir(parents=True, mode=0o700)
     packet_sizes = None
     camera_input = native["ORIGINAL"]
     timestamps = None
-    if wide_caps == Q118_CAPS:
+    if args.full_clip:
+        if args.oracle_receipt is not None:
+            raise ValueError("the full clip uses the repository's pinned q116 quality receipt")
+        inputs, frames, timestamps, full_proof = checked_full_clip(manifest, args.packets, args.camera_obu)
+        testbench = paced_bench(testbench, inputs)
+        fixture, header, testbench = stage_full_clip(testbench, args.output, args.packets, args.camera_obu, inputs, frames)
+        packet_sizes = [row["bytes"] for row in frames]
+        proof.update(full_proof, scope="Full original Blackmagic clip through the paired q116 native board RTL model",
+                     frames=len(inputs), distinct_source_pictures=len(inputs),
+                     model_testbench_sha256=sha(testbench.encode()), codec_profile=sources["codec_profile"],
+                     release_hz=1_000_000_000 // board["PERIOD_NS"], source_timestamps=timestamps)
+    else:
+        oracle.mkdir(parents=True, mode=0o700)
+    if wide_caps == Q118_CAPS and not args.full_clip:
         if args.oracle_receipt is None or (not args.sixty and digest(args.oracle_receipt) != sources["oracle_receipt_sha256"]):
             raise ValueError("the tuned wide replay requires the staged oracle receipt")
         receipt = json.loads(args.oracle_receipt.read_text())
@@ -141,7 +240,7 @@ def main():
                 inputs, timestamps = q116_sixty_fixture(manifest, args.packets, args.oracle_receipt)
             else:
                 inputs, timestamps = sixty_fixture(manifest, args.packets, receipt)
-            testbench = sixty_bench(testbench, inputs)
+            testbench = paced_bench(testbench, inputs)
             camera_input = {**camera_input, "source_packets": inputs}
         frames = receipt["encoded_oracle_packets"]
         packet_sizes = [frame["bytes"] for frame in frames]
@@ -165,9 +264,10 @@ def main():
                          model_testbench_sha256=sha(testbench.encode()), expected_hd_nv12_sha256=sixty.SCALER_CAPTURE_SHA,
                          source_time_base=receipt["source_time_base"], source_frame_rate=receipt["fps"], source_timestamps=timestamps,
                          input_manifest_sha256=sixty.INPUT_MANIFEST_SHA, campaign_oracle_sha256=digest(args.oracle_receipt))
-    else:
+    elif not args.full_clip:
         native["split_oracle"](args.camera_obu, oracle)
-    fixture, header = board["stage"](camera_input, route, args.packets, oracle, args.output)
+    if not args.full_clip:
+        fixture, header = board["stage"](camera_input, route, args.packets, oracle, args.output)
     if timestamps is not None:
         header += fixture_timestamps(timestamps)
     (args.output / "fixed_hevc_fixture.svh").write_text(header)
@@ -190,7 +290,8 @@ def main():
     if args.lint_only:
         return
     capture, trace = args.output / "capture.obu", args.output / "replay.log"
-    watchdog_ns = 2_100_000_000 if args.sixty else 420_000_000
+    watchdog_ns = ((proof["frames"] + 7) * board["PERIOD_NS"] if args.full_clip
+                   else 2_100_000_000 if args.sixty else 420_000_000)
     helper["run_logged"]([obj / "Vhawkeye_pio_replay_tb", f"+fixture={fixture}", f"+capture={capture}",
                           "+pace-ns=31250000", f"+timeout-ns={watchdog_ns}"], project, trace)
     result = native["score"](proof, trace, capture, args.ffmpeg, None, packet_sizes=packet_sizes)
