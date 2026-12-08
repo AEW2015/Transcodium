@@ -211,3 +211,5 @@ python3 "$p4/stage_write_admission.py" compare "$NEXT_CANDIDATE" "$P1_DONOR_BRID
 python3 "$p4/stage_write_admission.py" stage "$NEXT_CANDIDATE" "$P1_DONOR_BRIDGE" \
   "$ADMISSION_CANDIDATE" "$ADMISSION_DIRECTED/result.json"
 ```
+
+The combined 60-picture model matched the previous HEVC stream byte-for-byte at the same 32 Hz release times and both independent decoders agreed. The model delivered 31.996 fps with 40.301 ms worst release-to-host and zero 50 ms misses. The worst release-to-host time rose by 1.080 ms. The 600-second driver built against the farm kernel. The fit and physical replay remain open. [60-picture replay](write-admission-sixty-native-replay.json) [Farm driver](write-admission-farm-600.json)
