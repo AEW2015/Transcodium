@@ -43,6 +43,8 @@ python3 verify_pb_mb_type.py "$SONY_FIXTURE" "$SCRATCH/sony-skip/vectors.txt" \
 
 ## I-slice macroblock type
 
+The [Sony intra-slice scheduler](slice/README.md) sequences these macroblock transactions in raster order, retains CABAC state between macroblocks, and sends the contextless termination command after each retirement. Its source-header replay verifies all 232 original I-slice ranges with modeled termination replies. The arithmetic sentinel separately verifies real zero and one termination bins.
+
 `avc_cabac_i_mb_type.sv` decodes the I-slice `mb_type` from the neighbor-selected first CABAC context, the I_PCM termination bin and the I16×16 suffix. I_NxN returns type 0, I16×16 returns types 1–24 with its prediction mode and coded-block pattern, and I_PCM returns type 25. For I_NxN, the parser also decodes `transform_size_8x8_flag` when enabled by the PPS. Each context-coded decision's state update must transfer before the next bin is requested. I_PCM hands the caller control at the PCM sample boundary. [ITU-T H.264 Table 7-11](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-H.264-202108-S%21%21PDF-E&lang=e&type=items#page=122)
 
 The joined Verilator replay matched 232 first macroblocks from the original Sony I slices. Stock FFmpeg independently classified 143 as I16×16 and 89 as I_NxN. An arithmetic oracle checked the normalized types, the 89 8×8 transform flags, CABAC bits consumed, final range and final offset. The joined replay covers both prefetched bits and continuation transfers. Directed testing exercised all 26 types and both optional transform flag outcomes over all neighbor input combinations, plus a rejected arithmetic response. [I-slice replay receipt](i-mb-type-result.json)
