@@ -226,3 +226,11 @@ python3 "$tests/qualify_timing_candidate.py" p4 replay "$P4_CONTROL" "$P4_RESPON
   "$PACKETS_60" "$ORACLE_60" "$FRESH_MODEL" --sixty --jobs 1 \
   --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
 ```
+
+The exact C6 model matched all 60 unchanged camera inputs and both stock
+decoders at 31.996 fps, with 40.300 ms maximum latency and zero misses. The farm
+built the exact three- and 600-second modules. The latter firmware passed all
+19,200 scheduler releases and rejected all nine injected faults.
+[60-picture replay](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-response-cut-sixty.json)
+[600-second module](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-response-cut-farm-600.json)
+[600-second scheduler checks](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-response-cut-scheduler.json)

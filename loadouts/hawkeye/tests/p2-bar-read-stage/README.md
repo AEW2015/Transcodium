@@ -32,3 +32,29 @@ The fit recipe verifies the full source QSF and generated asset digests before r
 - Check the actual BAR0 address ranges, holes, alignment, byte enables and status snapshot ordering. A following posted write can execute on the edge that the older read captures its data. Check that its new value becomes visible to the subsequent read. Check config loss and reset while each stage holds a request or completion. Check completion stability and re-arbitration with scatter and native read/write TLPs stalled mid-packet.
 - Run the 24-picture native model with the existing two decoder oracles. Compare encoded bytes, tag/order, fence and retirement, malformed completion quarantine, and the 50 ms deadline. Report BAR request-to-completion cycle deltas and measured cadence for the new scheduling path.
 - Fit the joined candidate and report four-corner setup and hold from the raw RX capture to the read-stage registers and from the read-stage registers to every completion bit. The PCIe direct-input audit should also include the vendor speed captures and the application endpoints that regressed in ac8c2b63.
+
+## Exact farm host preparation
+
+The host preparation checks the joined 24-picture model and confirms that the
+fixed firmware contains the same encoded AV1 bytes in order. The pinned host
+sources compiled against the farm kernel. The scheduler mock accepted all
+19,200 releases and blocked nine injected faults. [Host and scheduler receipt](joined-host-build-result.json)
+
+```sh
+python3 "$reader/stage_joined.py" host-build "$P2_FIT" "$P2_REPLAY" "$P2_FIRMWARE" "$P2_HOST"
+make -C "$KERNEL_BUILD" M="$P2_HOST" modules
+```
+
+From the routed fit directory, run `audit_read_stage.tcl` and
+`audit_native_hip_setup.tcl` with the project name and separate report
+folders. The farm packager checks both audits, the image, the TimeQuest
+summary, and the module receipt before it creates the fixed administrator
+bundle. Use a fresh stage for each duration. First run the three-second
+profile, verify output and restoration, then run the 600-second profile.
+
+```sh
+python3 "$reader/run_farm.py" "$P2_HOST" stage-admin "$P2_FIT" "$BAR_AUDIT" "$HIP_AUDIT" \
+  "$P2_MODULE" "$P2_MODULE_RECEIPT" "$P2_STAGE" --seconds "$SECONDS_TO_TEST" --expiry "$UTC_CUTOFF"
+python3 "$reader/run_farm.py" "$P2_HOST" run "$P2_SOF" "$P2_FIXTURE" "$P2_STAGE" "$RESULT" "$LAB" \
+  --seconds "$SECONDS_TO_TEST"
+```

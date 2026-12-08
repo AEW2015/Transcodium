@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import shlex
 import shutil
+from struct import unpack_from
 import sys
 
 from stage_leaf import replace, stage_read_address
@@ -177,6 +178,48 @@ def stage_fit(staged, workspace, output):
     (output / "preparation.json").write_text(json_text(evidence))
 
 
+def stage_host(fit, model, firmware, output):
+    checked = json.loads((HERE / "joined-model-result.json").read_text())
+    fit_plan = replay.checked(fit / "preparation.json", checked["fit_preparation_sha256"])
+    model_report = replay.checked(model / "result.json", checked["model_result_sha256"])
+    report = json.loads(model_report.read_text())
+    if (report != checked["model_result"] or report["base_id"] != checked["base_id"]
+            or report["pictures"] != replay.COUNT or report["misses_50ms"] != 0
+            or report["preparation_sha256"] != checked["model_preparation_sha256"]):
+        raise ValueError("the joined P2 model is not the checked exact replay")
+    pins = HERE.parents[1] / "transcoder/bench/native_dma/profiles"
+    profile = json.loads((pins / "profiles.json").read_text())["p2-module"]
+    snapshot = json.loads((pins / profile["provenance"]["path"]).read_text())
+    if (report["fixture_manifest_sha256"] != snapshot["manifest_sha256"] or snapshot["group"] != replay.COUNT
+            or firmware.name != Path(snapshot["firmware"]).name):
+        raise ValueError("the joined model and kernel fixture describe different source pictures")
+    blob = replay.checked(firmware, profile["firmware_sha256"][firmware.name]).read_bytes()
+    count = replay.COUNT
+    lengths = unpack_from(f"<{count * 2}I", blob, 8)
+    cursor, encoded = 8 + count * 8, bytearray()
+    for input_bytes, output_bytes in zip(lengths[:count], lengths[count:], strict=True):
+        cursor += input_bytes
+        encoded.extend(blob[cursor:cursor + output_bytes])
+        cursor += output_bytes
+    if (blob[:8] != b"HWPFX001" or cursor != len(blob)
+            or encoded != replay.checked(model / "capture.obu", report["capture_sha256"]).read_bytes()):
+        raise ValueError("the kernel fixture output differs from the checked P2 model bytes")
+    prepare = replay.run_path(str(pins / "prepare.py"))
+    prepare["prepare"](profile, output, firmware)
+    binding = {"scope": "Joined P2 source and exact fixture for farm-kernel compilation",
+               "base_id": report["base_id"], "model_result_sha256": replay.digest(model_report),
+               "fit_preparation_sha256": replay.digest(fit_plan), "fixture_manifest_sha256": snapshot["manifest_sha256"],
+               "firmware": firmware.name, "firmware_sha256": replay.digest(firmware),
+               "model_capture_sha256": report["capture_sha256"], "distinct_source_pictures": count,
+               "durations_supported_by_driver_seconds": [3, 600], "release_hz": 32,
+               "minimum_configured_read_request_bytes": json.loads(fit_plan.read_text()).get(
+                   "minimum_configured_read_request_bytes", 128),
+               "sources": dict(snapshot["sources"]), "hardware_run": False, "routed_timing_pass": False,
+               "snapshot_sha256": profile["provenance"]["sha256"]}
+    (output / "host-source.json").write_text(json_text(binding))
+    print(output / "host-source.json")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -191,11 +234,16 @@ def main():
         run.add_argument(name, type=Path)
     run.add_argument("--ffmpeg", default="ffmpeg")
     run.add_argument("--verilator", default="verilator")
+    host = commands.add_parser("host-build")
+    for name in ("fit", "model", "firmware", "output"):
+        host.add_argument(name, type=Path)
     args = parser.parse_args()
     if args.command == "stage":
         stage(args.parent.resolve(), args.output.resolve())
     elif args.command == "fit-project":
         stage_fit(args.staged.resolve(), args.workspace.resolve(), args.output.resolve())
+    elif args.command == "host-build":
+        stage_host(args.fit.resolve(), args.model.resolve(), args.firmware.resolve(), args.output.resolve())
     else:
         verify(args.staged.resolve(), args.fixture.resolve(), args.output.resolve(), args.ffmpeg, args.verilator)
 

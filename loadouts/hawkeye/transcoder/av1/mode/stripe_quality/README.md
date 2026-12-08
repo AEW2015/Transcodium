@@ -86,6 +86,19 @@ python3 "$stripe/score_software_av1_reference.py" "$SCALER_NV12" \
   --archived-obu-sha256 d96ec9c1b1f745275e2d91ccf280ec1ba8dd22a3cd4f002024f39e44d53d3a5c
 ```
 
+The q116 profile keeps the 23×23 luma window and the faster regular interval writer. On the same 21 mixer pictures, it gains **0.123884 mean VMAF** over q117, including gains of **0.129** and **0.189** on the two six-picture windows with the lowest q117 means. The trial also includes the q117 peak packet and worst modeled cycle count. The q116 peak packet was **84,440 bytes**, peak tile scratch was **58,997/26,441 bytes**, and worst stripe service was **3,894,339 cycles / 32.098 modeled fps**. Applying the matched-window change to the full q117 result estimates **90.104 mean VMAF**. The 300-picture q116 gate requires its own score. [q116 paired-window receipt](q116-hard-window-result.json)
+
+```sh
+python3 "$stripe/probe_stripe_quality_windows.py" prepare "$SCALER_NV12" "$Q117_CAPTURE" \
+  "$stripe/held-out-q117-luma23-300-result.json" "$Q117_HARD_WINDOWS" --hardest --ffmpeg "$FFMPEG"
+python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$Q116_PROFILE" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --probe-qindex 116 --luma-frequencies 23 \
+  --merge-regular-normalize
+python3 "$stripe/probe_stripe_quality_windows.py" replay \
+  "$Q116_PROFILE/av1_camera_bank_a_packet_tb-obj/Vav1_camera_bank_a_packet_tb" \
+  "$Q116_PROFILE/result.json" "$Q117_HARD_WINDOWS" "$Q116_HARD_WINDOWS" --ffmpeg "$FFMPEG"
+```
+
 ```sh
 stripe=loadouts/hawkeye/transcoder/av1/mode/stripe_quality
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_CONTROL" \
@@ -220,7 +233,13 @@ The selected q117 candidate maps four quantizer sites and the 23×23 luma retent
 
 ```sh
 python3 "$stripe/stage_p1_q117_rtl.py" "$Q118_TRANSPORT_PROFILE" "$Q117_PROFILE/result.json" "$Q117_RTL_STAGE"
+python3 "$stripe/stage_p1_q117_rtl.py" "$Q118_TRANSPORT_PROFILE" "$Q116_PROFILE/result.json" "$Q116_RTL_STAGE" --qindex 116
 ```
+
+The q116 overlay uses the same 23×23 luma and 10×10 chroma windows and the
+measured short q116 probe. Its three standalone modules match the scored model
+byte for byte. The integrated frame module retains the c011 coordinates and
+wide packet interface. [q116 source mapping](p1-q116-c011-source-mapping.json)
 
 For an existing standalone stripe capture, `score_captured_stripe.py` streams both decoder checks and scores the fenced packets directly against the NV12 reference. It records per-frame VMAF, luma and chroma PSNR and SSIM without writing full-size raw decodes. Its fifth percentile uses nearest rank, matching the branch's board quality scorer. The earlier standalone one- and 16-picture receipts use linear interpolation.
 
