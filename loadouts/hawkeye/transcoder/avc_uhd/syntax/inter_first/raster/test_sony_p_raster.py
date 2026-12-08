@@ -48,7 +48,7 @@ def stock_macroblock(surface, address):
                     for row in range(size))
 
 
-def source_cases(log, surface, count, *, start=0):
+def source_cases(log, surface, count, *, start=0, terminating_address=None):
     text = log.read_text()
     stages, levels, context_updates, motions, pixels, _ = SPLIT.read_probe(log)
     modes = {int(address): kind for address, kind in re.findall(r"HAWKEYE_P_ROW_TYPE (\d+) (\S+)", text)}
@@ -61,7 +61,8 @@ def source_cases(log, surface, count, *, start=0):
         name = modes.get(address, "P_Skip")
         skip = stages[3, address, "skip"]
         end = stages[3, address, "terminate"]
-        BASE.require(bool(skip[3]) == (name == "P_Skip") and end[3] == 0, "unexpected source P_Skip or early slice end")
+        BASE.require(bool(skip[3]) == (name == "P_Skip") and bool(end[3]) == (address == terminating_address),
+                     "unexpected source P_Skip or slice termination")
         if name == "P_Skip":
             ref, mv_x, mv_y, qp = skip_resolved[address]
             BASE.require(ref == 0 and not context_updates[3, address], "P_Skip reference or MVD syntax differs")

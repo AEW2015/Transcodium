@@ -71,16 +71,18 @@ def native_proof(project):
     return {**original, "proof": proof, "encoded_oracles": {"frames": packets}}, testbench
 
 
-def score(proof, trace, capture, ffmpeg, dec265):
+def score(proof, trace, capture, ffmpeg, dec265, *, packet_sizes=None):
     BOARD["checked"](capture, proof["capture_sha256"])
     log = trace.read_text()
     origin, = re.findall(r"^PRORES_DUPLEX_RELEASE_START ns=(\d+)$", log, re.M)
     completions = re.findall(r"^PRORES_DUPLEX_NATIVE_EXACT sequence=(\d+) bytes=(\d+) ns=(\d+)$", log, re.M)
     phases = re.findall(r"^PRORES_PHASE (\S+) slot=(\d+) ns=(\d+)$", log, re.M)
+    if packet_sizes is None:
+        packet_sizes = [row["packet_bytes"] for row in STRIPE["frames"]]
     if ([int(index) for index, _, _ in completions] != list(range(6)) or
-            [int(size) for _, size, _ in completions] != [row["packet_bytes"] for row in STRIPE["frames"]] or
+            [int(size) for _, size, _ in completions] != packet_sizes or
             "HAWKEYE_PRORES_NATIVE_DUPLEX_EXACT frames=6 " not in log):
-        raise ValueError("the P1 model failed to retire all six original q120 pictures in order")
+        raise ValueError("the P1 model failed to retire all six original pictures in order")
     points = [[int(origin) + i * BOARD["PERIOD_NS"], int(stamp)] for i, (_, _, stamp) in enumerate(completions)]
     latency = [completion - release for release, completion in points]
     if any(value < 0 for value in latency) or any(a[1] >= b[1] for a, b in zip(points, points[1:])):

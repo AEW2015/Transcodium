@@ -25,8 +25,8 @@ def prepare(profile, source_fixture, model_receipt, output):
     model_deck = profile / "model-project"
     require(verify(model_deck, "p1") == base, "the wide fit and model decks differ")
 
-    result = read(model_receipt)
-    result = result.get("progressive_board_model", result)
+    receipt = read(model_receipt)
+    result = receipt.get("progressive_board_model", receipt.get("p1_board_model", receipt))
     linux = profile / "linux-module"
     staged_host = read(linux / "host-source.json")
     identity = staged_host["source_identity"]
