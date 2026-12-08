@@ -6,7 +6,12 @@ The second VCL uses 8,197 original CABAC bytes. Its positive terminate at MB7919
 
 The replay writes accepted Y, Cb and Cr samples for both slices as a 3840×528 I420 strip. It compares the entire strip to the stock-matched first slice and an independent stock FFmpeg decode of the second. Inter reference pixels come from the pinned AU0 RTL capture. Co-located AU3 motion comes from the instrumented source decode.
 
-The zero-gap run matched all 3,041,280 I420 bytes across 7,920 macroblocks. The second slice provided 2,042 matching raster Direct candidate records, including eight above-left fallbacks, and issued 28,263,616 scalar reference sample reads. The two joined slices ran in 114,382,960 model cycles, with 60,242,235 cycles after the first slice. [RTL replay receipt](sony-b-au4-vcl-restart-rtl.json)
+Both schedules matched all 3,041,280 I420 bytes across 7,920 macroblocks. The second slice provided 2,042 matching raster Direct candidate records, including eight above-left fallbacks, and issued 28,263,616 scalar reference sample reads in each schedule. The three-cycle schedule stalled headers, coefficients, terminate events and reconstructed pixels. [RTL replay receipt](sony-b-au4-vcl-restart-rtl.json)
+
+| Stall schedule | Joined model cycles | Model cycles after the first VCL |
+| --- | ---: | ---: |
+| Zero gaps | 114,382,960 | 60,242,235 |
+| Three-cycle gaps | 272,690,014 | 143,795,768 |
 
 ## Reproduce
 

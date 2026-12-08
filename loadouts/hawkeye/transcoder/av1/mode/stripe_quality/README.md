@@ -86,7 +86,11 @@ python3 "$stripe/score_software_av1_reference.py" "$SCALER_NV12" \
   --archived-obu-sha256 d96ec9c1b1f745275e2d91ccf280ec1ba8dd22a3cd4f002024f39e44d53d3a5c
 ```
 
-The q116 profile keeps the 23×23 luma window and the faster regular interval writer. On the same 21 mixer pictures, it gains **0.123884 mean VMAF** over q117, including gains of **0.129** and **0.189** on the two six-picture windows with the lowest q117 means. The trial also includes the q117 peak packet and worst modeled cycle count. The q116 peak packet was **84,440 bytes**, peak tile scratch was **58,997/26,441 bytes**, and worst stripe service was **3,894,339 cycles / 32.098 modeled fps**. Applying the matched-window change to the full q117 result estimates **90.104 mean VMAF**. The 300-picture q116 gate requires its own score. [q116 paired-window receipt](q116-hard-window-result.json)
+The q116 profile keeps the 23×23 luma window and the faster regular interval writer. On the same 21 mixer pictures, it gains **0.123884 mean VMAF** over q117, including gains of **0.129** and **0.189** on the two six-picture windows with the lowest q117 means. The trial also includes the q117 peak packet and worst modeled cycle count. The q116 peak packet was **84,440 bytes**, peak tile scratch was **58,997/26,441 bytes**, and worst stripe service was **3,894,339 cycles / 32.098 modeled fps**. [q116 paired-window receipt](q116-hard-window-result.json)
+
+Over the **300 distinct mixer pictures in 10.010 seconds**, q116 reached **90.139268 mean and 89.151947 nearest-rank p05 VMAF**, clearing both quality floors on this clip. Both stock decoders produced identical output. Delivery was **19.972 Mb/s**, pooled PSNR was **35.745/47.482/42.774 dB** for Y/Cb/Cr and mean SSIM was **0.968833**. The slowest frame took **3,894,339 modeled cycles / 32.098 fps** at 125 MHz, leaving **11,911 cycles** inside the 32 Hz interval. The complete packet peaked at **84,460 bytes**, with peak left/right tile scratch of **58,997/26,687 bytes**. [q116 mixer quality and cycle receipt](held-out-q116-luma23-300-result.json)
+
+The one-thread, all-intra libaom reference delivered **19.983 Mb/s**, within **0.057%** of the q116 capture. It scored **96.911255 mean and 96.799506 p05 VMAF**, pooled Y/Cb/Cr PSNR of **53.775/55.338/55.635 dB** and mean SSIM of **0.998492** with matching stock decodes. [q116 rate-matched software comparison](held-out-q116-luma23-software-result.json)
 
 ```sh
 python3 "$stripe/probe_stripe_quality_windows.py" prepare "$SCALER_NV12" "$Q117_CAPTURE" \
@@ -97,6 +101,36 @@ python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$Q116_PROFILE" \
 python3 "$stripe/probe_stripe_quality_windows.py" replay \
   "$Q116_PROFILE/av1_camera_bank_a_packet_tb-obj/Vav1_camera_bank_a_packet_tb" \
   "$Q116_PROFILE/result.json" "$Q117_HARD_WINDOWS" "$Q116_HARD_WINDOWS" --ffmpeg "$FFMPEG"
+```
+
+The two-worker q116 replay uses the archived executable and probe receipt because the Verilator binary embeds its source paths. At the picture 150 boundary, the cold-start replay and continuous control produced identical packet bytes, cycle counters and tile traces for pictures 150 and 151. The split preserves both the two-slot address phase and the five-frame DDR jitter phase. [Phase-boundary receipt](q116-shard-boundary-result.json)
+
+```sh
+python3 "$stripe/replay_q116_shards.py" "$SCALER_NV12" \
+  "$Q116_ARCHIVED_PROFILE/av1_camera_bank_a_packet_tb-obj/Vav1_camera_bank_a_packet_tb" \
+  "$Q116_ARCHIVED_PROFILE/result.json" "$Q116_FULL_REPLAY" --ffmpeg "$FFMPEG"
+```
+
+To repeat the 300-picture capture with a fresh source build, use the ordered single-worker harness and the same scorer.
+
+```sh
+mkdir "$Q116_ORDERED_CAPTURE"
+"$Q116_PROFILE/av1_camera_bank_a_packet_tb-obj/Vav1_camera_bank_a_packet_tb" \
+  "$SCALER_NV12" "$Q116_ORDERED_CAPTURE/camera.av1.obu" 300 38 4 > "$Q116_ORDERED_CAPTURE/packets.log"
+python3 "$stripe/score_captured_stripe.py" "$SCALER_NV12" "$Q116_ORDERED_CAPTURE" \
+  "$Q116_PROFILE/result.json" "$Q116_ORDERED_SCORE" --frames 300 --ffmpeg "$FFMPEG"
+```
+
+```sh
+mkdir "$Q116_LIBAOM_TRIAL"
+"$FFMPEG" -nostdin -hide_banner -v error -xerror -f rawvideo -video_size 1920x1080 \
+  -pixel_format nv12 -framerate 30000/1001 -i "$SCALER_NV12" -frames:v 300 \
+  -c:v libaom-av1 -usage realtime -cpu-used 8 -tiles 2x1 -g 1 -lag-in-frames 0 \
+  -threads 1 -row-mt 1 -pix_fmt yuv420p -b:v 17810000 -f obu "$Q116_LIBAOM_TRIAL/trial.obu"
+cp "$stripe/q116-mixer-libaom-trial.json" "$Q116_LIBAOM_TRIAL/result.json"
+python3 "$stripe/score_software_av1_reference.py" "$SCALER_NV12" \
+  "$stripe/held-out-q116-luma23-300-result.json" "$Q116_SOFTWARE_SCORE" \
+  --ffmpeg "$FFMPEG" --preencoded-trial "$Q116_LIBAOM_TRIAL/result.json"
 ```
 
 ```sh
