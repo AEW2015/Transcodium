@@ -64,10 +64,15 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/test_intra16_predict.py
 
 The luma DC residual replay matched all 1,787 nonzero levels from the first Intra16 macroblock of 143 original slices. Its normalized output carries the active PPS and QP into the inverse DC test, which matched all 2,288 transformed values. For the first luma AC block of each of those macroblocks, the RTL matched the coded flags, significance maps, 502 signed levels and the final CABAC arithmetic state. [Original luma residual replay](residual/README.md)
 
+`avc_uhd_i16_first_luma.sv` joins the inverse DC, weighted AC scaling and 4×4 inverse transform for the first luma block of an Intra16 DC-mode slice start. Both intra edges are unavailable at these checkpoints, so the predictor is 128. The test took the private coefficient outputs from both residual replays and matched all 2,288 reconstructed luma samples against stock FFmpeg. It links the access unit to the reference picture by native PTS. [First-block pixel receipt](first-luma-result.json)
+
 ```sh
 python3 loadouts/hawkeye/transcoder/avc_uhd/test_intra8_predict.py
 python3 loadouts/hawkeye/transcoder/avc_uhd/test_chroma_and_dc.py \
   --sony-i16 "$VERIFIED_RESIDUAL/normalized-levels-with-pps.json" "$FFMPEG_HEADER_TRACE"
+python3 loadouts/hawkeye/transcoder/avc_uhd/test_i16_first_luma.py \
+  "$CLIP" "$PACKETS/packet_manifest.json" "$VERIFIED_RESIDUAL/normalized-levels-with-pps.json" \
+  "$VERIFIED_AC/normalized-levels.json" "$FFMPEG_HEADER_TRACE" --ffmpeg "$FFMPEG"
 ```
 
 The next joined checkpoint is a complete original I picture with exact Y, Cb and Cr samples. It needs remaining intra residual categories, neighbor and block scheduling, and picture assembly. The subsequent P and B checkpoint adds reference indices, motion vectors, interpolation and reconstructed pictures in display order.

@@ -34,6 +34,7 @@ TOPS = {
     "i16_ac_level": ("residual/avc_cabac_i16_dc_level.sv", ("CATEGORY1_AC", 1)),
     "inverse_scale": ("avc_uhd_inverse_scale.sv", None),
     "dc_transform": ("avc_uhd_dc_transform.sv", None),
+    "i16_first_luma": ("avc_uhd_i16_first_luma.sv", None),
     "chroma_intra": ("avc_uhd_chroma_intra_predict.sv", None),
     "intra16": ("avc_uhd_intra16_predict.sv", None),
     "intra8": ("avc_uhd_intra8_predict.sv", None),
@@ -44,6 +45,7 @@ TOPS = {
 INCLUDES = ("cabac/avc_cabac_context_420_table.svh", "cabac/avc_cabac_tables.svh")
 DEPENDENCIES = {
     "i16_ac_map": ("residual/avc_cabac_i16_dc_map.sv",),
+    "i16_first_luma": ("avc_uhd_dc_transform.sv", "avc_uhd_inverse_scale.sv", "avc_uhd_reconstruct_block.sv"),
     "intra8_reconstruct": ("avc_uhd_intra8_predict.sv", "avc_uhd_reconstruct_block.sv"),
 }
 
