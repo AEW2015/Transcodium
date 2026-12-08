@@ -60,3 +60,14 @@ The joined test connects the generator to both four-sample arithmetic pipelines 
 python3 "$qt/replay_p_groups.py" "$FRESH_GROUP_WORK" "$FIXTURE" "$PREFIX" "$REFERENCE" "$PICTURE_ORACLE" \
   --ffmpeg "$FFMPEG" --verilator "$VERILATOR"
 ```
+
+## Joined reads from the packed reference port
+
+The joined predictor now requests aligned 32-byte beats tagged by reference handle and plane. A six-row luma window and a two-row chroma window share the ordered read port. The reader reuses overlapping rows, separates the Cb and Cr cache tags, and permits invalidation after the last output retires. A failed fetch cancels remaining requests for the macroblock and retires one terminal error.
+
+On the same 35 macroblocks, both memory schedules matched all **13,440** stock predictions and issued **1,215 luma, 502 Cb, and 502 Cr beats**. The complete replay took 7,904 model cycles with a one-cycle memory response and 12,890 with request, response and output stalls. The retry after a failed reference read and the replay after cache invalidation both reproduced the first macroblock with the same 37 aligned beats. These measurements include request, interpolation and output handshakes on the selected macroblocks. [Packed reference replay](qpel-p-reference-beats-replay.json)
+
+```sh
+python3 "$qt/replay_p_groups.py" "$FRESH_BEAT_WORK" "$FIXTURE" "$PREFIX" "$REFERENCE" "$PICTURE_ORACLE" \
+  --ffmpeg "$FFMPEG" --verilator "$VERILATOR" --memory-beats
+```

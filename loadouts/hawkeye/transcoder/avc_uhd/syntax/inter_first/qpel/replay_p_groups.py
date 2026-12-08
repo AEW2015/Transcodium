@@ -13,14 +13,31 @@ from replay_chroma4 import ADDRESSES, BASE, checked_source, fixture_arguments, s
 
 HERE = Path(__file__).resolve().parent
 SHAPES = {"P_Skip": 0, "P_L0_16x16": 0, "P_L0_L0_8x16": 1, "P_L0_L0_16x8": 2, "P_8x8": 3}
-SOURCE_FILES = tuple(HERE / name for name in (
-    "avc_uhd_inter_p_group_requests.sv", "avc_uhd_qpel_luma4.sv", "avc_uhd_qpel_chroma4.sv",
-    "p_group_prediction_tb.sv", "p_group_prediction_tb.cpp"))
+COMMON_RTL = ("avc_uhd_inter_p_group_requests.sv", "avc_uhd_qpel_luma4.sv", "avc_uhd_qpel_chroma4.sv")
+
+
+def score_memory(trace, groups):
+    result = {}
+    descriptions = {"A": "native_one_cycle_memory", "B": "native_stalled_memory", "F": "reference_error",
+                    "R": "retry_after_error", "I": "replay_after_invalidation"}
+    for line in trace.splitlines():
+        name, *values = line.split()
+        count, cycles, luma, cb, cr = map(int, values)
+        result[descriptions[name]] = {"groups": count, "cycles": cycles, "luma_beats": luma,
+                                      "cb_beats": cb, "cr_beats": cr, "payload_bytes": (luma + cb + cr) * 32}
+    one, stalled, fault, retry, invalidated = (result[label] for label in descriptions.values())
+    if (one["groups"] != groups or stalled["groups"] != groups or one["cycles"] >= stalled["cycles"] or
+            any(one[key] != stalled[key] for key in ("luma_beats", "cb_beats", "cr_beats")) or
+            fault["groups"] != 1 or fault["payload_bytes"] != 32 or retry["groups"] != 96 or
+            invalidated["groups"] != 96 or retry["payload_bytes"] != invalidated["payload_bytes"]):
+        raise ValueError("native reference, fault or invalidate replay differs")
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     fixture_arguments(parser)
+    parser.add_argument("--memory-beats", action="store_true", help="use the aligned reference port and caches")
     args = parser.parse_args()
     args.work.mkdir(mode=0o700)
     stock, inventory, oracle = checked_source(args)
@@ -36,27 +53,40 @@ def main():
             print(*fields, b"".join(case["pred"]).hex(), file=stream)
             blocks.append({"macroblock": address, "type": case["name"], "shape": shape})
     del stock
+    if args.memory_beats:
+        top = "avc_uhd_inter_p_packed_predict"
+        sources = (*COMMON_RTL, f"{top}.sv", "avc_uhd_qpel_reference_window.sv", "p_packed_prediction_tb.cpp")
+    else:
+        top = "p_group_prediction_tb"
+        sources = (*COMMON_RTL, f"{top}.sv", "p_group_prediction_tb.cpp")
+    files = tuple(HERE / name for name in sources)
     verilator = Path(shutil.which(args.verilator) or args.verilator).resolve(strict=True)
     environment = run_path(str(BASE.AVC.parents[1] / "tests/hevc-native-replay/replay.py"))["verilator_environment"]
     obj = args.work / "obj"
     with (args.work / "build.log").open("wb") as log:
-        subprocess.run([verilator, "--cc", "--exe", "--build", "-j", "1", "-Wall", "--top-module", "p_group_prediction_tb",
-                        "--Mdir", obj, *SOURCE_FILES], env=environment(verilator),
+        subprocess.run([verilator, "--cc", "--exe", "--build", "-j", "1", "-Wall", "--top-module", top,
+                        "--Mdir", obj, *files], env=environment(verilator),
                        stdout=log, stderr=subprocess.STDOUT, check=True)
-    line = subprocess.check_output([obj / "Vp_group_prediction_tb", args.reference, stimulus], text=True)
-    count, groups, no_gap, stalled = map(int, line.split())
-    if (count != len(blocks) or groups != count * 96 or no_gap != groups + 3 or stalled <= no_gap or
-            {b["shape"] for b in blocks} != {0, 1, 2, 3}):
-        raise ValueError(f"incomplete group, shape or flow-control coverage: {line.strip()}")
+    trace = subprocess.check_output([obj / f"V{top}", args.reference, stimulus], text=True)
+    groups = len(blocks) * 96
     receipt = {
-        "scope": "Original Sony P motion groups through packed luma and chroma RTL with preclamped windows supplied by the testbench",
         "hardware_run": False, "source_access_unit": 3, "blocks": blocks, "groups_per_schedule": groups,
-        "visible_prediction_samples_per_schedule": groups * 4, "unstalled_cycles": no_gap, "stalled_cycles": stalled,
-        "rejected_unaligned_macroblock": True, "original_reference_sha256": BASE.digest(args.reference),
+        "visible_prediction_samples_per_schedule": groups * 4, "original_reference_sha256": BASE.digest(args.reference),
         "stock_vectors_sha256": BASE.digest(stimulus), "stock_oracle": oracle,
-        "source_sha256": {path.name: BASE.digest(path) for path in (*SOURCE_FILES, Path(__file__),
-                                                                  HERE / "replay_chroma4.py")},
+        "source_sha256": {path.name: BASE.digest(path) for path in (*files, Path(__file__),
+                                                                  HERE / "replay_chroma4.py", HERE / "p_group_fixture.hpp")},
     }
+    if {b["shape"] for b in blocks} != {0, 1, 2, 3}:
+        raise ValueError("incomplete native P partition coverage")
+    if args.memory_beats:
+        receipt["scope"] = "Original Sony P prediction from cached, aligned 32-byte luma and chroma reference beats"
+        receipt["memory_read_replay"] = score_memory(trace, groups)
+    else:
+        count, actual, no_gap, stalled = map(int, trace.split())
+        if count != len(blocks) or actual != groups or no_gap != groups + 3 or stalled <= no_gap:
+            raise ValueError(f"incomplete group or flow-control coverage: {trace.strip()}")
+        receipt.update(scope="Original Sony P motion groups through packed luma and chroma RTL with preclamped windows",
+                       unstalled_cycles=no_gap, stalled_cycles=stalled, rejected_unaligned_macroblock=True)
     (args.work / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
 
 

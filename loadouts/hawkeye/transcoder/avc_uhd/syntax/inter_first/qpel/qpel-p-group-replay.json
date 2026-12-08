@@ -1,5 +1,4 @@
 {
-  "scope": "Original Sony P motion groups through packed luma and chroma RTL with preclamped windows supplied by the testbench",
   "hardware_run": false,
   "source_access_unit": 3,
   "blocks": [
@@ -181,9 +180,6 @@
   ],
   "groups_per_schedule": 3360,
   "visible_prediction_samples_per_schedule": 13440,
-  "unstalled_cycles": 3363,
-  "stalled_cycles": 5666,
-  "rejected_unaligned_macroblock": true,
   "original_reference_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
   "stock_vectors_sha256": "355a720b6b14efe4149b712b609f0335b88c32bf5ae6a10f8dfa653d735f7196",
   "stock_oracle": {
@@ -196,12 +192,17 @@
     }
   },
   "source_sha256": {
-    "avc_uhd_inter_p_group_requests.sv": "9d6e58169aa4ddcf450059aae251e021529f4138aaf2cb64e88033cab2ce6d6f",
+    "avc_uhd_inter_p_group_requests.sv": "14ddfae29916da630cbcfed951ddafb55ddab9ae1ec55fc9363a6437c56626af",
     "avc_uhd_qpel_luma4.sv": "8e2be0324fc331cb1b4570beb5355562b2c5e04b82797961ec50569e5a587c57",
     "avc_uhd_qpel_chroma4.sv": "1ebd03d5e4f47c79194e4012f8f13d86b6082240d0356747aa263b4c6696baa0",
-    "p_group_prediction_tb.sv": "af37c3295f5cb05cc912f4b37cca535b1fd4961a84df152df0a4ad0f3de4b598",
-    "p_group_prediction_tb.cpp": "b2171573822947c3f624c3ee190e871f51579095c556a59c37d4100d29e0dde0",
-    "replay_p_groups.py": "c54355eadc185b38e5ddd9dbcc568609b4af746e9b729722e167c6fa96edb917",
-    "replay_chroma4.py": "20e2359cbfe68622c77895e030ace1373091d30207a924f334e05880f4168b43"
-  }
+    "p_group_prediction_tb.sv": "145299f6cde039d84be464d9df38df756413cb8ea8594426583fc287279b4557",
+    "p_group_prediction_tb.cpp": "b879fa14f365d3adf062734b8fa509b29c838edc466e8d7bb6bccde54ad04974",
+    "replay_p_groups.py": "4233799bcaf0d48ce6aae472cb9bb573c02b9a247c3b737480deff5f39f50c45",
+    "replay_chroma4.py": "20e2359cbfe68622c77895e030ace1373091d30207a924f334e05880f4168b43",
+    "p_group_fixture.hpp": "749b9d1f18e95ae3a4816de43e6a28a5a5606528cdc98828f48c5018ed506b66"
+  },
+  "scope": "Original Sony P motion groups through packed luma and chroma RTL with preclamped windows",
+  "unstalled_cycles": 3363,
+  "stalled_cycles": 5666,
+  "rejected_unaligned_macroblock": true
 }

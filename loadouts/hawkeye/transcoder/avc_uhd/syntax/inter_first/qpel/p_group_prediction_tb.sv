@@ -33,7 +33,7 @@ module p_group_prediction_tb (
     logic issue, pop;
 
     avc_uhd_inter_p_group_requests requests (
-        .clk, .reset, .start_valid, .start_ready, .reference_handle, .origin_x, .origin_y, .partition_shape,
+        .clk, .reset, .cancel(1'b0), .start_valid, .start_ready, .reference_handle, .origin_x, .origin_y, .partition_shape,
         .motion_x_qpel, .motion_y_qpel, .group_valid, .group_ready, .group_handle, .group_plane, .group_x, .group_y,
         .group_anchor_x, .group_anchor_y, .group_fraction_x, .group_fraction_y, .group_last, .group_error
     );

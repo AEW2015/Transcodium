@@ -5,7 +5,7 @@ module avc_uhd_inter_p_group_requests #(
     parameter int LUMA_HEIGHT = 2160,
     parameter int REFERENCE_BITS = 16
 ) (
-    input  logic clk, reset,
+    input  logic clk, reset, cancel,
     input  logic start_valid,
     output logic start_ready,
     input  logic [REFERENCE_BITS-1:0] reference_handle,
@@ -63,7 +63,7 @@ module avc_uhd_inter_p_group_requests #(
     assign start_ready = !reset && (!active || retire);
 
     always_ff @(posedge clk) begin
-        if (reset) begin
+        if (reset || cancel) begin
             active <= 0;
             group_error <= 0;
         end else if (start_ready && start_valid) begin
