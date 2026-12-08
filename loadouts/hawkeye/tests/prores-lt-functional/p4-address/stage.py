@@ -6,7 +6,12 @@ from hashlib import sha256
 from pathlib import Path
 
 
-ORIGINAL_SHA = "ef298beff020db7c7190d390dabab1c63a5a2e85868c2758aeb885b57afc4d87"
+SCALAR_SOURCE = "codec-rtl/nv12_coding_unit_reader_window.sv"
+PACKED_SOURCE = "codec-rtl/nv12_coding_unit_reader_window_avc4.sv"
+ORIGINAL_SHA = {
+    Path(SCALAR_SOURCE).name: "ef298beff020db7c7190d390dabab1c63a5a2e85868c2758aeb885b57afc4d87",
+    Path(PACKED_SOURCE).name: "19b1304a95a3c3a53d180c77d724b6af44bd20eedb9f59ad4469679994581c63",
+}
 
 
 def replace(source, old, new):
@@ -16,7 +21,7 @@ def replace(source, old, new):
 
 
 def stage(original, output):
-    if sha256(original.read_bytes()).hexdigest() != ORIGINAL_SHA:
+    if sha256(original.read_bytes()).hexdigest() != ORIGINAL_SHA.get(original.name):
         raise ValueError("expected the P4 1080p NV12 window reader from the routed image")
     source = original.read_text()
     source = replace(source, "    typedef enum logic [1:0] {IDLE, PREFETCH, EMIT, REPORT} state_t;",

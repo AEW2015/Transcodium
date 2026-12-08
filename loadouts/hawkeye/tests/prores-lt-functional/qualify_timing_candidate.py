@@ -18,6 +18,8 @@ RECEIPT = json.loads((HERE / "board.json").read_text())
 PERSONAS = {"p1": 1, "p4": 4}
 PROJECT = "hawkeye_prores_av1_fit"
 QSF = f"{PROJECT}.qsf"
+PACKED_READER = "codec-rtl/nv12_coding_unit_reader_window_avc4.sv"
+PACKED_INSTANCE = "codec_region|codec|stage|source|reader|reader"
 
 
 def sha(data):
@@ -43,13 +45,13 @@ def replacement_source(control, route):
     else:
         experiment = HERE / "p4-address"
         make_candidate = run_path(str(experiment / "stage.py"))["stage"]
-        relative = "codec-rtl/nv12_coding_unit_reader_window.sv"
+        relative = PACKED_READER
         with TemporaryDirectory(prefix="hawkeye-p4-source-") as temporary:
             generated = Path(temporary) / "reader.sv"
             make_candidate(control / relative, generated)
             source = generated.read_bytes()
-        receipt_key, identity_key = "prototype_reader_sha256", "p4_registered_address_sha256"
-    proof = json.loads((experiment / "comparison.json").read_text())
+        receipt_key, identity_key = "prototype_reader_sha256", "p4_packed_registered_address_sha256"
+    proof = json.loads((experiment / ("comparison.json" if route == "p1" else "packed-comparison.json")).read_text())
     if sha(source) != proof[receipt_key]:
         raise ValueError("the staged timing candidate differs from the directed RTL regression")
     return relative, source, identity_key
@@ -123,6 +125,34 @@ def stage(control, output, workspace, fit_workspace, route, *, seed=None, thread
     print(base_id)
 
 
+def checked_packed_reader(project, manifest):
+    source_hash = manifest["base_id_preimage"].get("p4_packed_registered_address_sha256")
+    if source_hash != manifest["direct_files"][PACKED_READER]:
+        raise ValueError("P4 build identity must pin the active packed reader source")
+    BOARD["checked"](project / PACKED_READER, source_hash)
+    return source_hash
+
+
+def verify_packed_elaboration(project, output):
+    manifest = json.loads((project / "preparation.json").read_text())
+    source_hash = checked_packed_reader(project, manifest)
+    report_path = project / "output_files" / f"{PROJECT}.syn.rpt"
+    report = report_path.read_bytes()
+    module = Path(PACKED_READER).stem
+    instance_row = f"Parameter Settings for User Entity {module} Instance: {PACKED_INSTANCE}"
+    source_row = f'{PACKED_INSTANCE}|lines" is uninferred due to asynchronous read logic File: '
+    if instance_row.encode() not in report or not any(
+        line.startswith(b"    Info (276007): RAM logic") and source_row.encode() in line
+        and f"/{PACKED_READER} Line:".encode() in line for line in report.splitlines()
+    ):
+        raise ValueError("Quartus did not report the staged packed reader as the active P4 instance")
+    result = {"base_id": manifest["expected_base_id"], "source": PACKED_READER,
+              "source_sha256": source_hash, "instance": PACKED_INSTANCE, "syn_report_sha256": sha(report)}
+    with output.open("x") as stream:
+        stream.write(json.dumps(result, indent=2) + "\n")
+    print(output)
+
+
 def replay(args):
     prep = args.project / "preparation.json"
     manifest = json.loads(prep.read_text())
@@ -130,6 +160,8 @@ def replay(args):
         BOARD["checked"](args.project / relative, digest)
     _, inputs = verified_control(args.control, args.route)
     sources = [entry.replace(str(args.control), str(args.project)) for entry in inputs]
+    if args.route == "p4":
+        packed_hash = checked_packed_reader(args.project, manifest)
 
     def score(proof, trace, capture, ffmpeg, dec265):
         BOARD["checked"](capture, proof["capture_sha256"])
@@ -157,9 +189,23 @@ def replay(args):
             raise ValueError("native candidate did not meet the 1080p simulation cadence and deadline")
         BOARD["check_decoders"](capture, BOARD["EXTENSIONS"][args.route],
                                 proof["stock_decoder_i420_sha256"], ffmpeg, dec265)
-        return {**proof, "base_id": manifest["expected_base_id"], "fps_first_to_last": fps,
-                "worst_release_to_host_ns": worst, "release_and_completion_times_ns": points,
-                "candidate_preparation_sha256": sha(prep.read_bytes())}
+        result = {**proof, "base_id": manifest["expected_base_id"], "fps_first_to_last": fps,
+                  "worst_release_to_host_ns": worst, "release_and_completion_times_ns": points,
+                  "candidate_preparation_sha256": sha(prep.read_bytes())}
+        if args.route == "p4":
+            registers = ("y_band_address", "uv_band_address", "uv_column_address")
+            wrapper, reader = PACKED_INSTANCE.rsplit("|", 1)
+            hierarchy = wrapper.replace("|", "__DOT__")
+            headers = (args.output / "obj").glob("V*.h")
+            names = {name for header in headers for name in re.findall(
+                rf"\b\w*{hierarchy}__DOT__(\w+);", header.read_text())}
+            # Verilator can merge the registered AR output with its wrapper signal.
+            address_names = {f"{reader}__DOT__araddr", "reader_araddr"}
+            if not {f"{reader}__DOT__{name}" for name in registers}.issubset(names) or names.isdisjoint(address_names):
+                raise ValueError("the generated P4 board-top model did not elaborate the packed running address registers")
+            result["elaborated_reader"] = {"source": PACKED_READER, "source_sha256": packed_hash,
+                                           "instance": PACKED_INSTANCE, "address_registers": ("araddr", *registers)}
+        return result
 
     args.lint = False
     BOARD["run"](args, RECEIPT, RECEIPT["routes"][args.route], model_sources=sources, check_capture=score)
@@ -185,12 +231,19 @@ def main():
     test.add_argument("--ffmpeg", default="ffmpeg")
     test.add_argument("--dec265", default="dec265")
     test.add_argument("--jobs", type=int, default=2)
+    verify = commands.add_parser("verify-elaboration", help="check the active P4 packed reader in the Quartus synthesis report")
+    verify.add_argument("project", type=lambda value: Path(value).resolve())
+    verify.add_argument("output", type=lambda value: Path(value).resolve())
     args = parser.parse_args()
     if args.action == "stage":
         stage(args.control, args.output, args.workspace, args.fit_workspace, args.route,
               seed=args.seed, threads=args.fit_threads, aw_match_hip=args.aw_match_hip)
-    else:
+    elif args.action == "replay":
         replay(args)
+    elif args.route == "p4":
+        verify_packed_elaboration(args.project, args.output)
+    else:
+        parser.error("verify-elaboration is specific to P4")
 
 
 if __name__ == "__main__":
