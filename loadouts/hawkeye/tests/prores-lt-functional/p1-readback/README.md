@@ -33,6 +33,8 @@ Use `--seed 2 --fit-threads 2` on the staging command for the placement trial. I
 
 The follow-up captures AW before the registered duplicate-address comparisons. A pending AW can survive retirement of a previous same-address write. The directed test checks 256-bit and 512-bit bridges in both arbitration modes. It also withholds W until the earlier write retires and checks response values and order and the readback completion interval. [AW comparison receipt](aw-match-model.json)
 
+The routed AW candidate reduced the Bank A setup miss to 0.107 ns and the worst remaining Bank A path crosses the AXI B response into DMA write retirement. PCIe setup missed by 0.386 ns through the link qualification, transmit arbiter and scatter-gather issue path. Of the direct HIP capture endpoints, `rx_eop_q` missed by 0.024 ns. The next transport retime must preserve issue suppression on reset and link loss and keep in-flight B responses ordered through retirement. [Four-corner timing and named checks](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-aw-hip-fit.json)
+
 ```sh
 python3 "$tools/p1-readback/run_aw_match.py" "$CANDIDATE/model-project" "$AW_REPLAY"
 ```

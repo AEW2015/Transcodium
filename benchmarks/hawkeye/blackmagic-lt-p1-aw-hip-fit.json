@@ -1,0 +1,136 @@
+{
+  "assembler_report_sha256": "5b68522814fc9d7882a350a28729a246330b5efb70d1de35bf36bbd8fba92ad6",
+  "base_id": "88e06344de8d34c58d2740035bd9ca28277de2820355a5151b9b5a53aa79e8e7",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "171990f2219cdafb8ee4c83f63a8e50239455985e2bef89adc718d274afbccdf",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.386,
+        "tns_ns": -28.33
+      },
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.107,
+        "tns_ns": -2.611
+      }
+    ]
+  },
+  "preparation_sha256": "b49954a2e610e43652faaa705e95c7a29d16c6bd4063e2e2c507c8caa1c7ea77",
+  "routed_timing_pass": false,
+  "scope": "Blackmagic ProRes LT P1 restricted AV1 registered AW comparator and placed PCIe HIP captures, Arria 10 routed timing",
+  "sof_sha256": "e389f5b3c4554192f6eeee171fa66274f0ea2ee74c058a6d41bd9ad8726ce03c",
+  "sta_report_sha256": "422e8f8280e99958e843512822c2b26f56af6f89634b304565831da1052a6ad1",
+  "sta_summary_sha256": "1199f573af2f8389bd1950819c8c34c9b6bd4f7c3433e55ae3b4cf15cc222605",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.014,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.832,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.156,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.386,
+      "tns_ns": -28.33
+    }
+  },
+  "physical_hardware": false,
+  "quartus_release": "26.3.0 Build 114",
+  "source_camera_case": "original Blackmagic UHD ProRes 422 LT to 1080p restricted AV1, native PCIe",
+  "predecessor_base_id": "7f64c4da44e7f66b670a455eea05c7f5b486a33a6628f546eb16dd50037e8d43",
+  "board_top_model_sha256": "a8b46f95870018f0808e82943f742245a4e0d1072c3f8cf75cb3b2568937fb94",
+  "board_top_model_fps": 31.98685232893457,
+  "board_top_model_worst_latency_ns": 28797556,
+  "resources": {
+    "alm": 69382,
+    "registers": 104411,
+    "m20k": 229,
+    "dsp": 129
+  },
+  "codec_125mhz_setup_slack_ns": 0.269,
+  "limiting_setup_paths": [
+    {
+      "slack_ns": -0.386,
+      "launch_register": "pcie|link_up_sync",
+      "capture_register": "pcie|application|scatter|pages_left[4]",
+      "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "period_ns": 4.0,
+      "data_delay_ns": 4.372,
+      "corner": "Slow 900mV 100C Model",
+      "failing_setup_endpoints": 223
+    },
+    {
+      "slack_ns": -0.107,
+      "launch_register": "ddr|a_bridge|send[2]",
+      "capture_register": "payload_dma|banks[0].arbitration|write_count[0][0]~DUPLICATE",
+      "launch_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "capture_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "period_ns": 5.0,
+      "data_delay_ns": 5.117,
+      "corner": "Slow 900mV 100C Model",
+      "failing_setup_endpoints": 52
+    }
+  ],
+  "named_timing_pass": false,
+  "routed_timing_audit_sha256": "3164611afce8df24c6747abd56c3cef00ef778b5f564311082271928ca3298f7",
+  "named_audit_sha256": "7a96b17f43da98eaaffb4aae8cda1ddda2075a878119f8033b6c689e6adc3b39",
+  "minimum_named_slack_ns": {
+    "bank-a-readback-compare": 0.175,
+    "bank-a-verify-head": 0.022,
+    "bank-a-verify-stage": 0.12,
+    "bank-a-write-control": -0.107,
+    "bank-a-write-id": 0.207,
+    "bar-local": -0.179,
+    "bar-mailbox": -0.253
+  },
+  "source_placements_match": {
+    "pcie|link_up_sync": true,
+    "pcie|application|rx_error_q": true,
+    "pcie|application|rx_sample[103]": true,
+    "pcie|application|rx_sample[67]": true,
+    "pcie|application|rx_valid_q": true,
+    "pcie|application|rx_eop_q": true
+  },
+  "direct_hip_timing_failures": [
+    {
+      "corner": "Slow 900mV 0C Model",
+      "check": "setup",
+      "slack_ns": -0.024,
+      "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "target": "pcie|application|rx_eop_q"
+    }
+  ],
+  "source_clock_constraints_sha256": "ddb8145511216d9e1109209e034952c21389c9c9ed0859d321d1a3c154ce53dd",
+  "fit_qsf_sha256": "f3ef693fe67daacf7952a13ce88fd0e5635e336fefbd741bbe936e8381ea32cb",
+  "quartus_seed": 3,
+  "registered_aw_source_sha256": "67407b6a03e2803d66bc90c03ce0d624baf68a96de537b071557b03c6beb52ea"
+}
