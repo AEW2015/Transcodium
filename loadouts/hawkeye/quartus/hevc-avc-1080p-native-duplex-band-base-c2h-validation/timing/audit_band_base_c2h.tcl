@@ -1,10 +1,11 @@
 package require ::quartus::project
 package require ::quartus::sta
 
-if {[llength $quartus(args)] != 2} {
-    error "Usage: quartus_sta -t audit_ar.tcl project report_directory"
+if {[llength $quartus(args)] ni {2 3} || [llength $quartus(args)] == 3 &&
+    [lindex $quartus(args) 2] ne "verify-response"} {
+    error "Usage: quartus_sta -t audit_band_base_c2h.tcl project report_directory ?verify-response?"
 }
-lassign $quartus(args) project output
+lassign $quartus(args) project output variant
 set output [file normalize $output]
 file mkdir $output
 
@@ -158,6 +159,17 @@ try {
         pcie-c2h-validation-to-terminal $captured_validation $c2h_terminal $pcie \
         codec-cabac-launch-to-split-init $init_inputs $init_product $codec \
         codec-cabac-split-init-to-context $init_product $split_context $codec]
+    if {$variant eq "verify-response"} {
+        set stored_write [get_registers -nowarn {ddr|a_bridge|data_pool*}]
+        set verify_expected [get_registers -nowarn {ddr|a_bridge|*verify_pipeline*expected*}]
+        set verify_inputs [get_registers -nowarn {ddr|a_bridge|*verify_pipeline*}]
+        set mismatch [get_registers -nowarn {ddr|a_bridge|mismatch_groups*}]
+        set response_capture [get_registers -nowarn {payload_dma|bulk_download|*download|response_data*}]
+        lappend checks bank-a-write-store-to-verify-capture $stored_write $verify_expected $bank_a \
+            bank-a-verify-capture-to-mismatch $verify_inputs $mismatch $bank_a \
+            pcie-c2h-fifo-to-response $c2h_rsp(0) $response_capture $pcie \
+            pcie-c2h-response-to-payload $response_capture $c2h_payload $pcie
+    }
     set paths [open [file join $output paths.tsv] w]
     set severed [open [file join $output severed.tsv] w]
     try {
@@ -174,6 +186,9 @@ try {
             }
             inspect_arc residual-old-return-owner-to-band-bases $old_read_owner $band_bases $bank_a $name $output $severed
             inspect_arc residual-old-length-to-terminal $lease_length $c2h_terminal $pcie $name $output $severed
+            if {$variant eq "verify-response"} {
+                inspect_arc residual-store-to-mismatch $stored_write $mismatch $bank_a $name $output $severed
+            }
             incr corners
         }
         if {$corners != 4} {error "Expected four TimeQuest corners, got $corners"}

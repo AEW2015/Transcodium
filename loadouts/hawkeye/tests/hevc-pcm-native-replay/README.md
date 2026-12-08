@@ -159,3 +159,9 @@ python3 loadouts/hawkeye/tests/hevc-pcm-native-replay/replay.py avc \
     --variant verify-response --ldecod "$JM_DECODER" \
     --compare-control "$SCRATCH/p8-band-c2h-model/result.json"
 ```
+
+After routing the exact profile, run the same four-corner audit with `verify-response`. It adds checks from the Bank A write store to captured operands and from those operands to the mismatch stage. It also checks the C2H FIFO-to-response and response-to-payload stages and records any surviving direct path. Review setup and hold with the global timing report. [Named timing audit](../../quartus/hevc-avc-1080p-native-duplex-band-base-c2h-validation/timing/audit_band_base_c2h.tcl)
+
+```sh
+quartus_sta -t "$AUDIT_SCRIPT" hawkeye_prores_av1_fit "$FRESH_AUDIT" verify-response
+```
