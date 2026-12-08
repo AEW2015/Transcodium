@@ -41,7 +41,10 @@
     "syntax/avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
     "syntax/avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
     "syntax/avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
-    "syntax/slice/avc_i_slice_macroblock_scheduler.sv": "01d976ece2354714c4c0beed353c27381e62abdb6ba9c9702d50f350c9a3d9d7"
+    "syntax/slice/avc_i_slice_macroblock_scheduler.sv": "01d976ece2354714c4c0beed353c27381e62abdb6ba9c9702d50f350c9a3d9d7",
+    "residual/avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "residual/avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_uhd_intra8_slice_luma.sv": "cd8dbc597757bd1d4a56297a79708ce4b8b1c3b2e66145a5dfe62818f975ed84"
   },
   "projects": {
     "annexb": {
@@ -274,6 +277,24 @@
       "analysis_and_elaboration": true,
       "warnings": 0,
       "report_sha256": "294b20e7a070195cc7447e44dedb076eefecf6eadb0d63b1842e85c241c93abc"
+    },
+    "i8_luma_residual": {
+      "top": "avc_cabac_luma8_residual",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "40304f41daf137cfdb4acf28e47132623b9fb8ab18e3ee0eb973adebc8f3e096"
+    },
+    "i8_macroblock420": {
+      "top": "avc_cabac_i8_macroblock420",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "422dc3cf67643e24115085d58934a21df1dcb1d864cd06f484c75ca39d043e7e"
+    },
+    "intra8_slice_luma": {
+      "top": "avc_uhd_intra8_slice_luma",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "9eded385584179864d9d89598dde1a34a92c6688cc81eb45a9f41b67caecb11e"
     }
   }
 }

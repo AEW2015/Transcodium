@@ -14,6 +14,8 @@ When `in_coded_known` is low, the module requests `coded_block_flag` using the s
 
 `avc_cabac_i16_dc_level.sv` decodes one nonzero signed level. The default DC configuration uses context base 227 and permits up to 15 predecessor levels. Set `CATEGORY1_AC=1` for AC context base 237 and up to 14 predecessors. Submit coefficients from the map in reverse scan order. For each coefficient, supply the counts of earlier decoded levels with magnitude one and greater than one in this block. The module issues the context-coded prefix, the bypass escape suffix when needed, and the bypass sign. It returns a signed 16-bit level and reports overflow or an invalid earlier count as an error. Reset the counts at each block boundary. [H.264, sections 9.3.2 and 9.3.3.1.3](https://www.itu.int/rec/T-REC-H.264)
 
+`avc_cabac_luma8_residual.sv` uses the progressive category 5 significance and last contexts, decodes signed levels in reverse scan order, and returns the four 8×8 coefficient blocks in TL/TR/BL/BR order. The luma coded pattern supplies the four coded-block flags for progressive 4:2:0. `avc_cabac_i8_macroblock420.sv` then routes the common 4:2:0 chroma residuals through the same CABAC request port. The wrapper emits indices 0–3 for luma, 4–5 for Cb and Cr DC, and 6–13 for chroma AC. `avc_uhd_intra8_slice_luma.sv` applies the original scaling list and prediction modes, using earlier RTL pixels as internal block edges at the row-aligned slice start.
+
 Each module permits one bin request at a time. Map requests are context-coded. The level module identifies context-coded or bypass requests with `bin_req_mode`. The shared arithmetic and context engine must commit the context update for each successful regular reply before serving the next request. On a backend error, the module reports an error for the current block or coefficient. The caller owns CABAC slice recovery.
 
 ## Reproduce the comparisons
@@ -37,6 +39,9 @@ python3 "$residual/test_original_i16_chroma.py" "$SONY_CHROMA" "$CLIP" "$SONY_AN
 python3 "$residual/test_original_i16_macroblock.py" "$SONY_MB" "$CLIP" "$SONY_ANNEXB" \
   "$QP_SEAMS" "$SOFTWARE_ORACLE" "$SONY/normalized-levels-with-pps.json" "$FFMPEG_HEADER_TRACE" \
   --ffmpeg "$FFMPEG"
+python3 "$residual/test_original_i8_macroblock.py" "$SONY_I8" "$CLIP" "$SONY_ANNEXB" \
+  "$QP_SEAMS" "$I_SYNTAX_VECTORS" "$FFMPEG_HEADER_TRACE" "$FFMPEG_SOURCE_DIR" \
+  --ffmpeg "$FFMPEG"
 ```
 
 The synthetic map test checks every DC and AC mask, 512 neighbor and coded-block combinations per category, and errors at each request position of a dense block. The level test covers the entire signed 16-bit nonzero range, all 136 valid predecessor-count combinations, and error and overflow cases. All run with and without stalls. [DC map receipt](i16-dc-map.json) · [AC map receipt](i16-ac-map.json) · [DC level receipt](i16-dc-level.json)
@@ -50,5 +55,7 @@ The full luma replay extended each original slice tail from the verified Annex B
 The chroma replay uses arithmetic state checked at the end of luma. It matched all 888 signed chroma levels and 7,684 consumed bits across 1,430 chroma DC and AC blocks. Its inverse transform used each plane's original PPS weights and QP derivation, and matched all 18,304 pre-deblocking Cb and Cr pixels against stock FFmpeg at native PTS with both stall patterns. [Chroma replay receipt](original-i16-chroma.json)
 
 The continuous macroblock replay starts from the checked post-QP state once per original slice start and reuses the same CABAC context bank and bit stream through all three residual stages. Both stall patterns matched 3,861 residual blocks, 59,668 original source bits, and 54,912 decoded Y, Cb, and Cr pixels across 143 complete macroblocks. It samples pre-deblocking pixels from stock FFmpeg by native PTS. [Continuous macroblock receipt](original-i16-macroblock.json)
+
+The continuous Intra8 replay uses `original-i-slices.txt` and `original-i-residual-seams.json` from the same checked I-syntax run. Use the unpacked FFmpeg 8.0 source as `FFMPEG_SOURCE_DIR` for the independent progressive CABAC tables. The RTL carries its arithmetic state through all four luma blocks, both chroma planes, and the first macroblock's source terminate bin. The complete UHD first I picture and the eight asserted terminate bins also have an independent software reference. [Intra8 macroblock receipt](original-i8-macroblock.json) · [First I-picture reference](../reference/README.md)
 
 Both map blocks and both level configurations passed Quartus analysis and elaboration on the HawkEye Arria 10 target with zero errors and warnings. [Elaboration receipt](elaboration.json)

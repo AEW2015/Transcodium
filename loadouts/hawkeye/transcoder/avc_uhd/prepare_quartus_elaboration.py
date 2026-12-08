@@ -37,6 +37,8 @@ TOPS = {
     "i16_luma_ac": ("residual/avc_cabac_i16_luma_ac.sv", None),
     "chroma420_residual": ("residual/avc_cabac_chroma420_residual.sv", None),
     "i16_macroblock420": ("residual/avc_cabac_i16_macroblock420.sv", None),
+    "i8_luma_residual": ("residual/avc_cabac_luma8_residual.sv", None),
+    "i8_macroblock420": ("residual/avc_cabac_i8_macroblock420.sv", None),
     "inverse_scale": ("avc_uhd_inverse_scale.sv", None),
     "dc_transform": ("avc_uhd_dc_transform.sv", None),
     "i16_first_luma": ("avc_uhd_i16_first_luma.sv", None),
@@ -46,6 +48,7 @@ TOPS = {
     "intra16": ("avc_uhd_intra16_predict.sv", None),
     "intra8": ("avc_uhd_intra8_predict.sv", None),
     "intra8_reconstruct": ("avc_uhd_intra8_reconstruct.sv", None),
+    "intra8_slice_luma": ("avc_uhd_intra8_slice_luma.sv", None),
     "reconstruct4": ("avc_uhd_reconstruct_block.sv", ("SIZE", 4)),
     "reconstruct8": ("avc_uhd_reconstruct_block.sv", ("SIZE", 8)),
 }
@@ -59,10 +62,15 @@ DEPENDENCIES = {
     "i16_macroblock420": ("residual/avc_cabac_i16_luma_dc.sv", "residual/avc_cabac_i16_luma_ac.sv",
                          "residual/avc_cabac_i16_dc_map.sv", "residual/avc_cabac_i16_ac_map.sv",
                          "residual/avc_cabac_i16_dc_level.sv", "residual/avc_cabac_chroma420_residual.sv"),
+    "i8_luma_residual": ("residual/avc_cabac_i16_dc_level.sv",),
+    "i8_macroblock420": ("residual/avc_cabac_luma8_residual.sv", "residual/avc_cabac_chroma420_residual.sv",
+                        "residual/avc_cabac_i16_dc_level.sv"),
     "i16_first_luma": ("avc_uhd_dc_transform.sv", "avc_uhd_inverse_scale.sv", "avc_uhd_reconstruct_block.sv"),
     "i16_luma_reconstruct": ("avc_uhd_dc_transform.sv", "avc_uhd_inverse_scale.sv", "avc_uhd_reconstruct_block.sv"),
     "i16_chroma_reconstruct": ("avc_uhd_dc_transform.sv", "avc_uhd_inverse_scale.sv", "avc_uhd_reconstruct_block.sv"),
     "intra8_reconstruct": ("avc_uhd_intra8_predict.sv", "avc_uhd_reconstruct_block.sv"),
+    "intra8_slice_luma": ("avc_uhd_inverse_scale.sv", "avc_uhd_intra8_reconstruct.sv",
+                          "avc_uhd_intra8_predict.sv", "avc_uhd_reconstruct_block.sv"),
 }
 
 

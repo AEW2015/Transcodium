@@ -1,0 +1,82 @@
+{
+  "scope": "All Y, Cb, and Cr blocks and the live terminate bin of each original Sony Intra8 slice-start macroblock",
+  "physical_hardware": false,
+  "arithmetic_seeded_at_post_qp": true,
+  "source_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "source_post_qp_sha256": "65b7e7c968730906b310539f80bf658185c85de34680a96ec3905eed638ec733",
+  "source_syntax_vectors_sha256": "4ff663fc5ba52f1cd04ae049e3a94ff111d0cde1249eadeba5cc313d65b63a07",
+  "trace_headers_sha256": "1e74f189025dbf41f092711726f63e476c2cf5206d742e1e030fba52c4661764",
+  "ffmpeg_sha256": "ae3219bf5cfccab6203b025516e34ea62c5c43a1f9f3caecf253d97fa774b803",
+  "ffmpeg_reference_tables_sha256": {
+    "h264_cabac.c": "c9f735f1f9497c162aa1621df6234f90a6a3f978bb015c607a4585ff30188f48",
+    "cabac.c": "2071685aebb034f27df24f950526bf5de883797331327a1c8deea5d5b203ff89",
+    "mathtables.c": "bcf0b4ef2eabd71959a46e44c86c2b45b65da055dc7b79bcb9e55355f7e397ea"
+  },
+  "compiled_sources_sha256": {
+    "avc_cabac_bin_decoder.sv": "eb8f4d15650c618a07c7591801d5d1d5f1c3280db0cca9edd6158d380ba7d253",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_intra8_slice_luma.sv": "cd8dbc597757bd1d4a56297a79708ce4b8b1c3b2e66145a5dfe62818f975ed84",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "original_cabac_seed_backend.sv": "9a7097023586cee9a2d36f30e113082acebaa124dedfcf5cb17f5fc67c095d36",
+    "original_i8_macroblock_tb.sv": "d035fbb0c60cb5e752425ee68157da091c4323c8bf3516485c1d74d396c3ab90",
+    "original_i8_macroblock_tb.cpp": "9ceda020f4e4e0b87efaf808b1e2b538b77692a6fb32fb4b2764be1f08bafde7"
+  },
+  "coded_8x8": 356,
+  "signed_luma_levels": 6570,
+  "luma_source_bits_consumed": 36510,
+  "coded_chroma_blocks": 412,
+  "signed_chroma_levels": 817,
+  "chroma_source_bits_consumed": 5514,
+  "terminate_source_bits_consumed": 4,
+  "luma_prediction_modes": {
+    "0": 9,
+    "1": 23,
+    "2": 225,
+    "3": 21,
+    "4": 1,
+    "5": 3,
+    "6": 27,
+    "7": 25,
+    "8": 22
+  },
+  "stock_i_pictures": 29,
+  "stock_luma_sha256": "81f03460d13ca1fdfbe00813b84b42f0f573fecbb01f623864517976a65157c8",
+  "stock_chroma_sha256": "30ef363bd97463f296dd3512f027aa8963411f7abd01a7e59daceab6662f159a",
+  "observations": [
+    {
+      "stalls": 0,
+      "matched_macroblocks": 89,
+      "matched_residual_blocks": 1246,
+      "matched_luma_8x8_blocks": 356,
+      "matched_luma_pixels": 22784,
+      "matched_chroma_pixels": 11392,
+      "matched_i420_pixels": 34176,
+      "actual_end_flags_zero": 89,
+      "minimum_model_cycles_per_macroblock": 1529,
+      "maximum_model_cycles_per_macroblock": 4347
+    },
+    {
+      "stalls": 3,
+      "matched_macroblocks": 89,
+      "matched_residual_blocks": 1246,
+      "matched_luma_8x8_blocks": 356,
+      "matched_luma_pixels": 22784,
+      "matched_chroma_pixels": 11392,
+      "matched_i420_pixels": 34176,
+      "actual_end_flags_zero": 89,
+      "minimum_model_cycles_per_macroblock": 1673,
+      "maximum_model_cycles_per_macroblock": 4717
+    }
+  ]
+}

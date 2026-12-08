@@ -25,3 +25,19 @@ python3 "$reference/test_reference_pictures.py" "$SONY" --clip "$CLIP" \
 Use fresh directories for `DIRECTED` and `SONY`. The Sony comparison checks all eight slice headers per original access unit and derives frame POC from verified packet timestamps. It compares RTL list selection against the standard's sorting rules and checks the reference set after each picture against stock FFmpeg's single-threaded `-debug mmco` snapshots. Both sets run with and without output stalls. [Comparison receipt](comparison.json) · [FFmpeg reference debug output](https://ffmpeg.org/doxygen/trunk/h264__refs_8c_source.html#l00216)
 
 Standalone Quartus analysis and elaboration passed on the Arria 10 target with zero errors and warnings. The tests exercise reference metadata and surface ownership. Pixel reconstruction, motion compensation, and end-to-end hardware decode remain separate. [Elaboration receipt](elaboration.json)
+
+## Sony first I-picture reference
+
+The first compressed access unit in the original Sony MP4 has native PTS 2002. The independent FFmpeg 8.0 build records transform size and the actual arithmetic `end_of_slice_flag` for each macroblock. It produces the same 12,441,600 I420 bytes as stock FFmpeg. The first picture contains 24,960 Intra16 macroblocks and 7,440 Intra8 macroblocks. Eight asserted terminate bins agree with the eight slice boundaries. The original clip signals deblocking disabled in all 3,480 slice headers. [First I-picture reference receipt](sony-first-i-picture.json)
+
+### Reproduce
+
+Use the unmodified Sony MP4, its verified private Annex B fixture, and the original `trace_headers` log. The script checks the SHA-256 of the FFmpeg 8.0 release archive and instruments its software decoder at the arithmetic terminate call. It keeps the source payload, instrumented build, and both decoded images in private scratch. [Native fixture preparation](../../../tests/p5-avc-ingress/prepare_native_avc.py)
+
+```sh
+python3 loadouts/hawkeye/transcoder/avc_uhd/reference/verify_sony_first_i_picture.py \
+  "$PRIVATE_REFERENCE" "$CLIP" "$SONY_ANNEXB" "$FFMPEG_HEADER_TRACE" "$FFMPEG_8_SOURCE_ARCHIVE" \
+  --ffmpeg "$FFMPEG"
+```
+
+The first-picture RTL still needs a continuous syntax and residual loop across macroblocks, persistent CABAC contexts and previous QP, and the same-slice luma and chroma edge stores. Compare its complete UHD I420 surface to the stock hash before joining the FPGA scaler and encoder. [Slice scheduler](../syntax/slice/README.md) · [Residual RTL tests](../residual/README.md)
