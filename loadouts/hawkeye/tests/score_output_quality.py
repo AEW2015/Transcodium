@@ -124,6 +124,7 @@ def main():
     parser.add_argument("--expect-decoded-sha256", help="require the frozen decoded picture hash")
     parser.add_argument("--min-vmaf-mean", type=float)
     parser.add_argument("--min-vmaf-p05", type=float)
+    parser.add_argument("--min-duration", type=Fraction, help="minimum presentation duration in seconds")
     parser.add_argument("--max-elementary-bps", type=int)
     args = parser.parse_args()
     if args.fps <= 0 or (args.elementary_bytes is not None and args.elementary_bytes <= 0):
@@ -136,6 +137,8 @@ def main():
             parser.error("VMAF floors must be between 0 and 100 for the selected models")
     if args.max_elementary_bps is not None and (args.max_elementary_bps <= 0 or args.elementary_bytes is None):
         parser.error("a bitrate ceiling requires a positive limit and an elementary byte count")
+    if args.min_duration is not None and args.min_duration <= 0:
+        parser.error("minimum duration must be positive")
     try:
         result = measure(os.path.realpath(ffmpeg), args.geometry, args.fps, args.decoded.resolve(),
                          args.reference.resolve(), args.elementary_bytes)
@@ -154,6 +157,11 @@ def main():
         checks["mean_vmaf"] = result["vmaf"]["mean"] >= args.min_vmaf_mean
     if args.min_vmaf_p05 is not None:
         checks["p05_vmaf"] = result["vmaf"]["p05"] >= args.min_vmaf_p05
+    if args.min_duration is not None:
+        duration = result["frames"] / args.fps
+        result["presentation_duration_seconds"] = str(duration)
+        result["minimum_duration_seconds"] = str(args.min_duration)
+        checks["minimum_duration"] = duration >= args.min_duration
     if args.max_elementary_bps is not None:
         checks["elementary_bitrate"] = result["elementary_bits_per_second"] <= args.max_elementary_bps
     result["checks"] = checks

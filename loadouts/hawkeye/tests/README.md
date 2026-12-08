@@ -49,7 +49,16 @@ python3 "$REPO/loadouts/hawkeye/tests/score_output_quality.py" \
   --expect-decoded-sha256 "$FROZEN_RECONSTRUCTION_SHA256" > "$QUALITY_JSON"
 ```
 
-For board qualification, `--independent-decoded` checks that the second decoder reconstructed the same visible samples. Record both decoder versions with the receipt. Use `--require-identical` on all-I_PCM outputs to require exact visible samples after normalization. For full-encoder qualification, pass `--min-vmaf-mean 90 --min-vmaf-p05 85 --max-elementary-bps "$BITRATE_LIMIT"` for each held-out clip at its declared bitrate. The scorer prints the measured results and exits with a failure when a requested check fails.
+For board qualification, `--independent-decoded` checks that the second decoder reconstructed the same visible samples. Record both decoder versions with the receipt. Use `--require-identical` on all-I_PCM outputs to require exact visible samples after normalization. For full-encoder qualification, pass `--min-duration 10 --min-vmaf-mean 90 --min-vmaf-p05 85 --max-elementary-bps "$BITRATE_LIMIT"` for each held-out clip at its declared bitrate. The scorer prints the measured results and exits with a failure when a requested check fails.
+
+For raw 1080p AV1 captures, the scorer runs both stock decoders and checks geometry, maximum elementary packet size and observed GOP length. Supply matching I420 from the FPGA scaler, the playback cadence, and the declared bitrate, packet and GOP limits. Use `--qualify` for the 10-second and VMAF checks. Label software and hybrid diagnostic sources with their actual simulation scope. [Blackmagic quality study](../../../benchmarks/hawkeye/blackmagic-lt-1080-av1-quality-study.json)
+
+```sh
+python3 "$REPO/loadouts/hawkeye/tests/score_av1_capture.py" "$CAPTURE_OBU" "$SCALER_I420" \
+  --ffmpeg "$FFMPEG" --ffprobe "$FFPROBE" --qualify \
+  --max-elementary-bps "$BITRATE_LIMIT" --max-packet-bytes "$PACKET_LIMIT" \
+  --max-gop-frames "$GOP_LIMIT"
+```
 
 Pass `--quality-ffmpeg "$FFMPEG"` to `run_unit_models.py` to regenerate the pinned HEVC → AV1 1080p and UHD quality receipts from the committed synthetic fixtures. This uses FFmpeg with dav1d, libaom and libvmaf, plus NumPy for integer area scaling. It checks both decoder hashes, the normalized reference hash, the byte count, and measured metric bounds against the physical baseline. The 1440p command uses the archived 24-picture board capture.
 
