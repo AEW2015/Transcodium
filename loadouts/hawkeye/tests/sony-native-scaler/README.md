@@ -20,3 +20,15 @@ python3 loadouts/hawkeye/tests/sony-native-scaler/replay.py \
 For the first displayed B picture, use its captured `sony-au1-gap-0.i420`, the `sony-b-same-instance.json` decoder receipt, and `--access-unit 1`.
 
 The decoder, scaler, and encoders run as separate RTL simulations. Each one-picture replay leaves joined display-order transport, sustained source cadence, held-out quality, timing and physical qualification open.
+
+## Three consecutive Sony pictures in display order
+
+Use the result directory from the RTL presentation scaler. The runner checks the original AU1, AU2 and AU0 timeline and the three exact 1920×1080 raster hashes. It interleaves the existing Cb and Cr bytes for the encoder interface. [Presentation scaler](../../transcoder/avc_uhd/surface/README.md)
+
+```sh
+python3 loadouts/hawkeye/tests/sony-native-scaler/replay_display_encoders.py \
+  "$PRESENTATION_REPLAY" "$P4_HEVC_DECK" "$FRESH_OUTPUT" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+```
+
+The two AV1 decoders agreed on all three q118 outputs. The clip scored 93.895 mean and 90.818 interpolated p05 VMAF over 0.1001 seconds. The two HEVC decoders each matched all 9,331,200 scaler samples. These are separate encoder simulations fed by the exact RTL presentation capture. [Three-picture receipt](sony-au1-au2-au0-1080p-av1-hevc.json)

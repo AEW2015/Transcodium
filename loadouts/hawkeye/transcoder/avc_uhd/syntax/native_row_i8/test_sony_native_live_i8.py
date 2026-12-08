@@ -85,7 +85,7 @@ def expected_vectors(args, work, stock, manifest, trace):
                   "ending_offset": cabac.position()[2]}
 
 
-def build(work, verilator):
+def build(work, verilator, jobs=2):
     sealed = json.loads((CROSS / "sony-native-row-cross.json").read_text())["compiled_sources_sha256"]
     row.MB_COLUMNS = COUNT
     sources = row.stage_row_harness(work)
@@ -118,7 +118,7 @@ def build(work, verilator):
                     'lint_off -rule UNUSEDSIGNAL -file "*/sony_native_row_pixels_tb.sv"\n')
     env = runpy.run_path(str(AVC.parents[1] / "tests/hevc-native-replay/replay.py"))["verilator_environment"]
     with (work / "rtl-build.log").open("wb") as output:
-        subprocess.run([verilator, "--cc", "--exe", "--build", "--Wall", "-Wno-PINCONNECTEMPTY", "-j", "2",
+        subprocess.run([verilator, "--cc", "--exe", "--build", "--Wall", "-Wno-PINCONNECTEMPTY", "-j", str(jobs),
                         "--Mdir", work / "obj", "--top-module", row.ROW_TOP, f"-I{row.CABAC}", lint, *selected],
                        env=env(verilator), stdout=output, stderr=subprocess.STDOUT, check=True, timeout=180)
     return work / "obj" / f"V{row.ROW_TOP}", {path.name: row.digest(path) for path in selected}

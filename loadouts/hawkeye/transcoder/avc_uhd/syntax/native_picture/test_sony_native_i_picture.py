@@ -36,11 +36,17 @@ def exact_software_trace(entropy, headers, manifest, picture):
     return next(iter(grouped.values()))
 
 
-def vectors(args, work, manifest, pinned, source_trace):
+def sealed_slice_starts(args):
     row.source_syntax(args)
     seams = json.loads(args.seams.read_text())
     takes = [entry.split() for entry in args.syntax.read_text().splitlines()]
-    original = [(record, entry) for record, entry in zip(seams, takes, strict=True) if record["au"] == 0]
+    return [(record, int(entry[3]), int(entry[10]), bytes.fromhex(entry[11]))
+            for record, entry in zip(seams, takes, strict=True) if record["au"] == 0]
+
+
+def vectors(args, work, manifest, pinned, source_trace, original=None):
+    if original is None:
+        original = sealed_slice_starts(args)
     row.require(len(original) == len(pinned["slices"]) == 8, "expected the eight original I-slice starts")
     tables, _ = row.source_tables(work / "src")
     rom = [int(value, 16) for value in re.findall(r"17'h([0-9a-f]{5})", row.TABLE.read_text())]
@@ -53,7 +59,7 @@ def vectors(args, work, manifest, pinned, source_trace):
     path = work / "private-picture-vectors.txt"
     proven_slices = []
     with path.open("x") as output:
-        for (record, entry), expected in zip(original, pinned["slices"], strict=True):
+        for (record, initial, cabac_start, trace_prefix), expected in zip(original, pinned["slices"], strict=True):
             au, first_mb = record["au"], record["first_mb"]
             row.require(au == 0 and first_mb == expected["first_mb"] and first_mb % MB_COLS == 0,
                         "unexpected original source slice order or geometry")
@@ -63,13 +69,11 @@ def vectors(args, work, manifest, pinned, source_trace):
             weights = [row.pack([weight for _, weight in luma_weights], 8)]
             weights.extend(row.pack(matrices[pps, index], 8) for index in (6, 1, 2))
             blob = row.original_nal(args.fixture, manifest, record)
-            trace_prefix = bytes.fromhex(entry[11])
-            cabac_start = int(entry[10])
             row.require(blob.startswith(trace_prefix) and cabac_start <= len(trace_prefix),
                         "original source slice CABAC offset metadata differs")
             decoder = row.Cabac(blob[cabac_start:], record["slice_qpy"], rom, arithmetic)
             decoder.trace.events = single.IgnoreEvents()
-            row.require(decoder.initial == int(entry[3]), "wrong original arithmetic initialization")
+            row.require(decoder.initial == initial, "wrong original arithmetic initialization")
             print(0, first_mb, record["slice_qpy"], decoder.initial, len(trace_prefix), cabac_start, *qps[pps],
                   *weights, blob.hex(), expected["macroblocks"], file=output)
 
@@ -115,7 +119,7 @@ def vectors(args, work, manifest, pinned, source_trace):
     return path, proven_slices
 
 
-def build(work, verilator, max_macroblocks):
+def build(work, verilator, max_macroblocks, jobs=2):
     saved_count, saved_connection = live.COUNT, live.stage_live_i8.connection
     saved_harness = row.stage_row_harness
 
@@ -132,7 +136,7 @@ def build(work, verilator, max_macroblocks):
     live.stage_live_i8.connection = connect
     row.stage_row_harness = stage_harness
     try:
-        return live.build(work, verilator)
+        return live.build(work, verilator, jobs=jobs)
     finally:
         live.COUNT, live.stage_live_i8.connection = saved_count, saved_connection
         row.stage_row_harness = saved_harness
@@ -144,6 +148,12 @@ def run(binary, private, work, gap, slices, stock_sha):
     with log.open("wb") as saved:
         subprocess.run([binary, private, str(gap), picture], stdout=saved, stderr=subprocess.STDOUT,
                        check=True, timeout=600)
+    return check_capture(work, gap, slices, stock_sha)
+
+
+def check_capture(work, gap, slices, stock_sha):
+    log = work / f"gaps-{gap}.log"
+    picture = work / f"rtl-gaps-{gap}.i420"
     report = [list(map(int, line.split())) for line in log.read_text().splitlines()]
     row.require(len(report) == 9 and report[-1] == [8, MB_COLS * MB_ROWS, row.WIDTH * row.HEIGHT * 3 // 2],
                 "the accepted-pixel surface has no complete eight-slice coverage")

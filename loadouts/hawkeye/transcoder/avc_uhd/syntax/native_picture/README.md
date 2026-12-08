@@ -14,4 +14,17 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/syntax/native_picture/test_sony_nati
   "$FFMPEG_HEADER_TRACE" "$QP_SEAMS" "$I_SYNTAX_VECTORS" --verilator "$VERILATOR"
 ```
 
+Prepare the native Annex B fixture and a fresh header trace. Use the same trace for the independent FFmpeg reference and the capture replay. Each command below uses one build worker. [Fixture and header trace commands](../inter_first/reconstruct/README.md#reproduce)
+
+```sh
+python3 loadouts/hawkeye/transcoder/avc_uhd/reference/verify_sony_first_i_picture.py \
+  "$PRIVATE_FFMPEG_REFERENCE" "$SONY" "$SONY_ANNEXB" "$FFMPEG_HEADER_TRACE" "$FFMPEG_8_ARCHIVE" \
+  --ffmpeg "$FFMPEG" --jobs 1
+python3 loadouts/hawkeye/transcoder/avc_uhd/syntax/native_picture/reproduce_sony_native_i_picture.py \
+  "$PRIVATE_PICTURE" "$PRIVATE_FFMPEG_REFERENCE" "$SONY_ANNEXB" "$FFMPEG_HEADER_TRACE" \
+  "$FFMPEG_8_ARCHIVE" --verilator "$VERILATOR"
+```
+
+The fresh-trace replay checks the AU0 header bits against the original NAL units, regenerates the eight CABAC starts, and requires the sealed slice boundaries, compiled RTL source hashes, and both simulation observations. Each verified capture has a matching `sony-native-i-picture-reproduction-gap-N.json` proof containing the current header-log and stock-binary checksums. The accepted RTL pixels are written to `rtl-gaps-0.i420` and `rtl-gaps-3.i420` in the private output directory.
+
 The comparison covers one complete original UHD I picture in simulation. The clip's inter pictures and the integrated FPGA decode, scaling, and encode route remain separate acceptance gates.

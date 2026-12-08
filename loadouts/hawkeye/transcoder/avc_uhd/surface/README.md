@@ -28,3 +28,11 @@ The joined writer and scaler use disjoint 16 MiB slots so the next reconstructed
 python3 loadouts/hawkeye/transcoder/avc_uhd/surface/replay_i420_downscale.py \
   "$B_RTL_I420" "$P_RTL_I420" "$FRESH_OUTPUT" --verilator "$VERILATOR"
 ```
+
+The presentation stage accepts the decoder's fenced surfaces in decode order and feeds the packed scaler in display order. The direct replay fed the first three original Sony RTL captures as AU0, AU1 and AU2. It returned AU1, AU2 and AU0 and preserved each signed PTS, DTS and 1,001-tick duration. A duplicate rank returned its own slot, and a failed middle write produced an ordered error without reading its slot. Three successful retirements matched every scaled sample under DDR and output stalls. [Presentation scaler receipt](sony-i420-presentation.json)
+
+```sh
+python3 loadouts/hawkeye/transcoder/avc_uhd/surface/replay_i420_presentation.py \
+  "$AU0_RTL_I420" "$AU1_RTL_I420" "$AU2_RTL_I420" "$AU2_PROOF" "$FRESH_OUTPUT" \
+  --au0-rtl-proof "$AU0_PROOF" --verilator "$VERILATOR"
+```
