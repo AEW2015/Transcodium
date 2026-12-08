@@ -121,3 +121,28 @@ From the respective fit directories, run the supplementary boundary report for t
 quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit upload-control "$CONTROL_BOUNDARIES"
 quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit upload-issue "$UPLOAD_BOUNDARIES"
 ```
+
+## Bank A read-token decode
+
+The 6994 named paths from the EMIF read ID missed setup by 0.358 ns at the address buffer, 0.622 ns at the codec return buffer, and 1.106 ns at C2H burst accounting. All three traversed the RID-selected burst counter mux and zero reduction. The candidate stores the expected RLAST bit for each owner's active token. Each owner checks its ID and expected RLAST in parallel. The original same-cycle quarantine still blocks new grants on malformed responses, and existing locked AW/W or AR offers can finish. [6994 named paths](read-token-6994-timing.json)
+
+The exact 45b9 control and candidate matched every interface cycle at read depths 1, 3, and 16. The depth-16 replay covered 107 read addresses and 482 response beats. The tests include full-queue replacement on the same edge as retirement, wrapped pointers, both owners, stalled R, a 256-beat burst, four protocol fault cases, locked AR completion, and reset. The dual-clock H2C write regression also passed all 31 writes and status returns, with both AW/W orders and immediate fault isolation. [Directed comparison](read-token-comparison.json)
+
+The `c4d2` board-top replay matched the 45b9 encoded stream, both independent decoder hashes, and all release and completion timestamps. It produced 12 outputs from six original Blackmagic pictures at **31.978 modeled fps**, with **38.846 ms** maximum latency and zero 50 ms misses. The generated Verilator model contains both Bank A expectation bits. [Native camera replay](read-token-native-replay.json) [Model elaboration](read-token-active-model.json)
+
+```sh
+python3 "$tools/p4-address/stage_read_token.py" compare "$UPLOAD_CANDIDATE/model-project" \
+  "$READ_TOKEN_DIRECTED" --verilator "$VERILATOR"
+python3 "$tools/p4-address/stage_read_token.py" stage "$UPLOAD_CANDIDATE" "$READ_TOKEN_CANDIDATE"
+python3 "$tools/qualify_timing_candidate.py" p4 replay "$CONTROL" "$READ_TOKEN_CANDIDATE/model-project" \
+  "$ORACLE" "$ORACLE" "$READ_TOKEN_CANDIDATE/board-top-replay" --jobs 1 --verilator "$VERILATOR" \
+  --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+python3 "$tools/p4-address/stage_read_token.py" verify-model "$READ_TOKEN_CANDIDATE" "$READ_TOKEN_MODEL_PROOF"
+```
+
+The supplementary four-corner audit reports the original EMIF RID paths to all three endpoint families in both decks. It also checks both registered owner expectations to the address buffer, each owner expectation to its return path, and the paths that advance the expectations. Run it from each fit directory and compare the resulting slacks alongside the standard whole-design timing audit.
+
+```sh
+quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit read-token-control "$READ_TOKEN_CONTROL_PATHS"
+quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit read-token "$READ_TOKEN_PATHS"
+```

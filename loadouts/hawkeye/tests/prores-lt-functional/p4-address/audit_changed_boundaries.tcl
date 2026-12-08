@@ -2,7 +2,7 @@ package require ::quartus::project
 package require ::quartus::sta
 
 if {[llength $quartus(args)] != 3} {
-    error "Usage: quartus_sta -t audit_changed_boundaries.tcl project dma|writer|b-response|upload-control|upload-issue report_directory"
+    error "Usage: quartus_sta -t audit_changed_boundaries.tcl project dma|writer|b-response|upload-control|upload-issue|read-token-control|read-token report_directory"
 }
 lassign $quartus(args) project mode output
 set output [file normalize $output]
@@ -41,6 +41,26 @@ switch $mode {
                 [list upload-issue-to-fifo $issue_state $upload_fifo]
         }
     }
+    read-token-control - read-token {
+        set emif_rid {ddr|a_read_buffer|head?256? ddr|a_read_buffer|spare?256?}
+        set read_address {ddr|a_address_buffer|head*}
+        set codec_return {payload_dma|banks?0?.arbitration|base_read_return|*}
+        set dma_return {payload_dma|bulk_download|crossing?0?.read_cdc|mem_remaining*}
+        set checks [list \
+            [list emif-rid-to-read-address $emif_rid $read_address] \
+            [list emif-rid-to-codec-return $emif_rid $codec_return] \
+            [list emif-rid-to-c2h $emif_rid $dma_return]]
+        if {$mode eq "read-token"} {
+            set base_token {payload_dma|banks?0?.arbitration|read_expect_last?0?}
+            set dma_token {payload_dma|banks?0?.arbitration|read_expect_last?1?}
+            lappend checks [list emif-rid-to-base-token $emif_rid $base_token] \
+                [list emif-rid-to-dma-token $emif_rid $dma_token] \
+                [list base-token-to-read-address $base_token $read_address] \
+                [list dma-token-to-read-address $dma_token $read_address] \
+                [list base-token-to-codec-return $base_token $codec_return] \
+                [list dma-token-to-c2h $dma_token $dma_return]
+        }
+    }
     default {error "Unknown audit mode $mode"}
 }
 project_open -revision hawkeye_prores_av1_fit $project
@@ -77,7 +97,7 @@ try {
                     if {$mode eq "upload-issue" && $label eq "emif-read-to-upload-fifo" && $count != 0} {
                         error "$label still has a $check path at $name"
                     }
-                    if {(($mode eq "upload-control") ||
+                    if {(($mode in {upload-control read-token-control read-token}) ||
                          ($mode eq "upload-issue" && $label ne "emif-read-to-upload-fifo")) && $count == 0} {
                         error "$label did not contain the expected $check path at $name"
                     }

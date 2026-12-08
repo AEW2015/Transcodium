@@ -87,6 +87,8 @@ The first original P and B macroblocks each matched all 384 reconstructed Y, Cb 
 
 The per-macroblock reference cache reduces the first fractional B macroblock's external reads from 9,728 to 501. With the three-cycle gap schedule, its post-MVD reconstruction falls from 49,136 to 22,524 model cycles and remains byte-identical to stock FFmpeg. The work also verifies the integer bypass, which keeps the first P macroblock at 384 external reads. [Reference cache replay](syntax/inter_first/cache/README.md)
 
+Sony P macroblocks 0 and 1 in AU 3 now reconstruct from one uninterrupted native CABAC window. Both stall schedules match all 768 reconstructed samples against unmodified FFmpeg. The second macroblock uses the first macroblock's stored neighbor state and inherits QP 18. The source oracle identifies B AU 1 macroblock 1 as coded B Direct. [Consecutive native P macroblocks](syntax/inter_first/next/README.md)
+
 ## Quartus component elaboration
 
 Stage the standalone components for the HawkEye device in a fresh `PROJECTS` directory. Run these commands in a licensed Quartus 26.3 environment. The projects exercise the subblocks and both supported transform sizes independently. The routed decoder and board replay remain separate acceptance runs. [Elaboration receipt](../../../../benchmarks/hawkeye/sony-avc-uhd-component-elaboration.json)
