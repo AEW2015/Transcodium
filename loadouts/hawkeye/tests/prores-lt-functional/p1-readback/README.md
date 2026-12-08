@@ -9,3 +9,18 @@ python3 loadouts/hawkeye/tests/prores-lt-functional/p1-readback/run.py "$WORK"
 ```
 
 Use `--verilator /path/to/verilator` to select an executable outside `PATH`. Both versions accepted eight verification returns on consecutive clocks and associated four injected errors with the correct write IDs. All four 256-bit and 512-bit separated and interleaved configurations preserved ordered AXI read and write responses. The separated traces matched cycle for cycle. Interleaved verification took five clocks from the last native readback to the first write completion, compared with four clocks in the control. The prototype needs a new fit to measure timing, and the independent AW admission and PCIe timing paths remain open. [Comparison receipt](comparison.json)
+
+## Original-camera board-top replay and fit deck
+
+Prepare the V6 control project and the six original camera packets and comparison streams using the [native board-top commands](../README.md#native-board-top-model). Set `CONTROL` to the prepared P1 control and `MOUNTED_WORKSPACE` to the host root mounted at `/workspace` in the Quartus container. Set `CANDIDATE` under that root and choose a fresh `REPLAY` directory. The staging script checks the baseline source hashes, writes separate host and container projects with the same RTL, and records a new build identity. It retains the V6 board constraints and PCIe placement assignments.
+
+```sh
+tools=loadouts/hawkeye/tests/prores-lt-functional
+python3 "$tools/qualify_timing_candidate.py" p1 stage "$CONTROL" "$CANDIDATE" "$MOUNTED_WORKSPACE"
+python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$CANDIDATE/model-project" \
+  "$ORACLE" "$ORACLE" "$REPLAY" --ffmpeg "$FFMPEG"
+```
+
+The candidate model delivered six original pictures at **31.986 fps** with a **28.521 ms** maximum host latency and zero 50 ms deadline misses. All encoded bytes and both independent decoders matched the V6 reference. The restricted P1 encoder is the same codec used in the V6 functional replay. [Board-top receipt](native-replay.json)
+
+In the licensed Quartus 26.3 container, run `quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit` from the staged `fit-project`. Use the image for the [physical smoke](../README.md#three-second-native-dma-smoke) after the exact image passes routed timing and the named Bank A and PCIe checks. Pair that image with the corresponding camera firmware and farm grant.

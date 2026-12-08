@@ -42,13 +42,15 @@ def stage(receipt, route, packets, oracle, output):
     return fixture, '\n'.join(header) + '\n'
 
 
-def run(args, receipt, route):
+def run(args, receipt, route, *, model_sources=None, check_capture=None):
     p1 = args.route == 'p1'
     proof = route['proof']
     output, project = args.output.resolve(), args.project.resolve()
     profile = SimpleNamespace(recipe=route['recipe'], recipe_sha256=route['manifest_sha256'],
                               base_id=proof['base_id'], persona=1 if p1 else 4)
-    sources = list(HELPER['project_arguments'](project, QUARTUS / profile.recipe, profile))
+    sources = model_sources
+    if sources is None:
+        sources = list(HELPER['project_arguments'](project, QUARTUS / profile.recipe, profile))
     testbench = checked(P1_BENCH if p1 else P4_BENCH, route['source_testbench_sha256'])
     fixture, header = stage(receipt, route, args.packets.resolve(), args.oracle.resolve(), output)
     (output / ('fixed_hevc_fixture.svh' if p1 else 'fixed_avc_fixture.svh')).write_text(header)
@@ -71,7 +73,10 @@ def run(args, receipt, route):
         pacing = ['+pace-ns=31250000', '+timeout-ns=420000000'] if p1 else ['+paced32', '+timeout-ns=650000000']
         HELPER['run_logged']([obj / 'Vhawkeye_pio_replay_tb', f'+fixture={fixture}', f'+capture={capture}', *pacing],
                              project, trace)
-        score(args.route, proof, trace, capture, args.ffmpeg, args.dec265)
+        if check_capture is None:
+            score(args.route, proof, trace, capture, args.ffmpeg, args.dec265)
+        else:
+            proof = check_capture(proof, trace, capture, args.ffmpeg, args.dec265)
         (output / 'result.json').write_text(json.dumps(proof, indent=2) + '\n')
 
 

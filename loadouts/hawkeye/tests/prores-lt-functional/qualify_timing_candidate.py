@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Stage and replay the original-camera P1 and P4 timing candidates."""
+
+from argparse import ArgumentParser
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from runpy import run_path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+
+
+HERE = Path(__file__).resolve().parent
+BOARD = run_path(str(HERE / "board_top.py"))
+RECEIPT = json.loads((HERE / "board.json").read_text())
+PERSONAS = {"p1": 1, "p4": 4}
+PROJECT = "hawkeye_prores_av1_fit"
+QSF = f"{PROJECT}.qsf"
+
+
+def sha(data):
+    return sha256(data).hexdigest()
+
+
+def verified_control(control, route):
+    receipt = RECEIPT["routes"][route]
+    recipe = BOARD["QUARTUS"] / receipt["recipe"]
+    manifest = json.loads((recipe / "manifest.json").read_text())
+    profile = SimpleNamespace(recipe=receipt["recipe"], recipe_sha256=receipt["manifest_sha256"],
+                              base_id=receipt["proof"]["base_id"], persona=PERSONAS[route])
+    return manifest, list(BOARD["HELPER"]["project_arguments"](control, recipe, profile))
+
+
+def replacement_source(control, route):
+    if route == "p1":
+        experiment = HERE / "p1-readback"
+        make_candidate = run_path(str(experiment / "stage.py"))["make_candidate"]
+        relative = "prepared/emif/hawkeye_emif_batch.sv"
+        source = make_candidate((control / relative).read_bytes()).encode()
+        receipt_key, identity_key = "candidate_batch_sha256", "candidate_emif_sha256"
+    else:
+        experiment = HERE / "p4-address"
+        make_candidate = run_path(str(experiment / "stage.py"))["stage"]
+        relative = "codec-rtl/nv12_coding_unit_reader_window.sv"
+        with TemporaryDirectory(prefix="hawkeye-p4-source-") as temporary:
+            generated = Path(temporary) / "reader.sv"
+            make_candidate(control / relative, generated)
+            source = generated.read_bytes()
+        receipt_key, identity_key = "prototype_reader_sha256", "p4_registered_address_sha256"
+    proof = json.loads((experiment / "comparison.json").read_text())
+    if sha(source) != proof[receipt_key]:
+        raise ValueError("the staged timing candidate differs from the directed RTL regression")
+    return relative, source, identity_key
+
+
+def stage(control, output, workspace, fit_workspace, route):
+    if not fit_workspace.is_absolute():
+        raise ValueError("the Quartus workspace path must be absolute")
+    manifest, _ = verified_control(control, route)
+    reference_id = manifest["base_id"]
+    relative_source, source, identity_key = replacement_source(control, route)
+
+    model_qsf = (control / QSF).read_text()
+    if model_qsf.count(f"{workspace}/") != len(manifest["external_assets"]):
+        raise ValueError("all checked project assets must be under the mounted workspace")
+    fit_qsf = model_qsf.replace(f"{workspace}/", f"{fit_workspace}/")
+    if route == "p4":
+        limit = "set_global_assignment -name NUM_PARALLEL_PROCESSORS "
+        if fit_qsf.count(limit + "4") != 1:
+            raise ValueError("the control Quartus thread setting changed")
+        fit_qsf = fit_qsf.replace(limit + "4", limit + "2")
+    preimage = {"parent": reference_id, identity_key: sha(source),
+                "quartus_qsf_sha256": sha(fit_qsf.encode())}
+    base_id = sha(json.dumps(preimage, sort_keys=True, separators=(",", ":")).encode())
+    top = f"{PROJECT}.sv"
+    top_source = (control / top).read_text()
+    if top_source.count(reference_id) != 1:
+        raise ValueError("the control identity declaration changed")
+
+    output.mkdir()
+    for name, qsf in (("model-project", model_qsf), ("fit-project", fit_qsf)):
+        project = output / name
+        project.mkdir()
+        for relative in manifest["source_files"]:
+            if relative.endswith(".qsf.in"):
+                continue
+            target = project / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(control / relative, target)
+        (project / relative_source).write_bytes(source)
+        (project / top).write_text(top_source.replace(reference_id, base_id))
+        (project / QSF).write_text(qsf)
+        sources = {path.relative_to(project).as_posix(): sha(path.read_bytes())
+                   for path in sorted(project.rglob("*")) if path.is_file()}
+        report = {"expected_base_id": base_id, "predecessor_base_id": reference_id, "base_id_preimage": preimage}
+        if route == "p4":
+            report.update(boot_persona_id=4, minimum_configured_read_request_bytes=256)
+        report.update(hardware_run=False, direct_files=sources, external_assets=manifest["external_assets"])
+        (project / "preparation.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(base_id)
+
+
+def replay(args):
+    prep = args.project / "preparation.json"
+    manifest = json.loads(prep.read_text())
+    for relative, digest in manifest["direct_files"].items():
+        BOARD["checked"](args.project / relative, digest)
+    _, inputs = verified_control(args.control, args.route)
+    sources = [entry.replace(str(args.control), str(args.project)) for entry in inputs]
+
+    def score(proof, trace, capture, ffmpeg, dec265):
+        BOARD["checked"](capture, proof["capture_sha256"])
+        log = trace.read_text()
+        count = proof["frames"]
+        if args.route == "p1":
+            origin, = re.findall(r"^PRORES_DUPLEX_RELEASE_START ns=(\d+)$", log, re.M)
+            done = re.findall(r"^PRORES_DUPLEX_NATIVE_EXACT sequence=(\d+) bytes=\d+ ns=(\d+)$", log, re.M)
+            if [int(index) for index, _ in done] != list(range(count)):
+                raise ValueError("P1 replay completed pictures out of order")
+            points = [[int(origin) + i * BOARD["PERIOD_NS"], int(stamp)] for i, (_, stamp) in enumerate(done)]
+            marker = f"HAWKEYE_PRORES_NATIVE_DUPLEX_EXACT frames={count} "
+        else:
+            rows = re.findall(r"^PCM_NATIVE_PACED .*?scheduled_release_ns=(\d+) .*?host_complete_ns=(\d+)$", log, re.M)
+            points = [list(map(int, row)) for row in rows]
+            marker = f"PCM_NATIVE_PACED_PASS frames={count} "
+        if len(points) != count or marker not in log:
+            raise ValueError("native candidate did not complete the exact ordered replay")
+        for (last_release, last_completion), (release, completion) in zip(points, points[1:]):
+            if release - last_release != BOARD["PERIOD_NS"] or completion <= last_completion:
+                raise ValueError("native candidate release cadence or completion order changed")
+        worst = max(completion - release for release, completion in points)
+        fps = (len(points) - 1) * 1e9 / (points[-1][1] - points[0][1])
+        if fps <= 30 or worst > 50_000_000 or any(completion < release for release, completion in points):
+            raise ValueError("native candidate did not meet the 1080p simulation cadence and deadline")
+        BOARD["check_decoders"](capture, BOARD["EXTENSIONS"][args.route],
+                                proof["stock_decoder_i420_sha256"], ffmpeg, dec265)
+        return {**proof, "base_id": manifest["expected_base_id"], "fps_first_to_last": fps,
+                "worst_release_to_host_ns": worst, "release_and_completion_times_ns": points,
+                "candidate_preparation_sha256": sha(prep.read_bytes())}
+
+    args.lint = False
+    BOARD["run"](args, RECEIPT, RECEIPT["routes"][args.route], model_sources=sources, check_capture=score)
+    print(args.output / "result.json")
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("route", choices=PERSONAS)
+    commands = parser.add_subparsers(dest="action", required=True)
+    build = commands.add_parser("stage")
+    for name in ("control", "output", "workspace"):
+        build.add_argument(name, type=lambda value: Path(value).resolve())
+    build.add_argument("--fit-workspace", type=Path, default=Path("/workspace"))
+    test = commands.add_parser("replay")
+    for name in ("control", "project", "packets", "oracle", "output"):
+        test.add_argument(name, type=lambda value: Path(value).resolve())
+    test.add_argument("--verilator", default="verilator")
+    test.add_argument("--ffmpeg", default="ffmpeg")
+    test.add_argument("--dec265", default="dec265")
+    test.add_argument("--jobs", type=int, default=2)
+    args = parser.parse_args()
+    if args.action == "stage":
+        stage(args.control, args.output, args.workspace, args.fit_workspace, args.route)
+    else:
+        replay(args)
+
+
+if __name__ == "__main__":
+    main()
