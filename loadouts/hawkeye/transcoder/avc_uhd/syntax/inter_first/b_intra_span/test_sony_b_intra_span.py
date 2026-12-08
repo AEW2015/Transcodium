@@ -114,7 +114,8 @@ def luma4_references(levels, poc, cbp):
     return luma + BASE.block_references(chroma_levels, poc, cbp & 0x30)[4:]
 
 
-def vectors(args, rows, manifest, stock, identity, narrow_proof, *, oracle_log=PROBE_LOG, luma4_weights=None):
+def vectors(args, rows, manifest, stock, identity, narrow_proof, *, oracle_log=PROBE_LOG, luma4_weights=None,
+            complete_vcl=False):
     levels, pixels = RECT.split.prior.samples(args.oracle_work / oracle_log)
     _, _, matrices, offsets = BASE.trace_sources(args.headers)
     rbsp = BASE.row.original_nal(args.fixture, manifest, {"au": narrow.picture.NATIVE_AU, "first_mb": START})
@@ -127,11 +128,14 @@ def vectors(args, rows, manifest, stock, identity, narrow_proof, *, oracle_log=P
                  sha256(cabac[:narrow_proof["native_window_bytes"]]).hexdigest() == narrow_proof["native_window_sha256"],
                  "expanded third VCL payload changed the sealed original intra prefix")
     path = args.work / "private-b-intra-span-vectors.txt"
+    BASE.require(not complete_vcl or rows[-1]["mb_address"] == identity["last_mb"],
+                 "a complete VCL must end at its original last macroblock")
     retired = []
     with path.open("x") as out:
         for index, row in enumerate(rows):
             address = START + index
-            BASE.require(row["mb_address"] == address and not row["cabac"]["terminate"][3] and
+            end_bin = int(complete_vcl and address == identity["last_mb"])
+            BASE.require(row["mb_address"] == address and row["cabac"]["terminate"][3] == end_bin and
                          tuple(pixels[index]["RECON", plane] for plane in range(3)) == stock[index],
                          f"source address, slice continuity, or stock reconstruction changed at MB {address}")
             if address == TARGET:

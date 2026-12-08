@@ -26,7 +26,8 @@ CONTINUOUS = INTRA / "sony-b-intra-continuous.json"
 
 
 def stock_span(ffmpeg, prefix, manifest, count=COUNT):
-    width, height, y = narrow.FRAME_WIDTH, ROWS * 16, (START // COLUMNS) * 16
+    row_count = max(ROWS, (count + COLUMNS - 1) // COLUMNS)
+    width, height, y = narrow.FRAME_WIDTH, row_count * 16, (START // COLUMNS) * 16
     output = subprocess.check_output([ffmpeg, "-hide_banner", "-nostdin", "-v", "error", "-xerror", "-threads", "1",
                                       "-f", "h264", "-i", prefix, "-map", "0:v:0", "-vf", f"crop={width}:{height}:0:{y}",
                                       "-fps_mode", "passthrough", "-c:v", "rawvideo", "-threads:v", "1",
