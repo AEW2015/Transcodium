@@ -48,7 +48,7 @@ def stock_macroblock(surface, address):
                     for row in range(size))
 
 
-def source_cases(log, surface, count):
+def source_cases(log, surface, count, *, start=0):
     text = log.read_text()
     stages, levels, context_updates, motions, pixels, _ = SPLIT.read_probe(log)
     modes = {int(address): kind for address, kind in re.findall(r"HAWKEYE_P_ROW_TYPE (\d+) (\S+)", text)}
@@ -57,7 +57,7 @@ def source_cases(log, surface, count):
     subpartitions = {(int(address), int(part)): shape
                      for address, part, shape in re.findall(r"HAWKEYE_P_ROW_SUBPART (\d+) (\d+) (\S+)", text)}
     cases = []
-    for address in range(count):
+    for address in range(start, count):
         name = modes.get(address, "P_Skip")
         skip = stages[3, address, "skip"]
         end = stages[3, address, "terminate"]
@@ -95,7 +95,7 @@ def source_cases(log, surface, count):
     return cases
 
 
-def vectors(work, fixture, manifest, headers, cases, prior, count):
+def vectors(work, fixture, manifest, headers, cases, prior, count, *, following_bits=None, separate_addresses=()):
     header_rows, qp_base, matrices, offsets = BASE.trace_sources(headers)
     header = header_rows[3]
     pps, poc, raw_type = (header[key] for key in ("pic_parameter_set_id", "pic_order_cnt_lsb", "slice_type"))
@@ -105,12 +105,15 @@ def vectors(work, fixture, manifest, headers, cases, prior, count):
     prior_count = prior["cabac_window_byte_count"]
     origins = [start for start in range(56) if sha256(native[start:start + prior_count]).hexdigest() == prior["cabac_window_sha256"]]
     BASE.require(len(origins) == 1, "the sealed first row no longer locates the original CABAC starting byte")
-    length = (cases[count - 1]["boundaries"]["terminate"][0] + 7) // 8
+    last_bit = cases[count - 1]["boundaries"]["terminate"][0] if following_bits is None else following_bits
+    length = (last_bit + 7) // 8
     cabac = native[origins[0]:origins[0] + length]
     BASE.require(len(cabac) == length, "full raster native window is incomplete")
     output = work / "private-p-raster-vectors.txt"
     with output.open("x") as stream:
         for address, case in enumerate(cases[:count]):
+            if address in separate_addresses:
+                continue
             x, y = address % 240, address // 240
             left = cases[address - 1] if x else None
             top = cases[address - 240] if y else None
@@ -138,11 +141,11 @@ def vectors(work, fixture, manifest, headers, cases, prior, count):
                 cbp_context = 77 + (left_chroma != 0) + 2 * (top_chroma != 0)
             transform_context = 399 + sum(neighbor["transform"] for neighbor in (left, top) if neighbor) if case["cbp"] & 15 else 511
             print(address, *motion[0][:2], *boundaries["skip"], *(value for part in motion[1:] for value in part),
-                  cbp_context, transform_context, int(address + 1 == count), file=stream)
+                  cbp_context, transform_context, int(address + 1 == count and following_bits is None), file=stream)
     return output, cabac
 
 
-def build(work, verilator, first_row_sources, macroblock_limit):
+def build(work, verilator, first_row_sources, macroblock_limit, *, extend_sources=None):
     toprow = SPLIT.toprow
     original_entropy, original_top = BASE.stage_entropy(BASE.SYNTAX / "pb_mb_type_replay_top.sv",
                                                         BASE.MVD / "sony_first_mvd_motion_tb.sv", work)
@@ -169,6 +172,8 @@ def build(work, verilator, first_row_sources, macroblock_limit):
                stage_tail(p_tail, work), HERE / "avc_uhd_p_raster_syntax_state.sv", HERE / "avc_cabac_p_raster_motion.sv"]
     sources.extend(path for path in references if path not in (first_entropy, first_top, first_driver, first_motion, p_tail) and
                    path.suffix != ".svh" and path.name != "avc_uhd_toprow_inter_state.sv")
+    if extend_sources is not None:
+        sources = extend_sources(work, sources)
     lint = work / "lint.vlt"
     lint.write_text('`verilator_config\nlint_off -rule WIDTH -file "*/avc_uhd_dc_transform.sv"\n')
     env = runpy.run_path(str(BASE.AVC.parents[1] / "tests/hevc-native-replay/replay.py"))["verilator_environment"]

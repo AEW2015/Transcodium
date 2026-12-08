@@ -22,7 +22,11 @@ WORKTREE = Path(os.environ.get("HAWKEYE_LAB_WORKTREE", HERE.parents[1])).resolve
 WORKSPACE = WORKTREE.parent
 CAMPAIGN_TCL = Path(os.environ.get("HAWKEYE_LAB_TCL", HERE)).resolve()
 FARM_HOST = os.environ.get("HAWKEYE_FARM_HOST", "")
-FARM_SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "--", FARM_HOST]
+FARM_IDENTITY = os.environ.get("HAWKEYE_FARM_IDENTITY")
+FARM_SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8"]
+if FARM_IDENTITY:
+    FARM_SSH.extend(("-o", "IdentitiesOnly=yes", "-i", str(Path(FARM_IDENTITY).expanduser())))
+FARM_SSH.extend(("--", FARM_HOST))
 FARM_BUNDLE = "/root/hawkeye-bench"
 FARM_HELPER = f"{FARM_BUNDLE}/farm_bar0_smoke.py"
 ROUTE_ROOT = "/root/hawkeye-bench-routes"

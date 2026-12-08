@@ -53,7 +53,7 @@ The existing board installation supplies these untracked support files:
 - In `hawkeye-native-validation-2de69ca` at the workspace root, `read_native_link.tcl`, its `pcie-native/scripts/jtag_cable.tcl`, and the archived `pcie-native-sg/build/pcie-native-sg.crXYHJNl/output_files/hawkeye_pcie_native.sof` restore and verify the original SRAM state. The restore SOF is pinned to SHA-256 `09e36359a15b78931f86d10afa7df67ea8441f85c68e274f9e423f3d15454c67`.
 - In `hawkeye-validation-20261206` at the workspace root, `clock/clockchip_probe/output_files/clockchip_probe.sof` supplies the clock save and restore image. Its SHA-256 is `5bcee8b239f30b8d31e400e685d33c209ef39a00d6c973b455dcee1b15dc06ce`.
 
-The tracked files reproduce the camera bundle, grant and campaign scripts. Physical bring-up also requires those installed lab probes and two archived bitstreams. The runner checks their pinned board state and restoration before accepting a result. Select the farm with the locally configured SSH destination in `HAWKEYE_FARM_HOST`.
+The tracked files reproduce the camera bundle, grant and campaign scripts. Physical bring-up also requires those installed lab probes and two archived bitstreams. The runner checks their pinned board state and restoration before accepting a result. Select the farm with the SSH destination in `HAWKEYE_FARM_HOST`. Set `HAWKEYE_FARM_IDENTITY` to the existing private key path when using a direct address that needs an explicit SSH identity.
 
 ```sh
 python3 "$campaign" "$HOST" run "$SOF" "$STAGING" "$RESULT" --lab "$LAB"

@@ -22,7 +22,7 @@ SKIP_TRACE = r"""
 """.replace("SELECTION", SELECTION).replace("ADDRESS", ADDRESS)
 
 
-def probe(work, archive, prefix, last_row=1):
+def probe(work, archive, prefix, last_row=1, *, modify_cabac=None):
     sealed = json.loads((HERE.parent / "sony-first-inter.json").read_text())
     require(digest(archive) == SOURCE_ARCHIVE_SHA256 and digest(prefix) == sealed["native_source_prefix_sha256"],
             "expected the pinned FFmpeg release and original Sony access units")
@@ -46,6 +46,8 @@ def probe(work, archive, prefix, last_row=1):
             text = replace(text, marker, SUBPART_TRACE.replace(P_ROW, selection).replace("sl->mb_x, i,", f"{ADDRESS}, i,") + marker)
             marker = "            decode_mb_skip(h, sl);\n"
             text = replace(text, marker, marker + SKIP_TRACE.replace(SELECTION, selection))
+            if modify_cabac is not None:
+                text = modify_cabac(text)
         path.write_text(text)
         sources[filename] = digest(path)
     command(["./configure", "--disable-everything", "--disable-x86asm", "--disable-autodetect", "--disable-network",

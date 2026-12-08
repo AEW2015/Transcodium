@@ -1,0 +1,208 @@
+{
+  "schema": "hawkeye-sony-native-p-intra8-v1",
+  "result": "PASS",
+  "scope": "one continuous native AU3 slice through the first embedded I_8x8 macroblock",
+  "verified_access_unit": 3,
+  "continuous_macroblocks": 1024,
+  "prior_receipt_sha256": "7f4b4c4ce05468031a5bf360887f7a18470473abead7f68e247a798df34d96d9",
+  "stock_oracle": {
+    "ffmpeg_archive_sha256": "b2751fccb6cc4c77708113cd78b561059b6fa904b24162fa0be2d60273d27b8e",
+    "native_prefix_sha256": "420ae30811d9c27cecaac8b723421c7d9b8fa0f69289eb7b138732d34184bf34",
+    "augmented_source_sha256": {
+      "h264_cabac.c": "2ab81c6feb2e9972db4b1862b4ca06c4027985a33c2ee6d12cb5e71e206a642c",
+      "h264_mb_template.c": "d1d3e8888ca95f59c736484fa099fea0afb2cf765f5e33934146de367ee3f93b",
+      "h264_slice.c": "86c87e1d938991fdf3ea326ce33a72e08cb0a6ff60edd555c1cd8fb90ffd4bcf"
+    }
+  },
+  "cabac_window_sha256": "4a78ad244c7675e9a590784ee73e41904c281fe2c2f9e315e58233db586d5679",
+  "cabac_window_byte_count": 6433,
+  "target": {
+    "address": 1023,
+    "xy": [
+      63,
+      4
+    ],
+    "previous_mb_terminate": [
+      51410,
+      451,
+      441
+    ],
+    "source_cabac_checkpoints": {
+      "skip": [
+        51410,
+        442,
+        441,
+        0,
+        13,
+        62,
+        0
+      ],
+      "type": [
+        51416,
+        256,
+        206,
+        0,
+        0,
+        0
+      ],
+      "cbp": [
+        51432,
+        270,
+        23,
+        10
+      ],
+      "qp": [
+        51438,
+        356,
+        355,
+        19,
+        -3
+      ],
+      "residual": [
+        51458,
+        500,
+        16,
+        19
+      ],
+      "terminate": [
+        51458,
+        498,
+        16,
+        0
+      ]
+    },
+    "source_transform_context": 401,
+    "source_transform_bits_range_offset": [
+      51417,
+      500,
+      412
+    ],
+    "luma_modes": [
+      2,
+      0,
+      2,
+      0
+    ],
+    "source_luma_mode_checkpoints": [
+      [
+        51418,
+        370,
+        195,
+        0,
+        2,
+        2
+      ],
+      [
+        51422,
+        480,
+        440,
+        1,
+        2,
+        0
+      ],
+      [
+        51423,
+        370,
+        291,
+        2,
+        2,
+        2
+      ],
+      [
+        51424,
+        284,
+        127,
+        3,
+        0,
+        0
+      ]
+    ],
+    "chroma_mode": 2,
+    "source_post_modes_bits_range_offset": [
+      51427,
+      316,
+      214
+    ],
+    "source_nonzero_levels": [
+      [
+        1,
+        0,
+        2
+      ],
+      [
+        3,
+        9,
+        -1
+      ]
+    ],
+    "edge_samples_sha256": "e89391926a68f8c5188872721370bf82c0e3a06b8d47d7ac11e39e39d9ccd2fe",
+    "pixel_sha256": "b043683288fd8b6890ea496e137fc34248f309978e7d78dc8403bdb93e06c7cd"
+  },
+  "observations": [
+    {
+      "configured_gap_cycles": 0,
+      "prefix_macroblocks_verified": 1023,
+      "target_reconstruction_samples_matched": 384,
+      "target_residual_blocks_matched": 14,
+      "target_causal_edge_samples_matched": 75,
+      "target_reference_fetches": 0,
+      "target_pixel_stall_cycles": 0,
+      "target_model_cycles": 631
+    },
+    {
+      "configured_gap_cycles": 3,
+      "prefix_macroblocks_verified": 1023,
+      "target_reconstruction_samples_matched": 384,
+      "target_residual_blocks_matched": 14,
+      "target_causal_edge_samples_matched": 75,
+      "target_reference_fetches": 0,
+      "target_pixel_stall_cycles": 2,
+      "target_model_cycles": 817
+    }
+  ],
+  "rtl_sources_sha256": {
+    "pb_p_raster_replay_top.sv": "121877c8eb9952daadc9d0ddb67144899954868d1b4428632308c87b06d7f9c4",
+    "sony_p_raster_tb.sv": "aa1595d145c060663c5ab172489649aac6b517e96733eff9ad7dab912d84bcb0",
+    "sony_p_raster_tb.cpp": "7f6881bb0478cd88e535fcb3a311b21cfdb87cd2db470985c1266f7d98d2d8c7",
+    "avc_cabac_p_raster_inter_tail.sv": "7594cbbb4ab4b431f42a1e46099a7461ea8e7de34f2968d73b5eb1a93e0331e6",
+    "avc_uhd_p_raster_syntax_state.sv": "87e99d13832db0795a7a289a8462283bd2700cc25489d70d6d32d9c9f55a324c",
+    "avc_cabac_p_raster_motion.sv": "8efd234427882eac3def85b1aab33bde25c31eb79ea2b891eefab65cb8c11c94",
+    "avc_uhd_inter_p_grid_predict.sv": "4d6039cd65ec80b79dbc7fc497a64acb8429aba3b26ee9bb125afa3d81966c99",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_cabac_inter_cbp_qp.sv": "07a4f5d0577704329ca54bfcfaef0973d54a85453ea1002ec9912049af3313de",
+    "avc_uhd_inter_transform8_reconstruct.sv": "13300144451daf4da34978037b3cc138293e6ad10c8f643e44a28c7754e21855",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_p_intra8_handoff.sv": "800856a4f09a34eeda5d65b5cfe1148147107bd64d831d08dcc2cac85e18d652",
+    "avc_uhd_p_intra8_reconstruct.sv": "b5688b68155aa39314b3309f33c84968e86c7ccb0fd85f7b087916866b561594",
+    "avc_uhd_raster_pixel_edges.sv": "eb617cef950a3dd2abd4038d59a2559f302ff10d5ed59d040aed26e0c75109f0",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "integration_sources_sha256": {
+    "probe_p_intra8.py": "5ed98d3c2ea99a1bee674612cae6686ee7f8e3c09342c562ac01c6bf761fcd48",
+    "stage_handoff.py": "ef6fac933523902051320870b70a1ae90f9a65d96fe6d26e7180ad6bf622df1f",
+    "p_intra_case.inc": "84e957747c182e436560de55b14226fd79c3511939ddd9d447c4eec57be518d4",
+    "p_intra_predict.inc": "7e909e91251cba0e5fb71e4bf4210b7e479ab12436441f0784a7079a385ebd28"
+  }
+}
