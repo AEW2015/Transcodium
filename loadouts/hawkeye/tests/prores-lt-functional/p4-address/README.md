@@ -194,3 +194,5 @@ python3 "$p4/test_completion_capture.py" "$WORKER_CANDIDATE/model-project" "$COM
 python3 "$p4/test_base_return_capture.py" "$WORKER_CANDIDATE/model-project" "$READ_RESULT" --verilator "$VERILATOR"
 python3 "$p4/stage_verify_compare.py" stage "$WORKER_CANDIDATE" "$NEXT_CANDIDATE" --complete
 ```
+
+The combined `4b874c0e` board-top replay matched the exact HEVC stream from the previous RTL revision on 60 distinct, unchanged Blackmagic ProRes packets. Both decoders matched every visible sample. At 32 Hz release, the replay measured 32.004 modeled fps, 39.221 ms maximum release-to-host and zero 50 ms misses. The maximum increased by 0.320 ms after the verification and capture changes. [Combined sixty-picture replay](capture-sixty-native-replay.json)
