@@ -234,3 +234,18 @@ built the exact three- and 600-second modules. The latter firmware passed all
 [60-picture replay](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-response-cut-sixty.json)
 [600-second module](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-response-cut-farm-600.json)
 [600-second scheduler checks](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-response-cut-scheduler.json)
+
+C7 computes the partial final-slot mask when the PCIe read address retires.
+Both burst modes matched every posted byte and control cycle for all lengths
+from one to 544 bytes, with malformed-response and owner-loss quarantine.
+The codec writer now captures each bank's absolute line address and the
+one-hot slot when it accepts a token. The paired run matched every cycle and
+all 3,110,400 NV12 bytes, including seven directed fault cases.
+[C2H replay](burst-tail-directed.json) [Codec row-slot replay](row-slot-directed.json)
+
+```sh
+p4="$tests/p4-address"
+python3 "$p4/stage_burst_tail.py" compare "$P4_RESPONSE_CUT/model-project" "$TAIL_TEST" --verilator "$VERILATOR"
+python3 "$p4/stage_burst_tail.py" stage "$P4_RESPONSE_CUT" "$P4_PAYLOAD_ROW_CUT" "$TAIL_TEST/result.json" \
+  --row-receipt "$p4/row-slot-directed.json"
+```

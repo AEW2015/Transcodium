@@ -58,3 +58,10 @@ python3 "$reader/run_farm.py" "$P2_HOST" stage-admin "$P2_FIT" "$BAR_AUDIT" "$HI
 python3 "$reader/run_farm.py" "$P2_HOST" run "$P2_SOF" "$P2_FIXTURE" "$P2_STAGE" "$RESULT" "$LAB" \
   --seconds "$SECONDS_TO_TEST"
 ```
+
+The joined image assembled at 13,543 ALMs, 195 M20Ks, and two DSPs. Bank A
+setup passed at +0.147 ns. PCIe setup missed by 0.127 ns between configuration
+validity and the H2C completion counters. The named readback path missed by
+0.081 ns. The direct HIP audit found three additional input captures missing
+by 0.044 ns or less. The farm materializer rejected this actual image before
+creating an administrator stage. [Routed fit and named paths](../../../../benchmarks/hawkeye/hevc-av1-1080-native-joined-bar-read-fit.json)

@@ -84,6 +84,8 @@ The Sony opening sequence also ran through the eight slice writers and the FPGA 
 
 The native Sony AU0 residual profile measured 97.2% of cycles in residual CABAC work. The bypass and warm-context changes preserved all 32,400 macroblock checkpoints and all 12,441,600 UHD samples under both stalls. Warm-context forwarding saved another 18.95 million cycles on the stalled picture. Its longest slice fell to 12.419 million cycles, which bounds eight independent 125 MHz lanes at 10.07 fps for that stage. Fit the context-to-arithmetic path and continue CABAC throughput work before expecting paced Sony I-picture decode. [Sony AU0 context handoff](../loadouts/hawkeye/transcoder/avc_uhd/syntax/native_picture/context_handoff/sony-au0-context-handoff.json)
 
+Sony AU4 now runs its complete first row on the original CABAC stream. All 240 macroblocks and 92,160 reconstructed samples matched under both stall schedules, including coded 16×16, 16×8 and 8×16 motion, spatial Direct and B-skip. With the earlier left-edge update the same replay failed at MB42. The next live check needs above and diagonal reference candidates on the second row. [Sony AU4 first-row replay](../loadouts/hawkeye/transcoder/avc_uhd/syntax/inter_first/b_au4_first_row_prefix/sony-b-au4-first-row-rtl.json)
+
 ## Output resolution and cadence requirements
 
 | Output | Required evidence |
