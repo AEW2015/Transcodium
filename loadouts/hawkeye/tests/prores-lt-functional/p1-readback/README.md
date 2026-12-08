@@ -68,3 +68,12 @@ python3 "$tools/p1-readback/run_b_response.py" "$AW_CANDIDATE/model-project" \
 python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$TX_B_CANDIDATE/model-project" \
   "$ORACLE" "$ORACLE" "$TX_B_REPLAY" --ffmpeg "$FFMPEG"
 ```
+
+After the fit, run both named audits from the candidate's `fit-project`. Set `HAWKEYE_TESTS` to `loadouts/hawkeye/tests`, `QUARTUS_RECIPES` to `loadouts/hawkeye/quartus`, and `AUDIT` to a fresh output directory. Use absolute paths visible to Quartus.
+
+```sh
+quartus_sta -t "$HAWKEYE_TESTS/p1-native-replay/audit_p1_bar_write_id.tcl" \
+  hawkeye_prores_av1_fit "$AUDIT/bank-a" readback-stage
+quartus_sta -t "$QUARTUS_RECIPES/prores-av1-1080p-native-readback-verify-v4/timing/audit_p1_v4_hip.tcl" \
+  hawkeye_prores_av1_fit "$HAWKEYE_TESTS/prores-lt-functional/p1-readback/tx-b-hip-settings.tsv" "$AUDIT/hip" 7
+```

@@ -1,10 +1,14 @@
 package require ::quartus::project
 package require ::quartus::sta
 
-if {[llength $quartus(args)] != 3} {
-    error "Usage: quartus_sta -t audit_placements.tcl project settings.tsv report_directory"
+if {[llength $quartus(args)] ni {3 4}} {
+    error "Usage: quartus_sta -t audit_p1_v4_hip.tcl project settings.tsv report_directory ?location_count?"
 }
-lassign $quartus(args) project settings output
+lassign $quartus(args) project settings output expected_locations
+if {$expected_locations eq ""} {set expected_locations 4}
+if {![string is integer -strict $expected_locations] || $expected_locations < 1} {
+    error "Invalid logical capture location count"
+}
 set output [file normalize $output]
 file mkdir $output
 set locations [dict create]
@@ -17,7 +21,7 @@ try {
 } finally {
     close $settings_file
 }
-if {[dict size $locations] != 4} {error "The P1 V4 inventory must declare exactly four logical capture locations"}
+if {[dict size $locations] != $expected_locations} {error "Expected $expected_locations logical capture locations"}
 
 project_open -revision hawkeye_prores_av1_fit $project
 try {

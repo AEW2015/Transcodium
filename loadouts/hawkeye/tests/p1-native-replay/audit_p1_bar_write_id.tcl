@@ -1,10 +1,11 @@
 package require ::quartus::project
 package require ::quartus::sta
 
-if {[llength $quartus(args)] != 2} {
-    error "Usage: quartus_sta -t audit_p1_bar_write_id.tcl project evidence_directory"
+if {[llength $quartus(args)] ni {2 3}} {
+    error "Usage: quartus_sta -t audit_p1_bar_write_id.tcl project evidence_directory ?readback-stage?"
 }
-lassign $quartus(args) project output
+lassign $quartus(args) project output readback
+if {$readback ni {{} readback-stage}} {error "Unknown readback audit mode: $readback"}
 set output [file normalize $output]
 file mkdir $output
 
@@ -64,6 +65,10 @@ try {
     if {[llength $write_id_names]} {set write_id [get_registers -nowarn $write_id_names]}
     if {[llength $write_control_names]} {set write_control [get_registers -nowarn $write_control_names]}
     set verify_groups [get_registers -nowarn {ddr|a_bridge|mismatch_groups*}]
+    if {$readback eq "readback-stage"} {
+        set verify_head [get_registers -nowarn {ddr|a_bridge|verify_head*}]
+        set verify_stage [get_registers -nowarn {ddr|a_bridge|*verification_arrived*}]
+    }
     puts "P1_BANK_A_WRITE_ID_REGISTERS count=[llength $write_id_names]"
     puts "P1_BANK_A_WRITE_CONTROL_REGISTERS count=[llength $write_control_names]"
     set table [open [file join $output paths.tsv] {WRONLY CREAT EXCL}]
@@ -83,6 +88,10 @@ try {
                 audit_path $table bank-a-write-control $bank_a $write_control $name $corners $output
             }
             audit_path $table bank-a-readback-compare $bank_a $verify_groups $name $corners $output
+            if {$readback eq "readback-stage"} {
+                audit_path $table bank-a-verify-head $bank_a $verify_head $name $corners $output
+                audit_path $table bank-a-verify-stage $bank_a $verify_stage $name $corners $output
+            }
             incr corners
         }
         if {$corners != 4} {error "Expected four TimeQuest operating corners, found $corners"}
