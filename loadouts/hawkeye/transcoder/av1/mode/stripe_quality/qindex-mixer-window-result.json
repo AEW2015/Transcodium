@@ -1,0 +1,2317 @@
+{
+  "scope": "Same-reference diagnostic windows for the detailed 300-picture mixer clip",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "probe": {
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "sample_sha256": "6f41e2cc9bb0b17de8510cc0f19746146eb4d1400a2e4f3038d918639aa98699",
+    "baseline_result_sha256": "bcdb77f693740933ab7c02f0c83f55b49dc80c9b719235ad4dc569db84a1cb37",
+    "sample_baseline_obu_sha256": "09ef1a6f41e952ae5dff58b93f13414e1d238f2edd7a40a3d85fb887b776394e",
+    "window_bounds_exclusive": [
+      [
+        0,
+        6
+      ],
+      [
+        148,
+        154
+      ],
+      [
+        239,
+        245
+      ]
+    ],
+    "original_source_picture_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      239,
+      240,
+      241,
+      242,
+      243,
+      244
+    ],
+    "source_time_base": "1001/30000",
+    "coverage": "Contiguous early, middle and late windows, including the control peak packet and worst cycle count"
+  },
+  "clock_model_hz": 125000000,
+  "target_cycles": 3906250,
+  "full_q118_mean_vmaf": 89.49363299333334,
+  "baseline_window_result_sha256": "ff15074994c65f4e70b26df8ea385ac836bc8f105339437ec66953207dd910ff",
+  "baseline_window_mean_vmaf": 89.59837394444445,
+  "comparison_rule": "Mean VMAF shift from identical contiguous windows added to the full q118 mean for planning only",
+  "profiles": [
+    {
+      "qindex": 117,
+      "window_result_sha256": "4fb455da0746185d9b786a84df9c95d8ad0b205aa778f5589e894934c598f5c3",
+      "window_mean_vmaf_delta": 0.19186372222222303,
+      "estimated_full_mean_vmaf": 89.68549671555556,
+      "sample_worst_margin_cycles": 79846,
+      "mean_vmaf_by_window": [
+        90.65267766666666,
+        89.84796933333334,
+        88.87006600000001
+      ],
+      "window_score": {
+        "source_sha256": "6f41e2cc9bb0b17de8510cc0f19746146eb4d1400a2e4f3038d918639aa98699",
+        "qindex": 117,
+        "gop": 1,
+        "packet_capacity_bytes": 131072,
+        "tile_scratch_capacity_bytes": 65534,
+        "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+        "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+        "staged_source_sha256": {
+          "av1_camera_overlap_plane.sv": "166ad8b171068e7403dc943a6f07e22648ca663b9aa1edce2992ce55fc1ec6ec",
+          "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+          "av1_dc_camera_tile_writer.sv": "9c20adf8ad182050a165ab9091999c9adedc855b9bf8e1835a6206bc9576f971",
+          "av1_tile_range_writer.sv": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595",
+          "av1_camera_buffered_frame.sv": "2eb081e18a1ebff01a41173266d0fdab662a4a74e8247e67c7140798104e7c45",
+          "av1_camera_shared_chroma.sv": "34f5cdd506d09d63bdfe8523003595af19db3f271a13d2e83f243b4545af6288"
+        },
+        "fps": "30000/1001",
+        "scope": "1080p AV1 stripe RTL replay through modeled DDR reads and packet retirement",
+        "physical_hardware": false,
+        "requested_frames": 18,
+        "retired_frames": 18,
+        "duration_seconds": 0.6006,
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "libvmaf_version": "86da14d",
+        "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+        "vmaf": {
+          "minimum": 88.722129,
+          "p05": 88.722129,
+          "mean": 89.79023766666667
+        },
+        "pooled_psnr_db_yuv": {
+          "Y": 35.2563024878644,
+          "U": 47.397004056872085,
+          "V": 42.6736817162541
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 0.957645,
+            "p05": 0.957645,
+            "mean": 0.9587059444444445
+          },
+          "U": {
+            "minimum": 0.988323,
+            "p05": 0.988323,
+            "mean": 0.9885604444444445
+          },
+          "V": {
+            "minimum": 0.985953,
+            "p05": 0.985953,
+            "mean": 0.9861882777777777
+          },
+          "All": {
+            "minimum": 0.967553,
+            "p05": 0.967553,
+            "mean": 0.9682620555555556
+          }
+        },
+        "frame_quality": [
+          {
+            "frame": 0,
+            "vmaf": 90.691203,
+            "psnr_db": {
+              "Y": 35.21,
+              "U": 47.35,
+              "V": 42.55
+            },
+            "ssim": {
+              "Y": 0.959865,
+              "U": 0.988901,
+              "V": 0.986405,
+              "All": 0.969128
+            }
+          },
+          {
+            "frame": 1,
+            "vmaf": 90.614722,
+            "psnr_db": {
+              "Y": 35.23,
+              "U": 47.35,
+              "V": 42.53
+            },
+            "ssim": {
+              "Y": 0.95982,
+              "U": 0.988855,
+              "V": 0.986335,
+              "All": 0.969078
+            }
+          },
+          {
+            "frame": 2,
+            "vmaf": 90.648519,
+            "psnr_db": {
+              "Y": 35.21,
+              "U": 47.36,
+              "V": 42.53
+            },
+            "ssim": {
+              "Y": 0.959746,
+              "U": 0.988862,
+              "V": 0.986374,
+              "All": 0.969036
+            }
+          },
+          {
+            "frame": 3,
+            "vmaf": 90.662561,
+            "psnr_db": {
+              "Y": 35.22,
+              "U": 47.35,
+              "V": 42.52
+            },
+            "ssim": {
+              "Y": 0.959784,
+              "U": 0.988851,
+              "V": 0.986373,
+              "All": 0.96906
+            }
+          },
+          {
+            "frame": 4,
+            "vmaf": 90.639891,
+            "psnr_db": {
+              "Y": 35.21,
+              "U": 47.36,
+              "V": 42.54
+            },
+            "ssim": {
+              "Y": 0.959774,
+              "U": 0.988825,
+              "V": 0.986355,
+              "All": 0.969046
+            }
+          },
+          {
+            "frame": 5,
+            "vmaf": 90.65917,
+            "psnr_db": {
+              "Y": 35.22,
+              "U": 47.35,
+              "V": 42.53
+            },
+            "ssim": {
+              "Y": 0.959776,
+              "U": 0.988828,
+              "V": 0.986376,
+              "All": 0.969051
+            }
+          },
+          {
+            "frame": 6,
+            "vmaf": 90.614017,
+            "psnr_db": {
+              "Y": 35.41,
+              "U": 47.39,
+              "V": 42.67
+            },
+            "ssim": {
+              "Y": 0.957966,
+              "U": 0.988506,
+              "V": 0.986226,
+              "All": 0.967766
+            }
+          },
+          {
+            "frame": 7,
+            "vmaf": 88.722129,
+            "psnr_db": {
+              "Y": 35.03,
+              "U": 47.39,
+              "V": 42.66
+            },
+            "ssim": {
+              "Y": 0.9578,
+              "U": 0.988505,
+              "V": 0.986211,
+              "All": 0.967652
+            }
+          },
+          {
+            "frame": 8,
+            "vmaf": 88.82292,
+            "psnr_db": {
+              "Y": 35.02,
+              "U": 47.39,
+              "V": 42.65
+            },
+            "ssim": {
+              "Y": 0.957645,
+              "U": 0.988523,
+              "V": 0.986214,
+              "All": 0.967553
+            }
+          },
+          {
+            "frame": 9,
+            "vmaf": 90.308457,
+            "psnr_db": {
+              "Y": 35.43,
+              "U": 47.39,
+              "V": 42.65
+            },
+            "ssim": {
+              "Y": 0.958089,
+              "U": 0.988469,
+              "V": 0.9862,
+              "All": 0.967838
+            }
+          },
+          {
+            "frame": 10,
+            "vmaf": 90.254199,
+            "psnr_db": {
+              "Y": 35.4,
+              "U": 47.38,
+              "V": 42.64
+            },
+            "ssim": {
+              "Y": 0.957945,
+              "U": 0.98845,
+              "V": 0.986222,
+              "All": 0.967742
+            }
+          },
+          {
+            "frame": 11,
+            "vmaf": 90.366094,
+            "psnr_db": {
+              "Y": 35.45,
+              "U": 47.36,
+              "V": 42.64
+            },
+            "ssim": {
+              "Y": 0.958323,
+              "U": 0.988406,
+              "V": 0.986173,
+              "All": 0.967979
+            }
+          },
+          {
+            "frame": 12,
+            "vmaf": 88.893602,
+            "psnr_db": {
+              "Y": 35.26,
+              "U": 47.45,
+              "V": 42.82
+            },
+            "ssim": {
+              "Y": 0.958203,
+              "U": 0.988377,
+              "V": 0.985966,
+              "All": 0.967859
+            }
+          },
+          {
+            "frame": 13,
+            "vmaf": 88.942764,
+            "psnr_db": {
+              "Y": 35.25,
+              "U": 47.46,
+              "V": 42.85
+            },
+            "ssim": {
+              "Y": 0.958259,
+              "U": 0.988338,
+              "V": 0.985953,
+              "All": 0.967888
+            }
+          },
+          {
+            "frame": 14,
+            "vmaf": 88.841802,
+            "psnr_db": {
+              "Y": 35.28,
+              "U": 47.46,
+              "V": 42.83
+            },
+            "ssim": {
+              "Y": 0.95854,
+              "U": 0.988376,
+              "V": 0.985978,
+              "All": 0.968085
+            }
+          },
+          {
+            "frame": 15,
+            "vmaf": 88.865065,
+            "psnr_db": {
+              "Y": 35.27,
+              "U": 47.44,
+              "V": 42.82
+            },
+            "ssim": {
+              "Y": 0.958387,
+              "U": 0.988332,
+              "V": 0.985973,
+              "All": 0.967976
+            }
+          },
+          {
+            "frame": 16,
+            "vmaf": 88.80857,
+            "psnr_db": {
+              "Y": 35.28,
+              "U": 47.47,
+              "V": 42.87
+            },
+            "ssim": {
+              "Y": 0.958472,
+              "U": 0.988361,
+              "V": 0.986026,
+              "All": 0.968046
+            }
+          },
+          {
+            "frame": 17,
+            "vmaf": 88.868593,
+            "psnr_db": {
+              "Y": 35.26,
+              "U": 47.45,
+              "V": 42.86
+            },
+            "ssim": {
+              "Y": 0.958313,
+              "U": 0.988323,
+              "V": 0.986029,
+              "All": 0.967934
+            }
+          }
+        ],
+        "stock_decoded_i420_sha256": {
+          "libdav1d": "9d68402c83b729474a470ab24fc2cce005240c9a3af1095d582c45c74eb6f1d6",
+          "libaom-av1": "9d68402c83b729474a470ab24fc2cce005240c9a3af1095d582c45c74eb6f1d6"
+        },
+        "passes_vmaf_floors": false,
+        "maximum_packet_bytes": 80566,
+        "minimum_packet_bytes": 78633,
+        "maximum_model_cycles": 3826404,
+        "modeled_worst_fps_at_125_mhz": 32.667747577098496,
+        "modeled_sequential_fps_at_125_mhz": 33.08539676169547,
+        "encoded_sha256": "01ea2670b070731d4efabadf338d2d0d7e90e74571b6316fff55026f8bc5a9e5",
+        "max_ddr_startup_cycles": 15881,
+        "max_later_stripe_fill_wait_cycles": 0,
+        "achieved_elementary_bits_per_second": 19121158.84115884,
+        "packets": [
+          {
+            "frame": 0,
+            "bytes": 79786,
+            "stripe_release_cycles": 3817180
+          },
+          {
+            "frame": 1,
+            "bytes": 80137,
+            "stripe_release_cycles": 3825399
+          },
+          {
+            "frame": 2,
+            "bytes": 80218,
+            "stripe_release_cycles": 3825332
+          },
+          {
+            "frame": 3,
+            "bytes": 80218,
+            "stripe_release_cycles": 3826404
+          },
+          {
+            "frame": 4,
+            "bytes": 80159,
+            "stripe_release_cycles": 3823374
+          },
+          {
+            "frame": 5,
+            "bytes": 80154,
+            "stripe_release_cycles": 3824780
+          },
+          {
+            "frame": 6,
+            "bytes": 80368,
+            "stripe_release_cycles": 3774024
+          },
+          {
+            "frame": 7,
+            "bytes": 80410,
+            "stripe_release_cycles": 3777124
+          },
+          {
+            "frame": 8,
+            "bytes": 80566,
+            "stripe_release_cycles": 3778431
+          },
+          {
+            "frame": 9,
+            "bytes": 80317,
+            "stripe_release_cycles": 3773057
+          },
+          {
+            "frame": 10,
+            "bytes": 80422,
+            "stripe_release_cycles": 3773906
+          },
+          {
+            "frame": 11,
+            "bytes": 80190,
+            "stripe_release_cycles": 3772320
+          },
+          {
+            "frame": 12,
+            "bytes": 78830,
+            "stripe_release_cycles": 3738931
+          },
+          {
+            "frame": 13,
+            "bytes": 78882,
+            "stripe_release_cycles": 3738961
+          },
+          {
+            "frame": 14,
+            "bytes": 78667,
+            "stripe_release_cycles": 3734608
+          },
+          {
+            "frame": 15,
+            "bytes": 78768,
+            "stripe_release_cycles": 3734139
+          },
+          {
+            "frame": 16,
+            "bytes": 78633,
+            "stripe_release_cycles": 3734191
+          },
+          {
+            "frame": 17,
+            "bytes": 78796,
+            "stripe_release_cycles": 3733673
+          }
+        ]
+      },
+      "luma_frequency_window": 22,
+      "chroma_frequency_window": 10
+    },
+    {
+      "qindex": 116,
+      "window_result_sha256": "05b519b9f98fc9f95dd14c287e96752945f54967a087cbf574fcdac5d7cbb3f6",
+      "window_mean_vmaf_delta": 0.23404966666666382,
+      "estimated_full_mean_vmaf": 89.72768266,
+      "sample_worst_margin_cycles": 67304,
+      "mean_vmaf_by_window": [
+        90.61608,
+        89.95186283333334,
+        88.929328
+      ],
+      "window_score": {
+        "source_sha256": "6f41e2cc9bb0b17de8510cc0f19746146eb4d1400a2e4f3038d918639aa98699",
+        "qindex": 116,
+        "gop": 1,
+        "packet_capacity_bytes": 131072,
+        "tile_scratch_capacity_bytes": 65534,
+        "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+        "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+        "staged_source_sha256": {
+          "av1_camera_overlap_plane.sv": "ff5739b7054f97f990ae5941c1abbdb6f543796d8d2e5273b720b5e76d423efb",
+          "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+          "av1_dc_camera_tile_writer.sv": "bf116ca48c4873f2cd29d82771f7b578f31f9125957d8c9e5983aeb1417ff358",
+          "av1_tile_range_writer.sv": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595",
+          "av1_camera_buffered_frame.sv": "ab2b7fd1808189caa433d00374bd6673603d581040b8d8c9595a451bbb1be5bc",
+          "av1_camera_shared_chroma.sv": "3350e2bbaa9414ff269898da9ec3bd8e336df4b6d8f71596808053e9ccc01833"
+        },
+        "fps": "30000/1001",
+        "scope": "1080p AV1 stripe RTL replay through modeled DDR reads and packet retirement",
+        "physical_hardware": false,
+        "requested_frames": 18,
+        "retired_frames": 18,
+        "duration_seconds": 0.6006,
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "libvmaf_version": "86da14d",
+        "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+        "vmaf": {
+          "minimum": 88.848448,
+          "p05": 88.848448,
+          "mean": 89.83242361111111
+        },
+        "pooled_psnr_db_yuv": {
+          "Y": 35.280150216275416,
+          "U": 47.44027132039715,
+          "V": 42.697590604229
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 0.958084,
+            "p05": 0.958084,
+            "mean": 0.9591435555555555
+          },
+          "U": {
+            "minimum": 0.988398,
+            "p05": 0.988398,
+            "mean": 0.9886546111111111
+          },
+          "V": {
+            "minimum": 0.98605,
+            "p05": 0.98605,
+            "mean": 0.9862967777777778
+          },
+          "All": {
+            "minimum": 0.967885,
+            "p05": 0.967885,
+            "mean": 0.9685876666666666
+          }
+        },
+        "frame_quality": [
+          {
+            "frame": 0,
+            "vmaf": 90.606512,
+            "psnr_db": {
+              "Y": 35.23,
+              "U": 47.38,
+              "V": 42.58
+            },
+            "ssim": {
+              "Y": 0.960242,
+              "U": 0.988973,
+              "V": 0.986502,
+              "All": 0.969407
+            }
+          },
+          {
+            "frame": 1,
+            "vmaf": 90.622447,
+            "psnr_db": {
+              "Y": 35.25,
+              "U": 47.39,
+              "V": 42.56
+            },
+            "ssim": {
+              "Y": 0.9602,
+              "U": 0.988933,
+              "V": 0.986461,
+              "All": 0.969366
+            }
+          },
+          {
+            "frame": 2,
+            "vmaf": 90.587174,
+            "psnr_db": {
+              "Y": 35.23,
+              "U": 47.39,
+              "V": 42.55
+            },
+            "ssim": {
+              "Y": 0.960116,
+              "U": 0.988933,
+              "V": 0.986472,
+              "All": 0.969312
+            }
+          },
+          {
+            "frame": 3,
+            "vmaf": 90.642709,
+            "psnr_db": {
+              "Y": 35.24,
+              "U": 47.38,
+              "V": 42.54
+            },
+            "ssim": {
+              "Y": 0.960164,
+              "U": 0.988917,
+              "V": 0.986459,
+              "All": 0.969339
+            }
+          },
+          {
+            "frame": 4,
+            "vmaf": 90.608233,
+            "psnr_db": {
+              "Y": 35.23,
+              "U": 47.39,
+              "V": 42.56
+            },
+            "ssim": {
+              "Y": 0.960155,
+              "U": 0.988902,
+              "V": 0.986475,
+              "All": 0.969333
+            }
+          },
+          {
+            "frame": 5,
+            "vmaf": 90.629405,
+            "psnr_db": {
+              "Y": 35.24,
+              "U": 47.39,
+              "V": 42.56
+            },
+            "ssim": {
+              "Y": 0.960166,
+              "U": 0.988904,
+              "V": 0.986454,
+              "All": 0.969337
+            }
+          },
+          {
+            "frame": 6,
+            "vmaf": 90.759204,
+            "psnr_db": {
+              "Y": 35.44,
+              "U": 47.44,
+              "V": 42.69
+            },
+            "ssim": {
+              "Y": 0.958426,
+              "U": 0.988627,
+              "V": 0.986347,
+              "All": 0.968113
+            }
+          },
+          {
+            "frame": 7,
+            "vmaf": 88.848448,
+            "psnr_db": {
+              "Y": 35.06,
+              "U": 47.44,
+              "V": 42.68
+            },
+            "ssim": {
+              "Y": 0.958248,
+              "U": 0.988621,
+              "V": 0.986331,
+              "All": 0.967991
+            }
+          },
+          {
+            "frame": 8,
+            "vmaf": 88.864083,
+            "psnr_db": {
+              "Y": 35.04,
+              "U": 47.44,
+              "V": 42.67
+            },
+            "ssim": {
+              "Y": 0.958084,
+              "U": 0.988644,
+              "V": 0.986329,
+              "All": 0.967885
+            }
+          },
+          {
+            "frame": 9,
+            "vmaf": 90.351075,
+            "psnr_db": {
+              "Y": 35.45,
+              "U": 47.43,
+              "V": 42.68
+            },
+            "ssim": {
+              "Y": 0.958552,
+              "U": 0.98858,
+              "V": 0.986312,
+              "All": 0.968183
+            }
+          },
+          {
+            "frame": 10,
+            "vmaf": 90.392225,
+            "psnr_db": {
+              "Y": 35.43,
+              "U": 47.42,
+              "V": 42.67
+            },
+            "ssim": {
+              "Y": 0.958398,
+              "U": 0.988571,
+              "V": 0.986322,
+              "All": 0.968081
+            }
+          },
+          {
+            "frame": 11,
+            "vmaf": 90.496142,
+            "psnr_db": {
+              "Y": 35.48,
+              "U": 47.41,
+              "V": 42.66
+            },
+            "ssim": {
+              "Y": 0.958797,
+              "U": 0.988515,
+              "V": 0.986283,
+              "All": 0.968331
+            }
+          },
+          {
+            "frame": 12,
+            "vmaf": 89.001241,
+            "psnr_db": {
+              "Y": 35.28,
+              "U": 47.5,
+              "V": 42.84
+            },
+            "ssim": {
+              "Y": 0.958684,
+              "U": 0.98847,
+              "V": 0.98605,
+              "All": 0.968209
+            }
+          },
+          {
+            "frame": 13,
+            "vmaf": 88.966106,
+            "psnr_db": {
+              "Y": 35.27,
+              "U": 47.51,
+              "V": 42.87
+            },
+            "ssim": {
+              "Y": 0.958734,
+              "U": 0.988451,
+              "V": 0.986082,
+              "All": 0.968245
+            }
+          },
+          {
+            "frame": 14,
+            "vmaf": 88.89967,
+            "psnr_db": {
+              "Y": 35.31,
+              "U": 47.51,
+              "V": 42.86
+            },
+            "ssim": {
+              "Y": 0.959027,
+              "U": 0.988485,
+              "V": 0.986102,
+              "All": 0.968449
+            }
+          },
+          {
+            "frame": 15,
+            "vmaf": 88.881928,
+            "psnr_db": {
+              "Y": 35.29,
+              "U": 47.49,
+              "V": 42.85
+            },
+            "ssim": {
+              "Y": 0.958876,
+              "U": 0.988418,
+              "V": 0.986099,
+              "All": 0.968337
+            }
+          },
+          {
+            "frame": 16,
+            "vmaf": 88.952426,
+            "psnr_db": {
+              "Y": 35.31,
+              "U": 47.52,
+              "V": 42.89
+            },
+            "ssim": {
+              "Y": 0.958912,
+              "U": 0.988441,
+              "V": 0.986136,
+              "All": 0.968371
+            }
+          },
+          {
+            "frame": 17,
+            "vmaf": 88.874597,
+            "psnr_db": {
+              "Y": 35.29,
+              "U": 47.5,
+              "V": 42.88
+            },
+            "ssim": {
+              "Y": 0.958803,
+              "U": 0.988398,
+              "V": 0.986126,
+              "All": 0.968289
+            }
+          }
+        ],
+        "stock_decoded_i420_sha256": {
+          "libdav1d": "e1af378988a6ef666405f14fed8252083d55aac58f6a63892618f78f8bc9c42b",
+          "libaom-av1": "e1af378988a6ef666405f14fed8252083d55aac58f6a63892618f78f8bc9c42b"
+        },
+        "passes_vmaf_floors": false,
+        "maximum_packet_bytes": 81431,
+        "minimum_packet_bytes": 79544,
+        "maximum_model_cycles": 3838946,
+        "modeled_worst_fps_at_125_mhz": 32.561020655148575,
+        "modeled_sequential_fps_at_125_mhz": 32.97138567303904,
+        "encoded_sha256": "df8ee258fb6300bdf29b6a84048a55f477f4de7737ddbcea28c00658def18619",
+        "max_ddr_startup_cycles": 15881,
+        "max_later_stripe_fill_wait_cycles": 0,
+        "achieved_elementary_bits_per_second": 19326553.446553446,
+        "packets": [
+          {
+            "frame": 0,
+            "bytes": 80612,
+            "stripe_release_cycles": 3830564
+          },
+          {
+            "frame": 1,
+            "bytes": 80952,
+            "stripe_release_cycles": 3837379
+          },
+          {
+            "frame": 2,
+            "bytes": 81044,
+            "stripe_release_cycles": 3837865
+          },
+          {
+            "frame": 3,
+            "bytes": 81034,
+            "stripe_release_cycles": 3838946
+          },
+          {
+            "frame": 4,
+            "bytes": 80967,
+            "stripe_release_cycles": 3836015
+          },
+          {
+            "frame": 5,
+            "bytes": 80969,
+            "stripe_release_cycles": 3836989
+          },
+          {
+            "frame": 6,
+            "bytes": 81258,
+            "stripe_release_cycles": 3787660
+          },
+          {
+            "frame": 7,
+            "bytes": 81274,
+            "stripe_release_cycles": 3789354
+          },
+          {
+            "frame": 8,
+            "bytes": 81431,
+            "stripe_release_cycles": 3790266
+          },
+          {
+            "frame": 9,
+            "bytes": 81176,
+            "stripe_release_cycles": 3784932
+          },
+          {
+            "frame": 10,
+            "bytes": 81288,
+            "stripe_release_cycles": 3785778
+          },
+          {
+            "frame": 11,
+            "bytes": 81044,
+            "stripe_release_cycles": 3784539
+          },
+          {
+            "frame": 12,
+            "bytes": 79707,
+            "stripe_release_cycles": 3753276
+          },
+          {
+            "frame": 13,
+            "bytes": 79748,
+            "stripe_release_cycles": 3752629
+          },
+          {
+            "frame": 14,
+            "bytes": 79544,
+            "stripe_release_cycles": 3747562
+          },
+          {
+            "frame": 15,
+            "bytes": 79644,
+            "stripe_release_cycles": 3748021
+          },
+          {
+            "frame": 16,
+            "bytes": 79544,
+            "stripe_release_cycles": 3749740
+          },
+          {
+            "frame": 17,
+            "bytes": 79705,
+            "stripe_release_cycles": 3749475
+          }
+        ]
+      },
+      "luma_frequency_window": 22,
+      "chroma_frequency_window": 10
+    },
+    {
+      "qindex": 112,
+      "luma_frequency_window": 22,
+      "chroma_frequency_window": 10,
+      "window_result_sha256": "003c92985c13f13a03fb88de283be26f53933c5d3c1733db07eeb23bb8baa8f2",
+      "window_mean_vmaf_delta": 0.37614466666666146,
+      "estimated_full_mean_vmaf": 89.86977766,
+      "sample_worst_margin_cycles": 28967,
+      "mean_vmaf_by_window": [
+        90.8347965,
+        90.05518883333333,
+        89.0335705
+      ],
+      "window_score": {
+        "source_sha256": "6f41e2cc9bb0b17de8510cc0f19746146eb4d1400a2e4f3038d918639aa98699",
+        "qindex": 112,
+        "gop": 1,
+        "packet_capacity_bytes": 131072,
+        "tile_scratch_capacity_bytes": 65534,
+        "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+        "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+        "staged_source_sha256": {
+          "av1_camera_overlap_plane.sv": "3185895713c990aee33fb4cbf0ad181b5f9388024bcb8c42cc0f98623cc177c2",
+          "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+          "av1_dc_camera_tile_writer.sv": "6536a3a30cb982d57f981886c3327403e4dd2a2437d4f0da18533d3c186ed667",
+          "av1_tile_range_writer.sv": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595",
+          "av1_camera_buffered_frame.sv": "5acfef739014e3f29b8883d6a358edc6a07e06ea1a78e68cc7cc8a4f9404c82a",
+          "av1_camera_shared_chroma.sv": "53be8a9ad994b05fd051cb1495ba46ce44a2e5d6e9b8c285f3ce61518244b90d"
+        },
+        "fps": "30000/1001",
+        "scope": "1080p AV1 stripe RTL replay through modeled DDR reads and packet retirement",
+        "physical_hardware": false,
+        "requested_frames": 18,
+        "retired_frames": 18,
+        "duration_seconds": 0.6006,
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "libvmaf_version": "86da14d",
+        "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+        "vmaf": {
+          "minimum": 88.930102,
+          "p05": 88.930102,
+          "mean": 89.97451861111111
+        },
+        "pooled_psnr_db_yuv": {
+          "Y": 35.34736121603205,
+          "U": 47.565898806084675,
+          "V": 42.78416809611823
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 0.959857,
+            "p05": 0.959857,
+            "mean": 0.9608627222222222
+          },
+          "U": {
+            "minimum": 0.988646,
+            "p05": 0.988646,
+            "mean": 0.9889035555555555
+          },
+          "V": {
+            "minimum": 0.986429,
+            "p05": 0.986429,
+            "mean": 0.9866895
+          },
+          "All": {
+            "minimum": 0.969177,
+            "p05": 0.969177,
+            "mean": 0.9698407222222222
+          }
+        },
+        "frame_quality": [
+          {
+            "frame": 0,
+            "vmaf": 90.819764,
+            "psnr_db": {
+              "Y": 35.3,
+              "U": 47.51,
+              "V": 42.65
+            },
+            "ssim": {
+              "Y": 0.96189,
+              "U": 0.989207,
+              "V": 0.986865,
+              "All": 0.970606
+            }
+          },
+          {
+            "frame": 1,
+            "vmaf": 90.783564,
+            "psnr_db": {
+              "Y": 35.32,
+              "U": 47.52,
+              "V": 42.65
+            },
+            "ssim": {
+              "Y": 0.961931,
+              "U": 0.989168,
+              "V": 0.986872,
+              "All": 0.970627
+            }
+          },
+          {
+            "frame": 2,
+            "vmaf": 90.821761,
+            "psnr_db": {
+              "Y": 35.3,
+              "U": 47.52,
+              "V": 42.64
+            },
+            "ssim": {
+              "Y": 0.961845,
+              "U": 0.989172,
+              "V": 0.986842,
+              "All": 0.970566
+            }
+          },
+          {
+            "frame": 3,
+            "vmaf": 90.821107,
+            "psnr_db": {
+              "Y": 35.31,
+              "U": 47.51,
+              "V": 42.63
+            },
+            "ssim": {
+              "Y": 0.961876,
+              "U": 0.989161,
+              "V": 0.986838,
+              "All": 0.970584
+            }
+          },
+          {
+            "frame": 4,
+            "vmaf": 90.853686,
+            "psnr_db": {
+              "Y": 35.3,
+              "U": 47.53,
+              "V": 42.65
+            },
+            "ssim": {
+              "Y": 0.961845,
+              "U": 0.989155,
+              "V": 0.98684,
+              "All": 0.970562
+            }
+          },
+          {
+            "frame": 5,
+            "vmaf": 90.908897,
+            "psnr_db": {
+              "Y": 35.3,
+              "U": 47.53,
+              "V": 42.64
+            },
+            "ssim": {
+              "Y": 0.961889,
+              "U": 0.989178,
+              "V": 0.986847,
+              "All": 0.970597
+            }
+          },
+          {
+            "frame": 6,
+            "vmaf": 90.778708,
+            "psnr_db": {
+              "Y": 35.5,
+              "U": 47.57,
+              "V": 42.78
+            },
+            "ssim": {
+              "Y": 0.960173,
+              "U": 0.988902,
+              "V": 0.986707,
+              "All": 0.969384
+            }
+          },
+          {
+            "frame": 7,
+            "vmaf": 88.930102,
+            "psnr_db": {
+              "Y": 35.12,
+              "U": 47.56,
+              "V": 42.76
+            },
+            "ssim": {
+              "Y": 0.959985,
+              "U": 0.988897,
+              "V": 0.986736,
+              "All": 0.969262
+            }
+          },
+          {
+            "frame": 8,
+            "vmaf": 88.937868,
+            "psnr_db": {
+              "Y": 35.11,
+              "U": 47.56,
+              "V": 42.75
+            },
+            "ssim": {
+              "Y": 0.959857,
+              "U": 0.98889,
+              "V": 0.986744,
+              "All": 0.969177
+            }
+          },
+          {
+            "frame": 9,
+            "vmaf": 90.483207,
+            "psnr_db": {
+              "Y": 35.52,
+              "U": 47.56,
+              "V": 42.76
+            },
+            "ssim": {
+              "Y": 0.960261,
+              "U": 0.988852,
+              "V": 0.986708,
+              "All": 0.969434
+            }
+          },
+          {
+            "frame": 10,
+            "vmaf": 90.538193,
+            "psnr_db": {
+              "Y": 35.5,
+              "U": 47.55,
+              "V": 42.75
+            },
+            "ssim": {
+              "Y": 0.960122,
+              "U": 0.988828,
+              "V": 0.986718,
+              "All": 0.969339
+            }
+          },
+          {
+            "frame": 11,
+            "vmaf": 90.663055,
+            "psnr_db": {
+              "Y": 35.55,
+              "U": 47.54,
+              "V": 42.75
+            },
+            "ssim": {
+              "Y": 0.960509,
+              "U": 0.9888,
+              "V": 0.986689,
+              "All": 0.969588
+            }
+          },
+          {
+            "frame": 12,
+            "vmaf": 88.991673,
+            "psnr_db": {
+              "Y": 35.35,
+              "U": 47.62,
+              "V": 42.93
+            },
+            "ssim": {
+              "Y": 0.960378,
+              "U": 0.988686,
+              "V": 0.986429,
+              "All": 0.969438
+            }
+          },
+          {
+            "frame": 13,
+            "vmaf": 89.032896,
+            "psnr_db": {
+              "Y": 35.34,
+              "U": 47.62,
+              "V": 42.96
+            },
+            "ssim": {
+              "Y": 0.960452,
+              "U": 0.988671,
+              "V": 0.986511,
+              "All": 0.969498
+            }
+          },
+          {
+            "frame": 14,
+            "vmaf": 89.029412,
+            "psnr_db": {
+              "Y": 35.38,
+              "U": 47.62,
+              "V": 42.95
+            },
+            "ssim": {
+              "Y": 0.96074,
+              "U": 0.9887,
+              "V": 0.986518,
+              "All": 0.969696
+            }
+          },
+          {
+            "frame": 15,
+            "vmaf": 89.011126,
+            "psnr_db": {
+              "Y": 35.36,
+              "U": 47.61,
+              "V": 42.94
+            },
+            "ssim": {
+              "Y": 0.960633,
+              "U": 0.988671,
+              "V": 0.986503,
+              "All": 0.969618
+            }
+          },
+          {
+            "frame": 16,
+            "vmaf": 89.056028,
+            "psnr_db": {
+              "Y": 35.37,
+              "U": 47.64,
+              "V": 42.99
+            },
+            "ssim": {
+              "Y": 0.960634,
+              "U": 0.98868,
+              "V": 0.986523,
+              "All": 0.969623
+            }
+          },
+          {
+            "frame": 17,
+            "vmaf": 89.080288,
+            "psnr_db": {
+              "Y": 35.35,
+              "U": 47.62,
+              "V": 42.97
+            },
+            "ssim": {
+              "Y": 0.960509,
+              "U": 0.988646,
+              "V": 0.986521,
+              "All": 0.969534
+            }
+          }
+        ],
+        "stock_decoded_i420_sha256": {
+          "libdav1d": "5a06f4bd8535207b81032bd119569b87a0d200f5d252a80eae427e1995d43c80",
+          "libaom-av1": "5a06f4bd8535207b81032bd119569b87a0d200f5d252a80eae427e1995d43c80"
+        },
+        "passes_vmaf_floors": false,
+        "maximum_packet_bytes": 84119,
+        "minimum_packet_bytes": 82293,
+        "maximum_model_cycles": 3877283,
+        "modeled_worst_fps_at_125_mhz": 32.23907050375224,
+        "modeled_sequential_fps_at_125_mhz": 32.634763260537746,
+        "encoded_sha256": "e1738baf3c1a94ccfbee50ad31eac7ea5cf4c897b79a102e0e1b62994a098e5f",
+        "max_ddr_startup_cycles": 15881,
+        "max_later_stripe_fill_wait_cycles": 0,
+        "achieved_elementary_bits_per_second": 19967166.167166166,
+        "packets": [
+          {
+            "frame": 0,
+            "bytes": 83179,
+            "stripe_release_cycles": 3870895
+          },
+          {
+            "frame": 1,
+            "bytes": 83512,
+            "stripe_release_cycles": 3876497
+          },
+          {
+            "frame": 2,
+            "bytes": 83612,
+            "stripe_release_cycles": 3876659
+          },
+          {
+            "frame": 3,
+            "bytes": 83607,
+            "stripe_release_cycles": 3877283
+          },
+          {
+            "frame": 4,
+            "bytes": 83527,
+            "stripe_release_cycles": 3874041
+          },
+          {
+            "frame": 5,
+            "bytes": 83519,
+            "stripe_release_cycles": 3875560
+          },
+          {
+            "frame": 6,
+            "bytes": 83932,
+            "stripe_release_cycles": 3825591
+          },
+          {
+            "frame": 7,
+            "bytes": 83985,
+            "stripe_release_cycles": 3828310
+          },
+          {
+            "frame": 8,
+            "bytes": 84119,
+            "stripe_release_cycles": 3828129
+          },
+          {
+            "frame": 9,
+            "bytes": 83847,
+            "stripe_release_cycles": 3824894
+          },
+          {
+            "frame": 10,
+            "bytes": 83984,
+            "stripe_release_cycles": 3823970
+          },
+          {
+            "frame": 11,
+            "bytes": 83760,
+            "stripe_release_cycles": 3824332
+          },
+          {
+            "frame": 12,
+            "bytes": 82461,
+            "stripe_release_cycles": 3791812
+          },
+          {
+            "frame": 13,
+            "bytes": 82511,
+            "stripe_release_cycles": 3790374
+          },
+          {
+            "frame": 14,
+            "bytes": 82317,
+            "stripe_release_cycles": 3789638
+          },
+          {
+            "frame": 15,
+            "bytes": 82405,
+            "stripe_release_cycles": 3789057
+          },
+          {
+            "frame": 16,
+            "bytes": 82293,
+            "stripe_release_cycles": 3788887
+          },
+          {
+            "frame": 17,
+            "bytes": 82465,
+            "stripe_release_cycles": 3788956
+          }
+        ]
+      }
+    },
+    {
+      "qindex": 118,
+      "luma_frequency_window": 23,
+      "chroma_frequency_window": 10,
+      "window_result_sha256": "e1dfea402abb39613e828b62316c354d8927f54f75adb975f565a157bc2a6012",
+      "window_mean_vmaf_delta": 0.43580222222222176,
+      "estimated_full_mean_vmaf": 89.92943521555556,
+      "sample_worst_margin_cycles": 30626,
+      "mean_vmaf_by_window": [
+        90.85835033333333,
+        90.12101833333334,
+        89.12315983333333
+      ],
+      "window_score": {
+        "source_sha256": "6f41e2cc9bb0b17de8510cc0f19746146eb4d1400a2e4f3038d918639aa98699",
+        "qindex": 118,
+        "gop": 1,
+        "packet_capacity_bytes": 131072,
+        "tile_scratch_capacity_bytes": 65534,
+        "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+        "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+        "staged_source_sha256": {
+          "av1_camera_overlap_plane.sv": "a915aa6e4e209efb5a29af89407cc1e33fe3f8fd91f6c74ef086817b6047e28b",
+          "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+          "av1_dc_camera_tile_writer.sv": "ecbe4788cdabe520b451f558db1f536d19295cf7b08488547e049688b0aaf378",
+          "av1_tile_range_writer.sv": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595",
+          "av1_camera_buffered_frame.sv": "13318d82280d9b6d6e76a8297d70946d95794ebf65d58f423cdf2f54e7e6a0c9",
+          "av1_camera_shared_chroma.sv": "b8918904828fb52ef5e2ca98179f85241b527aebb5663b46f287aa87fe3002a7"
+        },
+        "fps": "30000/1001",
+        "scope": "1080p AV1 stripe RTL replay through modeled DDR reads and packet retirement",
+        "physical_hardware": false,
+        "requested_frames": 18,
+        "retired_frames": 18,
+        "duration_seconds": 0.6006,
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "libvmaf_version": "86da14d",
+        "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+        "vmaf": {
+          "minimum": 88.945871,
+          "p05": 88.945871,
+          "mean": 90.03417616666667
+        },
+        "pooled_psnr_db_yuv": {
+          "Y": 35.725507522229655,
+          "U": 47.36033909604512,
+          "V": 42.64648094925131
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 0.957916,
+            "p05": 0.957916,
+            "mean": 0.9588987777777778
+          },
+          "U": {
+            "minimum": 0.988215,
+            "p05": 0.988215,
+            "mean": 0.9884801111111111
+          },
+          "V": {
+            "minimum": 0.985884,
+            "p05": 0.985884,
+            "mean": 0.9861196111111111
+          },
+          "All": {
+            "minimum": 0.96771,
+            "p05": 0.96771,
+            "mean": 0.9683656666666667
+          }
+        },
+        "frame_quality": [
+          {
+            "frame": 0,
+            "vmaf": 90.859454,
+            "psnr_db": {
+              "Y": 35.69,
+              "U": 47.31,
+              "V": 42.52
+            },
+            "ssim": {
+              "Y": 0.96001,
+              "U": 0.988798,
+              "V": 0.986327,
+              "All": 0.969194
+            }
+          },
+          {
+            "frame": 1,
+            "vmaf": 90.859586,
+            "psnr_db": {
+              "Y": 35.72,
+              "U": 47.32,
+              "V": 42.5
+            },
+            "ssim": {
+              "Y": 0.959955,
+              "U": 0.988778,
+              "V": 0.986298,
+              "All": 0.969149
+            }
+          },
+          {
+            "frame": 2,
+            "vmaf": 90.848896,
+            "psnr_db": {
+              "Y": 35.69,
+              "U": 47.32,
+              "V": 42.5
+            },
+            "ssim": {
+              "Y": 0.959859,
+              "U": 0.988782,
+              "V": 0.986302,
+              "All": 0.969087
+            }
+          },
+          {
+            "frame": 3,
+            "vmaf": 90.875845,
+            "psnr_db": {
+              "Y": 35.7,
+              "U": 47.31,
+              "V": 42.49
+            },
+            "ssim": {
+              "Y": 0.95991,
+              "U": 0.988767,
+              "V": 0.986324,
+              "All": 0.969122
+            }
+          },
+          {
+            "frame": 4,
+            "vmaf": 90.865401,
+            "psnr_db": {
+              "Y": 35.69,
+              "U": 47.32,
+              "V": 42.52
+            },
+            "ssim": {
+              "Y": 0.959876,
+              "U": 0.98874,
+              "V": 0.986307,
+              "All": 0.969092
+            }
+          },
+          {
+            "frame": 5,
+            "vmaf": 90.84092,
+            "psnr_db": {
+              "Y": 35.7,
+              "U": 47.32,
+              "V": 42.51
+            },
+            "ssim": {
+              "Y": 0.959949,
+              "U": 0.988762,
+              "V": 0.986304,
+              "All": 0.969144
+            }
+          },
+          {
+            "frame": 6,
+            "vmaf": 90.951328,
+            "psnr_db": {
+              "Y": 35.9,
+              "U": 47.35,
+              "V": 42.64
+            },
+            "ssim": {
+              "Y": 0.958159,
+              "U": 0.988426,
+              "V": 0.986184,
+              "All": 0.967874
+            }
+          },
+          {
+            "frame": 7,
+            "vmaf": 88.945871,
+            "psnr_db": {
+              "Y": 35.49,
+              "U": 47.35,
+              "V": 42.63
+            },
+            "ssim": {
+              "Y": 0.958066,
+              "U": 0.988437,
+              "V": 0.986146,
+              "All": 0.967808
+            }
+          },
+          {
+            "frame": 8,
+            "vmaf": 89.003708,
+            "psnr_db": {
+              "Y": 35.48,
+              "U": 47.36,
+              "V": 42.62
+            },
+            "ssim": {
+              "Y": 0.957916,
+              "U": 0.988452,
+              "V": 0.986147,
+              "All": 0.96771
+            }
+          },
+          {
+            "frame": 9,
+            "vmaf": 90.585616,
+            "psnr_db": {
+              "Y": 35.92,
+              "U": 47.35,
+              "V": 42.63
+            },
+            "ssim": {
+              "Y": 0.958352,
+              "U": 0.988405,
+              "V": 0.986115,
+              "All": 0.967988
+            }
+          },
+          {
+            "frame": 10,
+            "vmaf": 90.532645,
+            "psnr_db": {
+              "Y": 35.9,
+              "U": 47.34,
+              "V": 42.62
+            },
+            "ssim": {
+              "Y": 0.958189,
+              "U": 0.988383,
+              "V": 0.986114,
+              "All": 0.967875
+            }
+          },
+          {
+            "frame": 11,
+            "vmaf": 90.706942,
+            "psnr_db": {
+              "Y": 35.94,
+              "U": 47.33,
+              "V": 42.61
+            },
+            "ssim": {
+              "Y": 0.958499,
+              "U": 0.988345,
+              "V": 0.986099,
+              "All": 0.968073
+            }
+          },
+          {
+            "frame": 12,
+            "vmaf": 89.165083,
+            "psnr_db": {
+              "Y": 35.7,
+              "U": 47.42,
+              "V": 42.79
+            },
+            "ssim": {
+              "Y": 0.958422,
+              "U": 0.988288,
+              "V": 0.985904,
+              "All": 0.96798
+            }
+          },
+          {
+            "frame": 13,
+            "vmaf": 89.157063,
+            "psnr_db": {
+              "Y": 35.69,
+              "U": 47.42,
+              "V": 42.82
+            },
+            "ssim": {
+              "Y": 0.958471,
+              "U": 0.988263,
+              "V": 0.985884,
+              "All": 0.968005
+            }
+          },
+          {
+            "frame": 14,
+            "vmaf": 89.12494,
+            "psnr_db": {
+              "Y": 35.73,
+              "U": 47.42,
+              "V": 42.81
+            },
+            "ssim": {
+              "Y": 0.958752,
+              "U": 0.988291,
+              "V": 0.985917,
+              "All": 0.968202
+            }
+          },
+          {
+            "frame": 15,
+            "vmaf": 89.073132,
+            "psnr_db": {
+              "Y": 35.71,
+              "U": 47.4,
+              "V": 42.79
+            },
+            "ssim": {
+              "Y": 0.958582,
+              "U": 0.988249,
+              "V": 0.985903,
+              "All": 0.96808
+            }
+          },
+          {
+            "frame": 16,
+            "vmaf": 89.13445,
+            "psnr_db": {
+              "Y": 35.73,
+              "U": 47.43,
+              "V": 42.84
+            },
+            "ssim": {
+              "Y": 0.958682,
+              "U": 0.988261,
+              "V": 0.985943,
+              "All": 0.968155
+            }
+          },
+          {
+            "frame": 17,
+            "vmaf": 89.084291,
+            "psnr_db": {
+              "Y": 35.71,
+              "U": 47.42,
+              "V": 42.83
+            },
+            "ssim": {
+              "Y": 0.958529,
+              "U": 0.988215,
+              "V": 0.985935,
+              "All": 0.968044
+            }
+          }
+        ],
+        "stock_decoded_i420_sha256": {
+          "libdav1d": "7eba709cf23d6ba91b44d0fcb26ac950c2f255e8dce086db88212b00cdfab750",
+          "libaom-av1": "7eba709cf23d6ba91b44d0fcb26ac950c2f255e8dce086db88212b00cdfab750"
+        },
+        "passes_vmaf_floors": true,
+        "maximum_packet_bytes": 83132,
+        "minimum_packet_bytes": 81020,
+        "maximum_model_cycles": 3875624,
+        "modeled_worst_fps_at_125_mhz": 32.25287076352092,
+        "modeled_sequential_fps_at_125_mhz": 32.66546349360065,
+        "encoded_sha256": "d76c1b91d29dbf0f95328e885fbdd2a9cb6a1eb9fcefca26a5640cf6d0a7f08b",
+        "max_ddr_startup_cycles": 15881,
+        "max_later_stripe_fill_wait_cycles": 0,
+        "achieved_elementary_bits_per_second": 19728791.208791208,
+        "packets": [
+          {
+            "frame": 0,
+            "bytes": 82427,
+            "stripe_release_cycles": 3868322
+          },
+          {
+            "frame": 1,
+            "bytes": 82795,
+            "stripe_release_cycles": 3875118
+          },
+          {
+            "frame": 2,
+            "bytes": 82880,
+            "stripe_release_cycles": 3875034
+          },
+          {
+            "frame": 3,
+            "bytes": 82864,
+            "stripe_release_cycles": 3875624
+          },
+          {
+            "frame": 4,
+            "bytes": 82817,
+            "stripe_release_cycles": 3873729
+          },
+          {
+            "frame": 5,
+            "bytes": 82814,
+            "stripe_release_cycles": 3874935
+          },
+          {
+            "frame": 6,
+            "bytes": 82890,
+            "stripe_release_cycles": 3822960
+          },
+          {
+            "frame": 7,
+            "bytes": 82992,
+            "stripe_release_cycles": 3827100
+          },
+          {
+            "frame": 8,
+            "bytes": 83132,
+            "stripe_release_cycles": 3826306
+          },
+          {
+            "frame": 9,
+            "bytes": 82855,
+            "stripe_release_cycles": 3822801
+          },
+          {
+            "frame": 10,
+            "bytes": 82967,
+            "stripe_release_cycles": 3823241
+          },
+          {
+            "frame": 11,
+            "bytes": 82691,
+            "stripe_release_cycles": 3821786
+          },
+          {
+            "frame": 12,
+            "bytes": 81251,
+            "stripe_release_cycles": 3785315
+          },
+          {
+            "frame": 13,
+            "bytes": 81295,
+            "stripe_release_cycles": 3784554
+          },
+          {
+            "frame": 14,
+            "bytes": 81066,
+            "stripe_release_cycles": 3781773
+          },
+          {
+            "frame": 15,
+            "bytes": 81166,
+            "stripe_release_cycles": 3780160
+          },
+          {
+            "frame": 16,
+            "bytes": 81020,
+            "stripe_release_cycles": 3780172
+          },
+          {
+            "frame": 17,
+            "bytes": 81217,
+            "stripe_release_cycles": 3781158
+          }
+        ]
+      }
+    },
+    {
+      "qindex": 117,
+      "luma_frequency_window": 23,
+      "chroma_frequency_window": 10,
+      "window_result_sha256": "a99e6b4721be3a86bd8be77a483f2416410631fb22a1554a4078fee5f3e6c209",
+      "window_mean_vmaf_delta": 0.568039055555559,
+      "estimated_full_mean_vmaf": 90.0616720488889,
+      "sample_worst_margin_cycles": 25965,
+      "mean_vmaf_by_window": [
+        91.03812566666667,
+        90.24868816666667,
+        89.21242516666666
+      ],
+      "window_score": {
+        "source_sha256": "6f41e2cc9bb0b17de8510cc0f19746146eb4d1400a2e4f3038d918639aa98699",
+        "qindex": 117,
+        "gop": 1,
+        "packet_capacity_bytes": 131072,
+        "tile_scratch_capacity_bytes": 65534,
+        "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+        "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+        "staged_source_sha256": {
+          "av1_camera_overlap_plane.sv": "640087ae249f70d78fa85b8ba6890c47cf1eb1fcffd87480b6528bcfbbb56469",
+          "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+          "av1_dc_camera_tile_writer.sv": "9c20adf8ad182050a165ab9091999c9adedc855b9bf8e1835a6206bc9576f971",
+          "av1_tile_range_writer.sv": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595",
+          "av1_camera_buffered_frame.sv": "2eb081e18a1ebff01a41173266d0fdab662a4a74e8247e67c7140798104e7c45",
+          "av1_camera_shared_chroma.sv": "34f5cdd506d09d63bdfe8523003595af19db3f271a13d2e83f243b4545af6288"
+        },
+        "fps": "30000/1001",
+        "scope": "1080p AV1 stripe RTL replay through modeled DDR reads and packet retirement",
+        "physical_hardware": false,
+        "requested_frames": 18,
+        "retired_frames": 18,
+        "duration_seconds": 0.6006,
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "libvmaf_version": "86da14d",
+        "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+        "vmaf": {
+          "minimum": 89.099229,
+          "p05": 89.099229,
+          "mean": 90.166413
+        },
+        "pooled_psnr_db_yuv": {
+          "Y": 35.743307978855775,
+          "U": 47.397004056872085,
+          "V": 42.6736817162541
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 0.958341,
+            "p05": 0.958341,
+            "mean": 0.9593370555555556
+          },
+          "U": {
+            "minimum": 0.988323,
+            "p05": 0.988323,
+            "mean": 0.9885604444444445
+          },
+          "V": {
+            "minimum": 0.985953,
+            "p05": 0.985953,
+            "mean": 0.9861882777777777
+          },
+          "All": {
+            "minimum": 0.968016,
+            "p05": 0.968016,
+            "mean": 0.9686827222222222
+          }
+        },
+        "frame_quality": [
+          {
+            "frame": 0,
+            "vmaf": 91.075314,
+            "psnr_db": {
+              "Y": 35.71,
+              "U": 47.35,
+              "V": 42.55
+            },
+            "ssim": {
+              "Y": 0.960433,
+              "U": 0.988901,
+              "V": 0.986405,
+              "All": 0.969506
+            }
+          },
+          {
+            "frame": 1,
+            "vmaf": 91.031891,
+            "psnr_db": {
+              "Y": 35.73,
+              "U": 47.35,
+              "V": 42.53
+            },
+            "ssim": {
+              "Y": 0.960389,
+              "U": 0.988855,
+              "V": 0.986335,
+              "All": 0.969458
+            }
+          },
+          {
+            "frame": 2,
+            "vmaf": 91.049931,
+            "psnr_db": {
+              "Y": 35.71,
+              "U": 47.36,
+              "V": 42.53
+            },
+            "ssim": {
+              "Y": 0.960293,
+              "U": 0.988862,
+              "V": 0.986374,
+              "All": 0.969401
+            }
+          },
+          {
+            "frame": 3,
+            "vmaf": 91.040372,
+            "psnr_db": {
+              "Y": 35.72,
+              "U": 47.35,
+              "V": 42.52
+            },
+            "ssim": {
+              "Y": 0.960351,
+              "U": 0.988851,
+              "V": 0.986373,
+              "All": 0.969438
+            }
+          },
+          {
+            "frame": 4,
+            "vmaf": 91.012124,
+            "psnr_db": {
+              "Y": 35.71,
+              "U": 47.36,
+              "V": 42.54
+            },
+            "ssim": {
+              "Y": 0.960337,
+              "U": 0.988825,
+              "V": 0.986355,
+              "All": 0.969421
+            }
+          },
+          {
+            "frame": 5,
+            "vmaf": 91.019122,
+            "psnr_db": {
+              "Y": 35.72,
+              "U": 47.35,
+              "V": 42.53
+            },
+            "ssim": {
+              "Y": 0.960397,
+              "U": 0.988828,
+              "V": 0.986376,
+              "All": 0.969465
+            }
+          },
+          {
+            "frame": 6,
+            "vmaf": 91.014084,
+            "psnr_db": {
+              "Y": 35.92,
+              "U": 47.39,
+              "V": 42.67
+            },
+            "ssim": {
+              "Y": 0.958617,
+              "U": 0.988506,
+              "V": 0.986226,
+              "All": 0.9682
+            }
+          },
+          {
+            "frame": 7,
+            "vmaf": 89.099229,
+            "psnr_db": {
+              "Y": 35.51,
+              "U": 47.39,
+              "V": 42.66
+            },
+            "ssim": {
+              "Y": 0.958492,
+              "U": 0.988505,
+              "V": 0.986211,
+              "All": 0.968114
+            }
+          },
+          {
+            "frame": 8,
+            "vmaf": 89.210787,
+            "psnr_db": {
+              "Y": 35.5,
+              "U": 47.39,
+              "V": 42.65
+            },
+            "ssim": {
+              "Y": 0.958341,
+              "U": 0.988523,
+              "V": 0.986214,
+              "All": 0.968016
+            }
+          },
+          {
+            "frame": 9,
+            "vmaf": 90.71382,
+            "psnr_db": {
+              "Y": 35.94,
+              "U": 47.39,
+              "V": 42.65
+            },
+            "ssim": {
+              "Y": 0.958759,
+              "U": 0.988469,
+              "V": 0.9862,
+              "All": 0.968284
+            }
+          },
+          {
+            "frame": 10,
+            "vmaf": 90.686149,
+            "psnr_db": {
+              "Y": 35.92,
+              "U": 47.38,
+              "V": 42.64
+            },
+            "ssim": {
+              "Y": 0.958604,
+              "U": 0.98845,
+              "V": 0.986222,
+              "All": 0.968181
+            }
+          },
+          {
+            "frame": 11,
+            "vmaf": 90.76806,
+            "psnr_db": {
+              "Y": 35.95,
+              "U": 47.36,
+              "V": 42.64
+            },
+            "ssim": {
+              "Y": 0.958955,
+              "U": 0.988406,
+              "V": 0.986173,
+              "All": 0.9684
+            }
+          },
+          {
+            "frame": 12,
+            "vmaf": 89.230836,
+            "psnr_db": {
+              "Y": 35.72,
+              "U": 47.45,
+              "V": 42.82
+            },
+            "ssim": {
+              "Y": 0.958887,
+              "U": 0.988377,
+              "V": 0.985966,
+              "All": 0.968315
+            }
+          },
+          {
+            "frame": 13,
+            "vmaf": 89.305417,
+            "psnr_db": {
+              "Y": 35.71,
+              "U": 47.46,
+              "V": 42.85
+            },
+            "ssim": {
+              "Y": 0.958922,
+              "U": 0.988338,
+              "V": 0.985953,
+              "All": 0.96833
+            }
+          },
+          {
+            "frame": 14,
+            "vmaf": 89.185492,
+            "psnr_db": {
+              "Y": 35.75,
+              "U": 47.46,
+              "V": 42.83
+            },
+            "ssim": {
+              "Y": 0.959185,
+              "U": 0.988376,
+              "V": 0.985978,
+              "All": 0.968516
+            }
+          },
+          {
+            "frame": 15,
+            "vmaf": 89.19975,
+            "psnr_db": {
+              "Y": 35.73,
+              "U": 47.44,
+              "V": 42.82
+            },
+            "ssim": {
+              "Y": 0.959017,
+              "U": 0.988332,
+              "V": 0.985973,
+              "All": 0.968395
+            }
+          },
+          {
+            "frame": 16,
+            "vmaf": 89.14741,
+            "psnr_db": {
+              "Y": 35.74,
+              "U": 47.47,
+              "V": 42.87
+            },
+            "ssim": {
+              "Y": 0.95912,
+              "U": 0.988361,
+              "V": 0.986026,
+              "All": 0.968478
+            }
+          },
+          {
+            "frame": 17,
+            "vmaf": 89.205646,
+            "psnr_db": {
+              "Y": 35.72,
+              "U": 47.45,
+              "V": 42.86
+            },
+            "ssim": {
+              "Y": 0.958968,
+              "U": 0.988323,
+              "V": 0.986029,
+              "All": 0.968371
+            }
+          }
+        ],
+        "stock_decoded_i420_sha256": {
+          "libdav1d": "971fcc2f864bf00eecbd7530042fc12ff4e342a8be3741ee17ea105d6f6a5d01",
+          "libaom-av1": "971fcc2f864bf00eecbd7530042fc12ff4e342a8be3741ee17ea105d6f6a5d01"
+        },
+        "passes_vmaf_floors": true,
+        "maximum_packet_bytes": 83510,
+        "minimum_packet_bytes": 81384,
+        "maximum_model_cycles": 3880285,
+        "modeled_worst_fps_at_125_mhz": 32.214128601378505,
+        "modeled_sequential_fps_at_125_mhz": 32.62946974791342,
+        "encoded_sha256": "e625237c09854b4205a2df52e64f977cdb669ad21062cf9304e0b64c3a5b803a",
+        "max_ddr_startup_cycles": 15881,
+        "max_later_stripe_fill_wait_cycles": 0,
+        "achieved_elementary_bits_per_second": 19819860.13986014,
+        "packets": [
+          {
+            "frame": 0,
+            "bytes": 82810,
+            "stripe_release_cycles": 3872621
+          },
+          {
+            "frame": 1,
+            "bytes": 83189,
+            "stripe_release_cycles": 3879547
+          },
+          {
+            "frame": 2,
+            "bytes": 83262,
+            "stripe_release_cycles": 3879263
+          },
+          {
+            "frame": 3,
+            "bytes": 83252,
+            "stripe_release_cycles": 3880285
+          },
+          {
+            "frame": 4,
+            "bytes": 83206,
+            "stripe_release_cycles": 3878080
+          },
+          {
+            "frame": 5,
+            "bytes": 83196,
+            "stripe_release_cycles": 3879238
+          },
+          {
+            "frame": 6,
+            "bytes": 83276,
+            "stripe_release_cycles": 3827688
+          },
+          {
+            "frame": 7,
+            "bytes": 83368,
+            "stripe_release_cycles": 3830973
+          },
+          {
+            "frame": 8,
+            "bytes": 83510,
+            "stripe_release_cycles": 3831393
+          },
+          {
+            "frame": 9,
+            "bytes": 83243,
+            "stripe_release_cycles": 3827275
+          },
+          {
+            "frame": 10,
+            "bytes": 83348,
+            "stripe_release_cycles": 3827169
+          },
+          {
+            "frame": 11,
+            "bytes": 83071,
+            "stripe_release_cycles": 3825732
+          },
+          {
+            "frame": 12,
+            "bytes": 81629,
+            "stripe_release_cycles": 3789809
+          },
+          {
+            "frame": 13,
+            "bytes": 81665,
+            "stripe_release_cycles": 3788198
+          },
+          {
+            "frame": 14,
+            "bytes": 81444,
+            "stripe_release_cycles": 3785393
+          },
+          {
+            "frame": 15,
+            "bytes": 81534,
+            "stripe_release_cycles": 3784357
+          },
+          {
+            "frame": 16,
+            "bytes": 81384,
+            "stripe_release_cycles": 3783919
+          },
+          {
+            "frame": 17,
+            "bytes": 81589,
+            "stripe_release_cycles": 3785130
+          }
+        ]
+      }
+    }
+  ],
+  "selected_for_full_replay": {
+    "qindex": 117,
+    "luma_frequency_window": 23,
+    "chroma_frequency_window": 10,
+    "first_picture_receipt_sha256": "06347446d0b386c463576bde3cac4a5988d36fa052fca1baf830f21f51bfdef5",
+    "standalone_model_sha256": "8025ae16ffdbf22deb633b8461baff963658f1e5da9162e4730031fc551efb2a"
+  }
+}

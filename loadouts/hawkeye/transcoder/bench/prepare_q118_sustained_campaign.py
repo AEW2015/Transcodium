@@ -87,10 +87,16 @@ def prepare(profile, source, oracle, model, six, output):
     sizes = [row["bytes"] for row in encoded_packets]
     captured = (model / "capture.obu").read_bytes()
     capture_sha = sha256(captured).hexdigest()
+    points = result["release_and_completion_times_ns"]
+    require(len(points) == sixty.COUNT and result.get("release_hz", 32) == 32 and
+            all(right[0] - left[0] == 31_250_000 and right[1] > left[1]
+                for left, right in zip(points, points[1:])) and
+            all(0 <= completion - release <= 50_000_000 for release, completion in points),
+            "the paced replay must use the complete 32 Hz release grid and satisfy every deadline")
     require(result["base_id"] == reference["eligible_p1_base_id"] == sixty.BASE and result["route"] == "p1" and
             result["physical_hardware"] is False and reference["physical_hardware"] is False and
             result["frames"] == result["distinct_source_pictures"] == reference["frames"] == len(sizes) == sixty.COUNT and
-            result["release_hz"] == 32 and result["fps_first_to_last"] > 30 and result["misses_50ms"] == 0 and
+            result["fps_first_to_last"] > 30 and result["misses_50ms"] == 0 and
             result["candidate_preparation_sha256"] == digest(model_deck / "preparation.json") and
             result["campaign_oracle_sha256"] == digest(oracle_receipt) and
             result["source_clip_sha256"] == reference["source_clip_sha256"] == sixty.SOURCE_CLIP_SHA and

@@ -136,7 +136,8 @@ def main():
                      stock_decoder_i420_sha256=receipt["stock_decoded_i420_sha256"])
         if args.sixty:
             proof.update(scope="Sixty consecutive original Blackmagic ProRes LT packets through the q118 native board model",
-                         frames=count, distinct_source_pictures=count, source_clip_sha256=sixty.SOURCE_CLIP_SHA,
+                         frames=count, distinct_source_pictures=count, release_hz=1_000_000_000 // board["PERIOD_NS"],
+                         source_clip_sha256=sixty.SOURCE_CLIP_SHA,
                          submitted_packet_sha256=receipt["submitted_prores_packet_sha256"],
                          model_testbench_sha256=sha(testbench.encode()), expected_hd_nv12_sha256=sixty.SCALER_CAPTURE_SHA,
                          source_time_base=receipt["source_time_base"], source_frame_rate=receipt["fps"], source_timestamps=timestamps,

@@ -61,6 +61,18 @@ Folding regular normalization into interval calculation removes a state visit fo
 
 Across the same six distinct detailed pictures, every AV1 byte matched the previous q118 capture and both decoders agreed. Worst stripe service was **3,821,419 cycles / 32.710 modeled fps**, with **84,831 cycles** of margin at 32 Hz. The six pictures kept **90.394 mean VMAF / 90.368 nearest-rank p05**, **35.20/47.32/42.51 dB** PSNR for Y/Cb/Cr and **0.968830** mean SSIM. This is a 0.2002-second simulation. [Six-picture normalization result](q118-regular-interval-result.json)
 
+The quantizer comparison uses the same 18 mixer pictures in three contiguous windows at source indices 0–5, 148–153 and 239–244. These windows include the q118 control's largest packet and longest modeled stripe release. The original q118 packets score **89.598 mean VMAF** on those same windows. The candidates use the faster regular interval writer.
+
+| Qindex | Luma window | Mean VMAF | Peak packet | Worst stripe cycles |
+| ---: | :--- | ---: | ---: | ---: |
+| 117 | 22×22 | 89.790 | 80,566 bytes | 3,826,404 |
+| 116 | 22×22 | 89.832 | 81,431 bytes | 3,838,946 |
+| 112 | 22×22 | 89.975 | 84,119 bytes | 3,877,283 |
+| 118 | 23×23 | 90.034 | 83,132 bytes | 3,875,624 |
+| 117 | 23×23 | 90.166 | 83,510 bytes | 3,880,285 |
+
+All candidates stayed within 3,906,250 modeled stripe cycles on these windows. At 23×23, q117 gains **0.568 mean VMAF** over the same-window control and keeps **25,965 cycles** of modeled margin. That profile was selected for the full 300-picture replay. [Mixer quality-window receipt](qindex-mixer-window-result.json)
+
 ```sh
 stripe=loadouts/hawkeye/transcoder/av1/mode/stripe_quality
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_CONTROL" \
@@ -72,6 +84,14 @@ python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_ZERO_SHIFT" \
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$Q118_REGULAR" \
   --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --probe-qindex 118 --luma-frequencies 22 \
   --merge-regular-normalize
+python3 "$stripe/probe_stripe_quality_windows.py" prepare "$SCALER_NV12" "$Q118_CAPTURE" \
+  "$Q118_SCORE" "$QUALITY_WINDOWS" --ffmpeg "$FFMPEG"
+python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$QINDEX_PROFILE" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --probe-qindex "$QINDEX" --luma-frequencies "$LUMA_WINDOW" \
+  --merge-regular-normalize
+python3 "$stripe/probe_stripe_quality_windows.py" replay \
+  "$QINDEX_PROFILE/av1_camera_bank_a_packet_tb-obj/Vav1_camera_bank_a_packet_tb" \
+  "$QINDEX_PROFILE/result.json" "$QUALITY_WINDOWS" "$QINDEX_WINDOWS" --ffmpeg "$FFMPEG"
 ```
 
 The first DDR stripe took 15,880 cycles to become available. The remaining 16 stripes were ready when requested. The continuous 71,427-byte Frame OBU drain took 83,331 cycles including stalls, or 1.99% of stripe service time. Between initial stripe availability and that drain the two tile paths consumed 4,081,223 cycles, including reads from resident stripes and synchronization at stripe boundaries. This interval alone exceeds the 3,906,250-cycle budget for the 32 Hz workload by 174,973 cycles. Changing from q120 to q132 on the same frame saved 164,578 cycles, with 154,761 of those cycles saved before Frame OBU drain. The timing receipt derives the drain from accepted bytes and the fixed output-ready pattern. The external read latency sum includes overlapping requests. [Wide-packet receipts](wide-q120-packet-result.json)
