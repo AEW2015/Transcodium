@@ -1,0 +1,61 @@
+# HawkEye 1080p AV1 stripe quality replay
+
+`run_stripe_quality.py` simulates the AV1 stripe source, predictor, transform, quantizer, entropy writer, packet assembler and Bank A read interface. The testbench checks read service and retirement fences, then captures each complete packet. FFmpeg decodes the stream independently with dav1d and libaom and requires identical I420 output from both. VMAF v0.6.1 scores those pictures against the exact NV12 surfaces fed to the encoder. The runner retains each frame's score, the mean, the linearly interpolated fifth percentile and the minimum. `--compare-software` also records an all-intra 2×1 libaom result, including the delivered bitrate difference.
+
+Use `--source-is-nv12` with an independently verified 1920×1080 FPGA scaler capture. Without that option, the runner independently decodes a 3840×2160 8-bit 4:2:0 source and feeds the decoded samples into the 2× box scaler RTL model. The scaler output is checked sample by sample in the C++ harness. This runner measures the encoder in simulation. The [integrated P1 replay](../p1_stripe/README.md) covers the original Blackmagic packets through the modeled PCIe, DDR, ProRes decoder, scaler and live AV1 path.
+
+```sh
+python3 loadouts/hawkeye/transcoder/av1/mode/stripe_quality/run_stripe_quality.py \
+  "$SCALER_NV12" "$QUALITY_RUN_DIRECTORY" --source-is-nv12 --frames 300 \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --compare-software
+```
+
+## Held-out first-frame capacity check
+
+The recovered 300-picture 1080p NV12 surface file has SHA-256 `f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372`. Frame zero is `3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74`. This receipt identifies the scaler surface by hash because the compressed input from the earlier run could not be independently recovered.
+
+The default qindex 120 stripe profile fills the 32,768-byte left tile scratch on the first frame. With 49,152 bytes of scratch, the left range writer still fills it. By that cycle the right tile has produced 21,806 bytes. With 65,534 bytes of scratch, both tiles finish at 49,607 and 21,806 bytes. The complete packet requires **71,442 bytes**, including 29 bytes of syntax. The assembler rejects it for exceeding the 65,536-byte transport slot by **5,906 bytes**. No packet retires in any of the three runs. [First-frame capacity receipt](held-out-first-frame.json)
+
+Use `--frames 1` to reproduce the fault, or add `--probe-tile-capacity 49152` or `--probe-tile-capacity 65534` to repeat the diagnostic. The tile-only probes enforce the 65,536-byte complete packet limit and reserve 15 bytes of that limit for the temporal delimiter and sequence OBU. The runner records `fault.json` and exits nonzero before it retires a failed frame. `--probe-qindex` changes the diagnostic model's transform quantizer, coefficient CDF initialization and frame header together. Qindex 120 is the checked-in production profile.
+
+Both diagnostic settings below used 48 KiB tile scratch and produced byte-identical I420 output from the two independent decoders. The cycle projections cover the standalone stripe model with DDR response latency and egress stalls.
+
+| Qindex | Complete packet bytes | Slot margin in bytes | First-frame VMAF | Modeled fps at 125 MHz |
+| --- | ---: | ---: | ---: | ---: |
+| 132 | 63,027 | 2,509 | 87.043 | 31.13 |
+| 152 | 51,219 | 14,317 | 84.979 | 33.28 |
+
+The q132 probe also retired the first 16 held-out pictures at 15.148 Mb/s. The largest complete packet was 63,326 bytes, and both decoders matched every output sample. VMAF was 86.84 mean, 85.82 p05 and 85.79 minimum over 0.534 seconds of distinct content. The worst stripe release took 4,024,730 modeled cycles, or 31.06 fps at 125 MHz. [16-picture q132 receipt](held-out-q132-continuity.json)
+
+## 128 KiB q120 packet experiment
+
+With a 131,072-byte complete packet limit and 65,534-byte tile scratch, the q120 stripe model retires the same held-out first frame at **71,442 bytes**. Dav1d and libaom produce identical I420, and this frame scores **88.149** VMAF at a 17.129 Mb/s equivalent playback rate. The stripe took 4,180,436 modeled cycles, or **29.90 fps** at 125 MHz, before any ProRes decode or host transfer time.
+
+The first DDR stripe took 15,880 cycles to become available. The remaining 16 stripes were ready when requested. The continuous 71,427-byte Frame OBU drain took 83,331 cycles including stalls, or 1.99% of stripe service time. Between initial stripe availability and that drain the two tile paths consumed 4,081,223 cycles, including reads from resident stripes and synchronization at stripe boundaries. This interval alone exceeds the 3,906,250-cycle budget for the 32 Hz workload by 174,973 cycles. Changing from q120 to q132 on the same frame saved 164,578 cycles, with 154,761 of those cycles saved before Frame OBU drain. The timing receipt derives the drain from accepted bytes and the fixed output-ready pattern. The external read latency sum includes overlapping requests. [Wide-packet receipts](wide-q120-packet-result.json)
+
+Each tile consumed 261,120 resident words. The feeder requires at least 652,800 cycles per tile for the request, response and upper luma sample handshakes. Those cycles can overlap transform and entropy work. The q-dependent difference occurred with the same resident read count. Per-tile final-ready timestamps, coefficient backpressure and range-writer state counts would locate the difference inside tile production.
+
+The isolated native transport model then sends that exact packet through the P1 AXI egress writer and C2H core with bounded stalls. It verifies all payload bytes, all 2,233 DDR write responses before the egress fence, 2,233 DDR reads at slot 1, tail byte enables, the marker at host byte 71,456 and acknowledgement of DMA ownership. A separate 131,072-byte synthetic payload exercises the exact capacity and the widened 18-bit writer completion count. [Wide-packet receipts](wide-q120-packet-result.json)
+
+```sh
+stripe=loadouts/hawkeye/transcoder/av1/mode/stripe_quality
+python3 "$stripe/run_stripe_quality.py" "$SCALER_NV12" "$WIDE_CAPTURE" \
+  --source-is-nv12 --frames 1 --probe-tile-capacity 65534 --probe-packet-capacity 131072 \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/replay_wide_av1_transport.py" "$P1_STRIPE/model-project" \
+  "$WIDE_CAPTURE/camera.av1.obu" "$WIDE_TRANSPORT_LOGS" --verilator "$VERILATOR"
+```
+
+Increasing both tile scratch buffers from 32,768 to 65,534 bytes adds 65,532 logical RAM bytes, or 524,256 bits. M20K packing and fit still need measurement. A 128 KiB slot adds 128 KiB of address-reserved DDR across two output leases. The physical slot bases can remain `0x00B40000` and `0x00F40000`. Their end-exclusive addresses at 128 KiB are `0x00B60000` and `0x00F60000`, below the active output windows' `0x00C00000` and `0x01000000` limits. A full-rate stream of maximum-size packets at 32 fps carries 4.194 MB/s of payload. Linux's aligned coherent DMA request grows to 131,136 bytes for a maximum-size fixture.
+
+| P1 boundary | Required integration for the 128 KiB profile |
+| --- | --- |
+| AV1 range writer and frame assembly | Thread tile scratch from the P1 stripe instance to both range writers. A 16-bit tile length still holds up to 65,534. Set the frame OBU cap to 131,057, leaving 15 bytes for prefix OBUs. The existing 18-bit assembler length covers it. |
+| AXI egress and codec completion | Set `prores_av1_egress_writer` to 131,072 and widen `count` and `done_bytes` to 18 bits, as exercised in the isolated replay. In `prores_av1_output_stage_shared`, extend the range check and widen `writer_bytes`, per-slot `length` and `done_bytes`. Widen `prores_two_slot_lane` `stage_bytes` and zero-extend it to the 32-bit result field. |
+| Descriptor admission and lease | Change `prores_host_slot_lane.OutputBytes`, the exact `prores_two_slot_lane` descriptor capacity and the `frame_gate_two_slots` output window together. The descriptor capacity, completion length and host lease length are already 32 bits, with a 64-bit DDR address. |
+| Native C2H | Raise the `hawkeye_dma_slot_reservation.OUTPUT_BYTES` grant bound and the `hawkeye_dma_c2h.MAX_RESULT` engine bound together. The lease length, C2H BAR length and host span fields are 32 bits. The marker offset is aligned to 32 bytes. |
+| Linux profile and fixtures | Raise `HK_MAX_OUTPUT` in `hawkeye_paced_two_slot.h` and `HAWKEYE_PAYLOAD_MAX_C2H` in `hawkeye_payload_abi.h` for the matched profile. `hawkeye_paced_two_slot_linux.h` writes the 32-bit descriptor capacity at bit 130. `hawkeye_native_diag.c` allocates `ALIGN(output_bytes, 32) + 64` through `dma_alloc_coherent`, checks the fixture limit and sends a 32-bit host span. Retain marker and guard verification with a matching firmware fixture and driver. |
+
+The complete profile needs a paired build and native board-top replay through command admission, completion, lease reservation and the Linux profile. Validate both slot parities, the exact slot limit, one byte over the limit and a too-small coherent buffer before routed timing and physical board testing.
+
+Production qualification requires a rate control profile that fits the tile and packet limits, meets the real-time deadlines and achieves mean VMAF ≥90 and p05 ≥85 for at least ten seconds of each held-out content class. A candidate quantizer selection policy needs to predict tile demand before encoding and reserve margin for packet syntax. A whole-frame retry adds encoder latency to a route that already exceeds the 50 ms deadline in the integrated replay. Measure the packet budget and quality across every frame of each clip.

@@ -1,0 +1,58 @@
+{
+  "scope": "First sixteen held-out pictures in the q132 AV1 stripe simulation (48 KiB scratch)",
+  "physical_hardware": false,
+  "frames": 16,
+  "fps": "30000/1001",
+  "duration_seconds": 0.5338666666666667,
+  "packet_capacity_bytes": 65536,
+  "tile_scratch_capacity_bytes": 49152,
+  "vmaf_model": "vmaf_v0.6.1",
+  "qindex": 132,
+  "gop": 1,
+  "max_complete_packet_bytes": 63326,
+  "worst_model_cycles": 4024730,
+  "stock_decoded_i420_sha256": {
+    "libdav1d": "df67b234f8fe84e346faf5bda45026ede1646c1fbea56ebf8fdf997ae2e88ac1",
+    "libaom-av1": "df67b234f8fe84e346faf5bda45026ede1646c1fbea56ebf8fdf997ae2e88ac1"
+  },
+  "encoded_sha256": "667bccedfd29bbf08c7634020ea08e6950fca57190e04becd1af4314c4d15f23",
+  "bits_per_second": 15148156.843156843,
+  "vmaf": {
+    "mean": 86.8423625625,
+    "p05": 85.81897724999999,
+    "minimum": 85.788978,
+    "per_frame_scores": [
+      87.04317,
+      87.102476,
+      87.060118,
+      87.070978,
+      87.126322,
+      87.087987,
+      87.058142,
+      87.152797,
+      87.063225,
+      85.828977,
+      86.972072,
+      87.026731,
+      85.788978,
+      87.153529,
+      87.076362,
+      85.865937
+    ]
+  },
+  "projected_worst_fps_at_125_mhz": 31.057984013834467,
+  "scaler_capture_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+  "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "scaler_prefix_sha256": "9c581201b4bacf5e8304ec527e39e76961c1e2c513a4bb1d5cb071685328b883",
+  "libvmaf_version": "86da14d",
+  "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+  "capture_driver_sha256": "d40ee9fd6cb68af01fbacef439ea67579594347328422a4c009809b491246efe",
+  "staged_source_sha256": {
+    "av1_camera_buffered_frame.sv": "a796888f073ec9274085bbe2e51a64661d6898f9978c33f64e258a2b7c0e6d84",
+    "av1_camera_overlap_plane.sv": "c5a46d0ecd967ec656d85fb81bebcefd146434966eafb5c953eeebcf3e16a786",
+    "av1_camera_shared_chroma.sv": "5864b1c0f71c5ee37f0942578f98301707ae20e7de5747eb42c023a706c29c0a",
+    "av1_dc_camera_tile_writer.sv": "ab74a813d3867c64b535dc28c89b954529fbf8e304be852f91a95edace8bbdd4",
+    "av1_camera_bank_a_packet_tb.sv": "5ea09c9a8ee6f2a00b146a2570a078522c1acdbf428300a191c551aed0395318"
+  },
+  "qualifies_production_quality": false
+}

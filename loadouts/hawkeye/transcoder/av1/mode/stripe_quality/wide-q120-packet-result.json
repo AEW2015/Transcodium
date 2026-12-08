@@ -1,0 +1,112 @@
+{
+  "scope": "q120 large packet stripe plus isolated P1 native egress/C2H simulation",
+  "physical_hardware": false,
+  "stripe_encoder": {
+    "scope": "Live stripe RTL standalone AV1 encoder quality at 1080p",
+    "physical_hardware": false,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "frames": 1,
+    "duration_seconds": 0.03336666666666667,
+    "fps": "30000/1001",
+    "software_decoded_input_reference": false,
+    "scaler_rtl_sha256": null,
+    "rtl_scaled_nv12_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "tile_scratch_capacity_bytes": 65534,
+    "packet_capacity_bytes": 131072,
+    "staged_source_sha256": {
+      "av1_camera_buffered_frame.sv": "34c29ee36eea94ecf516db2140bc51e07c7baaf1b86a06c23c3a3cdd743bf1fc",
+      "av1_camera_bank_a_packet_tb.sv": "5ea09c9a8ee6f2a00b146a2570a078522c1acdbf428300a191c551aed0395318"
+    },
+    "vmaf_model": "vmaf_v0.6.1",
+    "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+    "qindex": 120,
+    "gop": 1,
+    "encoded_sha256": "24574d1287c099d742e56016fa095fde3477357d2effad0033e9d82ed51a33fd",
+    "bits_per_second": 17128951.04895105,
+    "maximum_packet_bytes": 71442,
+    "worst_model_cycles": 4180436,
+    "projected_worst_fps_at_125_mhz": 29.901187340267857,
+    "stock_decoded_i420_sha256": {
+      "libdav1d": "09e94108f2743fa9b6579bcc2c69cef4708433c65cbeb841167c745b156b9280",
+      "libaom-av1": "09e94108f2743fa9b6579bcc2c69cef4708433c65cbeb841167c745b156b9280"
+    },
+    "vmaf": {
+      "mean": 88.149046,
+      "p05": 88.149046,
+      "minimum": 88.149046,
+      "per_frame_scores": [
+        88.149046
+      ]
+    },
+    "libvmaf_version": "86da14d"
+  },
+  "native_egress_and_c2h": {
+    "scope": "Isolated P1 egress and C2H simulation with stall and byte-enable checks",
+    "physical_hardware": false,
+    "packet_capacity_bytes": 131072,
+    "p1_stripe_base_id": "8ad1ec6d3c60110c457d59de9929ac1e67e32cb141a4070be4f37381652df29e",
+    "pinned_source_sha256": {
+      "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+      "codec-rtl/prores_av1_egress_writer.sv": "6dfaa8c21c275ca18e2a166c20342c504f93975189050513519a2059600a28d3",
+      "prepared/native_dma/hawkeye_dma_c2h.sv": "e2ced6f20bbde15cf4f2833fc766917ac4390fe53770492a6bf1a132b2421bda"
+    },
+    "bench_sha256": "e73e6f91bf1fb2173a66dacf751945287160735bbea91589d042e4c3899bf6b6",
+    "staged_source_sha256": {
+      "prores_av1_egress_writer.sv": "dae56b0f9b1d394a01b322bfdfbb4d4f3e0f47ff861da89c70b132a4e334288b",
+      "hawkeye_dma_c2h.sv": "a212ebe33e98d1700f9931eae2eb1d715b89aa5e183b5a94d477b3453ce0ecb9"
+    },
+    "q120_packet_sha256": "24574d1287c099d742e56016fa095fde3477357d2effad0033e9d82ed51a33fd",
+    "q120_packet_transport": {
+      "bytes": 71442,
+      "ddr_writes": 2233,
+      "ddr_reads": 2233,
+      "marker_offset": 71456
+    },
+    "synthetic_boundary_transport": {
+      "bytes": 131072,
+      "ddr_writes": 4096,
+      "ddr_reads": 4096,
+      "marker_offset": 131072
+    }
+  },
+  "estimated_logical_tile_ram_increase_bits": 524256,
+  "additional_ddr_bytes_reserved_for_two_slots": 131072,
+  "full_size_linux_coherent_request_bytes": 131136,
+  "maximum_payload_bytes_per_second_at_32_fps": 4194304,
+  "full_p1_board_top_replay": false,
+  "qualifies_production_quality": false,
+  "first_frame_stripe_phase_comparison": {
+    "q120": {
+      "packet_bytes": 71442,
+      "surface_release_cycle": 4180436,
+      "packet_last_cycle": 4180434,
+      "native_lines": 97200,
+      "overlapping_native_request_latency_sum_cycles": 3926896,
+      "external_startup_wait_cycles": 15880,
+      "later_stripe_fill_wait_cycles": 0,
+      "total_output_stall_cycles": 11907,
+      "scheduled_prefix_output_stall_cycles": 3,
+      "frame_obu_drain_cycles": 83331,
+      "first_frame_obu_cycle": 4097104,
+      "tile_production_and_resident_service_cycles": 4081223,
+      "after_packet_fence_cycles": 2
+    },
+    "q132": {
+      "packet_bytes": 63027,
+      "surface_release_cycle": 4015858,
+      "packet_last_cycle": 4015856,
+      "native_lines": 97200,
+      "overlapping_native_request_latency_sum_cycles": 3926898,
+      "external_startup_wait_cycles": 15880,
+      "later_stripe_fill_wait_cycles": 0,
+      "total_output_stall_cycles": 10505,
+      "scheduled_prefix_output_stall_cycles": 3,
+      "frame_obu_drain_cycles": 73514,
+      "first_frame_obu_cycle": 3942343,
+      "tile_production_and_resident_service_cycles": 3926462,
+      "after_packet_fence_cycles": 2
+    }
+  }
+}
