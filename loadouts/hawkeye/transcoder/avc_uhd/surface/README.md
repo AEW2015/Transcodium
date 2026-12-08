@@ -21,3 +21,10 @@ The direct reader replay matched every one of the 3,110,400 1080p I420 samples o
 python3 loadouts/hawkeye/transcoder/avc_uhd/surface/replay_i420_scale.py \
   "$B_RTL_I420" "$P_RTL_I420" "$FRESH_OUTPUT" --verilator "$VERILATOR"
 ```
+
+The joined writer and scaler use disjoint 16 MiB slots so the next reconstructed picture can write while the older picture scales. The model shares data service between reads and writes, stalls each command and completion channel, and only exposes the DDR bytes written by the RTL. It blocked a start that reused the older picture's live slot. A younger write error retired after the older picture, even though the write error occurred first. The following same-instance retry matched both exact 1080p rasters and observed 115,644 accepted next-picture chunks while the older reader had bursts pending. Its two completion reports were 3,682,965 cycles apart, or 33.94 pictures/s at 125 MHz for the writer and scaler under this service profile. Decoder and encoder cycles are outside this interval. [Joined writer and scaler receipt](sony-i420-downscale.json)
+
+```sh
+python3 loadouts/hawkeye/transcoder/avc_uhd/surface/replay_i420_downscale.py \
+  "$B_RTL_I420" "$P_RTL_I420" "$FRESH_OUTPUT" --verilator "$VERILATOR"
+```
