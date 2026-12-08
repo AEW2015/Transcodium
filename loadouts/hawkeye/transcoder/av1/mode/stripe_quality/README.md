@@ -122,6 +122,8 @@ The q118 board-top model for `c4fbc711` reproduced all **365,850** AV1 bytes fro
 
 The `cb064258` child stages the packed transpose memory for the 16×16 and 32×32 transforms. Its board-top replay produced the same six packets, decoder hashes, transaction trace and timestamps as `c4fbc711`, including fault quarantine. The simulation therefore measures the same cadence and latency. Arria 10 memory utilization and routed timing remain open. [q118 transpose memory replay receipt](p1-q118-ram-replay-result.json)
 
+The `b85a2c5f` child combines the packed transpose memory with the faster regular interval writer. Its board-top model reproduced the same **365,850 AV1 bytes** and both stock decoder hashes across the six original Blackmagic ProRes LT packets. At the 32 Hz offered cadence it measured **31.911 fps** across completions, **32.853 ms** worst release-to-host latency and **0/6** 50 ms deadline misses. The worst modeled latency decreased by **1.725 ms** from `cb064258`. The progressive stripe fence and H2C fault quarantine checks passed. Synthesized area, routed timing and physical latency remain open. [q118 RAM and regular interval replay receipt](p1-q118-ram-regular-board-result.json)
+
 ```sh
 python3 "$stripe/capture_p1_q118_oracle.py" "$Q118_STRIPE_MODEL" "$Q118_PROBE_RECEIPT" \
   "$ORIGINAL_P1_SCALER_NV12" "$Q118_CAMERA_ORACLE" --ffmpeg "$FFMPEG"
@@ -134,8 +136,21 @@ python3 "$stripe/stage_p1_q118_ram.py" "$Q118_WIDE_PROFILE" "$Q118_RAM_PROFILE"
 python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_PROFILE" "$ORIGINAL_PACKETS" \
   "$Q118_CAMERA_ORACLE/camera-q118.obu" "$Q118_RAM_BOARD_MODEL" \
   --oracle-receipt "$Q118_CAMERA_ORACLE/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/stage_p1_q118_ram_regular.py" "$Q118_RAM_PROFILE" "$Q118_RAM_REGULAR_PROFILE"
+python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_REGULAR_PROFILE" "$ORIGINAL_PACKETS" \
+  "$Q118_CAMERA_ORACLE/camera-q118.obu" "$Q118_RAM_REGULAR_BOARD_MODEL" \
+  --oracle-receipt "$Q118_CAMERA_ORACLE/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
 
 For an existing standalone stripe capture, `score_captured_stripe.py` streams both decoder checks and scores the fenced packets directly against the NV12 reference. It records per-frame VMAF, luma and chroma PSNR and SSIM without writing full-size raw decodes. Its fifth percentile uses nearest rank, matching the branch's board quality scorer. The earlier standalone one- and 16-picture receipts use linear interpolation.
 
 Production qualification requires a rate control profile that fits the tile and packet limits, meets the real-time deadlines and achieves mean VMAF ≥90 and p05 ≥85 for at least ten seconds of each held-out content class. A candidate quantizer selection policy needs to predict tile demand before encoding and reserve margin for packet syntax. A whole-frame retry would add roughly 32 ms of stripe service before retirement, exceeding the remaining latency margin in the progressive camera model. Measure the packet budget and quality across every frame of each clip.
+
+The detailed reference consists of the first 300 pictures from the Agilex 5 UHD mixer capture. A replay from its original AVC source through the checked box scaler reproduced all 933,120,000 NV12 bytes. The scoring time base is 30000/1001 for both the RTL and software outputs. [Source and scaler provenance](held-out-300-source.json)
+
+The same-rate q120 comparison used all-intra libaom with two tiles on the same 300 reference pictures. The stock decoders agreed. Software measured **96.553 mean VMAF / 96.296 p05** at **17.133 Mb/s**, within **0.071%** of the measured 17.121 Mb/s q120 RTL rate. The runner keeps the encoded candidate and streams both stock decoders into the quality scorer without writing raw reconstructions. Run it on the matching RTL receipt and verified scaler reference. [Software result](held-out-q120-300-software-result.json)
+
+```sh
+python3 "$stripe/score_software_av1_reference.py" "$HELD_OUT_NV12" "$RTL_QUALITY_RECEIPT" \
+  "$SOFTWARE_RESULT" --ffmpeg "$FFMPEG"
+```

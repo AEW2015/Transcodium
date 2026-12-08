@@ -1,0 +1,36 @@
+{
+  "scope": "Reproduced FPGA scaler reference for the detailed ten-second AV1 test",
+  "physical_hardware": false,
+  "source": {
+    "file": "a5_live_camera_mixer_native4k_20s.mp4",
+    "sha256": "cb2422946ceda9fbf67c841489a87b7e417a909cca5a3136c30d03a134ed8eb9",
+    "codec": "h264",
+    "geometry": [
+      3840,
+      2160
+    ],
+    "pixel_format": "yuv420p",
+    "original_frame_rate": "30/1",
+    "original_pictures": 600,
+    "first_retained_picture": 0,
+    "distinct_retained_pictures": 300
+  },
+  "scaler": {
+    "rtl_source": "loadouts/hawkeye/quartus/hevc-av1-1080p-native-duplex/codec-rtl/planar_box2_packed.sv",
+    "rtl_sha256": "402d80d0ebbe4b8d2f00baae657832b65c952aefd06ddca9836e1b48efd53587",
+    "testbench_sha256": "1b2431aac71592eb10d57fb8ed9a70d0da82909999e36ba5ab114916649a1b74",
+    "model_sha256": "d50a70952679e6969da4b0ad48c6e40529ee7d243b25ad6d0d0ed35eb7fa3198",
+    "input_bytes_per_beat": 16,
+    "output_geometry": [
+      1920,
+      1080
+    ],
+    "output_pixel_format": "nv12",
+    "output_bytes": 933120000,
+    "output_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372"
+  },
+  "quality_measurement_fps": "30000/1001",
+  "duration_seconds": 10.01,
+  "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "reproduced_trace_sha256": "849647d56d366976b6f8381a378e8a8f625b9e91176bf6446a6592f466fb04b0"
+}

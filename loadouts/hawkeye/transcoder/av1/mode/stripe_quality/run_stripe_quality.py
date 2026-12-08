@@ -339,12 +339,12 @@ def score(args, scaled, pixels, work):
     return {"mean": mean(scores), "p05": p05, "minimum": min(scores), "per_frame_scores": scores}
 
 
-def compare_software(args, scaled, target_bitrate, work):
+def software_comparison_capture(args, scaled, target_bitrate, work, *, threads=4):
     work.mkdir(mode=0o700)
     duration = Fraction(args.frames, 1) / args.fps
     requested = round(target_bitrate)
     options = ["-c:v", "libaom-av1", "-usage", "realtime", "-cpu-used", "8", "-tiles", "2x1", "-g", "1",
-               "-lag-in-frames", "0", "-threads", "4", "-row-mt", "1", "-pix_fmt", "yuv420p"]
+               "-lag-in-frames", "0", "-threads", str(threads), "-row-mt", "1", "-pix_fmt", "yuv420p"]
     candidates = []
     for attempt in range(3):
         capture = work / f"libaom-{attempt}.obu"
@@ -360,15 +360,19 @@ def compare_software(args, scaled, target_bitrate, work):
             break
         requested = max(1000, round(requested * target_bitrate / observed))
     _, error, requested, observed, capture = min(candidates)
+    return capture, {"encoder_options": options, "requested_bits_per_second": requested,
+                     "delivered_bits_per_second": observed, "relative_bitrate_error": error,
+                     "within_three_percent": abs(error) <= 0.03, "encoded_sha256": digest(capture)}
+
+
+def compare_software(args, scaled, target_bitrate, work):
+    capture, result = software_comparison_capture(args, scaled, target_bitrate, work)
     pixels = work / "libaom-decoded.i420"
     subprocess.run([args.ffmpeg, "-nostdin", "-hide_banner", "-v", "error", "-xerror", "-f", "obu",
                     "-c:v", "libdav1d", "-i", capture, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-threads", "2", pixels], check=True)
     if pixels.stat().st_size != FRAME_BYTES * args.frames:
         raise ValueError("the matched-gop software baseline has the wrong picture count")
-    return {"encoder_options": options, "requested_bits_per_second": requested,
-            "delivered_bits_per_second": observed, "relative_bitrate_error": error,
-            "within_three_percent": abs(error) <= 0.03, "encoded_sha256": digest(capture),
-            "decoded_i420_sha256": digest(pixels), "vmaf": score(args, scaled, pixels, work)}
+    return {**result, "decoded_i420_sha256": digest(pixels), "vmaf": score(args, scaled, pixels, work)}
 
 
 def main():
