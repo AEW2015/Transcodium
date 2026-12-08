@@ -41,9 +41,11 @@ def mux(report, encoded, output, ffmpeg, ffprobe):
 
     with TemporaryDirectory(prefix="hawkeye-camera-mux-", dir=output.parent) as directory:
         staged = Path(directory) / "camera.mp4"
+        # setts evaluates packet timestamps in the demuxer's time base.
+        ticks = "1001/(30000*TB)"
         subprocess.run([ffmpeg, "-nostdin", "-v", "error", "-xerror", "-f", container, "-i", encoded,
                         "-map", "0:v:0", "-c:v", "copy", "-bsf:v",
-                        "setts=time_base=1/30000:pts=N*1001:dts=N*1001:duration=1001",
+                        f"setts=pts=N*{ticks}:dts=N*{ticks}:duration={ticks}",
                         "-frames:v", str(len(timestamps)), "-video_track_timescale", "30000", staged], check=True)
         metadata = json.loads(subprocess.check_output([
             ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries",

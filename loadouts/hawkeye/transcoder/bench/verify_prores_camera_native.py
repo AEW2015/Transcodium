@@ -77,6 +77,7 @@ def physical_identity(host, capture, capture_sha, image, timing, named_audit, mo
         "seconds": seconds, "bytes": capture.stat().st_size, "capture_sha256": capture_sha,
     }.items()), "farm log does not bind the capture, fitted image, module and exact camera firmware")
     return {"physical_hardware": True, "transport": "pcie-dma", "routed_timing_pass": True,
+            "base_id": host["base_id"], "before_after_preflight_sha256": digest(campaign / "farm-before.log"),
             "restored": True, "image_sha256": image_sha, "timing_receipt_sha256": timing_sha,
             "named_audit_sha256": timing_record["named_audit_sha256"], "programmer_log_sha256": digest(programmer_log),
             "module_sha256": module_sha, "module_build_id": builds[0], "farm_log_sha256": digest(farm_log),

@@ -42,6 +42,22 @@ sudo /usr/bin/python3 /path/to/reviewed-stage/install_farm_native.py \
   /path/to/reviewed-stage /path/to/reviewed-stage --grant-operator farmer
 ```
 
+## Verify the physical camera capture
+
+Pass the board journal and its matching image, audits, module and transcripts to `verify_prores_camera_native.py`. The verifier checks each retained or repeated encoded packet, both stock decoders, programmed image identity, the farm terminal fence and board restoration. It reports the three-second result as a smoke run. The receipt separately records whether the capture met the 600-second duration.
+
+```sh
+python3 loadouts/hawkeye/transcoder/bench/verify_prores_camera_native.py \
+  "$HOST" "$CAPTURE" "$ENCODED_GROUP" --ffmpeg "$FFMPEG" \
+  --image "$SOF" --timing "$STAGING/admin/timing-receipt.json" \
+  --named-audit "$NAMED_TIMING" --module "$MODULE" --campaign "$RESULT" \
+  --farm-log "$FARM_LOG" --farm-exit "$FARM_EXIT" > "$RECEIPT"
+python3 loadouts/hawkeye/transcoder/bench/mux_prores_camera_output.py \
+  "$RECEIPT" "$ENCODED_GROUP" "$PLAYBACK_MP4" --ffmpeg "$FFMPEG" --ffprobe "$FFPROBE"
+```
+
+Pass `--dec265 "$DEC265"` when verifying HEVC. The muxer stream-copies the retained original pictures and verifies every packet timestamp, the 30000/1001 rate and the 1080p output geometry. [HawkEye diagnostic AV1 board receipt](../../../../benchmarks/hawkeye/physical-blackmagic-lt-av1-1080-diagnostic.json)
+
 ## Staged SRAM lab
 
 The tracked [SRAM campaign runner](../../transcoder/bench/run_sram_campaign.py) receives the camera profile directly. Use a lab worktree under the filesystem root mounted as `/workspace` in Quartus. Stage the tracked `transcoder/bench/hawkeye_codec_campaign.tcl`, `transcoder/bench/restore_native_sram.tcl` and `transcoder/shell/hawkeye_jtag_replay.tcl` at the same relative paths under that lab worktree. The candidate SOF, staging directory and output directory must also be under the mounted workspace.
