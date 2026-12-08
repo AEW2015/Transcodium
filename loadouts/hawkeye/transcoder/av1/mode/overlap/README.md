@@ -28,3 +28,28 @@ python3 loadouts/hawkeye/transcoder/av1/mode/overlap/test_av1_camera_overlap.py 
 "$OVERLAP_RUN/overlap/Vav1_camera_overlap_tb" \
   "$SCALER_NV12" "$CAMERA_REPLAY_DIRECTORY/libdav1d.i420" "$CAMERA_REPLAY_DIRECTORY" 6 stall
 ```
+
+## Arria 10 synthesis probe
+
+The standalone deck stages the exact overlap top and checks each synthesis source against the camera verification receipt. The target is the HawkEye `10AX048E4F29E3SG`. The project uses two Quartus synthesis threads and an 8 ns codec clock constraint. The QSF declares the live tile ports as virtual for the probe. The synthesis report counts 1,895 logical I/O bits, which become internal interfaces in the P1 composition.
+
+```sh
+python3 loadouts/hawkeye/transcoder/av1/mode/overlap/prepare_arria10_synthesis.py "$PROJECT"
+cd "$PROJECT"
+quartus_syn av1_camera_overlap_tile -c av1_camera_overlap_tile
+```
+
+Run the command in a Quartus Prime Pro 26.3 environment with a valid Arria 10 license. Build 114 completed in 3 minutes 18 seconds with zero errors and seven warnings. Quartus reported three neighbor RAMs with inferred forwarding and constant bits in the reconstruction coordinates.
+
+| Resource | One tile from synthesis | Two tiles by arithmetic |
+| --- | ---: | ---: |
+| Estimated ALMs | 66,232 | 132,464 |
+| Combinational ALUTs | 91,689 | 183,378 |
+| Registers | 70,447 | 140,894 |
+| Block RAM bits | 374,520 | 749,040 |
+| Mapped DSP blocks | 282 | 564 |
+| Estimated DSP blocks after merging | 277 | 554 |
+
+The existing P1 image used 69,548 fitted ALMs. Adding both standalone tile estimates gives 202,012 ALMs before replacing the old codec or accounting for integrated packing. That is 18,422 over the 183,590 ALMs available to Quartus on the target. The two raw resource measurements establish an area risk for the full board build. The board build also needs shared source and reconstructed-border scheduling, frame and sequence framing, and integration with the P1 ProRes decoder, scaler, PCIe, DDR and packet retirement paths. [Synthesis receipt](camera-overlap-arria10-synthesis.json) · [Existing P1 fit](../../../../../../benchmarks/hawkeye/prores-av1-1080-native-write-range-v6-fit.json) · [Arria 10 resource limits](https://docs.altera.com/r/docs/683332/current/arria-10-device-overview/maximum-resources?tocId=pAmQHXc65jSnZZtMwh5z8w)
+
+One shared 16×16 engine for Cb and Cr could remove a subtree that currently costs about 18,300 combinational ALUTs, 12,429 registers and 72 mapped DSP blocks per tile. It would retain separate chroma neighbor state and buffer both planes' events until the writer reaches them. The six-picture trace peaked at 257 combined chroma events per leaf. A bounded 512-entry queue with producer backpressure is a starting point for a new RTL comparison. The luma reconstruction subtree also uses 44,191 registers and maps zero block RAM bits. An explicit synchronous bank for transform scratch is a second area candidate. Compare the smaller designs on the original camera bytes and run standalone mapping before a full two-tile fit.
