@@ -66,6 +66,12 @@ The luma DC residual replay matched all 1,787 nonzero levels from the first Intr
 
 `avc_uhd_i16_first_luma.sv` joins the inverse DC, weighted AC scaling and 4×4 inverse transform for the first luma block of an Intra16 DC-mode slice start. Both intra edges are unavailable at these checkpoints, so the predictor is 128. The test took the private coefficient outputs from both residual replays and matched all 2,288 reconstructed luma samples against stock FFmpeg. It links the access unit to the reference picture by native PTS. [First-block pixel receipt](first-luma-result.json)
 
+`avc_uhd_i16_luma_reconstruct.sv` extends this path to an entire macroblock. It stores all sixteen inverse DC values, accepts the weighted AC and caller-supplied prediction in H.264 block order, and emits the reconstructed 4×4 blocks. The joined CABAC and reconstruction test matched 36,608 pre-deblocking luma pixels across all 143 original Intra16 slice-start macroblocks. [Full luma replay receipt](residual/original-i16-luma.json)
+
+`avc_uhd_i16_chroma_reconstruct.sv` applies the 2×2 DC and weighted 4×4 AC transforms for each chroma plane. In a replay seeded at the verified end of luma, the original chroma residual and pixel RTL matched all 18,304 Cb and Cr pixels against stock FFmpeg. The luma and chroma results cover complete 4:2:0 macroblocks at these 143 slice starts. [Chroma replay receipt](residual/original-i16-chroma.json)
+
+The continuous residual and pixel replay starts from the original post-QP CABAC state and reconstructs each tested macroblock through luma DC, luma AC, and both chroma planes. It matched 54,912 pre-deblocking Y, Cb, and Cr pixels from stock FFmpeg and compared the CABAC state after every residual block. [Continuous macroblock receipt](residual/original-i16-macroblock.json)
+
 ```sh
 python3 loadouts/hawkeye/transcoder/avc_uhd/test_intra8_predict.py
 python3 loadouts/hawkeye/transcoder/avc_uhd/test_chroma_and_dc.py \

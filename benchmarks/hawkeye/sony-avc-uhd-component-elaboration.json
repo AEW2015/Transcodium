@@ -8,7 +8,9 @@
     "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d",
     "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
     "avc_uhd_display_order.sv": "42eb7c5088a66f3e09ac2b97e70513e6a0bdf5b1d08a46581c8e3156e9f29a39",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
     "avc_uhd_i16_first_luma.sv": "cf530d02a7efc7c6240bcd129c8889bacc21d0c9b34166f01219432896333c9c",
+    "avc_uhd_i16_luma_reconstruct.sv": "9d9f5844aea2a6d341953489a653221c0dc1de5768e979d15a2a19c3924bcbe6",
     "avc_uhd_intra16_predict.sv": "9fd0639635c2e4926da3cde28167602fc8d0f2bc56517d74bc0eec3fe59986a5",
     "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
     "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
@@ -24,9 +26,13 @@
     "ingress/avc_annexb_rbsp.sv": "404ffb0ea1afe622036b583fbdc0af86dbeb95d8c306a84253a9e937acabf523",
     "ingress/avc_header_prefix.sv": "c5c6bead13276a7499bbf81aa348edbc08dedd99a920a958a095aa33bb3560ea",
     "reference/avc_uhd_reference_pictures.sv": "31700c95d2a81044fefa1d664daa9bd39f6c550f5f341563ffa7d21c21d3dac9",
+    "residual/avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
     "residual/avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
     "residual/avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
     "residual/avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "residual/avc_cabac_i16_luma_ac.sv": "0f7030a8508d0efa2b3039779f77765c40803a7d1d8bc4b24588cc84405c80e6",
+    "residual/avc_cabac_i16_luma_dc.sv": "b06917349fcd30d9eaa39dd21ab1323697af494aff2d1461eed8f8b8b7a4b73c",
+    "residual/avc_cabac_i16_macroblock420.sv": "e6ca06f96851f4b8314aebc344438234c44768c7585a6514986bc010e2d4bd4d",
     "scaling/avc_pps_scaling_lists.sv": "34eebb295ec799f534b1ecc954420410836d265b331eca8d072ffd267fa4ef10",
     "scaling/avc_sony_weight_store.sv": "7c46e5a2f1bed031025b0f9ef1cb8600e69961e61638eb7a2a3ad1c25fc6d80b",
     "syntax/avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
@@ -225,6 +231,42 @@
       "analysis_and_elaboration": true,
       "warnings": 0,
       "report_sha256": "cc412dae30c7f1e4c327b55aaac0878f952169e4ab34be6c09b0c86d47b7538b"
+    },
+    "i16_luma_ac": {
+      "top": "avc_cabac_i16_luma_ac",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "b337f1f2b868fa6267d78dcd7f13c1e633467d3f64360dab859f8d0fa389ae78"
+    },
+    "i16_luma_reconstruct": {
+      "top": "avc_uhd_i16_luma_reconstruct",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "4ecc85b832e66d7b597e2e1d983c621dbc8cdf839e9b31e2c039f5bd77c92c56"
+    },
+    "chroma420_residual": {
+      "top": "avc_cabac_chroma420_residual",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "c689f58367b9a94473b1a148543d39d469f0fc73c2b6c7ed5706b99ea3c1d17c"
+    },
+    "i16_chroma_reconstruct": {
+      "top": "avc_uhd_i16_chroma_reconstruct",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "a99b23effc272e53a0f4edbedd6f8255879f9f025d35474e564679f61e04cbc8"
+    },
+    "i16_luma_dc": {
+      "top": "avc_cabac_i16_luma_dc",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "e37c641c167c18d64e9644042390484c67fc81cbfa5a2e7e9cd944ef6477b9f6"
+    },
+    "i16_macroblock420": {
+      "top": "avc_cabac_i16_macroblock420",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "7a30a6b5fc12a7cd06e6ded61065e0f7695c50223f092c3ac23dfff97da99d2d"
     }
   }
 }

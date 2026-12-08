@@ -17,7 +17,6 @@ from test_reconstruct_block import pack
 
 WIDTH = 3840
 HEIGHT = 2160
-FRAME_BYTES = 4 * HEIGHT * 3 // 2
 
 
 def digest(path):
@@ -25,22 +24,29 @@ def digest(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def software_pixels(clip, ffmpeg, log):
-    command = [ffmpeg, "-nostdin", "-v", "info", "-xerror", "-copyts", "-noautorotate", "-skip_frame", "nointra",
-               "-i", clip, "-map", "0:v:0", "-vf", f"crop=4:{HEIGHT}:0:0,showinfo", "-fps_mode", "passthrough", "-f", "rawvideo",
+def software_frame_strips(clip, ffmpeg, log, width=4, skip_deblock=False):
+    filtering = ["-skip_loop_filter", "all"] if skip_deblock else []
+    command = [ffmpeg, "-nostdin", "-v", "info", "-xerror", "-copyts", "-noautorotate", "-skip_frame", "nointra", *filtering,
+               "-i", clip, "-map", "0:v:0", "-vf", f"crop={width}:{HEIGHT}:0:0,showinfo", "-fps_mode", "passthrough", "-f", "rawvideo",
                "-pix_fmt", "yuv420p", "-"]
+    frame_bytes = width * HEIGHT * 3 // 2
     frames = []
     with log.open("wb") as diagnostics, subprocess.Popen(command, stdout=subprocess.PIPE, stderr=diagnostics) as process:
-        while (frame := process.stdout.read(FRAME_BYTES)):
-            if len(frame) != FRAME_BYTES:
+        while (frame := process.stdout.read(frame_bytes)):
+            if len(frame) != frame_bytes:
                 raise ValueError("partial reference strip from stock FFmpeg")
-            frames.append([frame[4*y:4*y + 16] for y in range(0, HEIGHT, 16)])
+            frames.append(frame)
         if process.wait():
             raise RuntimeError(f"stock FFmpeg decode failed: {log.read_text()[-2000:]}")
     entries = [(int(index), int(pts)) for index, pts in re.findall(r"\bn:\s*(\d+)\s+pts:\s*(-?\d+)", log.read_text())]
     if [index for index, _ in entries] != list(range(len(frames))) or len({pts for _, pts in entries}) != len(frames):
         raise ValueError("stock FFmpeg picture identities are incomplete or ambiguous")
     return {pts: frame for (_, pts), frame in zip(entries, frames, strict=True)}
+
+
+def software_pixels(clip, ffmpeg, log, width=4, skip_deblock=False):
+    frames = software_frame_strips(clip, ffmpeg, log, width, skip_deblock)
+    return {pts: [frame[width*y:width*(y+width)] for y in range(0, HEIGHT, 16)] for pts, frame in frames.items()}
 
 
 def main():

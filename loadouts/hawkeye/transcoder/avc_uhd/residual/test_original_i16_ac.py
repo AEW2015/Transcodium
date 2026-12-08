@@ -19,7 +19,7 @@ REFERENCE = CABAC / "test_cabac.py"
 EPB = re.compile(rb"\x00\x00\x03(?=[\x00-\x03])")
 
 
-def extend_tail(row, fixture, manifest):
+def extend_tail(row, fixture, manifest, span=64):
     record = manifest["packets"][row["au"]]
     with (fixture / manifest["payload_filename"]).open("rb") as media:
         media.seek(record["annexb_offset"])
@@ -29,21 +29,22 @@ def extend_tail(row, fixture, manifest):
     matches = []
     for nal in packet.split(b"\x00\x00\x00\x01")[1:]:
         if nal and (nal[0] & 31) in (1, 5):
-            rbsp = EPB.sub(b"\x00\x00", nal[1:129])
-            start = rbsp.find(prefix)
+            rbsp = EPB.sub(b"\x00\x00", nal[1:max(129, 2 * (span + 64))])
+            header_window = rbsp[:128]
+            start = header_window.find(prefix)
             if start >= 0:
-                require(rbsp.find(prefix, start + 1) < 0, "ambiguous source continuation within a slice")
-                matches.append(rbsp[start:start + 64].hex())
+                require(header_window.find(prefix, start + 1) < 0, "ambiguous source continuation within a slice")
+                matches.append(rbsp[start:start + span].hex())
     require(len(matches) == 1, "the checked post-QP prefix must identify one source slice")
     return {**row, "tail_hex": matches[0]}
 
 
-def block_reference(row, tuples, arithmetic):
+def reference_decoder(row, tuples, arithmetic, post_qp=False):
     trace = arithmetic["Trace"]()
     trace.active = True
-    trace.range = row["levels_cod_range"]
-    trace.offset = row["levels_cod_offset"]
-    first_bit = row["tail_first_bit"] + row["levels_bits"]
+    trace.range = row["cod_range" if post_qp else "levels_cod_range"]
+    trace.offset = row["cod_offset" if post_qp else "levels_cod_offset"]
+    first_bit = row["tail_first_bit"] + (0 if post_qp else row["levels_bits"])
     source_bits = ''.join(f'{value:08b}' for value in bytes.fromhex(row["tail_hex"]))
     bits = iter(map(int, source_bits[first_bit:]))
 
@@ -64,19 +65,22 @@ def block_reference(row, tuples, arithmetic):
     def bypass():
         return trace.bin(arithmetic["BYPASS"], bits=bits)[0]
 
-    # The first 4x4 block starts the slice, with both neighbors unavailable.
-    # Category 1 has not touched any of these contexts before this block.
-    coded = decode(92)
+    return first_bit, trace, decode, bypass
+
+
+def decode_ac(trace, decode, bypass, cbf_context, syntax=(120, 181, 237, 15)):
+    significant_base, last_base, level_base, length = syntax
+    coded = decode(cbf_context)
     mask, last = 0, 0
     if coded:
-        for sn in range(14):
-            if decode(120 + sn):
+        for sn in range(length - 1):
+            if decode(significant_base + sn):
                 mask |= 1 << sn
-                if decode(181 + sn):
+                if decode(last_base + sn):
                     last = sn
                     break
         else:
-            last = 14
+            last = length - 1
             mask |= 1 << last
     map_state = len(trace.bits), trace.range, trace.offset
 
@@ -85,9 +89,9 @@ def block_reference(row, tuples, arithmetic):
     for sn in range(last, -1, -1):
         if not (mask >> sn) & 1:
             continue
-        magnitude = 1 + decode(237 if gt1 else 237 + min(eq1 + 1, 4))
+        magnitude = 1 + decode(level_base if gt1 else level_base + min(eq1 + 1, 4))
         if magnitude > 1:
-            continuation = 242 + min(gt1, 4)
+            continuation = level_base + 5 + min(gt1, 4)
             while magnitude < 15 and decode(continuation):
                 magnitude += 1
             if magnitude == 15:
@@ -99,7 +103,13 @@ def block_reference(row, tuples, arithmetic):
         levels[sn] = -magnitude if bypass() else magnitude
         eq1 += magnitude == 1
         gt1 += magnitude > 1
-    return first_bit, coded, mask, last, map_state, (len(trace.bits), trace.range, trace.offset), levels
+    return coded, mask, last, map_state, (len(trace.bits), trace.range, trace.offset), levels
+
+
+def block_reference(row, tuples, arithmetic):
+    first_bit, trace, decode, bypass = reference_decoder(row, tuples, arithmetic)
+    # Both neighbors of the first 4x4 block at the slice start are unavailable.
+    return first_bit, *decode_ac(trace, decode, bypass, 92)
 
 
 def run(work, verilator, seams, dc_oracle, fixture):
