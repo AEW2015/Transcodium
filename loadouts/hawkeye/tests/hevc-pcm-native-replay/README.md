@@ -165,3 +165,7 @@ After routing the exact profile, run the same four-corner audit with `verify-res
 ```sh
 quartus_sta -t "$AUDIT_SCRIPT" hawkeye_prores_av1_fit "$FRESH_AUDIT" verify-response
 ```
+
+The exact verification and response profile assembled. The new comparison and C2H response stages passed their named setup checks. The routed image still misses Bank A setup by 1.350 ns at the retirement token, PCIe setup by 0.359 ns at response arbitration, and the remaining direct write verification path by 0.522 ns. [Routed timing and endpoints](../../../../benchmarks/hawkeye/hevc-avc-1080-native-verify-response-fit.json)
+
+The read-token follow-up precomputes the DDR return metadata as each request enters the ordered FIFO. The directed comparison exercises three and sixteen outstanding credits, simultaneous DDR read and write responses, malformed return quarantine, and reset recovery. [Cycle-by-cycle receipt](p8-read-token-directed.json)

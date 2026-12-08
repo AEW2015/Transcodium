@@ -65,3 +65,17 @@ validity and the H2C completion counters. The named readback path missed by
 0.081 ns. The direct HIP audit found three additional input captures missing
 by 0.044 ns or less. The farm materializer rejected this actual image before
 creating an administrator stage. [Routed fit and named paths](../../../../benchmarks/hawkeye/hevc-av1-1080-native-joined-bar-read-fit.json)
+
+The H2C follow-up isolates completion accounting from cross-producer TX arbitration. A second cut predecodes BAR read selects when the wrapper captures the address. Its directed check covers all 512 BAR words and preserves the existing read snapshot on a concurrent posted write. The joined recipe accepts both receipts when preparing a single profile for the native replay and routed audit. [H2C ownership and completion replay](h2c-count-directed.json) [BAR read predecode replay](h2c-bar-select-directed.json)
+
+The joined timing follow-up matched all 24 outputs, both independent decoders, and every recorded transport timestamp. The 32 Hz model measured 32.011 fps with a 25.298 ms maximum, peak backlog one and zero deadline misses. A mismatched completion still entered quarantine. The module compiled on the farm from the previously tested scheduler sources and identical 24-picture firmware. The joined profile needs a new fit. [Exact joined comparison](h2c-bar-followup-result.json) [Farm module receipt](h2c-bar-followup-farm-build.json)
+
+```sh
+python3 "$reader/stage_joined.py" stage-h2c-followup "$P2_JOINED" \
+  "$reader/h2c-count-directed.json" "$P2_FOLLOWUP" --bar-receipt "$reader/h2c-bar-select-directed.json"
+python3 "$reader/stage_joined.py" fit-project "$P2_FOLLOWUP" "$WORKSPACE" "$P2_FOLLOWUP_FIT"
+python3 "$reader/stage_joined.py" replay "$P2_FOLLOWUP" "$P2_FIXTURE" "$P2_FOLLOWUP_REPLAY" \
+  --ffmpeg "$FFMPEG" --verilator "$VERILATOR"
+python3 "$reader/stage_joined.py" host-build "$P2_FOLLOWUP_FIT" "$P2_FOLLOWUP_REPLAY" \
+  "$P2_FIRMWARE" "$P2_FOLLOWUP_HOST" --h2c-bar-followup
+```

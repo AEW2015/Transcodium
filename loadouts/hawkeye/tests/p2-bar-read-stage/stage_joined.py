@@ -178,7 +178,7 @@ def stage_fit(staged, workspace, output):
     (output / "preparation.json").write_text(json_text(evidence))
 
 
-def stage_h2c_followup(staged, receipt, output):
+def stage_h2c_followup(staged, receipt, output, bar_receipt=None):
     from stage_h2c_count import checked_candidate
 
     joined = json.loads((HERE / "joined-model-result.json").read_text())
@@ -191,9 +191,15 @@ def stage_h2c_followup(staged, receipt, output):
     list(replay.project_arguments(updated, prior_recipe, profile))
     manifest = json.loads((prior_recipe / "manifest.json").read_text())
     h2c = TRANSPORT + "hawkeye_dma_h2c.sv"
-    changed = checked_candidate((updated / h2c).read_bytes(), receipt)
+    changes = {h2c: checked_candidate((updated / h2c).read_bytes(), receipt)}
     identity = {"predecessor": parent, "recipe_sha256": prep["recipe_sha256"],
-                "changed_sources": {h2c: sha256(changed).hexdigest()}, "directed_proof_sha256": replay.digest(receipt)}
+                "directed_proof_sha256": replay.digest(receipt)}
+    if bar_receipt:
+        from stage_h2c_bar_select import SOURCE_SHA, checked_candidate as predecode
+
+        changes.update(predecode({name: (updated / name).read_bytes() for name in SOURCE_SHA}, bar_receipt))
+        identity["bar_directed_proof_sha256"] = replay.digest(bar_receipt)
+    identity["changed_sources"] = {name: sha256(data).hexdigest() for name, data in changes.items()}
     base = sha256(json_text(identity).encode()).hexdigest()
     project, recipe = output / "project", output / "recipe"
     project.mkdir(parents=True)
@@ -202,11 +208,10 @@ def stage_h2c_followup(staged, receipt, output):
         if name == TEMPLATE:
             shutil.copyfile(replay.checked(prior_recipe / name, checksum), recipe / name)
             continue
-        data = replay.checked(updated / name, checksum).read_bytes()
+        original = replay.checked(updated / name, checksum).read_bytes()
+        data = changes.get(name, original)
         if name == TOP:
             data = replace(data.decode(), parent, base).encode()
-        if name == h2c:
-            data = changed
         target = project / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
@@ -220,8 +225,9 @@ def stage_h2c_followup(staged, receipt, output):
     print(base)
 
 
-def stage_host(fit, model, firmware, output):
-    checked = json.loads((HERE / "joined-model-result.json").read_text())
+def stage_host(fit, model, firmware, output, h2c_bar_followup=False):
+    receipt = "h2c-bar-followup-result.json" if h2c_bar_followup else "joined-model-result.json"
+    checked = json.loads((HERE / receipt).read_text())
     fit_plan = replay.checked(fit / "preparation.json", checked["fit_preparation_sha256"])
     model_report = replay.checked(model / "result.json", checked["model_result_sha256"])
     report = json.loads(model_report.read_text())
@@ -279,18 +285,21 @@ def main():
     host = commands.add_parser("host-build")
     for name in ("fit", "model", "firmware", "output"):
         host.add_argument(name, type=Path)
+    host.add_argument("--h2c-bar-followup", action="store_true")
     followup = commands.add_parser("stage-h2c-followup")
     for name in ("staged", "receipt", "output"):
         followup.add_argument(name, type=Path)
+    followup.add_argument("--bar-receipt", type=Path)
     args = parser.parse_args()
     if args.command == "stage":
         stage(args.parent.resolve(), args.output.resolve())
     elif args.command == "fit-project":
         stage_fit(args.staged.resolve(), args.workspace.resolve(), args.output.resolve())
     elif args.command == "host-build":
-        stage_host(args.fit.resolve(), args.model.resolve(), args.firmware.resolve(), args.output.resolve())
+        stage_host(args.fit.resolve(), args.model.resolve(), args.firmware.resolve(), args.output.resolve(),
+                   args.h2c_bar_followup)
     elif args.command == "stage-h2c-followup":
-        stage_h2c_followup(args.staged.resolve(), args.receipt.resolve(), args.output.resolve())
+        stage_h2c_followup(args.staged.resolve(), args.receipt.resolve(), args.output.resolve(), args.bar_receipt)
     else:
         verify(args.staged.resolve(), args.fixture.resolve(), args.output.resolve(), args.ffmpeg, args.verilator)
 

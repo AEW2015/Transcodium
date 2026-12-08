@@ -61,4 +61,15 @@ The instrumented trace ran on the board. The fitted native DMA candidates and th
 | [Common PR V20 R3 with its boot persona](pr-common-v20-r3-fit.json) | 42,700 (23.3%) | 154 (10.8%) | 66 (4.8%) |
 | [Common PR V20 R4 with its boot persona](pr-common-v20-r4-fit.json) | 42,718 (23.3%) | 154 (10.8%) | 66 (4.8%) |
 
-The board-test images use **10 of 12 high-speed transceiver channels** in each direction. The largest of the 20 board-test route images is 1440p ProRes → AVC at **36.8% of device ALMs**.
+The board-test images use **10 of 12 high-speed transceiver channels** in each direction. The largest serial route diagnostic is 1440p ProRes → AVC at **36.8% of device ALMs**.
+
+## Current native camera and acceptance images
+
+| Image | ALMs | M20Ks | DSP blocks | Worst setup | Evidence |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Original Blackmagic → restricted AV1 | 69,714 (38.0%) | 229 (16.0%) | 129 (9.4%) | +0.039 ns | [Fit](blackmagic-lt-p1-run-prefix-fit.json) · [96-picture board run](physical-blackmagic-lt-av1-1080-diagnostic.json) |
+| Original Blackmagic → q118 AV1 block-RAM image | 137,980 (75.2%) | 754 (52.7%) | 546 (39.9%) | −11.120 ns | [Fit endpoints](blackmagic-lt-p1-q118-block-ram-endpoints.json) |
+| Original Blackmagic → HEVC C6 | 71,059 (38.7%) | 219 (15.3%) | 128 (9.4%) | −0.472 ns | [Fit endpoints](blackmagic-lt-p4-response-cut-endpoints.json) |
+| HEVC → AV1 with joined BAR read stage | 13,543 (7.4%) | 195 (13.6%) | 2 (0.1%) | −0.127 ns | [Fit and named paths](hevc-av1-1080-native-joined-bar-read-fit.json) |
+| HEVC → AVC with verification and C2H response stages | 13,806 (7.5%) | 175 (12.2%) | 1 (0.1%) | −1.350 ns | [Fit and named paths](hevc-avc-1080-native-verify-response-fit.json) |
+| Common PR V20 R5 with its boot persona | 42,713 (23.3%) | 154 (10.8%) | 66 (4.8%) | −0.142 ns | [Fit and named paths](pr-common-v20-r5-fit.json) |
