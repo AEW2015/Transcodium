@@ -89,4 +89,8 @@ python3 "$tools/p1-readback/stage_tx_priority.py" "$CONTROL" "$BAR_AW_CANDIDATE"
   --register-b --register-bar --register-duplicate
 python3 "$tools/p1-readback/run_bar_stage.py" "$BAR_AW_CANDIDATE/model-project" "$BAR_COMPARISON"
 python3 "$tools/p1-readback/stage_duplicate_match.py" "$TX_B_CANDIDATE/model-project" "$DUPLICATE_COMPARISON"
+python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$BAR_AW_CANDIDATE/model-project" \
+  "$ORACLE" "$ORACLE" "$BAR_AW_REPLAY" --ffmpeg "$FFMPEG"
 ```
+
+The staged combined revision matched all six reference outputs with both AV1 decoders at **31.986 modeled fps**. Worst release-to-host latency was **29.001 ms**, with zero 50 ms misses. The exact revision is in the Arria 10 full fit. [Combined native replay](bar-duplicate-native-replay.json)

@@ -10,3 +10,28 @@ Across six original Blackmagic P1 scaler pictures, every one of 36,720 live bord
 python3 loadouts/hawkeye/transcoder/av1/mode/borders/test_av1_camera_autoborders.py \
   "$SCALER_NV12" "$CAMERA_REPLAY_DIRECTORY" "$BORDER_RUN" --verilator "$VERILATOR"
 ```
+
+## Border-store synthesis
+
+Quartus Prime Pro 26.3 Build 114 synthesized the isolated 32-sample instance with zero errors and zero warnings. It inferred the above edge as a synchronous 30×256 dual-port RAM, accounting for all 7,680 block RAM bits. The report also mapped 600 combinational ALUTs and 1,035 registers. [Synthesis receipt](camera-border-store-arria10-synthesis.json)
+
+Run these commands from the source checkout with a licensed Arria 10 Quartus environment.
+
+```sh
+mkdir "$BORDER_PROBE"
+cp loadouts/hawkeye/transcoder/av1/mode/borders/av1_camera_border_store.sv "$BORDER_PROBE/"
+cd "$BORDER_PROBE"
+cat > av1_camera_border_store.qpf <<'EOF'
+QUARTUS_VERSION = "26.3"
+PROJECT_REVISION = "av1_camera_border_store"
+EOF
+cat > av1_camera_border_store.qsf <<'EOF'
+set_global_assignment -name FAMILY "Arria 10"
+set_global_assignment -name DEVICE 10AX048E4F29E3SG
+set_global_assignment -name TOP_LEVEL_ENTITY av1_camera_border_store
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 1
+set_global_assignment -name SYSTEMVERILOG_FILE av1_camera_border_store.sv
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+EOF
+quartus_syn av1_camera_border_store -c av1_camera_border_store
+```
