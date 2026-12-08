@@ -45,3 +45,5 @@ python3 "$tools/qualify_timing_candidate.py" p1 stage \
 python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$AW_CANDIDATE/fit-project" \
   "$ORACLE" "$ORACLE" "$AW_BOARD_REPLAY" --ffmpeg "$FFMPEG" --jobs 2
 ```
+
+The exact staged design replayed six original camera packets at **31.987 fps**, with a **28.798 ms** maximum simulated host latency and zero 50 ms deadline misses. The six encoded outputs and both independent decoder reconstructions matched the control. [Board-top receipt](aw-match-native-replay.json)
