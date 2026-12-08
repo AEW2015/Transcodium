@@ -24,6 +24,7 @@ TOPS = {
     "i_slice_scheduler": ("syntax/slice/avc_i_slice_macroblock_scheduler.sv", None),
     "i_first_mb_entropy": ("syntax/native_first/avc_i_first_mb_entropy.sv", None),
     "i_pair_entropy": ("syntax/native_first/avc_i_first_mb_entropy.sv", ("MAX_MACROBLOCKS", 2)),
+    "i_pair_pixels": ("syntax/native_pair/pixels/sony_native_pair_pixels_tb.sv", None),
     "pb_mb_type": ("syntax/avc_cabac_pb_mb_type.sv", None),
     "pb_sub_mb_type": ("syntax/avc_cabac_sub_mb_type.sv", None),
     "poc": ("avc_uhd_poc_type0.sv", None),
@@ -69,6 +70,14 @@ NATIVE_MB_DEPENDENCIES = (
 DEPENDENCIES = {
     "i_first_mb_entropy": NATIVE_MB_DEPENDENCIES,
     "i_pair_entropy": NATIVE_MB_DEPENDENCIES,
+    "i_pair_pixels": NATIVE_MB_DEPENDENCIES + (
+        "syntax/native_first/avc_i_first_mb_entropy.sv",
+        "syntax/native_pair/pixels/avc_uhd_i_pair_reconstruct.sv",
+        "syntax/native_pair/pixels/avc_uhd_intra8_left_luma.sv",
+        "avc_uhd_inverse_scale.sv", "avc_uhd_reconstruct_block.sv", "avc_uhd_dc_transform.sv",
+        "avc_uhd_intra8_predict.sv", "avc_uhd_intra8_reconstruct.sv", "avc_uhd_i16_luma_reconstruct.sv",
+        "avc_uhd_i16_chroma_reconstruct.sv",
+    ),
     "i16_ac_map": ("residual/avc_cabac_i16_dc_map.sv",),
     "i16_luma_dc": ("residual/avc_cabac_i16_dc_map.sv", "residual/avc_cabac_i16_dc_level.sv"),
     "i16_luma_ac": ("residual/avc_cabac_i16_ac_map.sv", "residual/avc_cabac_i16_dc_map.sv",
