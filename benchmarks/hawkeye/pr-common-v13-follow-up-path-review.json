@@ -1,0 +1,101 @@
+{
+  "base_id": "5a4bdc21d166e7e6eabab304caf6448bb1f6122a53ed8854923362b0e146abba",
+  "routed_receipt_sha256": "9f0fe456d219f506f26fcc19bc373b4c7642e388831431b9b114c3b891c25fc6",
+  "scope": "Read-only review of previously routed native RX sites and SG logic",
+  "positive_pcie_donors": {
+    "pcie|application|rx_sample[96]": [
+      {
+        "donor": "v12-pcie-scatter-placement",
+        "ff_site": "FF_X11_Y18_N40",
+        "observed_setup_and_hold_minima_ns": {
+          "setup": 0.025,
+          "hold": 1.017
+        },
+        "path_table_sha256": "cf0c130f28db698f9fddd5592bc1e01c6f1deceabda6ca942b9743c5ff8b9ce5",
+        "four_corners": true,
+        "site_not_explicitly_assigned_in_v13": true,
+        "matched_native_single_cycle_launch": "rx_st_data[96]"
+      },
+      {
+        "donor": "v11-pcie-matched-placement",
+        "ff_site": "FF_X10_Y17_N41",
+        "observed_setup_and_hold_minima_ns": {
+          "setup": 0.251,
+          "hold": 0.855
+        },
+        "path_table_sha256": "d79bad966929127cdeb7d5673f20b6f9c2c72f0a8646c5a95feaf4b188b09bb3",
+        "four_corners": true,
+        "site_not_explicitly_assigned_in_v13": true,
+        "matched_native_single_cycle_launch": "rx_st_data[96]"
+      },
+      {
+        "donor": "v10-hip-rx-writer-skid",
+        "ff_site": "FF_X11_Y17_N4",
+        "observed_setup_and_hold_minima_ns": {
+          "setup": 0.472,
+          "hold": 0.722
+        },
+        "path_table_sha256": "8ab7d1b0a197480f80ec84a461e6fdab94ccd0ca55f13a63e1beff7ccb525cf5",
+        "four_corners": true,
+        "site_not_explicitly_assigned_in_v13": true,
+        "matched_native_single_cycle_launch": "rx_st_data[96]"
+      }
+    ],
+    "pcie|application|rx_sample[105]": [
+      {
+        "donor": "v12-pcie-scatter-placement",
+        "ff_site": "FF_X11_Y18_N25",
+        "observed_setup_and_hold_minima_ns": {
+          "setup": 0.168,
+          "hold": 0.933
+        },
+        "path_table_sha256": "cf0c130f28db698f9fddd5592bc1e01c6f1deceabda6ca942b9743c5ff8b9ce5",
+        "four_corners": true,
+        "site_not_explicitly_assigned_in_v13": true,
+        "matched_native_single_cycle_launch": "rx_st_data[105]"
+      },
+      {
+        "donor": "v11-pcie-matched-placement",
+        "ff_site": "FF_X11_Y19_N7",
+        "observed_setup_and_hold_minima_ns": {
+          "setup": 0.45,
+          "hold": 0.783
+        },
+        "path_table_sha256": "d79bad966929127cdeb7d5673f20b6f9c2c72f0a8646c5a95feaf4b188b09bb3",
+        "four_corners": true,
+        "site_not_explicitly_assigned_in_v13": true,
+        "matched_native_single_cycle_launch": "rx_st_data[105]"
+      },
+      {
+        "donor": "v10-hip-rx-writer-skid",
+        "ff_site": "FF_X10_Y17_N29",
+        "observed_setup_and_hold_minima_ns": {
+          "setup": 0.333,
+          "hold": 0.86
+        },
+        "path_table_sha256": "8ab7d1b0a197480f80ec84a461e6fdab94ccd0ca55f13a63e1beff7ccb525cf5",
+        "four_corners": true,
+        "site_not_explicitly_assigned_in_v13": true,
+        "matched_native_single_cycle_launch": "rx_st_data[105]"
+      }
+    ]
+  },
+  "same_core_scatter": {
+    "slow_corner": "Slow 900mV 100C Model",
+    "matched_actual_sinks": 8,
+    "first_path_detail": 132524,
+    "source_endpoint": "pcie|application|rx_sample[29]",
+    "path_slack_ns": -0.023,
+    "path_logic_levels": 4,
+    "path_data_ns": 4.097,
+    "candidate_first_cut": "Predecode the exact 0x138 native scatter start independently for 3DW type 0x40 (DW2) and 4DW type 0x60 (DW3), retaining packet, BAR, length, byte enables, online/reset and existing start checks without another state cycle.",
+    "candidate_source_anchors": [
+      "hawkeye_native_dma_mailbox.sv:66",
+      "native_sg_writer.sv:97",
+      "native_sg_writer.sv:105"
+    ],
+    "source_or_constraints_changed": false
+  },
+  "fit_dispatched": false,
+  "hardware_run": false
+}

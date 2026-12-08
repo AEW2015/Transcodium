@@ -1,0 +1,329 @@
+{
+  "scope": "Exact HawkEye routed timing and assembly",
+  "base_id": "a8014823501faf782dafba20df43af8d5e3ee3ff6e89f6d901fb17f3d61d27fa",
+  "sof_sha256": "fcdd96135f4de85a3363fa8de61c48c1fed4220999bb50287519968d75682c48",
+  "preparation_sha256": "774f37529ea9e470f8cdd07a8706a24d1da7ad32d03f3204550979fac3bc36ea",
+  "fit_summary_sha256": "474c7b3883d1e79b116e026e842cc78cd598c17dfe81ff474c6daa5e78c2013a",
+  "sta_summary_sha256": "e3ef32fefeff75f8f83a89110ab29e5dd018805cc81d9b24af0bedc71c4bb48e",
+  "assembler_report_sha256": "6ffea4d7295120fc90c67a039125eba7a4435b8d5683217d9a9c1c2e04233c35",
+  "routed_timing_pass": false,
+  "minimum_slack_ns": {
+    "Setup": -2.741,
+    "Hold": 0.014,
+    "Recovery": 0.882,
+    "Removal": 0.155,
+    "Minimum Pulse Width": 0.124
+  },
+  "timing_rows": {
+    "Setup": 23,
+    "Hold": 23,
+    "Recovery": 30,
+    "Removal": 30,
+    "Minimum Pulse Width": 135
+  },
+  "hardware_run": false,
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3 build 114",
+  "setup_paths": [
+    {
+      "kind": "Setup",
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -2.741,
+      "total_negative_slack_ns": -22176.405,
+      "corner": "Slow 900mV 100C Model",
+      "summary_matched_path": {
+        "detail_line": 134153,
+        "kind": "Setup",
+        "slack": -2.741,
+        "From Node": "ddr|a_read_buffer|head[256]",
+        "To Node": "codec_region|codec|stage|source|reader|reader|lines~1623",
+        "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "SDC Exception": "No SDC Exception on Path",
+        "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+      },
+      "next_reported_paths": [
+        {
+          "detail_line": 134304,
+          "kind": "Setup",
+          "slack": -2.741,
+          "From Node": "ddr|a_read_buffer|head[256]",
+          "To Node": "codec_region|codec|stage|source|reader|reader|lines~1701",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 134455,
+          "kind": "Setup",
+          "slack": -2.737,
+          "From Node": "ddr|a_read_buffer|spare[256]",
+          "To Node": "codec_region|codec|stage|source|reader|reader|lines~1623",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 134606,
+          "kind": "Setup",
+          "slack": -2.737,
+          "From Node": "ddr|a_read_buffer|spare[256]",
+          "To Node": "codec_region|codec|stage|source|reader|reader|lines~1701",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 134757,
+          "kind": "Setup",
+          "slack": -2.714,
+          "From Node": "ddr|a_read_buffer|head[256]",
+          "To Node": "codec_region|codec|stage|source|reader|reader|lines~5215",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 134908,
+          "kind": "Setup",
+          "slack": -2.71,
+          "From Node": "ddr|a_read_buffer|spare[256]",
+          "To Node": "codec_region|codec|stage|source|reader|reader|lines~5215",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        }
+      ]
+    },
+    {
+      "kind": "Setup",
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": -0.78,
+      "total_negative_slack_ns": -211.479,
+      "corner": "Slow 900mV 0C Model",
+      "summary_matched_path": {
+        "detail_line": 135706,
+        "kind": "Setup",
+        "slack": -0.78,
+        "From Node": "payload_dma|bulk_download|crossing[0].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a2~reg1",
+        "To Node": "payload_dma|bulk_download|download|payload_buffer_rtl~275",
+        "Launch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "SDC Exception": "No SDC Exception on Path",
+        "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+      },
+      "next_reported_paths": [
+        {
+          "detail_line": 135803,
+          "kind": "Setup",
+          "slack": -0.78,
+          "From Node": "payload_dma|bulk_download|crossing[0].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a2~reg1",
+          "To Node": "payload_dma|bulk_download|download|payload_buffer_rtl~273",
+          "Launch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 135900,
+          "kind": "Setup",
+          "slack": -0.78,
+          "From Node": "payload_dma|bulk_download|crossing[0].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a2~reg1",
+          "To Node": "payload_dma|bulk_download|download|payload_buffer_rtl~263",
+          "Launch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 135997,
+          "kind": "Setup",
+          "slack": -0.78,
+          "From Node": "payload_dma|bulk_download|crossing[0].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a2~reg1",
+          "To Node": "payload_dma|bulk_download|download|payload_buffer_rtl~262",
+          "Launch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 136094,
+          "kind": "Setup",
+          "slack": -0.78,
+          "From Node": "payload_dma|bulk_download|crossing[0].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a2~reg1",
+          "To Node": "payload_dma|bulk_download|download|payload_buffer_rtl~261",
+          "Launch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 136191,
+          "kind": "Setup",
+          "slack": -0.78,
+          "From Node": "payload_dma|bulk_download|crossing[0].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a2~reg1",
+          "To Node": "payload_dma|bulk_download|download|payload_buffer_rtl~260",
+          "Launch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        }
+      ]
+    },
+    {
+      "kind": "Setup",
+      "clock": "clk_125m",
+      "slack_ns": -0.394,
+      "total_negative_slack_ns": -14.514,
+      "corner": "Slow 900mV 100C Model",
+      "summary_matched_path": {
+        "detail_line": 136719,
+        "kind": "Setup",
+        "slack": -0.394,
+        "From Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[2].worker|plane|entropy|reservoir[48]~DUPLICATE",
+        "To Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[2].worker|plane|entropy|active_codebook.exp_order[1]",
+        "Launch Clock": "clk_125m",
+        "Latch Clock": "clk_125m",
+        "SDC Exception": "No SDC Exception on Path",
+        "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+      },
+      "next_reported_paths": [
+        {
+          "detail_line": 136857,
+          "kind": "Setup",
+          "slack": -0.393,
+          "From Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[2].worker|plane|entropy|reservoir[48]~DUPLICATE",
+          "To Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[2].worker|plane|entropy|active_codebook.rice_length_bias[1]",
+          "Launch Clock": "clk_125m",
+          "Latch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 136995,
+          "kind": "Setup",
+          "slack": -0.381,
+          "From Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[2].worker|plane|entropy|reservoir[48]~DUPLICATE",
+          "To Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[2].worker|plane|entropy|active_codebook.exp_order[1]",
+          "Launch Clock": "clk_125m",
+          "Latch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 137133,
+          "kind": "Setup",
+          "slack": -0.38,
+          "From Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[2].worker|plane|entropy|reservoir[48]~DUPLICATE",
+          "To Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[2].worker|plane|entropy|active_codebook.rice_length_bias[1]",
+          "Launch Clock": "clk_125m",
+          "Latch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 137271,
+          "kind": "Setup",
+          "slack": -0.377,
+          "From Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[3].worker|plane|entropy|reservoir[47]",
+          "To Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[3].worker|plane|entropy|active_codebook.exp_order[1]~DUPLICATE",
+          "Launch Clock": "clk_125m",
+          "Latch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 137409,
+          "kind": "Setup",
+          "slack": -0.376,
+          "From Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[3].worker|plane|entropy|reservoir[47]",
+          "To Node": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[3].worker|plane|entropy|active_codebook.rice_length_bias[1]",
+          "Launch Clock": "clk_125m",
+          "Latch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        }
+      ]
+    },
+    {
+      "kind": "Setup",
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "slack_ns": -0.116,
+      "total_negative_slack_ns": -0.116,
+      "corner": "Slow 900mV 100C Model",
+      "summary_matched_path": {
+        "detail_line": 3587,
+        "kind": "Setup",
+        "slack": -0.116,
+        "From Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "To Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "Latch Clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+        "SDC Exception": "No SDC Exception on Path",
+        "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+      },
+      "next_reported_paths": [
+        {
+          "detail_line": 3710,
+          "kind": "Setup",
+          "slack": -0.024,
+          "From Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+          "To Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 35943,
+          "kind": "Setup",
+          "slack": 0.099,
+          "From Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+          "To Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 36066,
+          "kind": "Setup",
+          "slack": 0.161,
+          "From Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+          "To Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 3833,
+          "kind": "Setup",
+          "slack": 0.288,
+          "From Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+          "To Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 36189,
+          "kind": "Setup",
+          "slack": 0.391,
+          "From Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+          "To Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        }
+      ]
+    }
+  ]
+}

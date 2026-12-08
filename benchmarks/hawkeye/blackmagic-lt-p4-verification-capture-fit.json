@@ -1,0 +1,65 @@
+{
+  "assembler_report_sha256": "f33a3e7c8ab8b7c01bd3e9f963078e094d0314a4db4097a3f658faa6c975c5f8",
+  "base_id": "4b874c0e1efc20993746343efa6ce6ef63a7241b4dd4e49ce5279e9333de6c43",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "2cfedae083a986a3c2f351afd86cd07572b7c364183f2dc73668ea67ab9c616d",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.625,
+        "tns_ns": -380.293
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.323,
+        "tns_ns": -1.609
+      }
+    ]
+  },
+  "preparation_sha256": "a055851f7fb5d81edffc789dea73919e70e31fc6d780c4473ce45fe087274fda",
+  "routed_timing_pass": false,
+  "scope": "native Arria 10 routed image and timing summary",
+  "sof_sha256": "2c704e65373e748eed39f5e79a260638bf95b7feec23fcce091f7d5d6a287a23",
+  "sta_report_sha256": "ff46975aa92ad59276f449de9529383a78a15e199070a3023c774f455ff8fe44",
+  "sta_summary_sha256": "a5a6f183482935bc72ba778627764e5927d1eadf70ea5deb77214324ebf2da76",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.015,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.586,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.141,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.625,
+      "tns_ns": -380.293
+    }
+  }
+}

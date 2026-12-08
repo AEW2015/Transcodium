@@ -1,0 +1,106 @@
+{
+  "scope": "Original first Sony P and B macroblocks through independent CABAC MVD and stock predictor samples",
+  "motion_prediction_is_rtl": false,
+  "physical_hardware": false,
+  "original_source_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "native_reference_rtl_au": 0,
+  "reference_poc": 0,
+  "reference_rtl_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "native_source_prefix_sha256": "420ae30811d9c27cecaac8b723421c7d9b8fa0f69289eb7b138732d34184bf34",
+  "ffmpeg_source_archive_sha256": "b2751fccb6cc4c77708113cd78b561059b6fa904b24162fa0be2d60273d27b8e",
+  "instrumented_ffmpeg_source_sha256": "a976d88aa6f94d9e94701acb1b75a3157d66b341937bc10fb217d83f9fc3b6ed",
+  "original_mb_type_vectors_sha256": "ce09bda85998d73ff4871b3517ada9ba1d84f2818961f89840fa34692806fd95",
+  "cases": [
+    {
+      "native_access_unit": 1,
+      "native_pts": 0,
+      "poc": -2,
+      "normalized_mb_type": 2,
+      "slice_type": "B",
+      "first_macroblock": 0,
+      "previously_verified_post_type_bits_range_offset": [
+        13,
+        326,
+        102
+      ],
+      "actual_post_mvd_bits_range_offset": [
+        36,
+        296,
+        188
+      ],
+      "kind": 3,
+      "ref_list": 1,
+      "ref_index": 0,
+      "reference_poc": 0,
+      "ffmpeg_internal_reference_poc": 65536,
+      "mv_x_qpel": 78,
+      "mv_y_qpel": -6,
+      "coded_pattern": 23,
+      "qp": 19,
+      "transform8": 1,
+      "predicted_planes": [
+        {
+          "plane": 0,
+          "matched_samples": 256,
+          "sample_sha256": "4cd4d8f7c8709018043dc6deef81f7dd45bb1e211c840bec3af901399049985a"
+        },
+        {
+          "plane": 1,
+          "matched_samples": 64,
+          "sample_sha256": "f35d113c2eaf8d42b03eb6a08c4dae9e8ca5c57997de91296b27962434593b3f"
+        },
+        {
+          "plane": 2,
+          "matched_samples": 64,
+          "sample_sha256": "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+        }
+      ]
+    },
+    {
+      "native_access_unit": 3,
+      "native_pts": 5005,
+      "poc": 3,
+      "normalized_mb_type": 0,
+      "slice_type": "P",
+      "first_macroblock": 0,
+      "previously_verified_post_type_bits_range_offset": [
+        11,
+        320,
+        199
+      ],
+      "actual_post_mvd_bits_range_offset": [
+        13,
+        398,
+        187
+      ],
+      "kind": 2,
+      "ref_list": 0,
+      "ref_index": 0,
+      "reference_poc": 0,
+      "ffmpeg_internal_reference_poc": 65536,
+      "mv_x_qpel": 0,
+      "mv_y_qpel": 0,
+      "coded_pattern": 15,
+      "qp": 18,
+      "transform8": 1,
+      "predicted_planes": [
+        {
+          "plane": 0,
+          "matched_samples": 256,
+          "sample_sha256": "ffd25191aacdd8236a833976f7bc1a528a18048f5dd89bb061e0871b77c9b837"
+        },
+        {
+          "plane": 1,
+          "matched_samples": 64,
+          "sample_sha256": "761421230b7d9df6f62ba984f246d5880b13a45ac28bbc93e38abc39f0c15add"
+        },
+        {
+          "plane": 2,
+          "matched_samples": 64,
+          "sample_sha256": "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+        }
+      ]
+    }
+  ],
+  "total_stock_predictor_samples": 768
+}

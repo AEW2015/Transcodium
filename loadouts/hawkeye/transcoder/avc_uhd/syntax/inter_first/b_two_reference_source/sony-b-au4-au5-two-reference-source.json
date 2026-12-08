@@ -1,0 +1,1423 @@
+{
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "time_base": [
+    1,
+    30000
+  ],
+  "original_six_access_units_sha256": "a9c393b6e4a3fd2e5961aef2680677c3ffb6aca8757ca89148e82748733bf9af",
+  "access_units": [
+    {
+      "native_au": 0,
+      "annexb_bytes": 2227972,
+      "annexb_sha256": "84f369ccd7647e8f5b35a2770f0f9f74db7698ee17c66c043dda27eff5b8bfe8"
+    },
+    {
+      "native_au": 1,
+      "annexb_bytes": 84970,
+      "annexb_sha256": "ab955078a730699bf5446e2ab4c4daa34c30751b329e8afd60f54fbc51be6380"
+    },
+    {
+      "native_au": 2,
+      "annexb_bytes": 76536,
+      "annexb_sha256": "f043937ccdd77b406f306e22cabeaf890de3535b6896b1ba361298c63507c474"
+    },
+    {
+      "native_au": 3,
+      "annexb_bytes": 184466,
+      "annexb_sha256": "398f752f9dca42a73579445b210f2880bf537d355fc11979a228820767159f92"
+    },
+    {
+      "native_au": 4,
+      "annexb_bytes": 82955,
+      "annexb_sha256": "dc32c410d0722bb1698a46c797e4fc5a41039291b75142d07dbb0058c484e3d8"
+    },
+    {
+      "native_au": 5,
+      "annexb_bytes": 85809,
+      "annexb_sha256": "ebdceb6be1ab8d3e093ca3f54583e0b312bc926920c8450479907153d7e5f673"
+    }
+  ],
+  "sealed_au2_picture_source_sha256": "ebc87588289f2edc93a01b7ecc1c30412d172de5cabf9c297071b1ed6471b0cc",
+  "source_taps_sha256": {
+    "h264_cabac.c": "d930c75d10f4f5b1a5d7bea638732c911c82b1706d5d02eb009621b1ea8c4ca2",
+    "h264_mb_template.c": "c8883da9b9970f85b0229fe7df478bd633e437ea9d815d2d068fe39ced30bc1c",
+    "h264_slice.c": "2c54e6f20b83658a079653c72e6ad454e71383588e43a3af20cf34fbd7d41968",
+    "h264_direct.c": "a72133de4c3ab15a3f3e7ea81ee44adc82745bf9c5b4cea22ed6a26202507e20"
+  },
+  "reference_proof_sha256": {
+    "0": "fd9a26bb9f7cd2c892c484f63c61871ec695027c3add90f026a301c1ffcc4a24",
+    "3": "5cd94b3eba863316403434234252cd73c197477ea701060eb4b7fa4ddd6d41d8"
+  },
+  "native_pps_id": 2,
+  "chroma_qp_offsets": [
+    1,
+    1
+  ],
+  "pictures": [
+    {
+      "native_au": 4,
+      "presentation_index": 3,
+      "pts": 3003,
+      "dts": 3003,
+      "stock_i420_sha256": "a58881fa02ea2613f1aa0db4a497864df3b1aa1a0aeace2d397f3a3ce7b21ff7",
+      "native_references": [
+        {
+          "list": 0,
+          "entry": 0,
+          "reference_au": 0,
+          "signed_poc": 0,
+          "ffmpeg_ref_poc": 65536,
+          "reference_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b"
+        },
+        {
+          "list": 1,
+          "entry": 0,
+          "reference_au": 3,
+          "signed_poc": 3,
+          "ffmpeg_ref_poc": 65539,
+          "reference_i420_sha256": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2"
+        }
+      ],
+      "slices": [
+        {
+          "slice_number": 1,
+          "first_mb": 0,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 4,
+          "cabac_payload_bytes": 9034,
+          "cabac_payload_sha256": "b763b3ac90ae91663b5619918397bd85510d31074d3d38b9e3bf097bc127abf3",
+          "initial_cabac_offset": 478,
+          "last_mb": 3839,
+          "native_positive_terminate": [
+            3839,
+            72271,
+            398,
+            399,
+            1
+          ],
+          "mode_counts": {
+            "direction_L0": 3840,
+            "geometry_16x16": 3655,
+            "geometry_16x8": 82,
+            "geometry_8x16": 103,
+            "skip": 567,
+            "spatial_direct": 1838
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 61440
+          },
+          "cabac_and_reference_trace_sha256": "29fa9e708a1331b02ca2b35d19f1b45fdc341ea4fcb4f1388022116dc8621449"
+        },
+        {
+          "slice_number": 2,
+          "first_mb": 3840,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 7,
+          "cabac_payload_bytes": 8197,
+          "cabac_payload_sha256": "6c01efcba5f64f35aa871ceeed645bc4eb10ae2a848cda0a8ad129331ffa5371",
+          "initial_cabac_offset": 476,
+          "last_mb": 7919,
+          "native_positive_terminate": [
+            7919,
+            65572,
+            432,
+            433,
+            1
+          ],
+          "mode_counts": {
+            "direction_L0": 4080,
+            "geometry_16x16": 3919,
+            "geometry_16x8": 94,
+            "geometry_8x16": 67,
+            "skip": 900,
+            "spatial_direct": 2164
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 65280
+          },
+          "cabac_and_reference_trace_sha256": "d1a6fc68a734ce162ef48168c5ded93d0d3afe505d9ffa6c55a18de26050f8cb"
+        },
+        {
+          "slice_number": 3,
+          "first_mb": 7920,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 7,
+          "cabac_payload_bytes": 11269,
+          "cabac_payload_sha256": "bce8e8dbc484c29fbc86d9fcac40bd146cdc9641f59d1973523aae20dcf7f371",
+          "initial_cabac_offset": 475,
+          "last_mb": 11999,
+          "native_positive_terminate": [
+            11999,
+            90145,
+            256,
+            257,
+            1
+          ],
+          "mode_counts": {
+            "coded_inter4_luma": 11,
+            "direction_L0": 4080,
+            "geometry_16x16": 3825,
+            "geometry_16x8": 147,
+            "geometry_8x16": 108,
+            "skip": 660,
+            "spatial_direct": 1968
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 65280
+          },
+          "cabac_and_reference_trace_sha256": "2eff64d0f9e53a949be59af9343f58be29f7abbb556ded36983cf648758c747c"
+        },
+        {
+          "slice_number": 4,
+          "first_mb": 12000,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 12682,
+          "cabac_payload_sha256": "4a19bcb268872f3b3871b766126401e6c7978ccc317bdc7c41115021f3a7924c",
+          "initial_cabac_offset": 505,
+          "last_mb": 16079,
+          "native_positive_terminate": [
+            16079,
+            101452,
+            432,
+            433,
+            1
+          ],
+          "mode_counts": {
+            "coded_grid": 8,
+            "coded_inter4_luma": 212,
+            "direction_L0": 4080,
+            "geometry_16x16": 3793,
+            "geometry_16x8": 142,
+            "geometry_8x16": 137,
+            "geometry_8x8": 8,
+            "skip": 730,
+            "spatial_direct": 2135
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 65280
+          },
+          "cabac_and_reference_trace_sha256": "cfc898eb0f7728574a703198e671f7d04a5918b8d5d935c8ba069a00feb6a89f"
+        },
+        {
+          "slice_number": 5,
+          "first_mb": 16080,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 12883,
+          "cabac_payload_sha256": "4d9fefc73e803faf9892648131b925ad9bbc268655a4b34648fe1c79607d1cc0",
+          "initial_cabac_offset": 477,
+          "last_mb": 20159,
+          "native_positive_terminate": [
+            20159,
+            103061,
+            257,
+            258,
+            1
+          ],
+          "mode_counts": {
+            "coded_grid": 5,
+            "coded_inter4_luma": 187,
+            "direction_L0": 4079,
+            "direction_intra": 1,
+            "geometry_16x16": 3844,
+            "geometry_16x8": 145,
+            "geometry_8x16": 85,
+            "geometry_8x8": 5,
+            "geometry_intra8": 1,
+            "skip": 823,
+            "spatial_direct": 2120
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 65264
+          },
+          "cabac_and_reference_trace_sha256": "49f03303548272e50f2d4ff5357453140af17d77d71bdc7f516a5122c4861b33"
+        },
+        {
+          "slice_number": 6,
+          "first_mb": 20160,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 8912,
+          "cabac_payload_sha256": "b4d474e8e076fd52e998fb8694474fc35e55a500436c0e93945bc22eb5ba98ac",
+          "initial_cabac_offset": 476,
+          "last_mb": 24239,
+          "native_positive_terminate": [
+            24239,
+            71290,
+            255,
+            256,
+            1
+          ],
+          "mode_counts": {
+            "coded_inter4_luma": 45,
+            "direction_L0": 4080,
+            "geometry_16x16": 3916,
+            "geometry_16x8": 99,
+            "geometry_8x16": 65,
+            "skip": 850,
+            "spatial_direct": 2181
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 65280
+          },
+          "cabac_and_reference_trace_sha256": "afc99914699283c00396dc06587f0eb7cd32864ccf31a0b968bbc424d31af23f"
+        },
+        {
+          "slice_number": 7,
+          "first_mb": 24240,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 11108,
+          "cabac_payload_sha256": "374aaf0de823e50f6de23d35829eec625c316f8d609a4bee6931aa88b0828197",
+          "initial_cabac_offset": 505,
+          "last_mb": 28319,
+          "native_positive_terminate": [
+            28319,
+            88857,
+            462,
+            463,
+            1
+          ],
+          "mode_counts": {
+            "coded_inter4_luma": 8,
+            "direction_L0": 4071,
+            "direction_L1": 7,
+            "direction_intra": 2,
+            "geometry_16x16": 3899,
+            "geometry_16x8": 108,
+            "geometry_8x16": 71,
+            "geometry_intra8": 2,
+            "skip": 619,
+            "spatial_direct": 2107
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 65136,
+            "L1": 112
+          },
+          "cabac_and_reference_trace_sha256": "93b78a20223b5539f743420b9dbced1baacf4ed22e9213e304ec5748badb3370"
+        },
+        {
+          "slice_number": 8,
+          "first_mb": 28320,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 8748,
+          "cabac_payload_sha256": "69f2c1a904bd9d99a02175807be20e5f94fde96129e7da4373446536173c3567",
+          "initial_cabac_offset": 477,
+          "last_mb": 32399,
+          "native_positive_terminate": [
+            32399,
+            69977,
+            314,
+            315,
+            1
+          ],
+          "mode_counts": {
+            "coded_inter4_luma": 2,
+            "direction_L0": 4080,
+            "geometry_16x16": 3982,
+            "geometry_16x8": 65,
+            "geometry_8x16": 33,
+            "skip": 912,
+            "spatial_direct": 2338
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 65280
+          },
+          "cabac_and_reference_trace_sha256": "ee7617803865da2fdf6f2a502ed2b5a0a5c1e0f27b6ec7d418856cfa2b50d8dd"
+        }
+      ],
+      "actual_first_modes": {
+        "first_l0": {
+          "address": 0,
+          "geometry": "16x16",
+          "skipped": false,
+          "direct": false,
+          "original_motion_grid": [
+            [
+              0,
+              0,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              1,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              2,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              3,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              4,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              5,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              6,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              7,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              8,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              9,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              10,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              11,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              12,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              13,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              14,
+              0,
+              65536,
+              -2,
+              18
+            ],
+            [
+              0,
+              15,
+              0,
+              65536,
+              -2,
+              18
+            ]
+          ],
+          "cabac": {
+            "skip": [
+              12,
+              448,
+              195,
+              0,
+              24,
+              22,
+              1
+            ],
+            "type": [
+              14,
+              464,
+              101,
+              0,
+              1,
+              1
+            ],
+            "mvd": [
+              30,
+              345,
+              341,
+              0,
+              -2,
+              18,
+              2,
+              18
+            ],
+            "cbp": [
+              36,
+              435,
+              428,
+              14
+            ],
+            "tx": [
+              37,
+              320,
+              307,
+              1
+            ],
+            "qp": [
+              46,
+              492,
+              427,
+              22,
+              -3
+            ],
+            "residual": [
+              67,
+              259,
+              151,
+              22
+            ],
+            "terminate": [
+              67,
+              257,
+              151,
+              0
+            ]
+          },
+          "native_subparts": []
+        },
+        "first_l1": {
+          "address": 27572,
+          "geometry": "16x16",
+          "skipped": false,
+          "direct": false,
+          "original_motion_grid": [
+            [
+              1,
+              0,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              1,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              2,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              3,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              4,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              5,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              6,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              7,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              8,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              9,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              10,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              11,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              12,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              13,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              14,
+              0,
+              65539,
+              16,
+              -1
+            ],
+            [
+              1,
+              15,
+              0,
+              65539,
+              16,
+              -1
+            ]
+          ],
+          "cabac": {
+            "skip": [
+              69585,
+              392,
+              296,
+              0,
+              26,
+              15,
+              0
+            ],
+            "type": [
+              69591,
+              384,
+              145,
+              0,
+              1,
+              1
+            ],
+            "mvd": [
+              69607,
+              418,
+              291,
+              0,
+              -4,
+              1,
+              0,
+              0
+            ],
+            "cbp": [
+              69613,
+              268,
+              235,
+              26
+            ],
+            "tx": [
+              69613,
+              262,
+              235,
+              1
+            ],
+            "qp": [
+              69615,
+              492,
+              386,
+              23,
+              0
+            ],
+            "residual": [
+              69656,
+              281,
+              161,
+              23
+            ],
+            "terminate": [
+              69656,
+              279,
+              161,
+              0
+            ]
+          },
+          "native_subparts": []
+        }
+      }
+    },
+    {
+      "native_au": 5,
+      "presentation_index": 4,
+      "pts": 4004,
+      "dts": 4004,
+      "stock_i420_sha256": "cbc53ec4b3606add7977db23461648cbbacfcbb13b5d7f3719f9dc4a2033d387",
+      "native_references": [
+        {
+          "list": 0,
+          "entry": 0,
+          "reference_au": 0,
+          "signed_poc": 0,
+          "ffmpeg_ref_poc": 65536,
+          "reference_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b"
+        },
+        {
+          "list": 1,
+          "entry": 0,
+          "reference_au": 3,
+          "signed_poc": 3,
+          "ffmpeg_ref_poc": 65539,
+          "reference_i420_sha256": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2"
+        }
+      ],
+      "slices": [
+        {
+          "slice_number": 1,
+          "first_mb": 0,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 4,
+          "cabac_payload_bytes": 9092,
+          "cabac_payload_sha256": "c73b8d907ab75e2dfd71df80e05dbbf959f0a763b192a5a45722d532d9780969",
+          "initial_cabac_offset": 504,
+          "last_mb": 3839,
+          "native_positive_terminate": [
+            3839,
+            72732,
+            341,
+            341,
+            1
+          ],
+          "mode_counts": {
+            "direction_L1": 3840,
+            "geometry_16x16": 3676,
+            "geometry_16x8": 89,
+            "geometry_8x16": 75,
+            "skip": 474,
+            "spatial_direct": 1932
+          },
+          "actual_reference_subblock_uses": {
+            "L1": 61440
+          },
+          "cabac_and_reference_trace_sha256": "81f929602b313467e68730552a15bdb1690bd45e582d8f49c27b662f7abfdbe2"
+        },
+        {
+          "slice_number": 2,
+          "first_mb": 3840,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 7,
+          "cabac_payload_bytes": 8552,
+          "cabac_payload_sha256": "cf520368af5e540985884dd6be5f2e05f74ebd502daca1dee81dc916d8166c48",
+          "initial_cabac_offset": 455,
+          "last_mb": 7919,
+          "native_positive_terminate": [
+            7919,
+            68414,
+            292,
+            293,
+            1
+          ],
+          "mode_counts": {
+            "direction_L1": 4080,
+            "geometry_16x16": 3927,
+            "geometry_16x8": 86,
+            "geometry_8x16": 67,
+            "skip": 714,
+            "spatial_direct": 2204
+          },
+          "actual_reference_subblock_uses": {
+            "L1": 65280
+          },
+          "cabac_and_reference_trace_sha256": "62f3bc38385d2a5c705e78a2185049df6785237950890c7e37ddf2e2f9e3bdde"
+        },
+        {
+          "slice_number": 3,
+          "first_mb": 7920,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 7,
+          "cabac_payload_bytes": 11780,
+          "cabac_payload_sha256": "9426f5e87b5e948e735594e101507d44042ea26853fb125d04140fd87d7de5c4",
+          "initial_cabac_offset": 461,
+          "last_mb": 11999,
+          "native_positive_terminate": [
+            11999,
+            94238,
+            490,
+            491,
+            1
+          ],
+          "mode_counts": {
+            "coded_inter4_luma": 12,
+            "direction_L1": 4080,
+            "geometry_16x16": 3819,
+            "geometry_16x8": 133,
+            "geometry_8x16": 128,
+            "skip": 501,
+            "spatial_direct": 1893
+          },
+          "actual_reference_subblock_uses": {
+            "L1": 65280
+          },
+          "cabac_and_reference_trace_sha256": "536321c6ce85f83897de3d42269e9e691685d804983c1f52e6655df6a70caad1"
+        },
+        {
+          "slice_number": 4,
+          "first_mb": 12000,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 14392,
+          "cabac_payload_sha256": "494ea0bf1cc3e76bf21cc95c59ed9d8b4b6661e74ab34f319644bbb761a5783d",
+          "initial_cabac_offset": 504,
+          "last_mb": 16079,
+          "native_positive_terminate": [
+            16079,
+            115135,
+            502,
+            503,
+            1
+          ],
+          "mode_counts": {
+            "coded_grid": 5,
+            "coded_inter4_luma": 190,
+            "direction_L1": 4080,
+            "geometry_16x16": 3735,
+            "geometry_16x8": 173,
+            "geometry_8x16": 167,
+            "geometry_8x8": 5,
+            "skip": 451,
+            "spatial_direct": 1841
+          },
+          "actual_reference_subblock_uses": {
+            "L1": 65280
+          },
+          "cabac_and_reference_trace_sha256": "1d568cd1f16cb10c83cb061dec89157f66822d71a74ccf0eeacd601b6a7f640b"
+        },
+        {
+          "slice_number": 5,
+          "first_mb": 16080,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 14127,
+          "cabac_payload_sha256": "b12d43dfe42607dc426a8c5837fc6320ff1a281e9dc792ce105ad9fedb41a619",
+          "initial_cabac_offset": 456,
+          "last_mb": 20159,
+          "native_positive_terminate": [
+            20159,
+            113016,
+            459,
+            459,
+            1
+          ],
+          "mode_counts": {
+            "coded_grid": 4,
+            "coded_inter4_luma": 178,
+            "direction_L1": 4080,
+            "geometry_16x16": 3795,
+            "geometry_16x8": 152,
+            "geometry_8x16": 129,
+            "geometry_8x8": 4,
+            "skip": 515,
+            "spatial_direct": 1971
+          },
+          "actual_reference_subblock_uses": {
+            "L1": 65280
+          },
+          "cabac_and_reference_trace_sha256": "c7c448771f98fcaa90cb65506f82c7287785f1cc0a62cd33b01adb668dbe32e2"
+        },
+        {
+          "slice_number": 6,
+          "first_mb": 20160,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 9285,
+          "cabac_payload_sha256": "6bd99421e43fa55cbb06c88f43a40e782de974e6821916f89b9b8d840be79f1f",
+          "initial_cabac_offset": 456,
+          "last_mb": 24239,
+          "native_positive_terminate": [
+            24239,
+            74279,
+            451,
+            452,
+            1
+          ],
+          "mode_counts": {
+            "coded_inter4_luma": 44,
+            "direction_L1": 4080,
+            "geometry_16x16": 3913,
+            "geometry_16x8": 92,
+            "geometry_8x16": 75,
+            "skip": 640,
+            "spatial_direct": 1988
+          },
+          "actual_reference_subblock_uses": {
+            "L1": 65280
+          },
+          "cabac_and_reference_trace_sha256": "aa46c0dc74e9825cc4929ded481d61c4eeae9b2f58efb4f77559899274a29ba2"
+        },
+        {
+          "slice_number": 7,
+          "first_mb": 24240,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 9480,
+          "cabac_payload_sha256": "e4b72c945e0a064026f11aab4886648fe7be263aba94e83df7677b77b2909c1e",
+          "initial_cabac_offset": 455,
+          "last_mb": 28319,
+          "native_positive_terminate": [
+            28319,
+            75837,
+            283,
+            284,
+            1
+          ],
+          "mode_counts": {
+            "coded_inter4_luma": 28,
+            "direction_L0": 16,
+            "direction_L1": 4064,
+            "geometry_16x16": 3930,
+            "geometry_16x8": 97,
+            "geometry_8x16": 53,
+            "skip": 565,
+            "spatial_direct": 2110
+          },
+          "actual_reference_subblock_uses": {
+            "L0": 256,
+            "L1": 65024
+          },
+          "cabac_and_reference_trace_sha256": "aaf4e17c2d1a7e6ee166434d8fd44f60396ef5109c323571732fa4d17f047bc2"
+        },
+        {
+          "slice_number": 8,
+          "first_mb": 28320,
+          "pps_id": 2,
+          "slice_qp_y": 25,
+          "cabac_init_idc": 0,
+          "cabac_rbsp_byte_offset": 8,
+          "cabac_payload_bytes": 8979,
+          "cabac_payload_sha256": "302abde601dcc76bd9936e8de47c638c612865ec1c909333cf4594b50432f128",
+          "initial_cabac_offset": 455,
+          "last_mb": 32399,
+          "native_positive_terminate": [
+            32399,
+            71828,
+            368,
+            369,
+            1
+          ],
+          "mode_counts": {
+            "coded_grid": 1,
+            "coded_inter4_luma": 12,
+            "direction_L1": 4080,
+            "geometry_16x16": 3945,
+            "geometry_16x8": 96,
+            "geometry_8x16": 38,
+            "geometry_8x8": 1,
+            "skip": 578,
+            "spatial_direct": 2132
+          },
+          "actual_reference_subblock_uses": {
+            "L1": 65280
+          },
+          "cabac_and_reference_trace_sha256": "0912b90cc0259e8544473bef5bb944cb3a0eb33facb022bea9cd76eccf28705f"
+        }
+      ],
+      "actual_first_modes": {
+        "first_l1": {
+          "address": 0,
+          "geometry": "8x16",
+          "skipped": false,
+          "direct": false,
+          "original_motion_grid": [
+            [
+              1,
+              0,
+              0,
+              65539,
+              3,
+              -4
+            ],
+            [
+              1,
+              1,
+              0,
+              65539,
+              3,
+              -4
+            ],
+            [
+              1,
+              2,
+              0,
+              65539,
+              3,
+              -4
+            ],
+            [
+              1,
+              3,
+              0,
+              65539,
+              3,
+              -4
+            ],
+            [
+              1,
+              4,
+              0,
+              65539,
+              8,
+              -3
+            ],
+            [
+              1,
+              5,
+              0,
+              65539,
+              8,
+              -3
+            ],
+            [
+              1,
+              6,
+              0,
+              65539,
+              8,
+              -3
+            ],
+            [
+              1,
+              7,
+              0,
+              65539,
+              8,
+              -3
+            ],
+            [
+              1,
+              8,
+              0,
+              65539,
+              3,
+              -4
+            ],
+            [
+              1,
+              9,
+              0,
+              65539,
+              3,
+              -4
+            ],
+            [
+              1,
+              10,
+              0,
+              65539,
+              3,
+              -4
+            ],
+            [
+              1,
+              11,
+              0,
+              65539,
+              3,
+              -4
+            ],
+            [
+              1,
+              12,
+              0,
+              65539,
+              8,
+              -3
+            ],
+            [
+              1,
+              13,
+              0,
+              65539,
+              8,
+              -3
+            ],
+            [
+              1,
+              14,
+              0,
+              65539,
+              8,
+              -3
+            ],
+            [
+              1,
+              15,
+              0,
+              65539,
+              8,
+              -3
+            ]
+          ],
+          "cabac": {
+            "skip": [
+              12,
+              448,
+              401,
+              0,
+              24,
+              22,
+              1
+            ],
+            "type": [
+              18,
+              284,
+              60,
+              0,
+              0,
+              2
+            ],
+            "mvd": [
+              40,
+              430,
+              353,
+              -1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cbp": [
+              44,
+              388,
+              7,
+              0
+            ],
+            "tx": [
+              44,
+              388,
+              7,
+              0
+            ],
+            "residual": [
+              44,
+              388,
+              7,
+              25
+            ],
+            "terminate": [
+              44,
+              386,
+              7,
+              0
+            ]
+          },
+          "native_subparts": []
+        },
+        "first_l0": {
+          "address": 24700,
+          "geometry": "8x16",
+          "skipped": false,
+          "direct": false,
+          "original_motion_grid": [
+            [
+              0,
+              0,
+              0,
+              65536,
+              -19,
+              12
+            ],
+            [
+              0,
+              1,
+              0,
+              65536,
+              -19,
+              12
+            ],
+            [
+              0,
+              2,
+              0,
+              65536,
+              -19,
+              12
+            ],
+            [
+              0,
+              3,
+              0,
+              65536,
+              -19,
+              12
+            ],
+            [
+              0,
+              4,
+              0,
+              65536,
+              -19,
+              14
+            ],
+            [
+              0,
+              5,
+              0,
+              65536,
+              -19,
+              14
+            ],
+            [
+              0,
+              6,
+              0,
+              65536,
+              -19,
+              14
+            ],
+            [
+              0,
+              7,
+              0,
+              65536,
+              -19,
+              14
+            ],
+            [
+              0,
+              8,
+              0,
+              65536,
+              -19,
+              12
+            ],
+            [
+              0,
+              9,
+              0,
+              65536,
+              -19,
+              12
+            ],
+            [
+              0,
+              10,
+              0,
+              65536,
+              -19,
+              12
+            ],
+            [
+              0,
+              11,
+              0,
+              65536,
+              -19,
+              12
+            ],
+            [
+              0,
+              12,
+              0,
+              65536,
+              -19,
+              14
+            ],
+            [
+              0,
+              13,
+              0,
+              65536,
+              -19,
+              14
+            ],
+            [
+              0,
+              14,
+              0,
+              65536,
+              -19,
+              14
+            ],
+            [
+              0,
+              15,
+              0,
+              65536,
+              -19,
+              14
+            ]
+          ],
+          "cabac": {
+            "skip": [
+              8494,
+              304,
+              205,
+              0,
+              26,
+              39,
+              0
+            ],
+            "type": [
+              8509,
+              480,
+              190,
+              0,
+              0,
+              2
+            ],
+            "mvd": [
+              8533,
+              257,
+              111,
+              0,
+              -19,
+              12,
+              19,
+              12
+            ],
+            "cbp": [
+              8539,
+              436,
+              192,
+              20
+            ],
+            "tx": [
+              8539,
+              428,
+              192,
+              1
+            ],
+            "qp": [
+              8541,
+              316,
+              121,
+              26,
+              1
+            ],
+            "residual": [
+              8548,
+              346,
+              179,
+              26
+            ],
+            "terminate": [
+              8548,
+              344,
+              179,
+              0
+            ]
+          },
+          "native_subparts": []
+        }
+      }
+    }
+  ]
+}

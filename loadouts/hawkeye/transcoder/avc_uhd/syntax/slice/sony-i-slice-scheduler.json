@@ -1,0 +1,75 @@
+{
+  "scope": "HawkEye Sony intra-slice scheduler with source headers and modeled termination replies",
+  "physical_hardware": false,
+  "source_end_of_slice_bins_decoded": false,
+  "source_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "ffmpeg_header_trace_sha256": "1e74f189025dbf41f092711726f63e476c2cf5206d742e1e030fba52c4661764",
+  "picture_geometry_in_macroblocks": [
+    240,
+    135
+  ],
+  "original_i_pictures": 29,
+  "original_i_slices": 232,
+  "matched_raster_macroblocks": 939600,
+  "modeled_macroblock_cabac_commands_forwarded": 939600,
+  "modeled_end_of_slice_commands": 939600,
+  "modeled_end_of_slice_ones": 232,
+  "modeled_macroblock_owned_mode2_commands": 313200,
+  "directed_fault_recoveries": 8,
+  "directed_non_row_aligned_macroblocks": 590,
+  "synthetic_real_cabac_termination": {
+    "slices": 2,
+    "zero": 1,
+    "one": 2,
+    "source_media": false
+  },
+  "original_slice_ranges": [
+    {
+      "start_mb": 0,
+      "exclusive_end_mb": 3840,
+      "slice_count": 29
+    },
+    {
+      "start_mb": 3840,
+      "exclusive_end_mb": 7920,
+      "slice_count": 29
+    },
+    {
+      "start_mb": 7920,
+      "exclusive_end_mb": 12000,
+      "slice_count": 29
+    },
+    {
+      "start_mb": 12000,
+      "exclusive_end_mb": 16080,
+      "slice_count": 29
+    },
+    {
+      "start_mb": 16080,
+      "exclusive_end_mb": 20160,
+      "slice_count": 29
+    },
+    {
+      "start_mb": 20160,
+      "exclusive_end_mb": 24240,
+      "slice_count": 29
+    },
+    {
+      "start_mb": 24240,
+      "exclusive_end_mb": 28320,
+      "slice_count": 29
+    },
+    {
+      "start_mb": 28320,
+      "exclusive_end_mb": 32400,
+      "slice_count": 29
+    }
+  ],
+  "compiled_sources_sha256": {
+    "avc_i_slice_macroblock_scheduler.sv": "01d976ece2354714c4c0beed353c27381e62abdb6ba9c9702d50f350c9a3d9d7",
+    "avc_i_slice_macroblock_scheduler_tb.cpp": "02d4b25e057226b97c7f7131bc2f4b785547a32836596ead4e4cad0f3ed2f4d2",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_i_slice_terminate_tb.sv": "89663056b56d885aafe407f2a5a7b097b5fd67fb74ea8b54f46040bd25ae9613"
+  }
+}

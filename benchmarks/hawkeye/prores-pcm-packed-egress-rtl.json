@@ -1,0 +1,71 @@
+{
+  "scope": "Joined ProRes input to all-IDR PCM output RTL, preloaded source and no host transfer",
+  "source_handoff_sha256": "4fb47e9f0be1bd3b7e75661d1e22f41d890c5bf084e8cdfc4dc51a72a7d36fe0",
+  "routes": {
+    "avc": {
+      "source_receipt_sha256": "acea0e7f3c2dd3993946c8abf33c6eb3c6b5b4c031a148774ea7ac0d9e1109fa",
+      "clock_model_mhz": {
+        "codec": 125,
+        "ddr": 200
+      },
+      "ddr_delay_ns": {
+        "read": 300,
+        "write": 80
+      },
+      "native_read_window": 8,
+      "worst_ms": {
+        "scalar": {
+          "decode_and_scale": 20.659576,
+          "reader_to_output_fence": 25.986688,
+          "submit_to_output_fence": 46.646256
+        },
+        "pack4": {
+          "decode_and_scale": 20.659648,
+          "reader_to_output_fence": 7.824232,
+          "submit_to_output_fence": 28.483864
+        }
+      },
+      "distinct_source_pictures": 6,
+      "pictures_over_31_25_ms": 0,
+      "output_sha256": "0c65f71041f6f78af2c4cc4aa01930e5b7b4d42c3b2bf28824f89d044dc03fb2",
+      "matched_i420_sha256": {
+        "ffmpeg": "e608c7f4c807bfbb151ae299c1ff2dcd85f603997244cec727aaded33a77d51d"
+      },
+      "physical_source_receipt_sha256": "382715b49e5095bf740719e9aa6c6a1091eee811100fe2523271b37ea4cbc226",
+      "candidate_source_seal_sha256": "311ed75848433f372ebe95a6f0f573825670b7d54324cca24726f9e379a953b1"
+    },
+    "hevc": {
+      "source_receipt_sha256": "97d40c1fb6b0dbabb9bd16994616f830ce40856a93e87178e8db70e4b2ba7e0a",
+      "clock_model_mhz": {
+        "codec": 125,
+        "ddr": 200
+      },
+      "ddr_delay_ns": {
+        "read": 300,
+        "write": 80
+      },
+      "native_read_window": 8,
+      "worst_ms": {
+        "scalar": {
+          "decode_and_scale": 20.659568,
+          "reader_to_output_fence": 25.986696,
+          "submit_to_output_fence": 46.646248
+        },
+        "pack4": {
+          "decode_and_scale": 20.659648,
+          "reader_to_output_fence": 7.82424,
+          "submit_to_output_fence": 28.483872
+        }
+      },
+      "distinct_source_pictures": 6,
+      "pictures_over_31_25_ms": 0,
+      "output_sha256": "a3940dcc10d0c102d83696fbcd0460523f382f879fcdacf452b2b360bd1c24d5",
+      "matched_i420_sha256": {
+        "ffmpeg": "e608c7f4c807bfbb151ae299c1ff2dcd85f603997244cec727aaded33a77d51d",
+        "libde265": "e608c7f4c807bfbb151ae299c1ff2dcd85f603997244cec727aaded33a77d51d"
+      },
+      "physical_source_receipt_sha256": "46839799da72171b13a8ab4f8c328481f156597ccb19fb1473b81524d8a83f74",
+      "candidate_source_seal_sha256": "b77b2079fe2e4ff7c17f405c67bc33599301c5e20c6c8b60d4bac22330b89e82"
+    }
+  }
+}

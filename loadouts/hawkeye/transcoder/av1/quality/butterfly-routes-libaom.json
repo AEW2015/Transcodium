@@ -1,0 +1,56 @@
+{
+  "scope": "Isolated AV1 line butterfly with shared add/subtract and only live stage routes",
+  "hardware_run": false,
+  "control_sha256": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+  "candidate_sha256": "a350b347d3e77cff9919bf38de847a14bca7a30f2b924bef985948412c7ad989",
+  "stage_sha256": "a1287b58c790365d2004488b84a5217cf361a4c8b1dd73c3ef9f17acd3346d40",
+  "schedule_sha256": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+  "libaom_static_sha256": "c806350e2853423ed0e0b9c4ae3da752d14346c77a33f1a1346e01d171764e67",
+  "test_log_sha256": "7ab6dd962381151b76e591823edcc5401276457addd29cb1c2b3ebb3a3a5f1df",
+  "forward_coefficients_exact": 332800,
+  "inverse_samples_exact": 327680,
+  "observations": [
+    {
+      "size": 32,
+      "blocks": 260,
+      "coefficients": 266240,
+      "peak_no_stall_cycles": 1312,
+      "input_stalls": 8326,
+      "output_stalls": 16778
+    },
+    {
+      "idct_size": 32,
+      "blocks": 256,
+      "checked_pixels": 262144,
+      "peak_no_stall_cycles": 1312,
+      "output_stalls": 16360
+    },
+    {
+      "size": 16,
+      "blocks": 260,
+      "coefficients": 66560,
+      "peak_no_stall_cycles": 464,
+      "input_stalls": 2073,
+      "output_stalls": 4112
+    },
+    {
+      "idct_size": 16,
+      "blocks": 256,
+      "checked_pixels": 65536,
+      "peak_no_stall_cycles": 464,
+      "output_stalls": 4004
+    },
+    {
+      "quant_scale": 1,
+      "coefficients": 32768,
+      "held_cycles": 4012,
+      "input_output_overlaps": 6967
+    },
+    {
+      "quant_scale": 0,
+      "coefficients": 32768,
+      "held_cycles": 4012,
+      "input_output_overlaps": 6967
+    }
+  ]
+}

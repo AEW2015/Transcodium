@@ -9,13 +9,14 @@
 
 Transcodium is an open-source framework for building application-specific FPGA video encoders, decoders, and transcoders. It shares codec contracts, host interfaces, reference models, and tests across targets. Each hardware implementation can use the arithmetic, memories, clocking, and I/O of its FPGA and board.
 
-The first development target is **ProRes 422 on the Arria 10 HawkEye**, progressing from a verified decoder to an encoder and a ProRes-to-ProRes round trip. ProRes 4444, AVC/H.264, HEVC/H.265, and AV1 are separate codec milestones. The existing AMD SCU200 lab work provides an on-board reference for compressed input, downscaling, and AV1 output.
+The first HawkEye deployment target is **ProRes 422 Standard → AV1** at UHD40 input and 1080p40 output. The Agilex 5 Modular ES and SCU200 runs provide board reference points for compressed input, scaling, and AV1 output. ProRes encoding and a ProRes-to-ProRes round trip remain distinct codec milestones. [Development roadmap](docs/roadmap.md)
 
 ## Current evidence
 
 | Capability | Status | Scope |
 | --- | --- | --- |
-| HawkEye board support | **Hardware tested** | Pinned reference projects for clocking, DDR4, SFP+ and PCIe Gen3 ×8. Physical DMA payload integrity and video acceleration are open. |
+| HawkEye board support | **Hardware tested** | Pinned reference projects for clocking, DDR4, SFP+ and PCIe Gen3 ×8. Physical DMA payload integrity remains open. |
+| HawkEye ProRes 422 Standard → AV1 | **Hardware diagnostic passed** | Six held-out UHD camera pictures matched all 11,676 expected AV1 bytes through BAR0. The integrated image has setup timing violations. [Capture and timing evidence](benchmarks/hawkeye/README.md) |
 | Agilex 5 Modular ES, HEVC → AV1 | **Hardware tested** | A synthetic UHD → HD stream averaged 30 fps over 18,000 pictures via PIO. Nine pictures missed their deadlines. All 600 met their deadlines in the separate staged DMA run. [Measurements and fixture](benchmarks/agilex5/README.md) |
 | Agilex 5 Modular ES, ProRes 422 Standard → AV1 | **Hardware tested** | Two six-picture segments produced 11,093 and 11,676 bytes. Both AV1 decoders verified the pictures. Sustained frame rate remains unmeasured. [Board guide](boards/agilex5/README.md) |
 | SCU200 HEVC → AV1 | **Hardware tested** | One 3840×2160p30 to 1920×1080p30 stream on separate natural-color HEVC Main IDR and restricted IDR/skip-P builds. Each sustained 18,000 pictures. |
@@ -78,12 +79,11 @@ The Agilex 5 guide covers Quartus project recreation and Linux capture. The join
 
 ## Development roadmap
 
-1. **Bring up HawkEye video transport.** Verify host DMA payload integrity on a VFIO-capable host, complete PCIe constraints, measure DDR service, and establish one bounded compressed-packet interface.
-2. **Implement ProRes 422 decode and encode.** Reference and verify parser, entropy, inverse transform and color planes. Close a 1080p single-stream loadout, then qualify UHD30 and compare reconstruction and quality with software. Treat LT, Proxy, HQ, 4444 and alpha as independent profile work.
-3. **Extend the SCU200 prototype.** Keep the verified 30 FPS runs as controls. Improve AV1 quality at matched bitrate, finish unrestricted inputs in steps, close the large-packet ProRes gap, and put the fractional scaler on native DMA.
-4. **Add delivery codec coverage.** Qualify each AVC, HEVC and AV1 input/output direction separately. Use the same software oracles, frame interfaces and measurement boundaries across boards.
-5. **Measure two streams and higher cadences.** Report each stream under concurrent load and qualify 30, 60 and 120 FPS as separate operating points. Measure CPU, power, latency and quality at the required rate.
-6. **Decide the physical accelerator.** Use simulation and integrated board results to size FPGA resources, memory and PCIe. Compare power, thermal margin, tooling and cost per qualified stream before selecting any M.2 PCB configuration.
+1. **HawkEye.** Close timing and qualify bulk PCIe transfers and partial reconfiguration. Demonstrate all nine routes at 32 fps for 1080p output and verify 1440p output on each route. Benchmark UHD output feasibility for ProRes → AV1 and HEVC → AV1. [Hardware demo plan](docs/hawkeye-hardware-demo-plan.md)
+2. **Agilex 5 Modular ES.** Extend the zero-late staged HEVC DMA run to the endurance length and apply the same pacing and exact-output checks to ProRes camera and high-detail clips.
+3. **SCU200.** Qualify routed images from the imported source against the historical board controls. Close the large-packet ProRes and matched-rate AV1 quality gaps.
+
+The [development roadmap](docs/roadmap.md) records the baseline and acceptance criteria for each target.
 
 ## Repository layout
 
@@ -92,7 +92,7 @@ The Agilex 5 guide covers Quartus project recreation and Linux capture. The join
 | [`boards/arria10-hawkeye-20g-48/`](https://github.com/AEW2015/Arria10-HawkEye-20G-48/blob/49d37093b6e02e3611ddf518ebff62ae66f8ff28/README.md) | Pinned HawkEye board submodule |
 | [`boards/scu200/`](boards/scu200/README.md) | SCU200 RTL, tests, build inventory and measured evidence |
 | [`benchmarks/scu200/`](benchmarks/scu200/README.md) | SCU200 cadence and decoder verification records |
-| [`docs/`](docs/architecture.md) | Architecture, platform survey and literature review starter |
+| [`docs/`](docs/architecture.md) | Architecture, platform survey, development roadmap and literature review |
 | [Agilex 5 codec board and host](boards/agilex5/README.md) | Modular ES board integration, PCIe PIO client and capture instructions |
 | [HEVC reference window](codecs/hevc/reference-window/README.md) · [ProRes coefficients](codecs/prores/README.md) | AXI refill and entropy decoder regressions |
 | [Agilex 5 tensor DSP](rtl/vendor/agilex5/README.md) | HEVC interpolation kernels, simulation and native DSP IP generation |

@@ -1,0 +1,106 @@
+--- a/prores_frame_decode.sv
++++ b/prores_frame_decode.sv
+@@ -12,6 +12,7 @@
+     input logic mem_req_ready,
+     output logic [23:0] mem_req_offset,
+     output logic [3:0] mem_req_bytes,
++    output logic mem_req_worker,
+     input logic mem_rsp_valid,
+     output logic mem_rsp_ready,
+     input logic [63:0] mem_rsp_data,
+@@ -26,6 +27,7 @@
+     output logic [4:0] done_status
+ );
+     if (!PARALLEL_SLICES) begin : serial
++        assign mem_req_worker = 0;
+         prores_frame_decode_worker #(.OVERLAP(OVERLAP)) worker (.pixel_slice(), .pixel_slice_last(), .*);
+     end else begin : parallel
+         typedef enum logic [1:0] {IDLE, RUN, DRAIN, COMPLETE} state_t;
+@@ -53,6 +55,7 @@
+         assign worker_reset = rst || state == DRAIN || (state == COMPLETE && done_status != 0);
+         assign select_req = worker_req[1] && (!worker_req[0] || prefer_worker);
+         assign request_pick = request_held ? held_pick : select_req;
++        assign mem_req_worker = request_pick;
+         assign mem_req_valid = !rst && !pending && (request_held || (state == RUN && |worker_req));
+         assign mem_req_offset = request_held ? held_offset : worker_req_offset[request_pick];
+         assign mem_req_bytes = request_held ? held_bytes : worker_req_bytes[request_pick];
+--- a/prores_frame_half_nv12.sv
++++ b/prores_frame_half_nv12.sv
+@@ -8,6 +8,7 @@
+     input logic mem_req_ready,
+     output logic [23:0] mem_req_offset,
+     output logic [3:0] mem_req_bytes,
++    output logic mem_req_worker,
+     input logic mem_rsp_valid,
+     output logic mem_rsp_ready,
+     input logic [63:0] mem_rsp_data,
+@@ -36,7 +37,7 @@
+ 
+     prores_frame_decode #(.OVERLAP(1'b1)) decode (
+         .clk,.rst,.start_valid,.start_ready,.frame_bytes,
+-        .mem_req_valid,.mem_req_ready,.mem_req_offset,.mem_req_bytes,
++        .mem_req_valid,.mem_req_ready,.mem_req_offset,.mem_req_bytes,.mem_req_worker,
+         .mem_rsp_valid,.mem_rsp_ready,.mem_rsp_data,.mem_rsp_error,
+         .pixel_valid,.pixel_ready,.pixel_plane,.pixel_x,.pixel_y,.pixels,
+         .done_valid(decode_done),.done_ready(done_ready && done_valid),.done_status(decode_status)
+--- a/prores_packet_ddr.sv
++++ b/prores_packet_ddr.sv
+@@ -60,6 +60,7 @@
+     logic [2:0] out_row;
+     logic [4:0] decode_status;
+     logic request_valid, request_ready, response_valid, response_ready, response_error;
++    logic request_lane, reader_owner;
+     logic [23:0] request_offset;
+     logic [3:0] request_bytes;
+     logic [63:0] response_data;
+@@ -156,16 +157,43 @@
+         end
+     end
+ 
+-    prores_packet_axi_read #(.PACKET_BASE(PACKET_BASE)) reader (
+-        .clk,.rst,.begin_packet(decode_started),.active(state == RUN),.packet_bytes(size),.idle(reader_idle),
+-        .req_valid(request_valid),.req_ready(request_ready),.req_offset(request_offset),.req_bytes(request_bytes),
+-        .rsp_valid(response_valid),.rsp_ready(response_ready),.rsp_data(response_data),.rsp_error(response_error),
+-        .arvalid,.arready,.araddr(reader_addr),.arlen,.rvalid,.rlast,.rready,.rresp,.rid,.rdata
+-    );
++    logic [1:0] cache_idle, cache_req_ready, cache_rsp_valid, cache_rsp_error;
++    logic [1:0] cache_arvalid, cache_rready;
++    logic [32:0] cache_araddr [2];
++    logic [7:0] cache_arlen [2];
++    logic [63:0] cache_rsp_data [2];
++
++    // The frame scheduler permits only one outstanding byte request. Retain
++    // its origin through all beats and the response. Separate tags keep one
++    // worker's slice refill from evicting the other worker's current slice.
++    always_ff @(posedge clk) begin
++        if (rst) reader_owner <= 0;
++        else if (request_valid && request_ready) reader_owner <= request_lane;
++    end
++    assign reader_idle = &cache_idle;
++    assign request_ready = cache_req_ready[request_lane];
++    assign response_valid = cache_rsp_valid[reader_owner];
++    assign response_error = cache_rsp_error[reader_owner];
++    assign response_data = cache_rsp_data[reader_owner];
++    assign arvalid = cache_arvalid[reader_owner];
++    assign reader_addr = cache_araddr[reader_owner];
++    assign arlen = cache_arlen[reader_owner];
++    assign rready = cache_rready[reader_owner];
++
++    for (genvar lane = 0; lane < 2; lane++) begin : caches
++        prores_packet_axi_read #(.PACKET_BASE(PACKET_BASE)) reader (
++            .clk,.rst,.begin_packet(decode_started),.active(state == RUN),.packet_bytes(size),.idle(cache_idle[lane]),
++            .req_valid(request_valid && request_lane == 1'(lane)),.req_ready(cache_req_ready[lane]),
++            .req_offset(request_offset),.req_bytes(request_bytes),.rsp_valid(cache_rsp_valid[lane]),
++            .rsp_ready(response_ready && reader_owner == 1'(lane)),.rsp_data(cache_rsp_data[lane]),.rsp_error(cache_rsp_error[lane]),
++            .arvalid(cache_arvalid[lane]),.arready(arready && reader_owner == 1'(lane)),.araddr(cache_araddr[lane]),
++            .arlen(cache_arlen[lane]),.rvalid(rvalid && reader_owner == 1'(lane)),.rlast,.rready(cache_rready[lane]),.rresp,.rid,.rdata
++        );
++    end
+     prores_frame_half_nv12 decoder (
+         .clk,.rst,.start_valid(!cancel_load && state == START && writer_ready),.start_ready,.frame_bytes(size),
+         .mem_req_valid(request_valid),.mem_req_ready(request_ready),.mem_req_offset(request_offset),
+-        .mem_req_bytes(request_bytes),.mem_rsp_valid(response_valid),.mem_rsp_ready(response_ready),
++        .mem_req_bytes(request_bytes),.mem_req_worker(request_lane),.mem_rsp_valid(response_valid),.mem_rsp_ready(response_ready),
+         .mem_rsp_data(response_data),.mem_rsp_error(response_error),
+         .write_valid(out_valid),.write_ready(out_ready),.write_offset(out_offset),.write_count(out_count),.write_data(out_data),.write_row(out_row),
+         .done_valid(decode_done),.done_ready(decode_done_ready),.done_status(decode_status)

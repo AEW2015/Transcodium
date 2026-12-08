@@ -1,0 +1,141 @@
+{
+  "scope": "Joined compressed-input to fenced AV1 RTL over a bounded DDR model. Host transfer and physical routed clocks are outside this boundary.",
+  "clock_model_mhz": {
+    "codec": 125,
+    "ddr": 200
+  },
+  "ddr_delay_ns": {
+    "read": 300,
+    "write": 80
+  },
+  "runs": [
+    {
+      "route": "HEVC \u2192 AV1",
+      "input_profile": "UHD restricted Main I/P/P",
+      "output": "2560\u00d71440",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 2,
+      "capture_sha256": "5cdee5207fa5da5588cff3bbe35d7c8e75cef0203a84f37e871763af60751505",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "bdd842af0476a667ccf1c6943a0bb901f9d75681494acb9390656175384aba72",
+        "libaom-av1": "bdd842af0476a667ccf1c6943a0bb901f9d75681494acb9390656175384aba72"
+      },
+      "worst_descriptor_to_fence_cycles": 4936980,
+      "worst_descriptor_to_fence_ms": 39.49584,
+      "worst_service_reciprocal_fps": 25.3191,
+      "lab_receipt_sha256": "ea58c97cc814c7ad505c12a2890891604670912e9056fa9ae272ca8b36d34ff4"
+    },
+    {
+      "route": "HEVC \u2192 AV1",
+      "input_profile": "UHD restricted Main I/P/P",
+      "output": "3840\u00d72160",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 2,
+      "capture_sha256": "08cbd149696b0266e5c69cb11602a671adeb89b20ec6727d87bff651244fe40e",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "66efa8af632489ee0e11adf1841e08ba6f2120de30b0872283ae0a48e598afe7",
+        "libaom-av1": "66efa8af632489ee0e11adf1841e08ba6f2120de30b0872283ae0a48e598afe7"
+      },
+      "worst_descriptor_to_fence_cycles": 6742514,
+      "worst_descriptor_to_fence_ms": 53.940112,
+      "worst_service_reciprocal_fps": 18.5391,
+      "lab_receipt_sha256": "cf62821c248b3a7f052be1470462126c1a11f86209f4862d6d5092746ebd08d7"
+    },
+    {
+      "route": "AVC \u2192 AV1",
+      "input_profile": "Native 1440p Constrained Baseline I_PCM IDR",
+      "output": "2560\u00d71440",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_sha256": "464b91b1fb14291ffec848228d7912c2a81da1dcbbc6e7fe4e385b551e0760f1",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "a33ae648ed4e7dd18c6360a3bd3bfd069a7a099d1f147071e028dab4fa0af89a",
+        "libaom-av1": "a33ae648ed4e7dd18c6360a3bd3bfd069a7a099d1f147071e028dab4fa0af89a"
+      },
+      "worst_descriptor_to_fence_cycles": 7486472,
+      "worst_descriptor_to_fence_ms": 59.891776,
+      "worst_service_reciprocal_fps": 16.6968,
+      "lab_receipt_sha256": "20b081becd23a93b18681b10904301ae9c4b2b3ed5ae8cb86550c16ae5bd97bf"
+    },
+    {
+      "route": "ProRes 422 Standard \u2192 AV1",
+      "input_profile": "UHD ProRes 422 Standard camera-derived fixture",
+      "output": "2560\u00d71440",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_sha256": "c96c7419f873522d27a8f9cc94af2ece9d68ee460fea52fb9fd491ea89b365af",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "a84fac8fac48e0703ecc61a59b357a2801ecb2548230d39c346de5ec7ceca061",
+        "libaom-av1": "a84fac8fac48e0703ecc61a59b357a2801ecb2548230d39c346de5ec7ceca061"
+      },
+      "worst_descriptor_to_fence_cycles": 5686445,
+      "worst_descriptor_to_fence_ms": 45.49156,
+      "worst_service_reciprocal_fps": 21.9821,
+      "lab_receipt_sha256": "ba65ac0c7c6825a399ed3f07b44b0ba3f022063f84ffef029e43a36d186b40d1"
+    },
+    {
+      "route": "ProRes 422 Standard \u2192 AV1",
+      "input_profile": "UHD ProRes 422 Standard camera-derived fixture",
+      "output": "3840\u00d72160",
+      "fixture_pictures": 6,
+      "distinct_source_pictures": 6,
+      "capture_sha256": "00c8a79a78d0688b8694c9e8ec4c3395e104d708ff0b5bf5eb92483d7a905e96",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "1b4ae4bf1225efdc169c3fd38671daa80a6c32dd493be526ffc0c7486e6cb38e",
+        "libaom-av1": "1b4ae4bf1225efdc169c3fd38671daa80a6c32dd493be526ffc0c7486e6cb38e"
+      },
+      "worst_descriptor_to_fence_cycles": 7190472,
+      "worst_descriptor_to_fence_ms": 57.523776,
+      "worst_service_reciprocal_fps": 17.3841,
+      "lab_receipt_sha256": "f0a5edad0cd3870f42a7ee4d5f3f08637432912a9631e622fc6e093f82956a24"
+    }
+  ],
+  "paced_overlap_runs": [
+    {
+      "route": "HEVC \u2192 AV1",
+      "input_profile": "UHD restricted Main I/P/P",
+      "output": "2560\u00d71440",
+      "fixture_pictures": 24,
+      "distinct_source_pictures": 8,
+      "preloaded_input_slots": 2,
+      "encoder_planar_bytes_per_cycle": 8,
+      "scheduled_fps": 32,
+      "model_first_to_last_fence_fps": 31.7949,
+      "max_model_release_to_fence_ms": 35.08056,
+      "max_model_fence_gap_ms": 40.352936,
+      "output_lease_hold_ms": 1.60256,
+      "playout_deadline_ms": 50,
+      "deadline_misses": 0,
+      "capture_sha256": "3c5371e0daad5d7c7c4cfaeb3a4e0a5d6dd7e7f6787909977329361edc86fa43",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "74ac97883a3d81139179d270316185433499810d79ffcaa2d28c2b88ce1138c1",
+        "libaom-av1": "74ac97883a3d81139179d270316185433499810d79ffcaa2d28c2b88ce1138c1"
+      },
+      "lab_receipt_sha256": "f5f79be63722d4933e964466c440f178b039e72f5a7855c168ef14e4eb0ed831",
+      "replay_pictures": 48
+    },
+    {
+      "route": "HEVC \u2192 AV1",
+      "input_profile": "UHD restricted Main I/P/P",
+      "output": "3840\u00d72160",
+      "fixture_pictures": 24,
+      "distinct_source_pictures": 8,
+      "preloaded_input_slots": 2,
+      "encoder_planar_bytes_per_cycle": 8,
+      "scheduled_fps": 32,
+      "model_first_to_last_fence_fps": 31.7896,
+      "max_model_release_to_fence_ms": 42.402856,
+      "max_model_fence_gap_ms": 40.3976,
+      "output_lease_hold_ms": 1.60256,
+      "playout_deadline_ms": 50,
+      "deadline_misses": 0,
+      "capture_sha256": "37c321d2f921ad5c1a3a5f4d8a8a8143f9905b721435658779223bc15fa66b0a",
+      "independent_reconstruction_sha256": {
+        "libdav1d": "e23402d1d7b1a3ad6f4ffa7c20f5f499292cb51145a9c18c4873762a5d232088",
+        "libaom-av1": "e23402d1d7b1a3ad6f4ffa7c20f5f499292cb51145a9c18c4873762a5d232088"
+      },
+      "lab_receipt_sha256": "1fe2ac1be46d73ce4f71feb1037e68daaa1a7331a12a658f60899a2be65d90f6",
+      "replay_pictures": 48
+    }
+  ]
+}

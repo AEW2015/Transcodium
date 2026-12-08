@@ -1,0 +1,127 @@
+{
+  "scope": "Six-picture native Bank A model with preloaded HEVC access units and matched PCM oracles",
+  "output_size": [
+    1920,
+    1080
+  ],
+  "physical_run": false,
+  "routed_timing_pass": null,
+  "registered_scalar_control_worst_ms": 88.518216,
+  "trials": {
+    "registered8-avc": {
+      "persona_id": 8,
+      "native_write_pool": 8,
+      "native_read_window": 16,
+      "clock_model_mhz": [
+        125,
+        200
+      ],
+      "native_read_write_delays_ns": [
+        300,
+        80
+      ],
+      "unique_decoded_surfaces": 2,
+      "capture_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+      "frames_over_31_25_ms": 6,
+      "fault_log_sha256": "57d941671fd139a42e82dcbf8e995cf5b48a4d81fab28deda6e6465b9e66a287",
+      "recovery_idr_sha256": "6c71b17c3c085697afecd69d5e5c2d6a18110e3f2b4a710e3cffe9ed78e29e05",
+      "registered_batch_sha256": "9bf9d0add882723c22e187ffe2d1078a343327ed4463146f0113f65661de411c",
+      "packed_unregistered_worst_ms": {
+        "decode_scale_codec_cycles": 20.887056,
+        "encoder_fence_codec_cycles": 9.003,
+        "elapsed_codec_cycles": 29.890016
+      },
+      "pictures": 6,
+      "replay_sha256": "69a5098c7004a351e61930aee30df74ecce48c864e54047c6e1cc3822ca5fbbf",
+      "stock_decoders_i420_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "worst_ms": {
+        "decode_to_surface_fence": 28.94328,
+        "surface_read_to_output_fence": 9.284792,
+        "submission_to_output_fence": 38.22796
+      }
+    },
+    "registered16-avc": {
+      "persona_id": 8,
+      "native_write_pool": 16,
+      "native_read_window": 16,
+      "clock_model_mhz": [
+        125,
+        200
+      ],
+      "native_read_write_delays_ns": [
+        300,
+        80
+      ],
+      "unique_decoded_surfaces": 2,
+      "capture_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+      "frames_over_31_25_ms": 0,
+      "fault_log_sha256": "587551560ec66bb08509528613151ef8528fd8b6ed50ea20693ae4fffd89fd5f",
+      "recovery_idr_sha256": "6c71b17c3c085697afecd69d5e5c2d6a18110e3f2b4a710e3cffe9ed78e29e05",
+      "registered_batch_sha256": "9bf9d0add882723c22e187ffe2d1078a343327ed4463146f0113f65661de411c",
+      "packed_unregistered_worst_ms": {
+        "decode_scale_codec_cycles": 20.887056,
+        "encoder_fence_codec_cycles": 9.003,
+        "elapsed_codec_cycles": 29.890016
+      },
+      "pictures": 6,
+      "replay_sha256": "68bcda37d262266a37b55b2ba7c3c078b4de74bbdd0042175442367aeab38fa8",
+      "stock_decoders_i420_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "worst_ms": {
+        "decode_to_surface_fence": 21.268104,
+        "surface_read_to_output_fence": 9.284784,
+        "submission_to_output_fence": 30.552112
+      }
+    },
+    "registered16-hevc": {
+      "persona_id": 9,
+      "native_write_pool": 16,
+      "native_read_window": 16,
+      "clock_model_mhz": [
+        125,
+        200
+      ],
+      "native_read_write_delays_ns": [
+        300,
+        80
+      ],
+      "unique_decoded_surfaces": 2,
+      "capture_sha256": "6ff9c5f6fe12d542894e4d81f7c889a01988b7acaf5e845208ea2aa40e17e402",
+      "frames_over_31_25_ms": 0,
+      "fault_log_sha256": "42239b5cd85174be7e96d9776141a36c57eb795e66f2cfec2b23748e7473f7ff",
+      "recovery_idr_sha256": "1a87d06def95d87916255329a3c085913c7bfd1f2b0b732b463fa9b7379146eb",
+      "registered_batch_sha256": "9bf9d0add882723c22e187ffe2d1078a343327ed4463146f0113f65661de411c",
+      "packed_unregistered_worst_ms": {
+        "decode_scale_codec_cycles": 20.887064,
+        "encoder_fence_codec_cycles": 9.002968,
+        "elapsed_codec_cycles": 29.889824
+      },
+      "pictures": 6,
+      "replay_sha256": "a52be6c234a24efcbe7ae4a828fb8c092c21e7df96c2493a5e8aa3071713f967",
+      "stock_decoders_i420_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04",
+        "libde265": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "worst_ms": {
+        "decode_to_surface_fence": 21.268104,
+        "surface_read_to_output_fence": 9.284408,
+        "submission_to_output_fence": 30.552128
+      }
+    }
+  },
+  "candidate_sources": {
+    "avc": {
+      "base_build_id": "b71c8cd0ea5a1288c37e07c8f886bb33193a9e9ad3a4e555cd9139c3bd2e2d6d",
+      "source_seal_sha256": "61e80aa6845ebe5b9d4c84f215d1a4e56b708899b7d6b3de9949f629f3c1b0a3",
+      "preparation_sha256": "d45657baa1adb75452d4fe7c499ae5a415c696db0860eabfcf00616beabe8860"
+    },
+    "hevc": {
+      "base_build_id": "46545934a0a0b72149c81aee5529e6b4b8de8bbea55f3c15c4d700dfde812df0",
+      "source_seal_sha256": "8e5074081d84dd02319c36486dd6241137a0f3c7453d79564d78bf35e3085c3f",
+      "preparation_sha256": "bb2369f54f7d773995021445eee2cfcaafbca0648a7ef69c96bc4afc1de1ccc1"
+    }
+  }
+}

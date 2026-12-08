@@ -41,6 +41,8 @@ cmp "$capture_dir/output.obu" benchmarks/agilex5/fixtures/spatial-15.obu
 
 The separate staged DMA tests used matched Linux drivers and image revisions. The benchmark table records the measured cadence and image identifiers.
 
+The next bench run qualifies a fresh fit and extends the staged DMA and ProRes controls at a declared cadence and deadline. [Agilex 5 qualification plan](../../docs/roadmap.md#agilex-5-modular-es)
+
 ## Area and timing of the six-picture ProRes image
 
 The native V4 image used Quartus Prime Pro 26.3 build 114 and preliminary ES timing models. Counts include the fitted PCIe and DDR shell. The FPGA image SHA-256 is `c8c779ccc76bb9b1ccb23c980cbf8529b9af46df1099f13ec2d9501b72d21f9f`. Both camera replay receipts identify this image.

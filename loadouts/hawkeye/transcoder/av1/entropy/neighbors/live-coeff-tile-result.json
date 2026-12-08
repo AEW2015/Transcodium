@@ -1,0 +1,85 @@
+{
+  "scope": "Causal 2\u00d72 luma/Cb/Cr transform-block crop of original Blackmagic P1 scaler output",
+  "full_av1_bitstream": false,
+  "physical_hardware": false,
+  "matched_reconstructed_pixels": 36864,
+  "tiles": [
+    {
+      "picture": 0,
+      "coefficient_events": 296,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 16787,
+      "range_bytes": 38,
+      "range_sha256": "63f18d64273d66b547a13971516ba851300fd50c78bbb75478e3316c5901df22"
+    },
+    {
+      "picture": 1,
+      "coefficient_events": 283,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 16789,
+      "range_bytes": 38,
+      "range_sha256": "8cebf32501bdb1b012a57c211a616857e39d4c4be9fa5cdcb29b34ff77994cb8"
+    },
+    {
+      "picture": 2,
+      "coefficient_events": 248,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 16783,
+      "range_bytes": 35,
+      "range_sha256": "3e8304c2543af6aa59a1c013b5d9d1cf5c0165b7fce6a31eee767fda4964cf74"
+    },
+    {
+      "picture": 3,
+      "coefficient_events": 293,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 16787,
+      "range_bytes": 38,
+      "range_sha256": "a086d7ef83d8712e2c6cdb2351b3b47ed7457f7710be9f437c0b840a90357b08"
+    },
+    {
+      "picture": 4,
+      "coefficient_events": 241,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 16783,
+      "range_bytes": 35,
+      "range_sha256": "327b2b68403f93af09f8361ca7bd5d2db01eeb062c7bd781dd2fc651b1be0ee0"
+    },
+    {
+      "picture": 5,
+      "coefficient_events": 275,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 16783,
+      "range_bytes": 35,
+      "range_sha256": "87c48a40e1a04ffe3334dfec47ef622958433e39040414e50e765e121cb865b6"
+    }
+  ],
+  "matched_block_summaries": 72,
+  "matched_coefficient_events": 1636,
+  "matched_range_bytes": 219,
+  "summary_and_pixels_retired_in_both_orders": true,
+  "source_nv12_sha256": "3bcc1e7bf6c62f99edbdeabf78af06f687afb2c6910e361b66b12651226f4cfd",
+  "compiled_sources_sha256": {
+    "av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+    "av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+    "av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+    "av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+    "av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+    "av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+    "av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+    "av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+    "av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+    "av1_tile_range_writer.sv": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61",
+    "av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+    "av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+    "av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+    "av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904",
+    "av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+    "av1_dc_entropy_block.sv": "59b0f989e584bfa1e0272677badd77e3a25e6b0f5bd668d0e664ced9bbfefd5c",
+    "av1_coeff_cdf.sv": "7af5696c5645221813f35b822a5ebe6a2efb448bc79241c3d5e04aa190adb00e",
+    "av1_coeff_tile_writer.sv": "ddc18c73b647942a56b2a1deb2d7df4835ffdbec264555847377035a68de9520",
+    "av1_dc_coeff_tile.sv": "3875f4bb1fc27b0afe37f4cdd567072897e23e9a5466ef9bbf7a4a79a049dd60",
+    "av1_coeff_neighbors.sv": "02208765f0b02d64a412c69d5fd283d435f8984926935e2f850d817c65846d75",
+    "av1_dc_live_coeff_tile.sv": "c4274b9c6634eea6b5b9f03f623edcaff6664c7703d43ddbb9efd2dc79c654f3",
+    "av1_dc_coeff_tile_tb.cpp": "23b11df644d39d09ece3deb15308ca3dcc450b8dcebd7123a00862390b4a0b01"
+  }
+}

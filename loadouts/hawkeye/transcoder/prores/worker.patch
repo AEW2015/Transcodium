@@ -1,0 +1,137 @@
+--- a/prores_frame_decode.sv
++++ b/prores_frame_decode.sv
+@@ -4,8 +4,9 @@
+ // The serial mode preserves the first full-frame comparison. The overlapping
+ // mode issues the next component on bounded decoder credit after the last
+ // compressed word, and reads up to eight bytes per payload transaction.
+-module prores_frame_decode #(
+-    parameter bit OVERLAP = 1'b0
++module prores_frame_decode_worker #(
++    parameter bit OVERLAP = 1'b0,
++    parameter int WORKER_PARITY = -1
+ ) (
+     input  logic clk, rst,
+     input  logic start_valid,
+@@ -25,6 +26,8 @@
+     output logic [1:0] pixel_plane,
+     output logic [11:0] pixel_x, pixel_y,
+     output logic [79:0] pixels,
++    output logic [15:0] pixel_slice,
++    output logic pixel_slice_last,
+     output logic done_valid,
+     input  logic done_ready,
+     output logic [4:0] done_status
+@@ -66,7 +69,7 @@
+     logic [2:0] word_length;
+     logic [31:0] word;
+     logic [63:0] word_buffer;
+-    logic plane_done, plane_done_ready, plane_pixel_valid, plane_running, frame_active;
++    logic plane_done, plane_done_ready, plane_pixel_valid, plane_pixel_last, plane_running, frame_active;
+     logic [2:0] plane_status, col;
+     logic [4:0] block_number;
+     logic plane_start, meta_push, meta_pop, last_input_accepted;
+@@ -76,7 +79,8 @@
+     logic [79:0] decoded_pixels;
+     logic [3:0] meta_write, meta_read;
+     logic [4:0] meta_used;
+-    logic [17:0] metadata [16];
++    logic [33:0] metadata [16];
++    logic [15:0] next_slice, slice_index, output_slice;
+ 
+     assign path_rst = rst || state == ABORT;
+     assign start_ready = !rst && state == IDLE && parser_start_ready;
+@@ -144,7 +148,7 @@
+     assign pixel_valid = !rst && output_valid;
+     assign output_advance = !output_valid || pixel_ready;
+     assign plane_has_destination = frame_active && meta_used != 0;
+-    assign {output_mbx, output_mby, decoded_plane} = metadata[meta_read];
++    assign {output_slice, output_mbx, output_mby, decoded_plane} = metadata[meta_read];
+     assign decoded_x = decoded_plane == 0 ?
+                      {output_mbx, 4'd0} + {5'd0, block_number[4:2], block_number[0], col} :
+                      {1'b0, output_mbx, 3'd0} + {5'd0, block_number[4:1], col};
+@@ -158,7 +162,7 @@
+         .in_bytes(word_length), .in_last(word_last),
+         .pixel_valid(plane_pixel_valid), .pixel_ready(output_advance && plane_has_destination),
+         .pixels(decoded_pixels),
+-        .pixel_block(block_number), .pixel_col(col), .pixel_plane_last(),
++        .pixel_block(block_number), .pixel_col(col), .pixel_plane_last(plane_pixel_last),
+         .done_valid(plane_done), .done_ready(plane_done_ready), .done_status(plane_status)
+     );
+ 
+@@ -182,6 +186,8 @@
+                     pixel_x <= decoded_x;
+                     pixel_y <= decoded_y;
+                     pixels <= decoded_pixels;
++                    pixel_slice <= output_slice;
++                    pixel_slice_last <= decoded_plane == 2 && plane_pixel_last;
+                 end
+             end
+             if (mem_req_valid) begin
+@@ -202,7 +208,7 @@
+                 buffered_bytes <= buffered_bytes - {1'b0, word_length};
+             end
+             if (meta_push) begin
+-                metadata[meta_write] <= {mbx, mby, input_plane};
++                metadata[meta_write] <= {slice_index, mbx, mby, input_plane};
+                 meta_write <= meta_write + 1'b1;
+             end
+             if (meta_pop) meta_read <= meta_read + 1'b1;
+@@ -226,31 +232,36 @@
+                     picture_complete <= 1'b0;
+                     weights_y <= {64{8'd4}};
+                     weights_c <= {64{8'd4}};
++                    next_slice <= 0;
+                     state <= WAIT_SLICE;
+                 end
+                 WAIT_SLICE: if (slice_valid) begin
+-                    mbx <= slice_mbx;
+-                    mby <= slice_mby;
+-                    quant <= slice_quant;
+-                    offset[0] <= slice_y_offset;
+-                    offset[1] <= slice_cb_offset;
+-                    offset[2] <= slice_cr_offset;
+-                    length[0] <= slice_y_bytes;
+-                    length[1] <= slice_cb_bytes;
+-                    length[2] <= slice_cr_bytes;
+-                    log2_blocks <= {1'b0, log2_mbs} + 3'd2;
+-                    input_plane <= 0;
+-                    if (!matrix_valid) begin
+-                        matrix_y_addr <= matrix_y;
+-                        matrix_c_addr <= matrix_c;
+-                        matrix_word <= 0;
+-                        if (matrix_y != 0) state <= MATRIX_Y;
+-                        else if (matrix_c != 0) state <= MATRIX_C;
+-                        else begin
+-                            matrix_valid <= 1'b1;
+-                            state <= START_PLANE;
+-                        end
+-                    end else state <= START_PLANE;
++                    next_slice <= next_slice + 1'b1;
++                    if (WORKER_PARITY < 0 || next_slice[0] == 1'(WORKER_PARITY)) begin
++                        slice_index <= next_slice;
++                        mbx <= slice_mbx;
++                        mby <= slice_mby;
++                        quant <= slice_quant;
++                        offset[0] <= slice_y_offset;
++                        offset[1] <= slice_cb_offset;
++                        offset[2] <= slice_cr_offset;
++                        length[0] <= slice_y_bytes;
++                        length[1] <= slice_cb_bytes;
++                        length[2] <= slice_cr_bytes;
++                        log2_blocks <= {1'b0, log2_mbs} + 3'd2;
++                        input_plane <= 0;
++                        if (!matrix_valid) begin
++                            matrix_y_addr <= matrix_y;
++                            matrix_c_addr <= matrix_c;
++                            matrix_word <= 0;
++                            if (matrix_y != 0) state <= MATRIX_Y;
++                            else if (matrix_c != 0) state <= MATRIX_C;
++                            else begin
++                                matrix_valid <= 1'b1;
++                                state <= START_PLANE;
++                            end
++                        end else state <= START_PLANE;
++                    end
+                 end else if (picture_complete && meta_used == 0 && !output_valid) state <= COMPLETE;
+                 MATRIX_Y: if (read_accepted) begin
+                     weights_y[64*matrix_word +: 64] <= mem_rsp_data;

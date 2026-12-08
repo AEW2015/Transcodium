@@ -1,0 +1,140 @@
+{
+  "date_utc": "2026-12-06",
+  "scope": "Single-stream sequential BAR0 PIO diagnostic on the full four-worker PR base",
+  "board": "Gidel HawkEye PCB 5B23",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 build 114",
+  "base_build_id": "0f3db84af1cc078404691efbde86b5d66294eeffed8a34183ee1e165c0f62fc4",
+  "full_image_sha256": "5973313289538893bd0c3aeee32720422599c6a8e55ec39daa1a95376cbb9f49",
+  "project_receipt_sha256": "715c6b1502b94f692bda0d72ee0b0bc6e15b6342697fd795b341f82042162226",
+  "capture_manifest_sha256": "cae00625f9eb68437e00130172790e8510cf9816f1eb2789167db428c75b8713",
+  "farm_smoke_log_sha256": "6e742e4bc856ae27d2ec2067c9d569d0d3b4434dcd7491fe17c36575d3ed9ab7",
+  "jtag_campaign_log_sha256": "ee855276dd2bbda05dcbd1fee46af7248e133192bb4a52ea1f50d692643965f9",
+  "configured_clocks_hz": {
+    "codec": 125000000,
+    "ddr_user": 200000000,
+    "pr": 62500000
+  },
+  "transport": "PCIe Gen3 x8 BAR0 PIO, DDR4 Bank A",
+  "route": {
+    "input": "3840x2160 progressive 10-bit 4:2:2 ProRes 422 Standard, held-out camera",
+    "output": "1920x1080 8-bit 4:2:0 AV1"
+  },
+  "verification": {
+    "pictures_exact": 6,
+    "av1_bytes": 11676,
+    "combined_av1_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+    "matched_oracle_i420_sha256": {
+      "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+      "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+    },
+    "fenced_completion_tags_and_timestamps": "PASS"
+  },
+  "timing_signoff": {
+    "result": "FAIL",
+    "same_clock_codec_setup_slack_ns": -3.172,
+    "same_clock_bank_a_setup_slack_ns": -2.819,
+    "same_clock_bank_b_setup_slack_ns": -7.409
+  },
+  "rate_scope": "Reciprocals derived from the measured serial stages across six pictures. No scheduled releases.",
+  "summary": {
+    "upload_and_stage_ns": {
+      "minimum": 580758585,
+      "mean": 586748295,
+      "maximum": 589026340
+    },
+    "submit_to_fenced_status_ns": {
+      "minimum": 25399714,
+      "mean": 25421721,
+      "maximum": 25436132
+    },
+    "fetch_and_release_ns": {
+      "minimum": 1154932,
+      "mean": 1164835,
+      "maximum": 1173323
+    },
+    "serial_stages_rate_fps": 1.6304,
+    "codec_service_reciprocal_fps": 39.3364,
+    "h2c_payload_mb_per_second": 1.6581
+  },
+  "frames": [
+    {
+      "sequence": 0,
+      "pts": 0,
+      "input_bytes": 971369,
+      "input_sha256": "1b7a6042dd915b73772bbce2edba96109d86e62f62cc657025481eeea8dca4d6",
+      "output_bytes": 1965,
+      "output_sha256": "da0887c85858a6d8e0c2e5f9b43ad3fcc57838d0b29ca1c05b046b9a2f18538f",
+      "keyframe": true,
+      "upload_and_stage_ns": 580758585,
+      "submit_to_fenced_status_ns": 25411609,
+      "fetch_and_release_ns": 1172794
+    },
+    {
+      "sequence": 1,
+      "pts": 1000,
+      "input_bytes": 973710,
+      "input_sha256": "02cd1913e3326520cac974d0ed4835022647cc3de71a354e6f3a4d28e28abef8",
+      "output_bytes": 1939,
+      "output_sha256": "366372b8f9cd3374f4ed9ad883e1e77b21bfdf3761a070c55c18c6d9a4a295c1",
+      "keyframe": false,
+      "upload_and_stage_ns": 588074985,
+      "submit_to_fenced_status_ns": 25427555,
+      "fetch_and_release_ns": 1163643
+    },
+    {
+      "sequence": 2,
+      "pts": 2000,
+      "input_bytes": 973356,
+      "input_sha256": "d064371d79dad1c35cd3059fc2386aa7cb741bab73b55de95f75c3841acf6b14",
+      "output_bytes": 1942,
+      "output_sha256": "820545e9cdcfd36fa3fcc8a77deb7e62e391d5e4351aea7272fb453f8f5432f0",
+      "keyframe": false,
+      "upload_and_stage_ns": 589026340,
+      "submit_to_fenced_status_ns": 25426119,
+      "fetch_and_release_ns": 1163462
+    },
+    {
+      "sequence": 3,
+      "pts": 3000,
+      "input_bytes": 973544,
+      "input_sha256": "c62d95f82987e26ffd2d53edd73d0be2a320f635bdaf86c19175f608a04b2957",
+      "output_bytes": 1955,
+      "output_sha256": "43a7935ceba45ac822368810b856be3e1e3caea4d0169937f98c53083d3f2322",
+      "keyframe": true,
+      "upload_and_stage_ns": 587867911,
+      "submit_to_fenced_status_ns": 25399714,
+      "fetch_and_release_ns": 1173323
+    },
+    {
+      "sequence": 4,
+      "pts": 4000,
+      "input_bytes": 972034,
+      "input_sha256": "54f7eeba1e597b237613f7f62c324cbbcd50875cc9160f3db43f2c508ee55bd5",
+      "output_bytes": 1939,
+      "output_sha256": "ca4defcc7cfa319c220417dc662ad9939d27cb90f45c1141f64c7f206b3b430a",
+      "keyframe": false,
+      "upload_and_stage_ns": 587170885,
+      "submit_to_fenced_status_ns": 25436132,
+      "fetch_and_release_ns": 1154932
+    },
+    {
+      "sequence": 5,
+      "pts": 5000,
+      "input_bytes": 973205,
+      "input_sha256": "44038eadf429310ca0004cb3e4f15beddd40751174031ba9d57fd1a7c4ff0ab5",
+      "output_bytes": 1936,
+      "output_sha256": "fdf387805a29fa777a8b85fbe2289137987f41e47defe14bdb7d8f253d92ce9b",
+      "keyframe": false,
+      "upload_and_stage_ns": 587591064,
+      "submit_to_fenced_status_ns": 25429195,
+      "fetch_and_release_ns": 1160855
+    }
+  ],
+  "restoration": {
+    "volatile_image_sha256": "09e36359a15b78931f86d10afa7df67ea8441f85c68e274f9e423f3d15454c67",
+    "clock_profile_restored": true,
+    "farm_pcie_snapshot_matches": true,
+    "gen3_x8_good_samples": 30
+  }
+}

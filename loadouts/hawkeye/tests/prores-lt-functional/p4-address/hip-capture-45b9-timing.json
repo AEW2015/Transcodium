@@ -1,0 +1,64 @@
+{
+  "scope": "45b9 failing paths launched at the HIP and published in the final PCIe setup report",
+  "base_id": "45b91c981f58044f067536d96d85ced8110e5bc8e91ce3efecfbc5506e7953c8",
+  "timing_report_sha256": "8f0010c712ea6fa74393ba42f3f39bc10485e85169386731c36e89fae71f7112",
+  "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+  "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+  "detailed_path_rows": 10,
+  "captures": [
+    {
+      "capture": "payload_dma|rx_sample_tlp[248]",
+      "slack_ns": -0.332,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 0
+    },
+    {
+      "capture": "pcie|application|rx_error_q",
+      "slack_ns": -0.291,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 1
+    },
+    {
+      "capture": "payload_dma|rx_sample_tlp[158]",
+      "slack_ns": -0.281,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 0
+    },
+    {
+      "capture": "payload_dma|rx_sample_error",
+      "slack_ns": -0.247,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 1
+    },
+    {
+      "capture": "payload_dma|rx_sample_tlp[184]",
+      "slack_ns": -0.24,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 0
+    },
+    {
+      "capture": "payload_dma|rx_sample_tlp[247]",
+      "slack_ns": -0.236,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 0
+    },
+    {
+      "capture": "payload_dma|rx_sample_tlp[189]",
+      "slack_ns": -0.224,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 0
+    },
+    {
+      "capture": "payload_dma|rx_sample_tlp[178]",
+      "slack_ns": -0.21,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 0
+    },
+    {
+      "capture": "payload_dma|rx_sample_tlp[141]",
+      "slack_ns": -0.193,
+      "corner": "Slow 900mV 0C Model",
+      "logic_levels": 0
+    }
+  ]
+}

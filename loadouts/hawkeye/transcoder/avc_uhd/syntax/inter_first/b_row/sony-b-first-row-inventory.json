@@ -1,0 +1,108 @@
+{
+  "macroblocks": 240,
+  "supported_prefix_count": 17,
+  "first_outside_replay": {
+    "mb_x": 17,
+    "partition": "8x16",
+    "references": [
+      [
+        1,
+        0,
+        65536
+      ]
+    ],
+    "direct": false,
+    "skipped": false,
+    "intra": false,
+    "weighted_bipred_idc": 0,
+    "transform_8x8": true,
+    "cbp": 31,
+    "qp": 19,
+    "terminate": [
+      1114,
+      456,
+      319,
+      0
+    ],
+    "reasons": [
+      "partition shape"
+    ]
+  },
+  "first_new_list_weight_or_partition_after_mb10": {
+    "mb_x": 17,
+    "partition": "8x16",
+    "references": [
+      [
+        1,
+        0,
+        65536
+      ]
+    ],
+    "direct": false,
+    "skipped": false,
+    "intra": false,
+    "weighted_bipred_idc": 0,
+    "transform_8x8": true,
+    "cbp": 31,
+    "qp": 19,
+    "terminate": [
+      1114,
+      456,
+      319,
+      0
+    ]
+  },
+  "profile_counts": [
+    {
+      "partition": "16x16",
+      "lists": "1",
+      "direct": false,
+      "skipped": false,
+      "count": 129
+    },
+    {
+      "partition": "16x16",
+      "lists": "1",
+      "direct": true,
+      "skipped": false,
+      "count": 84
+    },
+    {
+      "partition": "16x16",
+      "lists": "1",
+      "direct": true,
+      "skipped": true,
+      "count": 1
+    },
+    {
+      "partition": "16x8",
+      "lists": "1",
+      "direct": false,
+      "skipped": false,
+      "count": 14
+    },
+    {
+      "partition": "8x16",
+      "lists": "1",
+      "direct": false,
+      "skipped": false,
+      "count": 11
+    },
+    {
+      "partition": "8x8",
+      "lists": "1",
+      "direct": false,
+      "skipped": false,
+      "count": 1
+    }
+  ],
+  "native_au": 1,
+  "source_inventory_sha256": "3ce48bf1ed3480b6d6a64ff6269834f8bda39d896cd20642175ee3ffb5ab44e2",
+  "earlier_inventory_sha256": "7770a113c55ea1b505f7bdb21561f77d9ae32b33980559f7b2acc3a73bccba11",
+  "native_prefix_sha256": "420ae30811d9c27cecaac8b723421c7d9b8fa0f69289eb7b138732d34184bf34",
+  "instrumented_sources_sha256": {
+    "h264_cabac.c": "0096aa43b578f7ad57bbba1f81dfb5164c33322b379674b540fe42aa4f9b394e",
+    "h264_mb_template.c": "283d1f327e8e124c54937b14c8e545651847d358d5ea74b03940af66214dfaf4",
+    "h264_slice.c": "9bb7a089ec7216f9cba6ae2da600f5a46bed03d0c9e7fac4b1906f25cb0b3460"
+  }
+}

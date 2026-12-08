@@ -1,0 +1,108 @@
+{
+  "scope": "Licensed standalone Arria 10 Analysis & Synthesis of one three-plane overlap AV1 tile",
+  "physical_hardware": false,
+  "fitter_run": false,
+  "routed_timing_measured": false,
+  "quartus_version": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "device": "10AX048E4F29E3SG",
+  "top": "av1_camera_overlap_tile",
+  "clock_target_mhz": 125,
+  "synthesis_threads_setting": 2,
+  "elapsed_seconds": 198,
+  "status": "Successful",
+  "errors": 0,
+  "warnings": 7,
+  "warning_scope": [
+    "Three inferred neighbor RAM forwarding warnings",
+    "Recon coordinate bits tied to constants by pixel packing and chroma size"
+  ],
+  "mapped_resources": {
+    "estimated_alms": 66232,
+    "combinational_aluts": 91689,
+    "dedicated_registers": 70447,
+    "block_memory_bits": 374520,
+    "mlab_memory_bits": 0,
+    "mapped_dsp_blocks": 282,
+    "estimated_dsp_blocks_post_merging": 277
+  },
+  "mapped_hierarchy": {
+    "Y": {
+      "combinational_aluts": 46902,
+      "dedicated_registers": 44515,
+      "block_memory_bits": 64576,
+      "mapped_dsp_blocks": 136
+    },
+    "Cb": {
+      "combinational_aluts": 18247,
+      "dedicated_registers": 12429,
+      "block_memory_bits": 16224,
+      "mapped_dsp_blocks": 72
+    },
+    "Cr": {
+      "combinational_aluts": 18364,
+      "dedicated_registers": 12429,
+      "block_memory_bits": 16224,
+      "mapped_dsp_blocks": 72
+    },
+    "mode_cdf_range_writer": {
+      "combinational_aluts": 7977,
+      "dedicated_registers": 1068,
+      "block_memory_bits": 277496,
+      "mapped_dsp_blocks": 2
+    }
+  },
+  "device_capacity": {
+    "alms": 183590,
+    "m20k_blocks": 1431,
+    "dsp_blocks": 1368
+  },
+  "dual_tile_arithmetic_only": {
+    "estimated_alms": 132464,
+    "combinational_aluts": 183378,
+    "dedicated_registers": 140894,
+    "block_memory_bits": 749040,
+    "mlab_memory_bits": 0,
+    "mapped_dsp_blocks": 564,
+    "estimated_dsp_blocks_post_merging": 554
+  },
+  "simple_sum_with_old_p1_fit": {
+    "fit_receipt": "benchmarks/hawkeye/prores-av1-1080-native-write-range-v6-fit.json",
+    "fit_receipt_sha256": "bb821513373818316eda651dfb6ac15bf8c6f27ac5361dc6f21b2d1d907d5253",
+    "old_full_p1_alms": 69548,
+    "two_tiles_plus_old_full_p1_alms": 202012,
+    "over_device_alms_before_replacement_or_packing": 18422
+  },
+  "source_manifest_sha256": "2e65b6b253088472f29112b579efeed216978a0a3c8ac1055d5717a467d0fac0",
+  "verification_receipt_sha256": "aead378e6e775037aa292536bf47c3a9ccb3c751b332dd60bda0b7f9d590ba8e",
+  "synthesis_report_sha256": "ed4f9a50338584c2747cc005e8c47aca6adbe10f2ae179f2796b3f9dc3003e48",
+  "synthesis_summary_sha256": "c49b3187450015cc0e9f616abd8ccd9e98bd7a8a77c2676aa4eb040995ffcd16",
+  "qsf_sha256": "d6f32085347325ca0bc24d32ff9940bc2930692a3e0064c5a8f194ec5facf763",
+  "sdc_sha256": "6fafa80fb5a3ef489c38a1b91d8c922c635636e07ad79c2764b98e7814b14cd0",
+  "sources_sha256": {
+    "transcoder/av1/intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+    "transcoder/av1/quality/av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+    "transcoder/av1/quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+    "transcoder/av1/quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+    "transcoder/av1/quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+    "transcoder/av1/quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+    "transcoder/av1/quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+    "transcoder/av1/quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+    "transcoder/av1/quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+    "transcoder/av1/quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+    "transcoder/av1/quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+    "transcoder/av1/scan/av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+    "transcoder/av1/scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904",
+    "transcoder/av1/scan/av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+    "transcoder/av1/scan/av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+    "transcoder/av1/entropy/av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+    "transcoder/av1/entropy/av1_dc_entropy_block.sv": "59b0f989e584bfa1e0272677badd77e3a25e6b0f5bd668d0e664ced9bbfefd5c",
+    "transcoder/av1/entropy/neighbors/av1_coeff_neighbors.sv": "02208765f0b02d64a412c69d5fd283d435f8984926935e2f850d817c65846d75",
+    "transcoder/av1/entropy/av1_coeff_cdf.sv": "7af5696c5645221813f35b822a5ebe6a2efb448bc79241c3d5e04aa190adb00e",
+    "transcoder/av1/entropy/av1_coeff_cdf_defaults.svh": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+    "transcoder/av1/mode/av1_dc_mode_intervals.sv": "aa6c037c1fba77757467d365f9c5010a18c38e5413e41352c76525113eb795d9",
+    "transcoder/av1/mode/av1_dc_camera_tile_writer.sv": "916c2deae0faa855833ed466b85a9c162dcaa5d8ba8c64beb0ba6e038c7dc6a4",
+    "transcoder/av1/mode/overlap/av1_camera_overlap_plane.sv": "d922f315a90480af81fe7b4cc415b744a9b766d3017765cb0ce49821dae53835",
+    "transcoder/av1/mode/overlap/av1_camera_overlap_tile.sv": "82ca12fd267596c9ea9061063b156dcd0b3cba794813b26b7ec39cad0849a840",
+    "quartus/prores-hevc-1080p/pcm-rtl/av1_tile_range_writer.sv": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61"
+  }
+}

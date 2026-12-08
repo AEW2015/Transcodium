@@ -1,0 +1,248 @@
+{
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3 build 114",
+  "project": "hawkeye_prores_av1_fit",
+  "base_id": "b8842b2849fea2e601bc0eb17119d551b4e8b5416c5699b968b1fd285a362229",
+  "boot_persona_id": 11,
+  "output_size": [
+    3840,
+    2160
+  ],
+  "original_preparation_file": "preparation.json",
+  "original_preparation_sha256": "4182ffe563454e31880c518f8e7e3e8b52c742692401704e7b43588f953d2f34",
+  "original_sof_sha256": "9685c1a6b21073150b93b43d1e99a8018c15888322f38978cdf4b96e8c87e715",
+  "original_qsf_sha256": "8eb0bdf452283196b9be429e625bce61a3abf9b1f2dac241a016f54459e62219",
+  "original_prepared_qsf_sha256": "c1d35f197d8c873bd3d03317d7b83cc0057c3373984596c2e19c93fbd7600c28",
+  "original_canonical_qsf_sha256": "c1d35f197d8c873bd3d03317d7b83cc0057c3373984596c2e19c93fbd7600c28",
+  "original_fit_summary_sha256": "63b9b1c177ab90acbf4b07df61524ecc5773b44dda2f84474364bb1511c92222",
+  "original_sta_summary_sha256": "5471f781985131ba4cb13916b2c77aaf0b22028d2a5902fd67becbfe80f4f040",
+  "original_board_replay": {
+    "receipt_sha256": "89ff0d6273fa48ffa9fb1934b3610b9027493f2ec2f28a2af4f22c81158c7a9b",
+    "transport": "jtag",
+    "manifest_sha256": "79c1fb809e00107c3ab160765c20bfe6a5645864c54fac2dc8b5b55ae7682cb9",
+    "campaign_log_sha256": "fd6731c658a9754bfe53e0cb84eb056c9236a8c96bb1d2741bf79d4b4e1c95fd",
+    "exact_outputs": 24,
+    "capture_sha256": "6b502ca224c1bd69990bda0a9d9288f876babd17ebafc6478e6706bf6d6fd2b0"
+  },
+  "base_manifest_sha256": "260fd5fd50cd993dc5c7c3423654847373fe852993097f7950577dd1da40b58d",
+  "source_files": {
+    "codec_fit.sdc": "1568677e601b5fc0e4fb5088f5651195106adfb1f46c4ab196286581f1c391b8",
+    "codec_fit_jtag_mailbox.svh": "d5d3256ab69e9529b63d3496baae5c3d6cbeb2ae9dd5788753c0bdef8ad04e3f",
+    "hawkeye_hevc_geometry_persona.sv": "c9401191b5b7ad4f346e95a0747bbd93791d76ca6ba71a0e84fc09db25720b7a",
+    "hawkeye_native_dma_mailbox.sv": "7e6fbcc4321b03de7aecea7f2acffcfcdc8328025be18324aef77ae638a59f25",
+    "hawkeye_pcie_native_mailbox.sv": "27223ed831f6bdd90274076f14c78de9aab2c93bc54718f1348c45e807b70c26",
+    "hawkeye_prores_av1_fit.qpf": "e079c5a0642ca3660f32b09c7370266872fbfed201c926ff7ea9e7386ee9b65f",
+    "hawkeye_prores_av1_fit.qsf.in": "68547673520e93eb3a788db61e10a8a681ba687817c3b2c7da8b72291249c40b",
+    "hawkeye_prores_av1_fit.sv": "756f01f17596345a86b262fb43190cfed91134edc10ae2cc9a81422fd34b35d4",
+    "prepared/emif/hawkeye_codec_emif.sv": "5ae68f872f877a7deee0a2923a099c4486b17a55181d7c4083ebd4634f7ed33f",
+    "prepared/emif/hawkeye_ddr_ref_ready.sv": "82e04027a7622ddbe25ed11cb1fa4ad14b36cd2e0c4c95b3b4833eafeb8d4884",
+    "prepared/emif/hawkeye_emif_batch.sv": "875112c1b20a00fe8354d1dd4d96c00c171ecb562f4914bc94ffbaae885b14a6",
+    "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba",
+    "prepared/emif/hawkeye_emif_read_window.sv": "999bfd1c37458d109045ca99029440e663f5478febd3e573f8a12c503f0dffc6",
+    "prepared/starter/sfp_fabric_probe.sv": "e7d2732ffe253e641ddd75422d1c8e7475ee206b91c9a84d69ac9c9b7afdad06",
+    "route-rtl/av1_dc_gop2160.sv": "a2fe31ad0cf9f98555b2adc2fe6a0f4ade9fab6c1414602777cdd1893f5e38ed",
+    "route-rtl/av1_tile_range_writer.sv": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61",
+    "route-rtl/bank2b_axi_owner.sv": "51509436795862a49832b600da11513e834475900ac8621f233f0111f3492811",
+    "route-rtl/codec_ddr_packet_dualclock_owner_with_diag.sv": "dea866390eec97a2558251f52084fd6f0dbd38099d2698b78fc5703c264004d8",
+    "route-rtl/codec_ddr_packet_stager.sv": "7783c9e5d7c06ed4c92d0885f1962401d0ec19209fe98a344c692abaa33d7f4f",
+    "route-rtl/codec_lane_control.sv": "ab962ea86331a229f807942b39814366cb1e44e3c1f6cc24bd24abf3082c6d2d",
+    "route-rtl/hevc_annexb.sv": "e7dbb8331eb1af46a534598d55595bf46ba23e1f68d1f224048a545fa4b7565f",
+    "route-rtl/hevc_annexb_ctu.sv": "1e7ca12294323c602f6b1cf05b68394e4599b445eb1413236ca164192a898357",
+    "route-rtl/hevc_cabac_ctu_stream.sv": "997755837573f81fec2ca0c9a153535d4108e353eb0e78b5a58b1e47a1a1549c",
+    "route-rtl/hevc_cabac_tables.svh": "b1f59a597927aa6f449001837bc1be63e38a1bb26d1d64e3ed1b340331a2f0fb",
+    "route-rtl/hevc_ctu_color_map.sv": "61a28089eb8e106a75d5b869980640d4cf3b80a2f9594054ae78c33e6f5df342",
+    "route-rtl/hevc_decode_surface_core.sv": "b8969266d7fb5f39a65e6a4745bd70730a9e59e625324099a9fcb3e9d08ed972",
+    "route-rtl/hevc_geometry_persona_lane.sv": "dfe2a40e5d9b203f6f2344e39951d69031d32bc55960ff2c36cde112fabf64ac",
+    "route-rtl/hevc_horizontal_reference.sv": "8b97e3e410bd908e5e05fb3385f79043b872417e0f504c844cce31d3cc39aeba",
+    "route-rtl/hevc_memory_uhd.sv": "d4122b5259943525a49f3a8beb16091a5921219a758890cb7c62ff97bffbd178",
+    "route-rtl/hevc_slice_header_reader.sv": "9a617523aec2ed429cc2c72b56e7f7913d63f4598e4a09b224d91e10b82aa97c",
+    "route-rtl/linear_surface_stream.sv": "63f7e16c78383f48c0138e5fa43169891896570e8af6b3a39f3a668c4aa830f6",
+    "route-rtl/linear_surface_stream_ahead.sv": "5b95a30a699850d6cd47df9948ed13be8f7f2577a389bbec3ec791095f355c68",
+    "route-rtl/native_stream_async_fifo.sv": "f5c13940d178fc9e2124dd35efb27c91480c8931fdd96efd1bc736e45fe56910",
+    "route-rtl/nv12_area_3to2.sv": "6253041ba35e38dbee01b22ec6e5d6f99b608496215f64781f3cdc7936c4f87c",
+    "route-rtl/prores_av1_egress_writer.sv": "6dfaa8c21c275ca18e2a166c20342c504f93975189050513519a2059600a28d3",
+    "route-rtl/surface_av1_1440.sv": "05310170969cae6eb71294d762028ff4f258e935d4b782e0b9f912e44bb97f27",
+    "route-rtl/surface_axi_clock_bridge.sv": "8f4367caafb4ebd572ef2fb5fef38f0eb69432f7a4ef4c78af27c99eef0e4d9d",
+    "route-rtl/uhd_ddr_transcode.sv": "5da96ce190aa10af28482d40ea80d4384776351180f43092c8dedb515928b1d7",
+    "route-rtl/uhd_ddr_transcode_dualclock.sv": "48631fe8bb65c3309d2f9a179f86f4c53ca7fc893a1aeb73c86d10cd9881d0a1",
+    "route-rtl/uhd_surface_axi.sv": "2d9154eb2ca0a6d794a857718e0939223aefdf536954ed674d7c37fe906a88ba",
+    "rtl/support/arria10_pr_loader.sv": "ffef2af0ac3567acaf28f93090e643415fcbb725503d7290679dcca1f73086f0",
+    "rtl/support/clockchip_probe.sv": "d33889f7f279000667b7866a17c5610ef58d4e4b1b267af651a62054f5948225",
+    "rtl/support/codec_cdc.sdc": "41518afa3ecf1a64245e95a92e9070ad4bfdd16775fba30c5ac81db21636cd92",
+    "rtl/support/codec_lane_control.sv": "ab962ea86331a229f807942b39814366cb1e44e3c1f6cc24bd24abf3082c6d2d",
+    "rtl/support/frame_gate.sv": "c64526fa5a367af1030270e1d47c8751df61fc7a8fca69c05c348459c26ab4dc",
+    "rtl/support/hawkeye_control_mailbox.sv": "7da4b651998dc8db4aacd3d177c097b6d0820e0a240cfe40dd9c0514b382e950",
+    "rtl/support/hawkeye_frame_pkg.sv": "e625a8dcf3eb08c041099c30276039fba4decc0f96b0867a68d258e0f4d2c8de",
+    "rtl/support/hawkeye_host_emif_port.sv": "91a176c61e674ac2e4d7c4a6322a8581923c0aab4df0c03419685bb83e66d3c6",
+    "rtl/support/hawkeye_host_memory_cdc.sv": "a350e374aeeee59aa9fe4499789d3c5b35770aedfc868d9d9fb1bea896eafb6b",
+    "rtl/support/hawkeye_jtag_mailbox.sv": "5d06c37327b90b8ecc3eddfc0e82e0bcd5477ed4794b8feb4776a2306ac253db",
+    "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+    "rtl/support/hawkeye_memory_isolation.sv": "88a060eb8eb92d05cc7d4837e6d6c4333109ec9dc7e5534c738db64afc5cdcf2",
+    "rtl/support/hawkeye_pcie_mailbox.sv": "4b5d1f4e4ec7b130c998117e0abd825456d3ec9f63c4c90bccdea4efef171dcd",
+    "rtl/support/hawkeye_static_control.sv": "48ab1428c456d295694135083b29ffff89ba31710906416d6bc32b2198ae67cd",
+    "rtl/support/hawkeye_transaction_cdc.sv": "14a7df4b801a4f263d630e40408b4e839083617fac602dafd78aeefa4d6a15a4",
+    "rtl/support/i2c_read_byte.sv": "be2c983e04143e5cbbf83a6d6444d2f79931b955e71aefa3ae674606f7357a52",
+    "rtl/support/native_memory_test.sv": "0ed4eea477b30efa676cb6f993b343a61e2c1b5ba4a917b6b489b275a82c43ff",
+    "rtl/support/native_sg_writer.sv": "622c0e39ab44cadfc36f15ca90ae63bebdf54d8171f445b68c41e25d995a1e95",
+    "rtl/support/persona_switch.sv": "b247ad77ad5d3b0d17a74b23681c61b1a0bdb02724715fd08e096b47d273dd0c",
+    "rtl/support/sfp_frame_test.sv": "52e35de824dbe05aa675155682bf3bccd7231c20ea75b57b1d9ddb4910f62c7e"
+  },
+  "shared_files": {
+    "codec_fit.sdc": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec_fit.sdc"
+    },
+    "codec_fit_jtag_mailbox.svh": "codec_fit_jtag_mailbox.svh",
+    "hawkeye_native_dma_mailbox.sv": "hawkeye_native_dma_mailbox.sv",
+    "hawkeye_pcie_native_mailbox.sv": "hawkeye_pcie_native_mailbox.sv",
+    "hawkeye_prores_av1_fit.qpf": "hawkeye_prores_av1_fit.qpf",
+    "prepared/emif/hawkeye_codec_emif.sv": "prepared/emif/hawkeye_codec_emif.sv",
+    "prepared/emif/hawkeye_ddr_ref_ready.sv": "prepared/emif/hawkeye_ddr_ref_ready.sv",
+    "prepared/emif/hawkeye_emif_batch.sv": "prepared/emif/hawkeye_emif_batch.sv",
+    "prepared/emif/hawkeye_emif_bridge.sv": "prepared/emif/hawkeye_emif_bridge.sv",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "prepared/emif/hawkeye_emif_command_mux.sv",
+    "prepared/emif/hawkeye_emif_read_window.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "prepared/emif/hawkeye_emif_read_window.sv"
+    },
+    "prepared/starter/sfp_fabric_probe.sv": "prepared/starter/sfp_fabric_probe.sv",
+    "route-rtl/av1_dc_gop2160.sv": {
+      "profile": "prores-av1-uhd",
+      "path": "prepared/codec/av1_dc_gop2160.sv"
+    },
+    "route-rtl/av1_tile_range_writer.sv": "pcm-rtl/av1_tile_range_writer.sv",
+    "route-rtl/bank2b_axi_owner.sv": "pcm-rtl/bank2b_axi_owner.sv",
+    "route-rtl/codec_ddr_packet_dualclock_owner_with_diag.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/codec_ddr_packet_dualclock_owner_with_diag.sv"
+    },
+    "route-rtl/codec_lane_control.sv": "rtl/support/codec_lane_control.sv",
+    "route-rtl/hevc_annexb.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/hevc_annexb.sv"
+    },
+    "route-rtl/hevc_annexb_ctu.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/hevc_annexb_ctu.sv"
+    },
+    "route-rtl/hevc_cabac_ctu_stream.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/hevc_cabac_ctu_stream.sv"
+    },
+    "route-rtl/hevc_cabac_tables.svh": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/hevc_cabac_tables.svh"
+    },
+    "route-rtl/hevc_ctu_color_map.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/hevc_ctu_color_map.sv"
+    },
+    "route-rtl/hevc_horizontal_reference.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/hevc_horizontal_reference.sv"
+    },
+    "route-rtl/hevc_slice_header_reader.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/hevc_slice_header_reader.sv"
+    },
+    "route-rtl/linear_surface_stream.sv": {
+      "profile": "avc-av1-1440p",
+      "path": "route-rtl/linear_surface_stream.sv"
+    },
+    "route-rtl/linear_surface_stream_ahead.sv": {
+      "profile": "avc-av1-1440p",
+      "path": "route-rtl/linear_surface_stream_ahead.sv"
+    },
+    "route-rtl/native_stream_async_fifo.sv": "pcm-rtl/native_stream_async_fifo.sv",
+    "route-rtl/nv12_area_3to2.sv": {
+      "profile": "avc-av1-1440p",
+      "path": "route-rtl/nv12_area_3to2.sv"
+    },
+    "route-rtl/prores_av1_egress_writer.sv": {
+      "profile": "prores-av1-1080p",
+      "path": "codec/prores_av1_egress_writer.sv"
+    },
+    "route-rtl/surface_av1_1440.sv": {
+      "profile": "avc-av1-1440p",
+      "path": "route-rtl/surface_av1_1440.sv"
+    },
+    "route-rtl/surface_axi_clock_bridge.sv": "pcm-rtl/surface_axi_clock_bridge.sv",
+    "route-rtl/uhd_ddr_transcode.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/uhd_ddr_transcode.sv"
+    },
+    "route-rtl/uhd_ddr_transcode_dualclock.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/uhd_ddr_transcode_dualclock.sv"
+    },
+    "route-rtl/uhd_surface_axi.sv": {
+      "profile": "hevc-av1-1080p",
+      "path": "codec/uhd_surface_axi.sv"
+    },
+    "rtl/support/arria10_pr_loader.sv": "rtl/support/arria10_pr_loader.sv",
+    "rtl/support/clockchip_probe.sv": "rtl/support/clockchip_probe.sv",
+    "rtl/support/codec_cdc.sdc": "rtl/support/codec_cdc.sdc",
+    "rtl/support/codec_lane_control.sv": "rtl/support/codec_lane_control.sv",
+    "rtl/support/frame_gate.sv": "rtl/support/frame_gate.sv",
+    "rtl/support/hawkeye_control_mailbox.sv": "rtl/support/hawkeye_control_mailbox.sv",
+    "rtl/support/hawkeye_frame_pkg.sv": "rtl/support/hawkeye_frame_pkg.sv",
+    "rtl/support/hawkeye_host_emif_port.sv": "rtl/support/hawkeye_host_emif_port.sv",
+    "rtl/support/hawkeye_host_memory_cdc.sv": "rtl/support/hawkeye_host_memory_cdc.sv",
+    "rtl/support/hawkeye_jtag_mailbox.sv": "rtl/support/hawkeye_jtag_mailbox.sv",
+    "rtl/support/hawkeye_mem_pkg.sv": "rtl/support/hawkeye_mem_pkg.sv",
+    "rtl/support/hawkeye_memory_isolation.sv": "rtl/support/hawkeye_memory_isolation.sv",
+    "rtl/support/hawkeye_pcie_mailbox.sv": "rtl/support/hawkeye_pcie_mailbox.sv",
+    "rtl/support/hawkeye_static_control.sv": "rtl/support/hawkeye_static_control.sv",
+    "rtl/support/hawkeye_transaction_cdc.sv": "rtl/support/hawkeye_transaction_cdc.sv",
+    "rtl/support/i2c_read_byte.sv": "rtl/support/i2c_read_byte.sv",
+    "rtl/support/native_memory_test.sv": "rtl/support/native_memory_test.sv",
+    "rtl/support/native_sg_writer.sv": "rtl/support/native_sg_writer.sv",
+    "rtl/support/persona_switch.sv": "rtl/support/persona_switch.sv",
+    "rtl/support/sfp_frame_test.sv": "rtl/support/sfp_frame_test.sv"
+  },
+  "shared_manifests": {
+    "avc-av1-1440p": "13db6385bb4b062dfa4e5214a20698adf0da9bc992dee0ffbfdcd812e0f8e628",
+    "hevc-av1-1080p": "b792ba0aae06d3a50d3813795b7fe0cc7bb8ef41eb8087c2a73c57e02efa0d46",
+    "prores-av1-1080p": "da5bc6bbfe1eea011e9c32a2ccc85617dab0509b0ec8ee56a1a6c52e03b8fac7",
+    "prores-av1-uhd": "84724081976973030dbb0ff5e80e39e0c8f7766e2d953eef7aba9006867a754e"
+  },
+  "external_assets": {
+    "altera_reset_synchronizer": {
+      "filename": "altera_reset_synchronizer.v",
+      "sha256": "2c10e81386e0d55de0f009ceb3bc92f1d9b49f1d77497cf65edb4a948bee46b6"
+    },
+    "altera_std_synchronizer_nocut": {
+      "filename": "altera_std_synchronizer_nocut.v",
+      "sha256": "8d02a3646baeea2b66f7f116e47b5ee2b81555a27b2a57f457a91ca4b57dbe0e"
+    },
+    "ed_bank_a_bank_b_emif": {
+      "filename": "ed_bank_a_bank_b_emif.qip",
+      "sha256": "19b1462e2494a0070e902b5b5daa7e22cc424eb5de80c590c71641b6a0f9d28b"
+    },
+    "ed_synth_bank_b_emif": {
+      "filename": "ed_synth_bank_b_emif.qip",
+      "sha256": "a9618da691b5721665807fd5b17908f3adc2e3e219dfd8ab4edcb86b3bb32c4c"
+    },
+    "loopback_atx": {
+      "filename": "loopback_atx.qip",
+      "sha256": "201ff5cbd0f00183781badc540eee6caec268b7bd1f8837b5e0e71754a8acab1"
+    },
+    "loopback_phy": {
+      "filename": "loopback_phy.qip",
+      "sha256": "cdb7263fd997634f7dc22996cedd3162e9181593d6360f89efaf17a8e393e9c8"
+    },
+    "loopback_reset": {
+      "filename": "loopback_reset.qip",
+      "sha256": "5ae591d3c7286e2ac6414f240f623b466570074fd81fce236c24060243bf389b"
+    },
+    "memory_ref_iopll": {
+      "filename": "memory_ref_iopll.qip",
+      "sha256": "e6b18418a7fd93d40a20f39bbfe1441fc93fdaf33317df888ce55267192aa93e"
+    },
+    "native_hip": {
+      "filename": "native_hip.qip",
+      "sha256": "4729473d5b01fe1f405bc6822387c106ec978f3f8f061fd28e14a86ea9255785"
+    }
+  }
+}

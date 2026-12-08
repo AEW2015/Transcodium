@@ -18,7 +18,7 @@ All rows use one progressive 3840×2160 → 1920×1080 stream. Endurance runs us
 | ProRes 422 Standard, ordinary Tears of Steel pair, approximately 2.08 MB per picture | 18,000 | 30.00002 | −0.396 | 62,257,561 |
 | ProRes 422 Standard, grain stress pair, approximately 4.11 MB per picture | 120 | 23.153 | Cadence gate failed | 558,910 |
 
-The ordinary ProRes run had a median submit-to-completion latency of 64.22 ms with two pictures in flight. It sustained 30 FPS even though each individual picture took more than one 33.33 ms frame period to complete. The host capture reports both latency and cadence. Two occupied queue slots belong to **one stream**. [Capture records and field definitions](../../benchmarks/scu200/README.md)
+The ordinary ProRes run had a median submit-to-completion latency of 64.22 ms and a p99 of 64.80 ms with two pictures in flight. Each 18,000-picture run sustained 30 fps and recorded 18,000 misses of the 33.33 ms next-frame deadline. Two occupied queue slots belong to **one stream**. The next source qualification will report both cadence and latency against an explicit playout budget. [Capture records and field definitions](../../benchmarks/scu200/README.md) · [SCU200 qualification plan](../../docs/roadmap.md#amd-scu200-rev-b)
 
 The earlier queued HEVC baseline delivered 24.207 FPS across the same 18,000-picture synthetic workload. The optimized neutral-chroma image reached 36.161 FPS unpaced over 300 pictures and 35.939 FPS on an independent 300-picture fixture. A natural-color HEVC IDR unpaced replay reached 32.356 FPS over 360 pictures. These short runs are capacity measurements for their respective fixtures.
 

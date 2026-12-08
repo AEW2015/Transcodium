@@ -1,0 +1,37 @@
+{
+  "scope": "cycle- and byte-exact native board-top RTL model plus directed interface equivalence",
+  "base_id": "21c98d11756be1de8b1b052d3ac7e2f7e890de7cfddec6169c8d5167b567eecc",
+  "predecessor_base_id": "8cef5b05aab4d4a9affe77058cc30c32d46ca42115638f808264cbbb198e85b8",
+  "predecessor_routed_audit_sha256": "1ce8f747137fd07e208fe6f80ec280ca60c0d616f763d06d3213ccd9e506a9a3",
+  "native_24_model_sha256": "5e9d3c4f8a66fee1eec9befc9ea698738526b05f8092d836e38d0be1f4e5a51c",
+  "v4_24_model_sha256": "f97a234bfd1c8c859aacedde3ee4a0428dd7bec2fe80aaf34d4cfa922b7a2e33",
+  "encoded_capture_sha256": "ca44531f839376ecd9d8151d2418985123646816e4512abe5e9a4ebfa6aca0d7",
+  "independent_decoded_i420_sha256": {
+    "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+    "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+  },
+  "matched_event_timestamps_sha256": "882a11931c1efe9e50d6b22b4b537344a611e836757b5923448c66f2f10bc189",
+  "matched_event_count": 72,
+  "scheduled_hz": 32,
+  "completed_pictures": 24,
+  "first_to_last_modeled_fps": 32.01156611843955,
+  "worst_release_to_ack_ns": 25302280,
+  "peak_due": 1,
+  "misses_50ms": 0,
+  "exact_native_traffic": {
+    "read_tlps": 304,
+    "payload_posts": 1303,
+    "transactions": 281283
+  },
+  "negative_completion_quarantine": true,
+  "directed_equivalence_sha256": "347b8aa6f43e5d2a46cd016830842473e442b6dc6cdf2214476d9c181ece52d7",
+  "directed_equivalence": {
+    "tx-link": "P2_TX_LINK_EQ cycles=12265 legacy=841 completions=667 smoke=1/2 sg_body=136 drops=1420 resets=50 raw_offline=960 h2c=2185 c2h=1638 stalls=652 config_holds=676",
+    "pio-offer-0": "PIO_V5_CYCLE_EXACT_PASS mode=0 cycles=1522 reads=97 writes=8 rejects=1 reset_flush=2",
+    "pio-offer-1": "PIO_V5_CYCLE_EXACT_PASS mode=1 cycles=1522 reads=97 writes=8 rejects=1 reset_flush=2",
+    "h2c-drop": "H2C_V5_CYCLE_EXACT_PASS cycles=9617 link_drop=admission_and_outstanding",
+    "c2h-drop": "P2_C2H_DROP_PASS exact established output, stale descriptor clear, link loss under HIP backpressure"
+  },
+  "routed_timing_status": "pending",
+  "hardware_run": false
+}

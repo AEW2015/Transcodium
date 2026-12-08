@@ -1,0 +1,50 @@
+{
+  "scope": "Standalone first native Sony P/B motion predictor RTL over verified native I420 reference",
+  "physical_hardware": false,
+  "continuous_inter_cabac_rtl": false,
+  "inter_residual_reconstruction": false,
+  "native_reference_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "source_oracle_receipt_sha256": "aa45b3febfdcf4cf9c5b732ae3532927db1930b273a5209a1c7037b383936e3a",
+  "compiled_sources_sha256": {
+    "avc_uhd_inter_first_predict.sv": "51d8c5dfd678fdd183c5a0ef0db31f99de6e4e4171d94a2650fd0f428b9648c8",
+    "avc_uhd_inter_first_predict_tb.cpp": "6b335fcfd4d302b06ee0710e451bc3083cc797e1677a4c35aa3909a1251c3c85"
+  },
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "cases": [
+        {
+          "native_au": 1,
+          "matched_i420_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992
+        },
+        {
+          "native_au": 3,
+          "matched_i420_samples": 384,
+          "reference_fetches": 384,
+          "clamped_fetches": 0
+        }
+      ],
+      "directed_error_cases": 2
+    },
+    {
+      "gap_cycles": 3,
+      "cases": [
+        {
+          "native_au": 1,
+          "matched_i420_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992
+        },
+        {
+          "native_au": 3,
+          "matched_i420_samples": 384,
+          "reference_fetches": 384,
+          "clamped_fetches": 0
+        }
+      ],
+      "directed_error_cases": 2
+    }
+  ]
+}

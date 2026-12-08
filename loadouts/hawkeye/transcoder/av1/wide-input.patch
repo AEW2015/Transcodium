@@ -1,0 +1,155 @@
+--- a/av1_dc_gop1080.sv
++++ b/av1_dc_gop1080.sv
+@@ -18,8 +18,8 @@
+     output logic [7:0] recon_y, recon_u, recon_v
+ );
+     initial begin
+-        if (!(INPUT_BYTES inside {1,2}) || (INPUT_BYTES==2 && ENABLE_BOTTOM_LUMA_AC))
+-            $error("paired AV1 input supports the DC profile");
++        if (!(INPUT_BYTES inside {1,2,4}) || (INPUT_BYTES!=1 && ENABLE_BOTTOM_LUMA_AC))
++            $error("wide AV1 input supports the DC profile");
+     end
+     typedef enum logic [4:0] {
+         INPUT_PIXELS, MODES, PREPARE, ROUND_SUM, MEAN_SELECT, DIVIDE_SEVEN, DC_DIFFERENCE,
+@@ -76,7 +76,12 @@
+     assign end_row=input_luma ? x==11'(1920-INPUT_BYTES) : x==11'(960-INPUT_BYTES);
+     assign end_plane=end_row && (input_luma ? y==1079 : y==539);
+     assign first_chunk_line=input_luma ? y[5:0]==0 : y[4:0]==0;
+-    if (INPUT_BYTES==2) begin : pair_sum
++    if (INPUT_BYTES==4) begin : quad_sum
++        wire [8:0] low_sum = {1'b0,pixel[7:0]} + {1'b0,pixel[15:8]};
++        wire [8:0] high_sum = {1'b0,pixel[23:16]} + {1'b0,pixel[31:24]};
++        wire [9:0] sample_sum = {1'b0,low_sum} + {1'b0,high_sum};
++        assign chunk_sum = line_sum + 14'(sample_sum);
++    end else if (INPUT_BYTES==2) begin : pair_sum
+         wire [8:0] sample_sum={1'b0,pixel[15:8]}+{1'b0,pixel[7:0]};
+         assign chunk_sum=line_sum+14'(sample_sum);
+     end else begin : single_sum
+--- a/prores_hd_axi_reader.sv
++++ b/prores_hd_axi_reader.sv
+@@ -11,7 +11,7 @@
+     input logic [31:0] cmd_pitch,
+     output logic pixel_valid, pixel_last,
+     input logic pixel_ready,
+-    output logic [7:0] pixel,
++    output logic [15:0] pixel,
+     output logic done_valid,
+     input logic done_ready,
+     output logic done_slot,
+@@ -42,6 +42,7 @@
+     logic offer, malformed, issue, reply, store_line, retire_line;
+     logic end_row, end_plane, pixel_fire, fault, end_line;
+     logic [32:0] next_row, next_row_sample, row_last_address;
++    logic [4:0] second_sample;
+ 
+     assign row_last_address = row_base + (plane == 1 ? 33'd1918 : 33'd1919);
+     assign reserved = {1'b0,outstanding} + {1'b0,buffered};
+@@ -54,11 +55,14 @@
+     assign malformed = rvalid && rready && (rresp != 0 || !rlast);
+     assign store_line = reply && !malformed && !fault;
+     assign pixel_valid = !rst && state == ACTIVE && !fault && !malformed && buffered != 0;
+-    assign pixel = line_data[line_head][{address[4:0],3'd0}+:8];
++    assign second_sample = address[4:0] + (plane == 0 ? 5'd1 : 5'd2);
++    assign pixel[7:0] = line_data[line_head][{address[4:0],3'd0}+:8];
++    assign pixel[15:8] = line_data[line_head][{second_sample,3'd0}+:8];
+     assign pixel_fire = pixel_valid && pixel_ready;
+-    assign end_row = column == (plane == 0 ? 1919 : 959);
++    assign end_row = column == (plane == 0 ? 1918 : 958);
+     assign end_plane = end_row && row == (plane == 0 ? 1079 : 539);
+-    assign end_line = plane == 0 ? address[4:0] == 5'd31 : address[4:0] >= 5'd30;
++    // Rows and DDR lines are aligned so both samples are in the head line.
++    assign end_line = plane == 0 ? address[4:0] == 5'd30 : address[4:0] >= 5'd28;
+     assign retire_line = pixel_fire && (end_row || end_line);
+     assign pixel_last = plane == 2 && end_plane;
+     assign next_row = row_base + PITCH;
+@@ -129,7 +133,7 @@
+                         offer <= 1;
+                     end
+                     if (pixel_fire) begin
+-                        done_bytes <= done_bytes + 1'b1;
++                        done_bytes <= done_bytes + 22'd2;
+                         if (pixel_last) state <= DRAIN;
+                         else if (end_plane) begin
+                             column <= 0;
+@@ -145,8 +149,8 @@
+                             address <= next_row_sample;
+                             request_line <= next_row_sample[32:5];
+                         end else begin
+-                            column <= column + 1'b1;
+-                            address <= address + (plane == 0 ? 33'd1 : 33'd2);
++                            column <= column + 11'd2;
++                            address <= address + (plane == 0 ? 33'd2 : 33'd4);
+                         end
+                     end
+                 end
+--- a/prores_memory_av1.sv
++++ b/prores_memory_av1.sv
+@@ -65,9 +65,9 @@
+     logic [21:0] reader_done_bytes;
+     logic [7:0] reader_done_status;
+     logic write_pixel, write_ready, write_last, read_pixel, pixel_ready, pixel_fire;
+-    logic [7:0] write_value, first_pixel;
++    logic [15:0] write_value, first_pair;
+     logic have_first, pair_ready;
+-    logic [16:0] pixel_token;
++    logic [32:0] pixel_token;
+     logic encoder_ready, encoder_valid, encoder_last, encoder_error;
+     logic [7:0] encoder_data;
+     logic p_arvalid, p_arready, p_rready, h_arvalid, h_arready, h_rready;
+@@ -129,9 +129,9 @@
+                 end else active <= 1;
+             end
+             if (pixel_fire) begin
+-                accepted_pixels <= accepted_pixels + 22'd2;
+-                if (pixel_token[16]) input_closed <= 1;
+-                if (pixel_token[16] != (accepted_pixels == PIXELS - 22'd2) || accepted_pixels >= PIXELS) begin
++                accepted_pixels <= accepted_pixels + 22'd4;
++                if (pixel_token[32]) input_closed <= 1;
++                if (pixel_token[32] != (accepted_pixels == PIXELS - 22'd4) || accepted_pixels >= PIXELS) begin
+                     fault <= 1;
+                     fault_status <= BAD_ENCODER;
+                 end
+@@ -155,8 +155,8 @@
+                 active <= 0;
+                 report <= 1;
+                 done_status <= 0;
+-            end else if (active && fault && reader_seen && accepted_pixels == {reader_bytes[21:1],1'b0}) begin
+-                // Only complete pairs enter the FIFO. A lone byte stays
++            end else if (active && fault && reader_seen && accepted_pixels == {reader_bytes[21:2],2'b0}) begin
++                // Only groups of four enter the FIFO. An incomplete group stays
+                 // quarantined with the failed HD lease until the common reset.
+                 active <= 0;
+                 report <= 1;
+@@ -199,25 +199,25 @@
+         .done_lease(reader_done_lease),.done_bytes(reader_done_bytes),.done_status(reader_done_status),
+         .arvalid(h_arvalid),.arready(h_arready),.araddr(h_araddr),.rvalid(rvalid && rid == 2),.rlast,.rready(h_rready),.rresp,.rdata
+     );
+-    // A stalled FIFO may leave the first byte in this register until its
+-    // partner and FIFO space are available. Every planar row is even-sized.
++    // A stalled FIFO may leave the first pair here until its partner and FIFO
++    // space are available. Each visible planar row contains a multiple of four samples.
+     assign write_ready = !have_first || pair_ready;
+     always_ff @(posedge memory_clk) begin
+         if (memory_rst) begin
+             have_first <= 0;
+         end else if (write_pixel && write_ready) begin
+             have_first <= !have_first;
+-            if (!have_first) first_pixel <= write_value;
++            if (!have_first) first_pair <= write_value;
+         end
+     end
+-    native_stream_async_fifo #(.WIDTH(17),.DEPTH(256)) pixels (
++    native_stream_async_fifo #(.WIDTH(33),.DEPTH(128)) pixels (
+         .w_clk(memory_clk),.w_reset_n(!memory_rst),.w_valid(write_pixel && have_first),.w_ready(pair_ready),
+-        .w_data({write_last,write_value,first_pixel}),
++        .w_data({write_last,write_value,first_pair}),
+         .w_credits(),.w_all_returned(),.r_clk(clk),.r_reset_n(!codec_rst),.r_valid(read_pixel),.r_ready(pixel_ready),
+         .r_data(pixel_token),.r_available()
+     );
+-    av1_dc_gop1080 #(.INPUT_BYTES(2)) encoder (
+-        .clk,.rst(codec_rst),.pixel_valid(active && read_pixel && !fault && !fault_codec),.pixel_ready(encoder_ready),.pixel(pixel_token[15:0]),
++    av1_dc_gop1080 #(.INPUT_BYTES(4)) encoder (
++        .clk,.rst(codec_rst),.pixel_valid(active && read_pixel && !fault && !fault_codec),.pixel_ready(encoder_ready),.pixel(pixel_token[31:0]),
+         .byte_valid(encoder_valid),.byte_ready(byte_ready && byte_valid),.byte_data(encoder_data),.byte_last(encoder_last),.error(encoder_error),
+         .recon_sb(9'd0),.recon_y(),.recon_u(),.recon_v()
+     );

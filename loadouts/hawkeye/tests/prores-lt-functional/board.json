@@ -1,0 +1,269 @@
+{
+  "scope": "Original Blackmagic camera packets into native board-top RTL with simulated PCIe and DDR",
+  "source_clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "source_packets": [
+    {
+      "bytes": 1722088,
+      "sha256": "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451"
+    },
+    {
+      "bytes": 1722116,
+      "sha256": "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5"
+    },
+    {
+      "bytes": 1722140,
+      "sha256": "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363"
+    },
+    {
+      "bytes": 1722096,
+      "sha256": "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6"
+    },
+    {
+      "bytes": 1722076,
+      "sha256": "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c"
+    },
+    {
+      "bytes": 1722028,
+      "sha256": "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    }
+  ],
+  "rtl_scaled_nv12_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+  "routes": {
+    "p1": {
+      "recipe": "prores-av1-1080p-native-write-range-v6",
+      "manifest_sha256": "a5f38a496fddfb2db9c1a80e0f099e687821a04a06fe79744534e31e2544d5b0",
+      "source_testbench_sha256": "2586b3903bb2847d46782defaa2be0ff3671555600c0416517b2fb7ff4c995ef",
+      "encoded_oracles": {
+        "frames": [
+          {
+            "frame": 0,
+            "bytes": 2523,
+            "sha256": "96ba5d7b4c9542847b23eb36e2b4c6a1e9c066c8c9130ae87ead24c6584e0a62"
+          },
+          {
+            "frame": 1,
+            "bytes": 2517,
+            "sha256": "7b751c1c70c35e0be9f69c1e90cb1c25b79e40ee7d1db63225ede00ec3d1ac29"
+          },
+          {
+            "frame": 2,
+            "bytes": 2512,
+            "sha256": "7d938f8776f8b24bba8b2d06f18c9900c019369d3695a72bd2bd4bef87004a07"
+          },
+          {
+            "frame": 3,
+            "bytes": 2532,
+            "sha256": "64019297ba194325a3256693b2c06067d96fdddf9352b765e2b0cebaf19f52b6"
+          },
+          {
+            "frame": 4,
+            "bytes": 2529,
+            "sha256": "f40a39060430cb2ab7196dd99ac4ef4e1183bf9a3afadd94dd8f88d14428f260"
+          },
+          {
+            "frame": 5,
+            "bytes": 2526,
+            "sha256": "c3b7c91f3311ee463415e493e04d0e3f86fdbead0dc0196fc13763042675e87f"
+          }
+        ],
+        "decoded_i420_sha256": "c2687b545495b15ba8d0fbbdf4a0f3b3a8395ae3c198dd1dcd98de317bea2ca7",
+        "elementary_sha256": "e11b1e32b2e572716aa447851a1cb17c599d8ce277cb949fd1093a8de3d083f6"
+      },
+      "proof": {
+        "scope": "native board-top RTL simulation with modeled PCIe and DDR, only original UHD ProRes LT packets submitted",
+        "physical_hardware": false,
+        "route": "p1",
+        "base_id": "9415647db451a29198114993ef3ace045db24ff429e7e00c9d2ac1a9aa758dab",
+        "frames": 6,
+        "distinct_source_pictures": 6,
+        "release_hz": 32,
+        "stock_decoder_i420_sha256": {
+          "libdav1d": "c2687b545495b15ba8d0fbbdf4a0f3b3a8395ae3c198dd1dcd98de317bea2ca7",
+          "libaom-av1": "c2687b545495b15ba8d0fbbdf4a0f3b3a8395ae3c198dd1dcd98de317bea2ca7"
+        },
+        "model_testbench_sha256": "cd02479ab40129aa7088d3c25a21c071c8e3eeca49ad9e7daa12a6d0b2b6957e",
+        "capture_sha256": "e11b1e32b2e572716aa447851a1cb17c599d8ce277cb949fd1093a8de3d083f6",
+        "fps_first_to_last": 31.985634407166994,
+        "worst_release_to_host_ns": 28432996,
+        "misses_50ms": 0,
+        "release_and_completion_times_ns": [
+          [
+            1000592,
+            29363412
+          ],
+          [
+            32250592,
+            60210804
+          ],
+          [
+            63500592,
+            91891828
+          ],
+          [
+            94750592,
+            123102948
+          ],
+          [
+            126000592,
+            154398548
+          ],
+          [
+            157250592,
+            185683588
+          ]
+        ],
+        "original_packet_sha256": [
+          "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+          "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+          "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+          "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+          "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+          "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+        ],
+        "submitted_packet_sha256": [
+          "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+          "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+          "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+          "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+          "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+          "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+        ]
+      }
+    },
+    "p4": {
+      "recipe": "prores-hevc-1080p-native-duplex",
+      "manifest_sha256": "751bdc648399974b9b72498a26c3cfb695908e32c4f4dc21a8b20b6bb707961a",
+      "source_testbench_sha256": "be6cff6afd2c1dbded680e1ab88eca7f392efc9fc9869538de91eed722cafdf6",
+      "encoded_oracles": {
+        "frames": [
+          {
+            "frame": 0,
+            "bytes": 3149860,
+            "sha256": "b63d9e6585a79cdc86e040422f11e02566099745234b2fa0874a0f1b1ab19f8d"
+          },
+          {
+            "frame": 1,
+            "bytes": 3149860,
+            "sha256": "f3f55aed44f1c9c74470418fad41ed172127890d5960749ffb131cec3a362606"
+          },
+          {
+            "frame": 2,
+            "bytes": 3149860,
+            "sha256": "07e5075e79c8c74785aab091ca459d38a74d46c50b48fe957d61813608913745"
+          },
+          {
+            "frame": 3,
+            "bytes": 3149860,
+            "sha256": "1afdfd77e27e45cde06255df19367a6fc1c5030c2a311ea20e6b815154aefedc"
+          },
+          {
+            "frame": 4,
+            "bytes": 3149860,
+            "sha256": "b8e71fa0511c4c4fb4b3be7a38cb48033feb7adfa269f8b63ce0291ce047f846"
+          },
+          {
+            "frame": 5,
+            "bytes": 3149860,
+            "sha256": "327466164a3d1b7a5eda2b076d6a6b33553f3657fa6272a36750c12f52db6bce"
+          }
+        ],
+        "decoded_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+        "elementary_sha256": "d50df2959e8569144a336a6b9e8c99da740b3e9d7ce2fec9162694e8ebd62320"
+      },
+      "proof": {
+        "scope": "native board-top RTL simulation with modeled PCIe and DDR, only original UHD ProRes LT packets submitted",
+        "physical_hardware": false,
+        "route": "p4",
+        "base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+        "frames": 12,
+        "distinct_source_pictures": 6,
+        "release_hz": 32,
+        "stock_decoder_i420_sha256": {
+          "libde265": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d",
+          "ffmpeg": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d"
+        },
+        "model_testbench_sha256": "be6cff6afd2c1dbded680e1ab88eca7f392efc9fc9869538de91eed722cafdf6",
+        "capture_sha256": "cf6282edcc19e71fbf769102d86a8ccc3f2ec24a21e7b6912898cc8afa0db16e",
+        "fps_first_to_last": 31.993700847495685,
+        "worst_release_to_host_ns": 38578420,
+        "misses_50ms": 0,
+        "release_and_completion_times_ns": [
+          [
+            1000608,
+            39375348
+          ],
+          [
+            32250608,
+            70298868
+          ],
+          [
+            63500608,
+            101952740
+          ],
+          [
+            94750608,
+            133271860
+          ],
+          [
+            126000608,
+            164540292
+          ],
+          [
+            157250608,
+            195829028
+          ],
+          [
+            188500608,
+            227046788
+          ],
+          [
+            219750608,
+            257818180
+          ],
+          [
+            251000608,
+            289461860
+          ],
+          [
+            282250608,
+            320760724
+          ],
+          [
+            313500608,
+            352039284
+          ],
+          [
+            344750608,
+            383193028
+          ]
+        ],
+        "original_packet_sha256": [
+          "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+          "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+          "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+          "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+          "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+          "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+        ],
+        "submitted_packet_sha256": [
+          "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+          "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+          "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+          "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+          "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+          "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3",
+          "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+          "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+          "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+          "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+          "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+          "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+        ]
+      }
+    }
+  },
+  "oracle_generation": {
+    "common_manifest_sha256": "260fd5fd50cd993dc5c7c3423654847373fe852993097f7950577dd1da40b58d",
+    "av1_reference_testbench_sha256": "d3af49d37a3f5aa6c172063246d93fccbe2a73ec0cf2319537b454f4193ea935"
+  }
+}

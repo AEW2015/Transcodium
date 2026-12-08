@@ -1,0 +1,468 @@
+{
+  "native_au": 2,
+  "presentation_index": 1,
+  "source_pts": 1001,
+  "source_dts": 1001,
+  "source_time_base": [
+    1,
+    30000
+  ],
+  "physical_hardware": false,
+  "global_reset_between_vcl": false,
+  "full_i420_raster": true,
+  "native_vcls": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "required_au0_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "stock_i420_sha256": "1b20f0d1045371e14c8421ec59216b7ea4f10f1178a794c7a12b292c0a244f07",
+  "source_audit_sha256": "ebc87588289f2edc93a01b7ecc1c30412d172de5cabf9c297071b1ed6471b0cc",
+  "prior_first_vcl_rtl_sha256": "dcb533a59f6316fce7eac15973aca0e2ce9dc22046adf9f8bf67c9ae8e6b064f",
+  "compiled_sources_sha256": {
+    "sony_b_intra_tb.cpp": "087b9b1260a2b482ea9fa5d883b8aa6db056561f97883b17ee9d4de39de8e65a",
+    "lint.vlt": "a7f03c0186d46cc2534c79842f0766d90b93014ddf2966cc7558dadf1cd3293c",
+    "picture_raster.inc": "0930e24a8455b6ad8b0d7c7eb5be616d2fb68b58af975937ee31bb0b877f5e37",
+    "b_intra_case.inc": "71444ce4e08d887f0a41fc8f0f129918fb3168c335022edb1bdb679ae1405883",
+    "b_intra_predict.inc": "9b80715f595dca7cea7b9becd1b3473d2ff2ae8fa9da8d3d69af8a845c79206e",
+    "pb_b_intra_replay_top.sv": "2ed0403e9cdd88cf08ff03ae9cf820ab01456c6125a8a30f0b627d22e5829ea8",
+    "sony_b_intra_tb.sv": "d1c3f74b384a2bb5c4c1941e59bb54591db744405b128d3efb33316ae6a46027",
+    "avc_cabac_b_raster_tail.sv": "c499b9230febdf9a175b4a1f15942d1716819f647fa06f7ef1ffa4cb923dc449",
+    "avc_uhd_inter_transform8_reconstruct.sv": "5581054310399cf86af5c6ff8070d8e8551ce3f5cea51325c2bdd554077c03d4",
+    "avc_cabac_inter4_macroblock420.sv": "3e5e54cb8248583809bc40bb20c67cf7c5d66260ddf70db0f70fef309f3804eb",
+    "avc_uhd_inter_luma4_chunks.sv": "bf0dd87001950a1c8ab6bc2df20dfe4a3d5d6279f5d1e9ad98b37b7aa5022089",
+    "avc_uhd_p_raster_luma_flags.sv": "fdc86df179339713640d0717187f24ce53761dc0059b50237738d8f3067743e1",
+    "avc_cabac_inter_luma4.sv": "1dab168a44a02420e74885a6c48e15175e694aa79249777ff5b561ac641c53d8",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_uhd_inter_luma4_reconstruct.sv": "b37ff8c6d466cecfccdcfdf4b7d8f5f2e848af2b367ca26329f622e2552dbd39",
+    "avc_cabac_b_l1_intra_motion.sv": "a77028f0b154d5b6a3b7ba729cd89deae33e532c2049c7b942df8da5b4e67de3",
+    "avc_uhd_raster_pixel_edges.sv": "6597285afc9880f06e2417466cde0f424ede34928fdb8572aab98bd7dbd74753",
+    "avc_cabac_p_intra8_handoff.sv": "20e0c8b584f278d87b67773db584f40b021f0caab722f9b69b8618151fe2bc1e",
+    "avc_uhd_p_intra8_reconstruct.sv": "42049a3182e8f0effbbf654786e412cb6f28b9fe8329bf787b8b181db7b372fe",
+    "avc_uhd_p_raster_intra_modes.sv": "a784a9985ec8e5b6bf250d5be81c7ae203bd8869f1dfc53ffe11ada8cc01540e",
+    "avc_uhd_intra420_chroma_residual.sv": "22b0f150efd1af618e442c17e6d6fc84253f911c8d4cfa99b8739587a32167d1",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_b_dispatch_syntax_state.sv": "59a9685bb0a97e541ad3b3a0b02908fec8e10fea0bf0c2c0d62831f349ef9857",
+    "avc_uhd_inter_p_grid_predict.sv": "4d6039cd65ec80b79dbc7fc497a64acb8429aba3b26ee9bb125afa3d81966c99",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_cabac_inter_cbp_qp.sv": "07a4f5d0577704329ca54bfcfaef0973d54a85453ea1002ec9912049af3313de",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "observations": [
+        {
+          "native_au": 2,
+          "slice_number": 1,
+          "first_mb": 0,
+          "last_mb": 3839,
+          "gap_cycles": 0,
+          "macroblocks": 3840,
+          "stock_matched_i420_samples": 1474560,
+          "inter": {
+            "prediction_samples": 1473408,
+            "reconstruction_samples": 1473408,
+            "reference_fetches": 26236864,
+            "clamped_fetches": 216793,
+            "mvd_context_commits": 23439,
+            "tail_context_commits": 55374
+          },
+          "native_terminate_and_bytes": [
+            3839,
+            76642,
+            332,
+            333,
+            1,
+            9581
+          ],
+          "native_intra": [
+            {
+              "address": 291,
+              "samples": 384,
+              "residual_slots": 14,
+              "causal_input_samples": 75,
+              "committed_edge_samples": 64,
+              "west_edge_readback_samples": 32
+            },
+            {
+              "address": 531,
+              "samples": 384,
+              "residual_slots": 14,
+              "causal_input_samples": 75,
+              "committed_edge_samples": 64,
+              "west_edge_readback_samples": 32
+            },
+            {
+              "address": 1967,
+              "samples": 384,
+              "residual_slots": 14,
+              "causal_input_samples": 75,
+              "committed_edge_samples": 64,
+              "west_edge_readback_samples": 32
+            }
+          ],
+          "prior_intra_mode_history": [
+            [
+              531,
+              65,
+              34,
+              1
+            ]
+          ],
+          "intra_top_edges_reused": [
+            [
+              771,
+              531,
+              32
+            ],
+            [
+              2207,
+              1967,
+              32
+            ]
+          ],
+          "native_inter4_mb_count": 0,
+          "native_inter4_residual_slots": 0,
+          "vectors_sha256": {
+            "private-native-inter.txt": "b5fca6cbbc93bd64e3c47d2032495f5afeca2f6ae98bead08c39a11d4070db6d",
+            "private-intra-291.txt": "25ce8d829f7e684984786c82b24c8c327729eb97ea508f6d67038f62ce994bee",
+            "private-intra-531.txt": "bbc8827b0c278f3bb5e215b0b5f12d837981b0a7363be3ba3db4ba6f407be27e",
+            "private-intra-1967.txt": "6e217bb434bfef0b1ab45c50353c0fb9183e0462b7fdf4133e12908f274abba5"
+          },
+          "verilator_log_sha256": "327bc413cca372445bc8692123420e3073e7e21008bc94dbb796f9a11efee4a2",
+          "receipt_sha256": "4df58e58ac719db81c1d3b45ab0c5957d2b8e81f8e24579692bc3e68832570bf"
+        },
+        {
+          "native_au": 2,
+          "slice_number": 2,
+          "first_mb": 3840,
+          "last_mb": 7919,
+          "gap_cycles": 0,
+          "macroblocks": 4080,
+          "stock_matched_i420_samples": 1566720,
+          "inter": {
+            "prediction_samples": 1566336,
+            "reconstruction_samples": 1566336,
+            "reference_fetches": 29276032,
+            "clamped_fetches": 9928,
+            "mvd_context_commits": 19136,
+            "tail_context_commits": 52088
+          },
+          "native_terminate_and_bytes": [
+            7919,
+            67483,
+            310,
+            311,
+            1,
+            8436
+          ],
+          "native_intra": [
+            {
+              "address": 4383,
+              "samples": 384,
+              "residual_slots": 14,
+              "causal_input_samples": 75,
+              "committed_edge_samples": 64,
+              "west_edge_readback_samples": 32
+            }
+          ],
+          "prior_intra_mode_history": [],
+          "intra_top_edges_reused": [
+            [
+              4623,
+              4383,
+              32
+            ]
+          ],
+          "native_inter4_mb_count": 0,
+          "native_inter4_residual_slots": 0,
+          "vectors_sha256": {
+            "private-native-inter.txt": "1238249797978c698fdd751d8231cd326b9809d6f76cd89fe0ecac4f24dc2d5a",
+            "private-intra-4383.txt": "8391d7df7323cb3da6f794a44742ede341c45b4203c5437b27ba01b46d3247d4"
+          },
+          "verilator_log_sha256": "da0310aa03e17719abb81b045b8a454c63746bf26ada76a49b879bd98c402f8f",
+          "receipt_sha256": "9578febc0e77c284ea15ecf35f745f85b68ce1a5ed332e57c5e40098d69849e8"
+        },
+        {
+          "native_au": 2,
+          "slice_number": 3,
+          "first_mb": 7920,
+          "last_mb": 11999,
+          "gap_cycles": 0,
+          "macroblocks": 4080,
+          "stock_matched_i420_samples": 1566720,
+          "inter": {
+            "prediction_samples": 1566720,
+            "reconstruction_samples": 1566720,
+            "reference_fetches": 28247968,
+            "clamped_fetches": 10224,
+            "mvd_context_commits": 23289,
+            "tail_context_commits": 67874
+          },
+          "native_terminate_and_bytes": [
+            11999,
+            87247,
+            324,
+            325,
+            1,
+            10906
+          ],
+          "native_intra": [],
+          "prior_intra_mode_history": [],
+          "intra_top_edges_reused": [],
+          "native_inter4_mb_count": 8,
+          "native_inter4_residual_slots": 208,
+          "vectors_sha256": {
+            "private-native-inter.txt": "824b50a159c593b85b10b9a650cede59d3e762b7bef26ff02eb8d8ed22651728"
+          },
+          "verilator_log_sha256": "3387b6ea047dea5ef0590da51f7e8e9a591fff7b1a006e9b610d741bce7cd623",
+          "receipt_sha256": "ee79dd7725b5cf977e637b74ce27e4eed1fa1b2a37465c517b86c8cf750af382"
+        },
+        {
+          "native_au": 2,
+          "slice_number": 4,
+          "first_mb": 12000,
+          "last_mb": 16079,
+          "gap_cycles": 0,
+          "macroblocks": 4080,
+          "stock_matched_i420_samples": 1566720,
+          "inter": {
+            "prediction_samples": 1566336,
+            "reconstruction_samples": 1566336,
+            "reference_fetches": 25288448,
+            "clamped_fetches": 17440,
+            "mvd_context_commits": 22908,
+            "tail_context_commits": 81995
+          },
+          "native_terminate_and_bytes": [
+            16079,
+            106494,
+            355,
+            356,
+            1,
+            13312
+          ],
+          "native_intra": [
+            {
+              "address": 13459,
+              "samples": 384,
+              "residual_slots": 14,
+              "causal_input_samples": 75,
+              "committed_edge_samples": 64,
+              "west_edge_readback_samples": 32
+            }
+          ],
+          "prior_intra_mode_history": [],
+          "intra_top_edges_reused": [
+            [
+              13699,
+              13459,
+              32
+            ]
+          ],
+          "native_inter4_mb_count": 177,
+          "native_inter4_residual_slots": 4602,
+          "vectors_sha256": {
+            "private-native-inter.txt": "7a251775d236aaef649dc2b1c17d8443514dce431e5e3faefadeede192af8bc2",
+            "private-intra-13459.txt": "1391686757d621b3065302087eb4b04553568c9cea3b7dd2412b8079b45eca01"
+          },
+          "verilator_log_sha256": "01792d3d8979e2da21609cc5b354a20f26457be2adc2d7615434997799999557",
+          "receipt_sha256": "d5652f7d334e3d0d921202db6eb39e01ca7e2dff42e5729e45047cf9768c3484"
+        },
+        {
+          "native_au": 2,
+          "slice_number": 5,
+          "first_mb": 16080,
+          "last_mb": 20159,
+          "gap_cycles": 0,
+          "macroblocks": 4080,
+          "stock_matched_i420_samples": 1566720,
+          "inter": {
+            "prediction_samples": 1566336,
+            "reconstruction_samples": 1566336,
+            "reference_fetches": 22285120,
+            "clamped_fetches": 15440,
+            "mvd_context_commits": 19845,
+            "tail_context_commits": 74378
+          },
+          "native_terminate_and_bytes": [
+            20159,
+            96993,
+            446,
+            447,
+            1,
+            12125
+          ],
+          "native_intra": [
+            {
+              "address": 16321,
+              "samples": 384,
+              "residual_slots": 14,
+              "causal_input_samples": 75,
+              "committed_edge_samples": 64,
+              "west_edge_readback_samples": 32
+            }
+          ],
+          "prior_intra_mode_history": [],
+          "intra_top_edges_reused": [
+            [
+              16561,
+              16321,
+              32
+            ]
+          ],
+          "native_inter4_mb_count": 182,
+          "native_inter4_residual_slots": 4732,
+          "vectors_sha256": {
+            "private-native-inter.txt": "f45df8184096e41825167d51c3ae71379e943a8dc1d995150e0acc2e2d4cba3f",
+            "private-intra-16321.txt": "c81b499eebfe3628d887b4d5a41417c1550f89eb00534a4c0afd9b8e74f5bb20"
+          },
+          "verilator_log_sha256": "d7431dee53919ae444bddd6d21fd706f598c71ccff4c7ab6b40fa8f2cf775661",
+          "receipt_sha256": "3417d6b7b962bc60047651123e3e12090b701258787c08f7de861197d560eaa8"
+        },
+        {
+          "native_au": 2,
+          "slice_number": 6,
+          "first_mb": 20160,
+          "last_mb": 24239,
+          "gap_cycles": 0,
+          "macroblocks": 4080,
+          "stock_matched_i420_samples": 1566720,
+          "inter": {
+            "prediction_samples": 1566720,
+            "reconstruction_samples": 1566720,
+            "reference_fetches": 25712256,
+            "clamped_fetches": 10432,
+            "mvd_context_commits": 14815,
+            "tail_context_commits": 40821
+          },
+          "native_terminate_and_bytes": [
+            24239,
+            56854,
+            354,
+            355,
+            1,
+            7107
+          ],
+          "native_intra": [],
+          "prior_intra_mode_history": [],
+          "intra_top_edges_reused": [],
+          "native_inter4_mb_count": 38,
+          "native_inter4_residual_slots": 988,
+          "vectors_sha256": {
+            "private-native-inter.txt": "c01404f64175d06da2c1d3efbff787bca534b34a7786f986533586edb59647f6"
+          },
+          "verilator_log_sha256": "7817a4d3c45d81c508438ba8958877eb9f484728a48c7646ad57f02c5a5661bf",
+          "receipt_sha256": "67e1bd0cdc179cdc814d170f84e037a278c34c1cdb87112b2ba17d978d537faa"
+        },
+        {
+          "native_au": 2,
+          "slice_number": 7,
+          "first_mb": 24240,
+          "last_mb": 28319,
+          "gap_cycles": 0,
+          "macroblocks": 4080,
+          "stock_matched_i420_samples": 1566720,
+          "inter": {
+            "prediction_samples": 1566720,
+            "reconstruction_samples": 1566720,
+            "reference_fetches": 29094208,
+            "clamped_fetches": 18880,
+            "mvd_context_commits": 11072,
+            "tail_context_commits": 52026
+          },
+          "native_terminate_and_bytes": [
+            28319,
+            64835,
+            254,
+            255,
+            1,
+            8105
+          ],
+          "native_intra": [],
+          "prior_intra_mode_history": [],
+          "intra_top_edges_reused": [],
+          "native_inter4_mb_count": 11,
+          "native_inter4_residual_slots": 286,
+          "vectors_sha256": {
+            "private-native-inter.txt": "ce1c3c7077e86a3cafca731bf6bf5e115957b8e6105f8570b7b8cddc45f1eb0f"
+          },
+          "verilator_log_sha256": "ad82e1db24486d147f3a6f2e1970b948a226ee1dc4c8b9238956f0a22db0cfa8",
+          "receipt_sha256": "d07b9d76fc186054b6f7ffc805099702a0e45a82077030eed638dc7ed0327072"
+        },
+        {
+          "native_au": 2,
+          "slice_number": 8,
+          "first_mb": 28320,
+          "last_mb": 32399,
+          "gap_cycles": 0,
+          "macroblocks": 4080,
+          "stock_matched_i420_samples": 1566720,
+          "inter": {
+            "prediction_samples": 1566720,
+            "reconstruction_samples": 1566720,
+            "reference_fetches": 26770944,
+            "clamped_fetches": 14528,
+            "mvd_context_commits": 6668,
+            "tail_context_commits": 47543
+          },
+          "native_terminate_and_bytes": [
+            32399,
+            54712,
+            418,
+            419,
+            1,
+            6839
+          ],
+          "native_intra": [],
+          "prior_intra_mode_history": [],
+          "intra_top_edges_reused": [],
+          "native_inter4_mb_count": 0,
+          "native_inter4_residual_slots": 0,
+          "vectors_sha256": {
+            "private-native-inter.txt": "5bd2f0920c073f15a5ddb4de004fc11944c8ccf5a6d3071c750619d0ce9660fd"
+          },
+          "verilator_log_sha256": "41c9d65ca6b27c5b727273afd059d5580fe54e2a73ad6aa379aa705aaeaa4f9c",
+          "receipt_sha256": "5df2254357827f37a93f342db98a650019bc2b7ca4d4ad8a9e4c9d3c52a35d70"
+        }
+      ],
+      "verilator_log_sha256": "8d7be96d983e436bf6135ad7ab0fa5488865016eefa14d390cef2404e9fccd83",
+      "assembled_i420_sha256": "1b20f0d1045371e14c8421ec59216b7ea4f10f1178a794c7a12b292c0a244f07",
+      "assembled_planes_sha256": [
+        "160a28009af1d9ba5d3e33e29170a3db81c3993a971e125a6acea5a7255293ca",
+        "d82d1e59232cf8e0eedaa54f2c1e2af374ce843a4b78b387484d4c3be4dbd616",
+        "b8a2f584fc05fde8fa74f84b575306aab28a07326afe02c8017a7cfaf0aba6ee"
+      ],
+      "stock_matched_i420_samples": 12441600
+    }
+  ]
+}

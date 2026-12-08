@@ -1,0 +1,80 @@
+{
+  "scope": "Exact Blackmagic ProRes LT to HEVC combined P4 routed named timing audit across four corners",
+  "base_id": "6994b4ae8414fadcac65cc9b463112ec001d8a3c880e38deb0fee3a63ef08eb4",
+  "device": "10AX048E4F29E3SG",
+  "hardware_run": false,
+  "routed_timing_pass": false,
+  "named_timing_pass": false,
+  "sof_sha256": "ff814f26e1cd5d0e69f5396ebfc5d8066d05bad3427afd9bb98208698fdd1800",
+  "routed_summary_sha256": "ec864d32fd66a5df97a7e85b537b01fa96fb4f6321501264ae4ef2de3e9a73cb",
+  "bound_audit_sha256": "e73c158a213d8809212442810fde1dc89a1cc84d066196b71f7103a8f814c556",
+  "named_group_corner_checks": 48,
+  "worst_named_path_by_group": {
+    "bank-a-read-address": {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "9f8842d6fe74ae2deda1baf075f1aa465919e52b8be4d071cdc8698003eed876",
+      "endpoint_count": "69",
+      "group": "bank-a-read-address",
+      "report": "bank-a-read-address-0-setup.rpt",
+      "slack_ns": -0.358,
+      "source": "ddr|a_read_buffer|head[256]",
+      "target": "ddr|a_address_buffer|head[55]"
+    },
+    "bank-a-read-return": {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "9a373904aaa34d0a9f51839bc71e9217dd50209824af56a2c1dc53a460a806f6",
+      "endpoint_count": "566",
+      "group": "bank-a-read-return",
+      "report": "bank-a-read-return-0-setup.rpt",
+      "slack_ns": -0.622,
+      "source": "ddr|a_read_buffer|spare[256]",
+      "target": "payload_dma|banks[0].arbitration|base_read_return|spare[155]"
+    },
+    "codec-egress": {
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "detail_sha256": "db0aee1ce6deba6ca640eff913b52942cfd279233ac6622eab39360b2cd463f6",
+      "endpoint_count": "6",
+      "group": "codec-egress",
+      "report": "codec-egress-3-hold.rpt",
+      "slack_ns": 0.023,
+      "source": "codec_region|codec|stage|writer|pending_b[2]",
+      "target": "codec_region|codec|stage|writer|pending_b[2]"
+    },
+    "native-c2h-bank-a": {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "03e879d665a29da1cfcc0020cea3f61dadaab6466e936d73f44b4e3c3532cf07",
+      "endpoint_count": "5",
+      "group": "native-c2h-bank-a",
+      "report": "native-c2h-bank-a-0-setup.rpt",
+      "slack_ns": -1.106,
+      "source": "ddr|a_read_buffer|head[256]",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|mem_remaining[1]~DUPLICATE"
+    },
+    "native-c2h-core": {
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "detail_sha256": "7847c927974ae8d08bdfa3c48a59aba4e6ded8990b2fbbf12a88bb64fc039142",
+      "endpoint_count": "7",
+      "group": "native-c2h-core",
+      "report": "native-c2h-core-3-hold.rpt",
+      "slack_ns": 0.019,
+      "source": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[2]",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[2]~DUPLICATE"
+    },
+    "native-h2c-packet-halves": {
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "detail_sha256": "2d7a5ac4730712e84515385fbc55678482381d3cde0b13e7996a9c9c51e80cab",
+      "endpoint_count": "7",
+      "group": "native-h2c-packet-halves",
+      "report": "native-h2c-packet-halves-3-hold.rpt",
+      "slack_ns": 0.083,
+      "source": "payload_dma|bulk_upload|upload|packet_halves[0]",
+      "target": "payload_dma|bulk_upload|upload|packet_halves[0]"
+    }
+  }
+}

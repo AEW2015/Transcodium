@@ -1,0 +1,376 @@
+{
+  "assembler_report_sha256": "7f66d01260854910ee9836f27f638fca25da7cc7dfc9eee6c45518179d4f4a34",
+  "base_id": "90f5424e9dee64f364fb54e2a73f854f2cda682ff72408bb04080912c2f2b616",
+  "codec_cdc_bindings": 30,
+  "compile": {
+    "endedAt": "2026-12-07T18:29:29.333Z",
+    "exitCode": 0,
+    "jobId": "8c7cef07-24ee-4dfc-ae7f-4d71a1be7dff",
+    "projectName": "hawkeye_prores_av1_fit",
+    "startedAt": "2026-12-07T17:41:17.287Z",
+    "status": "completed"
+  },
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "0f5bd17e7ce39362afaf90c2306263f45551838e50d4d7c64d0aaa7637edd69e",
+  "hardware_run": false,
+  "missing_cdc_bindings": [],
+  "named_clock_period_ns": 5.0,
+  "named_row_paths": {
+    "emit-bank-to-capture": {
+      "hold": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "latch_count": "512",
+          "launch_count": "2",
+          "report": "emit-bank-to-capture-Fast_900mV_0C_Model-hold.rpt",
+          "scope": "emit-bank-to-capture",
+          "slack_ns": "0.852",
+          "source": "codec_region|codec|stage|source|reader|emit_bank~DUPLICATE",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|reader|row_bottom[208]"
+        }
+      },
+      "setup": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "latch_count": "512",
+          "launch_count": "2",
+          "report": "emit-bank-to-capture-Slow_900mV_100C_Model-setup.rpt",
+          "scope": "emit-bank-to-capture",
+          "slack_ns": "-2.640",
+          "source": "codec_region|codec|stage|source|reader|emit_bank~DUPLICATE",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|reader|row_bottom[106]"
+        }
+      }
+    },
+    "line-store-to-capture": {
+      "hold": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "latch_count": "512",
+          "launch_count": "49152",
+          "report": "line-store-to-capture-Fast_900mV_0C_Model-hold.rpt",
+          "scope": "line-store-to-capture",
+          "slack_ns": "0.462",
+          "source": "codec_region|codec|stage|source|reader|lines[0][79][127]",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|reader|row_top[127]"
+        }
+      },
+      "setup": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "latch_count": "512",
+          "launch_count": "49152",
+          "report": "line-store-to-capture-Slow_900mV_100C_Model-setup.rpt",
+          "scope": "line-store-to-capture",
+          "slack_ns": "-1.792",
+          "source": "codec_region|codec|stage|source|reader|lines[1][63][18]",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|reader|row_top[18]"
+        }
+      }
+    },
+    "position-to-capture": {
+      "hold": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "latch_count": "512",
+          "launch_count": "12",
+          "report": "position-to-capture-Fast_900mV_0C_Model-hold.rpt",
+          "scope": "position-to-capture",
+          "slack_ns": "0.161",
+          "source": "codec_region|codec|stage|source|reader|sample_index[6]~DUPLICATE",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|reader|row_top[78]"
+        }
+      },
+      "setup": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "latch_count": "512",
+          "launch_count": "12",
+          "report": "position-to-capture-Slow_900mV_100C_Model-setup.rpt",
+          "scope": "position-to-capture",
+          "slack_ns": "-2.503",
+          "source": "codec_region|codec|stage|source|reader|sample_index[8]",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|reader|row_bottom[122]"
+        }
+      }
+    },
+    "row-data-to-pixel-fifo": {
+      "hold": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "latch_count": "66",
+          "launch_count": "512",
+          "report": "row-data-to-pixel-fifo-Fast_900mV_0C_Model-hold.rpt",
+          "scope": "row-data-to-pixel-fifo",
+          "slack_ns": "1.316",
+          "source": "codec_region|codec|stage|source|reader|row_bottom[181]",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|pixels|memory_rtl_0|auto_generated|ram_block1a28~reg0"
+        }
+      },
+      "setup": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "latch_count": "66",
+          "launch_count": "512",
+          "report": "row-data-to-pixel-fifo-Slow_900mV_100C_Model-setup.rpt",
+          "scope": "row-data-to-pixel-fifo",
+          "slack_ns": "-2.468",
+          "source": "codec_region|codec|stage|source|reader|row_top[180]",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|pixels|memory_rtl_0|auto_generated|ram_block1a31~reg0"
+        }
+      }
+    },
+    "row-lane-to-pixel-fifo": {
+      "hold": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "latch_count": "66",
+          "launch_count": "4",
+          "report": "row-lane-to-pixel-fifo-Fast_900mV_0C_Model-hold.rpt",
+          "scope": "row-lane-to-pixel-fifo",
+          "slack_ns": "1.630",
+          "source": "codec_region|codec|stage|source|reader|row_lane[3]",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|pixels|memory_rtl_0|auto_generated|ram_block1a23~reg0"
+        }
+      },
+      "setup": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "latch_count": "66",
+          "launch_count": "4",
+          "report": "row-lane-to-pixel-fifo-Slow_900mV_100C_Model-setup.rpt",
+          "scope": "row-lane-to-pixel-fifo",
+          "slack_ns": "-2.875",
+          "source": "codec_region|codec|stage|source|reader|row_lane[3]~DUPLICATE",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|pixels|memory_rtl_0|auto_generated|ram_block1a31~reg0"
+        }
+      }
+    },
+    "row-meta-to-fifo-control": {
+      "hold": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "latch_count": "18",
+          "launch_count": "2",
+          "report": "row-meta-to-fifo-control-Fast_900mV_0C_Model-hold.rpt",
+          "scope": "row-meta-to-fifo-control",
+          "slack_ns": "1.795",
+          "source": "codec_region|codec|stage|source|reader|row_valid",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|pixels|w_binary[0]"
+        }
+      },
+      "setup": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "latch_count": "18",
+          "launch_count": "2",
+          "report": "row-meta-to-fifo-control-Slow_900mV_100C_Model-setup.rpt",
+          "scope": "row-meta-to-fifo-control",
+          "slack_ns": "-0.713",
+          "source": "codec_region|codec|stage|source|reader|row_valid",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|pixels|w_gray[3]"
+        }
+      }
+    },
+    "row-meta-to-pixel-fifo": {
+      "hold": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "hold",
+          "corner": "Fast 900mV 0C Model",
+          "latch_count": "66",
+          "launch_count": "2",
+          "report": "row-meta-to-pixel-fifo-Fast_900mV_0C_Model-hold.rpt",
+          "scope": "row-meta-to-pixel-fifo",
+          "slack_ns": "1.896",
+          "source": "codec_region|codec|stage|source|reader|row_frame_last",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|pixels|memory_rtl_0|auto_generated|ram_block1a32~reg0"
+        }
+      },
+      "setup": {
+        "covered_corners": 4,
+        "unbound_corners": [],
+        "worst_routed_path": {
+          "check": "setup",
+          "corner": "Slow 900mV 100C Model",
+          "latch_count": "66",
+          "launch_count": "2",
+          "report": "row-meta-to-pixel-fifo-Slow_900mV_100C_Model-setup.rpt",
+          "scope": "row-meta-to-pixel-fifo",
+          "slack_ns": "-0.075",
+          "source": "codec_region|codec|stage|source|reader|row_valid",
+          "status": "measured",
+          "target": "codec_region|codec|stage|source|pixels|memory_rtl_0|auto_generated|ram_block1a32~reg0"
+        }
+      }
+    }
+  },
+  "named_row_paths_sha256": "5f5c37ec58894ededa2d9cc773966034d6b5b9bc79047d52c007d9fc6a16298e",
+  "named_timing_path_count": 56,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -3.365,
+        "tns_ns": -128799.289
+      },
+      {
+        "clock": "ddr|bank_b_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -1.299,
+        "tns_ns": -1857.393
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.807,
+        "tns_ns": -183.383
+      },
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.491,
+        "tns_ns": -3.082
+      }
+    ]
+  },
+  "payload_cdc_bindings": 20,
+  "preparation_sha256": "133535f193668d652cdeb9849c78f1ac44127ddb99b40bf5a21da81ddc981a22",
+  "resources": {
+    "alms": 44508,
+    "dsp_blocks": 2,
+    "m20ks": 192,
+    "registers": 83486
+  },
+  "routed_timing_pass": false,
+  "scope": "native Arria 10 routed image and timing summary",
+  "sof_sha256": "cb230c019e3ee718501112cd385968adf7d7b445023f6d6bfa68ff15c4c20514",
+  "source_full_audit_sha256": "e6f3dbdc640189b37f821525c8bb1ad3f234ac43b2a535f57687499303746116",
+  "sta_report_sha256": "9df637dc4bb4a34d5d187e18ba30df5745152ac0a8de63a88d95baa9262faedf",
+  "sta_summary_sha256": "4cdef0c53308986c6f1262ddd7ec0636ae2429aa999a5e99a9d07f598f170172",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "altera_reserved_tck",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.016,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.382,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_usr_clk",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.154,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -3.365,
+      "tns_ns": -128799.289
+    }
+  },
+  "worst_setup_cones": [
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -3.365,
+      "source": "payload_dma|banks[0].arbitration|read_head[0][0]",
+      "sta_report_line": 155169,
+      "target": "codec_region|codec|stage|source|reader|lines[0][92][234]",
+      "tns_ns": -128799.289
+    },
+    {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -1.299,
+      "source": "payload_dma|banks[1].arbitration|read_head[1][0]",
+      "sta_report_line": 156692,
+      "target": "payload_dma|bulk_download|crossing[1].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a141~reg0",
+      "tns_ns": -1857.393
+    },
+    {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.807,
+      "source": "payload_dma|bulk_download|crossing[1].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a1~reg1",
+      "sta_report_line": 158065,
+      "target": "payload_dma|bulk_download|download|payload_buffer_rtl~327",
+      "tns_ns": -183.383
+    },
+    {
+      "clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.491,
+      "source": "codec_region|codec|stage|source|source|core|encode|codec_and_surfaces|codec|decoder|decoder|mult_17~DATAOUTA0~reg0",
+      "sta_report_line": 159078,
+      "target": "codec_region|codec|stage|source|source|core|encode|codec_and_surfaces|codec|decoder|decoder|contexts[17][3]",
+      "tns_ns": -3.082
+    }
+  ]
+}

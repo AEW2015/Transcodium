@@ -1,0 +1,71 @@
+{
+  "scope": "Full-raster source request and sample equivalence with per-tile backpressure",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "control_base_id": "b85a2c5f4b87ad20d4645ff92b0f744fe36469adae2ba1bfd943ebbec3162499",
+  "candidate_base_id": "d7a3a319a665d4f9bf14e1f5b7f32efe126174db406b7f2fbcf1c3e0e969a9eb",
+  "preparation_sha256": {
+    "fit-project": "4dc85cf944d546cb8cf1ca0f7e369242f595c7945a921eceb8e57d1e5961e4f9",
+    "model-project": "e530e79fca832fd5b72db1a4ddcf55504c8222c9e8dead46f6742b02e37e1fce"
+  },
+  "updated_sources_sha256": {
+    "codec-rtl/p1-stripe/av1_camera_nv12_source.sv": "f6de4a5860e980619b590608e086506adfd315c2e7093590d83aafc5f2204db2",
+    "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv": "2beff54e3a53d9f7f200184cffc68d2caccd2ce87064565c3d185d5430fc30f2",
+    "codec-rtl/p1-stripe/av1_camera_buffered_packet.sv": "8fc4d3ff9919a3cdfe34db6a93c76981d0fed67ed6f6524a92afab08788e0df4",
+    "codec-rtl/p1-stripe/av1_camera_stripe_packet.sv": "c81463c1ae9c9a9dc534ba21bc0bd98c4fc8774af0fd03e0d8dffc231b5c19a7"
+  },
+  "testbench_sha256": "3c58f53b9b0c3b3354a3e5b763d63acfc14ace13241897d91bd25e3e44d8afa4",
+  "resident_stripe_classifications_per_request": 17,
+  "bottom_padding_address_equivalent": true,
+  "identical_handshake_and_returned_samples": true,
+  "valid_tile_word_requests": 522240,
+  "tiles": [
+    {
+      "tile": 0,
+      "requests": 261120,
+      "held_cycles": 261445,
+      "luma": 261120,
+      "cb": 65280,
+      "cr": 65280
+    },
+    {
+      "tile": 1,
+      "requests": 261120,
+      "held_cycles": 261235,
+      "luma": 261120,
+      "cb": 65280,
+      "cr": 65280
+    }
+  ],
+  "source_unit_result_sha256": "aa68c92a3b7591a3fe9b52f0eb5dc0d6965d72b97ea6f4cb8e92c03bee5d2430",
+  "changed_direct_files": {
+    "fit-project": [
+      "hawkeye_prores_av1_fit.sv",
+      "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv",
+      "codec-rtl/p1-stripe/av1_camera_buffered_packet.sv",
+      "codec-rtl/p1-stripe/av1_camera_nv12_source.sv",
+      "codec-rtl/p1-stripe/av1_camera_stripe_packet.sv"
+    ],
+    "model-project": [
+      "hawkeye_prores_av1_fit.sv",
+      "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv",
+      "codec-rtl/p1-stripe/av1_camera_buffered_packet.sv",
+      "codec-rtl/p1-stripe/av1_camera_nv12_source.sv",
+      "codec-rtl/p1-stripe/av1_camera_stripe_packet.sv"
+    ]
+  },
+  "exact_sixty_board_elaboration": {
+    "passed": true,
+    "frames": 60,
+    "model_testbench_sha256": "630b6ee735fbbc76958b83a8c5ca5d7a54ea39ba0ec7819b0b15b7846602cf3d",
+    "campaign_oracle_sha256": "348551b6aa0b34c2d26fd10b4342db40545c2f050bf7141e4f2395cc99803b39",
+    "model_proof_sha256": "6c877f88ae650a4339018fb5ffcd2049d7fdb117e8b000a02e145d5395161f63"
+  },
+  "inherited_native_transport": {
+    "h2c_request_bytes": 256,
+    "c2h_packet_capacity_bytes": 131072,
+    "c2h_read_only_caps": "0x00800003",
+    "linux_sources_equal": true,
+    "firmware_equal": true
+  }
+}

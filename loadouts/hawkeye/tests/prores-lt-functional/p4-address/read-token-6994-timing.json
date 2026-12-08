@@ -1,0 +1,42 @@
+{
+  "scope": "P4 original Bank A read ID path evidence, pre-upload-issue and pre-read-token",
+  "base_id": "6994b4ae8414fadcac65cc9b463112ec001d8a3c880e38deb0fee3a63ef08eb4",
+  "sof_sha256": "ff814f26e1cd5d0e69f5396ebfc5d8066d05bad3427afd9bb98208698fdd1800",
+  "bound_audit_sha256": "e73c158a213d8809212442810fde1dc89a1cc84d066196b71f7103a8f814c556",
+  "named_timing_pass": false,
+  "paths": [
+    {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "9f8842d6fe74ae2deda1baf075f1aa465919e52b8be4d071cdc8698003eed876",
+      "endpoint_count": "69",
+      "group": "bank-a-read-address",
+      "report": "bank-a-read-address-0-setup.rpt",
+      "slack_ns": "-0.358",
+      "source": "ddr|a_read_buffer|head[256]",
+      "target": "ddr|a_address_buffer|head[55]"
+    },
+    {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "9a373904aaa34d0a9f51839bc71e9217dd50209824af56a2c1dc53a460a806f6",
+      "endpoint_count": "566",
+      "group": "bank-a-read-return",
+      "report": "bank-a-read-return-0-setup.rpt",
+      "slack_ns": "-0.622",
+      "source": "ddr|a_read_buffer|spare[256]",
+      "target": "payload_dma|banks[0].arbitration|base_read_return|spare[155]"
+    },
+    {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "03e879d665a29da1cfcc0020cea3f61dadaab6466e936d73f44b4e3c3532cf07",
+      "endpoint_count": "5",
+      "group": "native-c2h-bank-a",
+      "report": "native-c2h-bank-a-0-setup.rpt",
+      "slack_ns": "-1.106",
+      "source": "ddr|a_read_buffer|head[256]",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|mem_remaining[1]~DUPLICATE"
+    }
+  ]
+}

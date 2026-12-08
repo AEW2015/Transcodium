@@ -1,0 +1,168 @@
+{
+  "native_au": 2,
+  "source_index_sha256": "91e3a25c766c41cf5600bc8c62512a188cb96cada80628df1d6c55689da9944c",
+  "sealed_au1_taps_sha256": "adbfd5fcf684101e7310c3f7001fc766266ea8fd88642912fb48ce62f07aae33",
+  "source_taps_sha256": {
+    "h264_cabac.c": "d57c51aeb03cd63d374ed5dc42e92f234a746c07c6f74f81cf291891de68447a",
+    "h264_mb_template.c": "dca5b74e2e56982bcd410eed16909cb098ad4037e1696c8f504dd37b3da150b2",
+    "h264_slice.c": "b109d4837d26a65c24ddd7682b4ad8132f45ed4f161a3e600f65ff5e529bf3a4",
+    "h264_direct.c": "1a5b7f9b72f7a66cdcc67b46f541b2884d810005c2c549054a58336e36352422"
+  },
+  "detailed_rows_sha256": "7e2ad2e50c4d63d93dbf8406cf10903e16078b2cbd7ba1f481fe4ca027c163c0",
+  "normalized_trace_sha256": "784a1afef9a5c81cb3ced52eeed1c6832a4d749e942de40452a8009b8c31ce36",
+  "stock_reconstructed_macroblocks_checked": 292,
+  "event_counts": {
+    "HAWKEYE_B_INTRA": 6,
+    "HAWKEYE_B_NEXT_GRID": 4656,
+    "HAWKEYE_B_NEXT_MB": 292,
+    "HAWKEYE_B_RASTER_DIRECT": 1168,
+    "HAWKEYE_B_RASTER_SLICE": 292,
+    "HAWKEYE_NEXT_CABAC": 2252,
+    "HAWKEYE_NEXT_LEVEL": 882,
+    "HAWKEYE_NEXT_MVD": 159,
+    "HAWKEYE_NEXT_MVD_CONTEXT": 1957,
+    "HAWKEYE_NEXT_PRED": 876,
+    "HAWKEYE_NEXT_RECON": 876
+  },
+  "native_slice_start": 0,
+  "supported_inter_prefix_macroblocks": 291,
+  "inter4_addresses": [],
+  "first_transition": {
+    "address": 291,
+    "reasons": [
+      "intra_8x8_handoff"
+    ],
+    "coded_block_pattern": 37,
+    "qp": 21,
+    "transform_8x8": 1,
+    "cabac": {
+      "skip": [
+        8053,
+        445,
+        354,
+        0,
+        26,
+        35,
+        0
+      ],
+      "type": [
+        8069,
+        432,
+        343,
+        0,
+        0,
+        0
+      ],
+      "mvd": [
+        8079,
+        256,
+        244,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cbp": [
+        8085,
+        304,
+        302,
+        37
+      ],
+      "tx": [
+        8085,
+        304,
+        302,
+        1
+      ],
+      "qp": [
+        8089,
+        488,
+        470,
+        21,
+        1
+      ],
+      "residual": [
+        8119,
+        261,
+        148,
+        21
+      ],
+      "terminate": [
+        8119,
+        259,
+        148,
+        0
+      ]
+    },
+    "intra_modes": [
+      {
+        "stage": "transform",
+        "values": [
+          8069,
+          424,
+          343,
+          1,
+          65535,
+          65535,
+          65535,
+          61162
+        ]
+      },
+      {
+        "stage": "luma",
+        "values": [
+          8070,
+          356,
+          195,
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "luma",
+        "values": [
+          8074,
+          352,
+          315,
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "stage": "luma",
+        "values": [
+          8075,
+          300,
+          227,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "luma",
+        "values": [
+          8076,
+          256,
+          111,
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "chroma",
+        "values": [
+          8079,
+          256,
+          244,
+          2,
+          2
+        ]
+      }
+    ]
+  }
+}

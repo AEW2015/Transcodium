@@ -1,0 +1,365 @@
+{
+  "scope": "Single first-access-unit physical JTAG diagnostic on a routed probe image",
+  "persona_id": 8,
+  "output_size": [
+    1920,
+    1080
+  ],
+  "base_build_id": "7f9a67eab72f7d61a8a730f1f97e1277dddf0b355796fb084588517c5b02dedf",
+  "image_sha256": "2fdfa9648309b7992fda3496c360bf81028e3c4c6e2151a2af4bd0e7e2590625",
+  "preparation_sha256": "0d85181379443a7858be2f3b87e40b6bb7a34425ca8e11c3fd8be9d62a874044",
+  "transcript_sha256": "da7c7a9b501b77e290c61ef9e2774014c29b121c18265c089d3348162653231e",
+  "probe_script_sha256": "96f97ce8fdfbd84a2b6babd79cd3232fbf9e17d4ecce0711b5a58fb9c537d966",
+  "sta_summary_sha256": "6c3afcda35efe56843c513f3553d3fabee038db2ebf8a3e045966650da2ced09",
+  "worst_slack": {
+    "Setup": {
+      "slack_ns": -4.512,
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk"
+    },
+    "Hold": {
+      "slack_ns": -1.076,
+      "clock": "clk_125m"
+    },
+    "Recovery": {
+      "slack_ns": -4.658,
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk"
+    },
+    "Removal": {
+      "slack_ns": 0.16,
+      "clock": "clk_125m"
+    },
+    "Minimum Pulse Width": {
+      "slack_ns": 0.124,
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G"
+    },
+    "Net Delay": {
+      "slack_ns": 2.089,
+      "clock": "set_net_delay"
+    }
+  },
+  "fixture_sha256": "09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055",
+  "fixture_size": 1945,
+  "attempted_access_units": 1,
+  "exact_outputs": 0,
+  "fenced_status": "0x9e",
+  "jtag_words_by_instance": {
+    "21": 40,
+    "22": 72,
+    "23": 32
+  },
+  "bank_a_native": {
+    "sealed": true,
+    "active": false,
+    "request_count": 61,
+    "response_count": 61,
+    "first_ar": "0x102000000",
+    "first_bad_r_metadata": null,
+    "first_prefix_difference": null,
+    "prefix_hex": "000000014601100000000140010c01ffff016000000300900000030000030096ba024000000001420101016000000300900000030000030096a001e02002207c",
+    "last_line_hex": "00000300000300000300001fdfffcf3d26753fc320ffd38f800000008b916cb6",
+    "fold_words": [
+      "d57d73a1",
+      "241c2522",
+      "ab03f64f",
+      "908c30a8",
+      "1b33d530",
+      "8b8d6fe0",
+      "deff8898",
+      "0b5f4ac3"
+    ],
+    "exact_length_and_fold": false,
+    "raw_r_fold_residual_xor": [
+      "00000000",
+      "00000000",
+      "00004000",
+      "00000000",
+      "00000000",
+      "00000000",
+      "00000000",
+      "00000000"
+    ],
+    "visible_changed_bytes": [],
+    "visible_clear_bits": 0,
+    "visible_set_bits": 0
+  },
+  "codec_clock": {
+    "sealed": true,
+    "active": false,
+    "request_count": 61,
+    "response_count": 61,
+    "first_ar": "0x102000000",
+    "first_bad_r_metadata": null,
+    "first_prefix_difference": 13,
+    "prefix_hex": "0000000146011000000001400104017db5000000000300900000010000030010a802400000000142010101600000030090000000000001008220016020020038",
+    "last_line_hex": "0001030000010000030000039f67093026350f0100bf518b8000000081814832",
+    "fold_words": [
+      "d370d18d",
+      "53ea565a",
+      "bb4fed20",
+      "554269dc",
+      "7884b1fa",
+      "7f9d908b",
+      "6c172cff",
+      "cca934ff"
+    ],
+    "exact_length_and_fold": false,
+    "raw_r_fold_residual_xor": [
+      "060da22c",
+      "77f67378",
+      "104c5b6f",
+      "c5ce5974",
+      "63b764ca",
+      "f410ff6b",
+      "b2e8a467",
+      "43d26e36"
+    ],
+    "visible_changed_bytes": [
+      {
+        "offset": 13,
+        "expected": "0c",
+        "observed": "04",
+        "cleared_mask": "08",
+        "set_mask": "00"
+      },
+      {
+        "offset": 15,
+        "expected": "ff",
+        "observed": "7d",
+        "cleared_mask": "82",
+        "set_mask": "00"
+      },
+      {
+        "offset": 16,
+        "expected": "ff",
+        "observed": "b5",
+        "cleared_mask": "4a",
+        "set_mask": "00"
+      },
+      {
+        "offset": 17,
+        "expected": "01",
+        "observed": "00",
+        "cleared_mask": "01",
+        "set_mask": "00"
+      },
+      {
+        "offset": 18,
+        "expected": "60",
+        "observed": "00",
+        "cleared_mask": "60",
+        "set_mask": "00"
+      },
+      {
+        "offset": 26,
+        "expected": "03",
+        "observed": "01",
+        "cleared_mask": "02",
+        "set_mask": "00"
+      },
+      {
+        "offset": 31,
+        "expected": "96",
+        "observed": "10",
+        "cleared_mask": "86",
+        "set_mask": "00"
+      },
+      {
+        "offset": 32,
+        "expected": "ba",
+        "observed": "a8",
+        "cleared_mask": "12",
+        "set_mask": "00"
+      },
+      {
+        "offset": 51,
+        "expected": "03",
+        "observed": "00",
+        "cleared_mask": "03",
+        "set_mask": "00"
+      },
+      {
+        "offset": 54,
+        "expected": "03",
+        "observed": "01",
+        "cleared_mask": "02",
+        "set_mask": "00"
+      },
+      {
+        "offset": 56,
+        "expected": "96",
+        "observed": "82",
+        "cleared_mask": "14",
+        "set_mask": "00"
+      },
+      {
+        "offset": 57,
+        "expected": "a0",
+        "observed": "20",
+        "cleared_mask": "80",
+        "set_mask": "00"
+      },
+      {
+        "offset": 59,
+        "expected": "e0",
+        "observed": "60",
+        "cleared_mask": "80",
+        "set_mask": "00"
+      },
+      {
+        "offset": 62,
+        "expected": "20",
+        "observed": "00",
+        "cleared_mask": "20",
+        "set_mask": "00"
+      },
+      {
+        "offset": 63,
+        "expected": "7c",
+        "observed": "38",
+        "cleared_mask": "44",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1921,
+        "expected": "00",
+        "observed": "01",
+        "cleared_mask": "00",
+        "set_mask": "01"
+      },
+      {
+        "offset": 1925,
+        "expected": "03",
+        "observed": "01",
+        "cleared_mask": "02",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1931,
+        "expected": "1f",
+        "observed": "03",
+        "cleared_mask": "1c",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1932,
+        "expected": "df",
+        "observed": "9f",
+        "cleared_mask": "40",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1933,
+        "expected": "ff",
+        "observed": "67",
+        "cleared_mask": "98",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1934,
+        "expected": "cf",
+        "observed": "09",
+        "cleared_mask": "c6",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1935,
+        "expected": "3d",
+        "observed": "30",
+        "cleared_mask": "0d",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1937,
+        "expected": "75",
+        "observed": "35",
+        "cleared_mask": "40",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1938,
+        "expected": "3f",
+        "observed": "0f",
+        "cleared_mask": "30",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1939,
+        "expected": "c3",
+        "observed": "01",
+        "cleared_mask": "c2",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1940,
+        "expected": "20",
+        "observed": "00",
+        "cleared_mask": "20",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1941,
+        "expected": "ff",
+        "observed": "bf",
+        "cleared_mask": "40",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1942,
+        "expected": "d3",
+        "observed": "51",
+        "cleared_mask": "82",
+        "set_mask": "00"
+      },
+      {
+        "offset": 1943,
+        "expected": "8f",
+        "observed": "8b",
+        "cleared_mask": "04",
+        "set_mask": "00"
+      }
+    ],
+    "visible_clear_bits": 51,
+    "visible_set_bits": 1
+  },
+  "serializer": {
+    "sealed": true,
+    "active": false,
+    "accept_count": 1945,
+    "accepted_last": true,
+    "fold": "29bc31f0",
+    "descriptor_bytes": 1945,
+    "status": "0x1e",
+    "first_invalid_header_pos": null,
+    "observed_header": null,
+    "expected_at_header_pos": null,
+    "first_prefix_difference": 13,
+    "prefix_hex": "0000000146011000000001400104017db5000000000300900000010000030010a802400000000142010101600000030090000000000001008220016020020038",
+    "exact_length_and_fold": false
+  },
+  "annex_b": {
+    "sealed": true,
+    "accepted_bytes": 1945,
+    "fold": "29bc31f0",
+    "bad_offset": 27,
+    "observed_header": "0000",
+    "terminal_mask": "0e"
+  },
+  "first_changed_codec_byte": {
+    "offset": 13,
+    "fixture": "0x0c",
+    "captured": "0x04"
+  },
+  "false_start_code_replay": {
+    "changed_offset": 26,
+    "fixture": "0x03",
+    "captured": "0x01",
+    "first_invalid_header_offset": 27,
+    "header": "0x0000",
+    "parser_mask": "0x02",
+    "rtl_negative_log_sha256": "fea3ca6b34503e09cbc3d131ec2a6fb287ee40417ddc69997aab8916a7c45806"
+  },
+  "dual_sfp_good_samples": 50,
+  "native_gen3_x8_good_samples_after_restore": 30,
+  "farm_original_snapshot_sha256": "83dd36d378be71e05886afa422748aabf7615ab3451c5a69071685fb32fce216",
+  "restoration_verified": true
+}

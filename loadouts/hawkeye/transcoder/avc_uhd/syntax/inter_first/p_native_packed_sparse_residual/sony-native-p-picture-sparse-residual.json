@@ -1,0 +1,1084 @@
+{
+  "schema": "hawkeye-sony-native-p-sparse-residual-v1",
+  "result": "PASS",
+  "source_access_unit": 3,
+  "native_vcl_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "output_width": 3840,
+  "output_height": 2160,
+  "target_longest_ordered_refill_vcl_cycles": 4170000,
+  "control_zero_luma_receipt_sha256": "03f746e1c27ab1da1b681ad1f776bcc6a925fcb99b099b3527269f556de5a01d",
+  "packed_predictor_receipt_sha256": "fb9dcd44fef0d2cb475ccddf7b29d0d8a0ebc4bb74d830fec253e971a53413b4",
+  "source_inventory_sha256": "b321bb6559dcf1bbea0081d14add1b532ee3391316208f756548536227bd2617",
+  "stock_oracle": {
+    "ffmpeg_archive_sha256": "b2751fccb6cc4c77708113cd78b561059b6fa904b24162fa0be2d60273d27b8e",
+    "native_prefix_sha256": "420ae30811d9c27cecaac8b723421c7d9b8fa0f69289eb7b138732d34184bf34",
+    "augmented_source_sha256": {
+      "h264_cabac.c": "6ff02ef036272f1a5343e372a84804874e53ed654ea62041031a0e9c6d535302",
+      "h264_mb_template.c": "4839739322a98e7f5ced2320fbf12fe5399fb1f94e12ba31094d360b239170a0",
+      "h264_slice.c": "a93b9c23f5922ecf17efd55737329b0b213190d2baa4917cae7bbc89470a9aee"
+    }
+  },
+  "reference_au0_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "private_vectors_sha256": "50d89d0df120e7e34de46b16831084b1e7dad7f4b28a829318be956c3075c782",
+  "uncoded_luma8_copies_by_vcl": [
+    6156,
+    8741,
+    7034,
+    6609,
+    7162,
+    8182,
+    7366,
+    8698
+  ],
+  "sparse_residual_activity_by_vcl": [
+    {
+      "trailing_luma8_scale_positions_skipped": 489709,
+      "uncoded_chroma_dc_vectors_skipped": 4302,
+      "uncoded_chroma_ac_blocks_bypassed": 30527
+    },
+    {
+      "trailing_luma8_scale_positions_skipped": 406647,
+      "uncoded_chroma_dc_vectors_skipped": 4984,
+      "uncoded_chroma_ac_blocks_bypassed": 32483
+    },
+    {
+      "trailing_luma8_scale_positions_skipped": 472184,
+      "uncoded_chroma_dc_vectors_skipped": 4971,
+      "uncoded_chroma_ac_blocks_bypassed": 32491
+    },
+    {
+      "trailing_luma8_scale_positions_skipped": 454654,
+      "uncoded_chroma_dc_vectors_skipped": 4947,
+      "uncoded_chroma_ac_blocks_bypassed": 32371
+    },
+    {
+      "trailing_luma8_scale_positions_skipped": 433218,
+      "uncoded_chroma_dc_vectors_skipped": 5104,
+      "uncoded_chroma_ac_blocks_bypassed": 32284
+    },
+    {
+      "trailing_luma8_scale_positions_skipped": 433459,
+      "uncoded_chroma_dc_vectors_skipped": 5445,
+      "uncoded_chroma_ac_blocks_bypassed": 32454
+    },
+    {
+      "trailing_luma8_scale_positions_skipped": 451630,
+      "uncoded_chroma_dc_vectors_skipped": 5213,
+      "uncoded_chroma_ac_blocks_bypassed": 32300
+    },
+    {
+      "trailing_luma8_scale_positions_skipped": 384236,
+      "uncoded_chroma_dc_vectors_skipped": 5562,
+      "uncoded_chroma_ac_blocks_bypassed": 32440
+    }
+  ],
+  "sparse_residual_activity_totals": {
+    "trailing_luma8_scale_positions_skipped": 3525737,
+    "uncoded_chroma_dc_vectors_skipped": 40528,
+    "uncoded_chroma_ac_blocks_bypassed": 257350
+  },
+  "observations": [
+    {
+      "native_macroblocks": 32400,
+      "native_vcl_start_checkpoints": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          510,
+          161
+        ],
+        [
+          3840,
+          0,
+          16,
+          0,
+          0,
+          9,
+          510,
+          205
+        ],
+        [
+          7920,
+          0,
+          33,
+          0,
+          0,
+          9,
+          510,
+          137
+        ],
+        [
+          12000,
+          0,
+          50,
+          0,
+          0,
+          9,
+          510,
+          202
+        ],
+        [
+          16080,
+          0,
+          67,
+          0,
+          0,
+          9,
+          510,
+          202
+        ],
+        [
+          20160,
+          0,
+          84,
+          0,
+          0,
+          9,
+          510,
+          238
+        ],
+        [
+          24240,
+          0,
+          101,
+          0,
+          0,
+          9,
+          510,
+          204
+        ],
+        [
+          28320,
+          0,
+          118,
+          0,
+          0,
+          9,
+          510,
+          204
+        ]
+      ],
+      "native_vcl_terminate_checkpoints": [
+        [
+          3839,
+          185357,
+          359,
+          359,
+          1,
+          23170,
+          224
+        ],
+        [
+          7919,
+          161686,
+          317,
+          317,
+          1,
+          20211,
+          416
+        ],
+        [
+          11999,
+          198765,
+          494,
+          495,
+          1,
+          24846,
+          416
+        ],
+        [
+          16079,
+          225154,
+          469,
+          469,
+          1,
+          28145,
+          480
+        ],
+        [
+          20159,
+          227204,
+          332,
+          333,
+          1,
+          28401,
+          608
+        ],
+        [
+          24239,
+          160807,
+          332,
+          333,
+          1,
+          20101,
+          608
+        ],
+        [
+          28319,
+          172160,
+          496,
+          497,
+          1,
+          21520,
+          608
+        ],
+        [
+          32399,
+          143570,
+          436,
+          437,
+          1,
+          17947,
+          608
+        ]
+      ],
+      "embedded_intra": {
+        "1023": {
+          "model_cycles": 631,
+          "pixel_stall_cycles": 0
+        },
+        "2698": {
+          "model_cycles": 1215,
+          "pixel_stall_cycles": 0
+        },
+        "2699": {
+          "model_cycles": 941,
+          "pixel_stall_cycles": 0
+        },
+        "2883": {
+          "model_cycles": 970,
+          "pixel_stall_cycles": 0
+        },
+        "4383": {
+          "model_cycles": 1012,
+          "pixel_stall_cycles": 0
+        },
+        "6496": {
+          "model_cycles": 1154,
+          "pixel_stall_cycles": 0
+        },
+        "7449": {
+          "model_cycles": 1248,
+          "pixel_stall_cycles": 0
+        },
+        "12240": {
+          "model_cycles": 1370,
+          "pixel_stall_cycles": 0
+        },
+        "16327": {
+          "model_cycles": 1265,
+          "pixel_stall_cycles": 0
+        },
+        "17044": {
+          "model_cycles": 1149,
+          "pixel_stall_cycles": 0
+        }
+      },
+      "committed_intra_edges": {
+        "2698": 64,
+        "2699": 64,
+        "2883": 64,
+        "4383": 64,
+        "6496": 64,
+        "7449": 64,
+        "12240": 64,
+        "16327": 64,
+        "17044": 64
+      },
+      "peak_pending_reference_beats": 1,
+      "complete_model_cycles": 14220409,
+      "cycles_divided_by_uhd_picture_budget": 3.640425,
+      "totals": {
+        "prediction_samples": 12437760,
+        "motion_context_commits": 295162,
+        "syntax_context_commits": 1318011,
+        "reference_beats": 1708745,
+        "reference_payload_bytes": 54679840,
+        "inter_model_cycles": 14209444,
+        "intra_model_cycles": 10955
+      },
+      "packed_counts_by_slice": [
+        {
+          "prediction_samples": 1473024,
+          "motion_context_commits": 47561,
+          "syntax_context_commits": 159156,
+          "reference_beats": 205708,
+          "reference_payload_bytes": 6582656,
+          "inter_model_cycles": 1728661,
+          "intra_model_cycles": 3757
+        },
+        {
+          "prediction_samples": 1565568,
+          "motion_context_commits": 42246,
+          "syntax_context_commits": 140548,
+          "reference_beats": 215523,
+          "reference_payload_bytes": 6896736,
+          "inter_model_cycles": 1647064,
+          "intra_model_cycles": 3414
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 45332,
+          "syntax_context_commits": 181334,
+          "reference_beats": 215636,
+          "reference_payload_bytes": 6900352,
+          "inter_model_cycles": 1909911
+        },
+        {
+          "prediction_samples": 1566336,
+          "motion_context_commits": 42012,
+          "syntax_context_commits": 205291,
+          "reference_beats": 215265,
+          "reference_payload_bytes": 6888480,
+          "inter_model_cycles": 2097916,
+          "intra_model_cycles": 1370
+        },
+        {
+          "prediction_samples": 1565952,
+          "motion_context_commits": 39188,
+          "syntax_context_commits": 205832,
+          "reference_beats": 214271,
+          "reference_payload_bytes": 6856672,
+          "inter_model_cycles": 2090685,
+          "intra_model_cycles": 2414
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 34171,
+          "syntax_context_commits": 136631,
+          "reference_beats": 216110,
+          "reference_payload_bytes": 6915520,
+          "inter_model_cycles": 1590344
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 24694,
+          "syntax_context_commits": 156401,
+          "reference_beats": 213794,
+          "reference_payload_bytes": 6841408,
+          "inter_model_cycles": 1654463
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 19958,
+          "syntax_context_commits": 132818,
+          "reference_beats": 212438,
+          "reference_payload_bytes": 6798016,
+          "inter_model_cycles": 1490400
+        }
+      ],
+      "configured_gap_cycles": 0,
+      "refill_profile": "scalar_control",
+      "exact_stock_samples": 12441600,
+      "output_i420_sha256": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2",
+      "complete_model_cycles_by_vcl": [
+        1732422,
+        1650481,
+        1909911,
+        2099287,
+        2093101,
+        1590344,
+        1654463,
+        1490400
+      ],
+      "saved_complete_model_cycles": 9173255,
+      "longest_vcl_model_cycles": 2099287,
+      "longest_vcl_index": 3,
+      "longest_vcl_below_4170000": true
+    },
+    {
+      "native_macroblocks": 32400,
+      "native_vcl_start_checkpoints": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          510,
+          161
+        ],
+        [
+          3840,
+          0,
+          16,
+          0,
+          0,
+          9,
+          510,
+          205
+        ],
+        [
+          7920,
+          0,
+          33,
+          0,
+          0,
+          9,
+          510,
+          137
+        ],
+        [
+          12000,
+          0,
+          50,
+          0,
+          0,
+          9,
+          510,
+          202
+        ],
+        [
+          16080,
+          0,
+          67,
+          0,
+          0,
+          9,
+          510,
+          202
+        ],
+        [
+          20160,
+          0,
+          84,
+          0,
+          0,
+          9,
+          510,
+          238
+        ],
+        [
+          24240,
+          0,
+          101,
+          0,
+          0,
+          9,
+          510,
+          204
+        ],
+        [
+          28320,
+          0,
+          118,
+          0,
+          0,
+          9,
+          510,
+          204
+        ]
+      ],
+      "native_vcl_terminate_checkpoints": [
+        [
+          3839,
+          185357,
+          359,
+          359,
+          1,
+          23170,
+          224
+        ],
+        [
+          7919,
+          161686,
+          317,
+          317,
+          1,
+          20211,
+          416
+        ],
+        [
+          11999,
+          198765,
+          494,
+          495,
+          1,
+          24846,
+          416
+        ],
+        [
+          16079,
+          225154,
+          469,
+          469,
+          1,
+          28145,
+          480
+        ],
+        [
+          20159,
+          227204,
+          332,
+          333,
+          1,
+          28401,
+          608
+        ],
+        [
+          24239,
+          160807,
+          332,
+          333,
+          1,
+          20101,
+          608
+        ],
+        [
+          28319,
+          172160,
+          496,
+          497,
+          1,
+          21520,
+          608
+        ],
+        [
+          32399,
+          143570,
+          436,
+          437,
+          1,
+          17947,
+          608
+        ]
+      ],
+      "embedded_intra": {
+        "1023": {
+          "model_cycles": 817,
+          "pixel_stall_cycles": 2
+        },
+        "2698": {
+          "model_cycles": 1545,
+          "pixel_stall_cycles": 6
+        },
+        "2699": {
+          "model_cycles": 1137,
+          "pixel_stall_cycles": 6
+        },
+        "2883": {
+          "model_cycles": 1189,
+          "pixel_stall_cycles": 6
+        },
+        "4383": {
+          "model_cycles": 1273,
+          "pixel_stall_cycles": 6
+        },
+        "6496": {
+          "model_cycles": 1449,
+          "pixel_stall_cycles": 6
+        },
+        "7449": {
+          "model_cycles": 1577,
+          "pixel_stall_cycles": 6
+        },
+        "12240": {
+          "model_cycles": 1697,
+          "pixel_stall_cycles": 6
+        },
+        "16327": {
+          "model_cycles": 1549,
+          "pixel_stall_cycles": 6
+        },
+        "17044": {
+          "model_cycles": 1477,
+          "pixel_stall_cycles": 2
+        }
+      },
+      "committed_intra_edges": {
+        "2698": 64,
+        "2699": 64,
+        "2883": 64,
+        "4383": 64,
+        "6496": 64,
+        "7449": 64,
+        "12240": 64,
+        "16327": 64,
+        "17044": 64
+      },
+      "peak_pending_reference_beats": 1,
+      "complete_model_cycles": 22890619,
+      "cycles_divided_by_uhd_picture_budget": 5.859998,
+      "totals": {
+        "prediction_samples": 12437760,
+        "motion_context_commits": 295162,
+        "syntax_context_commits": 1318011,
+        "reference_beats": 1708745,
+        "reference_payload_bytes": 54679840,
+        "inter_model_cycles": 22876899,
+        "intra_model_cycles": 13710
+      },
+      "packed_counts_by_slice": [
+        {
+          "prediction_samples": 1473024,
+          "motion_context_commits": 47561,
+          "syntax_context_commits": 159156,
+          "reference_beats": 205708,
+          "reference_payload_bytes": 6582656,
+          "inter_model_cycles": 2717138,
+          "intra_model_cycles": 4688
+        },
+        {
+          "prediction_samples": 1565568,
+          "motion_context_commits": 42246,
+          "syntax_context_commits": 140548,
+          "reference_beats": 215523,
+          "reference_payload_bytes": 6896736,
+          "inter_model_cycles": 2763558,
+          "intra_model_cycles": 4299
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 45332,
+          "syntax_context_commits": 181334,
+          "reference_beats": 215636,
+          "reference_payload_bytes": 6900352,
+          "inter_model_cycles": 2972002
+        },
+        {
+          "prediction_samples": 1566336,
+          "motion_context_commits": 42012,
+          "syntax_context_commits": 205291,
+          "reference_beats": 215265,
+          "reference_payload_bytes": 6888480,
+          "inter_model_cycles": 3194704,
+          "intra_model_cycles": 1697
+        },
+        {
+          "prediction_samples": 1565952,
+          "motion_context_commits": 39188,
+          "syntax_context_commits": 205832,
+          "reference_beats": 214271,
+          "reference_payload_bytes": 6856672,
+          "inter_model_cycles": 3212562,
+          "intra_model_cycles": 3026
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 34171,
+          "syntax_context_commits": 136631,
+          "reference_beats": 216110,
+          "reference_payload_bytes": 6915520,
+          "inter_model_cycles": 2703631
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 24694,
+          "syntax_context_commits": 156401,
+          "reference_beats": 213794,
+          "reference_payload_bytes": 6841408,
+          "inter_model_cycles": 2729068
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 19958,
+          "syntax_context_commits": 132818,
+          "reference_beats": 212438,
+          "reference_payload_bytes": 6798016,
+          "inter_model_cycles": 2584236
+        }
+      ],
+      "configured_gap_cycles": 3,
+      "refill_profile": "scalar_control",
+      "exact_stock_samples": 12441600,
+      "output_i420_sha256": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2",
+      "complete_model_cycles_by_vcl": [
+        2721830,
+        2767860,
+        2972002,
+        3196402,
+        3215590,
+        2703631,
+        2729068,
+        2584236
+      ],
+      "saved_complete_model_cycles": 8993756,
+      "longest_vcl_model_cycles": 3215590,
+      "longest_vcl_index": 4,
+      "longest_vcl_below_4170000": true
+    },
+    {
+      "native_macroblocks": 32400,
+      "native_vcl_start_checkpoints": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          510,
+          161
+        ],
+        [
+          3840,
+          0,
+          16,
+          0,
+          0,
+          9,
+          510,
+          205
+        ],
+        [
+          7920,
+          0,
+          33,
+          0,
+          0,
+          9,
+          510,
+          137
+        ],
+        [
+          12000,
+          0,
+          50,
+          0,
+          0,
+          9,
+          510,
+          202
+        ],
+        [
+          16080,
+          0,
+          67,
+          0,
+          0,
+          9,
+          510,
+          202
+        ],
+        [
+          20160,
+          0,
+          84,
+          0,
+          0,
+          9,
+          510,
+          238
+        ],
+        [
+          24240,
+          0,
+          101,
+          0,
+          0,
+          9,
+          510,
+          204
+        ],
+        [
+          28320,
+          0,
+          118,
+          0,
+          0,
+          9,
+          510,
+          204
+        ]
+      ],
+      "native_vcl_terminate_checkpoints": [
+        [
+          3839,
+          185357,
+          359,
+          359,
+          1,
+          23170,
+          224
+        ],
+        [
+          7919,
+          161686,
+          317,
+          317,
+          1,
+          20211,
+          416
+        ],
+        [
+          11999,
+          198765,
+          494,
+          495,
+          1,
+          24846,
+          416
+        ],
+        [
+          16079,
+          225154,
+          469,
+          469,
+          1,
+          28145,
+          480
+        ],
+        [
+          20159,
+          227204,
+          332,
+          333,
+          1,
+          28401,
+          608
+        ],
+        [
+          24239,
+          160807,
+          332,
+          333,
+          1,
+          20101,
+          608
+        ],
+        [
+          28319,
+          172160,
+          496,
+          497,
+          1,
+          21520,
+          608
+        ],
+        [
+          32399,
+          143570,
+          436,
+          437,
+          1,
+          17947,
+          608
+        ]
+      ],
+      "embedded_intra": {
+        "1023": {
+          "model_cycles": 817,
+          "pixel_stall_cycles": 2
+        },
+        "2698": {
+          "model_cycles": 1545,
+          "pixel_stall_cycles": 6
+        },
+        "2699": {
+          "model_cycles": 1137,
+          "pixel_stall_cycles": 6
+        },
+        "2883": {
+          "model_cycles": 1189,
+          "pixel_stall_cycles": 6
+        },
+        "4383": {
+          "model_cycles": 1273,
+          "pixel_stall_cycles": 6
+        },
+        "6496": {
+          "model_cycles": 1449,
+          "pixel_stall_cycles": 6
+        },
+        "7449": {
+          "model_cycles": 1577,
+          "pixel_stall_cycles": 6
+        },
+        "12240": {
+          "model_cycles": 1697,
+          "pixel_stall_cycles": 6
+        },
+        "16327": {
+          "model_cycles": 1549,
+          "pixel_stall_cycles": 6
+        },
+        "17044": {
+          "model_cycles": 1477,
+          "pixel_stall_cycles": 2
+        }
+      },
+      "committed_intra_edges": {
+        "2698": 64,
+        "2699": 64,
+        "2883": 64,
+        "4383": 64,
+        "6496": 64,
+        "7449": 64,
+        "12240": 64,
+        "16327": 64,
+        "17044": 64
+      },
+      "peak_pending_reference_beats": 4,
+      "complete_model_cycles": 28580591,
+      "cycles_divided_by_uhd_picture_budget": 7.316631,
+      "totals": {
+        "prediction_samples": 12437760,
+        "motion_context_commits": 295162,
+        "syntax_context_commits": 1318011,
+        "reference_beats": 1708745,
+        "reference_payload_bytes": 54679840,
+        "inter_model_cycles": 28566871,
+        "intra_model_cycles": 13710
+      },
+      "packed_counts_by_slice": [
+        {
+          "prediction_samples": 1473024,
+          "motion_context_commits": 47561,
+          "syntax_context_commits": 159156,
+          "reference_beats": 205708,
+          "reference_payload_bytes": 6582656,
+          "inter_model_cycles": 3419278,
+          "intra_model_cycles": 4688
+        },
+        {
+          "prediction_samples": 1565568,
+          "motion_context_commits": 42246,
+          "syntax_context_commits": 140548,
+          "reference_beats": 215523,
+          "reference_payload_bytes": 6896736,
+          "inter_model_cycles": 3509930,
+          "intra_model_cycles": 4299
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 45332,
+          "syntax_context_commits": 181334,
+          "reference_beats": 215636,
+          "reference_payload_bytes": 6900352,
+          "inter_model_cycles": 3670154
+        },
+        {
+          "prediction_samples": 1566336,
+          "motion_context_commits": 42012,
+          "syntax_context_commits": 205291,
+          "reference_beats": 215265,
+          "reference_payload_bytes": 6888480,
+          "inter_model_cycles": 3836320,
+          "intra_model_cycles": 1697
+        },
+        {
+          "prediction_samples": 1565952,
+          "motion_context_commits": 39188,
+          "syntax_context_commits": 205832,
+          "reference_beats": 214271,
+          "reference_payload_bytes": 6856672,
+          "inter_model_cycles": 3886566,
+          "intra_model_cycles": 3026
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 34171,
+          "syntax_context_commits": 136631,
+          "reference_beats": 216110,
+          "reference_payload_bytes": 6915520,
+          "inter_model_cycles": 3501743
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 24694,
+          "syntax_context_commits": 156401,
+          "reference_beats": 213794,
+          "reference_payload_bytes": 6841408,
+          "inter_model_cycles": 3434084
+        },
+        {
+          "prediction_samples": 1566720,
+          "motion_context_commits": 19958,
+          "syntax_context_commits": 132818,
+          "reference_beats": 212438,
+          "reference_payload_bytes": 6798016,
+          "inter_model_cycles": 3308796
+        }
+      ],
+      "configured_gap_cycles": 3,
+      "refill_profile": "ordered_refills",
+      "exact_stock_samples": 12441600,
+      "output_i420_sha256": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2",
+      "complete_model_cycles_by_vcl": [
+        3423970,
+        3514232,
+        3670154,
+        3838018,
+        3889594,
+        3501743,
+        3434084,
+        3308796
+      ],
+      "saved_complete_model_cycles": 8993756,
+      "longest_vcl_model_cycles": 3889594,
+      "longest_vcl_index": 4,
+      "longest_vcl_below_4170000": true
+    }
+  ],
+  "compiled_sources_sha256": {
+    "pb_p_raster_replay_top.sv": "e49f867c198c803be6ef12c6d9a987c0600b72d685d94d4ccfb48e5f3226ed90",
+    "sony_p_raster_tb.sv": "0588dcd835ff39771d2eed9dd9fda81b68edc7827017fe2b6bad87180a0593bf",
+    "sony_p_raster_tb.cpp": "8b89ee8b0cc0feb4ae84fd10652c3cf11889cd65802f583fcadc2f757bd567d3",
+    "avc_cabac_p_raster_inter_tail.sv": "b9485e011db4e3fd6bd9c95280acc06d5cf08bf8834276fd644013d083c4dfd8",
+    "avc_uhd_p_raster_syntax_state.sv": "0104d5ff554b0084243b11805258d589c06a05156106fd1c12153ab7a35d7389",
+    "avc_cabac_p_raster_motion.sv": "43b5693806ac1b8a4c2c3354539094e6522716cce60dce4a0e2f77203d8a129c",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_cabac_inter_cbp_qp.sv": "07a4f5d0577704329ca54bfcfaef0973d54a85453ea1002ec9912049af3313de",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_p_intra8_handoff.sv": "20e0c8b584f278d87b67773db584f40b021f0caab722f9b69b8618151fe2bc1e",
+    "avc_uhd_p_intra8_reconstruct.sv": "42049a3182e8f0effbbf654786e412cb6f28b9fe8329bf787b8b181db7b372fe",
+    "avc_uhd_raster_pixel_edges.sv": "6597285afc9880f06e2417466cde0f424ede34928fdb8572aab98bd7dbd74753",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_intra420_chroma_residual.sv": "22b0f150efd1af618e442c17e6d6fc84253f911c8d4cfa99b8739587a32167d1",
+    "avc_uhd_p_raster_intra_modes.sv": "a784a9985ec8e5b6bf250d5be81c7ae203bd8869f1dfc53ffe11ada8cc01540e",
+    "avc_cabac_inter_luma4.sv": "1dab168a44a02420e74885a6c48e15175e694aa79249777ff5b561ac641c53d8",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_uhd_inter_luma4_reconstruct.sv": "b37ff8c6d466cecfccdcfdf4b7d8f5f2e848af2b367ca26329f622e2552dbd39",
+    "avc_cabac_inter4_macroblock420.sv": "3e5e54cb8248583809bc40bb20c67cf7c5d66260ddf70db0f70fef309f3804eb",
+    "avc_uhd_inter_luma4_chunks.sv": "bf0dd87001950a1c8ab6bc2df20dfe4a3d5d6279f5d1e9ad98b37b7aa5022089",
+    "avc_uhd_p_raster_luma_flags.sv": "fdc86df179339713640d0717187f24ce53761dc0059b50237738d8f3067743e1",
+    "avc_uhd_inter_packed_reconstruct_worker.sv": "d049fdff299474ed695b6c0cd8692d94ebdc44b882063151f2f66067e1b3bde4",
+    "avc_uhd_inter_p_group_requests.sv": "14ddfae29916da630cbcfed951ddafb55ddab9ae1ec55fc9363a6437c56626af",
+    "avc_uhd_qpel_luma4.sv": "8e2be0324fc331cb1b4570beb5355562b2c5e04b82797961ec50569e5a587c57",
+    "avc_uhd_qpel_chroma4.sv": "1ebd03d5e4f47c79194e4012f8f13d86b6082240d0356747aa263b4c6696baa0",
+    "avc_uhd_inter_p_packed_predict.sv": "249151f8715c27300b2947240279f087aa2a6c7aab3e79db5cc086185166390a",
+    "avc_uhd_qpel_reference_window.sv": "0f3a4b3d053de75e96d4dd654aee86d3f847083d2716dc64deb7fcb9fc9a75db",
+    "avc_uhd_p_sparse_chroma_reconstruct.sv": "bc34181aceeca3b1de0a5caff9b04b60aba209344be7467ebbbed65477471af7",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "integration_sources_sha256": {
+    "replay_native_p_sparse_residual.py": "d00af12abdd15da8f334c743518c845a338b3f27c718139e1bb20f9f9c51bcab",
+    "stage_sparse_residual.py": "ffc383cdde393c93c655271a6504dee6aa658293127a03c5aaf91089cf232eb6",
+    "stage_zero_luma.py": "4b8d438b60f23557054114bf52ebf11a5d8836317a3fc6e62ab7a106f76d2fc3"
+  }
+}

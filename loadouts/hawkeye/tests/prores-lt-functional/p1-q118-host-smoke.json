@@ -1,0 +1,38 @@
+{
+  "scope": "Exact Blackmagic q118 host package, scheduler mock and actual farm-kernel compile",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "base_id": "c4fbc7114e89dd0f219b6da44d65285edd0a07c0cfa641ea846394a4186b3de2",
+  "profile_variant": "progressive-wide-av1-q118",
+  "source_matched_model_sha256": "02f52598010a5c4ab69c2937484202bcbbb3c95f3195e434623c64282ead0c0f",
+  "fixture_sha256": "95ce0632503c1b269a65be6580e4c79dfd3bdc821b15f35fbed38eb705ed24ae",
+  "firmware": "hawkeye/prores-lt-av1-q118-wide-6.hwp",
+  "firmware_sha256": "0014f3602cf2be6a19362683ec52f4429b6b8c0cb050d4f2763ce9b6d96e80b4",
+  "c2h_capabilities": "0x00800003",
+  "minimum_configured_read_request_bytes": 256,
+  "release_count": 96,
+  "release_fps": 32,
+  "distinct_source_pictures": 6,
+  "scheduler_mock": {
+    "pictures": 19200,
+    "upload_during_codec": 9599,
+    "upload_during_opposite_capture": 9599,
+    "fence_during_opposite_capture": 1,
+    "faults_blocked_before_ack_or_release": 9
+  },
+  "farm_build": {
+    "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+    "base_id": "c4fbc7114e89dd0f219b6da44d65285edd0a07c0cfa641ea846394a4186b3de2",
+    "host_source_sha256": "6ff5ea14978c4b98dae51631da67341eeb3590b4e602f679d60f029e386e77aa",
+    "compiled_sources": {
+      "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+      "hawkeye_native_diag.c": "8e7cb89282febac6f1019c2a6d97636086a46951abdbe14ceeac63cb53e448d6",
+      "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+      "hawkeye_paced_two_slot.h": "7a0a56c616eb39aa68974f7704935282cf10f64e7a552fbfb05403a0e94d2949",
+      "hawkeye_paced_two_slot_linux.h": "8d69df2d64ec2a834bb90c31dda6161212cb9c45705f65d345fa966010ca2e68",
+      "hawkeye_payload_abi.h": "0940086bafafd2bd404172cc6274f2b13d4ea4f3c276e97e02841d4b80d39869"
+    },
+    "module_sha256": "152c5047f000c81d236fae23482f3f99842cf61ffb8a27cb0a097742b76105de",
+    "module_build_id": "de866aa21e0a2c872e2ddcf820cd293f5fb14069"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "scope": "Routed standalone 1440p ProRes to AVC candidate with registered native EMIF command and response handling",
+  "base_id": "1d437229021deaf0e002a6e3495878eea0e83102bdebe20e121841a6acdada97",
+  "output_size": [
+    2560,
+    1440
+  ],
+  "persona_id": 3,
+  "image_sha256": "c89daad12e0e30ae448c11c8ffd947a8618a59d6403e7ec24b3c17cfd62464c4",
+  "preparation_sha256": "f773910458e9f432995549a2e0fe4439cc857b863141213e778f27516ca7ffc5",
+  "fit_summary_sha256": "7a86d2079d991a210baa76c95d6c4481447d8e329a5a62b3fcfab2fc173fdb93",
+  "sta_summary_sha256": "44bd883346a657334aab8da9502b6ca5d628b81cb159078a2369c6e0f4f365f5",
+  "sta_report_sha256": "2d941b5c1ed2726ed3d114c4b37112e981b9a615cbcc53fc85147c6820c7495c",
+  "quartus_log_sha256": "8b28096139429221bd6d638cf10f6b4463a56cb90318af2dbeec173fced63373",
+  "worst_by_check": {
+    "Setup": {
+      "clock": "clk_125m",
+      "slack_ns": -4.802,
+      "total_negative_slack_ns": -271516.196,
+      "corner": "Slow 900mV 0C Model"
+    },
+    "Hold": {
+      "clock": "clk_125m",
+      "slack_ns": -1.021,
+      "total_negative_slack_ns": -37.91,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Recovery": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -3.16,
+      "total_negative_slack_ns": -28.567,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Removal": {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk",
+      "slack_ns": 0.147,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "slack_ns": 0.124,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "bank_a_setup": {
+    "ddr|bank_a_emif|bank_b_emif_core_usr_clk": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -1.912,
+      "total_negative_slack_ns": -248.465,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_l_1": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_1",
+      "slack_ns": 0.114,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "slack_ns": 1.934,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "ddr|bank_a_emif|bank_b_emif_core_cal_slave_clk": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_cal_slave_clk",
+      "slack_ns": 3.205,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    },
+    "ddr|bank_a_emif|bank_b_emif_vco_clk": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "slack_ns": 4.381,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "ddr|bank_a_emif|bank_b_emif_vco_clk_1": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_vco_clk_1",
+      "slack_ns": 4.406,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "routed_timing_pass": false,
+  "hardware_run": false,
+  "native_memory_model": {
+    "result_sha256": "d5a29bf8be5aed2381aa7814a097801a87dd1ba9240fbcb61380885a35b4f16f",
+    "pictures_exact": 6,
+    "expected_capture_sha256": "621a7bf256645ae9a4a877bdcbc31fbaf4f7dfe1ed04fd770d8145c29a60a784",
+    "i420_sha256": "aa8139a8fa93468a0bf0aa113fef64ee6a535f55bca37b67be7c3e9546de747b",
+    "fenced_fault_injection": "RAW_VERIFY_FAULT_PASS status=0xb2 raw_address=16777216 geometry_reads=0 output_bytes=0 fenced=1"
+  }
+}

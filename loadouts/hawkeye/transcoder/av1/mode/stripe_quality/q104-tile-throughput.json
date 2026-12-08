@@ -1,0 +1,442 @@
+{
+  "scope": "Source-pinned standalone q104 tile occupancy and exact binary range interval candidate",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "baseline": {
+    "scope": "First held-out 1080p q104 stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 104,
+    "fast_binary": false,
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "encoded_sha256": "545009133488a7002b1584765a4709b20b1da52fa12e1dcdbd1ad8871b8233b7",
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "d22ac35a28f453e11608eac1480d5ca73f923f7c9b4b7a7c5bab18620d190306",
+    "staged_range_writer_sha256": null,
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "maximum_packet_bytes": 80763,
+    "stripe_release_cycles": 4387792,
+    "modeled_fps_at_125_mhz": 28.48813252770414,
+    "decoder_i420_sha256": {
+      "libdav1d": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36",
+      "libaom-av1": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36"
+    },
+    "vmaf": {
+      "mean": 89.098226,
+      "p05": 89.098226,
+      "minimum": 89.098226,
+      "per_frame_scores": [
+        89.098226
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 4227751,
+        "counters": {
+          "pixel_requested_but_not_ready": 869817,
+          "plane_requested_pixel_without_valid": 2818017,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 807362,
+          "coeff_out_waiting_for_range": 848880,
+          "range_ready_without_token": 3114126,
+          "range_busy_with_token_waiting": 866651,
+          "range_busy_without_token_waiting": 11103,
+          "range_accepted_token": 235870,
+          "range_accepted_binary_token": 52652
+        },
+        "range_states": {
+          "accept": 3114127,
+          "scale": 235870,
+          "interval": 183218,
+          "normalize": 183218,
+          "shift": 183218,
+          "bypass_update": 52652,
+          "spill": 260768,
+          "patch_read": 7340,
+          "patch_write": 7340
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4293583,
+        "counters": {
+          "pixel_requested_but_not_ready": 78742,
+          "plane_requested_pixel_without_valid": 2026942,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1563253,
+          "coeff_out_waiting_for_range": 1658864,
+          "range_ready_without_token": 2149667,
+          "range_busy_with_token_waiting": 1676966,
+          "range_busy_without_token_waiting": 9934,
+          "range_accepted_token": 457015,
+          "range_accepted_binary_token": 114810
+        },
+        "range_states": {
+          "accept": 2149668,
+          "scale": 457015,
+          "interval": 342205,
+          "normalize": 342205,
+          "shift": 342205,
+          "bypass_update": 114810,
+          "spill": 512853,
+          "patch_read": 16311,
+          "patch_write": 16311
+        }
+      }
+    }
+  },
+  "fast_binary_candidate": {
+    "scope": "First held-out 1080p q104 stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 104,
+    "fast_binary": true,
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "encoded_sha256": "545009133488a7002b1584765a4709b20b1da52fa12e1dcdbd1ad8871b8233b7",
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "d22ac35a28f453e11608eac1480d5ca73f923f7c9b4b7a7c5bab18620d190306",
+    "staged_range_writer_sha256": "9625bdc03050424726e8531631cd83ca3e69aed6ecb694c70f1c20c3d173571e",
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "maximum_packet_bytes": 80763,
+    "stripe_release_cycles": 4270352,
+    "modeled_fps_at_125_mhz": 29.27159166270134,
+    "decoder_i420_sha256": {
+      "libdav1d": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36",
+      "libaom-av1": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36"
+    },
+    "vmaf": {
+      "mean": 89.098226,
+      "p05": 89.098226,
+      "minimum": 89.098226,
+      "per_frame_scores": [
+        89.098226
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 4115120,
+        "counters": {
+          "pixel_requested_but_not_ready": 806655,
+          "plane_requested_pixel_without_valid": 2754855,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 754982,
+          "coeff_out_waiting_for_range": 796358,
+          "range_ready_without_token": 3054147,
+          "range_busy_with_token_waiting": 814111,
+          "range_busy_without_token_waiting": 10991,
+          "range_accepted_token": 235870,
+          "range_accepted_binary_token": 52652
+        },
+        "range_states": {
+          "accept": 3054148,
+          "scale": 183218,
+          "interval": 183218,
+          "normalize": 183218,
+          "shift": 183218,
+          "bypass_update": 52652,
+          "spill": 260768,
+          "patch_read": 7340,
+          "patch_write": 7340
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4176143,
+        "counters": {
+          "pixel_requested_but_not_ready": 73684,
+          "plane_requested_pixel_without_valid": 2021884,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1448838,
+          "coeff_out_waiting_for_range": 1544227,
+          "range_ready_without_token": 2147037,
+          "range_busy_with_token_waiting": 1562310,
+          "range_busy_without_token_waiting": 9780,
+          "range_accepted_token": 457015,
+          "range_accepted_binary_token": 114810
+        },
+        "range_states": {
+          "accept": 2147038,
+          "scale": 342205,
+          "interval": 342205,
+          "normalize": 342205,
+          "shift": 342205,
+          "bypass_update": 114810,
+          "spill": 512853,
+          "patch_read": 16311,
+          "patch_write": 16311
+        }
+      }
+    }
+  },
+  "saved_stripe_cycles": 117440,
+  "existing_libaom_token_trace": {
+    "scope": "Existing instrumented libaom token trace and exact lossy tile range replay",
+    "physical_hardware": false,
+    "token_trace_sha256": "748cd19f101bf688af6f2c1d6be5d64d36eb39a35f2e8591dc1e39de2efd4030",
+    "software_oracle_obu_sha256": "7496ea7111473451d361277b88e5b9728f48a3d21a03eae78c93f382a4d082b9",
+    "original_range_receipt_sha256": "806030a5b8c098160a0038eb38771ed815d2c6fac257d7b7c03a216c0dc9f679",
+    "staged_range_writer_sha256": "9625bdc03050424726e8531631cd83ca3e69aed6ecb694c70f1c20c3d173571e",
+    "av1_range_trace_bench_sha256": "8fa69b9b275b73b9dc77510010b47da06ed1d9b9f45a0fe294b4f030032cee17",
+    "pictures": 6,
+    "exact_tiles": 12,
+    "symbols": 3013255,
+    "candidate_capture_sha256": "7496ea7111473451d361277b88e5b9728f48a3d21a03eae78c93f382a4d082b9",
+    "tile_capacity_bytes": 32768,
+    "control_total_range_cycles": 14804308,
+    "candidate_total_range_cycles": 14227026,
+    "tiles": [
+      {
+        "tile": 0,
+        "symbols": 272377,
+        "bytes": 27051,
+        "cycles": 1289034
+      },
+      {
+        "tile": 1,
+        "symbols": 229468,
+        "bytes": 25048,
+        "cycles": 1081996
+      },
+      {
+        "tile": 2,
+        "symbols": 271525,
+        "bytes": 27026,
+        "cycles": 1284517
+      },
+      {
+        "tile": 3,
+        "symbols": 229137,
+        "bytes": 24959,
+        "cycles": 1079550
+      },
+      {
+        "tile": 4,
+        "symbols": 271980,
+        "bytes": 27219,
+        "cycles": 1286524
+      },
+      {
+        "tile": 5,
+        "symbols": 229779,
+        "bytes": 25200,
+        "cycles": 1082222
+      },
+      {
+        "tile": 6,
+        "symbols": 272903,
+        "bytes": 27366,
+        "cycles": 1290570
+      },
+      {
+        "tile": 7,
+        "symbols": 225399,
+        "bytes": 24935,
+        "cycles": 1061550
+      },
+      {
+        "tile": 8,
+        "symbols": 277736,
+        "bytes": 27828,
+        "cycles": 1313756
+      },
+      {
+        "tile": 9,
+        "symbols": 228472,
+        "bytes": 25130,
+        "cycles": 1075555
+      },
+      {
+        "tile": 10,
+        "symbols": 276503,
+        "bytes": 27852,
+        "cycles": 1307518
+      },
+      {
+        "tile": 11,
+        "symbols": 227976,
+        "bytes": 25136,
+        "cycles": 1074234
+      }
+    ]
+  },
+  "fast_binary_and_zero_shift_candidate": {
+    "scope": "First held-out 1080p q104 stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 104,
+    "fast_binary": true,
+    "skip_zero_shift": true,
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "encoded_sha256": "545009133488a7002b1584765a4709b20b1da52fa12e1dcdbd1ad8871b8233b7",
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "d22ac35a28f453e11608eac1480d5ca73f923f7c9b4b7a7c5bab18620d190306",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "maximum_packet_bytes": 80763,
+    "stripe_release_cycles": 4126504,
+    "modeled_fps_at_125_mhz": 30.29198566147034,
+    "decoder_i420_sha256": {
+      "libdav1d": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36",
+      "libaom-av1": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36"
+    },
+    "vmaf": {
+      "mean": 89.098226,
+      "p05": 89.098226,
+      "minimum": 89.098226,
+      "per_frame_scores": [
+        89.098226
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 3976823,
+        "counters": {
+          "pixel_requested_but_not_ready": 745327,
+          "plane_requested_pixel_without_valid": 2693527,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 660313,
+          "coeff_out_waiting_for_range": 701223,
+          "range_ready_without_token": 3016928,
+          "range_busy_with_token_waiting": 714705,
+          "range_busy_without_token_waiting": 9319,
+          "range_accepted_token": 235870,
+          "range_accepted_binary_token": 52652
+        },
+        "range_states": {
+          "accept": 3016929,
+          "scale": 183218,
+          "interval": 183218,
+          "normalize": 183218,
+          "shift": 82140,
+          "bypass_update": 52652,
+          "spill": 260768,
+          "patch_read": 7340,
+          "patch_write": 7340
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4032296,
+        "counters": {
+          "pixel_requested_but_not_ready": 70103,
+          "plane_requested_pixel_without_valid": 2018303,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1293489,
+          "coeff_out_waiting_for_range": 1388551,
+          "range_ready_without_token": 2164570,
+          "range_busy_with_token_waiting": 1402296,
+          "range_busy_without_token_waiting": 8414,
+          "range_accepted_token": 457015,
+          "range_accepted_binary_token": 114810
+        },
+        "range_states": {
+          "accept": 2164571,
+          "scale": 342205,
+          "interval": 342205,
+          "normalize": 342205,
+          "shift": 180825,
+          "bypass_update": 114810,
+          "spill": 512853,
+          "patch_read": 16311,
+          "patch_write": 16311
+        }
+      }
+    },
+    "regular_zero_shift_cycles_skipped": {
+      "left": 161380,
+      "right": 101078
+    },
+    "additional_saved_stripe_cycles": 143848,
+    "total_saved_stripe_cycles": 261288
+  },
+  "zero_shift_libaom_token_trace": {
+    "scope": "Existing instrumented libaom token trace and exact lossy tile range replay",
+    "physical_hardware": false,
+    "token_trace_sha256": "748cd19f101bf688af6f2c1d6be5d64d36eb39a35f2e8591dc1e39de2efd4030",
+    "software_oracle_obu_sha256": "7496ea7111473451d361277b88e5b9728f48a3d21a03eae78c93f382a4d082b9",
+    "original_range_receipt_sha256": "806030a5b8c098160a0038eb38771ed815d2c6fac257d7b7c03a216c0dc9f679",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "av1_range_trace_bench_sha256": "8fa69b9b275b73b9dc77510010b47da06ed1d9b9f45a0fe294b4f030032cee17",
+    "pictures": 6,
+    "exact_tiles": 12,
+    "symbols": 3013255,
+    "candidate_capture_sha256": "7496ea7111473451d361277b88e5b9728f48a3d21a03eae78c93f382a4d082b9",
+    "tile_capacity_bytes": 32768,
+    "control_total_range_cycles": 14804308,
+    "candidate_total_range_cycles": 12907260,
+    "tiles": [
+      {
+        "tile": 0,
+        "symbols": 272377,
+        "bytes": 27051,
+        "cycles": 1161805
+      },
+      {
+        "tile": 1,
+        "symbols": 229468,
+        "bytes": 25048,
+        "cycles": 987627
+      },
+      {
+        "tile": 2,
+        "symbols": 271525,
+        "bytes": 27026,
+        "cycles": 1157995
+      },
+      {
+        "tile": 3,
+        "symbols": 229137,
+        "bytes": 24959,
+        "cycles": 985248
+      },
+      {
+        "tile": 4,
+        "symbols": 271980,
+        "bytes": 27219,
+        "cycles": 1160852
+      },
+      {
+        "tile": 5,
+        "symbols": 229779,
+        "bytes": 25200,
+        "cycles": 988619
+      },
+      {
+        "tile": 6,
+        "symbols": 272903,
+        "bytes": 27366,
+        "cycles": 1164485
+      },
+      {
+        "tile": 7,
+        "symbols": 225399,
+        "bytes": 24935,
+        "cycles": 970818
+      },
+      {
+        "tile": 8,
+        "symbols": 277736,
+        "bytes": 27828,
+        "cycles": 1184958
+      },
+      {
+        "tile": 9,
+        "symbols": 228472,
+        "bytes": 25130,
+        "cycles": 982900
+      },
+      {
+        "tile": 10,
+        "symbols": 276503,
+        "bytes": 27852,
+        "cycles": 1180159
+      },
+      {
+        "tile": 11,
+        "symbols": 227976,
+        "bytes": 25136,
+        "cycles": 981794
+      }
+    ]
+  }
+}

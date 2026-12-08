@@ -1,0 +1,991 @@
+{
+  "scope": "Holding q104 and chroma fixed while varying luma coefficient retention in the wide stripe simulation",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "q104_luma20_combined_writer_reference": {
+    "scope": "First held-out 1080p q104 stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 104,
+    "fast_binary": true,
+    "skip_zero_shift": true,
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "encoded_sha256": "545009133488a7002b1584765a4709b20b1da52fa12e1dcdbd1ad8871b8233b7",
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "d22ac35a28f453e11608eac1480d5ca73f923f7c9b4b7a7c5bab18620d190306",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "maximum_packet_bytes": 80763,
+    "stripe_release_cycles": 4126504,
+    "modeled_fps_at_125_mhz": 30.29198566147034,
+    "decoder_i420_sha256": {
+      "libdav1d": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36",
+      "libaom-av1": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36"
+    },
+    "vmaf": {
+      "mean": 89.098226,
+      "p05": 89.098226,
+      "minimum": 89.098226,
+      "per_frame_scores": [
+        89.098226
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 3976823,
+        "counters": {
+          "pixel_requested_but_not_ready": 745327,
+          "plane_requested_pixel_without_valid": 2693527,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 660313,
+          "coeff_out_waiting_for_range": 701223,
+          "range_ready_without_token": 3016928,
+          "range_busy_with_token_waiting": 714705,
+          "range_busy_without_token_waiting": 9319,
+          "range_accepted_token": 235870,
+          "range_accepted_binary_token": 52652
+        },
+        "range_states": {
+          "accept": 3016929,
+          "scale": 183218,
+          "interval": 183218,
+          "normalize": 183218,
+          "shift": 82140,
+          "bypass_update": 52652,
+          "spill": 260768,
+          "patch_read": 7340,
+          "patch_write": 7340
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4032296,
+        "counters": {
+          "pixel_requested_but_not_ready": 70103,
+          "plane_requested_pixel_without_valid": 2018303,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1293489,
+          "coeff_out_waiting_for_range": 1388551,
+          "range_ready_without_token": 2164570,
+          "range_busy_with_token_waiting": 1402296,
+          "range_busy_without_token_waiting": 8414,
+          "range_accepted_token": 457015,
+          "range_accepted_binary_token": 114810
+        },
+        "range_states": {
+          "accept": 2164571,
+          "scale": 342205,
+          "interval": 342205,
+          "normalize": 342205,
+          "shift": 180825,
+          "bypass_update": 114810,
+          "spill": 512853,
+          "patch_read": 16311,
+          "patch_write": 16311
+        }
+      }
+    }
+  },
+  "q104_luma22_first_picture": {
+    "scope": "First held-out 1080p stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 104,
+    "fast_binary": true,
+    "skip_zero_shift": true,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "luma_frequency_window": 22,
+    "chroma_frequency_window": 10,
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "fps": "30000/1001",
+    "gop": 1,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "8b09982f8808f891c8b55376bcf441d561fc6f9f92b6fa129e80f8d1fa272798",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_dc_camera_tile_writer.sv": "756b0c5b272e347e929d6d480ed00773f28c479cce02fac3978ebe74509688a6",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "a99263a4b8f5c76778154c1dbecdc667506c7663d31db457bc8ccb62310847eb",
+      "av1_camera_shared_chroma.sv": "02cf2144cfd18b4a234a67c293d726026fbd805ce6e4394c505f70be11d2cc01"
+    },
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "encoded_sha256": "4f8ea0f6772dcd250e1745b07896b74626a0f2c201e0719f12929d39a6c5cb14",
+    "maximum_packet_bytes": 88918,
+    "stripe_release_cycles": 4310634,
+    "modeled_fps_at_125_mhz": 28.998054578514438,
+    "equivalent_bits_per_second": 21319000.999001,
+    "decoder_i420_sha256": {
+      "libdav1d": "a0391880a35f1af576f66d56c8e4baec681de97933cef6b077efbb5b990913d7",
+      "libaom-av1": "a0391880a35f1af576f66d56c8e4baec681de97933cef6b077efbb5b990913d7"
+    },
+    "vmaf": {
+      "mean": 90.912511,
+      "p05": 90.912511,
+      "minimum": 90.912511,
+      "per_frame_scores": [
+        90.912511
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 4145429,
+        "completed_tile_bytes": 26999,
+        "counters": {
+          "pixel_requested_but_not_ready": 841896,
+          "plane_requested_pixel_without_valid": 2790096,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 716559,
+          "coeff_out_waiting_for_range": 761701,
+          "range_ready_without_token": 3105637,
+          "range_busy_with_token_waiting": 775216,
+          "range_busy_without_token_waiting": 9310,
+          "range_accepted_token": 255265,
+          "range_accepted_binary_token": 56891
+        },
+        "range_states": {
+          "accept": 3105638,
+          "scale": 198374,
+          "interval": 198374,
+          "normalize": 198374,
+          "shift": 89707,
+          "bypass_update": 56891,
+          "spill": 282265,
+          "patch_read": 7903,
+          "patch_write": 7903
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4206910,
+        "completed_tile_bytes": 61890,
+        "counters": {
+          "pixel_requested_but_not_ready": 74661,
+          "plane_requested_pixel_without_valid": 2022861,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1415271,
+          "coeff_out_waiting_for_range": 1522532,
+          "range_ready_without_token": 2162930,
+          "range_busy_with_token_waiting": 1536276,
+          "range_busy_without_token_waiting": 8381,
+          "range_accepted_token": 499322,
+          "range_accepted_binary_token": 127042
+        },
+        "range_states": {
+          "accept": 2162931,
+          "scale": 372280,
+          "interval": 372280,
+          "normalize": 372280,
+          "shift": 202894,
+          "bypass_update": 127042,
+          "spill": 561213,
+          "patch_read": 17995,
+          "patch_write": 17995
+        }
+      }
+    }
+  },
+  "q104_luma22_six_picture_continuity": {
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "qindex": 104,
+    "gop": 1,
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "8b09982f8808f891c8b55376bcf441d561fc6f9f92b6fa129e80f8d1fa272798",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_dc_camera_tile_writer.sv": "756b0c5b272e347e929d6d480ed00773f28c479cce02fac3978ebe74509688a6",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "a99263a4b8f5c76778154c1dbecdc667506c7663d31db457bc8ccb62310847eb",
+      "av1_camera_shared_chroma.sv": "02cf2144cfd18b4a234a67c293d726026fbd805ce6e4394c505f70be11d2cc01"
+    },
+    "fps": "30000/1001",
+    "scope": "1080p AV1 stripe RTL replay through modeled DDR reads and packet retirement",
+    "physical_hardware": false,
+    "requested_frames": 6,
+    "retired_frames": 6,
+    "duration_seconds": 0.2002,
+    "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+    "vmaf_model": "vmaf_v0.6.1",
+    "libvmaf_version": "86da14d",
+    "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+    "vmaf": {
+      "minimum": 90.912511,
+      "p05": 90.912511,
+      "mean": 91.06445183333334
+    },
+    "pooled_psnr_db_yuv": {
+      "Y": 35.42998849591102,
+      "U": 47.83499327970921,
+      "V": 42.814989446489015
+    },
+    "ssim": {
+      "Y": {
+        "minimum": 0.965002,
+        "p05": 0.965002,
+        "mean": 0.9650303333333333
+      },
+      "U": {
+        "minimum": 0.989917,
+        "p05": 0.989917,
+        "mean": 0.9899476666666667
+      },
+      "V": {
+        "minimum": 0.987623,
+        "p05": 0.987623,
+        "mean": 0.9876428333333334
+      },
+      "All": {
+        "minimum": 0.972934,
+        "p05": 0.972934,
+        "mean": 0.972952
+      }
+    },
+    "frame_quality": [
+      {
+        "frame": 0,
+        "vmaf": 90.912511,
+        "psnr_db": {
+          "Y": 35.42,
+          "U": 47.82,
+          "V": 42.83
+        },
+        "ssim": {
+          "Y": 0.965002,
+          "U": 0.989974,
+          "V": 0.987623,
+          "All": 0.972934
+        }
+      },
+      {
+        "frame": 1,
+        "vmaf": 91.095664,
+        "psnr_db": {
+          "Y": 35.45,
+          "U": 47.84,
+          "V": 42.82
+        },
+        "ssim": {
+          "Y": 0.965064,
+          "U": 0.989954,
+          "V": 0.987662,
+          "All": 0.972979
+        }
+      },
+      {
+        "frame": 2,
+        "vmaf": 91.065323,
+        "psnr_db": {
+          "Y": 35.43,
+          "U": 47.84,
+          "V": 42.81
+        },
+        "ssim": {
+          "Y": 0.965008,
+          "U": 0.989948,
+          "V": 0.98765,
+          "All": 0.972939
+        }
+      },
+      {
+        "frame": 3,
+        "vmaf": 91.086717,
+        "psnr_db": {
+          "Y": 35.43,
+          "U": 47.83,
+          "V": 42.8
+        },
+        "ssim": {
+          "Y": 0.965046,
+          "U": 0.989947,
+          "V": 0.987647,
+          "All": 0.972963
+        }
+      },
+      {
+        "frame": 4,
+        "vmaf": 91.067707,
+        "psnr_db": {
+          "Y": 35.42,
+          "U": 47.84,
+          "V": 42.82
+        },
+        "ssim": {
+          "Y": 0.965041,
+          "U": 0.989917,
+          "V": 0.987635,
+          "All": 0.972952
+        }
+      },
+      {
+        "frame": 5,
+        "vmaf": 91.158789,
+        "psnr_db": {
+          "Y": 35.43,
+          "U": 47.84,
+          "V": 42.81
+        },
+        "ssim": {
+          "Y": 0.965021,
+          "U": 0.989946,
+          "V": 0.98764,
+          "All": 0.972945
+        }
+      }
+    ],
+    "stock_decoded_i420_sha256": {
+      "libdav1d": "db3930491736e86a12ef6e126dca50f0f3ad0863f6c05ac062b2f8c4f8f21b7a",
+      "libaom-av1": "db3930491736e86a12ef6e126dca50f0f3ad0863f6c05ac062b2f8c4f8f21b7a"
+    },
+    "passes_vmaf_floors": true,
+    "maximum_packet_bytes": 89321,
+    "minimum_packet_bytes": 88918,
+    "maximum_model_cycles": 4318455,
+    "modeled_worst_fps_at_125_mhz": 28.945537234960188,
+    "modeled_sequential_fps_at_125_mhz": 28.95981443477624,
+    "encoded_sha256": "d137e36b422c59067b4d296f8d045d3ac5828268118c5f620e29a875650fa646",
+    "max_ddr_startup_cycles": 15881,
+    "max_later_stripe_fill_wait_cycles": 0,
+    "achieved_elementary_bits_per_second": 21388651.34865135,
+    "packets": [
+      {
+        "frame": 0,
+        "bytes": 88918,
+        "stripe_release_cycles": 4310634
+      },
+      {
+        "frame": 1,
+        "bytes": 89237,
+        "stripe_release_cycles": 4318036
+      },
+      {
+        "frame": 2,
+        "bytes": 89321,
+        "stripe_release_cycles": 4318455
+      },
+      {
+        "frame": 3,
+        "bytes": 89296,
+        "stripe_release_cycles": 4318316
+      },
+      {
+        "frame": 4,
+        "bytes": 89238,
+        "stripe_release_cycles": 4315416
+      },
+      {
+        "frame": 5,
+        "bytes": 89241,
+        "stripe_release_cycles": 4317099
+      }
+    ]
+  },
+  "q104_luma22_frame_tile_timings": [
+    {
+      "frame": 0,
+      "left_tile_ready_cycles": 4206910,
+      "right_tile_ready_cycles": 4145429,
+      "left_tile_bytes": 61890,
+      "right_tile_bytes": 26999,
+      "left_minus_right_ready_cycles": 61481
+    },
+    {
+      "frame": 1,
+      "left_tile_ready_cycles": 4213941,
+      "right_tile_ready_cycles": 4152625,
+      "left_tile_bytes": 62160,
+      "right_tile_bytes": 27048,
+      "left_minus_right_ready_cycles": 61316
+    },
+    {
+      "frame": 2,
+      "left_tile_ready_cycles": 4214262,
+      "right_tile_ready_cycles": 4152859,
+      "left_tile_bytes": 62184,
+      "right_tile_bytes": 27108,
+      "left_minus_right_ready_cycles": 61403
+    },
+    {
+      "frame": 3,
+      "left_tile_ready_cycles": 4214152,
+      "right_tile_ready_cycles": 4152758,
+      "left_tile_bytes": 62199,
+      "right_tile_bytes": 27068,
+      "left_minus_right_ready_cycles": 61394
+    },
+    {
+      "frame": 4,
+      "left_tile_ready_cycles": 4211319,
+      "right_tile_ready_cycles": 4149939,
+      "left_tile_bytes": 62172,
+      "right_tile_bytes": 27037,
+      "left_minus_right_ready_cycles": 61380
+    },
+    {
+      "frame": 5,
+      "left_tile_ready_cycles": 4212999,
+      "right_tile_ready_cycles": 4151546,
+      "left_tile_bytes": 62222,
+      "right_tile_bytes": 26990,
+      "left_minus_right_ready_cycles": 61453
+    }
+  ],
+  "quality_duration_qualified": false,
+  "q104_luma21_left_luma22_right_first_picture": {
+    "scope": "First held-out 1080p stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 104,
+    "fast_binary": true,
+    "skip_zero_shift": true,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "luma_frequency_window": 22,
+    "chroma_frequency_window": 10,
+    "left_luma_frequency_window": 21,
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "fps": "30000/1001",
+    "gop": 1,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "d836ff7d1be75559340ce0c06660cc0f92c4bdc6ac929fbcf69b1469573aa006",
+      "av1_camera_buffered_tile.sv": "13eda9a6169a160157304e996e162407617670a1ef836b7a8d057224ce28bfde",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_camera_buffered_autoborders.sv": "cfe4d281cb8e05fc0a5f6d25fc6ce8406e63b83497ed91a846353057b601e933",
+      "av1_dc_camera_tile_writer.sv": "756b0c5b272e347e929d6d480ed00773f28c479cce02fac3978ebe74509688a6",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "6c4c9a9f23bd73de2c1eb955aba1fcdef808e11a630d00e620cf5c2e927f5b65",
+      "av1_camera_shared_chroma.sv": "02cf2144cfd18b4a234a67c293d726026fbd805ce6e4394c505f70be11d2cc01"
+    },
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "encoded_sha256": "840ec1f5bad6d8d7dd706fc7307fb4a1b000f4cd958c789d016da4787854aa2c",
+    "maximum_packet_bytes": 85903,
+    "stripe_release_cycles": 4227356,
+    "modeled_fps_at_125_mhz": 29.569309989506444,
+    "equivalent_bits_per_second": 20596123.876123875,
+    "decoder_i420_sha256": {
+      "libdav1d": "362f3ca72be73e7a47aae909a3a459fc94fc057d2fa5dc7888643adab06ae984",
+      "libaom-av1": "362f3ca72be73e7a47aae909a3a459fc94fc057d2fa5dc7888643adab06ae984"
+    },
+    "vmaf": {
+      "mean": 90.001247,
+      "p05": 90.001247,
+      "minimum": 90.001247,
+      "per_frame_scores": [
+        90.001247
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 4075383,
+        "completed_tile_bytes": 26999,
+        "counters": {
+          "pixel_requested_but_not_ready": 771850,
+          "plane_requested_pixel_without_valid": 2720050,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 716559,
+          "coeff_out_waiting_for_range": 761701,
+          "range_ready_without_token": 3035591,
+          "range_busy_with_token_waiting": 775216,
+          "range_busy_without_token_waiting": 9310,
+          "range_accepted_token": 255265,
+          "range_accepted_binary_token": 56891
+        },
+        "range_states": {
+          "accept": 3035592,
+          "scale": 198374,
+          "interval": 198374,
+          "normalize": 198374,
+          "shift": 89707,
+          "bypass_update": 56891,
+          "spill": 282265,
+          "patch_read": 7903,
+          "patch_write": 7903
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4127150,
+        "completed_tile_bytes": 58875,
+        "counters": {
+          "pixel_requested_but_not_ready": 84148,
+          "plane_requested_pixel_without_valid": 2032348,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1348551,
+          "coeff_out_waiting_for_range": 1449811,
+          "range_ready_without_token": 2178652,
+          "range_busy_with_token_waiting": 1463531,
+          "range_busy_without_token_waiting": 8452,
+          "range_accepted_token": 476514,
+          "range_accepted_binary_token": 121082
+        },
+        "range_states": {
+          "accept": 2178653,
+          "scale": 355432,
+          "interval": 355432,
+          "normalize": 355432,
+          "shift": 191965,
+          "bypass_update": 121082,
+          "spill": 535390,
+          "patch_read": 16882,
+          "patch_write": 16882
+        }
+      }
+    },
+    "right_tile_byte_match_sha256": "ce3b154725918a94e9fb5bd4ba5717ffeab436cf4f78ba03da69c627600b02a4",
+    "cycles_saved_vs_symmetric_luma22": 83278
+  },
+  "q120_luma22_first_picture": {
+    "scope": "First held-out 1080p stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 120,
+    "fast_binary": true,
+    "skip_zero_shift": true,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "luma_frequency_window": 22,
+    "chroma_frequency_window": 10,
+    "left_luma_frequency_window": 22,
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "fps": "30000/1001",
+    "gop": 1,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "13f17790d2e861f95971ea5b914f95e2fb91446d89354d1e344dd5375d0621ef",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "34c29ee36eea94ecf516db2140bc51e07c7baaf1b86a06c23c3a3cdd743bf1fc"
+    },
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "encoded_sha256": "b5d060da488a08926cc6b909e96f1563daf63abc8b5515377a6bb625a18e3134",
+    "maximum_packet_bytes": 78204,
+    "stripe_release_cycles": 4111657,
+    "modeled_fps_at_125_mhz": 30.401368596650936,
+    "equivalent_bits_per_second": 18750209.79020979,
+    "decoder_i420_sha256": {
+      "libdav1d": "16c03cbd71988de97c45201331f477b04780be93b9d1b5cfc651725e4efdb32b",
+      "libaom-av1": "16c03cbd71988de97c45201331f477b04780be93b9d1b5cfc651725e4efdb32b"
+    },
+    "vmaf": {
+      "mean": 89.976704,
+      "p05": 89.976704,
+      "minimum": 89.976704,
+      "per_frame_scores": [
+        89.976704
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 3968982,
+        "completed_tile_bytes": 23497,
+        "counters": {
+          "pixel_requested_but_not_ready": 749162,
+          "plane_requested_pixel_without_valid": 2697362,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 649841,
+          "coeff_out_waiting_for_range": 690719,
+          "range_ready_without_token": 3023805,
+          "range_busy_with_token_waiting": 704245,
+          "range_busy_without_token_waiting": 9322,
+          "range_accepted_token": 231609,
+          "range_accepted_binary_token": 49235
+        },
+        "range_states": {
+          "accept": 3023806,
+          "scale": 182374,
+          "interval": 182374,
+          "normalize": 182374,
+          "shift": 79732,
+          "bypass_update": 49235,
+          "spill": 255107,
+          "patch_read": 6990,
+          "patch_write": 6990
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4020434,
+        "completed_tile_bytes": 54678,
+        "counters": {
+          "pixel_requested_but_not_ready": 64132,
+          "plane_requested_pixel_without_valid": 2012332,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1285835,
+          "coeff_out_waiting_for_range": 1384102,
+          "range_ready_without_token": 2160604,
+          "range_busy_with_token_waiting": 1397925,
+          "range_busy_without_token_waiting": 8405,
+          "range_accepted_token": 453499,
+          "range_accepted_binary_token": 111417
+        },
+        "range_states": {
+          "accept": 2160605,
+          "scale": 342082,
+          "interval": 342082,
+          "normalize": 342082,
+          "shift": 182216,
+          "bypass_update": 111417,
+          "spill": 508178,
+          "patch_read": 15886,
+          "patch_write": 15886
+        }
+      }
+    },
+    "passed_vmaf_probe": false,
+    "passed_standalone_30_fps_probe": true
+  },
+  "q118_luma22_first_picture": {
+    "scope": "First held-out 1080p stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 118,
+    "fast_binary": true,
+    "skip_zero_shift": true,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "luma_frequency_window": 22,
+    "chroma_frequency_window": 10,
+    "left_luma_frequency_window": 22,
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "fps": "30000/1001",
+    "gop": 1,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "5b55c6a32bb75fa34b16fbaf76221bcce6f48d50ac251cd7dd1aebb82d7da650",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_dc_camera_tile_writer.sv": "ecbe4788cdabe520b451f558db1f536d19295cf7b08488547e049688b0aaf378",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "13318d82280d9b6d6e76a8297d70946d95794ebf65d58f423cdf2f54e7e6a0c9",
+      "av1_camera_shared_chroma.sv": "b8918904828fb52ef5e2ca98179f85241b527aebb5663b46f287aa87fe3002a7"
+    },
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "encoded_sha256": "060056591a36f2766da3e453515e5dd3c17710bf4c40914f0ffa6765b6a34e23",
+    "maximum_packet_bytes": 79414,
+    "stripe_release_cycles": 4133095,
+    "modeled_fps_at_125_mhz": 30.243679373447744,
+    "equivalent_bits_per_second": 19040319.68031968,
+    "decoder_i420_sha256": {
+      "libdav1d": "ff5aadd88edc43b0dfa015a1ae980e10d9e6f6bde6d2dde2444ad4a5b2542664",
+      "libaom-av1": "ff5aadd88edc43b0dfa015a1ae980e10d9e6f6bde6d2dde2444ad4a5b2542664"
+    },
+    "vmaf": {
+      "mean": 90.410874,
+      "p05": 90.410874,
+      "minimum": 90.410874,
+      "per_frame_scores": [
+        90.410874
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 3988069,
+        "completed_tile_bytes": 23889,
+        "counters": {
+          "pixel_requested_but_not_ready": 757951,
+          "plane_requested_pixel_without_valid": 2706151,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 657102,
+          "coeff_out_waiting_for_range": 698587,
+          "range_ready_without_token": 3032457,
+          "range_busy_with_token_waiting": 712105,
+          "range_busy_without_token_waiting": 9286,
+          "range_accepted_token": 234220,
+          "range_accepted_binary_token": 50104
+        },
+        "range_states": {
+          "accept": 3032458,
+          "scale": 184116,
+          "interval": 184116,
+          "normalize": 184116,
+          "shift": 80927,
+          "bypass_update": 50104,
+          "spill": 258110,
+          "patch_read": 7061,
+          "patch_write": 7061
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4040460,
+        "completed_tile_bytes": 55496,
+        "counters": {
+          "pixel_requested_but_not_ready": 65219,
+          "plane_requested_pixel_without_valid": 2013419,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1299141,
+          "coeff_out_waiting_for_range": 1398475,
+          "range_ready_without_token": 2161681,
+          "range_busy_with_token_waiting": 1412317,
+          "range_busy_without_token_waiting": 8365,
+          "range_accepted_token": 458096,
+          "range_accepted_binary_token": 113059
+        },
+        "range_states": {
+          "accept": 2161682,
+          "scale": 345037,
+          "interval": 345037,
+          "normalize": 345037,
+          "shift": 184697,
+          "bypass_update": 113059,
+          "spill": 513593,
+          "patch_read": 16159,
+          "patch_write": 16159
+        }
+      }
+    }
+  },
+  "q118_luma22_six_picture_continuity": {
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "qindex": 118,
+    "gop": 1,
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "5b55c6a32bb75fa34b16fbaf76221bcce6f48d50ac251cd7dd1aebb82d7da650",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_dc_camera_tile_writer.sv": "ecbe4788cdabe520b451f558db1f536d19295cf7b08488547e049688b0aaf378",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "13318d82280d9b6d6e76a8297d70946d95794ebf65d58f423cdf2f54e7e6a0c9",
+      "av1_camera_shared_chroma.sv": "b8918904828fb52ef5e2ca98179f85241b527aebb5663b46f287aa87fe3002a7"
+    },
+    "fps": "30000/1001",
+    "scope": "1080p AV1 stripe RTL replay through modeled DDR reads and packet retirement",
+    "physical_hardware": false,
+    "requested_frames": 6,
+    "retired_frames": 6,
+    "duration_seconds": 0.2002,
+    "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+    "vmaf_model": "vmaf_v0.6.1",
+    "libvmaf_version": "86da14d",
+    "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+    "vmaf": {
+      "minimum": 90.367567,
+      "p05": 90.367567,
+      "mean": 90.39427516666666
+    },
+    "pooled_psnr_db_yuv": {
+      "Y": 35.204993288545694,
+      "U": 47.31666410758461,
+      "V": 42.50665259466932
+    },
+    "ssim": {
+      "Y": {
+        "minimum": 0.959425,
+        "p05": 0.959425,
+        "mean": 0.9594741666666666
+      },
+      "U": {
+        "minimum": 0.98874,
+        "p05": 0.98874,
+        "mean": 0.9887711666666666
+      },
+      "V": {
+        "minimum": 0.986298,
+        "p05": 0.986298,
+        "mean": 0.9863103333333333
+      },
+      "All": {
+        "minimum": 0.968797,
+        "p05": 0.968797,
+        "mean": 0.9688295
+      }
+    },
+    "frame_quality": [
+      {
+        "frame": 0,
+        "vmaf": 90.410874,
+        "psnr_db": {
+          "Y": 35.2,
+          "U": 47.31,
+          "V": 42.52
+        },
+        "ssim": {
+          "Y": 0.959557,
+          "U": 0.988798,
+          "V": 0.986327,
+          "All": 0.968892
+        }
+      },
+      {
+        "frame": 1,
+        "vmaf": 90.383607,
+        "psnr_db": {
+          "Y": 35.22,
+          "U": 47.32,
+          "V": 42.5
+        },
+        "ssim": {
+          "Y": 0.959503,
+          "U": 0.988778,
+          "V": 0.986298,
+          "All": 0.968848
+        }
+      },
+      {
+        "frame": 2,
+        "vmaf": 90.367567,
+        "psnr_db": {
+          "Y": 35.2,
+          "U": 47.32,
+          "V": 42.5
+        },
+        "ssim": {
+          "Y": 0.959425,
+          "U": 0.988782,
+          "V": 0.986302,
+          "All": 0.968797
+        }
+      },
+      {
+        "frame": 3,
+        "vmaf": 90.413959,
+        "psnr_db": {
+          "Y": 35.21,
+          "U": 47.31,
+          "V": 42.49
+        },
+        "ssim": {
+          "Y": 0.959467,
+          "U": 0.988767,
+          "V": 0.986324,
+          "All": 0.968826
+        }
+      },
+      {
+        "frame": 4,
+        "vmaf": 90.416426,
+        "psnr_db": {
+          "Y": 35.2,
+          "U": 47.32,
+          "V": 42.52
+        },
+        "ssim": {
+          "Y": 0.959444,
+          "U": 0.98874,
+          "V": 0.986307,
+          "All": 0.968804
+        }
+      },
+      {
+        "frame": 5,
+        "vmaf": 90.373218,
+        "psnr_db": {
+          "Y": 35.2,
+          "U": 47.32,
+          "V": 42.51
+        },
+        "ssim": {
+          "Y": 0.959449,
+          "U": 0.988762,
+          "V": 0.986304,
+          "All": 0.96881
+        }
+      }
+    ],
+    "stock_decoded_i420_sha256": {
+      "libdav1d": "8878349c88c682e83627cde1ee8c75c9c270dccc75766f2c8f090ab744dc6f32",
+      "libaom-av1": "8878349c88c682e83627cde1ee8c75c9c270dccc75766f2c8f090ab744dc6f32"
+    },
+    "passes_vmaf_floors": true,
+    "maximum_packet_bytes": 79843,
+    "minimum_packet_bytes": 79414,
+    "maximum_model_cycles": 4143639,
+    "modeled_worst_fps_at_125_mhz": 30.166720604763107,
+    "modeled_sequential_fps_at_125_mhz": 30.184070915985536,
+    "encoded_sha256": "48946fd35559343fb22fc4b31e7a8a372fa4a29265f011598408047c986d86bd",
+    "max_ddr_startup_cycles": 15881,
+    "max_later_stripe_fill_wait_cycles": 0,
+    "achieved_elementary_bits_per_second": 19116483.516483516,
+    "packets": [
+      {
+        "frame": 0,
+        "bytes": 79414,
+        "stripe_release_cycles": 4133095
+      },
+      {
+        "frame": 1,
+        "bytes": 79752,
+        "stripe_release_cycles": 4142755
+      },
+      {
+        "frame": 2,
+        "bytes": 79843,
+        "stripe_release_cycles": 4142756
+      },
+      {
+        "frame": 3,
+        "bytes": 79832,
+        "stripe_release_cycles": 4143639
+      },
+      {
+        "frame": 4,
+        "bytes": 79772,
+        "stripe_release_cycles": 4142102
+      },
+      {
+        "frame": 5,
+        "bytes": 79777,
+        "stripe_release_cycles": 4143196
+      }
+    ]
+  },
+  "q118_luma22_frame_tile_timings": [
+    {
+      "frame": 0,
+      "left_tile_ready_cycles": 4040460,
+      "right_tile_ready_cycles": 3988069,
+      "left_tile_bytes": 55496,
+      "right_tile_bytes": 23889,
+      "left_minus_right_ready_cycles": 52391
+    },
+    {
+      "frame": 1,
+      "left_tile_ready_cycles": 4049725,
+      "right_tile_ready_cycles": 3997426,
+      "left_tile_bytes": 55790,
+      "right_tile_bytes": 23933,
+      "left_minus_right_ready_cycles": 52299
+    },
+    {
+      "frame": 2,
+      "left_tile_ready_cycles": 4049621,
+      "right_tile_ready_cycles": 3997417,
+      "left_tile_bytes": 55796,
+      "right_tile_bytes": 24018,
+      "left_minus_right_ready_cycles": 52204
+    },
+    {
+      "frame": 3,
+      "left_tile_ready_cycles": 4050517,
+      "right_tile_ready_cycles": 3998216,
+      "left_tile_bytes": 55827,
+      "right_tile_bytes": 23976,
+      "left_minus_right_ready_cycles": 52301
+    },
+    {
+      "frame": 4,
+      "left_tile_ready_cycles": 4049049,
+      "right_tile_ready_cycles": 3996666,
+      "left_tile_bytes": 55785,
+      "right_tile_bytes": 23958,
+      "left_minus_right_ready_cycles": 52383
+    },
+    {
+      "frame": 5,
+      "left_tile_ready_cycles": 4050137,
+      "right_tile_ready_cycles": 3997883,
+      "left_tile_bytes": 55848,
+      "right_tile_bytes": 23900,
+      "left_minus_right_ready_cycles": 52254
+    }
+  ]
+}

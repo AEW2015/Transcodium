@@ -1,0 +1,440 @@
+{
+  "scope": "measured donor captures cross-checked against their existing source QSF optimizer declarations",
+  "donor_settings": {
+    "p1-uhd-eos": {
+      "qsf_sha256": "f6b8779bfd774e12620bff46feffa7628006d79e676a801d1d0cc62a83cbe98b",
+      "instance_overrides": {
+        "payload_dma|rx_sample_tlp[168]": "ON",
+        "payload_dma|rx_sample_tlp[207]": "ON"
+      }
+    },
+    "p2-decode16": {
+      "qsf_sha256": "2ca5f2821b92cf61e01e96e5b70a2142e41366c981fa0722a026b37c386a04dd",
+      "instance_overrides": {
+        "payload_dma|rx_sample_tlp[168]": "ON",
+        "payload_dma|rx_sample_tlp[207]": "ON"
+      }
+    },
+    "p2-fixed-ready": {
+      "qsf_sha256": "bc15c7c54606bd7fcb4312e9a4d7a6d6d955e46245cf941da1cb894ff7da12f3",
+      "instance_overrides": {
+        "payload_dma|rx_sample_tlp[168]": "ON",
+        "payload_dma|rx_sample_tlp[207]": "ON",
+        "payload_dma|native_tx|ready_delayed": "ON",
+        "pcie|link_up_sync": "ON"
+      }
+    },
+    "p1-p16-paired": {
+      "qsf_sha256": "d8413f9d4a41857ea87d4a282bc768d28488fbbf1a171b67d24551dc4ae000e1",
+      "instance_overrides": {
+        "payload_dma|rx_sample_tlp[168]": "ON",
+        "payload_dma|rx_sample_tlp[207]": "ON"
+      }
+    },
+    "p1-parity-read": {
+      "qsf_sha256": "d8413f9d4a41857ea87d4a282bc768d28488fbbf1a171b67d24551dc4ae000e1",
+      "instance_overrides": {
+        "payload_dma|rx_sample_tlp[168]": "ON",
+        "payload_dma|rx_sample_tlp[207]": "ON"
+      }
+    },
+    "two-worker-physical-flat-jtag-close-v1": {
+      "qsf_sha256": "f94e77d75584141f138675a14977fb2971341832f6fb2239e4497c6869627012",
+      "instance_overrides": {}
+    },
+    "p2-early-w-phy": {
+      "qsf_sha256": "bc15c7c54606bd7fcb4312e9a4d7a6d6d955e46245cf941da1cb894ff7da12f3",
+      "instance_overrides": {
+        "payload_dma|rx_sample_tlp[168]": "ON",
+        "payload_dma|rx_sample_tlp[207]": "ON",
+        "payload_dma|native_tx|ready_delayed": "ON",
+        "pcie|link_up_sync": "ON"
+      }
+    }
+  },
+  "physical_targets": 38,
+  "historical_targets_without_explicit_optimizer_override": 38,
+  "historical_targets_with_explicit_optimizer_override": 0,
+  "placements": {
+    "pcie|application|rx_error_q": {
+      "tag": "two-worker-physical-flat-jtag-close-v1",
+      "donor_capture": "pcie|application|rx_error_q",
+      "site": "FF_X21_Y36_N20",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.423,
+        "hold": 0.688
+      }
+    },
+    "payload_dma|native_tx|ready_delayed": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|native_tx|ready_delayed~DUPLICATE",
+      "site": "FF_X13_Y21_N13",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.131,
+        "hold": 1.021
+      }
+    },
+    "pcie|application|rx_sample[105]": {
+      "tag": "p2-early-w-phy",
+      "donor_capture": "pcie|application|rx_sample[105]",
+      "site": "FF_X22_Y31_N59",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.309,
+        "hold": 0.863
+      }
+    },
+    "payload_dma|rx_sample_tlp[5]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[5]",
+      "site": "FF_X15_Y25_N8",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.433,
+        "hold": 0.754
+      }
+    },
+    "pcie|application|rx_sample[5]": {
+      "tag": "p1-parity-read",
+      "donor_capture": "pcie|application|rx_sample[5]",
+      "site": "FF_X16_Y24_N40",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.378,
+        "hold": 0.792
+      }
+    },
+    "payload_dma|rx_sample_tlp[43]": {
+      "tag": "p1-parity-read",
+      "donor_capture": "payload_dma|rx_sample_tlp[43]",
+      "site": "FF_X15_Y25_N32",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.604,
+        "hold": 0.695
+      }
+    },
+    "payload_dma|rx_sample_tlp[44]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[44]",
+      "site": "FF_X15_Y28_N37",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.562,
+        "hold": 0.715
+      }
+    },
+    "payload_dma|rx_sample_tlp[65]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[65]",
+      "site": "FF_X14_Y28_N10",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.609,
+        "hold": 0.666
+      }
+    },
+    "payload_dma|rx_sample_tlp[66]": {
+      "tag": "p1-parity-read",
+      "donor_capture": "payload_dma|rx_sample_tlp[66]",
+      "site": "FF_X16_Y29_N17",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.47,
+        "hold": 0.722
+      }
+    },
+    "payload_dma|rx_sample_tlp[72]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[72]",
+      "site": "FF_X15_Y28_N32",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.69,
+        "hold": 0.644
+      }
+    },
+    "pcie|application|rx_sample[31]": {
+      "tag": "p2-early-w-phy",
+      "donor_capture": "pcie|application|rx_sample[31]",
+      "site": "FF_X18_Y31_N16",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.439,
+        "hold": 0.788
+      }
+    },
+    "pcie|application|rx_sample[66]": {
+      "tag": "p2-fixed-ready",
+      "donor_capture": "pcie|application|rx_sample[66]",
+      "site": "FF_X24_Y32_N44",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.149,
+        "hold": 0.885
+      }
+    },
+    "pcie|application|rx_sample[67]~DUPLICATE": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "pcie|application|rx_sample[67]~DUPLICATE",
+      "site": "FF_X18_Y17_N28",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.162,
+        "hold": 0.636
+      }
+    },
+    "pcie|application|rx_sample[8]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "pcie|application|rx_sample[8]",
+      "site": "FF_X15_Y24_N23",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.324,
+        "hold": 0.814
+      }
+    },
+    "payload_dma|rx_sample_tlp[199]": {
+      "tag": "p1-uhd-eos",
+      "donor_capture": "payload_dma|rx_sample_tlp[199]",
+      "site": "FF_X13_Y36_N49",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 1.002,
+        "hold": 0.64
+      }
+    },
+    "payload_dma|rx_sample_tlp[24]": {
+      "tag": "p2-decode16",
+      "donor_capture": "payload_dma|rx_sample_tlp[24]",
+      "site": "FF_X23_Y27_N31",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.695,
+        "hold": 0.654
+      }
+    },
+    "payload_dma|rx_sample_tlp[28]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[28]",
+      "site": "FF_X15_Y29_N40",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.519,
+        "hold": 0.742
+      }
+    },
+    "payload_dma|rx_sample_tlp[2]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[2]",
+      "site": "FF_X15_Y24_N4",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.611,
+        "hold": 0.705
+      }
+    },
+    "payload_dma|rx_sample_tlp[38]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[38]",
+      "site": "FF_X16_Y26_N53",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.616,
+        "hold": 0.722
+      }
+    },
+    "payload_dma|rx_sample_tlp[39]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[39]",
+      "site": "FF_X16_Y26_N10",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.655,
+        "hold": 0.714
+      }
+    },
+    "payload_dma|rx_sample_tlp[3]": {
+      "tag": "p2-fixed-ready",
+      "donor_capture": "payload_dma|rx_sample_tlp[3]",
+      "site": "FF_X15_Y37_N44",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.189,
+        "hold": 0.941
+      }
+    },
+    "payload_dma|rx_sample_tlp[45]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[45]",
+      "site": "FF_X15_Y28_N26",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.403,
+        "hold": 0.767
+      }
+    },
+    "payload_dma|rx_sample_tlp[69]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[69]",
+      "site": "FF_X16_Y25_N49",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.495,
+        "hold": 0.778
+      }
+    },
+    "payload_dma|rx_sample_tlp[89]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[89]",
+      "site": "FF_X15_Y25_N17",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.413,
+        "hold": 0.783
+      }
+    },
+    "pcie|application|rx_sample[139]": {
+      "tag": "p2-fixed-ready",
+      "donor_capture": "pcie|application|rx_sample[139]",
+      "site": "FF_X18_Y32_N47",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.611,
+        "hold": 0.581
+      }
+    },
+    "pcie|application|rx_sample[149]": {
+      "tag": "p2-fixed-ready",
+      "donor_capture": "pcie|application|rx_sample[149]",
+      "site": "FF_X17_Y32_N38",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.806,
+        "hold": 0.684
+      }
+    },
+    "pcie|application|rx_sample[67]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "pcie|application|rx_sample[67]",
+      "site": "FF_X18_Y17_N29",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.384,
+        "hold": 0.634
+      }
+    },
+    "pcie|application|rx_sample[69]": {
+      "tag": "p2-early-w-phy",
+      "donor_capture": "pcie|application|rx_sample[69]~DUPLICATE",
+      "site": "FF_X21_Y31_N34",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.416,
+        "hold": 0.749
+      }
+    },
+    "pcie|application|rx_sample[92]": {
+      "tag": "p2-fixed-ready",
+      "donor_capture": "pcie|application|rx_sample[92]",
+      "site": "FF_X15_Y35_N22",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.372,
+        "hold": 0.92
+      }
+    },
+    "payload_dma|rx_sample_tlp[130]": {
+      "tag": "p1-parity-read",
+      "donor_capture": "payload_dma|rx_sample_tlp[130]",
+      "site": "FF_X14_Y31_N7",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.722,
+        "hold": 0.668
+      }
+    },
+    "payload_dma|rx_sample_tlp[145]": {
+      "tag": "p1-parity-read",
+      "donor_capture": "payload_dma|rx_sample_tlp[145]",
+      "site": "FF_X14_Y33_N10",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.586,
+        "hold": 0.785
+      }
+    },
+    "payload_dma|rx_sample_tlp[167]": {
+      "tag": "p2-fixed-ready",
+      "donor_capture": "payload_dma|rx_sample_tlp[167]",
+      "site": "FF_X13_Y32_N2",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.806,
+        "hold": 0.681
+      }
+    },
+    "payload_dma|rx_sample_tlp[64]": {
+      "tag": "p1-p16-paired",
+      "donor_capture": "payload_dma|rx_sample_tlp[64]",
+      "site": "FF_X14_Y28_N31",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.478,
+        "hold": 0.76
+      }
+    },
+    "payload_dma|rx_sample_tlp[92]": {
+      "tag": "p2-early-w-phy",
+      "donor_capture": "payload_dma|rx_sample_tlp[92]",
+      "site": "FF_X19_Y35_N52",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.405,
+        "hold": 0.9
+      }
+    },
+    "payload_dma|rx_sample_tlp[94]": {
+      "tag": "p2-early-w-phy",
+      "donor_capture": "payload_dma|rx_sample_tlp[94]",
+      "site": "FF_X19_Y35_N44",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.47,
+        "hold": 0.842
+      }
+    },
+    "payload_dma|rx_sample_eop": {
+      "tag": "p1-uhd-eos",
+      "donor_capture": "payload_dma|rx_sample_eop",
+      "site": "FF_X19_Y37_N29",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.382,
+        "hold": 0.858
+      }
+    },
+    "payload_dma|rx_sample_tlp[174]": {
+      "tag": "p1-parity-read",
+      "donor_capture": "payload_dma|rx_sample_tlp[174]",
+      "site": "FF_X13_Y35_N28",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.93,
+        "hold": 0.63
+      }
+    },
+    "payload_dma|rx_sample_tlp[179]": {
+      "tag": "p1-uhd-eos",
+      "donor_capture": "payload_dma|rx_sample_tlp[179]",
+      "site": "FF_X13_Y35_N22",
+      "matched_opt_override": null,
+      "measured_donor_setup_hold_ns": {
+        "setup": 0.824,
+        "hold": 0.664
+      }
+    }
+  }
+}

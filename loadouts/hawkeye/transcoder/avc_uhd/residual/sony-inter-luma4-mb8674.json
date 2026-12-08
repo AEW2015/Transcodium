@@ -1,0 +1,54 @@
+{
+  "scope": "original Sony P MB8674 4x4 luma from stock CABAC seed and native motion predictor",
+  "physical_hardware": false,
+  "native_prefix_sha256": "420ae30811d9c27cecaac8b723421c7d9b8fa0f69289eb7b138732d34184bf34",
+  "slice_rbsp_sha256": "c2bf61bd09d983c1f9eb9af4de1ee664e216efebacaa988b4a73bd39de00d80c",
+  "cabac_payload_sha256": "86ce29d69e8e43c18773e3af98fda75951435b108b0b3097c81a55dd18332b73",
+  "private_vector_sha256": {
+    "contexts": "9a20293f5776a4f7fac7a76e069840f29d22c8f5eaf8ede758ebb61892733b84",
+    "source": "4fd7cbcec5eba69cc51bb33b07516d8f9f66a990e2d130b7137ece2d5435bc2c",
+    "cbf": "901d3bc505d879fedc0bfb2683ef2ceeeb663766c76048c17c965b5fc1a170b5",
+    "blocks": "a80ee60d31c6235c906e1de5ee7d06cea1fbe404fe4fe7fa643b132156f19201",
+    "weights": "b03df9b35c912666d5b866ad04569901cad778a69c85bf802b2f21843865c061",
+    "prediction": "d8f00f05bab681a1606a487d3d18c50f94ef4688b9b93afaeb12d88d2e882649",
+    "pixels": "93431968da3475cde0e4bf88f26fbb2381333b8ffba2975ea8425cb15c56d606"
+  },
+  "compiled_sources_sha256": {
+    "avc_cabac_bin_decoder.sv": "eb8f4d15650c618a07c7591801d5d1d5f1c3280db0cca9edd6158d380ba7d253",
+    "inter_luma4_native_tb.sv": "5ec915294d3ff3d5699aeba817ab71bd95f2b14542cbdd7622354100a4d5792c",
+    "avc_uhd_inter_luma4_reconstruct.sv": "b37ff8c6d466cecfccdcfdf4b7d8f5f2e848af2b367ca26329f622e2552dbd39",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_inter_luma4.sv": "1dab168a44a02420e74885a6c48e15175e694aa79249777ff5b561ac641c53d8",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde"
+  },
+  "observations": [
+    {
+      "gap": 0,
+      "blocks": 16,
+      "levels": 26,
+      "pixels": 256,
+      "bits": 143,
+      "range": 320,
+      "offset": 212,
+      "cycles": 621,
+      "request_stalls": 0,
+      "output_stalls": 34,
+      "pixel_stalls": 0
+    },
+    {
+      "gap": 3,
+      "blocks": 16,
+      "levels": 26,
+      "pixels": 256,
+      "bits": 143,
+      "range": 320,
+      "offset": 212,
+      "cycles": 1021,
+      "request_stalls": 124,
+      "output_stalls": 41,
+      "pixel_stalls": 48
+    }
+  ]
+}

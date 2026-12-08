@@ -1,0 +1,49 @@
+{
+  "scope": "Ordered stripe reads through the existing P1 surface AXI bridge",
+  "physical_hardware": false,
+  "codec_clock_hz": 125000000,
+  "memory_clock_hz": 200000000,
+  "ar_fifo_depth": 4,
+  "r_fifo_depth": 8,
+  "programmed_memory_delay_cycles": [
+    38,
+    42
+  ],
+  "runs": [
+    {
+      "stripe": 0,
+      "injected_rresp_error": 0,
+      "checked_lines": 5760,
+      "native_reads": 5760,
+      "codec_cycles": 19128
+    },
+    {
+      "stripe": 1,
+      "injected_rresp_error": 1,
+      "checked_lines": 8,
+      "native_reads": 20,
+      "codec_cycles": 106
+    },
+    {
+      "stripe": 16,
+      "injected_rresp_error": 0,
+      "checked_lines": 5040,
+      "native_reads": 5040,
+      "codec_cycles": 16751
+    }
+  ],
+  "totals": {
+    "peak_codec_outstanding": 16,
+    "peak_native_outstanding": 14,
+    "native_ar_stall_cycles": 5297,
+    "native_r_stall_cycles": 14560,
+    "codec_store_stall_cycles": 12205
+  },
+  "source_sha256": {
+    "native_stream_async_fifo.sv": "f5c13940d178fc9e2124dd35efb27c91480c8931fdd96efd1bc736e45fe56910",
+    "surface_axi_clock_bridge.sv": "8f4367caafb4ebd572ef2fb5fef38f0eb69432f7a4ef4c78af27c99eef0e4d9d",
+    "av1_camera_stripe_reader.sv": "98dadab79b8aa48291ea8541bd89df34fd2fb0b040f65191966dfa40c8034eb3",
+    "av1_camera_stripe_cdc_tb.sv": "d544ed83e87c5661ebf8d8dd14cd81224ef42e404e470251654755108779a998",
+    "test_av1_camera_stripe_cdc.py": "7680440d9b21a0c6a697e3c3d95962a439a42054210b77d583ae2f44fa949f87"
+  }
+}

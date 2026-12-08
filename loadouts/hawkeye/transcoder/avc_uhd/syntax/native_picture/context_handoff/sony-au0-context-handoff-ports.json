@@ -1,0 +1,19 @@
+{
+  "schema": "hawkeye-sony-au0-context-handoff-ports-v1",
+  "result": "PASS",
+  "tested": {
+    "immediate_warm_commands": 2,
+    "warm_commands_preserved_while_stalled": 1,
+    "cold_registered_commands": 1,
+    "exact_context_commits": 2,
+    "rejected_context_commits": 2,
+    "reset_dropped_pending_command": 1
+  },
+  "original_bridge_sha256": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+  "candidate_bridge_sha256": "6dc671eefec7ebfffb2f6e52f3906249b1ff3dbe861d7ef67c5742af8e368417",
+  "sources_sha256": {
+    "context_handoff_tb.sv": "8ab98e38105c765736a342f815dcf73b2d68f00fa1c6ac5852ecfef1d2d413d3",
+    "stage_context_handoff.py": "b7bb06749bbea8b9ead47492facd332779812d53b817397fcfc027682029859c",
+    "test_context_handoff.py": "64d2959a083b9b25a7b490c0bfbd9ab11d664190e2deb6049c9f7a921554e108"
+  }
+}

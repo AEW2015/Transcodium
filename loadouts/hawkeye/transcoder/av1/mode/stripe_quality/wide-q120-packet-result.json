@@ -1,0 +1,261 @@
+{
+  "scope": "q120 large packet stripe plus isolated P1 native egress/C2H simulation",
+  "physical_hardware": false,
+  "stripe_encoder": {
+    "scope": "Live stripe RTL standalone AV1 encoder quality at 1080p",
+    "physical_hardware": false,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "frames": 1,
+    "duration_seconds": 0.03336666666666667,
+    "fps": "30000/1001",
+    "software_decoded_input_reference": false,
+    "scaler_rtl_sha256": null,
+    "rtl_scaled_nv12_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "tile_scratch_capacity_bytes": 65534,
+    "packet_capacity_bytes": 131072,
+    "staged_source_sha256": {
+      "av1_camera_buffered_frame.sv": "34c29ee36eea94ecf516db2140bc51e07c7baaf1b86a06c23c3a3cdd743bf1fc",
+      "av1_camera_bank_a_packet_tb.sv": "5ea09c9a8ee6f2a00b146a2570a078522c1acdbf428300a191c551aed0395318"
+    },
+    "vmaf_model": "vmaf_v0.6.1",
+    "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+    "qindex": 120,
+    "gop": 1,
+    "encoded_sha256": "24574d1287c099d742e56016fa095fde3477357d2effad0033e9d82ed51a33fd",
+    "bits_per_second": 17128951.04895105,
+    "maximum_packet_bytes": 71442,
+    "worst_model_cycles": 4180436,
+    "projected_worst_fps_at_125_mhz": 29.901187340267857,
+    "stock_decoded_i420_sha256": {
+      "libdav1d": "09e94108f2743fa9b6579bcc2c69cef4708433c65cbeb841167c745b156b9280",
+      "libaom-av1": "09e94108f2743fa9b6579bcc2c69cef4708433c65cbeb841167c745b156b9280"
+    },
+    "vmaf": {
+      "mean": 88.149046,
+      "p05": 88.149046,
+      "minimum": 88.149046,
+      "per_frame_scores": [
+        88.149046
+      ]
+    },
+    "libvmaf_version": "86da14d"
+  },
+  "native_egress_and_c2h": {
+    "scope": "Isolated P1 egress and C2H simulation with stall and byte-enable checks",
+    "physical_hardware": false,
+    "packet_capacity_bytes": 131072,
+    "p1_stripe_base_id": "8ad1ec6d3c60110c457d59de9929ac1e67e32cb141a4070be4f37381652df29e",
+    "pinned_source_sha256": {
+      "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+      "codec-rtl/prores_av1_egress_writer.sv": "6dfaa8c21c275ca18e2a166c20342c504f93975189050513519a2059600a28d3",
+      "prepared/native_dma/hawkeye_dma_c2h.sv": "e2ced6f20bbde15cf4f2833fc766917ac4390fe53770492a6bf1a132b2421bda"
+    },
+    "bench_sha256": "e73e6f91bf1fb2173a66dacf751945287160735bbea91589d042e4c3899bf6b6",
+    "staged_source_sha256": {
+      "prores_av1_egress_writer.sv": "dae56b0f9b1d394a01b322bfdfbb4d4f3e0f47ff861da89c70b132a4e334288b",
+      "hawkeye_dma_c2h.sv": "a212ebe33e98d1700f9931eae2eb1d715b89aa5e183b5a94d477b3453ce0ecb9"
+    },
+    "q120_packet_sha256": "24574d1287c099d742e56016fa095fde3477357d2effad0033e9d82ed51a33fd",
+    "q120_packet_transport": {
+      "bytes": 71442,
+      "ddr_writes": 2233,
+      "ddr_reads": 2233,
+      "marker_offset": 71456
+    },
+    "synthetic_boundary_transport": {
+      "bytes": 131072,
+      "ddr_writes": 4096,
+      "ddr_reads": 4096,
+      "marker_offset": 131072
+    }
+  },
+  "estimated_logical_tile_ram_increase_bits": 524256,
+  "additional_ddr_bytes_reserved_for_two_slots": 131072,
+  "full_size_linux_coherent_request_bytes": 131136,
+  "maximum_payload_bytes_per_second_at_32_fps": 4194304,
+  "full_p1_board_top_replay": false,
+  "qualifies_production_quality": false,
+  "first_frame_stripe_phase_comparison": {
+    "q120": {
+      "packet_bytes": 71442,
+      "surface_release_cycle": 4180436,
+      "packet_last_cycle": 4180434,
+      "native_lines": 97200,
+      "overlapping_native_request_latency_sum_cycles": 3926896,
+      "external_startup_wait_cycles": 15880,
+      "later_stripe_fill_wait_cycles": 0,
+      "total_output_stall_cycles": 11907,
+      "scheduled_prefix_output_stall_cycles": 3,
+      "frame_obu_drain_cycles": 83331,
+      "first_frame_obu_cycle": 4097104,
+      "tile_production_and_resident_service_cycles": 4081223,
+      "after_packet_fence_cycles": 2
+    },
+    "q132": {
+      "packet_bytes": 63027,
+      "surface_release_cycle": 4015858,
+      "packet_last_cycle": 4015856,
+      "native_lines": 97200,
+      "overlapping_native_request_latency_sum_cycles": 3926898,
+      "external_startup_wait_cycles": 15880,
+      "later_stripe_fill_wait_cycles": 0,
+      "total_output_stall_cycles": 10505,
+      "scheduled_prefix_output_stall_cycles": 3,
+      "frame_obu_drain_cycles": 73514,
+      "first_frame_obu_cycle": 3942343,
+      "tile_production_and_resident_service_cycles": 3926462,
+      "after_packet_fence_cycles": 2
+    }
+  },
+  "q104_first_frame_probe": {
+    "scope": "Live stripe RTL standalone AV1 encoder quality at 1080p",
+    "physical_hardware": false,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "frames": 1,
+    "duration_seconds": 0.03336666666666667,
+    "fps": "30000/1001",
+    "software_decoded_input_reference": false,
+    "scaler_rtl_sha256": null,
+    "rtl_scaled_nv12_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "tile_scratch_capacity_bytes": 65534,
+    "packet_capacity_bytes": 131072,
+    "staged_source_sha256": {
+      "av1_camera_buffered_frame.sv": "a99263a4b8f5c76778154c1dbecdc667506c7663d31db457bc8ccb62310847eb",
+      "av1_camera_overlap_plane.sv": "c796fe5e0031fe42a1de3cab43c25f2206c7043f6ee0eb3333fa7da60ec27593",
+      "av1_camera_shared_chroma.sv": "02cf2144cfd18b4a234a67c293d726026fbd805ce6e4394c505f70be11d2cc01",
+      "av1_dc_camera_tile_writer.sv": "756b0c5b272e347e929d6d480ed00773f28c479cce02fac3978ebe74509688a6",
+      "av1_camera_bank_a_packet_tb.sv": "5ea09c9a8ee6f2a00b146a2570a078522c1acdbf428300a191c551aed0395318"
+    },
+    "vmaf_model": "vmaf_v0.6.1",
+    "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+    "qindex": 104,
+    "gop": 1,
+    "encoded_sha256": "545009133488a7002b1584765a4709b20b1da52fa12e1dcdbd1ad8871b8233b7",
+    "bits_per_second": 19363756.243756242,
+    "maximum_packet_bytes": 80763,
+    "worst_model_cycles": 4387792,
+    "projected_worst_fps_at_125_mhz": 28.48813252770414,
+    "stock_decoded_i420_sha256": {
+      "libdav1d": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36",
+      "libaom-av1": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36"
+    },
+    "vmaf": {
+      "mean": 89.098226,
+      "p05": 89.098226,
+      "minimum": 89.098226,
+      "per_frame_scores": [
+        89.098226
+      ]
+    },
+    "libvmaf_version": "86da14d",
+    "difference_from_q120_first_frame": {
+      "packet_bytes": 9321,
+      "stripe_cycles": 207356,
+      "vmaf": 0.9491799999999984
+    }
+  },
+  "q88_first_frame_with_combined_writer": {
+    "scope": "First held-out 1080p stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 88,
+    "fast_binary": true,
+    "skip_zero_shift": true,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "fps": "30000/1001",
+    "gop": 1,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "3646f708ad4bda4a56eaa328ca3328684aa6dbb363d4470c19bd6eb49e58324a",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_dc_camera_tile_writer.sv": "db04dc28ad3cc601dee3ba561e8f231297c210734536a4b1afda266b0c683574",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "cb6e2c3e795fb82f7b811ebfc50fc3bf54cdcf5e97d0c59b8ef49009c8647e02",
+      "av1_camera_shared_chroma.sv": "420961de2a15633a71003eb8d6dfaa66fc0a3fa5661f639bb2b852a0bb5e5205"
+    },
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "encoded_sha256": "9bbb0de5e40c219f6d358aeca1fe60c1b42e4442831aed6be5fdaa2a4f2d49f2",
+    "maximum_packet_bytes": 90293,
+    "stripe_release_cycles": 4315712,
+    "modeled_fps_at_125_mhz": 28.96393457209378,
+    "equivalent_bits_per_second": 21648671.32867133,
+    "decoder_i420_sha256": {
+      "libdav1d": "532306d6d8b90f0cfeed90fd9db49b976d04ca3ac5e50eadd75e49d10ce16b1f",
+      "libaom-av1": "532306d6d8b90f0cfeed90fd9db49b976d04ca3ac5e50eadd75e49d10ce16b1f"
+    },
+    "vmaf": {
+      "mean": 89.26705,
+      "p05": 89.26705,
+      "minimum": 89.26705,
+      "per_frame_scores": [
+        89.26705
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 4146654,
+        "completed_tile_bytes": 28018,
+        "counters": {
+          "pixel_requested_but_not_ready": 832006,
+          "plane_requested_pixel_without_valid": 2780206,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 730433,
+          "coeff_out_waiting_for_range": 774471,
+          "range_ready_without_token": 3088568,
+          "range_busy_with_token_waiting": 787935,
+          "range_busy_without_token_waiting": 9093,
+          "range_accepted_token": 261057,
+          "range_accepted_binary_token": 60492
+        },
+        "range_states": {
+          "accept": 3088569,
+          "scale": 200565,
+          "interval": 200565,
+          "normalize": 200565,
+          "shift": 90694,
+          "bypass_update": 60492,
+          "spill": 289076,
+          "patch_read": 8064,
+          "patch_write": 8064
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4210385,
+        "completed_tile_bytes": 62246,
+        "counters": {
+          "pixel_requested_but_not_ready": 78702,
+          "plane_requested_pixel_without_valid": 2026902,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1423604,
+          "coeff_out_waiting_for_range": 1524647,
+          "range_ready_without_token": 2159390,
+          "range_busy_with_token_waiting": 1538293,
+          "range_busy_without_token_waiting": 8282,
+          "range_accepted_token": 504419,
+          "range_accepted_binary_token": 130913
+        },
+        "range_states": {
+          "accept": 2159391,
+          "scale": 373506,
+          "interval": 373506,
+          "normalize": 373506,
+          "shift": 197381,
+          "bypass_update": 130913,
+          "spill": 566666,
+          "patch_read": 17758,
+          "patch_write": 17758
+        }
+      }
+    },
+    "libvmaf_version": "86da14d",
+    "passed_first_picture_vmaf_probe": false
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "scope": "Fixed-profile AV1 uncompressed keyframe and two-tile group prefix",
+  "physical_hardware": false,
+  "full_encoded_stream": false,
+  "rtl_sha256": "fef271632243a873eb21af112ecebf8c4b96e32a2863ce1c9157c42dbb999b29",
+  "directed_cases": 74,
+  "invalid_configuration_cases": 2,
+  "reset_with_pending_output": true,
+  "ffmpeg_trace_validated_sources": [
+    {
+      "capture_sha256": "7496ea7111473451d361277b88e5b9728f48a3d21a03eae78c93f382a4d082b9",
+      "pictures": 6,
+      "base_qindices": [
+        112
+      ],
+      "bytes_per_prefix": [
+        10
+      ],
+      "prefixes_sha256": "f4348c4b93f05d75adef879e6009ba86b109fc8af462b41aae22c17b153f4702"
+    },
+    {
+      "capture_sha256": "8810126d5bcf0eaf642e46db47ab431d9c189fd87cd803cf4b8f348a058aca30",
+      "pictures": 6,
+      "base_qindices": [
+        120
+      ],
+      "bytes_per_prefix": [
+        8
+      ],
+      "prefixes_sha256": "f9bfae742fa5f0c95a437638d9866254ef32460118149bc44c3c8a93d3abf55e"
+    }
+  ],
+  "quartus": {
+    "version": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+    "device": "10AX048E4F29E3SG",
+    "top": "av1_camera_frame_prefix",
+    "analysis_and_elaboration": true,
+    "errors": 0,
+    "warnings": 0,
+    "report_sha256": "b65251b955d9cade74ada8945b0e4a086e82b429c5ed09b621777ab944e8dd87"
+  }
+}

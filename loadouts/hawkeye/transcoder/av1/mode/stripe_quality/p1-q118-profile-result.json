@@ -1,0 +1,574 @@
+{
+  "scope": "Source-pinned q118 P1 board replay and standalone Blackmagic camera oracle",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "profile": {
+    "base_id": "c4fbc7114e89dd0f219b6da44d65285edd0a07c0cfa641ea846394a4186b3de2",
+    "source_identity": {
+      "parent": "6aa0d188af20c032b763c2ec5bcbcc988a2271e47b22ecd27c473abbfa3c88cc",
+      "scope": "P1 q118 paired 128 KiB slot and Linux ABI",
+      "packet_capacity_bytes": 131072,
+      "tile_capacity_bytes": 65534,
+      "c2h_caps": 8388611,
+      "codec_profile": {
+        "qindex": 118,
+        "luma_frequency_window": 22,
+        "chroma_frequency_window": 10,
+        "range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874"
+      },
+      "oracle_receipt_sha256": "94f9747d37d6c5b7e3033c51cfbbe73647fe3d4f288a83b287e7ddfdaccc3ecf",
+      "rtl_changes_sha256": {
+        "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv": "2be8b03739ac0d1cf14ff574314c69d90aa1b6ed02ff25d6a593182cd4bc7f92",
+        "codec-rtl/p1-stripe/av1_camera_overlap_plane.sv": "5b55c6a32bb75fa34b16fbaf76221bcce6f48d50ac251cd7dd1aebb82d7da650",
+        "codec-rtl/p1-stripe/av1_camera_shared_chroma.sv": "b8918904828fb52ef5e2ca98179f85241b527aebb5663b46f287aa87fe3002a7",
+        "codec-rtl/p1-stripe/av1_dc_camera_tile_writer.sv": "ecbe4788cdabe520b451f558db1f536d19295cf7b08488547e049688b0aaf378",
+        "codec-rtl/av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+        "prepared/native_dma/hawkeye_dma_c2h_top.sv": "983725a1813eec5ec944af2ff333c02053cd5ae88b6863de1928eab0875f8b3a"
+      },
+      "linux_source_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "8e7cb89282febac6f1019c2a6d97636086a46951abdbe14ceeac63cb53e448d6",
+        "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+        "hawkeye_paced_two_slot.h": "7a0a56c616eb39aa68974f7704935282cf10f64e7a552fbfb05403a0e94d2949",
+        "hawkeye_paced_two_slot_linux.h": "8d69df2d64ec2a834bb90c31dda6161212cb9c45705f65d345fa966010ca2e68",
+        "hawkeye_payload_abi.h": "0940086bafafd2bd404172cc6274f2b13d4ea4f3c276e97e02841d4b80d39869"
+      },
+      "firmware": {
+        "name": "prores-lt-av1-q118-wide-6.hwp",
+        "sha256": "0014f3602cf2be6a19362683ec52f4429b6b8c0cb050d4f2763ce9b6d96e80b4",
+        "bytes": 10698450
+      }
+    },
+    "preparation_sha256": {
+      "fit-project": "afea82fe91dca53ba0fbfb9ce21da4ed07096cea31b5e0929ee038e404f0f1e1",
+      "model-project": "0fda0b5f6db832ddea5c156f5fd95b0b4fe84901a82874a7809c9f02be7cc056"
+    },
+    "linux_profile": {
+      "seconds": 3,
+      "keyframe_policy": "all-intra",
+      "expected_c2h_caps": "0x00800003",
+      "firmware_name": "hawkeye/prores-lt-av1-q118-wide-6.hwp"
+    },
+    "full_p1_board_top_replay": false,
+    "routed_timing": false,
+    "physical_hardware": false
+  },
+  "oracle": {
+    "scope": "Verified original Blackmagic P1 scaler surfaces through the standalone q118 stripe model",
+    "physical_hardware": false,
+    "frames": 6,
+    "fps": "30000/1001",
+    "qindex": 118,
+    "luma_frequency_window": 22,
+    "chroma_frequency_window": 10,
+    "combined_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "scaler_nv12_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+    "submitted_prores_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "model_receipt_sha256": "76f94673936d820775aeb6d73adbd47544afa05974f2aa377b014a7b22eaf222",
+    "model_executable_sha256": "9e56331d052a39992835cce59c09fe5785d8bd46ded23ba7fbc6bb3f054868fd",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "5b55c6a32bb75fa34b16fbaf76221bcce6f48d50ac251cd7dd1aebb82d7da650",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_dc_camera_tile_writer.sv": "ecbe4788cdabe520b451f558db1f536d19295cf7b08488547e049688b0aaf378",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "13318d82280d9b6d6e76a8297d70946d95794ebf65d58f423cdf2f54e7e6a0c9",
+      "av1_camera_shared_chroma.sv": "b8918904828fb52ef5e2ca98179f85241b527aebb5663b46f287aa87fe3002a7"
+    },
+    "camera_obu_sha256": "f004712f488a38ae842a2262dd23c77b86494b5dbf79c2f4126fb5a80e57936f",
+    "stock_decoded_i420_sha256": {
+      "libaom-av1": "de51b61cf6f03f5efc0b6f725f68904dd6fb48ba86f622fcc44544e6a485ceb3",
+      "libdav1d": "de51b61cf6f03f5efc0b6f725f68904dd6fb48ba86f622fcc44544e6a485ceb3"
+    },
+    "encoded_oracle_packets": [
+      {
+        "bytes": 60579,
+        "sha256": "1825999cd33f53eb51e955ca0d36bda29b5c3b58262371b0f2b8b2913987a452"
+      },
+      {
+        "bytes": 60396,
+        "sha256": "79781e2ea22fe0f632cfa731e1ba270c64538b00ae2a814d95c1a9fbde526e5e"
+      },
+      {
+        "bytes": 61031,
+        "sha256": "918d520c7ccf99193be267d99dc7cde5c921ce9329c2e4640f0100a25a9444ea"
+      },
+      {
+        "bytes": 60963,
+        "sha256": "4dd8ea79a59841a628d99aa7e77b6e95d079d5dcb743f625b56a03bc011cdb00"
+      },
+      {
+        "bytes": 61401,
+        "sha256": "b330daebdc3e44562550cc2e50a12f53804eef2933a981c2ceb88f0672f4125b"
+      },
+      {
+        "bytes": 61480,
+        "sha256": "c67b3b207b4288100fc5e553453418ed660ab3538ea9bb0b5720d5e9edee3b89"
+      }
+    ],
+    "max_packet_bytes": 61480,
+    "worst_model_cycles": 3433485,
+    "modeled_worst_fps_at_125_mhz": 36.40615875706462,
+    "vmaf_model": "vmaf_v0.6.1",
+    "libvmaf_version": "86da14d",
+    "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+    "vmaf": {
+      "minimum": 90.912682,
+      "p05": 90.912682,
+      "mean": 91.9099
+    },
+    "pooled_psnr_db_yuv": {
+      "Y": 40.15289683470293,
+      "U": 44.65993862445369,
+      "V": 45.18999232471975
+    },
+    "ssim": {
+      "Y": {
+        "minimum": 0.951409,
+        "p05": 0.951409,
+        "mean": 0.9519693333333333
+      },
+      "U": {
+        "minimum": 0.970728,
+        "p05": 0.970728,
+        "mean": 0.9709515
+      },
+      "V": {
+        "minimum": 0.975959,
+        "p05": 0.975959,
+        "mean": 0.9760221666666666
+      },
+      "All": {
+        "minimum": 0.958763,
+        "p05": 0.958763,
+        "mean": 0.9591418333333334
+      }
+    },
+    "frame_quality": [
+      {
+        "frame": 0,
+        "vmaf": 90.912682,
+        "psnr_db": {
+          "Y": 40.2,
+          "U": 44.69,
+          "V": 45.2
+        },
+        "ssim": {
+          "Y": 0.952332,
+          "U": 0.971125,
+          "V": 0.976043,
+          "All": 0.959416
+        }
+      },
+      {
+        "frame": 1,
+        "vmaf": 92.432926,
+        "psnr_db": {
+          "Y": 40.24,
+          "U": 44.69,
+          "V": 45.18
+        },
+        "ssim": {
+          "Y": 0.952518,
+          "U": 0.971144,
+          "V": 0.975959,
+          "All": 0.959529
+        }
+      },
+      {
+        "frame": 2,
+        "vmaf": 92.065948,
+        "psnr_db": {
+          "Y": 40.15,
+          "U": 44.64,
+          "V": 45.18
+        },
+        "ssim": {
+          "Y": 0.95201,
+          "U": 0.970836,
+          "V": 0.975988,
+          "All": 0.959144
+        }
+      },
+      {
+        "frame": 3,
+        "vmaf": 92.09418,
+        "psnr_db": {
+          "Y": 40.18,
+          "U": 44.65,
+          "V": 45.19
+        },
+        "ssim": {
+          "Y": 0.952087,
+          "U": 0.970932,
+          "V": 0.976044,
+          "All": 0.959221
+        }
+      },
+      {
+        "frame": 4,
+        "vmaf": 91.849681,
+        "psnr_db": {
+          "Y": 40.08,
+          "U": 44.63,
+          "V": 45.19
+        },
+        "ssim": {
+          "Y": 0.95146,
+          "U": 0.970728,
+          "V": 0.97601,
+          "All": 0.958763
+        }
+      },
+      {
+        "frame": 5,
+        "vmaf": 92.103983,
+        "psnr_db": {
+          "Y": 40.07,
+          "U": 44.66,
+          "V": 45.2
+        },
+        "ssim": {
+          "Y": 0.951409,
+          "U": 0.970944,
+          "V": 0.976089,
+          "All": 0.958778
+        }
+      }
+    ]
+  },
+  "directed_checks": {
+    "scope": "Three-second P1 wide profile compatibility and directed frame gate checks",
+    "physical_hardware": false,
+    "legacy_base_id": "8ad1ec6d3c60110c457d59de9929ac1e67e32cb141a4070be4f37381652df29e",
+    "wide_base_id": "c4fbc7114e89dd0f219b6da44d65285edd0a07c0cfa641ea846394a4186b3de2",
+    "host_compatibility": {
+      "legacy_driver_legacy_image": "pass",
+      "wide_driver_wide_image": "pass",
+      "legacy_driver_wide_image": "rejected",
+      "wide_driver_legacy_image": "rejected",
+      "wrong_capacity_capability": "rejected",
+      "other_wide_variant": "rejected",
+      "directed_test_sha256": "6a6e72a12dac74978578c84e0105f87ea97405d13b2d3606c2b15fbb6d629d8f"
+    },
+    "scheduler_mock": {
+      "simulated_all_intra_pictures": 19200,
+      "old_keyframe_cadence_rejected": true,
+      "mock_source_sha256": "e75f80399fec817d0b5c73f2eea718f96cfe8d8958c0343821f66c2b4610db89",
+      "scheduler_source_sha256": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+      "mock_output": [
+        "pictures=19200 upload_during_codec=9599 upload_during_opposite_capture=9599 fence_during_opposite_capture=1",
+        "fault_cases=9 all blocked unsafe ACK/release"
+      ]
+    },
+    "gates": {
+      "legacy": {
+        "exact_slot_both_parities_fenced": true,
+        "oversize_descriptor_rejected": true,
+        "oversize_result_rejected": true,
+        "directed_test_sha256": "4e28858de38bec8d7944990ce007e960dc062bae4dc9727248ba9d99f9bad01f"
+      },
+      "wide": {
+        "exact_slot_both_parities_fenced": true,
+        "oversize_descriptor_rejected": true,
+        "oversize_result_rejected": true,
+        "directed_test_sha256": "9951019af40de5de2d6734c67184a9523f97684cb63272dd162264c6fb556d4f"
+      }
+    }
+  },
+  "prepared_p1_board_proof": {
+    "scope": "Six original Blackmagic ProRes LT packets through the P1 q118 128 KiB native board model",
+    "route": "p1",
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "physical_hardware": false,
+    "source_clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "capture_sha256": "f004712f488a38ae842a2262dd23c77b86494b5dbf79c2f4126fb5a80e57936f",
+    "model_testbench_sha256": "b137aa1dced70fb645484e764dd98b673166a00601d11675d0c0b72b063f075a",
+    "candidate_preparation_sha256": "0fda0b5f6db832ddea5c156f5fd95b0b4fe84901a82874a7809c9f02be7cc056",
+    "expected_hd_nv12_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+    "base_id": "c4fbc7114e89dd0f219b6da44d65285edd0a07c0cfa641ea846394a4186b3de2",
+    "stock_decoder_i420_sha256": {
+      "libaom-av1": "de51b61cf6f03f5efc0b6f725f68904dd6fb48ba86f622fcc44544e6a485ceb3",
+      "libdav1d": "de51b61cf6f03f5efc0b6f725f68904dd6fb48ba86f622fcc44544e6a485ceb3"
+    },
+    "packet_capacity_bytes": 131072,
+    "c2h_read_only_caps": "0x00800003",
+    "h2c_request_bytes": 256,
+    "codec_profile": {
+      "qindex": 118,
+      "luma_frequency_window": 22,
+      "chroma_frequency_window": 10,
+      "range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874"
+    }
+  },
+  "kernel_module": {
+    "vermagic": "7.0.0-44-generic SMP preempt mod_unload modversions",
+    "gnu_build_id": "1fc1196a97240c3687e245164a052be17a0f847c",
+    "sha256": "fadd863bdfc978054e3e217eff9f06ee4c733c9ef619212f9a2044fcc021b473",
+    "module_loaded": false
+  },
+  "board_model_run": true,
+  "p1_board_model": {
+    "result_sha256": "02f52598010a5c4ab69c2937484202bcbbb3c95f3195e434623c64282ead0c0f",
+    "scope": "Six original Blackmagic ProRes LT packets through the P1 q118 128 KiB native board model",
+    "route": "p1",
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "physical_hardware": false,
+    "source_clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "capture_sha256": "f004712f488a38ae842a2262dd23c77b86494b5dbf79c2f4126fb5a80e57936f",
+    "model_testbench_sha256": "b137aa1dced70fb645484e764dd98b673166a00601d11675d0c0b72b063f075a",
+    "candidate_preparation_sha256": "0fda0b5f6db832ddea5c156f5fd95b0b4fe84901a82874a7809c9f02be7cc056",
+    "expected_hd_nv12_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+    "base_id": "c4fbc7114e89dd0f219b6da44d65285edd0a07c0cfa641ea846394a4186b3de2",
+    "stock_decoder_i420_sha256": {
+      "libaom-av1": "de51b61cf6f03f5efc0b6f725f68904dd6fb48ba86f622fcc44544e6a485ceb3",
+      "libdav1d": "de51b61cf6f03f5efc0b6f725f68904dd6fb48ba86f622fcc44544e6a485ceb3"
+    },
+    "packet_capacity_bytes": 131072,
+    "c2h_read_only_caps": "0x00800003",
+    "h2c_request_bytes": 256,
+    "codec_profile": {
+      "qindex": 118,
+      "luma_frequency_window": 22,
+      "chroma_frequency_window": 10,
+      "range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874"
+    },
+    "captured_packet_bytes": 365850,
+    "fps_first_to_last": 31.90709715177596,
+    "real_time_30fps_model_pass": true,
+    "misses_50ms": 0,
+    "worst_release_to_host_ns": 34577952,
+    "release_and_completion_times_ns": [
+      [
+        1000652,
+        35123656
+      ],
+      [
+        32250652,
+        66622732
+      ],
+      [
+        63500652,
+        97967420
+      ],
+      [
+        94750652,
+        129259064
+      ],
+      [
+        126000652,
+        160555820
+      ],
+      [
+        157250652,
+        191828604
+      ]
+    ],
+    "native_first_read_and_tagged_fence_ns": [
+      [
+        0,
+        7054787,
+        34336844
+      ],
+      [
+        1,
+        38587242,
+        65837516
+      ],
+      [
+        0,
+        69871692,
+        97175956
+      ],
+      [
+        1,
+        101089537,
+        128471708
+      ],
+      [
+        0,
+        132338312,
+        159761684
+      ],
+      [
+        1,
+        163587202,
+        191031860
+      ]
+    ],
+    "scaler_surface_fences": [
+      {
+        "sequence_id": 0,
+        "complete_surface_ns": 24024356,
+        "stripe_fence_ns": [
+          7054732,
+          8041620,
+          9028484,
+          10015364,
+          11002244,
+          11989132,
+          12976012,
+          13962884,
+          14951516,
+          15950964,
+          16937844,
+          17924740,
+          18933932,
+          20096036,
+          21346508,
+          22675932,
+          24024340
+        ]
+      },
+      {
+        "sequence_id": 1,
+        "complete_surface_ns": 55121156,
+        "stripe_fence_ns": [
+          38587188,
+          39574060,
+          40560948,
+          41547836,
+          42534716,
+          43521588,
+          44508460,
+          45495348,
+          46482236,
+          47469116,
+          48455996,
+          49442860,
+          50429748,
+          51416636,
+          52498948,
+          53806620,
+          55121140
+        ]
+      },
+      {
+        "sequence_id": 2,
+        "complete_surface_ns": 86842700,
+        "stripe_fence_ns": [
+          69871636,
+          70858524,
+          71845404,
+          72832284,
+          73819164,
+          74806036,
+          75792916,
+          76779804,
+          77767812,
+          78770260,
+          79757148,
+          80744012,
+          81748460,
+          82915236,
+          84134004,
+          85472460,
+          86842684
+        ]
+      },
+      {
+        "sequence_id": 3,
+        "complete_surface_ns": 118045180,
+        "stripe_fence_ns": [
+          101089484,
+          102076364,
+          103063244,
+          104050132,
+          105037012,
+          106023884,
+          107010764,
+          107997644,
+          108988644,
+          109989812,
+          110976700,
+          111963572,
+          112966236,
+          114118340,
+          115355996,
+          116697420,
+          118045164
+        ]
+      },
+      {
+        "sequence_id": 4,
+        "complete_surface_ns": 149310004,
+        "stripe_fence_ns": [
+          132338260,
+          133325140,
+          134312020,
+          135298916,
+          136285788,
+          137272660,
+          138259540,
+          139246420,
+          140236916,
+          141236916,
+          142223788,
+          143210660,
+          144217284,
+          145385788,
+          146539420,
+          147914140,
+          149309988
+        ]
+      },
+      {
+        "sequence_id": 5,
+        "complete_surface_ns": 180600436,
+        "stripe_fence_ns": [
+          163587148,
+          164574036,
+          165560916,
+          166547788,
+          167534660,
+          168521548,
+          169508436,
+          170495316,
+          171483284,
+          172487660,
+          173474548,
+          174461436,
+          175465588,
+          176638484,
+          177824148,
+          179196060,
+          180600420
+        ]
+      }
+    ],
+    "native_host_checks": {
+      "readonly_c2h_capability_verified": true,
+      "ordered_exact_retires": 6,
+      "bad_h2c_completion_quarantined_only_slot_zero": true,
+      "quarantined_slot_remained_blocked_after_host_clear": true,
+      "quarantine_published_no_extra_c2h_posts": true,
+      "native_read_tlps_before_fault": 40364,
+      "native_c2h_payload_posts": 11437,
+      "native_transactions": 71985
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "scope": "Arria 10 routed ProRes to AV1 P1 1080p three-fix native duplex timing",
+  "base_id": "f80e99caaebdc819b54928bf78b82db32b3b7f3179c1a2e2c744d47ca5fc2db0",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "image_sha256": "6db900fde4d4a9dc1d00bc838122e513ac16982a0bbcce245bd410db418c683e",
+  "sta_summary_sha256": "e4ae97d077a5c7a82f145123e3c1f6333aa6cb99ca18ac778767dc83fc32d029",
+  "sta_report_sha256": "c9d4033946a1122f3ce20c16a097d73465abb9cb58e8846ccb196e2c2127ff47",
+  "fit_summary_sha256": "b589cc4f3125075662fff06b7067bb85634a3cb38649e6b7012d6d2420100fd0",
+  "assembler_report_sha256": "db93cf15a0e39a44ded86f5a4b63964def2dcddd2871b058d173826dd7a78b2f",
+  "compile_log_sha256": "2e824b5618eac8394202ca1992bf4a94856aaddf2dc05de478511afcce79a4aa",
+  "source_seal_sha256": "929457f4546a17a06c86c691ba7a9623d26a3c717f7a94fcc031b62d6124f93e",
+  "preparation_sha256": "30335bf6aecdbc45286f55c83188c53a3de7f7da3c9c5f6ffd079a84a4b52ffb",
+  "matched_paths_sha256": "f73c37a98185b48c777e88d548cbd93b671fc07bc43c831d9e9e88b21615430c",
+  "direct_input_pins": 102,
+  "routed_timing_pass": false,
+  "hardware_run": false,
+  "unconstrained_clocks": 0,
+  "worst_by_check": {
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -0.73,
+      "total_negative_slack_ns": -421.6,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Hold": {
+      "clock": "sfp_gck0_fabric",
+      "slack_ns": -0.035,
+      "total_negative_slack_ns": -0.035,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": 1.206,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Removal": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": 0.161,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "slack_ns": 0.124,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "positive_setup_domains": [
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "slack_ns": 0.075,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "clk_125m",
+      "slack_ns": 0.086,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    }
+  ],
+  "negative_routed_paths": [
+    {
+      "kind": "Setup",
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -0.73,
+      "total_negative_slack_ns": -421.6,
+      "corner": "Slow 900mV 100C Model",
+      "detail_line": 133219,
+      "From Node": "ddr|a_bridge|return_valid",
+      "To Node": "a_host_arbiter|address[35]",
+      "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "SDC Exception": "No SDC Exception on Path"
+    },
+    {
+      "kind": "Setup",
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": -0.36,
+      "total_negative_slack_ns": -1.406,
+      "corner": "Slow 900mV 0C Model",
+      "detail_line": 134673,
+      "From Node": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "To Node": "payload_dma|rx_sample_error",
+      "Launch Clock": "pcie|endpoint|native_hip|pld_clk",
+      "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "SDC Exception": "No SDC Exception on Path"
+    },
+    {
+      "kind": "Hold",
+      "clock": "sfp_gck0_fabric",
+      "slack_ns": -0.035,
+      "total_negative_slack_ns": -0.035,
+      "corner": "Fast 900mV 0C Model",
+      "detail_line": 156135,
+      "From Node": "sfp|port_c|phy|loopback_phy|g_xcvr_native_insts[0].twentynm_xcvr_native_inst|twentynm_xcvr_native_inst|inst_twentynm_pcs|gen_twentynm_hssi_rx_pld_pcs_interface.inst_twentynm_hssi_rx_pld_pcs_interface~pld_rx_data_fifo.reg",
+      "To Node": "sfp|port_c|rx_data_sample[22]",
+      "Launch Clock": "sfp|port_c|phy|loopback_phy|rx_coreclkin",
+      "Latch Clock": "sfp_gck0_fabric",
+      "SDC Exception": "No SDC Exception on Path"
+    }
+  ],
+  "host_order_comparison_sha256": "952cd77bae769e9a76e3a9e86521e0f1d74a56800e337d40759827c521062494",
+  "corrected_24_picture_native_model": {
+    "first_to_last_fps": 39.733105200354494,
+    "same_phase_throughput_fps": 39.919523659662964,
+    "worst_release_to_host_ns": 41360216,
+    "misses_50ms": 0,
+    "peak_due_unacked": 2,
+    "receipt_sha256": "6f5e3c535b52953126a7402b8d7ad15784575c4815227ed361eca49657d675c1",
+    "driver_sha256": "2586b3903bb2847d46782defaa2be0ff3671555600c0416517b2fb7ff4c995ef",
+    "output_fps_after_6": 40.009763135329976
+  }
+}

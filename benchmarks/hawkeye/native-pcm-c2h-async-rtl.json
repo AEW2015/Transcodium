@@ -1,0 +1,72 @@
+{
+  "scope": "local source-only one-slot PCM C2H transport with actual archived encoded frames",
+  "source_window": {
+    "begin": "0xb40000",
+    "exclusive_end": "0x1000000",
+    "max_bytes": 4980736
+  },
+  "launch": "scratch Bank A parity-zero native BAR and trusted full-tag lease",
+  "results": {
+    "avc": {
+      "fixture": {
+        "source_sha256": "0c65f71041f6f78af2c4cc4aa01930e5b7b4d42c3b2bf28824f89d044dc03fb2",
+        "offset": 0,
+        "bytes": 3149811,
+        "sha256": "af359ac8787b7d855e40cb7652f11153f121f3c17154e40828d60b89a2c2d586"
+      },
+      "capture_sha256": "af359ac8787b7d855e40cb7652f11153f121f3c17154e40828d60b89a2c2d586",
+      "independent_reconstruction_sha256": "ff5a4fa444428a9eda1d9769c97fece2df0f0b6f72040c0eb7c49d814b43af90",
+      "modeled_duration_ns": 10600464,
+      "modeled_mb_per_second": 297.1389742939554,
+      "bytes": 3149811,
+      "core_cycles": 2650116,
+      "core_period_ns": 4,
+      "mem_period_ns": 5,
+      "ddr_model_ns": 300,
+      "ar": 24608,
+      "beats": 98432
+    },
+    "hevc": {
+      "fixture": {
+        "source_sha256": "a3940dcc10d0c102d83696fbcd0460523f382f879fcdacf452b2b360bd1c24d5",
+        "offset": 0,
+        "bytes": 3149860,
+        "sha256": "8be701b5dabcb23520dd4def5089c1e3491b09bfdbfa45ff1accc7be50a1ef26"
+      },
+      "capture_sha256": "8be701b5dabcb23520dd4def5089c1e3491b09bfdbfa45ff1accc7be50a1ef26",
+      "independent_reconstruction_sha256": "ff5a4fa444428a9eda1d9769c97fece2df0f0b6f72040c0eb7c49d814b43af90",
+      "modeled_duration_ns": 10600856,
+      "modeled_mb_per_second": 297.1326089138462,
+      "bytes": 3149860,
+      "core_cycles": 2650214,
+      "core_period_ns": 4,
+      "mem_period_ns": 5,
+      "ddr_model_ns": 300,
+      "ar": 24609,
+      "beats": 98434
+    }
+  },
+  "cdc_ratio_phase_cases": 4,
+  "formatter_unchanged": true,
+  "source_artifacts_sha256": {
+    "hawkeye_c2h_burst_read_cdc.sv": "f5d6b0b2b27e72cbf1580f6cb5d409f5419b738e1ffeae58e426daa5005fda44",
+    "hawkeye_c2h_burst_read_cdc_tb.sv": "2ad925ee55f6bb2d42859f9103d504ccd8c4dfe9029563f43ab3a0e017ab36cd",
+    "hawkeye_dma_c2h.sv": "cb3cd1a21b7a1fc7d2350d959e63c2488fe05d3a25748cd6d6c58e72708d7fd2",
+    "hawkeye_pcm_c2h_top.sv": "28aea8bfda8557c738feedb8e6781db5c82f97fff8ef523d67be273d4aabdee2",
+    "hawkeye_pcm_c2h_tb.sv": "604afbe8e9cd930714bd72551c954f71a76c386302037e8f1d80d46e24ee6607",
+    "run_cdc.sh": "19613ef412815305be3d8e2e26c7eb56cf3c1a1997c47430baedd2abdb5309c4",
+    "run_pcm.sh": "2d78121820b2f5a4db4130e56e52ba37e0a42f908abb8996961b7eefce5d3349"
+  },
+  "test_logs_sha256": {
+    "avc.run.log": "f9d43fb0115e1856458e29144eb37d74383b74fb369af1f481c52ba9b967cd70",
+    "hevc.run.log": "5acc91cd8700abf7c57833a8da6cbbbc03b883fabe816e4dc03b6471bd86a5db",
+    "cdc.run.log": "7022b4a505741b346026084c9e0a2cf8f7118632868db0340bfbcd8d7d6edc82",
+    "structural-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "avc.compile.log": "b9ab9c15b35f08c6ac5d2c3d577d9c0dc931980573a7212d186b5b7af00d1f46",
+    "hevc.compile.log": "49fdacd972e777c8d66355d1db800c92b71588ec161576a9f5d3582294fc943a",
+    "cdc.compile.log": "a825b3d09db1481082640a30da9c0ec210455d44e8aa939488b9a601d896695e"
+  },
+  "quartus_run": false,
+  "hardware_run": false,
+  "source_receipt_sha256": "2430914551b46c701740ebf02c414b83739bc2c705241160c004972b5a79232e"
+}

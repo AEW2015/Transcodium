@@ -1,0 +1,22 @@
+{
+  "scope": "source-paired native q118 transport unit simulations",
+  "hardware_run": false,
+  "control_base_id": "d7a3a319a665d4f9bf14e1f5b7f32efe126174db406b7f2fbcf1c3e0e969a9eb",
+  "candidate_base_id": "c011e7faf34130211bf47fc29af51607467aff7233debde99d7ad6744ce87b5a",
+  "checks": {
+    "hawkeye_dma_c2h": {
+      "control_rtl_sha256": "a212ebe33e98d1700f9931eae2eb1d715b89aa5e183b5a94d477b3453ce0ecb9",
+      "candidate_rtl_sha256": "0554fc0b36d1e9f2c1a73dac3c3b9c1ed11044802410dd31a33ceac1ea151f02",
+      "testbench_sha256": "27cd0b171798cbed9959da0490cd7025d9c2e372f5e7ba1818ffe2906ccde7f1",
+      "control": "HAWKEYE_C2H_PASS leased EMIF bytes, native posted writes, partial DWORD guards, final marker, error quarantine",
+      "candidate": "HAWKEYE_C2H_PASS leased EMIF bytes, native posted writes, partial DWORD guards, final marker, error quarantine"
+    },
+    "hawkeye_dma_bank_arbiter": {
+      "control_rtl_sha256": "c3a12c3d34d52bb0e36dd19022343ffeec7bbca4988ad47cf8fe11bbae80e1b5",
+      "candidate_rtl_sha256": "c5e957c7b8553247772fd9bb335ca9e3590d7908ccece948f1b2e25912facd7c",
+      "testbench_sha256": "a3f86df8e52592b1a73b1054a764ddce1e9da0d3f408654a4ccc084797f220b1",
+      "control": "HAWKEYE_DMA_BANK_ARBITER_PASS independent AW and W, interleaved returns, original IDs, stalls, credits and fault isolation",
+      "candidate": "HAWKEYE_DMA_BANK_ARBITER_PASS independent AW and W, interleaved returns, original IDs, stalls, credits and fault isolation"
+    }
+  }
+}

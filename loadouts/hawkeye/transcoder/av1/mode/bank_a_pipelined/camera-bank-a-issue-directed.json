@@ -1,0 +1,20 @@
+{
+  "scope": "Directed ordered line issue, response drainage, and UV strip reuse",
+  "physical_hardware": false,
+  "read_issue": "AV1_NATIVE_LINE_ISSUE_PASS reads=4 overlap=2 nonterminal_faults=1 terminal_faults=2",
+  "cache_reuse": "AV1_NATIVE_UV_STRIP_PASS native_reads=35 hits=34",
+  "staged_adapter": {
+    "original_adapter_sha256": "07c9b73f75c972e6ca85c9702af492d24ae5fe82535004bde720c5016236cb38",
+    "uv_strip_cache": true,
+    "source_sha256": {
+      "av1_camera_axi_lines.sv": "9a012bb3e5ccee688c541be57779fd951315c5810128de7f164ad6e5b4d6f59d",
+      "av1_camera_line_issue.sv": "a881593c1101e8801dd58dd3817f5a3c972e94d666aa7be6c34c17af547328fa"
+    }
+  },
+  "test_source_sha256": {
+    "av1_camera_line_issue_tb.sv": "742d8a508ae98657785dada81cbeb3747f8654edf9db9fa6ba386287c605831e",
+    "av1_camera_uv_strip_tb.sv": "5db0365db87d876d1b887189e167ec1050a0404f205de62f56d96009d58631a5",
+    "stage_camera_line_issue.py": "3eaf6b67cc471c28a7cfe98757e0751075cb91dff3f07c6e20b9b9b9631b5145",
+    "test_camera_line_issue.py": "2aac2f9c38fc27663b4a9e2421b166862bc6fdf81a294a1f7057a0b258a1ffdb"
+  }
+}

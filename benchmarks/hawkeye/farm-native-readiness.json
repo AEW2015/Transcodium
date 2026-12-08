@@ -1,0 +1,460 @@
+{
+  "audit_actions": {
+    "firmware_uploaded": false,
+    "fresh_build_required": false,
+    "native_module_installation_state_audited": false,
+    "native_module_installed": false,
+    "native_module_loaded": false,
+    "pcie_or_board_accessed": false,
+    "privileged_command_executed": false
+  },
+  "first_p1_p2_run": {
+    "current_installer_base_checks": {
+      "hevc": {
+        "worst_routed_setup_ns": -0.629
+      },
+      "prores-av1": {
+        "worst_routed_setup_ns": -0.983
+      }
+    },
+    "remaining_prerequisites": [
+      "Choose an exact SOF with nonnegative routed setup, hold, recovery, removal and minimum pulse width. Seal its full base ID, SOF and STA summary digests and compare the mailbox and DMA aperture, packed tags and PCIe MRRS requirements with the fixed host.",
+      "Bind the reviewed route installer or permit to the timing-qualified exact base. The two current pinned bases fail setup and cannot serve as permits.",
+      "Use the preserved reviewed module, the exact fixture firmware and the reviewed capture wrapper and helper scripts. Verify the module hash, GNU build ID and kernel vermagic and all installer permit hashes before root-owned installation.",
+      "In one authenticated administrator session install only the selected route bundle and its firmware. Invoke just the fixed three-second capture as administrator, or authorize only that exact bounded command for the first smoke. Add a separate exact 600-second command for qualified sustained capture after smoke.",
+      "Hold bench and device locks and record the programmed identity and verified disposition or quarantine. Validate the archived output and timestamps and confirm board, clocks and host restoration under the operator procedure."
+    ]
+  },
+  "host": {
+    "debugfs_mounted": true,
+    "gcc_version": "11.5.0",
+    "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+    "matching_kernel_build_tree": true,
+    "module_loader_present": true,
+    "module_symbol_versions_readable": true,
+    "python_runtime": "Python 3.9.25"
+  },
+  "profiles": [
+    {
+      "currently_pinned_installer_base": "9d048c2fd5b85879a68f30d3156bd4945c0764f8f650a1715b06dd2c94823af9",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "prores-av1-6.hwp": {
+          "asset_status": "verified_in_other_unprivileged_stage",
+          "sha256": "a96e949ecb908fabd52425cb6e715846e1e667cf0c1604da81784593854f3132"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "05e0ba041448f629c6fae51e8a3ab7b34960489b",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "6eb5076178e5079c585bc5d0059377aa1ffdf52fe757d9a36d675f5978fe82f3",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 1,
+      "public_profile": "prores-hd-module",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "82d412b105573e505c59be1cd910b8330e32ca1bf219f33cf65fd44fdf545746",
+        "hawkeye_paced_two_slot.c": "3a17618a53dcbe8a139ff5169afb4f8b9dd7083edda1bbcb521c591864a603f6",
+        "hawkeye_paced_two_slot.h": "9964fac721dd810d63860fd3f2099ab629353f0173d2dbdb2fd3c0404cdf69f0",
+        "hawkeye_paced_two_slot_linux.h": "9eee0b602fac6e38da7f18180ed54356e5444c9af7d696ba515f8d574cc2676e",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "prores-av1"
+    },
+    {
+      "currently_pinned_installer_base": "51d39f8a8c42112451e5d1ff5f73d78832ad8c29e654fc6858f32c377f61503b",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "hevc-av1-native-duplex-24.hwp": {
+          "asset_status": "verified_with_module",
+          "sha256": "0f8a3c2bcc9f0f333e28d6855dd430fbaa40409c8141987e1fb0180c93d7f83d"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "5bde5f85abe9919c8e8075c2beab66ff2da94e6d",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "414fbc5e3585c46d409cc0996f7a066fb5ec6a691d2586bc28eca3c9645b8be2",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 2,
+      "public_profile": "p2-module",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "1c18c665bc89262db86bf4b1ee94dcc3d3e57c6d2ef40cd1f82f7f89b8655104",
+        "hawkeye_paced_two_slot.c": "3a17618a53dcbe8a139ff5169afb4f8b9dd7083edda1bbcb521c591864a603f6",
+        "hawkeye_paced_two_slot.h": "4a3007c85a9332c76783e24edc56e389ae2201252e16c7a048c7c4cf9072843f",
+        "hawkeye_paced_two_slot_linux.h": "7a82bef26ddb723295a6be67ead69d8c2e1c2be100d9d0816567f9866c1e80ad",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "hevc"
+    },
+    {
+      "currently_pinned_installer_base": "8f0ea7a396484d1a806a6aa892eca3b2ef1bc8fde5cfb5be2d69412f2373066b",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "prores-avc-pcm-duplex-mixed-12.hwp": {
+          "asset_status": "verified_local_archive_only",
+          "sha256": "efb53fdd4853f0bf703656a8a9da84920e1c5a93d6ac170e3b1ece727c880148"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "26eca767fb8f04004b53dec9a45bafbe3c887d0e",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "70f85c0b50bcc420f10b8f9ed56dc638432cd81340b4c8bf17520994599b8f4d",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 3,
+      "public_profile": "prores-avc-mixed-module",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "1597a4127ff50e10c03e9883a26aa095e0cc88da6d1e2ec7a63efcb10dfc144d",
+        "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+        "hawkeye_paced_two_slot.h": "f1b34e263cf7028028de4270af87af9ed7ca2913c2b0949afa17a50f9c502d9f",
+        "hawkeye_paced_two_slot_linux.h": "0a64d34e2b0aaff78cafd4fa53a162ad2c2bf7bb6e2e6cfe4e529d4e6152dde8",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "pcm-mixed"
+    },
+    {
+      "currently_pinned_installer_base": "8652768a2edcd6a37870c9fdb029d4d5e25703f3d4ec3af7b6ca30d4bc6e2767",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "prores-hevc-pcm-duplex-mixed-12.hwp": {
+          "asset_status": "verified_local_archive_only",
+          "sha256": "48f0bc91e1c7742fca4a6343a55bf41fdd02e5921910258f131e4f9bf707118e"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "2e9f311dcde1dcea634bd33942bf375fa2e848fc",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "2616a62578d20f9ffd84e6c0d13b9f57588ecfa1d807b1d6a53fdb28462e3436",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 4,
+      "public_profile": "prores-hevc-mixed-module",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "25ae6b39e64403346aed1ac14b3f45a600a415628a40695312a143a197dac987",
+        "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+        "hawkeye_paced_two_slot.h": "f1b34e263cf7028028de4270af87af9ed7ca2913c2b0949afa17a50f9c502d9f",
+        "hawkeye_paced_two_slot_linux.h": "12cdaf49a9fdd4ec6a8ca43e7f77e92d4f40669c1ce309f1bda42e51e8b72f42",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "pcm-hevc"
+    },
+    {
+      "currently_pinned_installer_base": "c191d849d59c625b6b06b7bda715fd6e351ad581a22e926648fe39c82d96a988",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "avc-av1-6.hwp": {
+          "asset_status": "verified_local_archive_only",
+          "sha256": "b42a9217b6370b0d7844777cc38ccfbb0546735e9080ef9496996c744c8138a7"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "c2155d79ebe498249062ef7a0a98a508e57ce7b7",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "a39489e8136c6c815fda93b8c31a879f944d173033135b7aa6adebab8c3baf9c",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 5,
+      "public_profile": "avc-persona-5-v2",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "6a2375a49321c356f5f2427b4dafca394ba7e53811ae71c9ef99f7eb7c6f2e07",
+        "hawkeye_paced_two_slot.c": "3a17618a53dcbe8a139ff5169afb4f8b9dd7083edda1bbcb521c591864a603f6",
+        "hawkeye_paced_two_slot.h": "9964fac721dd810d63860fd3f2099ab629353f0173d2dbdb2fd3c0404cdf69f0",
+        "hawkeye_paced_two_slot_linux.h": "5e517e597ba8262762bc71370f146d4e7fdc80140e85a441998367f1b2498caa",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "avc-av1"
+    },
+    {
+      "currently_pinned_installer_base": "74f0ec60c189e411f3b507f5cf0dddc5a95377c999d9709d5bcc657bfc9286a9",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "avc-avc-pcm-duplex-mixed-12.hwp": {
+          "asset_status": "verified_local_archive_only",
+          "sha256": "37dbba939ca81bf353ef0e540be7add44a8bacf6012845ce1735d5e2a30c668b"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "cdc9869eca8c67a631f75f71cf08be2090122357",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "b7eb9ac4134ae66d66cbc228f76f4646ba3ed3932b2185ccf65c4a41d720d065",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 6,
+      "public_profile": "avc-persona-6-mixed",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "c0ce9a7d0892c67aac25f2482770597880c32e0306ebf7cf78e4160a885973d2",
+        "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+        "hawkeye_paced_two_slot.h": "f1b34e263cf7028028de4270af87af9ed7ca2913c2b0949afa17a50f9c502d9f",
+        "hawkeye_paced_two_slot_linux.h": "61590bea38b574c01b23e5a4b3ac746f35e329cd52551c1f921321f8e3bc2c3f",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "avc-avc"
+    },
+    {
+      "currently_pinned_installer_base": "c183db45278162dfc613867f3800081f3dce1f2783c2c6160970f1ef17670508",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "avc-hevc-pcm-duplex-mixed-12.hwp": {
+          "asset_status": "verified_local_archive_only",
+          "sha256": "e61b797b660df6c8bfd207e2014f63a0370d1322b43ffc041065a3a90ff9f9ae"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "184a714fa33df623f386e9671f08892a9287e477",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "4d86d643213776a0666d666dc1d42a0fa05d34a2129e147a10ac652cee384cf1",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 7,
+      "public_profile": "avc-persona-7-mixed",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "70c57e7f5f643633b5a9911029680fe69c714a636e4c8ee82ed258d51de938aa",
+        "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+        "hawkeye_paced_two_slot.h": "f1b34e263cf7028028de4270af87af9ed7ca2913c2b0949afa17a50f9c502d9f",
+        "hawkeye_paced_two_slot_linux.h": "a4d6ea437394dbc03cb81b804c9ec9305bfe07e485f25c786afbc0d52f3427df",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "avc-hevc"
+    },
+    {
+      "currently_pinned_installer_base": "27abbc4d8d3e531d3a49e197dd232209e525081c70f4d3090b9ac3d49c3806ce",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "hevc-avc-pcm-duplex-24.hwp": {
+          "asset_status": "verified_local_archive_only",
+          "sha256": "84bd541462f130a9fe6dbcc1f18dce69ece696e97746ff516d3354c85225ad86"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "6aba0b4c748056cbd93763ff98a4eace2a348860",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "dbb78a0cf3a9ac9b29d2a1165632b244a4d179f97a4e6c5b012b5cb3ac0a7fa0",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 8,
+      "public_profile": "pcm-persona-8",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "63b69000275e8896b354442b5d9c70a6be44f049bc4db298af5f3059aaad7197",
+        "hawkeye_paced_two_slot.c": "09cf26141a3035d7ad1ad61b70b0c47b53188f942704614815273266fbc45ecc",
+        "hawkeye_paced_two_slot.h": "a391fa7dd4ebed4d76fa9a5933a5d9c402d7eaa029f1000a14a7ed5999630246",
+        "hawkeye_paced_two_slot_linux.h": "db16798cb847d6c5ca61b1133aad26f13a03983698088cdafc116494f0d4cd92",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134",
+        "hawkeye_pcm_asset.h": "a977d74f90cc6a315875b9063a4eb523b8a345c58a4c5563d529d22cc78c7fad",
+        "hawkeye_pcm_fixed.h": "2340fcb034ff4df81fdb305d042615e18000a41ffa821f7f374cc8128dc2babb"
+      },
+      "route": "hevc-avc"
+    },
+    {
+      "currently_pinned_installer_base": "108175710781ee59d4616e4103bbb26794493e6d959ea7f9726ccd37ea5469ff",
+      "durations_s": [
+        3,
+        600
+      ],
+      "firmware": {
+        "hevc-hevc-pcm-duplex-24.hwp": {
+          "asset_status": "verified_local_archive_only",
+          "sha256": "8b878f0ebeeb63370836c5b1fa699a08cd320ec04cc15fd52d182ab9879cd6d0"
+        }
+      },
+      "fps": 32,
+      "module": {
+        "build_id": "b62ab55fe2736428a51f6b282231220ead29a88d",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "43a470bdbf22b763eaea27917d1fbbe696adc8463ad50eeaffe873a21d6dc29e",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 9,
+      "public_profile": "pcm-persona-9",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "63b69000275e8896b354442b5d9c70a6be44f049bc4db298af5f3059aaad7197",
+        "hawkeye_paced_two_slot.c": "09cf26141a3035d7ad1ad61b70b0c47b53188f942704614815273266fbc45ecc",
+        "hawkeye_paced_two_slot.h": "a391fa7dd4ebed4d76fa9a5933a5d9c402d7eaa029f1000a14a7ed5999630246",
+        "hawkeye_paced_two_slot_linux.h": "db16798cb847d6c5ca61b1133aad26f13a03983698088cdafc116494f0d4cd92",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134",
+        "hawkeye_pcm_asset.h": "a977d74f90cc6a315875b9063a4eb523b8a345c58a4c5563d529d22cc78c7fad",
+        "hawkeye_pcm_fixed.h": "1b4dadcfb63f87b4e0431478ddae384689dbe5e72aac4f0edb2363e2e913f47d"
+      },
+      "route": "hevc-hevc"
+    },
+    {
+      "currently_pinned_installer_base": "08f0d3ba922b34dc1fb0f0ea61b5506cce447dcf08f2ed6c4fa5c9d186ca100e",
+      "durations_s": [
+        8
+      ],
+      "firmware": {
+        "prores-av1-1440-native-6.hwp": {
+          "asset_status": "verified_with_module",
+          "sha256": "e414bbc67c6dc3335ca96128f6ee328db615811db9865805c66ed51d988aaa80"
+        }
+      },
+      "fps": 24,
+      "module": {
+        "build_id": "8bcdac94e02a32a40fa529e98f1758dda093d53c",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "be09f5d344cb514ddad76f9826cae8355a0cea6b81fe8628aea43ef0164431ba",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 1,
+      "public_profile": "native-1440",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "02fae86be24d2ff6ffbba1db99e5d454c6fb991c8451e1e0b7503086c605e4f1",
+        "hawkeye_paced_two_slot.c": "925f6eaf7a34ff3745bdb4eca6a4dce2e6d43bd2533bfc1f38f33b0ec37cf7c4",
+        "hawkeye_paced_two_slot.h": "5ed7c95c12f8e17312123b5b7871a56253e3315d8a71715e9c6d33d2e23623a4",
+        "hawkeye_paced_two_slot_linux.h": "72f996a66b3371cbe09efee24be4eee05d79a3e1b4154df00329dce5aac7bd19",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "1440p"
+    },
+    {
+      "currently_pinned_installer_base": "52e43efa1fc0a7b61eceb7236fd65e8bf2ec7fddeaba21b2c2d1403d1a9960cf",
+      "durations_s": [
+        8
+      ],
+      "firmware": {
+        "prores-av1-uhd-single-6.hwp": {
+          "asset_status": "verified_local_archive_only",
+          "sha256": "293d25e15f02f29a09780f0a8bc3cc839a483a884662dad2f9814a5f3bbd2e71"
+        }
+      },
+      "fps": 15,
+      "module": {
+        "build_id": "b9b69f847552f64bce55b332b137597907a3d146",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "3547690bf1c3f8775f31bd36ad0de99211aec2642b6d8dd6ee61a711b17488e5",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 1,
+      "public_profile": "uhd-eos-module",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "570d5b39d2c578942a507bb7a6e175f095125c6acd6bfd3e82bf52e027619a9b",
+        "hawkeye_paced_two_slot.c": "83a1021156c1338ed06901d0a4521732f223ab39bda3800664e457ce435d61b8",
+        "hawkeye_paced_two_slot.h": "df592baf42e152dafd056df1a9e883d76f9e99831e983373815ed611a99df435",
+        "hawkeye_paced_two_slot_linux.h": "6aeea80f4a102056b046dff042ab3d6a3fe405f537fef8b3c59eefdc86727d58",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "uhd"
+    },
+    {
+      "currently_pinned_installer_base": "50a92fcfa2ad7a5d718ebeb5195d16f99ea66e6e31337f8228fdd5fe2aae758f",
+      "durations_s": [
+        8
+      ],
+      "firmware": {
+        "hevc-av1-uhd-native-24.hwp": {
+          "asset_status": "verified_with_module",
+          "sha256": "b7456a068a14c07a7e6cc0a04d5c60bbc24774b06d07611f97082d6c8aaba84a"
+        }
+      },
+      "fps": 15,
+      "module": {
+        "build_id": "00376dee9a23a0ec1defdf17228cc7980f8e4ee6",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "2e2aa4afadaadd2a78ae979e6296f67e3b4f8cad7bb943e2f056f1902ac4cf2e",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 11,
+      "public_profile": "hevc-uhd-module",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "00bb1f56c0876e7a4e1f881e77f22d28b97d9bd3384a0a9fb14796fe5f22d2cd",
+        "hawkeye_paced_two_slot.c": "83a1021156c1338ed06901d0a4521732f223ab39bda3800664e457ce435d61b8",
+        "hawkeye_paced_two_slot.h": "6023c406ab483a3424a0f39064a29b9b489f592d1f4d0ca80b213e4130d75d07",
+        "hawkeye_paced_two_slot_linux.h": "67932bbe37c79f2485f8e9ae5d3b9013b05ee9ecbacbc70ad1ec3079ddc3d14c",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "hevc-uhd"
+    },
+    {
+      "durations_s": [
+        600
+      ],
+      "firmware": {
+        "prores-av1-6.hwp": {
+          "asset_status": "verified_in_other_unprivileged_stage",
+          "sha256": "a96e949ecb908fabd52425cb6e715846e1e667cf0c1604da81784593854f3132"
+        },
+        "prores-av1-high-detail-6.hwp": {
+          "asset_status": "verified_in_other_unprivileged_stage",
+          "sha256": "510e394576fc2456a14706f864a842fc486940082e92d3af55d5d2889dea55a9"
+        }
+      },
+      "fps": 40,
+      "module": {
+        "build_id": "ba92fb86e854feb2a1ff9fe6dd48e1afd1404a8c",
+        "matches_reviewed_binary": true,
+        "matches_reviewed_sources": true,
+        "sha256": "1459111d152ea32dde4b1ad562cd5324eda5d7829c67523384abd0e05a60c368",
+        "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+      },
+      "persona": 1,
+      "public_profile": "stretch40",
+      "public_source_files_sha256": {
+        "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+        "hawkeye_native_diag.c": "335c8bf8d46a288b271eeba657577700a66bf750264f3834ce4fbcad3690f017",
+        "hawkeye_paced_two_slot.c": "7b77208c7b00ee8ce43965bb550f9aed5a0c01ed1f56b613815ece0ab1f5572e",
+        "hawkeye_paced_two_slot.h": "5ee2352ee9bd7d415057d9aa4f0b4dcc99b773dc62de567315b2d9e8cfd83985",
+        "hawkeye_paced_two_slot_linux.h": "434606aabdf879f04d7f547786f58b0b415fb9dbb2b7e86b5e1a7848783d6457",
+        "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+      },
+      "route": "stretch40"
+    }
+  ],
+  "public_source_inventory_sha256": "dbd5d2b20ae1711db85f517fd85567cb62bc71ad51a85671e15354049d9696c1",
+  "scope": "Unprivileged farm module readiness audit for existing HawkEye fixed native DMA profiles"
+}

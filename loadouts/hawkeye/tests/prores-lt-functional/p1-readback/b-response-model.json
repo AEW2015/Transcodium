@@ -1,0 +1,37 @@
+{
+  "scope": "P1 registered B completion equivalence in isolated 256-bit and 512-bit EMIF models",
+  "control_batch_sha256": "67407b6a03e2803d66bc90c03ce0d624baf68a96de537b071557b03c6beb52ea",
+  "candidate_batch_sha256": "0989ad60b83c52e3cf95dba861475fa3e1e110a96803ed060aa24f6c1bd834b3",
+  "testbench_sha256": "7a8846c7cd126d5ea099800fae9c212aa4cc4901a48cc7a344793828871f2205",
+  "physical_hardware": false,
+  "profiles": [
+    {
+      "memory_width": 256,
+      "interleaved": false,
+      "identical_cycles": 377,
+      "b_responses_exact": 19,
+      "last_native_r_to_first_b_cycles": 4
+    },
+    {
+      "memory_width": 256,
+      "interleaved": true,
+      "identical_cycles": 425,
+      "b_responses_exact": 20,
+      "last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "memory_width": 512,
+      "interleaved": false,
+      "identical_cycles": 377,
+      "b_responses_exact": 19,
+      "last_native_r_to_first_b_cycles": 4
+    },
+    {
+      "memory_width": 512,
+      "interleaved": true,
+      "identical_cycles": 425,
+      "b_responses_exact": 20,
+      "last_native_r_to_first_b_cycles": 5
+    }
+  ]
+}
