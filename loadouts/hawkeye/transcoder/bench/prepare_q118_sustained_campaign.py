@@ -75,10 +75,19 @@ def prepare(profile, source, oracle, model, six, output):
     require(not output.exists() and not output.is_symlink(), "the sustained AV1 campaign already exists")
     verify = run_path(str(HERE.parents[1] / "tests/prores-lt-functional/audit_timing.py"))["verify_sources"]
     model_deck, fit_deck = profile / "model-project", profile / "fit-project"
-    require(verify(model_deck, "p1") == verify(fit_deck, "p1") == sixty.BASE, "the q118 board decks differ")
+    base = verify(model_deck, "p1")
+    require(base in sixty.PARENTS and verify(fit_deck, "p1") == base, "the q118 board decks differ")
+    identity = read(profile / "profile.json")
+    pair = read(fit_deck / "preparation.json")["base_id_preimage"]
+    require(identity["base_id"] == base and identity["source_identity"] == pair and pair["parent"] == sixty.PARENTS[base],
+            "the staged profile does not bind the eligible q118 parent")
     pilot, _, _ = checked_host(six)
-    require(pilot.get("profile_variant") == "progressive-wide-av1-q118" and pilot["base_id"] == sixty.BASE,
+    require(pilot.get("profile_variant") == "progressive-wide-av1-q118" and pilot["base_id"] in (sixty.BASE, base),
             "the q118 module source must come from the verified six-picture campaign")
+    for name, sha256sum in pair["linux_source_sha256"].items():
+        require(Path(name).name == name and digest(six / name) == sha256sum and
+                digest(profile / "linux-module" / name) == sha256sum,
+                "the six-picture host source differs from the candidate's paired module input")
     inputs, timestamps = sixty.checked_inputs(source)
     oracle_receipt, model_receipt = oracle / "oracle.json", model / "result.json"
     reference, result = read(oracle_receipt), read(model_receipt)
@@ -93,7 +102,7 @@ def prepare(profile, source, oracle, model, six, output):
                 for left, right in zip(points, points[1:])) and
             all(0 <= completion - release <= 50_000_000 for release, completion in points),
             "the paced replay must use the complete 32 Hz release grid and satisfy every deadline")
-    require(result["base_id"] == reference["eligible_p1_base_id"] == sixty.BASE and result["route"] == "p1" and
+    require(result["base_id"] == base and reference["eligible_p1_base_id"] == sixty.BASE and result["route"] == "p1" and
             result["physical_hardware"] is False and reference["physical_hardware"] is False and
             result["frames"] == result["distinct_source_pictures"] == reference["frames"] == len(sizes) == sixty.COUNT and
             result["fps_first_to_last"] > 30 and result["misses_50ms"] == 0 and
@@ -147,7 +156,7 @@ def prepare(profile, source, oracle, model, six, output):
                   "profile_variant": WIDE_AV1_Q118_SUSTAINED, "persona_id": 1, "group": sixty.COUNT,
                   "distinct_source_pictures": sixty.COUNT, "duration_seconds": 600, "release_fps": 32,
                   "release_count": 19200, "compact_capture_limit": 84 + 19200 * 92 + len(captured),
-                  "base_id": sixty.BASE, "minimum_configured_read_request_bytes": 256, "c2h_capabilities": caps,
+                  "base_id": base, "minimum_configured_read_request_bytes": 256, "c2h_capabilities": caps,
                   "keyframe_policy": "all-intra", "fixture_manifest_sha256": digest(manifest),
                   "model_receipt_sha256": digest(model_receipt), "source_sha256": sixty.SOURCE_CLIP_SHA,
                   "source_time_base": "1/30000", "capture_sha256": capture_sha,

@@ -71,3 +71,16 @@ The ten-minute P4 staging command uses the verified sixty-picture group for 19,2
 python3 "$bench/prepare_prores_camera_native.py" "$FIXTURE_60" \
   "$P4_CANDIDATE/fit-project/preparation.json" "$MODEL_60/result.json" "$HOST_60" --seconds 600
 ```
+
+## Full Blackmagic camera scaler replay
+
+The original LT recording contains 135 UHD pictures over 4.5045 seconds. The decoder and FPGA downscaler matched all 3,110,400 NV12 samples on every picture in both model schedules. The slowest stalled picture took 2,196,139 cycles, or 56.92 fps at 125 MHz for decode and scaling. The first 60 scaler rasters match the earlier board-model fixture. `--hd-only` streams the independent UHD comparison and keeps the compressed input, 1080p comparison and RTL output. [Full-camera scaler receipt](blackmagic-all-135-scaler.json)
+
+```sh
+python3 "$tests/run.py" "$FULL_SCALER" prepare "$CLIP" --count 135 --hd-only --ffmpeg "$FFMPEG"
+python3 "$tests/run.py" "$FULL_SCALER" run p4 hd --jobs 1 --verilator "$VERILATOR"
+python3 loadouts/hawkeye/transcoder/av1/mode/stripe_quality/run_stripe_quality.py \
+  "$FULL_SCALER/p4-hd/rtl-1080p.nv12" "$FULL_QUALITY" --source-is-nv12 --frames 135 \
+  --probe-qindex 118 --luma-frequencies 22 --probe-tile-capacity 65534 --probe-packet-capacity 131072 \
+  --merge-regular-normalize --compare-software --ffmpeg "$FFMPEG" --verilator "$VERILATOR"
+```

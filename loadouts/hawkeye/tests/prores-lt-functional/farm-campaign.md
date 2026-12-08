@@ -28,7 +28,7 @@ HOST="$WIDE_CAMPAIGN/host"
 FIXTURE="$WIDE_CAMPAIGN/fixture"
 ```
 
-Build the sustained profile only after the matched 60-picture RTL replay. Use the same `b85a2c5f` wide profile and pass the existing six-picture host source and the verified 60-picture model inputs.
+Build the sustained profile after the matched 60-picture RTL replay. The wide camera packager can derive a three-second smoke from that same exact run. Pass `--model-capture "$Q118_BOARD_MODEL_60/capture.obu"` and use the original six-picture fixture. It verifies all 60 release timestamps and checks the captured prefix against the independent six-picture oracle. The sustained builder binds the exact candidate model and checks the smoke driver's source against its paired profile.
 
 ```sh
 python3 loadouts/hawkeye/transcoder/bench/prepare_q118_sustained_campaign.py \

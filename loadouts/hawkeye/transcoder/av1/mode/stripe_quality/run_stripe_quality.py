@@ -3,6 +3,7 @@
 
 import argparse
 from fractions import Fraction
+from functools import partial
 from hashlib import file_digest, sha256
 import json
 from pathlib import Path
@@ -392,11 +393,17 @@ def main():
                         help="test a larger assembler and capture limit in the standalone model")
     parser.add_argument("--probe-qindex", type=int, default=DEFAULT_QINDEX,
                         help="test a fixed qindex in the staged encoder model (1–255)")
+    parser.add_argument("--luma-frequencies", type=int, default=20,
+                        help="retain a square of this width in each luma transform")
+    parser.add_argument("--merge-regular-normalize", action="store_true",
+                        help="use the checked fast regular interval writer")
     args = parser.parse_args()
     if args.frames < 1 or args.fps <= 0:
         parser.error("the frame count and frame rate must be positive")
     if not 1 <= args.probe_qindex <= 255:
         parser.error("the diagnostic qindex must be between 1 and 255")
+    if not 1 <= args.luma_frequencies <= 32:
+        parser.error("the luma frequency window must be between 1 and 32")
     work = args.output
     work.mkdir(mode=0o700)
     tool = Path(shutil.which(args.verilator) or args.verilator).absolute()
@@ -404,8 +411,15 @@ def main():
     tile_capacity = args.probe_tile_capacity
     packet_capacity = args.probe_packet_capacity
     qindex = args.probe_qindex
-    model, receipt, harness = build_packet_model(tool, work, tile_capacity, packet_capacity, qindex)
-    stage_hashes = {name: digest(work / name) for name in (*QUANTIZER_SITES, f"{TOP}.sv") if (work / name).is_file()}
+    interval = None
+    if args.merge_regular_normalize:
+        from profile_stripe_tiles import fast_binary_range_writer
+
+        interval = partial(fast_binary_range_writer, skip_zero_shift=True, merge_regular_normalize=True)
+    model, receipt, harness = build_packet_model(tool, work, tile_capacity, packet_capacity, qindex,
+                                                  range_variant=interval, luma_frequencies=args.luma_frequencies)
+    stage_hashes = {name: digest(work / name) for name in (*QUANTIZER_SITES, f"{TOP}.sv", "av1_tile_range_writer.sv")
+                    if (work / name).is_file()}
     encoded = work / "camera.av1.obu"
     trace = work / "packets.log"
     with trace.open("wb") as log:
@@ -435,6 +449,7 @@ def main():
               "tile_scratch_capacity_bytes": tile_capacity, "packet_capacity_bytes": packet_capacity,
               "staged_source_sha256": stage_hashes, "vmaf_model": "vmaf_v0.6.1",
               "ffmpeg_sha256": digest(args.ffmpeg), "qindex": qindex, "gop": 1,
+              "luma_frequency_window": args.luma_frequencies, "merge_regular_normalize": args.merge_regular_normalize,
               "encoded_sha256": digest(encoded), "bits_per_second": bitrate,
               "maximum_packet_bytes": max(row[1] for row in frames), "worst_model_cycles": worst,
               "projected_worst_fps_at_125_mhz": 125e6 / worst, "stock_decoded_i420_sha256": stock, "vmaf": metrics}

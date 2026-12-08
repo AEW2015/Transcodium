@@ -18,7 +18,34 @@ GROUP = 6
 FORMAT = Struct("<8s6I6I")
 
 
-def prepare(profile, source_fixture, model_receipt, output):
+def q118_smoke_prefix(result, capture, identity):
+    stripe = HERE.parent / "av1/mode/stripe_quality"
+    oracle = read(stripe / "p1-q118-profile-result.json")["oracle"]
+    require(result["frames"] == result["distinct_source_pictures"] == 60 and result.get("release_hz", 32) == 32 and
+            result["c2h_read_only_caps"] == "0x00800003" and result["misses_50ms"] == 0 and
+            identity["codec_profile"]["qindex"] == 118 and identity["codec_profile"]["luma_frequency_window"] == 22,
+            "a wide smoke derived from a longer replay requires the verified sixty-picture q118 profile")
+    require(result["submitted_packet_sha256"][:GROUP] == oracle["submitted_prores_packet_sha256"] and
+            len(set(result["stock_decoder_i420_sha256"].values())) == 1 and
+            set(result["stock_decoder_i420_sha256"]) == {"libdav1d", "libaom-av1"} and
+            digest(capture) == result["capture_sha256"], "the sixty-picture replay ancestry or capture differs")
+    timing = result["release_and_completion_times_ns"]
+    require(len(timing) == 60 and
+            all(right[0] - left[0] == 31_250_000 and right[1] > left[1]
+                for left, right in zip(timing, timing[1:])) and
+            all(0 <= completion - release <= 50_000_000 for release, completion in timing),
+            "the sixty-picture source does not have a complete 32 Hz timing trace")
+    extent = sum(row["bytes"] for row in oracle["encoded_oracle_packets"])
+    with capture.open("rb") as stream:
+        prefix = sha256(stream.read(extent)).hexdigest()
+    require(prefix == oracle["camera_obu_sha256"], "the captured six-picture prefix differs from the independent q118 oracle")
+    pace = (GROUP - 1) * 1_000_000_000 / (timing[GROUP - 1][1] - timing[0][1])
+    return {**result, "frames": GROUP, "distinct_source_pictures": GROUP, "fps_first_to_last": pace,
+            "capture_sha256": prefix, "stock_decoder_i420_sha256": oracle["stock_decoded_i420_sha256"],
+            "expected_hd_nv12_sha256": oracle["scaler_nv12_sha256"]}
+
+
+def prepare(profile, source_fixture, model_receipt, output, model_capture=None):
     require(not output.exists() and not output.is_symlink(), "the wide camera preparation already exists")
     verify = run_path(str(HERE.parents[1] / "tests/prores-lt-functional/audit_timing.py"))["verify_sources"]
     base = verify(profile / "fit-project", "p1")
@@ -30,6 +57,8 @@ def prepare(profile, source_fixture, model_receipt, output):
     linux = profile / "linux-module"
     staged_host = read(linux / "host-source.json")
     identity = staged_host["source_identity"]
+    if model_capture is not None:
+        result = q118_smoke_prefix(result, model_capture, identity)
     require(result["base_id"] == staged_host["base_id"] == base and result["route"] == "p1" and
             result["physical_hardware"] is False and result["frames"] == result["distinct_source_pictures"] == GROUP and
             result["fps_first_to_last"] > 30 and result["misses_50ms"] == 0 and
@@ -113,6 +142,9 @@ def prepare(profile, source_fixture, model_receipt, output):
                   "capture_sha256": capture.hexdigest(), "scaled_surface_model_sha256": result["expected_hd_nv12_sha256"],
                   "stock_decoder_i420_sha256": decoders, "firmware": firmware_name,
                   "native_timestamps": "paced test descriptors use sequence as PTS and DTS", "frames": frames}
+        if model_capture is not None:
+            record["source_model_frame_count"] = 60
+            record["source_model_capture_sha256"] = digest(model_capture)
         write(native, record)
         files = {path.name: digest(path) for path in sorted(host.iterdir())}
         write(host / "host-source.json", {**record, "manifest_sha256": files[native.name], "sources": files})
@@ -124,8 +156,9 @@ def main():
     parser = ArgumentParser(description=__doc__)
     for name in ("profile", "source_fixture", "model_receipt", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--model-capture", type=Path, help="derive the six-picture smoke from a checked sixty-picture q118 capture")
     args = parser.parse_args()
-    prepare(args.profile, args.source_fixture, args.model_receipt, args.output)
+    prepare(args.profile, args.source_fixture, args.model_receipt, args.output, args.model_capture)
 
 
 if __name__ == "__main__":
