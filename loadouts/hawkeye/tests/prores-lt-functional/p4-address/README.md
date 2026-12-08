@@ -177,3 +177,20 @@ quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit 
 ```
 
 The 97bf fit routed on HawkEye’s Arria 10 GX 480. Bank A setup misses by 0.858 ns at the write readback comparison. Codec setup misses by 0.384 ns at the ProRes LEVEL codebook. PCIe setup misses by 0.317 ns from requester ownership through transmit arbitration to the BAR completion data enable. The named Bank A read-return path misses by 0.089 ns. All global hold checks passed. The timing results keep this image outside the physical campaign. [97bf routed timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-worker-request-fit.json)
+
+## Write verification and completion capture
+
+The `4b874c0e` candidate captures Bank A write-verification operands with their tag before comparing masked bytes. It preserves all eight consecutive verification beats and delays the first B response by one cycle for the 256-bit Bank A path. The 512-bit traces matched cycle for cycle. The base read response FIFO uses its vacancy to capture the payload, while the original push predicate still controls occupancy. Three queue depths matched the valid output and response control under backpressure and protocol faults. [Write verification comparison](verify-compare-comparison.json) · [Read return comparison](base-return-capture-comparison.json)
+
+The ProRes decoder uses the shared short-prefix LEVEL classifier. The test compares 819,193 accepted-width codewords and 145 streamed cases with valid and malformed input. The PCIe change captures read data in the spare slot before the existing acceptance gate publishes it. The completion comparison verifies stalled transmit, same-edge replacement, rejected arrivals, posted BAR writes, reset and link interruption. [ProRes LEVEL comparison](level-compare-comparison.json) · [BAR completion comparison](completion-capture-comparison.json)
+
+Use the exact `97bf` deck as `WORKER_CANDIDATE` and fresh paths for each result. Then use the [sixty-picture recipe](../README.md#sixty-distinct-hevc-pictures) to qualify the combined candidate.
+
+```sh
+p4="$tools/p4-address"
+python3 "$p4/stage_verify_compare.py" compare "$WORKER_CANDIDATE/model-project" "$VERIFY_RESULT" --verilator "$VERILATOR"
+python3 "$p4/test_level_compare.py" "$WORKER_CANDIDATE/model-project" "$LEVEL_RESULT" --verilator "$VERILATOR"
+python3 "$p4/test_completion_capture.py" "$WORKER_CANDIDATE/model-project" "$COMPLETION_RESULT" --verilator "$VERILATOR"
+python3 "$p4/test_base_return_capture.py" "$WORKER_CANDIDATE/model-project" "$READ_RESULT" --verilator "$VERILATOR"
+python3 "$p4/stage_verify_compare.py" stage "$WORKER_CANDIDATE" "$NEXT_CANDIDATE" --complete
+```

@@ -25,6 +25,18 @@ def group(value):
     return value if value<4 else 4 if value<8 else 5
 
 
+def vectors():
+    initial = '1000001000' + codeword((0, 0, 1), 1)
+    for book, selector in zip(BOOKS, (0, 1, 2, 3, 4, 8), strict=True):
+        start = initial + codeword((1, 0, 1), selector) + '0' + codeword((2, 0, 1), 1)
+        for value in (*range(18), 31, 63):
+            yield 0, start + codeword(book, value) + str(value % 2)
+    start = initial + codeword((1, 0, 1), 8) + '0' + codeword((2, 0, 1), 1)
+    for tail in (*range(16), *range((1 << 18) - 8, 1 << 18)):
+        yield 4, start + '0' * 16 + '1' + f'{tail:018b}' + '0'
+    yield 3, start + '0' * 22
+
+
 def classify(original):
     rows=[[] for _ in range(5)]
     tables={}

@@ -11,10 +11,10 @@ import runpy
 import shutil
 import subprocess
 
-from stage import make_candidate, make_directed
-
-
 HERE = Path(__file__).resolve().parent
+STAGING = runpy.run_path(str(HERE / "stage.py"))
+make_candidate = STAGING["make_candidate"]
+make_directed = STAGING["make_directed"]
 HAWKEYE = HERE.parents[2]
 QUARTUS = HAWKEYE / "quartus"
 RECIPE = QUARTUS / "prores-av1-1080p-native-write-range-v6"
@@ -38,11 +38,11 @@ def digest(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def run_model(tool, environment, output, bench, source, support):
+def run_model(tool, environment, output, bench, source, support, *, build_jobs=2):
     output.mkdir()
     obj = output / "obj"
     with (output / "compile.log").open("wb") as stream:
-        subprocess.run([tool, "--binary", "--timing", "--assert", "-j", "2", "-Wno-fatal", "-DHAWKEYE_EMIF_VERIFY_TRACE",
+        subprocess.run([tool, "--binary", "--timing", "--assert", "-j", str(build_jobs), "-Wno-fatal", "-DHAWKEYE_EMIF_VERIFY_TRACE",
                         "--top-module", "hawkeye_emif_batch_tb", "--Mdir", obj, *support, source, bench],
                        cwd=output, env=environment, stdout=stream, stderr=subprocess.STDOUT, timeout=180, check=True)
     trace = subprocess.check_output([obj / "Vhawkeye_emif_batch_tb"], text=True, timeout=30)

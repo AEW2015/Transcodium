@@ -10,7 +10,7 @@ import tempfile
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent))
 from prepare import REPOSITORY, checked_source, digest, manifest
-from v17_level_lookup import BOOKS, classify, codeword
+from v17_level_lookup import classify, vectors
 
 RX = re.compile(r'V17_RX_CAPTURE_CYCLE_MATCH received=\s*8260 cycle_checks=\s*18150 starts=\s*5 '
                 r'markers=\s*2 data_beats=\s*608 stalls=\s*779 PIO_writes=\s*514\b')
@@ -24,18 +24,6 @@ def rename_module(source, name, alias, output):
         raise ValueError(f'Expected one module definition for {name}')
     output.write_text(text.replace(match, f'module {alias} ('))
     return output
-
-
-def vectors():
-    initial = '1000001000' + codeword((0, 0, 1), 1)
-    for book, selector in zip(BOOKS, (0, 1, 2, 3, 4, 8), strict=True):
-        start = initial + codeword((1, 0, 1), selector) + '0' + codeword((2, 0, 1), 1)
-        for value in (*range(18), 31, 63):
-            yield 0, start + codeword(book, value) + str(value % 2)
-    start = initial + codeword((1, 0, 1), 8) + '0' + codeword((2, 0, 1), 1)
-    for tail in (*range(16), *range((1 << 18) - 8, 1 << 18)):
-        yield 4, start + '0' * 16 + '1' + f'{tail:018b}' + '0'
-    yield 3, start + '0' * 22
 
 
 def trace(command, directory):

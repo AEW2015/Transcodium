@@ -1,0 +1,56 @@
+{
+  "scope": "P4 EMIF batch RTL and native memory model",
+  "base_id": "97bf3b594416d17f3c5f396fb6d06c639f8ae117b8b54bd4b46d685f55f2747e",
+  "hardware_run": false,
+  "control_batch_sha256": "9bf9d0add882723c22e187ffe2d1078a343327ed4463146f0113f65661de411c",
+  "candidate_batch_sha256": "7b76e6f62fceaf9acd87af6a5039f15aaaa91adf2d337ce43ba9ea7e35271334",
+  "donor_batch_sha256": "bd27d148993892d70c361b3cc8e2a37e14ba489f8d0f4991b603ae1ff69866a1",
+  "support_sha256": {
+    "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+    "prepared/emif/hawkeye_emif_read_window.sv": "71e6a039e9611fb399be32db0b76a36c53d3faf6d21f4f6deced38e0971f0385",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba"
+  },
+  "directed_testbench_sha256": "b743e305a9a92715029b2ae151c8e2fa0a7918dd830e92ca549b24317c3e4e0b",
+  "profiles": [
+    {
+      "native_width": 256,
+      "interleaved_reads": false,
+      "exact_reads": 1,
+      "exact_writes": 17,
+      "consecutive_verification_reads": 8,
+      "alternating_faults": 4,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "candidate_last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "native_width": 256,
+      "interleaved_reads": true,
+      "exact_reads": 2,
+      "exact_writes": 18,
+      "consecutive_verification_reads": 8,
+      "alternating_faults": 4,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "candidate_last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "native_width": 512,
+      "interleaved_reads": false,
+      "exact_reads": 1,
+      "exact_writes": 17,
+      "consecutive_verification_reads": 8,
+      "alternating_faults": 4,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "candidate_last_native_r_to_first_b_cycles": 4
+    },
+    {
+      "native_width": 512,
+      "interleaved_reads": true,
+      "exact_reads": 2,
+      "exact_writes": 18,
+      "consecutive_verification_reads": 8,
+      "alternating_faults": 4,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "candidate_last_native_r_to_first_b_cycles": 4
+    }
+  ]
+}

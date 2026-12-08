@@ -1,0 +1,20 @@
+{
+  "scope": "P4 base read response cycle comparison including full FIFO and backpressure",
+  "base_id": "97bf3b594416d17f3c5f396fb6d06c639f8ae117b8b54bd4b46d685f55f2747e",
+  "hardware_run": false,
+  "control_sha256": {
+    "prepared/native_dma/hawkeye_dma_bank_arbiter.sv": "d064507832013533e2c065b084aa7f4c0837bbb18087b5defa75886a20ebec05",
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "a43deafa84da294cf0899a0bfb683982504068248a13851594524e4ae983cd38",
+    "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f"
+  },
+  "candidate_sha256": {
+    "prepared/native_dma/hawkeye_dma_bank_arbiter.sv": "cc2dad9cfdc89a8ce6a6ba287ae2eab68df9e8cd6b12195abbf58486f9ea0601",
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "a8ae6ca9062e71058ae5e8dc4284bf18ff85a721e623937f3e2595f84f25aa8a"
+  },
+  "testbench_sha256": "8e53bc66e1cad5777e63142a4440de0f700a1e9bd0eb56fc53cc2749465a7176",
+  "observed": {
+    "depth_1": "P4_READ_TOKEN_PASS depth=1 cycles=331 addresses=18 beats=281 replacements=6 faults=4",
+    "depth_3": "P4_READ_TOKEN_PASS depth=3 cycles=379 addresses=30 beats=317 replacements=6 faults=4",
+    "depth_16": "P4_READ_TOKEN_PASS depth=16 cycles=625 addresses=108 beats=485 replacements=6 faults=4"
+  }
+}
