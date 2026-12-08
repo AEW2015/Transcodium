@@ -77,3 +77,16 @@ quartus_sta -t "$HAWKEYE_TESTS/p1-native-replay/audit_p1_bar_write_id.tcl" \
 quartus_sta -t "$QUARTUS_RECIPES/prores-av1-1080p-native-readback-verify-v4/timing/audit_p1_v4_hip.tcl" \
   hawkeye_prores_av1_fit "$HAWKEYE_TESTS/prores-lt-functional/p1-readback/tx-b-hip-settings.tsv" "$AUDIT/hip" 7
 ```
+
+## Registered BAR request and Bank A duplicate decision
+
+The TX and B-response fit moved the worst PCIe path to `rx_sample[67]` through the BAR data mux to the completion register. Bank A had two misses of 0.016 ns from the AW compare into the write pool. [Routed TX and B-response report](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-tx-b-fit.json)
+
+Register the BAR read, write, address, payload and requester fields together. The new stage preserves read-after-write order, and the directed test verifies that link loss and configuration loss suppress pending writes. The separate Bank A change registers the duplicate decision before wide pool admission; both results preserve the old readback and ordered response behavior. [BAR comparison](bar-stage-comparison.json) · [Bank A duplicate comparison](registered-duplicate-comparison.json)
+
+```sh
+python3 "$tools/p1-readback/stage_tx_priority.py" "$CONTROL" "$BAR_AW_CANDIDATE" "$MOUNTED_WORKSPACE" \
+  --register-b --register-bar --register-duplicate
+python3 "$tools/p1-readback/run_bar_stage.py" "$BAR_AW_CANDIDATE/model-project" "$BAR_COMPARISON"
+python3 "$tools/p1-readback/stage_duplicate_match.py" "$TX_B_CANDIDATE/model-project" "$DUPLICATE_COMPARISON"
+```

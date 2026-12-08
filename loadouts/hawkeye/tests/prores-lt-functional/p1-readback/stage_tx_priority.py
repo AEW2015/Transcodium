@@ -75,6 +75,57 @@ def register_b_response(source):
     ])
 
 
+def register_bar_ingress(source):
+    return update(source, [
+        ("wire bar_read = bar_header && (dw0[31:24] == 8'h00 || dw0[31:24] == 8'h20);\n"
+         "    wire bar_write = bar_header && (dw0[31:24] == 8'h40 || dw0[31:24] == 8'h60);\n"
+         "    assign mailbox_address = offset;\n"
+         "    wire bulk_bar = offset >= 12'h400 && offset < 12'h500;\n"
+         "    wire legacy_bar_write = bar_write && !block_legacy_dma;\n"
+         "    assign mailbox_write = bar_write && (offset[11] || bulk_bar) && !reset && link_up && config_valid;\n"
+         "    assign mailbox_writedata = payload;",
+         "logic bar_read, bar_write;\n"
+         "    logic [11:0] bar_offset;\n"
+         "    logic [31:0] bar_payload;\n"
+         "    logic [15:0] bar_requester;\n"
+         "    logic [7:0] bar_tag;\n"
+         "\n"
+         "    // Decode posted writes and reads in one ordered stage. Other\n"
+         "    // completion parsing still uses the original HIP capture.\n"
+         "    always_ff @(posedge clk) begin\n"
+         "        bar_read <= !reset && link_up && bar_header &&\n"
+         "                    (dw0[31:24] == 8'h00 || dw0[31:24] == 8'h20);\n"
+         "        bar_write <= !reset && link_up && bar_header &&\n"
+         "                     (dw0[31:24] == 8'h40 || dw0[31:24] == 8'h60);\n"
+         "        bar_offset <= offset;\n"
+         "        bar_payload <= payload;\n"
+         "        bar_requester <= dw1[31:16];\n"
+         "        bar_tag <= dw1[15:8];\n"
+         "    end\n"
+         "    assign mailbox_address = bar_offset;\n"
+         "    wire bulk_bar = bar_offset >= 12'h400 && bar_offset < 12'h500;\n"
+         "    wire legacy_bar_write = bar_write && !block_legacy_dma;\n"
+         "    assign mailbox_write = bar_write && (bar_offset[11] || bulk_bar) && !reset && link_up && config_valid;\n"
+         "    assign mailbox_writedata = bar_payload;"),
+        (".bar_write(legacy_bar_write), .offset(offset), .value(payload),",
+         ".bar_write(legacy_bar_write), .offset(bar_offset), .value(bar_payload),"),
+        ("completion_requester <= dw1[31:16];", "completion_requester <= bar_requester;"),
+        ("completion_tag <= dw1[15:8];", "completion_tag <= bar_tag;"),
+        ("completion_address <= offset[6:0];", "completion_address <= bar_offset[6:0];"),
+        ("completion_local_data <= local_register_data(offset);",
+         "completion_local_data <= local_register_data(bar_offset);"),
+        ("completion_is_mailbox <= offset[11] || bulk_bar;", "completion_is_mailbox <= bar_offset[11] || bulk_bar;"),
+        ("case (offset)\n                    12'h010: host_address[31:0] <= payload;\n"
+         "                    12'h018: host_address[63:32] <= payload;\n"
+         "                    12'h020: host_pattern <= payload;\n"
+         "                    12'h028: if (payload == 1) begin",
+         "case (bar_offset)\n                    12'h010: host_address[31:0] <= bar_payload;\n"
+         "                    12'h018: host_address[63:32] <= bar_payload;\n"
+         "                    12'h020: host_pattern <= bar_payload;\n"
+         "                    12'h028: if (bar_payload == 1) begin"),
+    ])
+
+
 def transport_sources(project):
     pins = json.loads((DONOR / "directed/pins.json").read_text())["candidate"]
     transmitter = (DONOR / TX).read_bytes()
@@ -152,7 +203,9 @@ def transport_sources(project):
     return result
 
 
-def stage(control, output, workspace, *, register_b=False):
+def stage(control, output, workspace, *, register_b=False, register_bar=False, register_duplicate=False):
+    if register_duplicate and not register_b:
+        raise ValueError("the directed duplicate-reduction proof uses the registered B candidate")
     qualify = run_path(str(HERE.parent / "qualify_timing_candidate.py"))
     qualify["stage"](control, output, workspace, Path("/workspace"), "p1", aw_match_hip=True)
     fit = output / "fit-project"
@@ -164,6 +217,14 @@ def stage(control, output, workspace, *, register_b=False):
     sources = transport_sources(fit)
     if register_b:
         sources[BATCH] = register_b_response((fit / BATCH).read_text()).encode()
+    if register_duplicate:
+        from stage_duplicate_match import candidate
+        sources[BATCH] = candidate(sources[BATCH])
+        proof = json.loads((HERE / "registered-duplicate-comparison.json").read_text())
+        if digest(sources[BATCH]) != proof["candidate_sha256"]:
+            raise ValueError("the staged duplicate reduction differs from the directed EMIF proof")
+    if register_bar:
+        sources[MAILBOX] = register_bar_ingress(sources[MAILBOX].decode()).encode()
     preimage = {"parent": parent, "tx_priority_sources": {path.as_posix(): digest(data) for path, data in sources.items()}}
     base = digest(json.dumps(preimage, sort_keys=True, separators=(",", ":")).encode())
     for directory in (fit, output / "model-project"):
@@ -187,5 +248,8 @@ if __name__ == "__main__":
     for argument in ("control", "output", "workspace"):
         parser.add_argument(argument, type=lambda value: Path(value).resolve())
     parser.add_argument("--register-b", action="store_true", help="also prefetch the ordered EMIF B responses")
+    parser.add_argument("--register-bar", action="store_true", help="also register the native BAR command fields")
+    parser.add_argument("--register-duplicate", action="store_true", help="register the Bank A duplicate reduction")
     args = parser.parse_args()
-    stage(args.control, args.output, args.workspace, register_b=args.register_b)
+    stage(args.control, args.output, args.workspace, register_b=args.register_b, register_bar=args.register_bar,
+          register_duplicate=args.register_duplicate)
