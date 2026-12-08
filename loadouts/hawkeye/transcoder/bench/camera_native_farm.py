@@ -19,6 +19,10 @@ CHECKS = ("Setup", "Hold", "Recovery", "Removal", "Minimum Pulse Width")
 WIDE_AV1_PROFILE = "progressive-wide-av1"
 WIDE_AV1_FIRMWARE = "prores-lt-av1-wide-6.hwp"
 WIDE_AV1_CAPABILITIES = "0x00800002"
+WIDE_AV1_VARIANTS = {
+    WIDE_AV1_PROFILE: (WIDE_AV1_CAPABILITIES, WIDE_AV1_FIRMWARE, "-wide"),
+    "progressive-wide-av1-q118": ("0x00800003", "prores-lt-av1-q118-wide-6.hwp", "-wide-q118"),
+}
 
 
 @dataclass(frozen=True)

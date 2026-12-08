@@ -52,16 +52,16 @@ def checked_host(sources):
     group = host["group"]
     seconds = host["duration_seconds"]
     variant = host.get("profile_variant")
-    wide_av1 = variant == packager.WIDE_AV1_PROFILE
+    wide_av1 = packager.WIDE_AV1_VARIANTS.get(variant)
     require((persona, group, seconds) in PROFILES and host["release_fps"] == 32 and
             host["release_count"] == 32 * seconds and len(host["frames"]) == group and
             re.fullmatch(r"[a-f0-9]{64}", host["base_id"]), "invalid fixed camera profile")
     if variant is not None:
-        require(wide_av1 and (persona, group, seconds) == (1, 6, 3) and
+        require(wide_av1 is not None and (persona, group, seconds) == (1, 6, 3) and
                 host.get("minimum_configured_read_request_bytes") == 256 and
                 host.get("keyframe_policy") == "all-intra" and
-                host.get("c2h_capabilities") == packager.WIDE_AV1_CAPABILITIES, "invalid fixed camera profile")
-    firmware_name = packager.WIDE_AV1_FIRMWARE if wide_av1 else f"blackmagic-prores-lt-p{persona}-{group}.hwp"
+                host.get("c2h_capabilities") == wide_av1[0], "invalid fixed camera profile")
+    firmware_name = wide_av1[1] if wide_av1 else f"blackmagic-prores-lt-p{persona}-{group}.hwp"
     require(host["firmware"] == f"hawkeye/{firmware_name}", "unexpected native firmware name")
     files = host["sources"]
     require({"Makefile", "hawkeye_native_diag.c", "native-fixture.json", firmware_name}.issubset(files),
@@ -134,8 +134,9 @@ def lab_runner(lab):
 def profile_for(sources, host, firmware, limit, build):
     key = (host["persona_id"], host["group"], host["duration_seconds"])
     suffix = PROFILES[key]
-    if host.get("profile_variant") == packager.WIDE_AV1_PROFILE:
-        suffix += "-wide"
+    wide_av1 = packager.WIDE_AV1_VARIANTS.get(host.get("profile_variant"))
+    if wide_av1:
+        suffix += wide_av1[2]
     return packager.Profile(suffix=suffix, source_dir=str(sources), fixture=firmware.name, persona=key[0],
                             group=key[1], seconds=(key[2],), allowed_base=host["base_id"], compact=key[0] == 4,
                             artifact_limit_mib=max(64, (limit + MIB - 1) // MIB),
@@ -152,7 +153,7 @@ def stage_replay(fixture, staging, host):
     staging.mkdir(mode=0o700)
     replay.mkdir(mode=0o700)
     rows = []
-    all_keyframes = persona == 4 or host.get("profile_variant") == packager.WIDE_AV1_PROFILE
+    all_keyframes = persona == 4 or host.get("profile_variant") in packager.WIDE_AV1_VARIANTS
     for row in host["frames"]:
         index, original = row["fixture_index"], row["original_index"]
         expected = manifest["frames"][original]

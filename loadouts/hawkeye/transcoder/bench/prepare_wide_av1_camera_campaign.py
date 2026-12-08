@@ -10,7 +10,7 @@ from struct import Struct
 from tempfile import TemporaryDirectory
 
 from camera_native_campaign import checked_host, digest, frame_paths, read, require, write
-from camera_native_farm import WIDE_AV1_CAPABILITIES, WIDE_AV1_FIRMWARE, WIDE_AV1_PROFILE
+from camera_native_farm import WIDE_AV1_VARIANTS
 
 
 HERE = Path(__file__).resolve().parent
@@ -35,18 +35,21 @@ def prepare(profile, source_fixture, model_receipt, output):
             result["fps_first_to_last"] > 30 and result["misses_50ms"] == 0 and
             result["candidate_preparation_sha256"] == digest(model_deck / "preparation.json"),
             "the sealed model did not qualify the six original pictures on this wide profile")
-    require(result["c2h_read_only_caps"] == WIDE_AV1_CAPABILITIES and
-            identity["c2h_caps"] == int(WIDE_AV1_CAPABILITIES, 16) and
+    variant = next((name for name, (caps, _, _) in WIDE_AV1_VARIANTS.items()
+                    if caps == result["c2h_read_only_caps"]), None)
+    require(variant is not None, "unknown progressive AV1 image capabilities")
+    capabilities, firmware_file, _ = WIDE_AV1_VARIANTS[variant]
+    require(identity["c2h_caps"] == int(capabilities, 16) and
             identity["packet_capacity_bytes"] == result["packet_capacity_bytes"] == 131072 and
             result["h2c_request_bytes"] == read(model_deck / "preparation.json")["minimum_configured_read_request_bytes"] == 256,
             "the model and module must expose the same PCIe transfer bounds")
 
-    firmware_name = f"hawkeye/{WIDE_AV1_FIRMWARE}"
-    require(staged_host["linux_profile"] == {"seconds": 3, "expected_c2h_caps": WIDE_AV1_CAPABILITIES,
+    firmware_name = f"hawkeye/{firmware_file}"
+    require(staged_host["linux_profile"] == {"seconds": 3, "expected_c2h_caps": capabilities,
                                              "firmware_name": firmware_name, "keyframe_policy": "all-intra"},
             "unexpected wide kernel profile or keyframe policy")
-    firmware = (linux / WIDE_AV1_FIRMWARE).read_bytes()
-    require(identity["firmware"] == {"name": WIDE_AV1_FIRMWARE, "bytes": len(firmware),
+    firmware = (linux / firmware_file).read_bytes()
+    require(identity["firmware"] == {"name": firmware_file, "bytes": len(firmware),
                                      "sha256": sha256(firmware).hexdigest()}, "wide firmware hash differs")
     magic, *sizes = FORMAT.unpack_from(firmware)
     require(magic == b"HWPFX001" and len(firmware) == FORMAT.size + sum(sizes), "invalid wide firmware layout")
@@ -98,12 +101,12 @@ def prepare(profile, source_fixture, model_receipt, output):
         for name, expected in files.items():
             require(Path(name).name == name and digest(linux / name) == expected, "wide Linux source identity differs")
             copyfile(linux / name, host / name)
-        (host / WIDE_AV1_FIRMWARE).write_bytes(firmware)
+        (host / firmware_file).write_bytes(firmware)
         native = host / "native-fixture.json"
         record = {"scope": "progressive wide AV1 camera smoke pending routed and physical qualification",
-                  "profile_variant": WIDE_AV1_PROFILE, "persona_id": 1, "group": GROUP, "distinct_source_pictures": GROUP,
+                  "profile_variant": variant, "persona_id": 1, "group": GROUP, "distinct_source_pictures": GROUP,
                   "duration_seconds": 3, "release_fps": 32, "release_count": 96, "base_id": base,
-                  "minimum_configured_read_request_bytes": 256, "c2h_capabilities": WIDE_AV1_CAPABILITIES,
+                  "minimum_configured_read_request_bytes": 256, "c2h_capabilities": capabilities,
                   "keyframe_policy": "all-intra",
                   "fixture_manifest_sha256": digest(manifest), "model_receipt_sha256": digest(model_receipt),
                   "source_sha256": original["source_sha256"], "source_time_base": original["time_base"],

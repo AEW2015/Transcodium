@@ -116,30 +116,36 @@ class CameraCampaignTest(unittest.TestCase):
                            "output_sha256": sha256(output).hexdigest(), "random_access": 1, "keyframe": 1})
         manifest = fixture / "manifest.json"
         write(manifest, {"persona_id": 1, "frames": frames})
-        firmware = self.sources / farm.WIDE_AV1_FIRMWARE
-        firmware.write_bytes(payload)
-        native = self.sources / "native-fixture.json"
-        host = {"base_id": self.base_id, "persona_id": 1, "group": 6, "duration_seconds": 3,
-                "release_count": 96, "release_fps": 32, "firmware": f"hawkeye/{firmware.name}",
-                "profile_variant": farm.WIDE_AV1_PROFILE, "c2h_capabilities": farm.WIDE_AV1_CAPABILITIES,
-                "keyframe_policy": "all-intra",
-                "minimum_configured_read_request_bytes": 256, "fixture_manifest_sha256": digest(manifest),
-                "capture_sha256": sha256(b"".join(bytes((index, 6)) for index in range(6))).hexdigest(),
-                "frames": frames}
-        native.write_text(json.dumps(host))
-        host["manifest_sha256"] = digest(native)
-        host["sources"] = {name: digest(self.sources / name) for name in (
-            "Makefile", "hawkeye_native_diag.c", "native-fixture.json", firmware.name)}
-        self.host_file.write_text(json.dumps(host))
-        checked, staged_firmware, limit = checked_host(self.sources)
-        profile = profile_for(self.sources, checked, staged_firmware, limit, self.build)
-        self.assertEqual((profile.suffix, profile.seconds), ("hawkeye-blackmagic-lt-p1-wide", (3,)))
-        self.assertIn(f"hawkeye/{firmware.name}", farm.host_wrapper(profile, digest(firmware)))
-        stage_replay(fixture, self.root / "staging", checked)
-        self.assertEqual(json.loads((self.root / "staging/replay/manifest.json").read_text())["frames"], frames)
-        self.host_file.write_text(json.dumps({**checked, "c2h_capabilities": "0x00000001"}))
-        with self.assertRaisesRegex(ValueError, "invalid fixed camera profile"):
-            checked_host(self.sources)
+        for variant, capabilities, filename, suffix in (
+            ("progressive-wide-av1", "0x00800002", "prores-lt-av1-wide-6.hwp", "-wide"),
+            ("progressive-wide-av1-q118", "0x00800003", "prores-lt-av1-q118-wide-6.hwp", "-wide-q118"),
+        ):
+            with self.subTest(variant=variant):
+                firmware = self.sources / filename
+                firmware.write_bytes(payload)
+                native = self.sources / "native-fixture.json"
+                host = {"base_id": self.base_id, "persona_id": 1, "group": 6, "duration_seconds": 3,
+                        "release_count": 96, "release_fps": 32, "firmware": f"hawkeye/{firmware.name}",
+                        "profile_variant": variant, "c2h_capabilities": capabilities, "keyframe_policy": "all-intra",
+                        "minimum_configured_read_request_bytes": 256, "fixture_manifest_sha256": digest(manifest),
+                        "capture_sha256": sha256(b"".join(bytes((index, 6)) for index in range(6))).hexdigest(),
+                        "frames": frames}
+                native.write_text(json.dumps(host))
+                host["manifest_sha256"] = digest(native)
+                host["sources"] = {name: digest(self.sources / name) for name in (
+                    "Makefile", "hawkeye_native_diag.c", "native-fixture.json", firmware.name)}
+                self.host_file.write_text(json.dumps(host))
+                checked, staged_firmware, limit = checked_host(self.sources)
+                profile = profile_for(self.sources, checked, staged_firmware, limit, self.build)
+                self.assertEqual((profile.suffix, profile.seconds), (f"hawkeye-blackmagic-lt-p1{suffix}", (3,)))
+                self.assertIn(f"hawkeye/{firmware.name}", farm.host_wrapper(profile, digest(firmware)))
+                staging = self.root / variant
+                stage_replay(fixture, staging, checked)
+                self.assertEqual(json.loads((staging / "replay/manifest.json").read_text())["frames"], frames)
+                mismatched_caps = "0x00800003" if capabilities == "0x00800002" else "0x00800002"
+                self.host_file.write_text(json.dumps({**checked, "c2h_capabilities": mismatched_caps}))
+                with self.assertRaisesRegex(ValueError, "invalid fixed camera profile"):
+                    checked_host(self.sources)
 
     def test_named_timing_and_stale_global_audit_fail(self):
         self.named_path.write_text(json.dumps({**self.named_audit, "named_timing_pass": False}))
