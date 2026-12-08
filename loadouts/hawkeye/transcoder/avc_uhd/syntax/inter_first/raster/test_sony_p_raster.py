@@ -48,7 +48,7 @@ def stock_macroblock(surface, address):
                     for row in range(size))
 
 
-def source_cases(log, surface, count, *, start=0, terminating_address=None):
+def parse_source(log):
     text = log.read_text()
     stages, levels, context_updates, motions, pixels, _ = SPLIT.read_probe(log)
     modes = {int(address): kind for address, kind in re.findall(r"HAWKEYE_P_ROW_TYPE (\d+) (\S+)", text)}
@@ -56,6 +56,13 @@ def source_cases(log, surface, count, *, start=0, terminating_address=None):
                      for address, fields in re.findall(r"HAWKEYE_P_RASTER_SKIP (\d+) ([^\n]+)", text)}
     subpartitions = {(int(address), int(part)): shape
                      for address, part, shape in re.findall(r"HAWKEYE_P_ROW_SUBPART (\d+) (\d+) (\S+)", text)}
+    return stages, levels, context_updates, motions, pixels, modes, skip_resolved, subpartitions
+
+
+def source_cases(log, surface, count, *, start=0, terminating_address=None, parsed=None):
+    if parsed is None:
+        parsed = parse_source(log)
+    stages, levels, context_updates, motions, pixels, modes, skip_resolved, subpartitions = parsed
     cases = []
     for address in range(start, count):
         name = modes.get(address, "P_Skip")
@@ -96,28 +103,31 @@ def source_cases(log, surface, count, *, start=0, terminating_address=None):
     return cases
 
 
-def vectors(work, fixture, manifest, headers, cases, prior, count, *, following_bits=None, separate_addresses=()):
+def vectors(work, fixture, manifest, headers, cases, prior, count, *, following_bits=None, separate_addresses=(), start=0, slice_payload=None):
     header_rows, qp_base, matrices, offsets = BASE.trace_sources(headers)
     header = header_rows[3]
     pps, poc, raw_type = (header[key] for key in ("pic_parameter_set_id", "pic_order_cnt_lsb", "slice_type"))
     slice_qp = qp_base[pps] + header["slice_qp_delta"]
     BASE.require((poc, raw_type, slice_qp, header["cabac_init_idc"]) == (3, 5, 21, 0), "unexpected original P slice header")
-    native = BASE.row.original_nal(fixture, manifest, {"au": 3, "first_mb": 0})
-    prior_count = prior["cabac_window_byte_count"]
-    origins = [start for start in range(56) if sha256(native[start:start + prior_count]).hexdigest() == prior["cabac_window_sha256"]]
-    BASE.require(len(origins) == 1, "the sealed first row no longer locates the original CABAC starting byte")
+    if slice_payload is None:
+        native = BASE.row.original_nal(fixture, manifest, {"au": 3, "first_mb": 0})
+        prior_count = prior["cabac_window_byte_count"]
+        origins = [offset for offset in range(56) if sha256(native[offset:offset + prior_count]).hexdigest() == prior["cabac_window_sha256"]]
+        BASE.require(len(origins) == 1, "the sealed first row no longer locates the original CABAC starting byte")
+        slice_payload = native[origins[0]:]
     last_bit = cases[count - 1]["boundaries"]["terminate"][0] if following_bits is None else following_bits
     length = (last_bit + 7) // 8
-    cabac = native[origins[0]:origins[0] + length]
+    cabac = slice_payload[:length]
     BASE.require(len(cabac) == length, "full raster native window is incomplete")
     output = work / "private-p-raster-vectors.txt"
     with output.open("x") as stream:
-        for address, case in enumerate(cases[:count]):
+        for address in range(start, count):
             if address in separate_addresses:
                 continue
-            x, y = address % 240, address // 240
+            case = cases[address]
+            x = address % 240
             left = cases[address - 1] if x else None
-            top = cases[address - 240] if y else None
+            top = cases[address - 240] if address - 240 >= start else None
             skip_context = 11 + sum(neighbor is not None and neighbor["name"] != "P_Skip" for neighbor in (left, top))
             skipped = case["name"] == "P_Skip"
             boundaries, motion, updates = case["boundaries"], case["motion"], case["updates"]

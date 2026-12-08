@@ -22,11 +22,11 @@ SKIP_TRACE = r"""
 """.replace("SELECTION", SELECTION).replace("ADDRESS", ADDRESS)
 
 
-def probe(work, archive, prefix, last_row=1, *, modify_cabac=None):
+def probe(work, archive, prefix, last_row=1, *, modify_cabac=None, allow_later_rows=False):
     sealed = json.loads((HERE.parent / "sony-first-inter.json").read_text())
     require(digest(archive) == SOURCE_ARCHIVE_SHA256 and digest(prefix) == sealed["native_source_prefix_sha256"],
             "expected the pinned FFmpeg release and original Sony access units")
-    require(1 <= last_row <= 15, "select a row in the original first AU3 slice")
+    require(1 <= last_row <= (134 if allow_later_rows else 15), "select a row in the original AU3 region")
     selection = SELECTION.replace("<= 1", f"<= {last_row}", 1)
     source = work / "src"
     source.mkdir()

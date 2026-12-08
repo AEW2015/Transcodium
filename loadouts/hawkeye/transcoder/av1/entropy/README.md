@@ -40,6 +40,14 @@ python3 "$entropy/test_av1_coeff_tile_writer.py" "$AOM_SOURCE" "$AOM_BUILD" \
 
 The end-to-end test compares every writer endpoint with libaom `update_cdf` and every emitted tile byte with libaom's arithmetic writer. It exercises the four initialization buckets, disabled adaptation, saturation at 32 updates, immediate row reuse, writer and byte backpressure, reset and tile fences. Twelve tiles matched **83,258 endpoints and 17,254 bytes** per pass, including four coefficient-only tiles with Blackmagic-derived 32×32 and 16×16 blocks. The command checks the default ROM against libaom. Use `--regenerate-defaults` to regenerate it from the configured libaom source and library. [Range coding verification receipt](coeff-tile-writer-result.json) · [libaom license](../quality/LICENSE.libaom)
 
+The small coefficient seed ROM candidate uses a synchronous read for the **1,088 48-bit seed rows** at the existing register boundary. The test compares the candidate and original CDF handshakes, error state and valid endpoints every cycle. Using the staged q118 range writer, all **83,258** events and **17,254** output bytes matched libaom in both stall patterns, taking **428,255** cycles without injected stalls and **436,893** with them. Arria 10 memory inference and routed timing remain open. [Seed ROM simulation receipt](coeff-cdf-seed-rom-result.json)
+
+```sh
+python3 "$entropy/test_av1_coeff_tile_writer.py" "$AOM_SOURCE" "$AOM_BUILD" \
+  --camera-coefficients "$CACHE" --jobs 1 --compare-small-seed-rom \
+  --range-writer "$Q118_WIDE_PROFILE/model-project/codec-rtl/av1_tile_range_writer.sv"
+```
+
 For an exported coefficient stream, encode one reference tile with the standalone libaom oracle. Use one whitespace-delimited input line per event in the form `S kind size32 chroma context value alphabet`. The output includes the expected endpoint pairs and a final `D` record carrying the byte count and hexadecimal tile bytes.
 
 ```sh

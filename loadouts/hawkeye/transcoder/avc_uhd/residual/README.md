@@ -66,7 +66,7 @@ The progressive category-2 worker decodes all 16 luma blocks in native block ord
 
 The replay seeds the unchanged CABAC arithmetic from the stock post-QP boundary of Sony AU3 MB8674. It consumes 143 original bits and matches all 16 coded-block decisions and context states, 26 signed levels, and 256 reconstructed luma samples under both stall schedules. The final bit cursor, range, and offset are `(33589, 320, 212)`. The original bits, context seed, predictor and stock pixels stay in private scratch. [Native 4×4 luma receipt](sony-inter-luma4-mb8674.json)
 
-Use the private FFmpeg source already instrumented with `HAWKEYE_NEXT_LEVEL`, `HAWKEYE_NEXT_PRED` and `HAWKEYE_NEXT_RECON` for Sony AU3 through row 36. Copy that source tree to `ORACLE_COPY` so the earlier oracle stays available. Use the original four-access-unit `NATIVE_PREFIX` and fresh paths for the generated source, trace and replay output.
+Use the private FFmpeg source prepared by `probe_p_picture.py` in the [native P restart replay](../syntax/inter_first/p_slice_restart/README.md). That oracle logs the original coefficients, predictors and reconstructed samples for Sony AU3 through row 36. Copy that source tree to `ORACLE_COPY` so the earlier oracle stays available. Use the original four-access-unit `NATIVE_PREFIX` and fresh paths for the generated source, trace and replay output.
 
 ```sh
 python3 "$residual/instrument_inter_luma4.py" "$ORACLE_COPY/libavcodec/h264_cabac.c" "$TRACE_SOURCE"
