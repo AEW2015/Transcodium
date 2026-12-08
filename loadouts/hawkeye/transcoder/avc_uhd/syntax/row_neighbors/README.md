@@ -34,3 +34,9 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/syntax/row_neighbors/test_sony_row_n
 ```
 
 The cross-row join will query this state before macroblock type, inject the top coded flags and prediction modes into the existing syntax and residual workers, and retire the reconstructed bottom edge after pixel acceptance. At column zero, previous QP and QP delta still come from the preceding coded macroblock while the left pixel and syntax neighbors are unavailable. The first second-row macroblock of the chosen Sony slice is Intra16. Verify its native entropy and full pixels before extending across the rest of the picture. [First I-picture software reference](../../reference/README.md)
+
+## Arria 10 memory inference
+
+Quartus Prime Pro 26.3 Build 114 inferred two 120×291 simple dual-port block memories with 69,840 total memory bits on the 10AX048E4F29E3SG. It estimates 329 ALMs for the standalone logic. This synthesis uses the default 240-column, 35-bit metadata configuration. Dedicated block count and timing require the integrated fit. [Synthesis receipt](sony-row-neighbors-arria10-synthesis.json)
+
+To reproduce, make a new Quartus project with revision and top-level entity `avc_i_row_neighbors`, set device `10AX048E4F29E3SG`, add `avc_i_row_neighbors.sv`, and set `NUM_PARALLEL_PROCESSORS` to 2. Add a single clock constraint, `create_clock -name avc_clk -period 8.000 [get_ports clk]`. Run `quartus_syn avc_i_row_neighbors -c avc_i_row_neighbors` and check the Inferred RAMs table for both banks.

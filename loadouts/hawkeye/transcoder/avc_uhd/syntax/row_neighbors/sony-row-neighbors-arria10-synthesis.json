@@ -1,0 +1,41 @@
+{
+  "scope": "standalone Quartus synthesis of the native Sony previous-row store",
+  "physical_hardware": false,
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 Pro",
+  "clock_constraint_mhz": 125,
+  "source_sha256": "02abd900cc99bb6c126e7f7d01010ee2ffa1ffd57714f7c60a67591c26560543",
+  "direct_inputs_sha256": {
+    "avc_i_row_neighbors.qpf": "3346d58e441e42a76aac8bf28debbaba9d65541ae0db90143a69a9ffc407f152",
+    "avc_i_row_neighbors.qsf": "9cf6524373e16f7e1ac71942e61da749e74a8c451f2ec80c64aee7c946a56334",
+    "core.sdc": "069e6b9fa560d56836285779258f27b7cca9da66705f90b0291858807c510aec"
+  },
+  "report_sha256": "41d2bfd10153d36d7927f43ab300d5a6e1fa64e8db20822e72904c78124c059d",
+  "analysis": {
+    "success": true,
+    "errors": 0,
+    "warnings": 0
+  },
+  "ram": {
+    "even": {
+      "instance": "even_columns_rtl_0",
+      "words": 120,
+      "bits_per_word": 291,
+      "block_memory_bits": 34920
+    },
+    "odd": {
+      "instance": "odd_columns_rtl_0",
+      "words": 120,
+      "bits_per_word": 291,
+      "block_memory_bits": 34920
+    }
+  },
+  "resources": {
+    "estimated_alms": 329,
+    "combinational_aluts": 964,
+    "dedicated_registers": 37,
+    "block_memory_bits": 69840,
+    "mlab_bits": 0,
+    "dsp_blocks": 0
+  }
+}
