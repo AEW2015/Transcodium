@@ -46,3 +46,21 @@ python3 "$bench/prepare_prores_camera_native.py" "$FIXTURE" \
 ```
 
 Use the exact fitted image after the routed timing and named path checks pass. Authorize the board-side run with the matching farm kernel module and firmware. Pass the capture, image, timing receipt, module, campaign logs and farm exit receipt to `verify_prores_camera_native.py`. It checks the pacing journal, independent decodes and restoration evidence before reporting a physical result. Use the [camera playback command](../README.md#original-camera-playback) to stream-copy the independently verified capture at the original timestamps. The [hardware acceptance plan](../../../../docs/hawkeye-hardware-demo-plan.md#original-camera-inputs-and-fpga-downscaling) requires a later 60-picture run and the paced qualification separately.
+
+## Sixty distinct HEVC pictures
+
+Prepare and check the first 60 original Blackmagic pictures before expanding the physical campaign. The oracle uses the exact samples from the joined P4 ProRes decoder and FPGA scaler RTL. It preserves the original ProRes packet bytes and checks every lossless HEVC picture using FFmpeg and libde265. The sealed fixture retains the camera timestamps.
+
+```sh
+tests=loadouts/hawkeye/tests/prores-lt-functional
+bench=loadouts/hawkeye/transcoder/bench
+python3 "$bench/prepare_prores_camera_input.py" "$CLIP" "$PACKETS_60" --frames 60 --ffmpeg "$FFMPEG"
+python3 "$tests/run.py" "$SCALER_60" prepare "$CLIP" --count 60 --ffmpeg "$FFMPEG"
+python3 "$tests/run.py" "$SCALER_60" run p4 hd --verilator "$VERILATOR"
+python3 "$tests/oracles.py" "$SCALER_60" "$ORACLE_60" --hevc-sixty --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+python3 "$bench/seal_prores_camera_replay.py" "$PACKETS_60" "$ORACLE_60" "$FIXTURE_60" --persona 4
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$P4_CONTROL" "$P4_CANDIDATE/model-project" \
+  "$PACKETS_60" "$ORACLE_60" "$MODEL_60" --sixty --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+```
+
+`P4_CONTROL` is the prepared baseline, and `P4_CANDIDATE` is the exact staged packed-reader timing candidate or a derived transport candidate. The model submits the 60 original packets once at 32 Hz with the board-top PCIe and DDR endpoints. Record the output as model evidence before the separate board run.

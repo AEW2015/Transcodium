@@ -2,7 +2,7 @@
 """Reproduce checked native camera oracles from an actual RTL scaler capture."""
 
 import argparse
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 from runpy import run_path
@@ -52,31 +52,92 @@ def av1_encode(output, planar, verilator, source, driver):
     return encoded, recon
 
 
-def hevc_encode(output, planar, source):
+def hevc_access_units(planar, source):
     pcm = run_path(str(HERE.parents[1] / 'transcoder/hevc/replay_pcm.py'))
     header = bytes.fromhex(source('header.hex').read_text())
     prefix = [bytes.fromhex(line) for line in source('prefixes.hex').read_text().splitlines()]
-    encoded = output / 'reference.hevc'
     block = pcm['CTU_BYTES']
-    with planar.open('rb') as src, encoded.open('wb') as dst:
+    with planar.open('rb') as src:
         while frame := src.read(pcm['FRAME_BYTES']):
+            require(len(frame) == pcm['FRAME_BYTES'], 'truncated I420 picture')
             samples = pcm['to_ctus'](frame)
             body = b''.join(prefix[min(index, len(prefix) - 1)] + samples[offset:offset + block]
                             for index, offset in enumerate(range(0, len(samples), block)))
-            dst.write(header + pcm['escape'](body + pcm['END']))
+            yield header + pcm['escape'](body + pcm['END'])
+
+
+def hevc_encode(output, planar, source):
+    encoded = output / 'reference.hevc'
+    with encoded.open('wb') as dst:
+        for frame in hevc_access_units(planar, source):
+            dst.write(frame)
     return encoded
+
+
+def source_resolver(board):
+    recipe = QUARTUS / 'prores-hevc-1080p'
+    manifest_path = checked(recipe / 'manifest.json', board['oracle_generation']['common_manifest_sha256'])
+    manifest = json.loads(manifest_path.read_text())
+
+    def source(name):
+        relative = f'pcm-rtl/{name}'
+        return checked(recipe / relative, manifest['source_files'][relative])
+
+    return source
+
+
+def hevc_sixty(args):
+    published = HERE.parents[3] / 'benchmarks/hawkeye/blackmagic-lt-1080-scaler-60-rtl.json'
+    report = json.loads(published.read_text())
+    fixture = json.loads((args.work / 'fixture.json').read_text())
+    frames = report['consecutive_distinct_pictures']
+    require(frames == len(fixture['frames']) == 60 and fixture['clip_sha256'] == report['source_sha256'],
+            'expected the sixty published original camera packets')
+    capture_hash = report['routes']['p4']['capture_sha256']
+    source = source_resolver(json.loads((HERE / 'board.json').read_text()))
+    capture = checked(args.work / 'p4-hd/rtl-1080p.nv12', capture_hash)
+    luma_bytes = 1920 * 1080
+    frame_bytes = luma_bytes * 3 // 2
+    require(capture.stat().st_size == frames * frame_bytes == report['reference_visible_bytes'],
+            'published FPGA scaler capture extent differs')
+    output = args.output.resolve()
+    output.mkdir()
+    planar = output / 'rtl-scaled.i420'
+    rows = []
+    with capture.open('rb') as src, planar.open('wb') as dst, (args.work / 'input.prores').open('rb') as packets:
+        for index, row in enumerate(fixture['frames']):
+            frame = src.read(frame_bytes)
+            require(sha256(frame).hexdigest() == row['scaled_reference_sha256'], f'FPGA scaler frame {index} differs')
+            chroma = frame[luma_bytes:]
+            dst.write(frame[:luma_bytes] + chroma[::2] + chroma[1::2])
+            write_packet(output / f'frame-{index}.prores', packets.read(row['bytes']),
+                         {'bytes': row['bytes'], 'sha256': row['packet_sha256']})
+        require(not packets.read(1), 'extra original ProRes packets')
+    encoded = output / 'reference.hevc'
+    with encoded.open('wb') as dst:
+        for index, frame in enumerate(hevc_access_units(planar, source)):
+            (output / f'frame-{index}.hevc').write_bytes(frame)
+            dst.write(frame)
+            rows.append({'frame': index, 'bytes': len(frame), 'sha256': sha256(frame).hexdigest()})
+    require(len(rows) == frames, 'wrong HEVC output picture count')
+    with planar.open('rb') as stream:
+        decoded = file_digest(stream, 'sha256').hexdigest()
+    with encoded.open('rb') as stream:
+        encoded_hash = file_digest(stream, 'sha256').hexdigest()
+    check_decoders(encoded, 'hevc', dict.fromkeys(('ffmpeg', 'libde265'), decoded), args.ffmpeg, args.dec265)
+    result = {'scope': 'sixty original Blackmagic packets and deterministic lossless HEVC comparison from the FPGA RTL scaler',
+              'physical_hardware': False, 'frames': frames, 'capture_sha256': capture_hash,
+              'hevc': {'frames': rows, 'elementary_sha256': encoded_hash, 'decoded_i420_sha256': decoded}}
+    report_path = output / 'result.json'
+    report_path.write_text(json.dumps(result, indent=2) + '\n')
+    print(report_path)
 
 
 def generate(args):
     receipt = json.loads((HERE / 'board.json').read_text())
     inputs = receipt['oracle_generation']
-    recipe = QUARTUS / 'prores-hevc-1080p'
-    manifest = json.loads(checked(recipe / 'manifest.json', inputs['common_manifest_sha256']).read_text())
+    source = source_resolver(receipt)
     driver = checked(HERE / 'av1_dc_gop1080_tb.cpp', inputs['av1_reference_testbench_sha256'])
-
-    def source(name):
-        relative = f'pcm-rtl/{name}'
-        return checked(recipe / relative, manifest['source_files'][relative])
 
     output = args.output.resolve()
     output.mkdir()
@@ -103,13 +164,18 @@ def generate(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('work', type=Path, help='Six-picture work directory from run.py with a completed P1 scaler replay')
+    parser.add_argument('work', type=Path, help='Work directory from run.py with a completed scaler replay')
     parser.add_argument('output', type=Path)
     parser.add_argument('--verilator', default='verilator')
     parser.add_argument('--ffmpeg', default='ffmpeg')
     parser.add_argument('--dec265', default='dec265')
+    parser.add_argument('--hevc-sixty', action='store_true', help='prepare the sixty-picture P4 HEVC comparison')
     try:
-        generate(parser.parse_args())
+        args = parser.parse_args()
+        if args.hevc_sixty:
+            hevc_sixty(args)
+        else:
+            generate(args)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f'{parser.prog}: {error}\n')
 

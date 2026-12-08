@@ -153,6 +153,33 @@ def verify_packed_elaboration(project, output):
     print(output)
 
 
+def sixty_camera_receipt(args):
+    if args.route != "p4":
+        raise ValueError("the sixty-distinct replay is specific to P4")
+    packets = json.loads((args.packets / "input-manifest.json").read_text())
+    oracles = json.loads((args.oracle / "result.json").read_text())
+    if (packets["source_sha256"] != RECEIPT["source_clip_sha256"] or packets["geometry"] != [3840, 2160] or
+            oracles.get("physical_hardware") is not False or oracles["frames"] != 60 or
+            len(packets["frames"]) != 60 or len(oracles["hevc"]["frames"]) != 60):
+        raise ValueError("the sixty-picture replay requires the original P4 camera and verified scaler oracles")
+    sources = [{"bytes": row["input_bytes"], "sha256": row["input_sha256"]} for row in packets["frames"]]
+    originals = [row["sha256"] for row in sources]
+    if len(set(originals)) != 60:
+        raise ValueError("the P4 source campaign must contain sixty distinct original packets")
+    hevc = oracles["hevc"]
+    original_route = RECEIPT["routes"]["p4"]
+    original_tb = BOARD["checked"](BOARD["P4_BENCH"], original_route["source_testbench_sha256"])
+    testbench = BOARD["expand_p4_testbench"](original_tb.read_text(), max(row["bytes"] for row in sources),
+                                             max(row["bytes"] for row in hevc["frames"]))
+    proof = {**original_route["proof"], "scope": "sixty consecutive original camera packets through the full P4 board model",
+             "frames": 60, "distinct_source_pictures": 60, "original_packet_sha256": originals,
+             "submitted_packet_sha256": originals, "capture_sha256": hevc["elementary_sha256"],
+             "model_testbench_sha256": sha(testbench.encode()),
+             "stock_decoder_i420_sha256": dict.fromkeys(("ffmpeg", "libde265"), hevc["decoded_i420_sha256"])}
+    route = {**original_route, "proof": proof, "encoded_oracles": hevc}
+    return {**RECEIPT, "source_packets": sources}, route
+
+
 def replay(args):
     prep = args.project / "preparation.json"
     manifest = json.loads(prep.read_text())
@@ -208,7 +235,8 @@ def replay(args):
         return result
 
     args.lint = False
-    BOARD["run"](args, RECEIPT, RECEIPT["routes"][args.route], model_sources=sources, check_capture=score)
+    receipt, route = sixty_camera_receipt(args) if args.sixty else (RECEIPT, RECEIPT["routes"][args.route])
+    BOARD["run"](args, receipt, route, model_sources=sources, check_capture=score)
     print(args.output / "result.json")
 
 
@@ -231,6 +259,7 @@ def main():
     test.add_argument("--ffmpeg", default="ffmpeg")
     test.add_argument("--dec265", default="dec265")
     test.add_argument("--jobs", type=int, default=2)
+    test.add_argument("--sixty", action="store_true", help="replay sixty distinct native P4 camera packets")
     verify = commands.add_parser("verify-elaboration", help="check the active P4 packed reader in the Quartus synthesis report")
     verify.add_argument("project", type=lambda value: Path(value).resolve())
     verify.add_argument("output", type=lambda value: Path(value).resolve())

@@ -42,6 +42,31 @@ def stage(receipt, route, packets, oracle, output):
     return fixture, '\n'.join(header) + '\n'
 
 
+def expand_p4_testbench(source, input_stride, output_stride):
+    """Expand the historical fixed twelve-picture paced bench for the distinct camera run."""
+    changes = (
+        ('INPUT_STRIDE = 3150000, ORACLE_STRIDE = 3150000',
+         f'INPUT_STRIDE = {input_stride}, ORACLE_STRIDE = {output_stride}', 1),
+        ('fixture_inputs [12*INPUT_STRIDE]', 'fixture_inputs [60*INPUT_STRIDE]', 1),
+        ('fixture_outputs [12*OUTPUT_STRIDE]', 'fixture_outputs [60*ORACLE_STRIDE]', 1),
+        ('dma_c2h_slot_beats [12]', 'dma_c2h_slot_beats [60]', 1),
+        ('download_sequence >= 12', 'download_sequence >= 60', 1),
+        ('upload_started[12], uploaded_at[12], submitted_at[12]', 'upload_started[60], uploaded_at[60], submitted_at[60]', 1),
+        ('fenced_at[12], fetched_at[12]', 'fenced_at[60], fetched_at[60]', 1),
+        ('retired < 12', 'retired < 60', 1),
+        ('retired == 12', 'retired == 60', 1),
+        ('next_input < 12', 'next_input < 60', 1),
+        ('completed_uploads != 12 || completed_downloads != 12',
+         'completed_uploads != 60 || completed_downloads != 60', 2),
+        ('seq<12', 'seq<60', 3),
+        ('frames=12', 'frames=60', 2),
+    )
+    for anchor, replacement, count in changes:
+        require(source.count(anchor) == count, f'expected {count} P4 testbench occurrences of {anchor}')
+        source = source.replace(anchor, replacement)
+    return source
+
+
 def run(args, receipt, route, *, model_sources=None, check_capture=None):
     p1 = args.route == 'p1'
     proof = route['proof']
@@ -59,6 +84,12 @@ def run(args, receipt, route, *, model_sources=None, check_capture=None):
         require(source.count('COUNT = 24,') == 1, 'P1 fixture-count declaration differs')
         testbench = output / 'board_tb.sv'
         testbench.write_text(source.replace('COUNT = 24,', f"COUNT = {proof['frames']},"))
+    elif proof['frames'] == 60:
+        input_stride = max(row['bytes'] for row in receipt['source_packets'])
+        output_stride = max(row['bytes'] for row in route['encoded_oracles']['frames'])
+        source = expand_p4_testbench(testbench.read_text(), input_stride, output_stride)
+        testbench = output / 'board_tb.sv'
+        testbench.write_text(source)
     checked(testbench, proof['model_testbench_sha256'])
     memory = COMMON / 'rtl/memory.sv' if p1 else HERE.parent / 'p3-native-replay/rtl/bank_a_model.sv'
     tool = HELPER['resolve_tool'](args.verilator)
@@ -71,6 +102,8 @@ def run(args, receipt, route, *, model_sources=None, check_capture=None):
     if not args.lint:
         capture, trace = output / f'capture.{EXTENSIONS[args.route]}', output / 'replay.log'
         pacing = ['+pace-ns=31250000', '+timeout-ns=420000000'] if p1 else ['+paced32', '+timeout-ns=650000000']
+        if not p1 and proof['frames'] == 60:
+            pacing[-1] = '+timeout-ns=2025000000'
         HELPER['run_logged']([obj / 'Vhawkeye_pio_replay_tb', f'+fixture={fixture}', f'+capture={capture}', *pacing],
                              project, trace)
         if check_capture is None:
