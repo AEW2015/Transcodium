@@ -1,5 +1,7 @@
 `timescale 1ns/1ps
-module hawkeye_dma_bank_arbiter_tb;
+module hawkeye_dma_bank_arbiter_tb #(
+    parameter bit DEFER_FULL_WRITE = 0
+);
     import hawkeye_mem_pkg::*;
     logic clk = 0, reset_n = 0;
     always #10 clk = !clk;
@@ -208,14 +210,23 @@ module hawkeye_dma_bank_arbiter_tb;
         if (memory_request.arvalid) $fatal(1, "non-last response freed a read request");
         step();
 
-        // Replace both full codec FIFO heads on the retirement edge.
-        // Their older original IDs must still be visible on that edge.
+        // Exercise both full FIFOs. The retimed write path returns credit
+        // after the edge that retires B while read replacement stays immediate.
         write_return(0, 7'h7e, 3, 1);
         read_return(0, 7'h7d, 1, 0, 256'hace003, 1);
-        check_base_write_pair(64'h00801200, 256'h4444);
+        if (DEFER_FULL_WRITE) begin
+            if (memory_request.awvalid || memory_request.wvalid || base_response.awready || base_response.wready)
+                $fatal(1, "full write queue admitted a pair on its B retirement edge");
+        end else check_base_write_pair(64'h00801200, 256'h4444);
         check_read_offer(0, 64'h00808000, 0, 1);
         step();
         base_request.arvalid = 0;
+        if (DEFER_FULL_WRITE) begin
+            memory_response.bvalid = 0;
+            memory_response.rvalid = 0;
+            check_base_write_pair(64'h00801200, 256'h4444);
+            step();
+        end
         base_request.awvalid = 0;
         base_request.wvalid = 0;
         write_return(0, 7'h65, 0, 1);
@@ -309,6 +320,13 @@ module hawkeye_dma_bank_arbiter_tb;
         base_write_pair(64'h1040, 7'h71, 256'h56);
         memory_response.wready = 0;
         write_return(0, 7'h13, 0, 1);
+        if (DEFER_FULL_WRITE) begin
+            if (base_response.awready || base_response.wready)
+                $fatal(1, "full queue released AW before the B retirement edge");
+            step();
+            memory_response.bvalid = 0;
+            #1;
+        end
         if (!base_response.awready || base_response.wready)
             $fatal(1, "full-queue replacement did not accept AW alone");
         step();

@@ -1,5 +1,7 @@
 `timescale 1ns/1ps
-module hawkeye_dma_c2h_tb;
+module hawkeye_dma_c2h_tb #(
+    parameter bit TEST_WIDE = 0
+);
     import hawkeye_mem_pkg::*;
     logic clk = 0, reset_n = 0, link_up = 1, bus_master = 1, config_valid = 1;
     always #2 clk = !clk;
@@ -9,7 +11,7 @@ module hawkeye_dma_c2h_tb;
     logic cmd_ready, lease_held;
     logic [63:0] cmd_host_base = 0;
     logic [31:0] cmd_host_span = 0, cmd_marker = 32'h8ad0b9f3;
-    logic mem_bank, tx_valid, tx_sop, tx_eop, tx_issue;
+    logic mem_bank, tx_valid, tx_sop, tx_eop, tx_issue, tx_data_offer;
     logic [1:0] tx_empty;
     logic [255:0] tx_tlp;
     logic done_valid, quarantine, done_ready = 0;
@@ -22,7 +24,8 @@ module hawkeye_dma_c2h_tb;
     logic [6:0] amm_burstcount;
     logic [255:0] amm_readdata;
     int clocks = 0, reads = 0, copied = 0, packet_words, packet_bytes, current_offset, markers = 0;
-    logic [7:0] host [0:255];
+    localparam int HOST_BYTES = TEST_WIDE ? 131104 : 256;
+    logic [7:0] host [0:HOST_BYTES-1];
     logic waiting_last = 0;
     logic [7:0] enabled_bytes;
 
@@ -74,7 +77,7 @@ module hawkeye_dma_c2h_tb;
             copied = 0;
             markers = 0;
             waiting_last = 0;
-            for (int i = 0; i < 256; i++) host[i] = 8'ha5;
+            for (int i = 0; i < HOST_BYTES; i++) host[i] = 8'ha5;
         end else if (tx_valid && tx_issue) begin
             if (tx_sop) begin
                 if (waiting_last || tx_tlp[31:24] != 8'h60 || tx_tlp[63:48] != requester_id ||
@@ -181,6 +184,22 @@ module hawkeye_dma_c2h_tb;
         check_done(0, 1, 1, 0);
         if (host[3] != 8'ha5) $fatal(1, "single DWORD partial byte enable failed");
 
+        if (TEST_WIDE) begin
+            reset();
+            launch(131073, 131108, 64'h100001000);
+            check_done(1, 0, 0, 0);
+            launch(262145, 262180, 64'h100001000);
+            check_done(1, 0, 0, 0);
+            for (int length = 131071; length <= 131072; length++) begin
+                reset();
+                launch(length, 131076, 64'h100001000);
+                check_done(0, 4096, 1, 0);
+                if (host[131071] != (length == 131072 ? media_byte(131071) : 8'ha5) ||
+                    host[131076] != 8'ha5)
+                    $fatal(1, "128 KiB result did not preserve its tail and marker guards");
+            end
+        end
+
         reset();
         force_error = 1;
         launch(32, 36, 64'h100001000);
@@ -196,7 +215,7 @@ module hawkeye_dma_c2h_tb;
         $finish;
     end
     initial begin
-        #20000;
+        #(TEST_WIDE ? 800000 : 20000);
         $fatal(1, "C2H regression watchdog");
     end
 endmodule

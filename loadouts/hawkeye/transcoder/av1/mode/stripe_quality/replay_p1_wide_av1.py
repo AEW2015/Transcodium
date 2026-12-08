@@ -16,10 +16,11 @@ from stage_p1_wide_av1 import HERE, P1, PROGRESSIVE_WIDE_CAPS, WIDE_CAPS, canoni
 
 def sixty_fixture(profile, packets, receipt):
     sources = profile["source_identity"]
-    if (profile["base_id"] != sixty.BASE or sha(canonical(sources)) != sixty.BASE
+    base = profile["base_id"]
+    if (base not in sixty.PARENTS or sources["parent"] != sixty.PARENTS[base] or sha(canonical(sources)) != base
             or sources["oracle_receipt_sha256"] != sixty.SIX_CAMERA_ORACLE_SHA
             or sources["codec_profile"]["range_writer_sha256"] != sixty.WRITER_SHA):
-        raise ValueError("the sixty-picture model requires the exact q118 transpose RAM and interval-writer profile")
+        raise ValueError("the sixty-picture model requires a checked q118 profile with this camera oracle")
     inputs, timestamps = sixty.checked_inputs(packets)
     original = json.loads((HERE / "p1-q118-profile-result.json").read_text())["oracle"]
     normalization = json.loads((HERE / "q118-regular-interval-result.json").read_text())
@@ -67,7 +68,9 @@ def main():
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--oracle-receipt", type=lambda value: Path(value).resolve(), help="source-pinned oracle receipt for q118")
     parser.add_argument("--sixty", action="store_true", help="replay the pinned sixty original Blackmagic pictures")
-    parser.add_argument("--prepare-only", action="store_true")
+    execution = parser.add_mutually_exclusive_group()
+    execution.add_argument("--prepare-only", action="store_true")
+    execution.add_argument("--lint-only", action="store_true")
     args = parser.parse_args()
 
     # Reuse the native camera fixture, byte checks, decoder checks and timing scorer.
@@ -158,10 +161,14 @@ def main():
     tool = helper["resolve_tool"](args.verilator)
     obj = args.output / "obj"
     common = board["COMMON"] / "rtl"
-    command = [tool, "--binary", "-j", "1", "--Mdir", obj, "--output-split", "10000", "-CFLAGS", "-O2",
+    mode = ["--lint-only", "--Mdir", obj] if args.lint_only else [
+        "--binary", "-j", "1", "--Mdir", obj, "--output-split", "10000", "-CFLAGS", "-O2"]
+    command = [tool, *mode,
                "--timing", "--assert", "-Wno-fatal", "--top-module", "hawkeye_pio_replay_tb", f"-I{args.output}",
                *native["model_sources"](project), common / "ip_model.sv", common / "memory.sv", common / "arria10_pr_avmm_bfm.sv", bench]
     helper["run_logged"](command, project, args.output / "build.log", helper["verilator_environment"](tool))
+    if args.lint_only:
+        return
     capture, trace = args.output / "capture.obu", args.output / "replay.log"
     watchdog_ns = 2_100_000_000 if args.sixty else 420_000_000
     helper["run_logged"]([obj / "Vhawkeye_pio_replay_tb", f"+fixture={fixture}", f"+capture={capture}",

@@ -172,6 +172,14 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_REGULAR_PROFILE" "$ORIGINAL_P
 
 The exact `cb064258` Arria 10 image assembled at 137,980 ALMs, 754 M20Ks and 546 DSPs. Global setup missed by 11.120 ns on the 125 MHz codec clock, 0.495 ns in Bank A and 0.201 ns in PCIe. Global hold was +0.015 ns. The longest path takes a tile request, calculates a byte address, and divides by 60 to recover the stripe RAM row and word. The next revision carries the original coordinates directly to the RAM address logic. The separate Bank A and PCIe endpoints remain in the fit audit. [Routed timing](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-fit.json) [Endpoints and resources](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-endpoints.json) [Named paths](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-named.json)
 
+The `c011e7fa` child also addresses the two transport paths. The Bank A arbiter admits a new pair once a full write ring has retired its response. The C2H controller checks the original 32-bit command and uses an 18-bit remaining count for the admitted 128 KiB extent. Each nonterminal packet subtracts one 32-byte beat. The isolated replays preserve AW and W ownership, full-ring credit ordering, the maximum-size payload and its tail, the final host marker, and fault quarantine. The full original-camera model and routed timing are pending. [Exact transport control and candidate replay](p1-q118-transport-timing-result.json)
+
+```sh
+python3 "$stripe/stage_p1_transport_timing.py" "$Q118_COORDINATE_PROFILE" "$Q118_TRANSPORT_PROFILE"
+python3 "$stripe/test_p1_transport_timing.py" "$Q118_COORDINATE_PROFILE" "$Q118_TRANSPORT_PROFILE" \
+  "$FRESH_OUTPUT" --verilator "$VERILATOR"
+```
+
 ## Sixty original Blackmagic q118 pictures
 
 Use the first 60 unchanged ProRes packets and the verified 1080p NV12 capture from the joined FPGA decoder and scaler. The sixty-picture oracle checks the pinned packet and surface hashes, encodes the 60 distinct surfaces in the tested q118 stripe model and checks the first six output packets against the sealed camera oracle. The native board model then compares all 60 output packets and both stock decodes, and checks the original PTS and DTS at retirement while releasing work at 32 Hz. The commands use the `b85a2c5f` deck and preserve the profile's six-picture farm firmware. [Original camera packet and scaler preparation](../../../../tests/prores-lt-functional/README.md#sixty-distinct-hevc-pictures)
@@ -183,6 +191,17 @@ python3 "$stripe/capture_p1_q118_oracle.py" \
   --packets60 "$ORIGINAL_PACKETS_60" --ffmpeg "$FFMPEG"
 python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_REGULAR_PROFILE" "$ORIGINAL_PACKETS_60" \
   "$Q118_CAMERA_ORACLE_60/camera-q118.obu" "$Q118_BOARD_MODEL_60" --sixty \
+  --oracle-receipt "$Q118_CAMERA_ORACLE_60/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+The `d7a3a319` child forwards stripe, plane, local row, tile column and word from the NV12 source to the resident buffer. The read path uses those coordinates to select the stripe and avoids converting a byte address back into a row and column. In directed RTL, both tiles matched all **522,240 accepted word requests**, the held requests, bottom-edge padding, response timing and pixel samples against the original source. The exact 60-camera board model passed Verilator elaboration. Its runtime replay and routed timing remain open. [Direct-coordinate source and elaboration receipt](p1-q118-coordinate-result.json)
+
+```sh
+python3 "$stripe/stage_p1_stripe_coordinates.py" "$Q118_RAM_REGULAR_PROFILE" "$Q118_COORD_PROFILE"
+python3 "$stripe/test_p1_stripe_coordinates.py" "$Q118_RAM_REGULAR_PROFILE" "$Q118_COORD_PROFILE" \
+  "$Q118_COORD_SOURCE_TEST" --verilator "$VERILATOR"
+python3 "$stripe/replay_p1_wide_av1.py" "$Q118_COORD_PROFILE" "$ORIGINAL_PACKETS_60" \
+  "$Q118_CAMERA_ORACLE_60/camera-q118.obu" "$Q118_COORD_MODEL_60" --sixty \
   --oracle-receipt "$Q118_CAMERA_ORACLE_60/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
 
