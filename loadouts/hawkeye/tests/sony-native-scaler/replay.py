@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay an accepted native Sony P decoder surface through scaler and encoder RTL."""
+"""Replay an accepted native Sony decoder surface through scaler and encoder RTL."""
 
 from argparse import ArgumentParser
 from fractions import Fraction
@@ -25,25 +25,52 @@ def run_logged(command, log, *, cwd=None, stdin=None):
         subprocess.run(command, stdin=stdin, stdout=stream, stderr=subprocess.STDOUT, cwd=cwd, check=True)
 
 
+def checked_decoder_source(args):
+    native = json.loads(args.decoder_receipt.read_text())
+    raw = digest(args.decoded_uhd)
+    receipt_sha = digest(args.decoder_receipt)
+    if args.access_unit == 1:
+        matches = [row for row in native["observations"] if row["rasters_sha256"] == raw]
+        complete = (native["native_au"] == 1 and native["physical_hardware"] is False
+                    and native["global_reset_between_vcl"] is False and native["stock_i420_sha256"] == raw
+                    and any(row["macroblocks"] == 32400 and row["reconstruction_samples"] == FRAME_BYTES * 4
+                            and len(row["native_starts"]) == len(row["native_terminates_and_bytes"]) == 8
+                            for row in matches))
+    else:
+        complete = (native["native_macroblocks_verified"] == 32400
+                    and native["visible_samples_matched"] == FRAME_BYTES * 4
+                    and len(native["native_vcl_terminate_checkpoints"]) == 8
+                    and native["assembled_i420_sha256"] == raw)
+    if not complete or args.decoded_uhd.stat().st_size != FRAME_BYTES * 4:
+        raise ValueError("expected a complete native Sony decoder raster and matching receipt")
+
+    source = {"access_unit": args.access_unit, "width": 3840, "height": 2160,
+              "i420_sha256": raw, "decoder_receipt_sha256": receipt_sha}
+    if args.presentation:
+        audit = json.loads(args.presentation.read_text())
+        picture, = [row for row in audit["pictures_in_presentation_order"] if row["native_au"] == args.access_unit]
+        if picture["raster"] != {"origin": "rtl_i420_capture", "sha256": raw, "proof_sha256": receipt_sha}:
+            raise ValueError("presentation audit does not bind this exact RTL capture")
+        source["presentation"] = {**{key: picture[key] for key in ("presentation_index", "pts", "dts", "duration")},
+                                  "time_base": audit["time_base"], "receipt_sha256": digest(args.presentation)}
+    return source
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     for key in ("decoded_uhd", "decoder_receipt", "hevc_project", "output"):
         parser.add_argument(key, type=lambda value: Path(value).resolve())
     for tool in ("verilator", "ffmpeg", "dec265"):
         parser.add_argument(f"--{tool}", default=tool)
+    parser.add_argument("--access-unit", type=int, choices=(1, 3), default=3)
+    parser.add_argument("--presentation", type=lambda value: Path(value).resolve())
     args = parser.parse_args()
     args.frames, args.fps = 1, Fraction(30000, 1001)
     tools = [Path(shutil.which(getattr(args, name)) or getattr(args, name)).resolve(strict=True)
              for name in ("verilator", "ffmpeg", "dec265")]
     verilator, args.ffmpeg, dec265 = tools
-    native = json.loads(args.decoder_receipt.read_text())
-    input_digest = digest(args.decoded_uhd)
-    if (native["native_macroblocks_verified"] != 32400
-            or native["visible_samples_matched"] != FRAME_BYTES * 4
-            or len(native["native_vcl_terminate_checkpoints"]) != 8
-            or input_digest != native["assembled_i420_sha256"]
-            or args.decoded_uhd.stat().st_size != FRAME_BYTES * 4):
-        raise ValueError("expected the complete native Sony AU3 picture and matching decoder receipt")
+    source = checked_decoder_source(args)
+    label = f"sony-au{args.access_unit:02d}"
 
     work = args.output
     work.mkdir(mode=0o700)
@@ -51,7 +78,7 @@ def main():
     lint.write_text('`verilator_config\nlint_off -rule UNUSEDSIGNAL -file "*/planar_box2_packed.sv"\n')
     scaler = compile_model(verilator, work, "planar_box2_packed", [SCALER, STRIPE / "planar_box2_camera_tb.cpp"],
                            ["-GINPUT_BYTES=16", lint])
-    scaled = work / "sony-au3-scaled-1080.nv12"
+    scaled = work / f"{label}-scaled-1080.nv12"
     with args.decoded_uhd.open("rb") as stream:
         run_logged([scaler, scaled, "1"], work / "scaler.log", stdin=stream)
     if scaled.stat().st_size != FRAME_BYTES:
@@ -63,7 +90,7 @@ def main():
     av1_model, stripe_receipt, _ = build_packet_model(
         verilator, av1_work, PROBE_TILE_CAPACITIES[-1], LARGE_PACKET_CAPACITY, 118,
         testbench=partial(profiled_top, record_tile_length=True), range_variant=interval_writer, luma_frequencies=22)
-    av1 = work / "sony-au3-q118.av1.obu"
+    av1 = work / f"{label}-q118.av1.obu"
     av1_log = work / "av1-packets.log"
     run_logged([av1_model, scaled, av1, "1", "38", "4"], av1_log)
     pixels, av1_decoders = decode_exact(args, av1, av1_work)
@@ -79,7 +106,7 @@ def main():
     hevc_tb = HERE / "hevc_pcm_pack4_tb.cpp"
     hevc_model = compile_model(verilator, work, "hevc_pcm_encoder_pack4", [*hevc_sources[:2], hevc_tb],
                                ['-GHEADER_FILE="codec-rtl/header.hex"', '-GPREFIX_FILE="codec-rtl/prefixes.hex"'])
-    hevc = work / "sony-au3-pcm.hevc"
+    hevc = work / f"{label}-pcm.hevc"
     hevc_log = work / "hevc-packets.log"
     run_logged([hevc_model, scaled, hevc], hevc_log, cwd=args.hevc_project)
     match = re.fullmatch(r"HEVC_PCM_PACK4_PASS input_words=(\d+) output_bytes=(\d+) cycles=(\d+)\n",
@@ -100,9 +127,8 @@ def main():
     if ffmpeg_nv12.read_bytes() != scaled.read_bytes() or libde_i420.read_bytes() != ffmpeg_i420.read_bytes():
         raise ValueError("HEVC samples changed relative to the RTL scaler or independent decoder")
     result = {
-        "scope": "One original Sony AU3 P picture through separate native decoder, scaler and encoder RTL simulations",
-        "hardware_run": False, "frames": 1, "input": {"width": 3840, "height": 2160, "i420_sha256": input_digest,
-                                                        "decoder_receipt_sha256": digest(args.decoder_receipt)},
+        "scope": "One original Sony picture through separate native decoder, scaler and encoder RTL simulations",
+        "hardware_run": False, "frames": 1, "input": source,
         "scaler": {"width": 1920, "height": 1080, "nv12_sha256": digest(scaled), "rtl_sha256": digest(SCALER),
                    "visible_samples_matched": FRAME_BYTES},
         "av1": {"bytes": av1_bytes, "sha256": digest(av1), "qindex": 118, "luma_frequency_window": 22,
