@@ -1,0 +1,1690 @@
+{
+  "scope": "Exact P4 1080p ProRes LT to HEVC I_PCM candidate, native PCIe DMA, post-fit TimeQuest",
+  "persona_id": 4,
+  "input_size": [
+    3840,
+    2160
+  ],
+  "output_size": [
+    1920,
+    1080
+  ],
+  "device": "10AX048E4F29E3SG",
+  "quartus_release": "26.3.0 build 114",
+  "base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+  "managed_job_id": "9bb0f95d-8371-4cc3-94d9-ce8d5eae7630",
+  "job_started_utc": "2026-12-07T23:44:02.004Z",
+  "job_ended_utc": "2026-12-08T00:13:36.548Z",
+  "fitter_pass": true,
+  "assembler_pass": true,
+  "routed_timing_pass": false,
+  "named_timing_pass": false,
+  "hardware_programmed": false,
+  "physical_hardware": false,
+  "qualification": "Fit and assembly completed. Setup failed in three active clock domains.",
+  "resources": {
+    "alms": {
+      "used": 71244,
+      "available": 183590
+    },
+    "registers": {
+      "used": 112296
+    },
+    "pins": {
+      "used": 247,
+      "available": 416
+    },
+    "virtual_pins": {
+      "used": 72
+    },
+    "block_memory_bits": {
+      "used": 838350,
+      "available": 29306880
+    },
+    "ram_blocks": {
+      "used": 217,
+      "available": 1431,
+      "block_type": "M20K"
+    },
+    "dsp_blocks": {
+      "used": 128,
+      "available": 1368
+    },
+    "hssi_rx_channels": {
+      "used": 10,
+      "available": 12
+    },
+    "hssi_tx_channels": {
+      "used": 10,
+      "available": 12
+    },
+    "plls": {
+      "used": 20,
+      "available": 40
+    }
+  },
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.013,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.872,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.166,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -2.761,
+      "tns_ns": -14717.73
+    }
+  },
+  "clock_domains": {
+    "Gck0": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.546,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "a_bank_b_emif_mem_mem_dqs[0]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.278,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "a_bank_b_emif_mem_mem_dqs[1]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.277,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "a_bank_b_emif_mem_mem_dqs[2]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.277,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "a_bank_b_emif_mem_mem_dqs[3]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.278,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "a_memory_ref_clock": {
+      "Setup": {
+        "worst_slack_ns": 2.387,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.024,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 3.873,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.216,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.381,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "altera_reserved_tck": {
+      "Setup": {
+        "worst_slack_ns": 9.856,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.017,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 28.181,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.553,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 16.427,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_bank_b_emif_mem_mem_dqs[0]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.278,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_bank_b_emif_mem_mem_dqs[1]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.277,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_bank_b_emif_mem_mem_dqs[2]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.277,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_bank_b_emif_mem_mem_dqs[3]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.277,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_bank_b_emif_mem_mem_dqs[4]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.277,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_bank_b_emif_mem_mem_dqs[5]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.277,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_bank_b_emif_mem_mem_dqs[6]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.278,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_bank_b_emif_mem_mem_dqs[7]_IN": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.278,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "b_memory_ref_clock": {
+      "Setup": {
+        "worst_slack_ns": 2.368,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.026,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 3.995,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.176,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.393,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      }
+    },
+    "clk_125m": {
+      "Setup": {
+        "worst_slack_ns": -0.336,
+        "total_negative_slack_ns": -8.851,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.013,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 3.36,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.172,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 3.383,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_core_cal_slave_clk": {
+      "Setup": {
+        "worst_slack_ns": 3.433,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.021,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 3.891,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.179,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.613,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_core_usr_clk": {
+      "Setup": {
+        "worst_slack_ns": -2.761,
+        "total_negative_slack_ns": -14717.73,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.017,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 0.954,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.221,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.008,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_0": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.043,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_1": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.043,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0": {
+      "Setup": {
+        "worst_slack_ns": 0.43,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.078,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.295,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_l_1": {
+      "Setup": {
+        "worst_slack_ns": 1.544,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.113,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.295,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_vco_clk": {
+      "Setup": {
+        "worst_slack_ns": 4.031,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 1.335,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.59,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_vco_clk_1": {
+      "Setup": {
+        "worst_slack_ns": 3.994,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 1.323,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.62,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_0": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.602,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_1": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.602,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.602,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_3": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_4": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_5": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_6": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk": {
+      "Setup": {
+        "worst_slack_ns": 2.631,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.018,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 4.379,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.17,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.66,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_core_usr_clk": {
+      "Setup": {
+        "worst_slack_ns": 2.389,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.022,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 2.546,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.277,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.382,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_0": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.044,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_1": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.049,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.049,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_3": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.044,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_l_0": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.296,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_l_1": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.302,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_l_2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.302,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_l_3": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.296,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_vco_clk": {
+      "Setup": {
+        "worst_slack_ns": 3.939,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 1.266,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.591,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_vco_clk_1": {
+      "Setup": {
+        "worst_slack_ns": 4.587,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 1.416,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.62,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_vco_clk_2": {
+      "Setup": {
+        "worst_slack_ns": 4.374,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 1.398,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.62,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_vco_clk_3": {
+      "Setup": {
+        "worst_slack_ns": 4.041,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 1.316,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.62,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_0": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.602,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_1": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.602,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_10": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.602,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_3": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_4": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_5": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_6": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_7": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_8": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_9": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.585,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      }
+    },
+    "ddr|pll|memory_ref_iopll|outclk0": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.369,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      }
+    },
+    "pcie_refclk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.347,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|pma_hclk_by2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.808,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|rx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.78,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|rx_fref": {
+      "Recovery": {
+        "worst_slack_ns": 15.926,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 11.077,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.785,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 15.662,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 8.045,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.772,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|tx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|pma_hclk_by2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.808,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|rx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.78,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|rx_fref": {
+      "Recovery": {
+        "worst_slack_ns": 12.925,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 9.509,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.792,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 15.641,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 7.34,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.772,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|tx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|pma_hclk_by2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.808,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|rx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.78,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|rx_fref": {
+      "Recovery": {
+        "worst_slack_ns": 13.021,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 9.289,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.792,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 15.737,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 7.078,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.772,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|tx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|pma_hclk_by2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.808,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|rx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.78,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|rx_fref": {
+      "Recovery": {
+        "worst_slack_ns": 13.029,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 9.282,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.792,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 15.745,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 7.084,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.772,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|tx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|pma_hclk_by2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.808,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|rx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.78,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|rx_fref": {
+      "Recovery": {
+        "worst_slack_ns": 12.694,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 9.581,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.792,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 15.41,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 7.43,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.772,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|tx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|pma_hclk_by2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.808,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|rx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.78,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|rx_fref": {
+      "Recovery": {
+        "worst_slack_ns": 12.667,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 9.572,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.792,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 15.383,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 7.442,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.772,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|tx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|pma_hclk_by2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.808,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|rx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.78,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|rx_fref": {
+      "Recovery": {
+        "worst_slack_ns": 12.527,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 9.697,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.792,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 15.243,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 7.534,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.772,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|tx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|pma_hclk_by2": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.808,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|rx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.78,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|rx_fref": {
+      "Recovery": {
+        "worst_slack_ns": 11.903,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 10.257,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 4.792,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 14.619,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 8.158,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.772,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|tx_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|hip_cmn_clk[0]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.846,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|pld_clk": {
+      "Setup": {
+        "worst_slack_ns": 0.759,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.118,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.764,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|pll_pcie_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.866,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[0]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.795,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[1]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.795,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[2]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.795,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[3]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.795,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[4]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.795,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[5]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.795,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[6]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.795,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[7]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.795,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.124,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_bonding_clocks[0]": {
+      "Setup": {
+        "worst_slack_ns": 1.415,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.076,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 100C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.515,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_clkout": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 7.75,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[0]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.789,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[1]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.789,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[2]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.789,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[3]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.789,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[4]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.789,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[5]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.789,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[6]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.789,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[7]": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.789,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|tx_serial_clk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 0.2,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      }
+    },
+    "pcie|endpoint|native_hip|wys~CORE_CLK_OUT": {
+      "Setup": {
+        "worst_slack_ns": -0.409,
+        "total_negative_slack_ns": -14.609,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.017,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 0.872,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.166,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.442,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp_gck0_fabric": {
+      "Setup": {
+        "worst_slack_ns": 1.244,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.022,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 3.068,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      }
+    },
+    "sfp|port_b|phy|loopback_phy|avmmclk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 3.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_b|phy|loopback_phy|rx_coreclkin": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 3.023,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_b|phy|loopback_phy|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 16.227,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 9.107,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.324,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_b|phy|loopback_phy|tx_coreclkin": {
+      "Setup": {
+        "worst_slack_ns": 4.142,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.154,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.964,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_b|phy|loopback_phy|tx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 13.481,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 11.636,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.131,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_c|phy|loopback_phy|avmmclk": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 3.823,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_c|phy|loopback_phy|rx_coreclkin": {
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 3.023,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_c|phy|loopback_phy|rx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 15.553,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 9.553,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.324,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_c|phy|loopback_phy|tx_coreclkin": {
+      "Setup": {
+        "worst_slack_ns": 3.727,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 100C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.142,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 2.964,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "sfp|port_c|phy|loopback_phy|tx_pma_clk": {
+      "Recovery": {
+        "worst_slack_ns": 13.328,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 11.805,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 1.131,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    },
+    "~ALTERA_CLKUSR~": {
+      "Setup": {
+        "worst_slack_ns": 6.626,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Hold": {
+        "worst_slack_ns": 0.024,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Recovery": {
+        "worst_slack_ns": 7.027,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      },
+      "Removal": {
+        "worst_slack_ns": 0.186,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Fast 900mV 0C Model"
+      },
+      "Minimum Pulse Width": {
+        "worst_slack_ns": 3.599,
+        "total_negative_slack_ns": 0.0,
+        "corner": "Slow 900mV 0C Model"
+      }
+    }
+  },
+  "limiting_setup_paths": [
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "launch_register": "codec_region|codec|stage|source|reader|reader|band[3]",
+      "capture_register": "ddr|a_address_buffer|head[62]",
+      "period_ns": 5.0,
+      "data_delay_ns": 7.966,
+      "setup_slack_ns": -2.761,
+      "corner": "Slow 900mV 0C Model",
+      "failing_setup_endpoints": 15872
+    },
+    {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "launch_register": "payload_dma|bulk_upload|upload|padded_left[18]~DUPLICATE",
+      "capture_register": "payload_dma|bulk_upload|upload|packet_halves[4]",
+      "period_ns": 4.0,
+      "data_delay_ns": 4.659,
+      "setup_slack_ns": -0.409,
+      "corner": "Slow 900mV 0C Model",
+      "failing_setup_endpoints": 198
+    },
+    {
+      "clock": "clk_125m",
+      "launch_register": "codec_region|codec|stage|source|source|packet|writer|stage_line[0]",
+      "capture_register": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|transform|read_col[2]~DUPLICATE",
+      "period_ns": 8.0,
+      "data_delay_ns": 8.198,
+      "setup_slack_ns": -0.336,
+      "corner": "Slow 900mV 100C Model",
+      "failing_setup_endpoints": 156
+    }
+  ],
+  "named_path_minimum_slack_ns": {
+    "bank-a-read-address": -2.761,
+    "bank-a-read-return": -1.696,
+    "codec-egress": 0.025,
+    "native-c2h-bank-a": -0.829,
+    "native-c2h-core": 0.019,
+    "native-h2c-packet-halves": -0.409
+  },
+  "named_path_worst": {
+    "bank-a-read-address": {
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "detail_sha256": "7a5e91a8ff6d97542ee32fabfb1c2baeebc77a95265285a8e3a5dcadd850021e",
+      "endpoint_count": 69,
+      "group": "bank-a-read-address",
+      "slack_ns": -2.761,
+      "source": "codec_region|codec|stage|source|reader|reader|band[3]",
+      "target": "ddr|a_address_buffer|head[62]"
+    },
+    "bank-a-read-return": {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "e96c1e66d95a369065ec93f35d3beab6648cf4cf9517375d4e63b3a24970a53f",
+      "endpoint_count": 574,
+      "group": "bank-a-read-return",
+      "slack_ns": -1.696,
+      "source": "payload_dma|banks[0].arbitration|read_head[1][0]~DUPLICATE",
+      "target": "payload_dma|banks[0].arbitration|base_read_return|spare[79]"
+    },
+    "codec-egress": {
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "detail_sha256": "70ae939293ab20dc0a8ecbdf5e763f8c14d4c576081e616f30193c5f17a3d9f2",
+      "endpoint_count": 5,
+      "group": "codec-egress",
+      "slack_ns": 0.025,
+      "source": "codec_region|codec|stage|writer|pending_b[2]",
+      "target": "codec_region|codec|stage|writer|pending_b[2]"
+    },
+    "native-c2h-bank-a": {
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "detail_sha256": "1d67cd7be3e026c431a517a3709dde6c3d25684f0aeb5d96468315be45f803e8",
+      "endpoint_count": 5,
+      "group": "native-c2h-bank-a",
+      "slack_ns": -0.829,
+      "source": "payload_dma|banks[0].arbitration|read_ids_rtl_1|auto_generated|ram_block1a5~reg0",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|mem_remaining[2]~DUPLICATE"
+    },
+    "native-c2h-core": {
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "detail_sha256": "d77b0ba39ad0045cb71b05e220b96c3b21008cb2b089fbced844d6354b82a997",
+      "endpoint_count": 6,
+      "group": "native-c2h-core",
+      "slack_ns": 0.019,
+      "source": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[0]",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[0]~DUPLICATE"
+    },
+    "native-h2c-packet-halves": {
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "detail_sha256": "82ffeb4db0fb26a8387921c40e2287445ef19f899cb33bff3a1ef6b6b6363db3",
+      "endpoint_count": 5,
+      "group": "native-h2c-packet-halves",
+      "slack_ns": -0.409,
+      "source": "payload_dma|bulk_upload|upload|padded_left[18]~DUPLICATE",
+      "target": "payload_dma|bulk_upload|upload|packet_halves[4]"
+    }
+  },
+  "sha256": {
+    "sof": "42a630fc0a4d471c7761d571a1b33b72aa11942662fe7ca8c85988a1b8086a1e",
+    "fit_summary": "716a060e9121e46814e3a7264edc77606b78d6a5f30a8828f628be9017f46119",
+    "sta_summary": "702ae1bf9337297654db68f704523df370d7cf0f9b5133996f8eec4c82d0bf33",
+    "sta_report": "74f46d1abfa8a784b36435be9d951c2cb6a6810575cc6e12d8c794ebf156c811",
+    "assembler_report": "01384e941757422c82d4212b9ac92b696136732a82ce985c9e17a5661195fbc7",
+    "global_timing_audit": "2f1ed46b52ff4e302838ff30957d34ec53eb1ef089ebd40106d2255b23140f48",
+    "named_timing_audit": "a89f2830ae62db4ab654127596236f1f9e102fa6ab57017a62479471a0f92fde"
+  },
+  "generated_ip_timing_warnings": [
+    "332049: PCIe HIP reset false-path destination selector matched no node.",
+    "332049: Bank B EMIF command-ready multicycle selector matched no node."
+  ]
+}

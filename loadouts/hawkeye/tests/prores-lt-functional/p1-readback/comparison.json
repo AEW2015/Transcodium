@@ -1,0 +1,62 @@
+{
+  "scope": "isolated P1 V6 EMIF batch RTL simulation with the existing command mux and Avalon controller model",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "p1_control_base_id": "9415647db451a29198114993ef3ace045db24ff429e7e00c9d2ac1a9aa758dab",
+  "p1_source_manifest_sha256": "a5f38a496fddfb2db9c1a80e0f099e687821a04a06fe79744534e31e2544d5b0",
+  "control_batch_sha256": "8e4474336c7f00c4f8a368137f556acdbd4906d98537ecd5f3f4673c006743a3",
+  "emif_support_sha256": {
+    "hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+    "hawkeye_emif_read_window.sv": "71e6a039e9611fb399be32db0b76a36c53d3faf6d21f4f6deced38e0971f0385",
+    "hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba"
+  },
+  "candidate_batch_sha256": "1fe8e60bd50d55cd1892d93c983bc11a21893495df2bff1b7d9791f86334e120",
+  "original_testbench_sha256": "17376941ac3169ffcfda9ca6ee5ee3a1cf23614a11a2c2805fa3b9a85af23d82",
+  "directed_testbench_sha256": "b743e305a9a92715029b2ae151c8e2fa0a7918dd830e92ca549b24317c3e4e0b",
+  "profiles": [
+    {
+      "memory_width": 256,
+      "interleaved": false,
+      "consecutive_readback_responses": 8,
+      "alternating_corrupt_responses": 4,
+      "b_responses_exact": 17,
+      "r_responses_exact": 1,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "candidate_last_native_r_to_first_b_cycles": 4,
+      "separated_cycle_trace_identical": true
+    },
+    {
+      "memory_width": 256,
+      "interleaved": true,
+      "consecutive_readback_responses": 8,
+      "alternating_corrupt_responses": 4,
+      "b_responses_exact": 18,
+      "r_responses_exact": 2,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "candidate_last_native_r_to_first_b_cycles": 5,
+      "separated_cycle_trace_identical": null
+    },
+    {
+      "memory_width": 512,
+      "interleaved": false,
+      "consecutive_readback_responses": 8,
+      "alternating_corrupt_responses": 4,
+      "b_responses_exact": 17,
+      "r_responses_exact": 1,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "candidate_last_native_r_to_first_b_cycles": 4,
+      "separated_cycle_trace_identical": true
+    },
+    {
+      "memory_width": 512,
+      "interleaved": true,
+      "consecutive_readback_responses": 8,
+      "alternating_corrupt_responses": 4,
+      "b_responses_exact": 18,
+      "r_responses_exact": 2,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "candidate_last_native_r_to_first_b_cycles": 5,
+      "separated_cycle_trace_identical": null
+    }
+  ]
+}

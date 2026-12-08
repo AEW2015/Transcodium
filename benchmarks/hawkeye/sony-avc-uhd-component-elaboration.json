@@ -1,0 +1,116 @@
+{
+  "scope": "Standalone Sony UHD AVC RTL component analysis and elaboration",
+  "quartus_version": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "device": "10AX048E4F29E3SG",
+  "routed_full_decoder": false,
+  "physical_hardware": false,
+  "source_sha256": {
+    "avc_uhd_display_order.sv": "42eb7c5088a66f3e09ac2b97e70513e6a0bdf5b1d08a46581c8e3156e9f29a39",
+    "avc_uhd_intra16_predict.sv": "9fd0639635c2e4926da3cde28167602fc8d0f2bc56517d74bc0eec3fe59986a5",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_poc_type0.sv": "13f9e0ad2a09f3d4df1d69f76933b04f50c0d234bc4cefaa8f9809dcbab3e18e",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "cabac/avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "cabac/avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac",
+    "cabac/avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "cabac/avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "cabac/avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "cabac/avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "ingress/avc_annexb_rbsp.sv": "404ffb0ea1afe622036b583fbdc0af86dbeb95d8c306a84253a9e937acabf523",
+    "ingress/avc_header_prefix.sv": "c5c6bead13276a7499bbf81aa348edbc08dedd99a920a958a095aa33bb3560ea",
+    "scaling/avc_pps_scaling_lists.sv": "34eebb295ec799f534b1ecc954420410836d265b331eca8d072ffd267fa4ef10",
+    "syntax/avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef"
+  },
+  "projects": {
+    "annexb": {
+      "top": "avc_annexb_rbsp",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "ab087670c179e47b2b1fea694bee205942758c11339c9642ff25b4be32053e2a"
+    },
+    "header": {
+      "top": "avc_header_prefix",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "6ce66755b82cbf889145fc10fb38f42c0c978016f30922123441336cbd26dc76"
+    },
+    "cabac": {
+      "top": "avc_cabac_bin_decoder",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "ae69b6488694443b3c4c77b628b74c2fdee42b65dae79afa7dbb580a5ab343bb"
+    },
+    "context_init": {
+      "top": "avc_cabac_context_init",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "214b7fd681743101cfb17d79ce073ddf06794529aba170d5b94ff80e0f60d91e"
+    },
+    "context_rom": {
+      "top": "avc_cabac_context_rom",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "a87eb1e74fbb5d39eed679920cd906be8f21cb02e4822d5a09ca3c8f46ea1d37"
+    },
+    "slice_feeder": {
+      "top": "avc_cabac_slice_feeder",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "041c8fdbc725e552a416a049277aab67869c424742d6c7efc3362662358fc37f"
+    },
+    "mb_skip": {
+      "top": "avc_cabac_mb_skip",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "5f6a43287ffb0098d76c0b508802b9313e90e0f6b0a00e47ddd44682424c2923"
+    },
+    "poc": {
+      "top": "avc_uhd_poc_type0",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "d058ef2e9ab1ecae69e33f4a9679b5dae12b5662907bfcc85dfeeeabb92dc7dd"
+    },
+    "display_order": {
+      "top": "avc_uhd_display_order",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "e83edd40ff3fb704fba95d16843aa71365dddad02a250c500218d64b61ca7a97"
+    },
+    "pps_scaling": {
+      "top": "avc_pps_scaling_lists",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "e648e6fa77362af732ab702778b6a0193693e0858bfe26c0185985ff3da6df54"
+    },
+    "inverse_scale": {
+      "top": "avc_uhd_inverse_scale",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "cd76e51ee9615a6fe245efa3970612c3a9df45de3857cc2289e6d24f9fcd39f3"
+    },
+    "intra16": {
+      "top": "avc_uhd_intra16_predict",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "914c214d384cae6d89317a56a1beb851cc5624d8462b666a3f07b964c79cdeb7"
+    },
+    "reconstruct4": {
+      "top": "avc_uhd_reconstruct_block",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "5e98e77e0cd1d8548bbaf1b140b29e32ab711bb19a94a5f967e30764f4e56b9f",
+      "parameters": {
+        "SIZE": 4
+      }
+    },
+    "reconstruct8": {
+      "top": "avc_uhd_reconstruct_block",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "1173e3b14b7c9279aa3aa0b45e3be87702bf4c5dd10ad39bedeed9a1438d5f0b",
+      "parameters": {
+        "SIZE": 8
+      }
+    }
+  }
+}
