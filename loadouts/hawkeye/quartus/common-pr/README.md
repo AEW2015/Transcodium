@@ -227,3 +227,28 @@ python3 prepare.py v20-r5 "$ASSETS" "$V20_R5_P10_BUILD" --geometry-1440
 python3 tests/check_geometry_profile.py "$ASSETS" --profile v20-r5
 python3 tests/run_v20_equivalence.py --profile v20-r5
 ```
+
+## V20 R6 Bank A verification and PCIe capture follow-up
+
+R6 puts Bank A verification operands through the existing capture stage and
+retains the write fence through comparison. RX94, RX98, RX106, and RX140 each
+use a single capture register. These are the three fixed placements, with
+prior evidence from the same Arria 10 HIP port.
+
+| HIP bit | Site | Donor STA |
+| --- | --- | --- |
+| RX94 | `FF_X19_Y35_N44` | +0.586 ns setup and +0.838 ns hold across four corners. [P2 timing](../../../../benchmarks/hawkeye/hevc-av1-1080-native-lease-address-v6-residual-pcie-fit.json) |
+| RX98 | `FF_X11_Y17_N10` | +0.055 ns setup at slow 900 mV and 0 °C. Report SHA-256 `7503558b96ecb9ef422e2de17535118195c27e255aa4c2c3d527d8a0df052bfc`, lines 132503 and 132547. |
+| RX106 | `FF_X11_Y18_N34` | +0.068 ns setup at slow 900 mV and 0 °C. Report SHA-256 `a43af425e9515445c1fd079761ca499c18eaba45a90864a01c56397fe39d6e5e`, lines 132783 and 132827. |
+
+The fitter selects RX140's site. The source replay matched 8,260 receive offers
+and 18,150 cycles, and independently walked all 160 packet inputs. The Bank A
+write response moves one cycle later, with exact read and write responses.
+Bank B matched cycle for cycle. Verify every capture and alias at all four
+corners and rerun the global, mailbox and PR path audits before exporting an
+acceptance base. [R6 RTL replay](v20-r6-replay.json)
+
+```sh
+python3 stage_r6.py stage "$ASSETS" "$V20_R6_BUILD"
+python3 stage_r6.py replay "$V20_R6_BUILD" "$V20_R6_REPLAY" --verilator "$VERILATOR"
+```

@@ -75,6 +75,8 @@ The quantizer comparison uses the same 18 mixer pictures in three contiguous win
 
 All candidates stayed within 3,906,250 modeled stripe cycles on these windows. At 23×23, q117 gains **0.568 mean VMAF** over the same-window control and keeps **25,965 cycles** of modeled margin. That profile was selected for the full 300-picture replay. [Mixer quality-window receipt](qindex-mixer-window-result.json)
 
+The selected q117 profile retired **300 distinct pictures in 10.010 seconds** at **19.748 Mb/s** with identical stock decoder output. Its **89.979906 mean VMAF** falls **0.020094** below the required mean. It scored **89.015703 p05**, **35.735/47.442/42.748 dB** pooled PSNR for Y/Cb/Cr and **0.968626** mean SSIM. Worst stripe service was **3,880,285 cycles / 32.214 modeled fps** at 125 MHz, within 32 Hz, with an **83,524-byte** maximum packet and **58,377/26,408 bytes** of peak left/right tile scratch. [Full q117 replay receipt](held-out-q117-luma23-300-result.json)
+
 ```sh
 stripe=loadouts/hawkeye/transcoder/av1/mode/stripe_quality
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_CONTROL" \
@@ -203,6 +205,12 @@ python3 "$stripe/test_p1_stripe_coordinates.py" "$Q118_RAM_REGULAR_PROFILE" "$Q1
 python3 "$stripe/replay_p1_wide_av1.py" "$Q118_COORD_PROFILE" "$ORIGINAL_PACKETS_60" \
   "$Q118_CAMERA_ORACLE_60/camera-q118.obu" "$Q118_COORD_MODEL_60" --sixty \
   --oracle-receipt "$Q118_CAMERA_ORACLE_60/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+The selected q117 candidate maps four quantizer sites and the 23×23 luma retention window onto the exact `c011e7fa` deck. The source mapping pins that deck, the measured q117 standalone model receipt and each resulting RTL file. For a paired q117 image, generate the original camera AV1 oracle from the verified Blackmagic scaler surfaces, bind its packet lengths and hashes in q117 firmware and build the matched kernel profile. [q117 source mapping](p1-q117-c011-source-mapping.json)
+
+```sh
+python3 "$stripe/stage_p1_q117_rtl.py" "$Q118_TRANSPORT_PROFILE" "$Q117_PROFILE/result.json" "$Q117_RTL_STAGE"
 ```
 
 For an existing standalone stripe capture, `score_captured_stripe.py` streams both decoder checks and scores the fenced packets directly against the NV12 reference. It records per-frame VMAF, luma and chroma PSNR and SSIM without writing full-size raw decodes. Its fifth percentile uses nearest rank, matching the branch's board quality scorer. The earlier standalone one- and 16-picture receipts use linear interpolation.
