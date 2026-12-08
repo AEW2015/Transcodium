@@ -49,3 +49,14 @@ qt=loadouts/hawkeye/transcoder/avc_uhd/syntax/inter_first/qpel
 python3 "$qt/replay_chroma4.py" "$FRESH_WORK" "$FIXTURE" "$PREFIX" "$REFERENCE" "$PICTURE_ORACLE" \
   --ffmpeg "$FFMPEG" --verilator "$VERILATOR"
 ```
+
+## Joined P motion requests and pixel prediction
+
+The group generator converts native macroblock motion to signed reference anchors, using quarter-pixel luma and eighth-pixel chroma phases. It emits 64 luma, 16 Cb, and 16 Cr groups in raster order. The next macroblock can start as its predecessor's last request retires. An unsupported unaligned origin retires a terminal error before any reference fetch.
+
+The joined test connects the generator to both four-sample arithmetic pipelines with ordered retirement under backpressure. It matches **13,440 stock Y, Cb and Cr predictions** across 35 original AU3 macroblocks, including 16×16, 16×8, 8×16 and 8×8 P partitions and P-skip. With windows available at request, 3,360 groups take 3,363 cycles through the arithmetic. The testbench supplies the clamped windows from the pinned AU0 reference. [Joined prediction receipt](qpel-p-group-replay.json)
+
+```sh
+python3 "$qt/replay_p_groups.py" "$FRESH_GROUP_WORK" "$FIXTURE" "$PREFIX" "$REFERENCE" "$PICTURE_ORACLE" \
+  --ffmpeg "$FFMPEG" --verilator "$VERILATOR"
+```

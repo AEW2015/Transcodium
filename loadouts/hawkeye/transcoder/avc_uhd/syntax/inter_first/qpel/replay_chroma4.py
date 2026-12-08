@@ -33,8 +33,8 @@ def partition(kind, x, y):
     return 0
 
 
-def vectors(work, stock_file, reference, stock, inventory):
-    selection = set(ADDRESSES)
+def stock_cases(work, stock_file, stock, inventory, addresses=ADDRESSES):
+    selection = set(addresses)
     log = work / "selected-source.log"
     with stock_file.open("rb") as source, log.open("xb") as target:
         for line in source:
@@ -44,6 +44,17 @@ def vectors(work, stock_file, reference, stock, inventory):
     parsed = RASTER.parse_source(log)
     endpoints = {item["last_mb"] for item in inventory["slices"]}
     luma4 = {case["address"] for item in inventory["slices"] for case in item["outside_current_geometry"]}
+    for address in addresses:
+        if address in luma4:
+            case = remaining.third.luma4_case(parsed, stock, address, address in endpoints)
+        else:
+            case, = RASTER.source_cases(log, stock, address + 1, start=address,
+                                         terminating_address=address if address in endpoints else None,
+                                         parsed=parsed)
+        yield address, case
+
+
+def vectors(work, stock_file, reference, stock, inventory):
     output = work / "private-stock-chroma4.txt"
     phases, shapes = set(), set()
     replicated_windows = 0
@@ -51,13 +62,7 @@ def vectors(work, stock_file, reference, stock, inventory):
     if len(pixels) != 6 * PLANE_BYTES:
         raise ValueError("expected one contiguous UHD I420 reference")
     with output.open("x") as stream:
-        for address in ADDRESSES:
-            if address in luma4:
-                case = remaining.third.luma4_case(parsed, stock, address, address in endpoints)
-            else:
-                case, = RASTER.source_cases(log, stock, address + 1, start=address,
-                                             terminating_address=address if address in endpoints else None,
-                                             parsed=parsed)
+        for address, case in stock_cases(work, stock_file, stock, inventory):
             base_x, base_y = 8 * (address % 240), 8 * (address // 240)
             shapes.add(case["name"])
             for plane in (1, 2):
@@ -79,14 +84,14 @@ def vectors(work, stock_file, reference, stock, inventory):
     return output, sorted(phases), sorted(shapes), replicated_windows
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def fixture_arguments(parser):
     for name in ("work", "fixture", "prefix", "reference", "oracle_work"):
         parser.add_argument(name, type=lambda value: Path(value).resolve())
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--verilator", default="verilator")
-    args = parser.parse_args()
-    args.work.mkdir(mode=0o700)
+
+
+def checked_source(args):
     manifest_path = args.fixture / "packet_manifest.json"
     manifest = json.loads(manifest_path.read_text())
     inventory = json.loads(INVENTORY.read_text())
@@ -99,8 +104,15 @@ def main():
     for key in ("ffmpeg_archive_sha256", "native_prefix_sha256"):
         if oracle[key] != inventory["stock_oracle"][key]:
             raise ValueError(f"stock oracle changed {key}")
+    return RASTER.stock_rows(args.ffmpeg, args.prefix, manifest, 135), inventory, oracle
 
-    stock = RASTER.stock_rows(args.ffmpeg, args.prefix, manifest, 135)
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    fixture_arguments(parser)
+    args = parser.parse_args()
+    args.work.mkdir(mode=0o700)
+    stock, inventory, oracle = checked_source(args)
     stimulus, phases, shapes, clamped = vectors(
         args.work, args.oracle_work / "p-raster-probe.log", args.reference, stock, inventory)
     del stock
