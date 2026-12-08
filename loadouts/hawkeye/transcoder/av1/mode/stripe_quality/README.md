@@ -168,6 +168,10 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_REGULAR_PROFILE" "$ORIGINAL_P
   --oracle-receipt "$Q118_CAMERA_ORACLE/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
 
+## Routed q118 block-RAM fit
+
+The exact `cb064258` Arria 10 image assembled at 137,980 ALMs, 754 M20Ks and 546 DSPs. Global setup missed by 11.120 ns on the 125 MHz codec clock, 0.495 ns in Bank A and 0.201 ns in PCIe. Global hold was +0.015 ns. The longest path takes a tile request, calculates a byte address, and divides by 60 to recover the stripe RAM row and word. The next revision carries the original coordinates directly to the RAM address logic. The separate Bank A and PCIe endpoints remain in the fit audit. [Routed timing](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-fit.json) [Endpoints and resources](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-endpoints.json) [Named paths](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-named.json)
+
 ## Sixty original Blackmagic q118 pictures
 
 Use the first 60 unchanged ProRes packets and the verified 1080p NV12 capture from the joined FPGA decoder and scaler. The sixty-picture oracle checks the pinned packet and surface hashes, encodes the 60 distinct surfaces in the tested q118 stripe model and checks the first six output packets against the sealed camera oracle. The native board model then compares all 60 output packets and both stock decodes, and checks the original PTS and DTS at retirement while releasing work at 32 Hz. The commands use the `b85a2c5f` deck and preserve the profile's six-picture farm firmware. [Original camera packet and scaler preparation](../../../../tests/prores-lt-functional/README.md#sixty-distinct-hevc-pictures)

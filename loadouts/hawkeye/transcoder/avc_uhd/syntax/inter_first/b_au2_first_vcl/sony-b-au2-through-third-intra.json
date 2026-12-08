@@ -1,0 +1,260 @@
+{
+  "native_au": 2,
+  "physical_hardware": false,
+  "native_first_mb": 0,
+  "native_last_mb": 1968,
+  "parent_rtl_receipt_sha256": "dcb533a59f6316fce7eac15973aca0e2ce9dc22046adf9f8bf67c9ae8e6b064f",
+  "intra_sources": [
+    {
+      "address": 291,
+      "luma_modes": [
+        2,
+        0,
+        2,
+        0
+      ],
+      "chroma_mode": 2,
+      "expected_context_at_first_chroma_bin": 64,
+      "source_luma_mode_edges": [
+        8738,
+        8738
+      ],
+      "top_chroma_mode_nonzero": false,
+      "causal_edge_samples_sha256": "f6be9659e6359861f717f41e3636adce85a47eca3af66138e137a4656dc95f8e"
+    },
+    {
+      "address": 531,
+      "luma_modes": [
+        2,
+        0,
+        2,
+        0
+      ],
+      "chroma_mode": 2,
+      "expected_context_at_first_chroma_bin": 65,
+      "source_luma_mode_edges": [
+        8738,
+        34
+      ],
+      "top_chroma_mode_nonzero": true,
+      "causal_edge_samples_sha256": "29c5d87652dd3e6076efd06f8892c2d96f2a9d64283183058a8951e2c5ade884"
+    },
+    {
+      "address": 1967,
+      "luma_modes": [
+        8,
+        0,
+        2,
+        6
+      ],
+      "chroma_mode": 0,
+      "expected_context_at_first_chroma_bin": 64,
+      "source_luma_mode_edges": [
+        8738,
+        8738
+      ],
+      "top_chroma_mode_nonzero": false,
+      "causal_edge_samples_sha256": "ea5a774b994811b49ccaa34253e697ad64e8eb8373c927efa0827968bb4b4825"
+    }
+  ],
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "macroblocks": 1969,
+      "inter": {
+        "prediction_samples": 754944,
+        "reconstruction_samples": 754944,
+        "reference_fetches": 12881024,
+        "clamped_fetches": 208745,
+        "mvd_context_commits": 12984,
+        "tail_context_commits": 29452
+      },
+      "stock_matched_i420_samples": 756096,
+      "native_checkpoint": [
+        1969,
+        41669,
+        319,
+        91,
+        0,
+        5210
+      ],
+      "prefix_log_sha256": "cc60bb07d5b744f8b9f345dff89c4fc4535f0ff709b68dba04e50e343efd7474",
+      "native_intra_and_reentry": [
+        {
+          "intra_mb": 291,
+          "samples": 384,
+          "causal_input_samples": 75,
+          "residual_slots": 14,
+          "committed_edge_samples": 64,
+          "inter_successor": 292,
+          "west_edge_readback_samples": 32,
+          "native_terminate": [
+            292,
+            8119,
+            259,
+            148,
+            0,
+            1016
+          ],
+          "inter_successor_terminate": [
+            293,
+            8133,
+            396,
+            154,
+            0,
+            1019
+          ]
+        },
+        {
+          "intra_mb": 531,
+          "samples": 384,
+          "causal_input_samples": 75,
+          "residual_slots": 14,
+          "committed_edge_samples": 64,
+          "inter_successor": 532,
+          "west_edge_readback_samples": 32,
+          "native_terminate": [
+            532,
+            13003,
+            386,
+            384,
+            0,
+            1628
+          ],
+          "inter_successor_terminate": [
+            533,
+            13008,
+            382,
+            322,
+            0,
+            1628
+          ]
+        },
+        {
+          "intra_mb": 1967,
+          "samples": 384,
+          "causal_input_samples": 75,
+          "residual_slots": 14,
+          "committed_edge_samples": 64,
+          "inter_successor": 1968,
+          "west_edge_readback_samples": 32,
+          "native_terminate": [
+            1968,
+            41638,
+            352,
+            114,
+            0,
+            5207
+          ],
+          "inter_successor_terminate": [
+            1969,
+            41669,
+            319,
+            91,
+            0,
+            5210
+          ]
+        }
+      ]
+    },
+    {
+      "gap_cycles": 3,
+      "macroblocks": 1969,
+      "inter": {
+        "prediction_samples": 754944,
+        "reconstruction_samples": 754944,
+        "reference_fetches": 12881024,
+        "clamped_fetches": 208745,
+        "mvd_context_commits": 12984,
+        "tail_context_commits": 29452
+      },
+      "stock_matched_i420_samples": 756096,
+      "native_checkpoint": [
+        1969,
+        41669,
+        319,
+        91,
+        0,
+        5210
+      ],
+      "prefix_log_sha256": "274f3a92f7e1a6ab8c585e4f3d22f47df15162cc5e9398533c2bf28a9b4ca79c",
+      "native_intra_and_reentry": [
+        {
+          "intra_mb": 291,
+          "samples": 384,
+          "causal_input_samples": 75,
+          "residual_slots": 14,
+          "committed_edge_samples": 64,
+          "inter_successor": 292,
+          "west_edge_readback_samples": 32,
+          "native_terminate": [
+            292,
+            8119,
+            259,
+            148,
+            0,
+            1016
+          ],
+          "inter_successor_terminate": [
+            293,
+            8133,
+            396,
+            154,
+            0,
+            1019
+          ]
+        },
+        {
+          "intra_mb": 531,
+          "samples": 384,
+          "causal_input_samples": 75,
+          "residual_slots": 14,
+          "committed_edge_samples": 64,
+          "inter_successor": 532,
+          "west_edge_readback_samples": 32,
+          "native_terminate": [
+            532,
+            13003,
+            386,
+            384,
+            0,
+            1628
+          ],
+          "inter_successor_terminate": [
+            533,
+            13008,
+            382,
+            322,
+            0,
+            1628
+          ]
+        },
+        {
+          "intra_mb": 1967,
+          "samples": 384,
+          "causal_input_samples": 75,
+          "residual_slots": 14,
+          "committed_edge_samples": 64,
+          "inter_successor": 1968,
+          "west_edge_readback_samples": 32,
+          "native_terminate": [
+            1968,
+            41638,
+            352,
+            114,
+            0,
+            5207
+          ],
+          "inter_successor_terminate": [
+            1969,
+            41669,
+            319,
+            91,
+            0,
+            5210
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "scope": "Arria 10 design simulation of the native Sony fenced I420 memory reader and UHD-to-HD scaler",
+  "hardware_run": false,
+  "input_dimensions": [
+    3840,
+    2160
+  ],
+  "output_dimensions": [
+    1920,
+    1080
+  ],
+  "native_capture_sha256": {
+    "native_b": "f72591c48093afab676694cf89625df3af2351f5fb05ce1ecf3db753d99f3c58",
+    "native_p": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2"
+  },
+  "scaled_capture_sha256": {
+    "b": "3a5f3dcf002c381a6c19b2889b468bae67a3338ad8f69584fc0547785bc61ec9",
+    "p": "75f45cd1e6480c396c1042799b06b9a11b40c83a5204c48b511dadae4fee669f"
+  },
+  "rejected_misaligned_surface": true,
+  "same_instance_retry_after_read_error": true,
+  "source_sha256": {
+    "avc_uhd_i420_scale.sv": "46d8846f9223578050a34ddea2911934bf37b7c4d144f2ddafe38c3cb552fae3",
+    "i420_scale_tb.cpp": "96e48f8b22e0074bf1f51789eceda873205c3221fa67722769729a3c81b9a43b",
+    "linear_surface_stream_ahead.sv": "f617445d82f1db3e920215b91d9e033b423628858acb033d782e61c0cb3c4ad7",
+    "planar_box2_packed.sv": "402d80d0ebbe4b8d2f00baae657832b65c952aefd06ddca9836e1b48efd53587",
+    "replay_i420_store.py": "4d87ff351ce4ed73d16a3a79297e89896802bbdca8ff2fa0a84521003314d9b5",
+    "replay_i420_scale.py": "bffc18ae6ab18da1a8f7f381cbadc7c1d3127799be30473dc0ef811682b7d462"
+  },
+  "observations": {
+    "native-b": {
+      "cycles": 1555687,
+      "exact_output_samples": 3110400,
+      "accepted_bursts": 48600,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_bursts": 4
+    },
+    "native-p-stalled": {
+      "cycles": 2138904,
+      "exact_output_samples": 3110400,
+      "accepted_bursts": 48600,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_bursts": 4
+    },
+    "ddr-fault": {
+      "cycles": 2000,
+      "exact_output_samples": 2176,
+      "accepted_bursts": 65,
+      "responses_retired_before_completion": 520,
+      "peak_pending_bursts": 4
+    },
+    "native-p-retry": {
+      "cycles": 2138904,
+      "exact_output_samples": 3110400,
+      "accepted_bursts": 48600,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_bursts": 4
+    }
+  }
+}
