@@ -48,7 +48,10 @@ def write_tile_events(output, blocks, frame, tile):
                         raise ValueError('missing transform-block skip event')
                     left = history[plane, y, x - size] if x > tile * tile_width // scale else (0, 0)
                     above = history[plane, y - size, x] if y else (0, 0)
-                    dc_sign_sum = left[0] + above[0]
+                    # AV1 zeros the context entries below a clipped block.
+                    # Both neighbors contribute one entry per visible 4x4 unit.
+                    left_units = min(size, HEIGHT // scale - y) // 4
+                    dc_sign_sum = left[0] * left_units + above[0] * (size // 4)
                     dc_context = 2 if dc_sign_sum > 0 else int(dc_sign_sum < 0)
                     skip_context = 0 if plane == 0 else 7 + left[1] + above[1]
                     dc_sign, nonzero = 0, 0

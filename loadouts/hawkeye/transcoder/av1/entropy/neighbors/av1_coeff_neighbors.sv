@@ -2,6 +2,7 @@
 module av1_coeff_neighbors #(
     parameter int BLOCK_COLUMNS = 30,
     parameter int BLOCK_ROWS = 34,
+    parameter bit CROPPED_BOTTOM = BLOCK_COLUMNS == 30 && BLOCK_ROWS == 34,
     localparam int X_BITS = BLOCK_COLUMNS < 2 ? 1 : $clog2(BLOCK_COLUMNS),
     localparam int Y_BITS = BLOCK_ROWS < 2 ? 1 : $clog2(BLOCK_ROWS)
 ) (
@@ -55,7 +56,12 @@ module av1_coeff_neighbors #(
     assign last_block = saved_x == LAST_X && saved_y == LAST_Y;
     assign written_value.nonzero = retire_nonzero;
     assign written_value.sign = retire_dc < 0 ? -2'sd1 : retire_dc > 0 ? 2'sd1 : 2'sd0;
-    assign sign_sum = 3'($signed(above_value.sign)) + 3'($signed(left_value.sign));
+    // At the 1080p bottom the left neighbor contributes 6 of 8 luma
+    // entries, or 3 of 4 chroma entries. The complete above edge wins
+    // when signs oppose. Missing neighbors still contribute zero.
+    assign sign_sum = CROPPED_BOTTOM && block_y == LAST_Y && above_value.sign != 0
+        ? 3'($signed(above_value.sign))
+        : 3'($signed(above_value.sign)) + 3'($signed(left_value.sign));
 
     always_comb begin
         coord_valid = 0;

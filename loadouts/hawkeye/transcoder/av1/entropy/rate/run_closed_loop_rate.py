@@ -34,7 +34,7 @@ SCOPE = {
     'frame_egress_capacity_bytes': 65536,
     'reconstruction_mode': 'RTL DC prediction, transform, quantization and inverse with testbench-managed reconstructed borders',
     'rtl_entropy_mode': 'Actual accepted coefficient events checked against libaom syntax for every transform block',
-    'payload_mode': 'Software libaom range-codes those events with tile-local DC sign and square transform-block skip contexts',
+    'payload_mode': 'Software libaom range-codes those events with tile-local contexts, including visible-unit DC sign weighting on the clipped 1080p bottom edge',
     'payload_exclusions': ['non-coefficient partition, mode and transform syntax', 'tile/frame/OBU framing', 'hardware egress'],
     'timing_scope': 'Serial per-plane simulation with testbench stalls and current RTL. No board throughput measurement.'}
 
@@ -146,6 +146,7 @@ def main():
              ENTROPY / 'av1_coeff_events_ref.h', ENTROPY / 'av1_coeff_cdf_ref.c')
     report = {**SCOPE, 'luma_retained_frequencies': 20, 'chroma_retained_frequencies': 10,
               'libaom_archive_sha256': digest(args.libaom_build / 'libaom.a'),
+              'payload_replay_sha256': digest(HERE / 'trace_payload.py'),
               'quality_tool_sha256': {'ffmpeg': digest(Path(ffmpeg)), 'scorer': digest(SCORER)},
               'results': []}
     measure = run_path(str(SCORER))['measure']

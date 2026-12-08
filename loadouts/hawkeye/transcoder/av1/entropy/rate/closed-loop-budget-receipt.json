@@ -6,7 +6,7 @@
   "frame_egress_capacity_bytes": 65536,
   "reconstruction_mode": "RTL DC prediction, transform, quantization and inverse with testbench-managed reconstructed borders",
   "rtl_entropy_mode": "Actual accepted coefficient events checked against libaom syntax for every transform block",
-  "payload_mode": "Software libaom range-codes those events with tile-local DC sign and square transform-block skip contexts",
+  "payload_mode": "Software libaom range-codes those events with tile-local contexts, including visible-unit DC sign weighting on the clipped 1080p bottom edge",
   "payload_exclusions": [
     "non-coefficient partition, mode and transform syntax",
     "tile/frame/OBU framing",
@@ -51,9 +51,9 @@
         "tx16": "a015e5cc65952816f689eabedec85846703c0bd1d9f5cc2da7b4e2bfe4813846"
       },
       "maximum_tile_coefficient_bytes": 29087,
-      "maximum_frame_coefficient_bytes": 57592,
+      "maximum_frame_coefficient_bytes": 57593,
       "tile_byte_headroom_before_other_syntax": 3681,
-      "frame_byte_headroom_before_other_syntax": 7944,
+      "frame_byte_headroom_before_other_syntax": 7943,
       "tile_results": [
         {
           "frame": 0,
@@ -63,13 +63,13 @@
               "tile": 0,
               "coefficient_events": 272592,
               "payload_bytes": 28389,
-              "payload_sha256": "f87ff0d6fa8b2b7b710e3e245bb8b8389973ecc6726eba5f1733606a58cf0f37"
+              "payload_sha256": "d6fe52ef0e55ddba77d795638b96310c2d63e703672f962a242a47369c21cfce"
             },
             {
               "tile": 1,
               "coefficient_events": 267870,
               "payload_bytes": 28362,
-              "payload_sha256": "515343880fd8928a6a90c69aeff0894e7ce09bc2837b5bbfdaa2106758ed1ad2"
+              "payload_sha256": "97b2d855b76de548953c08157ea1ecf3f824677b070a501ef4f362c18030e80a"
             }
           ]
         },
@@ -81,13 +81,13 @@
               "tile": 0,
               "coefficient_events": 271350,
               "payload_bytes": 28265,
-              "payload_sha256": "79f3a03793847e65954573483a8712a126972aff883448b2250cfe6fb5281f4b"
+              "payload_sha256": "57405c232c1b9de1b1b9c4e8551538c645d353f1efb6e09ed31124430a96783b"
             },
             {
               "tile": 1,
               "coefficient_events": 268713,
               "payload_bytes": 28378,
-              "payload_sha256": "7f650e58fc9ae2e1cfcbb20a0ba059bcc673a3fd00227c8f7fb941ef7ae56a8c"
+              "payload_sha256": "fd11097a3ef64383132ed581cb9b02dc0bf6c3ca68ab6605ca3eb470a678ab90"
             }
           ]
         },
@@ -99,13 +99,13 @@
               "tile": 0,
               "coefficient_events": 274109,
               "payload_bytes": 28597,
-              "payload_sha256": "32080ab74492f8596de377979799f1562e6725a3a424e4cb1892e0189434ea4e"
+              "payload_sha256": "30695253c3b681b3bbbe37197dd22ea6b4578acf7356e45912cef135b0436aa8"
             },
             {
               "tile": 1,
               "coefficient_events": 271220,
               "payload_bytes": 28580,
-              "payload_sha256": "96e2bb1adb3952bc714b7dbae92b179986e2c555383982965541c3382a280124"
+              "payload_sha256": "ae9efd2c959e450192089254af6999b8b4d0441623639c970255995a5ac940af"
             }
           ]
         },
@@ -117,31 +117,31 @@
               "tile": 0,
               "coefficient_events": 276250,
               "payload_bytes": 28735,
-              "payload_sha256": "2e118ee888ae2a1ed8f767a34cce1344e4a0ccb26d32362498a9c7206de3cebe"
+              "payload_sha256": "79b1bd0f7f0f20bdde6579619b7584452df542ff6f46b21f9f7076bf04c8aaaa"
             },
             {
               "tile": 1,
               "coefficient_events": 268471,
               "payload_bytes": 28467,
-              "payload_sha256": "390176b8ad3debeee606036440d3c67c7e2cd5b94185eaaae41aca9135e353c2"
+              "payload_sha256": "2979771e473085b8ca9139c3744a2908fdeaaa5ebc740b5281b14d367de12588"
             }
           ]
         },
         {
           "frame": 4,
-          "frame_coefficient_bytes": 57592,
+          "frame_coefficient_bytes": 57593,
           "tiles": [
             {
               "tile": 0,
               "coefficient_events": 280262,
-              "payload_bytes": 29051,
-              "payload_sha256": "c90be4b931484380d0987feedaa24b8a569c21406dc4d86a80c4bf27df1c571d"
+              "payload_bytes": 29052,
+              "payload_sha256": "f8ad1cf87378e3aac524009e90eb58195519ce22e2ec63685a5d924c27d2ea79"
             },
             {
               "tile": 1,
               "coefficient_events": 268437,
               "payload_bytes": 28541,
-              "payload_sha256": "4aabd72ad1e4ecba203ea63dacad7bd7d5a48a0db99d5744551c4714f47f9d72"
+              "payload_sha256": "ac45a5f55faf4a7067b71a4b8ace267355e7a3145ad74b0f7b56ae30bde9c446"
             }
           ]
         },
@@ -153,13 +153,13 @@
               "tile": 0,
               "coefficient_events": 279227,
               "payload_bytes": 29087,
-              "payload_sha256": "f7a0b81bf1cedcc5041cf01eb50c164d7477386f27a48fbca98a25b0e2056900"
+              "payload_sha256": "43302738f2feaa69c3b8702f8b06a9c7410cea93cc9b73daf5b1184be75f0079"
             },
             {
               "tile": 1,
               "coefficient_events": 269867,
               "payload_bytes": 28502,
-              "payload_sha256": "f3d4df9fd14e005a0dea8743fa0a45a4dd8cefadd9afde27cb8bc528163fa9c1"
+              "payload_sha256": "3303355007fe63566ae310102c1ed168715229c4ffe1baf3a55f9e6a3e6c8470"
             }
           ]
         }
@@ -199,9 +199,9 @@
         "tx16": "3a927e4a1a8a03f167cbea051c37f360824574f6526c548e2ca58244b3c5b664"
       },
       "maximum_tile_coefficient_bytes": 26866,
-      "maximum_frame_coefficient_bytes": 53269,
+      "maximum_frame_coefficient_bytes": 53268,
       "tile_byte_headroom_before_other_syntax": 5902,
-      "frame_byte_headroom_before_other_syntax": 12267,
+      "frame_byte_headroom_before_other_syntax": 12268,
       "tile_results": [
         {
           "frame": 0,
@@ -211,13 +211,13 @@
               "tile": 0,
               "coefficient_events": 257579,
               "payload_bytes": 26327,
-              "payload_sha256": "9f34dacfd22f8d46cad9d8203e246e21cfe936ce7a6c838771fdb520b8acc0c6"
+              "payload_sha256": "54e8c70044ce3a26d99e3d11b3d503ab6984465ba88ea85907d070bfb5dd4ee6"
             },
             {
               "tile": 1,
               "coefficient_events": 251442,
               "payload_bytes": 26209,
-              "payload_sha256": "5bf318767e8e1a4d2d73e74fd4d55ee446c9b3af6add30ec4731715bf060c2c5"
+              "payload_sha256": "b313a1102d95b5e74f862a0defbc13dbb1cdb9e6af24e9b53ccee5ae867c4828"
             }
           ]
         },
@@ -229,13 +229,13 @@
               "tile": 0,
               "coefficient_events": 255401,
               "payload_bytes": 26141,
-              "payload_sha256": "5d0ba212a2493e534ca522e066cc282828333508e7439e7aa152a7aa3c11fd63"
+              "payload_sha256": "ebad318d78f4e98c3cb86d68d8dd78966f88332f27befe7b515ff9dee336ff08"
             },
             {
               "tile": 1,
               "coefficient_events": 253551,
               "payload_bytes": 26272,
-              "payload_sha256": "962601b74afe916b63c5a857537e33c676ce6312109ff27bc2d480adf36505b3"
+              "payload_sha256": "9138d462b519870461223303b0462195dca4e7ff79d5045ce67fae0874fecd52"
             }
           ]
         },
@@ -247,31 +247,31 @@
               "tile": 0,
               "coefficient_events": 257793,
               "payload_bytes": 26460,
-              "payload_sha256": "100ed66c380e840e0a4ca86e6ce9c85097167f93924eb011733c18aee19ec1c9"
+              "payload_sha256": "d3ef2af0d8115311ed2271d95e831c56d335ef9c2111372d29228927d6bc1bdb"
             },
             {
               "tile": 1,
               "coefficient_events": 254937,
               "payload_bytes": 26473,
-              "payload_sha256": "cfc530207506127f8e49655dc88c1b035c4dbf2dcc304c0f26d43a96093c8a75"
+              "payload_sha256": "5ba71251b6b09c4e2feb0a372c333a2ec1deeaaa24c6cf6f406e83fdb89a9537"
             }
           ]
         },
         {
           "frame": 3,
-          "frame_coefficient_bytes": 52910,
+          "frame_coefficient_bytes": 52909,
           "tiles": [
             {
               "tile": 0,
               "coefficient_events": 260354,
               "payload_bytes": 26604,
-              "payload_sha256": "f6c4c1b912bd1c2850f8ab7a1b66fa147e2fa175119196201993ea5cf56332a2"
+              "payload_sha256": "7c63dfcde0d1c161c9eb32215c5ae103f1ede71b880f126e0cbc1d58963c9dcf"
             },
             {
               "tile": 1,
               "coefficient_events": 252683,
-              "payload_bytes": 26306,
-              "payload_sha256": "7916e23a4e14c0be4d280ef9e45c67d0ae2c4bbb1900243cdda0dfbb566b2a6a"
+              "payload_bytes": 26305,
+              "payload_sha256": "37361fecbd2cd66d6bb3b95b97d7ee156457e149a24ccd83a80f97177e368d71"
             }
           ]
         },
@@ -283,31 +283,31 @@
               "tile": 0,
               "coefficient_events": 262788,
               "payload_bytes": 26796,
-              "payload_sha256": "4b8b75ed2b3cf5b55df83a2a148bb1d05a320ae5ede6b2f5aea7ff029985db98"
+              "payload_sha256": "ff53d5690d0dd47fb1372ac2e9cbb55fa592193289283be318a0432f1ce49c68"
             },
             {
               "tile": 1,
               "coefficient_events": 254421,
               "payload_bytes": 26419,
-              "payload_sha256": "3360f94a91e9f79437476ff21442e884d8df4cd98d272ff90a385ae71c8c0c65"
+              "payload_sha256": "169379d00956dacdae34841695615b7b89ff2ebe830c14bd598a645d50a41b69"
             }
           ]
         },
         {
           "frame": 5,
-          "frame_coefficient_bytes": 53269,
+          "frame_coefficient_bytes": 53268,
           "tiles": [
             {
               "tile": 0,
               "coefficient_events": 261690,
               "payload_bytes": 26866,
-              "payload_sha256": "87f3ca88826c104543631070557802a4cdc6d8b9b8b4023b666945602b341b67"
+              "payload_sha256": "f57429acdc74e4e91f8c8dc25e02f9cf984dfc9f1f4ee9917b95aa7e13f9b434"
             },
             {
               "tile": 1,
               "coefficient_events": 254544,
-              "payload_bytes": 26403,
-              "payload_sha256": "8f42598ccee6717e48c85464d5c1cbe323a76ae4dff4a459785e5d6b395fb13b"
+              "payload_bytes": 26402,
+              "payload_sha256": "acc010e50338fb693678ed444707db7894cbf2cd1e170bcff584ae32e2e827f9"
             }
           ]
         }
@@ -342,5 +342,6 @@
   "quality_tool_sha256": {
     "ffmpeg": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
     "scorer": "9ad13b36ecce259b18b2eefb0037eb4228617411a75621610629acc94159c5b2"
-  }
+  },
+  "payload_replay_sha256": "95e62f8643ef498a1a4b62268e33da69b6492054f6413b6423490bb9814e18a9"
 }

@@ -4,10 +4,10 @@ The rate probe verifies DC prediction, transform, quantization, reconstruction, 
 
 | Qindex | Mean VMAF | Fifth percentile | Max coefficient bytes per tile | Max coefficient bytes per frame |
 | --- | ---: | ---: | ---: | ---: |
-| 120 | 91.27 | 90.27 | 29,087 | 57,592 |
-| 124 | 90.62 | 89.81 | 26,866 | 53,269 |
+| 120 | 91.27 | 90.27 | 29,087 | 57,593 |
+| 124 | 90.62 | 89.81 | 26,866 | 53,268 |
 
-Qindex 120 is the first hardware pilot setting. It leaves 3,681 bytes in the 32 KiB tile buffer and 7,944 bytes under the 64 KiB frame limit for the sampled pictures before adding other syntax. Qindex 124 provides a higher-margin fallback. These quality scores use reconstructed pixels, and the byte counts come from software range coding of RTL coefficient events. Full encoded-stream quality, packet budgets, routed timing, and board throughput require the camera integration run. The cycle counters in the receipt are for the exact source snapshot and a serial testbench with stalls. [Rate receipt](closed-loop-budget-receipt.json) · [Blackmagic P1 scaler receipt](../../../../../../benchmarks/hawkeye/blackmagic-lt-1080-scaler-60-rtl.json)
+Qindex 120 is the first hardware pilot setting. It leaves 3,681 bytes in the 32 KiB tile buffer and 7,943 bytes under the 64 KiB frame limit for the sampled pictures before adding other syntax. Qindex 124 provides a higher-margin fallback. These quality scores use reconstructed pixels, and the byte counts come from software range coding of RTL coefficient events. The byte replay weights the DC sign context by the visible 4×4 units at the bottom edge. The cycle counters cover the RTL snapshot and a serial testbench with stalls. The joined q120 OBU test measures complete packet size and decoded quality. [Rate receipt](closed-loop-budget-receipt.json) · [Blackmagic P1 scaler receipt](../../../../../../benchmarks/hawkeye/blackmagic-lt-1080-scaler-60-rtl.json) · [Joined camera OBU test](../../mode/README.md)
 
 ## Reproduce
 

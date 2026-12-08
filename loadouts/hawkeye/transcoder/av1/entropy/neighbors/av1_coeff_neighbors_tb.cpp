@@ -25,7 +25,7 @@ class Runner {
     std::mt19937 random{251904};
     std::vector<Coord> order;
     std::array<unsigned, 3> skip_coverage{}, sign_coverage{};
-    unsigned blocks = 0, faults = 0;
+    unsigned blocks = 0, faults = 0, cropped_sign_overrides = 0;
 
     void tick() {
         dut.clk = 0;
@@ -104,7 +104,11 @@ class Runner {
             const Cell left = x > 0 ? grid[p][y][x - 1] : Cell{true, false, 0};
             check(above.written && left.written, "test order is not causal");
             const auto sign = [](int dc) { return (dc > 0) - (dc < 0); };
-            const int sum = sign(above.dc) + sign(left.dc);
+            const int above_units = p == 0 ? 8 : 4;
+            const int left_units = y == rows - 1 ? above_units * 3 / 4 : above_units;
+            const int sum = above_units * sign(above.dc) + left_units * sign(left.dc);
+            if (left_units < above_units && sign(above.dc) == -sign(left.dc) && above.dc)
+                ++cropped_sign_overrides;
             const unsigned skip = p == 0 ? 0 : 7 + above.nonzero + left.nonzero;
             const unsigned dc_sign = sum < 0 ? 1 : sum > 0 ? 2 : 0;
             start_block(p, {x, y});
@@ -156,7 +160,8 @@ public:
         tile(2);
         for (unsigned count : skip_coverage) check(count > 0, "chroma skip context missing");
         for (unsigned count : sign_coverage) check(count > 0, "DC sign context missing");
-        std::cout << blocks << ' ' << faults;
+        check(cropped_sign_overrides > 0, "cropped bottom did not override an opposite left sign");
+        std::cout << blocks << ' ' << faults << ' ' << cropped_sign_overrides;
         for (unsigned count : skip_coverage) std::cout << ' ' << count;
         for (unsigned count : sign_coverage) std::cout << ' ' << count;
         std::cout << '\n';

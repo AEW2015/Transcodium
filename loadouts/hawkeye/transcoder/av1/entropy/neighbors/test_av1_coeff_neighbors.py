@@ -29,12 +29,13 @@ def main():
                         "--Mdir", work / "obj", *sources], env=environment(verilator), stdout=log,
                        stderr=subprocess.STDOUT, check=True, timeout=120)
     run = subprocess.check_output([work / "obj" / f"V{TOP}"], text=True, timeout=30)
-    blocks, faults, *contexts = map(int, run.split())
-    if (blocks, faults, len(contexts)) != (9180, 4, 6):
+    blocks, faults, cropped_sign_overrides, *contexts = map(int, run.split())
+    if (blocks, faults, len(contexts)) != (9180, 4, 6) or cropped_sign_overrides < 1:
         raise ValueError("incomplete tile neighbor coverage")
     report = {"scope": "Fixed AV1 tile coefficient context state against causal full-grid reference",
               "physical_hardware": False, "plane_block_geometry": [30, 34], "tiles": 3,
               "matched_block_contexts": blocks, "rejected_malformed_sequences": faults,
+              "cropped_bottom_opposite_sign_contexts": cropped_sign_overrides,
               "chroma_skip_context_counts_7_to_9": contexts[:3], "dc_sign_context_counts_0_to_2": contexts[3:],
               "compiled_sources_sha256": {s.name: sha256(s.read_bytes()).hexdigest() for s in sources}}
     path = work / "coeff-neighbors-result.json"
