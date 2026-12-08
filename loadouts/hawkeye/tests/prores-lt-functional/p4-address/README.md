@@ -196,3 +196,18 @@ python3 "$p4/stage_verify_compare.py" stage "$WORKER_CANDIDATE" "$NEXT_CANDIDATE
 ```
 
 The combined `4b874c0e` board-top replay matched the exact HEVC stream from the previous RTL revision on 60 distinct, unchanged Blackmagic ProRes packets. Both decoders matched every visible sample. At 32 Hz release, the replay measured 32.004 modeled fps, 39.221 ms maximum release-to-host and zero 50 ms misses. The maximum increased by 0.320 ms after the verification and capture changes. [Combined sixty-picture replay](capture-sixty-native-replay.json)
+
+The exact `4b874c0e` image routed at 70,623 ALMs, 226 M20Ks and 128 DSPs. The four-corner audit found +0.216 ns minimum codec setup, +0.015 ns global hold and positive slack in all six named Bank A, codec and DMA groups. Global setup still misses Bank A by 0.625 ns through the duplicate write address comparison into the codec source write FIFO address. PCIe misses by 0.323 ns from the hard IP RX error bit into the application's reduction register. The supplemental operand capture report found no fitted registers for its first selector. The whole-design and six named audits completed. The negative setup verdict keeps this image outside the board campaign. [Routed timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-verification-capture-fit.json) [Six named groups](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-verification-capture-named.json)
+
+## Bank A write admission and PCIe capture placement
+
+The next candidate registers the duplicate address comparison in 16-bit groups and retires the combined result on the existing write handshake. The comparison uses the bridge from the timing-passing diagnostic P1 image as a source-matched donor. The P4 test covers both 256-bit and 512-bit data widths, with sequential and interleaved writes. All four checks preserved ordered read and write responses, including a parked duplicate address with late data. The final native read to first write response still takes five cycles at 256 bits and four at 512 bits. [Write admission comparison](write-admission-comparison.json)
+
+The integrated candidate also moves the C2H payload gather into one-hot fill slots and applies fitted receive error, receive data and transmit ready capture sites from the earlier routed images. Reuse the whole-design and named audits to check the new paths on the resulting image.
+
+```sh
+python3 "$p4/stage_write_admission.py" compare "$NEXT_CANDIDATE" "$P1_DONOR_BRIDGE" \
+  "$ADMISSION_DIRECTED" --verilator "$VERILATOR"
+python3 "$p4/stage_write_admission.py" stage "$NEXT_CANDIDATE" "$P1_DONOR_BRIDGE" \
+  "$ADMISSION_CANDIDATE" "$ADMISSION_DIRECTED/result.json"
+```

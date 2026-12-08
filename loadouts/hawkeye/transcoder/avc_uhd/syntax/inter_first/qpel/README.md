@@ -25,7 +25,7 @@ The joined and standalone predictor Verilator builds both use one compilation wo
 
 ## Four adjacent luma predictions
 
-The two-stage `avc_uhd_qpel_luma4` datapath accepts a 6×9 edge-clamped reference window and produces four adjacent samples. Its first stage shares horizontal and vertical six-tap sums across the output lanes. The second stage rounds the diagonal half samples and combines the appropriate half or integer samples for each quarter-pixel phase. The replay checked all 16 phases across 2,048 deterministic windows, including constant, impulse, clipping and random cases. The two handshake schedules matched 131,072 reference samples each. The unstalled run took 32,770 cycles for 32,768 groups. [Four-lane verification](qpel-luma4-replay.json)
+The two-stage `avc_uhd_qpel_luma4` datapath accepts a 6×9 edge-clamped reference window and produces four adjacent samples. Its first stage computes each lane’s horizontal six-tap sums and shares neighboring vertical six-tap sums. The second stage rounds the diagonal half samples and combines the appropriate half or integer samples for each quarter-pixel phase. The replay checked all 16 phases across 2,048 deterministic windows, including constant, impulse, clipping and random cases. The two handshake schedules matched 131,072 reference samples each. The unstalled run took 32,770 cycles for 32,768 groups. [Four-lane verification](qpel-luma4-replay.json)
 
 ```sh
 qt=loadouts/hawkeye/transcoder/avc_uhd/syntax/inter_first/qpel
