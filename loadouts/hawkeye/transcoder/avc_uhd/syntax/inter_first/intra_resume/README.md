@@ -17,3 +17,12 @@ This is a source-scoped simulation. Later macroblock types, later slices, hardwa
 The [1,680-macroblock receipt](sony-p-intra-resume.json) verifies 656 resumed P macroblocks under each stall schedule. It matches 251,904 predictor samples, 251,904 reconstructed samples, and 9,184 residual slots in the resumed interval. The west edge at MB1024 and the above edge at MB1263 account for 64 additional checks of pixels published by the intra macroblock. The resumed interval issues 4,576,768 reference-surface reads in either schedule and takes 9,784,696 model cycles at gap zero and 23,319,100 at gap three.
 
 The source scan identifies MB2698 at column 58, row 11 as the next reconstruction operation outside this worker. It is I_8x8 at QP 18 with coded block pattern 47. This macroblock has four coded luma blocks, coded DC in both chroma planes, and one coded Cr AC level. The existing 4:2:0 chroma inverse residual worker accepts both DC slots and eight AC slots. The next integration needs to feed it the intra predicted Cb and Cr samples, effective chroma QPs, and active intra Cb and Cr scaling matrices.
+
+The [extended receipt through MB2697](sony-p-intra-resume-through-mb2697.json) preserves the 1,680-macroblock control, including its reference reads, CABAC commits, and cycle counts. The 1,674 resumed P macroblocks match 642,816 predictor samples, 642,816 final samples, and 23,436 residual slots per schedule.
+
+| Configured gap cycles | Resumed P reference reads | Resumed P model cycles |
+| ---: | ---: | ---: |
+| 0 | 11,313,088 | 24,241,083 |
+| 3 | 11,313,088 | 57,683,413 |
+
+Repeat the extended result with the same command above using `--count 2698 --control sony-p-intra-resume.json`. Its source checkpoint at MB2697 terminate is 132,570 consumed bits, CABAC range 420, and offset 404. The next intra handoff, including its signed coefficients and stock CABAC checkpoints, is recorded in the extended receipt.

@@ -175,3 +175,5 @@ The combined worker and PCIe image uses a new runtime base. Use its own replay r
 quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit worker-request-control "$WORKER_CONTROL_PATHS"
 quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit worker-request "$WORKER_REQUEST_PATHS"
 ```
+
+The 97bf fit routed on HawkEye’s Arria 10 GX 480. Bank A setup misses by 0.858 ns at the write readback comparison. Codec setup misses by 0.384 ns at the ProRes LEVEL codebook. PCIe setup misses by 0.317 ns from requester ownership through transmit arbitration to the BAR completion data enable. The named Bank A read-return path misses by 0.089 ns. All global hold checks passed. The timing results keep this image outside the physical campaign. [97bf routed timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-worker-request-fit.json)
