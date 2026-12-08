@@ -55,7 +55,7 @@ def replacement_source(control, route):
     return relative, source, identity_key
 
 
-def stage(control, output, workspace, fit_workspace, route):
+def stage(control, output, workspace, fit_workspace, route, *, seed=None, threads=None):
     if not fit_workspace.is_absolute():
         raise ValueError("the Quartus workspace path must be absolute")
     manifest, _ = verified_control(control, route)
@@ -66,11 +66,16 @@ def stage(control, output, workspace, fit_workspace, route):
     if model_qsf.count(f"{workspace}/") != len(manifest["external_assets"]):
         raise ValueError("all checked project assets must be under the mounted workspace")
     fit_qsf = model_qsf.replace(f"{workspace}/", f"{fit_workspace}/")
-    if route == "p4":
-        limit = "set_global_assignment -name NUM_PARALLEL_PROCESSORS "
-        if fit_qsf.count(limit + "4") != 1:
-            raise ValueError("the control Quartus thread setting changed")
-        fit_qsf = fit_qsf.replace(limit + "4", limit + "2")
+    fit_threads = threads if threads is not None else 2 if route == "p4" else None
+    for assignment, value in (("SEED", seed), ("NUM_PARALLEL_PROCESSORS", fit_threads)):
+        if value is None:
+            continue
+        if value < 1:
+            raise ValueError(f"Quartus {assignment} must be positive")
+        prefix = f"set_global_assignment -name {assignment} "
+        fit_qsf, count = re.subn(rf"^{prefix}\d+$", f"{prefix}{value}", fit_qsf, flags=re.M)
+        if count != 1:
+            raise ValueError(f"the control Quartus {assignment} assignment changed")
     preimage = {"parent": reference_id, identity_key: sha(source),
                 "quartus_qsf_sha256": sha(fit_qsf.encode())}
     base_id = sha(json.dumps(preimage, sort_keys=True, separators=(",", ":")).encode())
@@ -153,6 +158,8 @@ def main():
     for name in ("control", "output", "workspace"):
         build.add_argument(name, type=lambda value: Path(value).resolve())
     build.add_argument("--fit-workspace", type=Path, default=Path("/workspace"))
+    build.add_argument("--seed", type=int)
+    build.add_argument("--fit-threads", type=int)
     test = commands.add_parser("replay")
     for name in ("control", "project", "packets", "oracle", "output"):
         test.add_argument(name, type=lambda value: Path(value).resolve())
@@ -162,7 +169,8 @@ def main():
     test.add_argument("--jobs", type=int, default=2)
     args = parser.parse_args()
     if args.action == "stage":
-        stage(args.control, args.output, args.workspace, args.fit_workspace, args.route)
+        stage(args.control, args.output, args.workspace, args.fit_workspace, args.route,
+              seed=args.seed, threads=args.fit_threads)
     else:
         replay(args)
 

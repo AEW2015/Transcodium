@@ -4,6 +4,7 @@ from hashlib import sha256
 
 
 EXACT_SHA = "8e4474336c7f00c4f8a368137f556acdbd4906d98537ecd5f3f4673c006743a3"
+READBACK_SHA = "1fe8e60bd50d55cd1892d93c983bc11a21893495df2bff1b7d9791f86334e120"
 
 
 def replace(source, old, new):
@@ -42,6 +43,39 @@ def make_candidate(original):
     source = replace(source, "if (verify_return && verify_head < verify_tail) begin",
                      "if (verification_arrived && verify_head < verify_tail) begin")
     return source
+
+
+def make_aw_candidate(original):
+    if sha256(original).hexdigest() != READBACK_SHA:
+        raise ValueError("source differs from the routed P1 readback stage")
+    source = replace(original.decode(), "    logic address_saved, data_saved;",
+                     "    logic address_saved, address_match_valid, data_saved;")
+    source = replace(source, "    // The command slot preserves acceptance order, including across native stalls.",
+                     """    // Stage every comparison after capturing AW. A full, duplicate, or
+    // timed-out pool can retire while the accepted address remains parked.
+    always_ff @(posedge clk) begin
+        for (int slot = 0; slot < DEPTH; slot++) begin
+            for (int part = 0; part < 4; part++)
+                saved_address_match[slot][part] <= address_pool[slot][part*16 +: 16] == saved_address[part*16 +: 16];
+        end
+    end
+
+    // The command slot preserves acceptance order, including across native stalls.""")
+    source = replace(source, "touches_ddr[slot] && address_saved && (&saved_address_match[slot])",
+                     "touches_ddr[slot] && address_saved && address_match_valid && (&saved_address_match[slot])")
+    source = replace(source, "            address_saved <= 0;\n            data_saved <= 0;",
+                     "            address_saved <= 0;\n            address_match_valid <= 0;\n            data_saved <= 0;")
+    source = replace(source, "            if (awvalid && awready) begin",
+                     "            address_match_valid <= address_saved;\n            if (awvalid && awready) begin")
+    source = replace(source, """                // The pending address owns the COLLECT slot until it is queued.
+                // A duplicate waits for the old pool to retire, which clears count.
+                for (int slot = 0; slot < DEPTH; slot++) begin
+                    for (int part = 0; part < 4; part++)
+                        saved_address_match[slot][part] <= address_pool[slot][part*16 +: 16] == awaddr[part*16 +: 16];
+                end
+""", "")
+    return replace(source, "end else if (!flush && address_saved && data_saved) begin",
+                   "end else if (!flush && address_saved && address_match_valid && data_saved) begin")
 
 
 def make_directed(source):
@@ -86,3 +120,28 @@ def make_directed(source):
                  MEM_WIDTH, INTERLEAVED, longest_streak, first_b_cycle - last_return_cycle);
         $display("HAWKEYE_EMIF_BATCH_PASS""")
     return source
+
+
+def make_aw_directed(source):
+    return replace(make_directed(source), '        $display("HAWKEYE_EMIF_BATCH_PASS', """        // Park a same-address AW while its predecessor owns the old pool.
+        // Withhold W until the old write completes.
+        enqueue(0, 7'd60, 32'h71db_0601, '1);
+        awaddr = 0;
+        awid = 7'd61;
+        awvalid = 1;
+        do @(posedge clk); while (!awready);
+        @(negedge clk);
+        awvalid = 0;
+        repeat (12) @(negedge clk);
+        retire(7'd60, 2'b00);
+        wdata = {8{32'h5ac9_06f1}};
+        wstrb = '1;
+        wvalid = 1;
+        do @(posedge clk); while (!wready);
+        @(negedge clk);
+        wvalid = 0;
+        retire(7'd61, 2'b00);
+        if (!idle || memory[0][255:0] !== {8{32'h5ac9_06f1}})
+            $fatal(1, "a captured AW failed to survive duplicate retirement");
+        $display("AW_MATCH_PARKED_DESCRIPTOR_PASS width=%0d interleaved=%0d", MEM_WIDTH, INTERLEAVED);
+        $display("HAWKEYE_EMIF_BATCH_PASS""")

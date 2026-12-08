@@ -24,3 +24,15 @@ python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$CANDIDATE/mo
 The candidate model delivered six original pictures at **31.986 fps** with a **28.521 ms** maximum host latency and zero 50 ms deadline misses. All encoded bytes and both independent decoders matched the V6 reference. The restricted P1 encoder is the same codec used in the V6 functional replay. [Board-top receipt](native-replay.json)
 
 In the licensed Quartus 26.3 container, run `quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit` from the staged `fit-project`. Use the image for the [physical smoke](../README.md#three-second-native-dma-smoke) after the exact image passes routed timing and the named Bank A and PCIe checks. Pair that image with the corresponding camera firmware and farm grant.
+
+The seed 3 image fit and assembled. The 125 MHz codec clock passed setup at +0.226 ns. The named readback pointer and compare groups passed, and the worst overall setup slack was −0.232 ns on the Bank A AW duplicate-address comparator and −0.049 ns on direct PCIe HIP capture. Hold, recovery, removal, and minimum pulse width all passed. [Routed fit and four-corner results](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-readback-fit.json)
+
+Use `--seed 2 --fit-threads 2` on the staging command for the placement trial. Its identity binds the selected Quartus settings, the verified RTL, and the clock constraints.
+
+## Registered AW comparison
+
+The follow-up captures AW before the registered duplicate-address comparisons. A pending AW can survive retirement of a previous same-address write. The directed test checks 256-bit and 512-bit bridges in both arbitration modes. It also withholds W until the earlier write retires and checks response values and order and the readback completion interval. [AW comparison receipt](aw-match-model.json)
+
+```sh
+python3 "$tools/p1-readback/run_aw_match.py" "$CANDIDATE/model-project" "$AW_REPLAY"
+```
