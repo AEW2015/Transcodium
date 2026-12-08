@@ -16,4 +16,6 @@ python3 loadouts/hawkeye/transcoder/av1/prefix/test_av1_camera_frame_prefix.py \
 
 `SCALER_I420` contains the first six visible 1920×1080 pictures from the Blackmagic P1 scaler RTL replay. The tool creates the q120 software comparison in private scratch and discards it after verification. [Original-camera scaler](../../../../../benchmarks/hawkeye/blackmagic-lt-1080-scaler-60-rtl.json)
 
+Run `test_av1_camera_prefix_obu.py` with the same arguments to join the prefix generator and OBU assembler. The test fixture supplies traced configuration fields and the original software-generated tile payloads. The RTL generated each prefix, OBU size and tile length in the output. All 12 q112 and q120 camera frame OBUs matched byte-for-byte across 590,694 bytes with 196,798 output stall cycles. This verifies framing with supplied tile content. Partition and mode generation and a complete autonomous camera stream remain open. [Joined OBU receipt](camera-prefix-obu-result.json)
+
 Quartus 26.3 passed standalone analysis and elaboration for `av1_camera_frame_prefix` on `10AX048E4F29E3SG` with zero errors and warnings. Add the SystemVerilog file to a project with that device and top-level entity, then run `quartus_syn av1_camera_frame_prefix --analysis_and_elaboration`. [Analysis and elaboration receipt](camera-frame-prefix-result.json)

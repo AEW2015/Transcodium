@@ -134,6 +134,16 @@ def camera_frames(ffmpeg, source, obus):
         raise ValueError(f"incomplete parsed camera frame prefixes in {source.name}")
 
 
+def encode_q120_reference(aomenc, scaler_i420, work, camera_profile):
+    output = work / "camera-q120.obu"
+    profile = [argument if argument != "--cq-level=28" else "--cq-level=30" for argument in camera_profile]
+    with (work / "encoder.log").open("w") as log:
+        subprocess.run([aomenc.resolve(), *profile, "--loopfilter-control=0", "--reduced-tx-type-set=1",
+                        "--limit=6", "-o", output, scaler_i420.resolve()], check=True, stdout=log,
+                       stderr=subprocess.STDOUT)
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--camera-obu", type=Path, action="append", default=[], help="two-tile Blackmagic camera reference OBU capture")
@@ -153,12 +163,7 @@ def main():
         work = Path(workspace)
         sources = list(args.camera_obu)
         if args.scaler_i420:
-            q120 = work / "camera-q120.obu"
-            profile = [arg if arg != "--cq-level=28" else "--cq-level=30" for arg in camera["PROFILE"]]
-            with (work / "encoder.log").open("w") as log:
-                subprocess.run([args.aomenc.resolve(), *profile, "--loopfilter-control=0", "--reduced-tx-type-set=1",
-                                "--limit=6", "-o", q120, args.scaler_i420.resolve()], check=True, stdout=log,
-                               stderr=subprocess.STDOUT)
+            q120 = encode_q120_reference(args.aomenc, args.scaler_i420, work, camera["PROFILE"])
             sources.append(q120)
         for source in sources:
             frames = list(camera_frames(args.ffmpeg, source, camera["obus"]))
