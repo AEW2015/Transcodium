@@ -4,6 +4,8 @@ The RTL replay starts at the original third VCL at MB7920 and reconstructs throu
 
 The first row of slice 3 uses intra west samples reconstructed from MB7930. Top and top-right remain unavailable at this slice boundary. MB7932 sees its intra neighbor as present with no L1 motion and recovers quarter-luma MV (+12, −46) from the original MVD. The third-VCL replay uses one 189-byte original CABAC window through bit 1505. [Source checkpoints](sony-b-intra-source.json)
 
+The continuous replay runs MB0–7951 on one RTL instance through both native slice restarts. Both stall schedules reproduce the sealed first two VCL logs byte for byte and reach the same intra and inter checkpoints in the third VCL. [Continuous replay receipt](sony-b-intra-continuous.json)
+
 ## Reproduce
 
 Generate the [picture oracle and dispatch workspace](../b_dispatch/README.md) and the earlier raster and grid workspaces. The B test uses the shared intra entropy, luma, and chroma reconstruction workers and builds with one Verilator worker.

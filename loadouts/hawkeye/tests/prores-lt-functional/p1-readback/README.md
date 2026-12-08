@@ -139,7 +139,9 @@ Seed 2 closed the EMIF PHY and PCIe setup paths at +0.292 ns and +0.016 ns and B
 
 The classification comparison covered 884,730 normally sized and 262,144 over-wide codewords across the six reachable RUN books. The streamed RTL comparison used 145 valid and malformed inputs, with 555 matching coefficients and 2,961 matching interface cycles. The candidate retains the seed-2 placement settings and adds no cycle to the decode. [Seed-2 routed timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-calibration-seed2-fit.json) [RUN comparison](run-prefix-comparison.json)
 
-The `b665` board-top model matched the six original Blackmagic AV1 outputs, both independent decoder hashes, and every release and completion timestamp from the calibration design. It delivered **31.986 modeled fps**, with **29.001 ms** maximum latency and zero 50 ms misses. The candidate is ready for the routed timing checks. [Candidate replay](run-prefix-native-replay.json)
+The `b665` board-top model matched the six original Blackmagic AV1 outputs, both independent decoder hashes, and every release and completion timestamp from the calibration design. It delivered **31.986 modeled fps**, with **29.001 ms** maximum latency and zero 50 ms misses. [Candidate replay](run-prefix-native-replay.json)
+
+The fitted `b665` image passes the constrained global and named timing checks. Worst setup is +0.039 ns on Bank A, with +0.063 ns on the PCIe HIP, +0.337 ns on the codec clock, and +0.366 ns on the EMIF PHY. Overall hold is +0.014 ns. The direct two-worker reservoir-to-RUN-book audit reports at least +2.549 ns setup and +0.158 ns hold. Quartus still lists the asynchronous `pcie_perst` input as partially constrained. The image uses 69,714 ALMs, 229 RAM blocks and 129 DSP blocks. [Routed timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-run-prefix-fit.json) [Named paths](run-prefix-bound-audit.json) [RUN-book paths](run-prefix-paths.tsv)
 
 ```sh
 python3 "$tools/p1-readback/stage_run_prefix.py" compare "$SEED2_CANDIDATE/model-project" \
