@@ -81,7 +81,7 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/test_i16_first_luma.py \
   "$VERIFIED_AC/normalized-levels.json" "$FFMPEG_HEADER_TRACE" --ffmpeg "$FFMPEG"
 ```
 
-The first complete original UHD I picture matched all 12,441,600 stock Y, Cb and Cr bytes using one live RTL instance for all eight original slices. The stalled replay took 121,215,792 model cycles. The P and B checkpoint adds reference indices, motion vectors, interpolation, pixel reconstruction and display ordering. [Complete native I-picture replay](syntax/native_picture/sony-native-i-picture.json)
+The first complete original UHD I picture matched all 12,441,600 stock Y, Cb and Cr bytes using one live RTL instance for all eight original slices. The stalled replay took 121,215,792 model cycles, including 15,342,393 for the slowest slice. At a hypothetical 125 MHz, the exercised serial schedule projects 1.03 I pictures/s. Perfect overlap among eight identical instances would project 8.15 I pictures/s before shared-memory overhead and fitting. At 32 Hz, the 3.906-million-cycle picture budget still calls for about 3.93× fewer cycles in the limiting slice, even with full slice overlap. Profile CABAC, inverse transforms, prediction, and surface retirement to prioritize the redesign. The P and B checkpoint adds reference indices, motion vectors, interpolation, pixel reconstruction and display ordering. [Complete native I-picture replay](syntax/native_picture/sony-native-i-picture.json)
 
 ## Quartus component elaboration
 
