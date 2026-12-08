@@ -57,3 +57,14 @@ The routed DMA-command revision removed the former C2H FIFO-output path into the
 ## Historical scalar-reader experiment
 
 Use `run.py --scalar` to reproduce the isolated scalar-reader prototype. The historical whole-board experiment staged that scalar source while the P4 route elaborated the original packed reader. Its **31.994 fps**, **38.578 ms** maximum modeled latency, and exact output hashes describe the baseline packed path. Its routed image repeated the baseline Bank A, PCIe, and codec setup failures. [Scalar comparison](comparison.json) [Historical replay](native-replay.json) [Historical fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-registered-address-fit.json)
+
+## C2H core range admission
+
+The 2698 routed fit reported −0.361 ns from the held lease length through two carry chains into the PCIe read state. The candidate converts host span and address capacity into aligned payload budgets before comparing the original length. The host span reserves four marker bytes. A 32-byte-aligned host base leaves room for those bytes in its final aligned marker slot. The transfer length, posted marker address, state sequence and watchdog behavior use the existing implementation.
+
+The budget formulas matched the original over 4,200,378 boundary and sampled combinations. Both RTL variants completed the existing posted-write byte and lease checks, including odd payload tails and error quarantine. The directed comparison also rejects a span smaller than the marker and overflow at the last aligned host address. [Range admission comparison](c2h-range-comparison.json)
+
+```sh
+python3 "$tools/p4-address/test_c2h_range.py" "$DIRECTED" --verilator "$VERILATOR"
+python3 "$tools/p4-address/stage_c2h_range.py" "$P4_CONTROL_VARIANT" "$RANGE_CANDIDATE"
+```
