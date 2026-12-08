@@ -1,0 +1,49 @@
+{
+  "scope": "One original Sony AU3 P picture through separate native decoder, scaler and encoder RTL simulations",
+  "hardware_run": false,
+  "frames": 1,
+  "input": {
+    "width": 3840,
+    "height": 2160,
+    "i420_sha256": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2",
+    "decoder_receipt_sha256": "5cd94b3eba863316403434234252cd73c197477ea701060eb4b7fa4ddd6d41d8"
+  },
+  "scaler": {
+    "width": 1920,
+    "height": 1080,
+    "nv12_sha256": "5bc7f0adce9f061692fe20a5d2976f76b898ce072a6b236e8fedda1825bf4bbb",
+    "rtl_sha256": "402d80d0ebbe4b8d2f00baae657832b65c952aefd06ddca9836e1b48efd53587",
+    "visible_samples_matched": 3110400
+  },
+  "av1": {
+    "bytes": 69742,
+    "sha256": "5d98f480a9b0bb7fdb7724e1c4912804a8035be62d59c23301be6678ecf89f54",
+    "qindex": 118,
+    "luma_frequency_window": 22,
+    "stripe_cycles": 3184833,
+    "i420_sha256": {
+      "libdav1d": "1baa125fbe3ca3ae2fa37749d934d27ce14768b4ead8c68fdf5cea8f2d13cb11",
+      "libaom-av1": "1baa125fbe3ca3ae2fa37749d934d27ce14768b4ead8c68fdf5cea8f2d13cb11"
+    },
+    "one_picture_vmaf": 90.409866,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4"
+  },
+  "hevc": {
+    "bytes": 3149860,
+    "sha256": "b012f21152c1f933fa529dacb8a4b574ea404ab24c2ffa119e8c74fca9a84865",
+    "input_words": 783360,
+    "cycles": 836757,
+    "i420_sha256": {
+      "ffmpeg": "75f45cd1e6480c396c1042799b06b9a11b40c83a5204c48b511dadae4fee669f",
+      "libde265": "75f45cd1e6480c396c1042799b06b9a11b40c83a5204c48b511dadae4fee669f"
+    },
+    "lossless_visible_samples_matched": 3110400,
+    "source_sha256": {
+      "hevc_pcm_encoder_pack4.sv": "f457b7fc33db7846d8d63dd7558a89df96caeb3cb336cfe399554932b412652c",
+      "avc_escape_pack4.sv": "1786d118c5accf0dd8c3d889a024a8f6ef7e90c731ed105d09c913902652e151",
+      "header.hex": "f2d6bc86607ebb95aea4b68ba74488ae796ad9cc30f2a5b14148a361a5c6b33a",
+      "prefixes.hex": "26221938b11abb28cc074c5517177b82d31cd4dff2a88c128a86ff8364a1b8ba",
+      "hevc_pcm_pack4_tb.cpp": "abc0c39d94665a810a28b540cf8b60b7b9a42ecb1fe07c4d42c327f52cac08f1"
+    }
+  }
+}
