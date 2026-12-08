@@ -6,11 +6,28 @@ The [first-slice receipt](sony-native-p-vcl0-credits4.json) covers the first 3,8
 
 | Reference timing | Complete VCL0 model cycles | Peak pending beats |
 | --- | ---: | ---: |
-| Prior control, zero gaps | 3,313,774 | 1 |
-| Prior control, three-cycle gaps | 4,276,578 | 1 |
+| Control timing, zero gaps | 3,313,774 | 1 |
+| Control timing, three-cycle gaps | 4,276,578 | 1 |
 | Ordered three-cycle-gap run with 9–13 cycle refills | 4,978,718 | 4 |
 
-The 125 MHz and 32 picture/s comparison uses a 3,906,250-cycle UHD picture budget. The first-slice result covers 256 of the 2160 luma rows. The model reports complete-picture cycles when all eight VCLs run.
+The [complete-picture receipt](sony-native-p-picture-credits4.json) covers all eight original VCLs on one RTL instance per timing profile. Each run matches all 32,400 macroblocks, eight original CABAC terminators and 12,441,600 output I420 bytes. The full UHD raster has SHA-256 `1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2`. Each profile issues 1,708,745 aligned beats carrying 54,679,840 reference bytes.
+
+The 125 MHz and 32 picture/s comparison uses a 3,906,250-cycle UHD picture budget. The per-VCL rows sum the measured inter and intra work. The whole-picture row includes the ten measured setup and edge publication cycles.
+
+| Zero-based VCL | Control, zero gaps | Control, three-cycle gaps | Ordered refills, three-cycle gaps |
+| ---: | ---: | ---: | ---: |
+| 0 | 3,313,770 | 4,276,574 | 4,978,714 |
+| 1 | 3,372,301 | 4,457,929 | 5,204,301 |
+| 2 | 3,579,578 | 4,611,670 | 5,309,822 |
+| 3 | 3,719,434 | 4,786,845 | 5,428,461 |
+| 4 | 3,729,083 | 4,821,272 | 5,495,276 |
+| 5 | 3,302,565 | 4,384,683 | 5,182,795 |
+| 6 | 3,323,925 | 4,369,588 | 5,074,604 |
+| 7 | 3,189,410 | 4,252,268 | 4,976,828 |
+| Whole picture | 27,530,076 | 35,960,839 | 41,650,811 |
+| Multiple of the picture budget | 7.048 | 9.206 | 10.663 |
+
+VCL 4 takes the most cycles under every profile. At 125 MHz, its measured work implies an ideal eight-instance ceiling of approximately 33.5, 25.9 and 22.7 pictures/s for the three profiles. That calculation assumes concurrent slices can each access the reference at the measured rate.
 
 Use the same original fixture, header trace, Annex B prefix, AU0 reference and full stock trace as the native packed control. The recorded candidate predictor and receipt come from `8249313`. Pass a verified snapshot through `--predictor-sources` and `--predictor-receipt` to pin the exact dependencies.
 
