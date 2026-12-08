@@ -37,13 +37,13 @@ def simulator_options(parser):
     parser.add_argument("--vvp", default="vvp")
 
 
-def simulate(module, root, args, *plusargs, parameters=()):
+def simulate(module, root, args, *plusargs, parameters=(), sources=()):
     top = f"{module}_tb"
     binary = root / "test.vvp"
     base = ["-B", args.iverilog_base] if args.iverilog_base else []
     overrides = [f"-P{top}.{assignment}" for assignment in parameters]
     subprocess.run([args.iverilog, *base, "-g2012", "-s", top, *overrides, "-o", binary,
-                    HERE / f"{module}.sv", HERE / f"{top}.sv"], check=True)
+                    *((HERE / source) for source in sources), HERE / f"{module}.sv", HERE / f"{top}.sv"], check=True)
     subprocess.run([args.vvp, binary, *plusargs], check=True)
 
 

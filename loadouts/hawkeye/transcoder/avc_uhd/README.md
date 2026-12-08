@@ -12,7 +12,7 @@ The first target is the original Sony A7C MP4. Host software demuxes the video a
 | Scale and encode | Feed the fenced display-order I420 surfaces to the existing 2× FPGA box scaler and encoder paths. Verify rounding, chroma phase, exact reconstructed HEVC I_PCM and independent AV1 decoder agreement. Carry the surface lease until all scaler reads retire. |
 | Arria 10 deployment | Check the complete image on the HawkEye device, including all routed clocks and owned CDC paths. Run 60 consecutive original pictures and then the 32 Hz host-inclusive replay above 30 fps for each output codec. Require exact frame count and ordering, zero deadline misses, and normal board restoration. |
 
-The joined CABAC replay matched the first macroblock skip decision in all 3,248 original P and B slices against stock FFmpeg. The comparison covers 928 P slices and 2,320 B slices with original compressed RBSP bytes. [Macroblock decision test](syntax/README.md) · [Joined CABAC receipt](cabac/sony-slice-feeder.json)
+The joined CABAC replay matched the first skip decision and coded macroblock type in all 3,248 original P and B slices and all 248 subtype descriptors in the 62 applicable macroblocks. In the first macroblock of each of the 232 original I slices, it matched macroblock type, intra modes, coded block pattern and final quantizer. The reference manager matched all 435 original short-term reference states against stock FFmpeg. [Macroblock syntax](syntax/README.md) · [Joined CABAC receipt](cabac/sony-slice-feeder.json) · [Reference-picture replay](reference/README.md)
 
 At 3840 × 2160, one 8-bit I420 surface uses 12,441,600 bytes. Four retained surfaces plus one writable surface use roughly 62.2 MB before alignment and encoder scratch space. Writing and reading the full frame at 32 Hz takes about 398 MB/s in each direction before inter-prediction reads. Measure the reference-memory traffic and slice-worker occupancy in simulation before sizing the DDR and FPGA partitions. At 125 MHz, the decoder has 3.906 million cycles per picture at 32 Hz. [Hardware acceptance plan](../../../../docs/hawkeye-hardware-demo-plan.md#original-camera-inputs-and-fpga-downscaling)
 
@@ -48,7 +48,7 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/test_reconstruct_block.py
 
 `avc_uhd_inverse_scale.sv` uses the supplied SPS/PPS weight and the normative normalization factor to scale a 4×4 or 8×8 coefficient. It accepts an already processed DC coefficient for a 4×4 block and reports malformed inputs or overflow. The test covers 8,256 coefficients, every legal QP and matrix position, signed rounding and backpressure.
 
-The standalone PPS component matched all 448 explicit raster weights carried by the original Sony parameter sets. Connecting those weights to active coefficient scaling also needs per-PPS storage and a selector for the current slice. [Sony scaling-list replay](scaling/README.md)
+The PPS reader and weight store matched all 448 explicit raster weights in the two original Sony parameter sets. The store publishes a complete matrix bank between pictures and selects it by PPS ID. [Sony scaling-list replay](scaling/README.md)
 
 ```sh
 python3 loadouts/hawkeye/transcoder/avc_uhd/test_inverse_scale.py
@@ -59,6 +59,18 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/test_inverse_scale.py
 ```sh
 python3 loadouts/hawkeye/transcoder/avc_uhd/test_intra16_predict.py
 ```
+
+`avc_uhd_intra8_predict.sv` handles all nine luma prediction modes and filters neighboring edges. The joined `avc_uhd_intra8_reconstruct.sv` checks prediction and inverse transform together. Both tests compare 1,024 blocks against independent pixel models. The chroma predictor covers the four 4:2:0 modes and all tested edge availability. The DC stage applies the 4×4 luma or 2×2 chroma Hadamard, active weight, and QP.
+
+The luma DC residual replay matched all 1,787 nonzero levels from the first Intra16 macroblock of 143 original slices. Its normalized output carries the active PPS and QP into the inverse DC test, which matched all 2,288 transformed values. For the first luma AC block of each of those macroblocks, the RTL matched the coded flags, significance maps, 502 signed levels and the final CABAC arithmetic state. [Original luma residual replay](residual/README.md)
+
+```sh
+python3 loadouts/hawkeye/transcoder/avc_uhd/test_intra8_predict.py
+python3 loadouts/hawkeye/transcoder/avc_uhd/test_chroma_and_dc.py \
+  --sony-i16 "$VERIFIED_RESIDUAL/normalized-levels-with-pps.json" "$FFMPEG_HEADER_TRACE"
+```
+
+The next joined checkpoint is a complete original I picture with exact Y, Cb and Cr samples. It needs remaining intra residual categories, neighbor and block scheduling, and picture assembly. The subsequent P and B checkpoint adds reference indices, motion vectors, interpolation and reconstructed pictures in display order.
 
 ## Quartus component elaboration
 

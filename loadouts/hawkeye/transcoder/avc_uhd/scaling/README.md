@@ -13,3 +13,10 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/scaling/verify_scaling_lists.py \
 ```
 
 `SONY_FIXTURE` and `INGRESS_REPLAY` are produced by the native AVC packaging and ingress tests. [Ingress replay](../ingress/README.md)
+
+`avc_sony_weight_store.sv` stages a complete set for PPS 2 or 3 and publishes it between pictures. It rejects invalid coordinates, duplicate positions and incomplete writes without replacing the active bank. A slice lookup reads by PPS ID, list number and raster position. Simulation compared all 448 original weights and exercised invalid writes, replacement and read backpressure.
+
+```sh
+python3 loadouts/hawkeye/transcoder/avc_uhd/scaling/test_sony_weight_store.py \
+  "$INGRESS_REPLAY/ffmpeg-trace.log"
+```

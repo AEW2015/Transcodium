@@ -1,0 +1,33 @@
+# Intra16×16 luma residual syntax
+
+`avc_cabac_i16_dc_map.sv` decodes the progressive luma DC block of an Intra_16×16 macroblock, category 0. It requests significant flags at `105 + scan_index` and last flags at `166 + scan_index`. The request sequence ends when a last flag is set. If it reaches position 15, significance and last are inferred there. The result includes a 16-bit significance mask, the last scan position, and a nonzero count. [H.264, sections 7.3.5.3.3 and 9.3.3.1.3](https://www.itu.int/rec/T-REC-H.264)
+
+When `in_coded_known` is low, the module requests `coded_block_flag` using the same-slice left and top neighbor conditions. An unavailable neighbor or an available PCM neighbor contributes one. An available I16 neighbor contributes its luma DC coded flag. Other available neighbors contribute zero. If the caller already decoded the flag, set `in_coded_known` and supply `in_coded`. A zero flag returns an empty mask. [H.264, section 9.3.3.1.9](https://www.itu.int/rec/T-REC-H.264)
+
+`avc_cabac_i16_ac_map.sv` uses the same request engine for the progressive luma AC blocks, category 1. It uses `120 + scan_index` and `181 + scan_index` through AC index 13 and infers significance and last at index 14. The output mask uses bits 0–14 for full 4×4 zigzag positions 1–15. Bit 15 is zero and `out_last` is AC-relative. The CBF context is `89 + left_condition + 2*top_condition`. An unavailable or PCM neighbor contributes one. For other neighbors, supply the containing transform block's resolved presence and coded flag. Drive `in_coded_known` when the caller already has the coded flag. [H.264, sections 9.3.3.1.3 and 9.3.3.1.9](https://www.itu.int/rec/T-REC-H.264)
+
+`avc_cabac_i16_dc_level.sv` decodes one nonzero signed level. The default DC configuration uses context base 227 and permits up to 15 predecessor levels. Set `CATEGORY1_AC=1` for AC context base 237 and up to 14 predecessors. Submit coefficients from the map in reverse scan order. For each coefficient, supply the counts of earlier decoded levels with magnitude one and greater than one in this block. The module issues the context-coded prefix, the bypass escape suffix when needed, and the bypass sign. It returns a signed 16-bit level and reports overflow or an invalid earlier count as an error. Reset the counts at each block boundary. [H.264, sections 9.3.2 and 9.3.3.1.3](https://www.itu.int/rec/T-REC-H.264)
+
+Each module permits one bin request at a time. Map requests are context-coded. The level module identifies context-coded or bypass requests with `bin_req_mode`. The shared arithmetic and context engine must commit the context update for each successful regular reply before serving the next request. On a backend error, the module reports an error for the current block or coefficient. The caller owns CABAC slice recovery.
+
+## Reproduce the comparisons
+
+Use Python 3.11, Verilator, Make, and a C++ compiler. Use a new directory for each output. Pass `--verilator` if the tool is outside `PATH`.
+
+```sh
+residual=loadouts/hawkeye/transcoder/avc_uhd/residual
+python3 "$residual/test_i16_dc_map.py" "$MAP"
+python3 "$residual/test_i16_dc_map.py" "$AC_MAP" --ac
+python3 "$residual/test_i16_dc_map.py" "$LEVEL" --level
+python3 "$residual/test_original_i16_dc.py" "$SONY" "$QP_SEAMS" "$SOFTWARE_ORACLE" \
+  --clip "$CLIP" --ffmpeg "$FFMPEG"
+python3 "$residual/test_original_i16_ac.py" "$SONY_AC" "$QP_SEAMS" "$SOFTWARE_ORACLE" "$SONY_ANNEXB"
+```
+
+The synthetic map test checks every DC and AC mask, 512 neighbor and coded-block combinations per category, and errors at each request position of a dense block. The level test covers the entire signed 16-bit nonzero range, all 136 valid predecessor-count combinations, and error and overflow cases. All run with and without stalls. [DC map receipt](i16-dc-map.json) · [AC map receipt](i16-ac-map.json) · [DC level receipt](i16-dc-level.json)
+
+The original comparison takes private post-QP seams from the I macroblock header replay and independent residual oracle data. It seeds a test-only copy of the existing RTL arithmetic decoder with each seam's range and offset. The CABAC RTL consumes the remaining original source bits, with contexts initialized from slice QP. It drives the map and level stages and compares CBF, significance, all 1,787 nonzero levels from 143 I16 slice starts, bit consumption, and final arithmetic state. The `normalized-levels.json` output contains only verified levels and block identity. `scan_to_raster` maps each 4×4 scan index to its raster position. Optional `--clip` matches the original slice PPS IDs by access unit and first macroblock and emits `normalized-levels-with-pps.json` for inverse DC verification. Both source tails and decoded level vectors stay in private scratch. [Original Sony residual receipt](original-i16-dc.json)
+
+The AC replay uses the same private seams and verified post-DC arithmetic states. The RTL matched CBF, significance, last position, all 502 signed coefficients, 2,642 consumed bits, and final arithmetic state for the first AC block of every one of the 143 original I16 slice starts, including four empty blocks. Both stall patterns passed. Use the private Annex B fixture from [prepare_native_avc.py](../../../tests/p5-avc-ingress/prepare_native_avc.py) as `SONY_ANNEXB`. The runner verifies and extends two exhausted windows from their original packets. Its private `normalized-levels.json` lists AC-relative scan levels. Subsequent AC blocks remain open. [Original Sony AC receipt](original-i16-ac.json)
+
+Both map blocks and both level configurations passed Quartus analysis and elaboration on the HawkEye Arria 10 target with zero errors and warnings. [Elaboration receipt](elaboration.json)

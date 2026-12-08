@@ -63,12 +63,14 @@ def headers_by_packet(fixture, manifest, ingress):
     return packets
 
 
-def read_stock_types(log, width, height, addresses):
+def read_stock_types(log, width, height, addresses, with_qp=False, with_partition=False):
     frames = {}
     targets = {divmod(address, width): address for address in addresses}
     current_type = None
     symbols = {}
     row = 0
+    chars = 5 if with_qp else 3
+    symbol_at = 2 if with_qp else 0
     for line in log:
         if found := H264_LOG.match(line):
             message = found[1]
@@ -79,11 +81,21 @@ def read_stock_types(log, width, height, addresses):
                 symbols = {}
                 row = 0
             elif current_type is not None and row < height:
-                if len(message) != width * 3 or any(c not in MB_SYMBOLS for c in message[::3]):
+                if len(message) != width * chars or any(c not in MB_SYMBOLS for c in message[symbol_at::chars]):
                     raise ValueError(f"unexpected stock macroblock row {row}")
                 for (target_row, column), address in targets.items():
                     if row == target_row:
-                        symbols[address] = message[column * 3]
+                        start = column * chars
+                        symbol = message[start + symbol_at]
+                        if with_qp or with_partition:
+                            details = [symbol]
+                            if with_qp:
+                                details.append(int(message[start:start + 2]))
+                            if with_partition:
+                                details.append(message[start + symbol_at + 1])
+                            symbols[address] = tuple(details)
+                        else:
+                            symbols[address] = symbol
                 row += 1
         elif found := SHOWINFO.match(line):
             pts, picture_type = int(found[1]), found[2]
