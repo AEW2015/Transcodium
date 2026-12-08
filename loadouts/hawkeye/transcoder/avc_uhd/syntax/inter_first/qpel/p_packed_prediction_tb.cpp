@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <deque>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -26,19 +27,44 @@ void reset(Vavc_uhd_inter_p_packed_predict &dut) {
 }
 
 struct Memory {
+    struct Beat {
+        unsigned due, offset;
+    };
     const std::vector<uint8_t> &reference;
     std::array<unsigned, 3> beats{};
-    unsigned due = 0;
-    bool pending = false;
+    std::deque<Beat> pending;
+    std::array<unsigned, 4> saved_offer{};
+    unsigned peak = 0;
+    bool held = false, saw_error = false;
+
+    explicit Memory(const std::vector<uint8_t> &pixels) : reference(pixels) {}
 
     void offer(Vavc_uhd_inter_p_packed_predict &dut, unsigned cycle, bool stalls, bool fault) {
-        dut.fetch_ready = !pending && (!stalls || cycle % 7 >= 2);
-        dut.fetch_response_valid = pending && cycle >= due;
-        dut.fetch_response_error = fault;
+        dut.fetch_ready = pending.size() < 8 && (!stalls || cycle % 7 >= 2);
+        dut.fetch_response_valid = !pending.empty() && cycle >= pending.front().due;
+        dut.fetch_response_error = fault && !saw_error;
+        if (dut.fetch_response_valid) {
+            const unsigned offset = pending.front().offset;
+            for (unsigned word = 0; word < 8; ++word) {
+                dut.fetch_response_data[word] = 0;
+                for (unsigned byte = 0; byte < 4; ++byte)
+                    dut.fetch_response_data[word] |= uint32_t(reference[offset + 4 * word + byte]) << (8 * byte);
+            }
+        }
     }
 
     void advance(Vavc_uhd_inter_p_packed_predict &dut, unsigned cycle, bool stalls, unsigned handle) {
-        if (dut.fetch_response_valid && dut.fetch_response_ready) pending = false;
+        const std::array<unsigned, 4> offered{dut.fetch_handle, dut.fetch_plane, dut.fetch_x, dut.fetch_y};
+        if (held && (!dut.fetch_valid || offered != saved_offer))
+            throw std::runtime_error("stalled aligned offer changed before acceptance");
+        if (saw_error && dut.fetch_valid && !held)
+            throw std::runtime_error("reference error was followed by a new or unheld request");
+        held = dut.fetch_valid && !dut.fetch_ready;
+        if (held) saved_offer = offered;
+        if (dut.fetch_response_valid && dut.fetch_response_ready) {
+            saw_error |= dut.fetch_response_error;
+            pending.pop_front();
+        }
         if (!dut.fetch_valid || !dut.fetch_ready) return;
         const unsigned plane = dut.fetch_plane;
         if (plane > 2 || dut.fetch_handle != handle || dut.fetch_x % 32 != 0)
@@ -49,19 +75,15 @@ struct Memory {
             throw std::runtime_error("clamped fetch escaped the visible plane");
         const unsigned plane_offset = plane ? luma_bytes + (plane - 1) * (luma_bytes / 4) : 0;
         const unsigned offset = plane_offset + dut.fetch_y * width + dut.fetch_x;
-        for (unsigned word = 0; word < 8; ++word) {
-            dut.fetch_response_data[word] = 0;
-            for (unsigned byte = 0; byte < 4; ++byte)
-                dut.fetch_response_data[word] |= uint32_t(reference[offset + 4 * word + byte]) << (8 * byte);
-        }
-        pending = true;
-        due = cycle + 1 + (stalls ? cycle % 4 : 0);
+        const unsigned delay = dut.fetch_response_error && !saw_error ? 8 : 1 + (stalls ? cycle % 4 : 0);
+        pending.push_back({cycle + delay, offset});
+        if (pending.size() > peak) peak = pending.size();
         ++beats[plane];
     }
 };
 
 struct Run {
-    unsigned cycles, groups;
+    unsigned cycles, groups, peak;
     std::array<unsigned, 3> beats;
 };
 
@@ -102,21 +124,21 @@ Run verify(Vavc_uhd_inter_p_packed_predict &dut, const std::vector<Block> &block
     }
     dut.start_valid = dut.fetch_response_valid = 0;
     dut.eval();
-    if (started != blocks.size() || memory.pending || dut.out_valid || dut.fetch_valid)
+    if (started != blocks.size() || !memory.pending.empty() || dut.out_valid || dut.fetch_valid)
         throw std::runtime_error("a pending group or request survived the terminal output");
-    if (fault && memory.beats != std::array<unsigned, 3>{1, 0, 0})
-        throw std::runtime_error("reference request was issued after the terminal fault");
+    if (fault && (!memory.saw_error || !memory.beats[0] || memory.beats[1] || memory.beats[2]))
+        throw std::runtime_error("bounded reference fault did not retire its luma requests");
     if (invalidate_at_end) {
         if (!dut.invalidate_ready) throw std::runtime_error("drained window cache did not allow invalidation");
         tick(dut);
         dut.invalidate_valid = 0;
     }
-    return {cycles, produced, memory.beats};
+    return {cycles, produced, memory.peak, memory.beats};
 }
 
 void print(char phase, const Run &run) {
     std::cout << phase << ' ' << run.groups << ' ' << run.cycles << ' ' << run.beats[0] << ' '
-              << run.beats[1] << ' ' << run.beats[2] << '\n';
+              << run.beats[1] << ' ' << run.beats[2] << ' ' << run.peak << '\n';
 }
 }
 
@@ -129,16 +151,16 @@ int main(int argc, char **argv) try {
         throw std::runtime_error("expected exactly one UHD I420 reference");
     auto blocks = read_blocks(argv[2]);
     for (auto &block : blocks) block.handle = 7;
-    const std::vector<Block> first{blocks.front()};
+    const std::vector<Block> fractional{blocks.at(1)};
     Vavc_uhd_inter_p_packed_predict dut;
     reset(dut);
     print('A', verify(dut, blocks, reference, false, false, false));
     reset(dut);
     print('B', verify(dut, blocks, reference, true, false, false));
     reset(dut);
-    print('F', verify(dut, first, reference, true, true, false));
-    print('R', verify(dut, first, reference, true, false, true));
-    print('I', verify(dut, first, reference, true, false, false));
+    print('F', verify(dut, fractional, reference, true, true, false));
+    print('R', verify(dut, fractional, reference, true, false, true));
+    print('I', verify(dut, fractional, reference, true, false, false));
 } catch (const std::exception &error) {
     std::cerr << error.what() << '\n';
     return 1;

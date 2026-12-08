@@ -6,7 +6,8 @@ module avc_uhd_qpel_reference_window #(
     parameter int WINDOW_ROWS = 6, WINDOW_COLUMNS = 9,
     parameter int LEFT_HALO = 2, TOP_HALO = 2,
     parameter int FRACTION_BITS = 2,
-    parameter bit SELECTIVE_TAPS = 0
+    parameter bit SELECTIVE_TAPS = 0,
+    parameter int MAX_OUTSTANDING = 1
 ) (
     input  logic clk, reset,
     input  logic invalidate_valid,
@@ -35,6 +36,8 @@ module avc_uhd_qpel_reference_window #(
 );
     localparam int ROW_BITS = $clog2(WINDOW_ROWS);
     localparam int SLOTS = 2 << ROW_BITS;
+    localparam int FETCH_BITS = MAX_OUTSTANDING > 1 ? $clog2(MAX_OUTSTANDING) : 1;
+    localparam int FETCH_DEPTH = 1 << FETCH_BITS;
     typedef logic [11:0] coordinate_t;
     typedef logic [6:0] beat_x_t;
     typedef logic [ROW_BITS:0] slot_t;
@@ -49,15 +52,18 @@ module avc_uhd_qpel_reference_window #(
         beat_x_t x;
     } beat_tag_t;
 
-    logic pending_window, pending_fetch, saved_error, missing;
+    logic pending_window, saved_error, missing, held_offer, issue, response;
     logic [REFERENCE_BITS-1:0] saved_handle;
     logic signed [15:0] anchor_x, anchor_y;
     logic [FRACTION_BITS-1:0] saved_fraction_x, saved_fraction_y;
     coordinate_t window_x[WINDOW_COLUMNS], window_y[WINDOW_ROWS];
-    logic [SLOTS-1:0] valid;
-    beat_tag_t cache_tag[SLOTS], missing_tag, fetching_tag;
+    logic [SLOTS-1:0] valid, inflight;
+    beat_tag_t cache_tag[SLOTS], missing_tag, offer_tag, held_tag, returning_tag;
+    beat_tag_t request_queue[FETCH_DEPTH];
+    logic [FETCH_BITS-1:0] read_index, write_index;
+    logic [FETCH_BITS:0] outstanding;
     logic [255:0] cache_data[SLOTS];
-    slot_t response_slot;
+    slot_t offer_slot, response_slot;
 
     function automatic coordinate_t clamp_coordinate(input int coordinate, limit);
         if (coordinate < 0) return 0;
@@ -109,11 +115,11 @@ module avc_uhd_qpel_reference_window #(
             right_tag = {saved_handle, window_y[row], window_x[extent.last][11:5]};
             left_slot = slot(left_tag.y[ROW_BITS-1:0], left_tag.x[0]);
             right_slot = slot(right_tag.y[ROW_BITS-1:0], right_tag.x[0]);
-            if (extent.active && !missing && (!valid[left_slot] || cache_tag[left_slot] != left_tag)) begin
+            if (extent.active && !missing && !inflight[left_slot] && (!valid[left_slot] || cache_tag[left_slot] != left_tag)) begin
                 missing = 1;
                 missing_tag = left_tag;
             end
-            if (extent.active && !missing && (!valid[right_slot] || cache_tag[right_slot] != right_tag)) begin
+            if (extent.active && !missing && !inflight[right_slot] && (!valid[right_slot] || cache_tag[right_slot] != right_tag)) begin
                 missing = 1;
                 missing_tag = right_tag;
             end
@@ -126,22 +132,30 @@ module avc_uhd_qpel_reference_window #(
         end
     end
 
-    assign window_valid = !reset && pending_window && (saved_error || (!pending_fetch && !missing));
+    assign window_valid = !reset && pending_window && outstanding == 0 && !held_offer && (saved_error || !missing);
     assign window_error = saved_error;
     assign {window_fraction_x, window_fraction_y} = {saved_fraction_x, saved_fraction_y};
-    assign invalidate_ready = !reset && !pending_window && !pending_fetch;
+    assign invalidate_ready = !reset && !pending_window && outstanding == 0 && !held_offer;
     assign request_ready = !reset && !invalidate_valid && (!pending_window || (window_valid && window_ready));
-    assign fetch_valid = !reset && pending_window && !pending_fetch && !saved_error && missing;
-    assign {fetch_handle, fetch_y, fetch_x} = {missing_tag.handle, missing_tag.y, missing_tag.x, 5'b0};
-    assign fetch_response_ready = !reset && pending_fetch;
-    assign response_slot = slot(fetching_tag.y[ROW_BITS-1:0], fetching_tag.x[0]);
+    assign fetch_valid = !reset && (held_offer || (pending_window && !saved_error && missing &&
+                                                   outstanding < (FETCH_BITS + 1)'(MAX_OUTSTANDING)));
+    assign offer_tag = held_offer ? held_tag : missing_tag;
+    assign {fetch_handle, fetch_y, fetch_x} = {offer_tag.handle, offer_tag.y, offer_tag.x, 5'b0};
+    assign fetch_response_ready = !reset && outstanding != 0;
+    assign issue = fetch_valid && fetch_ready;
+    assign response = fetch_response_valid && fetch_response_ready;
+    assign returning_tag = request_queue[read_index];
+    assign offer_slot = slot(offer_tag.y[ROW_BITS-1:0], offer_tag.x[0]);
+    assign response_slot = slot(returning_tag.y[ROW_BITS-1:0], returning_tag.x[0]);
 
     always_ff @(posedge clk) begin
         if (reset) begin
             valid <= '0;
+            inflight <= '0;
             pending_window <= 0;
-            pending_fetch <= 0;
             saved_error <= 0;
+            held_offer <= 0;
+            {read_index, write_index, outstanding} <= '0;
         end else begin
             if (invalidate_valid && invalidate_ready) valid <= '0;
             if (request_valid && request_ready) begin
@@ -153,17 +167,30 @@ module avc_uhd_qpel_reference_window #(
                 pending_window <= 0;
             end
 
-            if (fetch_valid && fetch_ready) begin
-                pending_fetch <= 1;
-                fetching_tag <= missing_tag;
+            // Keep a stalled offer stable, including while an earlier read reports an error.
+            if (fetch_valid && !fetch_ready && !held_offer) begin
+                held_offer <= 1;
+                held_tag <= offer_tag;
             end
-            if (fetch_response_valid && fetch_response_ready) begin
-                pending_fetch <= 0;
+            case ({issue, response})
+                2'b10: outstanding <= outstanding + 1'b1;
+                2'b01: outstanding <= outstanding - 1'b1;
+                default: ;
+            endcase
+            if (issue) begin
+                held_offer <= 0;
+                inflight[offer_slot] <= 1;
+                request_queue[write_index] <= offer_tag;
+                write_index <= write_index + 1'b1;
+            end
+            if (response) begin
+                inflight[response_slot] <= 0;
+                read_index <= read_index + 1'b1;
                 if (fetch_response_error) begin
                     saved_error <= 1;
-                end else begin
+                end else if (!saved_error) begin
                     valid[response_slot] <= 1;
-                    cache_tag[response_slot] <= fetching_tag;
+                    cache_tag[response_slot] <= returning_tag;
                     cache_data[response_slot] <= fetch_response_data;
                 end
             end

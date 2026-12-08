@@ -3,7 +3,8 @@ module avc_uhd_inter_p_packed_predict #(
     parameter int LUMA_WIDTH = 3840,
     parameter int LUMA_HEIGHT = 2160,
     parameter int REFERENCE_BITS = 16,
-    parameter bit SELECTIVE_TAPS = 0
+    parameter bit SELECTIVE_TAPS = 0,
+    parameter int MAX_OUTSTANDING = 1
 ) (
     input  logic clk, reset,
     input  logic invalidate_valid,
@@ -91,7 +92,8 @@ module avc_uhd_inter_p_packed_predict #(
                                                     {chroma_handle, chroma_fetch_x, chroma_fetch_y};
     assign fetch_plane = luma ? 2'd0 : (chroma_bank ? 2'd2 : 2'd1);
     avc_uhd_qpel_reference_window #(.WIDTH(LUMA_WIDTH), .HEIGHT(LUMA_HEIGHT),
-                                    .REFERENCE_BITS(REFERENCE_BITS), .SELECTIVE_TAPS(SELECTIVE_TAPS)) luma_gather (
+                                    .REFERENCE_BITS(REFERENCE_BITS), .SELECTIVE_TAPS(SELECTIVE_TAPS),
+                                    .MAX_OUTSTANDING(MAX_OUTSTANDING)) luma_gather (
         .clk, .reset, .invalidate_valid(invalidate), .invalidate_ready(luma_invalidate_ready),
         .request_valid(accepted_group && group_luma && !group_error), .request_ready(luma_request_ready),
         .request_handle(group_handle), .request_x(group_anchor_x), .request_y(group_anchor_y),
@@ -105,7 +107,7 @@ module avc_uhd_inter_p_packed_predict #(
     avc_uhd_qpel_reference_window #(.WIDTH(LUMA_WIDTH / 2), .HEIGHT(LUMA_HEIGHT / 2),
                                     .REFERENCE_BITS(REFERENCE_BITS + 1), .WINDOW_ROWS(2), .WINDOW_COLUMNS(5),
                                     .LEFT_HALO(0), .TOP_HALO(0), .FRACTION_BITS(3),
-                                    .SELECTIVE_TAPS(SELECTIVE_TAPS)) chroma_gather (
+                                    .SELECTIVE_TAPS(SELECTIVE_TAPS), .MAX_OUTSTANDING(MAX_OUTSTANDING)) chroma_gather (
         .clk, .reset, .invalidate_valid(invalidate), .invalidate_ready(chroma_invalidate_ready),
         .request_valid(accepted_group && !group_luma && !group_error), .request_ready(chroma_request_ready),
         .request_handle({group_plane[1], group_handle}), .request_x(group_anchor_x), .request_y(group_anchor_y),

@@ -65,7 +65,7 @@ python3 "$qt/replay_p_groups.py" "$FRESH_GROUP_WORK" "$FIXTURE" "$PREFIX" "$REFE
 
 The joined predictor now requests aligned 32-byte beats tagged by reference handle and plane. A six-row luma window and a two-row chroma window share the ordered read port. The reader reuses overlapping rows, separates the Cb and Cr cache tags, and permits invalidation after the last output retires. A failed fetch cancels remaining requests for the macroblock and retires one terminal error.
 
-On the same 35 macroblocks, both memory schedules matched all **13,440** stock predictions and issued **1,215 luma, 502 Cb, and 502 Cr beats**. The complete replay took 7,904 model cycles with a one-cycle memory response and 12,890 with request, response and output stalls. The retry after a failed reference read and the replay after cache invalidation both reproduced the first macroblock with the same 37 aligned beats. These measurements include request, interpolation and output handshakes on the selected macroblocks. [Packed reference replay](qpel-p-reference-beats-replay.json)
+On the same 35 macroblocks, both memory schedules matched all **13,440** stock predictions and issued **1,215 luma, 502 Cb, and 502 Cr beats**. The complete replay took 7,904 model cycles with a one-cycle memory response and 12,890 with request, response and output stalls. The retry after a failed reference read and the replay after cache invalidation both reproduced the directed fractional macroblock with the same aligned reads. These measurements include request, interpolation and output handshakes on the selected macroblocks. [Packed reference replay](qpel-p-reference-beats-replay.json)
 
 ```sh
 python3 "$qt/replay_p_groups.py" "$FRESH_BEAT_WORK" "$FIXTURE" "$PREFIX" "$REFERENCE" "$PICTURE_ORACLE" \
@@ -73,3 +73,5 @@ python3 "$qt/replay_p_groups.py" "$FRESH_BEAT_WORK" "$FIXTURE" "$PREFIX" "$REFER
 ```
 
 The phase-selective variant omits rows and columns unused by the current H.264 interpolation phase. On the same native macroblocks, it matched all stock samples and reduced traffic from 2,219 to 2,047 aligned beats, a 7.8% reduction. The one-cycle and stalled runs completed in 7,560 and 12,213 cycles. Failure, retry and drained invalidation also passed. Use `--memory-beats --selective-taps` with the same command. [Phase-selective replay](qpel-p-reference-selective-replay.json)
+
+The four-credit variant matched the same stock pixels and beat counts through the ordered reference port. It completed in 7,023 cycles with one-cycle memory and 10,992 cycles with stalls. The directed fault had four outstanding luma beats, which drained before one terminal error. Its retry and replay after invalidation matched the same fractional macroblock. Use `--memory-beats --selective-taps --outstanding 4` to run the variant. [Four-credit reference replay](qpel-p-reference-credits4-replay.json)

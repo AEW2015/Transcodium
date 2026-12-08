@@ -195,15 +195,16 @@
     "avc_uhd_inter_p_group_requests.sv": "14ddfae29916da630cbcfed951ddafb55ddab9ae1ec55fc9363a6437c56626af",
     "avc_uhd_qpel_luma4.sv": "8e2be0324fc331cb1b4570beb5355562b2c5e04b82797961ec50569e5a587c57",
     "avc_uhd_qpel_chroma4.sv": "1ebd03d5e4f47c79194e4012f8f13d86b6082240d0356747aa263b4c6696baa0",
-    "avc_uhd_inter_p_packed_predict.sv": "a25c79ee2ca8598372ae03f22a6856b24d732a8879729bfece0b493d64d23c7a",
-    "avc_uhd_qpel_reference_window.sv": "a86081e9134e0215f85526b2ec92715e36edf1ddb06e0b23bc89191157622862",
-    "p_packed_prediction_tb.cpp": "e9bad0e18440a4fc1dbd73b72d81733f77083ecb1b12aa6898cbc849629f6eba",
-    "replay_p_groups.py": "b8696fd7bd9d943ecc3af1583680da6d15e2101042e28fafffd5982dd686bb36",
+    "avc_uhd_inter_p_packed_predict.sv": "249151f8715c27300b2947240279f087aa2a6c7aab3e79db5cc086185166390a",
+    "avc_uhd_qpel_reference_window.sv": "0f3a4b3d053de75e96d4dd654aee86d3f847083d2716dc64deb7fcb9fc9a75db",
+    "p_packed_prediction_tb.cpp": "55b1ca1d6a01729156d1ce43da1c4b99e75c15a3b01b38a8b87671a1bc00f275",
+    "replay_p_groups.py": "76a6bf05ae48c9d07280be0061a9e7af0e6f35a86503d0b27abee6e7df4334e5",
     "replay_chroma4.py": "20e2359cbfe68622c77895e030ace1373091d30207a924f334e05880f4168b43",
     "p_group_fixture.hpp": "749b9d1f18e95ae3a4816de43e6a28a5a5606528cdc98828f48c5018ed506b66"
   },
   "scope": "Original Sony P prediction from cached, aligned 32-byte luma and chroma reference beats",
   "phase_selective_taps": false,
+  "maximum_outstanding_beats": 1,
   "memory_read_replay": {
     "native_one_cycle_memory": {
       "groups": 3360,
@@ -211,7 +212,8 @@
       "luma_beats": 1215,
       "cb_beats": 502,
       "cr_beats": 502,
-      "payload_bytes": 71008
+      "payload_bytes": 71008,
+      "peak_pending_beats": 1
     },
     "native_stalled_memory": {
       "groups": 3360,
@@ -219,31 +221,35 @@
       "luma_beats": 1215,
       "cb_beats": 502,
       "cr_beats": 502,
-      "payload_bytes": 71008
+      "payload_bytes": 71008,
+      "peak_pending_beats": 1
     },
     "reference_error": {
       "groups": 1,
-      "cycles": 8,
+      "cycles": 13,
       "luma_beats": 1,
       "cb_beats": 0,
       "cr_beats": 0,
-      "payload_bytes": 32
+      "payload_bytes": 32,
+      "peak_pending_beats": 1
     },
     "retry_after_error": {
       "groups": 96,
       "cycles": 268,
-      "luma_beats": 19,
+      "luma_beats": 21,
       "cb_beats": 9,
       "cr_beats": 9,
-      "payload_bytes": 1184
+      "payload_bytes": 1248,
+      "peak_pending_beats": 1
     },
     "replay_after_invalidation": {
       "groups": 96,
       "cycles": 268,
-      "luma_beats": 19,
+      "luma_beats": 21,
       "cb_beats": 9,
       "cr_beats": 9,
-      "payload_bytes": 1184
+      "payload_bytes": 1248,
+      "peak_pending_beats": 1
     }
   }
 }
