@@ -20,6 +20,7 @@ from farm_bar0_smoke import CODEC_FILES, frame_paths
 HERE = Path(__file__).resolve().parent
 WORKTREE = Path(os.environ.get("HAWKEYE_LAB_WORKTREE", HERE.parents[1])).resolve()
 WORKSPACE = WORKTREE.parent
+CAMPAIGN_TCL = Path(os.environ.get("HAWKEYE_LAB_TCL", HERE)).resolve()
 FARM_HOST = os.environ.get("HAWKEYE_FARM_HOST", "")
 FARM_SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "--", FARM_HOST]
 FARM_BUNDLE = "/root/hawkeye-bench"
@@ -269,7 +270,7 @@ def verify_restore(command, output, log_text, farm_before):
     ensure_payload_idle()
     if "RESTORE_NATIVE_SRAM_LINK_PASS" not in log_text:
         with (output / "restore-emergency.log").open("wb") as restore:
-            subprocess.run([*command, "-t", mounted(HERE / "restore_native_sram.tcl")],
+            subprocess.run([*command, "-t", mounted(CAMPAIGN_TCL / "restore_native_sram.tcl")],
                            stdout=restore, stderr=subprocess.STDOUT, check=True)
         raise RuntimeError("The campaign required emergency SRAM restoration. Inspect the clock and link logs.")
     if farm_preflight(output, "after", attempts=3) != farm_before:
@@ -325,18 +326,19 @@ def require_active_farm_command(command):
     raise PermissionError("the selected fixed profile has no active farm grant")
 
 
-def native_fixed_replay(image, bundle, timing_receipt, profile_name, persona, geometry, count, seconds):
+def native_fixed_replay(image, bundle, timing_receipt, profile_name, persona, geometry, count, seconds, tooling=None):
     companion = WORKTREE / "build/hawkeye-integration/pcm-two-slot-native-dma-v1"
-    sys.path.insert(0, str(companion))
-    from stage_fixed_farm import PROFILES, timing_pass
+    if tooling is None:
+        sys.path.insert(0, str(companion))
+        import stage_fixed_farm as tooling
     from native_dma.slots.host.farm_duplex_capture import classify_transport
 
-    profile = PROFILES[profile_name]
+    profile = tooling.PROFILES[profile_name]
     expected_geometry = {15: (3840, 2160), 24: (2560, 1440), 32: (1920, 1080)}[profile.fps]
     if ((persona, geometry, count) != (profile.persona, expected_geometry, profile.group) or
             seconds not in profile.seconds or timing_receipt is None):
         raise ValueError("the geometry, fixture or duration differs from the fixed native profile")
-    timing_pass(image, timing_receipt, profile)
+    tooling.timing_pass(image, timing_receipt, profile)
     assets = companion / profile.source_dir
     fixture = assets / profile.fixture
     source = json.loads((assets / "host-source.json").read_text())
@@ -370,7 +372,7 @@ def native_fixed_replay(image, bundle, timing_receipt, profile_name, persona, ge
 
 def run(image, bundle, output, count, transport, persona, seconds=None, timing_receipt=None, pio_receipt=None,
         stretch40_profile=None, ingress_diagnostics=False, ingress_prefix=False, output_prefix=False,
-        fixed_profile=None, pr_plan_path=None):
+        fixed_profile=None, pr_plan_path=None, fixed_native_tools=None):
     classifier = None
     pio_inputs = None
     fixed_replay = None
@@ -407,7 +409,7 @@ def run(image, bundle, output, count, transport, persona, seconds=None, timing_r
         if fixed_profile is None:
             raise ValueError("the fixed native transport needs a profile")
         command, classifier = native_fixed_replay(
-            image, bundle, timing_receipt, fixed_profile, persona, geometry, count, seconds)
+            image, bundle, timing_receipt, fixed_profile, persona, geometry, count, seconds, tooling=fixed_native_tools)
         fixed_replay = command, f"native-{fixed_profile}-{seconds}s"
     elif transport == "hevc-pio":
         from hevc_pio_capture import PROFILES, command as hevc_pio_command, validate_baseline
@@ -476,7 +478,7 @@ def run(image, bundle, output, count, transport, persona, seconds=None, timing_r
         jtag_rows = rows if transport == "jtag" or persona == 2 else rows[:1]
         write_table(cases, jtag_rows)
         jtag_transport = "duplex" if transport in {"stretch40", "fixed-native"} else transport
-        arguments = ["-t", mounted(HERE / "hawkeye_codec_campaign.tcl"), mounted(image), image_hash,
+        arguments = ["-t", mounted(CAMPAIGN_TCL / "hawkeye_codec_campaign.tcl"), mounted(image), image_hash,
                      mounted(output), str(persona), mounted(cases), jtag_transport]
         if output_prefix:
             arguments.append("output-prefix")

@@ -1,0 +1,43 @@
+# Blackmagic farm campaign
+
+The camera packager supports a three-second P1 replay with six pictures, a three-second P4 replay with twelve pictures, and a separate 600-second P4 replay with 60 distinct pictures. Each profile releases at 32 Hz. The 600-second profile uses its own installed command and firmware filename. The three-second profiles qualify the route and restoration before the longer paced run.
+
+The [camera campaign CLI](../../transcoder/bench/camera_native_campaign.py) and [fixed camera packager](../../transcoder/bench/camera_native_farm.py) use the tracked [installer template](../../transcoder/bench/native_dma/slots/host/install_farm_duplex.py.in), [host wrapper](../../transcoder/bench/native_dma/slots/host/farm_duplex_capture.py), and [capture parser](../../transcoder/bench/native_dma/farm_paced_capture.py). Building a camera bundle no longer requires the lab scratch copies of `stage_fixed_farm.py`, `stage_host.py`, or `stage_transport.py`.
+
+## Prepare the exact native host
+
+Use the original-camera fixture and the matching fitted source manifest from the [camera replay commands](README.md#three-second-native-dma-smoke). The native host builder accepts `--seconds 600` for the verified 60-picture P4 group. Compile the staged Makefile and C/header files against the recorded farm kernel in a private, unprivileged build directory. Record the actual kernel release, the exact image base ID, the SHA-256 of `host-source.json`, the filename-to-SHA-256 map of every compiled source, the module SHA-256, and its GNU build ID. The receipt keys are `kernel_release`, `base_id`, `host_source_sha256`, `compiled_sources`, `module_sha256`, and `module_build_id`.
+
+```sh
+campaign=loadouts/hawkeye/transcoder/bench/camera_native_campaign.py
+python3 "$campaign" "$HOST" prepare "$FIXTURE" "$STAGING"
+python3 "$campaign" "$HOST" stage-admin "$SOF" "$GLOBAL_TIMING" "$NAMED_TIMING" \
+  "$MODULE" "$FARM_BUILD_RECEIPT" "$STAGING" --expiry "$UTC_CUTOFF"
+```
+
+Both timing receipts must bind the exact assembled image and pass their routed and named checks. The packager rehashes the TimeQuest summary, original-camera firmware, module and compiled source inputs. It binds the checks, firmware, duration, and module build receipt into the packaged permit. The generated installer grants only the exact duration command for the `farmer` operator through the supplied UTC cutoff. Install the reviewed files from `$STAGING/admin` on the farm with the matching kernel and an administrator account.
+
+```sh
+sudo /usr/bin/python3 /path/to/reviewed-stage/install_farm_native.py \
+  /path/to/reviewed-stage /path/to/reviewed-stage --grant-operator farmer
+```
+
+## Staged SRAM lab
+
+The tracked [SRAM campaign runner](../../transcoder/bench/run_sram_campaign.py) receives the camera profile directly. Use a lab worktree under the filesystem root mounted as `/workspace` in Quartus. Stage the tracked `transcoder/bench/hawkeye_codec_campaign.tcl`, `transcoder/bench/restore_native_sram.tcl` and `transcoder/shell/hawkeye_jtag_replay.tcl` at the same relative paths under that lab worktree. The candidate SOF, staging directory and output directory must also be under the mounted workspace.
+
+The existing board installation supplies these untracked support files:
+
+- In the mounted workspace root, `jtag-isolated.py` selects the board cable and the shared JTAG lock.
+- In the lab worktree, `ddr4_probe/setup_bank_b_clock.tcl`, `ddr4_probe/read_traffic_test.tcl`, `clockchip_probe/si5338_io.tcl`, `sfp_fabric_probe/read_status.tcl`, and `scripts/jtag_cable.tcl` supply the reviewed clock and link probes.
+- In `hawkeye-native-validation-2de69ca` at the workspace root, `read_native_link.tcl`, its `pcie-native/scripts/jtag_cable.tcl`, and the archived `pcie-native-sg/build/pcie-native-sg.crXYHJNl/output_files/hawkeye_pcie_native.sof` restore and verify the original SRAM state. The restore SOF is pinned to SHA-256 `09e36359a15b78931f86d10afa7df67ea8441f85c68e274f9e423f3d15454c67`.
+- In `hawkeye-validation-20261206` at the workspace root, `clock/clockchip_probe/output_files/clockchip_probe.sof` supplies the clock save and restore image. Its SHA-256 is `5bcee8b239f30b8d31e400e685d33c209ef39a00d6c973b455dcee1b15dc06ce`.
+
+The tracked files reproduce the camera bundle, grant and campaign scripts. Physical bring-up also requires those installed lab probes and two archived bitstreams. The runner checks their pinned board state and restoration before accepting a result. Select the farm with the locally configured SSH destination in `HAWKEYE_FARM_HOST`.
+
+```sh
+python3 "$campaign" "$HOST" run "$SOF" "$STAGING" "$RESULT" --lab "$LAB"
+python3 loadouts/hawkeye/transcoder/bench/test_camera_native_campaign.py
+```
+
+The offline tests reject out-of-profile durations, changed firmware or module sources, failed or stale named timing, and a negative fitted timing corner. They also check that the generated permit binds the reviewed image, timing, firmware, and module.
