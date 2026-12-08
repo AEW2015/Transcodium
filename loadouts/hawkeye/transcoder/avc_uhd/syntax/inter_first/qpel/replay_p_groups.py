@@ -38,7 +38,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     fixture_arguments(parser)
     parser.add_argument("--memory-beats", action="store_true", help="use the aligned reference port and caches")
+    parser.add_argument("--selective-taps", action="store_true", help="fetch only the taps used by each phase")
     args = parser.parse_args()
+    if args.selective_taps and not args.memory_beats:
+        parser.error("--selective-taps requires --memory-beats")
     args.work.mkdir(mode=0o700)
     stock, inventory, oracle = checked_source(args)
     stimulus = args.work / "private-native-p-groups.txt"
@@ -63,9 +66,10 @@ def main():
     verilator = Path(shutil.which(args.verilator) or args.verilator).resolve(strict=True)
     environment = run_path(str(BASE.AVC.parents[1] / "tests/hevc-native-replay/replay.py"))["verilator_environment"]
     obj = args.work / "obj"
+    options = ["-GSELECTIVE_TAPS=1'b1"] if args.selective_taps else []
     with (args.work / "build.log").open("wb") as log:
         subprocess.run([verilator, "--cc", "--exe", "--build", "-j", "1", "-Wall", "--top-module", top,
-                        "--Mdir", obj, *files], env=environment(verilator),
+                        "--Mdir", obj, *options, *files], env=environment(verilator),
                        stdout=log, stderr=subprocess.STDOUT, check=True)
     trace = subprocess.check_output([obj / f"V{top}", args.reference, stimulus], text=True)
     groups = len(blocks) * 96
@@ -80,6 +84,7 @@ def main():
         raise ValueError("incomplete native P partition coverage")
     if args.memory_beats:
         receipt["scope"] = "Original Sony P prediction from cached, aligned 32-byte luma and chroma reference beats"
+        receipt["phase_selective_taps"] = args.selective_taps
         receipt["memory_read_replay"] = score_memory(trace, groups)
     else:
         count, actual, no_gap, stalled = map(int, trace.split())

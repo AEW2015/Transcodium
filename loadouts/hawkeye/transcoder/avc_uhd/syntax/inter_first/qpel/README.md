@@ -71,3 +71,5 @@ On the same 35 macroblocks, both memory schedules matched all **13,440** stock p
 python3 "$qt/replay_p_groups.py" "$FRESH_BEAT_WORK" "$FIXTURE" "$PREFIX" "$REFERENCE" "$PICTURE_ORACLE" \
   --ffmpeg "$FFMPEG" --verilator "$VERILATOR" --memory-beats
 ```
+
+The phase-selective variant omits rows and columns unused by the current H.264 interpolation phase. On the same native macroblocks, it matched all stock samples and reduced traffic from 2,219 to 2,047 aligned beats, a 7.8% reduction. The one-cycle and stalled runs completed in 7,560 and 12,213 cycles. Failure, retry and drained invalidation also passed. Use `--memory-beats --selective-taps` with the same command. [Phase-selective replay](qpel-p-reference-selective-replay.json)

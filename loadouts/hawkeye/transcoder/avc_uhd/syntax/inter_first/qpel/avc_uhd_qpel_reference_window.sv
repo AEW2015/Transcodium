@@ -5,7 +5,8 @@ module avc_uhd_qpel_reference_window #(
     parameter int HEIGHT = 2160,
     parameter int WINDOW_ROWS = 6, WINDOW_COLUMNS = 9,
     parameter int LEFT_HALO = 2, TOP_HALO = 2,
-    parameter int FRACTION_BITS = 2
+    parameter int FRACTION_BITS = 2,
+    parameter bit SELECTIVE_TAPS = 0
 ) (
     input  logic clk, reset,
     input  logic invalidate_valid,
@@ -37,6 +38,11 @@ module avc_uhd_qpel_reference_window #(
     typedef logic [11:0] coordinate_t;
     typedef logic [6:0] beat_x_t;
     typedef logic [ROW_BITS:0] slot_t;
+    typedef logic [$clog2(WINDOW_COLUMNS)-1:0] column_t;
+    typedef struct packed {
+        logic active;
+        column_t first, last;
+    } tap_extent_t;
     typedef struct packed {
         logic [REFERENCE_BITS-1:0] handle;
         coordinate_t y;
@@ -63,6 +69,29 @@ module avc_uhd_qpel_reference_window #(
         return {row, odd_beat};
     endfunction
 
+    function automatic tap_extent_t taps_in_row(input int row);
+        tap_extent_t extent;
+        extent = {1'b1, column_t'(0), column_t'(WINDOW_COLUMNS - 1)};
+        if (SELECTIVE_TAPS && WINDOW_ROWS == 2 && WINDOW_COLUMNS == 5 && FRACTION_BITS == 3 &&
+            LEFT_HALO == 0 && TOP_HALO == 0) begin
+            extent.active = row == 0 || saved_fraction_y != 0;
+            if (saved_fraction_x == 0) extent.last = column_t'(3);
+        end
+        if (SELECTIVE_TAPS && WINDOW_ROWS == 6 && WINDOW_COLUMNS == 9 && FRACTION_BITS == 2 &&
+            LEFT_HALO == 2 && TOP_HALO == 2) begin
+            if (saved_fraction_y == 0) extent.active = row == 2;
+            if (saved_fraction_x == 0) begin
+                extent.first = column_t'(2);
+                extent.last = column_t'(5);
+            end else if (saved_fraction_x[0] && saved_fraction_y[0] && row != 2 + int'(saved_fraction_y[1])) begin
+                // Odd/odd luma combines one horizontal row with four vertical columns.
+                extent.first = column_t'(2 + int'(saved_fraction_x[1]));
+                extent.last = column_t'(5 + int'(saved_fraction_x[1]));
+            end
+        end
+        return extent;
+    endfunction
+
     always_comb begin
         for (int column = 0; column < WINDOW_COLUMNS; ++column)
             window_x[column] = clamp_coordinate(int'(anchor_x) - LEFT_HALO + column, WIDTH);
@@ -74,22 +103,25 @@ module avc_uhd_qpel_reference_window #(
         for (int row = 0; row < WINDOW_ROWS; ++row) begin
             beat_tag_t left_tag, right_tag;
             slot_t left_slot, right_slot;
-            left_tag = {saved_handle, window_y[row], window_x[0][11:5]};
-            right_tag = {saved_handle, window_y[row], window_x[WINDOW_COLUMNS-1][11:5]};
+            tap_extent_t extent;
+            extent = taps_in_row(row);
+            left_tag = {saved_handle, window_y[row], window_x[extent.first][11:5]};
+            right_tag = {saved_handle, window_y[row], window_x[extent.last][11:5]};
             left_slot = slot(left_tag.y[ROW_BITS-1:0], left_tag.x[0]);
             right_slot = slot(right_tag.y[ROW_BITS-1:0], right_tag.x[0]);
-            if (!missing && (!valid[left_slot] || cache_tag[left_slot] != left_tag)) begin
+            if (extent.active && !missing && (!valid[left_slot] || cache_tag[left_slot] != left_tag)) begin
                 missing = 1;
                 missing_tag = left_tag;
             end
-            if (!missing && (!valid[right_slot] || cache_tag[right_slot] != right_tag)) begin
+            if (extent.active && !missing && (!valid[right_slot] || cache_tag[right_slot] != right_tag)) begin
                 missing = 1;
                 missing_tag = right_tag;
             end
             for (int column = 0; column < WINDOW_COLUMNS; ++column) begin
                 slot_t column_slot;
                 column_slot = (window_x[column][5] == left_tag.x[0]) ? left_slot : right_slot;
-                window[row][column] = cache_data[column_slot][8 * window_x[column][4:0] +: 8];
+                window[row][column] = extent.active && column >= int'(extent.first) && column <= int'(extent.last) ?
+                                      cache_data[column_slot][8 * window_x[column][4:0] +: 8] : 0;
             end
         end
     end
