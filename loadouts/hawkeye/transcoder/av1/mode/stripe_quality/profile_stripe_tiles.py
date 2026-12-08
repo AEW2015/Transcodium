@@ -75,7 +75,55 @@ def profiled_top(original, work, *, record_tile_length=False):
     return target
 
 
-def fast_binary_range_writer(source, work, *, skip_zero_shift=False):
+def merge_regular_interval_normalize(text):
+    text = checked_change(text, "    logic binary_token;\n", """    logic binary_token;
+    logic [39:0] low_plus_range, interval_low;
+    logic [16:0] next_interval;
+""")
+    text = checked_change(text, "    always_comb begin\n        byte_shift", """    assign next_interval = upper_scaled - lower_scaled;
+    assign interval_low = low_plus_range - 40'(upper_scaled);
+
+    always_comb begin
+        byte_shift""")
+    text = checked_change(text, "                state <= INTERVAL;\n", """                // Reorder the additions modulo 2^40 so the next stage needs
+                // one subtraction for low and a parallel subtraction for range.
+                low_plus_range <= low + 40'(rng);
+                state <= INTERVAL;
+""")
+    return checked_change(text, """            INTERVAL: begin
+                interval <= upper_scaled - lower_scaled;
+                low_increment <= 17'(rng) - upper_scaled;
+                state <= upper_scaled > 17'(rng) || lower_scaled >= upper_scaled ? FAILED : NORMALIZE;
+            end
+            NORMALIZE: if (interval[15]) begin
+                // This interval is already normalized. SHIFT would add zero
+                // to count and copy the same low/range values into SPILL.
+                low <= low + 40'(low_increment);
+                rng <= interval[15:0];
+                state <= SPILL;
+            end else begin
+                unshifted_low <= low + 40'(low_increment);
+                shift_amt <= leading_zeros(interval[15:0]);
+                state <= SHIFT;
+            end
+""", """            INTERVAL: begin
+                if (upper_scaled > 17'(rng) || lower_scaled >= upper_scaled) begin
+                    state <= FAILED;
+                end else if (next_interval[15]) begin
+                    low <= interval_low;
+                    rng <= next_interval[15:0];
+                    state <= SPILL;
+                end else begin
+                    interval <= next_interval;
+                    unshifted_low <= interval_low;
+                    shift_amt <= leading_zeros(next_interval[15:0]);
+                    state <= SHIFT;
+                end
+            end
+""")
+
+
+def fast_binary_range_writer(source, work, *, skip_zero_shift=False, merge_regular_normalize=False):
     text = source.read_text()
     text = checked_change(text, "    logic equiprobable;", "    logic binary_token;")
     text = checked_change(text, "    assign split_half =", """    assign binary_token = alphabet_size == 2 &&
@@ -110,6 +158,8 @@ def fast_binary_range_writer(source, work, *, skip_zero_shift=False):
                 state <= SPILL;
             end else begin
                 unshifted_low <= low + 40'(low_increment);""")
+    if merge_regular_normalize:
+        text = merge_regular_interval_normalize(text)
     target = work / source.name
     target.write_text(text)
     return target
@@ -123,10 +173,13 @@ def main():
     parser.add_argument("--ffmpeg", type=lambda value: Path(value).absolute(), required=True)
     parser.add_argument("--fast-binary", action="store_true", help="stage the equivalence candidate for binary intervals")
     parser.add_argument("--skip-zero-shift", action="store_true", help="also bypass the zero-shift regular normalization cycle")
+    parser.add_argument("--merge-regular-normalize", action="store_true", help="fold regular normalization into interval calculation")
     parser.add_argument("--probe-qindex", type=int, default=QINDEX, help="fixed qindex for the diagnostic RTL model")
     parser.add_argument("--luma-frequencies", type=int, default=20, help="retain a square of this width in each luma transform")
     parser.add_argument("--left-luma-frequencies", type=int, help="override the left tile's luma window")
     args = parser.parse_args()
+    if args.merge_regular_normalize:
+        args.fast_binary = args.skip_zero_shift = True
     if args.skip_zero_shift and not args.fast_binary:
         parser.error("--skip-zero-shift requires --fast-binary")
     if not 1 <= args.probe_qindex <= 255:
@@ -143,7 +196,8 @@ def main():
     work = args.output
     work.mkdir(mode=0o700)
     tool = Path(shutil.which(args.verilator) or args.verilator).absolute()
-    candidate = partial(fast_binary_range_writer, skip_zero_shift=args.skip_zero_shift) if args.fast_binary else None
+    candidate = partial(fast_binary_range_writer, skip_zero_shift=args.skip_zero_shift,
+                        merge_regular_normalize=args.merge_regular_normalize) if args.fast_binary else None
     record_tile_length = args.probe_qindex != QINDEX or args.luma_frequencies != 20 or left_luma != 20
     bench = partial(profiled_top, record_tile_length=record_tile_length)
     tile_capacity = PROBE_TILE_CAPACITIES[-1]
@@ -165,6 +219,8 @@ def main():
               "staged_range_writer_sha256": digest(work / "av1_tile_range_writer.sv") if candidate else None,
               "staged_source_sha256": {path.name: digest(path) for path in work.glob("*.sv")},
               "packet_capacity_bytes": LARGE_PACKET_CAPACITY, "tile_scratch_capacity_bytes": tile_capacity}
+    if args.merge_regular_normalize:
+        result["merge_regular_normalize"] = True
     if captured.returncode:
         if "AV1_RTL_FAULT " in log.read_text():
             result["fault"] = fault_evidence(log, args.nv12, encoded.stat().st_size, tile_capacity,

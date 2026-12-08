@@ -55,6 +55,10 @@ At q120 with symmetric 22×22 luma, 10×10 chroma and the combined writer, the f
 
 Qindex 118 with the same frequency windows and range writer scores **90.394 mean VMAF**, **90.368 nearest-rank p05**, **35.20/47.32/42.51 dB PSNR** for Y/Cb/Cr and **0.968830 mean SSIM** across six distinct pictures at **19.116 Mb/s**. Both decoders produced the same samples, the largest packet was 79,843 bytes and the worst stripe release was **4,143,639 cycles / 30.167 modeled fps**. The six pictures span 0.2002 seconds. The worst frame exceeds the 32 Hz cycle budget at 125 MHz. [q118 luma retention receipt](q104-luma-retention-result.json)
 
+Folding regular normalization into interval calculation removes a state visit for each regular token and preserves the range and carry arithmetic. On the same first detailed q118 picture, stripe release improved from **4,133,095 to 3,812,893 cycles**, or **32.784 modeled fps** at 125 MHz. The AV1 packet was still exactly **79,414 bytes**, both decoder hashes matched, and VMAF remained **90.410874**. The candidate also matched all 12 coded tile payloads in the frozen **3,013,255-symbol** libaom trace. The first picture has **93,357 cycles** of modeled margin at 32 Hz. Routed timing and sustained acceptance remain open. [Regular normalization result](q118-regular-interval-result.json)
+
+Across the same six distinct detailed pictures, every AV1 byte matched the previous q118 capture and both decoders agreed. Worst stripe service was **3,821,419 cycles / 32.710 modeled fps**, with **84,831 cycles** of margin at 32 Hz. The six pictures kept **90.394 mean VMAF / 90.368 nearest-rank p05**, **35.20/47.32/42.51 dB** PSNR for Y/Cb/Cr and **0.968830** mean SSIM. This is a 0.2002-second simulation. [Six-picture normalization result](q118-regular-interval-result.json)
+
 ```sh
 stripe=loadouts/hawkeye/transcoder/av1/mode/stripe_quality
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_CONTROL" \
@@ -63,6 +67,9 @@ python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_CANDIDATE" \
   --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --fast-binary
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_ZERO_SHIFT" \
   --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --fast-binary --skip-zero-shift
+python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$Q118_REGULAR" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --probe-qindex 118 --luma-frequencies 22 \
+  --merge-regular-normalize
 ```
 
 The first DDR stripe took 15,880 cycles to become available. The remaining 16 stripes were ready when requested. The continuous 71,427-byte Frame OBU drain took 83,331 cycles including stalls, or 1.99% of stripe service time. Between initial stripe availability and that drain the two tile paths consumed 4,081,223 cycles, including reads from resident stripes and synchronization at stripe boundaries. This interval alone exceeds the 3,906,250-cycle budget for the 32 Hz workload by 174,973 cycles. Changing from q120 to q132 on the same frame saved 164,578 cycles, with 154,761 of those cycles saved before Frame OBU drain. The timing receipt derives the drain from accepted bytes and the fixed output-ready pattern. The external read latency sum includes overlapping requests. [Wide-packet receipts](wide-q120-packet-result.json)
