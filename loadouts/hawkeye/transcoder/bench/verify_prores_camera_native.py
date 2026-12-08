@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from native_dma.slots.host.farm_duplex_capture import (BDF, INSPECT_PREFIXES, KERNEL_RELEASE,
                                                         classify_transport, transcript_outcome, transport_markers)
 from prepare_prores_camera_input import digest
-from prepare_prores_camera_native import FPS, FRAME_COUNT, SECONDS, require
+from prepare_prores_camera_native import FPS, require
 from verify_paced_trace import NS_PER_SECOND, score
 
 
@@ -64,7 +64,8 @@ def physical_identity(host, capture, capture_sha, image, timing, named_audit, mo
     lines, safe, passed = transport_markers(log)
     _, replay = passed[0]
     kernel = [line for line in lines[:safe[0][0]] if any(marker in line for marker in INSPECT_PREFIXES)]
-    require(transcript_outcome(kernel, BDF, capture.stat().st_size, SECONDS)[2],
+    seconds = host["duration_seconds"]
+    require(transcript_outcome(kernel, BDF, capture.stat().st_size, seconds)[2],
             "the farm kernel transcript lacks the expected exact capture and terminal fence")
     builds = re.findall(r"^\s*Build ID: ([a-f0-9]+)\s*$",
                         subprocess.check_output(["readelf", "-n", module], text=True, timeout=20), re.M)
@@ -72,7 +73,7 @@ def physical_identity(host, capture, capture_sha, image, timing, named_audit, mo
         "base_id": host["base_id"], "kernel_release": KERNEL_RELEASE, "sof_sha256": image_sha,
         "routed_timing_receipt_sha256": timing_sha, "routed_timing_pass": True, "module_sha256": module_sha,
         "module_build_id": builds[0], "firmware_sha256": host["sources"][Path(host["firmware"]).name],
-        "seconds": SECONDS, "bytes": capture.stat().st_size, "capture_sha256": capture_sha,
+        "seconds": seconds, "bytes": capture.stat().st_size, "capture_sha256": capture_sha,
     }.items()), "farm log does not bind the capture, fitted image, module and exact camera firmware")
     return {"physical_hardware": True, "transport": "pcie-dma", "routed_timing_pass": True,
             "restored": True, "image_sha256": image_sha, "timing_receipt_sha256": timing_sha,
@@ -83,26 +84,27 @@ def physical_identity(host, capture, capture_sha, image, timing, named_audit, mo
 
 def capture_rows(capture, host, frames, compact):
     group = len(frames)
+    frame_count = host["release_count"]
     group_bytes = sum(frame["output_bytes"] for frame in frames)
     header, row = (PCM_HEADER, PCM_ROW) if compact else (AV1_HEADER, AV1_ROW)
-    expected_bytes = header.size + FRAME_COUNT * row.size + group_bytes * (1 if compact else FRAME_COUNT // group)
+    expected_bytes = header.size + frame_count * row.size + group_bytes * (1 if compact else frame_count // group)
     require(capture.stat().st_size == expected_bytes, "capture byte count differs from the fixed replay")
     raw = memoryview(capture.read_bytes())
     if compact:
         magic, fps, count, pictures, persona, generation, start, drained, epoch, outstanding, fixture = header.unpack_from(raw)
         require((magic, fps, count, pictures, persona, generation, epoch, outstanding, fixture.hex()) ==
-                (b"HWPPCM01", FPS, FRAME_COUNT, group, 4, 1, 0, 0, host["manifest_sha256"]),
+                (b"HWPPCM01", FPS, frame_count, group, 4, 1, 0, 0, host["manifest_sha256"]),
                 "compact capture metadata differs from the fixed firmware and route")
     else:
         magic, count, pictures, start, drained = header.unpack_from(raw)
-        require((magic, count, pictures) == (b"HWPTR001", FRAME_COUNT, group), "AV1 capture metadata differs")
+        require((magic, count, pictures) == (b"HWPTR001", frame_count, group), "AV1 capture metadata differs")
     require(0 < start < drained, "invalid capture time range")
 
     cursor = header.size
-    retained_cursor = cursor + FRAME_COUNT * row.size
+    retained_cursor = cursor + frame_count * row.size
     retained, trace = [], []
     retired = [start, start]
-    for sequence in range(FRAME_COUNT):
+    for sequence in range(frame_count):
         index = sequence % group
         slot = sequence % len(retired)
         frame = frames[index]
@@ -186,8 +188,11 @@ def verify(staged, capture, output, ffmpeg, dec265, hardware):
     persona = fixture["persona_id"]
     compact = persona == 4
     group = fixture["group"]
-    require((persona, group) in ((1, 6), (4, 12)) and FRAME_COUNT % group == 0 and
-            len(fixture["frames"]) == group, "invalid route or frame grouping")
+    seconds = fixture["duration_seconds"]
+    expected_count = FPS * seconds
+    require((persona, group, seconds) in ((1, 6, 3), (4, 12, 3), (4, 60, 600)) and
+            host["release_count"] == fixture["release_count"] == expected_count and expected_count % group == 0 and
+            host["duration_seconds"] == seconds and len(fixture["frames"]) == group, "invalid route or frame grouping")
     frames = [{**frame, "keyframe": compact or index % 3 == 0}
               for index, frame in enumerate(fixture["frames"])]
     start, drained, observations, encoded, capture_sha = capture_rows(capture, host, frames, compact)
@@ -196,12 +201,13 @@ def verify(staged, capture, output, ffmpeg, dec265, hardware):
     header = {**identity, "scheduled_fps": FPS, "output_size": OUTPUT_SIZE, "persona_id": persona,
               "release_clock": "CLOCK_MONOTONIC", "start_ns": start, "drained_ns": drained,
               "outstanding_at_drain": 0}
-    report = score([header, *observations], {"persona_id": persona, "frames": frames}, FPS, SECONDS, 50_000_000, 2)
+    report = score([header, *observations], {"persona_id": persona, "frames": frames}, FPS, seconds, 50_000_000, 2)
     reference = fixture["stock_decoder_i420_sha256"]
     require(reference.keys() == ({"ffmpeg", "libde265"} if compact else {"libdav1d", "libaom-av1"}),
             "two independent stock decoders are required")
     observed = stock_decodes(encoded, output, persona, group, reference, ffmpeg, dec265)
-    report.update(identity, scope="three-second native camera smoke", persona_id=persona,
+    scope = "ten-minute native camera qualification" if seconds == 600 else "three-second native camera smoke"
+    report.update(identity, scope=scope, persona_id=persona,
                   capture_sha256=capture_sha, retained_group_sha256=sha256(encoded).hexdigest(),
                   native_fixture_sha256=digest(fixture_path), model_receipt_sha256=fixture["model_receipt_sha256"],
                   source_sha256=fixture["source_sha256"], source_time_base=fixture["source_time_base"],

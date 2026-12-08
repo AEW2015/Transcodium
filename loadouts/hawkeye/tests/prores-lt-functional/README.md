@@ -64,3 +64,10 @@ python3 "$tests/qualify_timing_candidate.py" p4 replay "$P4_CONTROL" "$P4_CANDID
 ```
 
 `P4_CONTROL` is the prepared baseline, and `P4_CANDIDATE` is the exact staged packed-reader timing candidate or a derived transport candidate. The model submits the 60 original packets once at 32 Hz with the board-top PCIe and DDR endpoints. Record the output as model evidence before the separate board run.
+
+The ten-minute P4 staging command uses the verified sixty-picture group for 19,200 releases. The native journal records every release, and its compact capture retains the first full group for independent decode. Build the generated driver for the farm kernel and bind its firmware and the timing-qualified image in the route's exact board grant. The capture verifier accepts this profile alongside the three-second smoke.
+
+```sh
+python3 "$bench/prepare_prores_camera_native.py" "$FIXTURE_60" \
+  "$P4_CANDIDATE/fit-project/preparation.json" "$MODEL_60/result.json" "$HOST_60" --seconds 600
+```
