@@ -12,6 +12,8 @@ The worst sampled frame required 9,833,236 simulation cycles for one wrapper to 
 
 The wrapper covers the tile datapath. A camera deployment still needs an on-FPGA source and reconstructed-border scheduler, two-tile frame assembly with sequence and temporal-delimiter bytes, a board fit and a hardware throughput measurement.
 
+The exact live tile passed standalone Arria 10 analysis and elaboration with zero errors and warnings. Stage it with `scan/prepare_arria10_fit.py --live-camera` and run `quartus_syn av1_dc_live_camera_tile --analysis_and_elaboration` in the staged project. [Arria 10 receipt](live-camera-tile-elaboration.json)
+
 ```sh
 python3 loadouts/hawkeye/transcoder/av1/mode/live/test_av1_dc_live_camera_tile.py \
   "$SCALER_NV12" "$CAMERA_REPLAY_DIRECTORY" "$LIVE_RUN" --frames 6 --verilator "$VERILATOR"

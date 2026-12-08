@@ -25,6 +25,9 @@ ENTROPY_SOURCES = (
 TILE_SOURCES = ("entropy/av1_coeff_cdf.sv", "entropy/av1_coeff_cdf_defaults.svh",
                 "entropy/av1_coeff_tile_writer.sv", "entropy/av1_dc_coeff_tile.sv")
 LIVE_SOURCES = ("entropy/neighbors/av1_coeff_neighbors.sv", "entropy/neighbors/av1_dc_live_coeff_tile.sv")
+CAMERA_SOURCES = ("entropy/av1_coeff_cdf.sv", "entropy/av1_coeff_cdf_defaults.svh", "mode/av1_dc_mode_intervals.sv",
+                  "mode/av1_dc_camera_tile_writer.sv")
+LIVE_CAMERA_SOURCES = ("entropy/neighbors/av1_coeff_neighbors.sv", "mode/live/av1_dc_live_camera_tile.sv")
 WRITER = "quartus/prores-hevc-1080p/pcm-rtl/av1_tile_range_writer.sv"
 COMMON_PORTS = (
     "rst", "border_valid", "border_ready", "top_border[*]", "left_border[*]", "top_available", "left_available",
@@ -47,6 +50,13 @@ TILE_PORTS = (
     "tile_finish_valid", "tile_finish_ready", "summary_valid", "summary_ready", "summary_nonzero", "summary_dc[*]",
     "out_valid", "out_ready", "out_byte[*]", "out_last", "tile_length[*]", "tile_error",
 )
+LIVE_CAMERA_PORTS = (
+    "rst", "tile_init_valid", "tile_init_ready", "tile_enable_update", "block_plane[*]", "block_x[*]", "block_y[*]",
+    "border_valid", "border_ready", "top_border[*]", "left_border[*]", "pixel_valid", "pixel_ready", "samples[*]",
+    "recon_valid", "recon_ready", "recon_x[*]", "recon_y[*]", "recon_pixels[*]", "recon_last", "summary_valid",
+    "summary_ready", "summary_nonzero", "summary_dc[*]", "out_valid", "out_ready", "out_byte[*]", "out_last",
+    "tile_length[*]", "tile_error",
+)
 SDC = """create_clock -name codec -period 8.000 [get_ports {clk}]
 set block_inputs [remove_from_collection [all_inputs] [get_ports {clk}]]
 set block_outputs [all_outputs]
@@ -65,8 +75,15 @@ def main():
     stage.add_argument("--entropy", action="store_true", help="include coefficient syntax scheduling after the scan")
     stage.add_argument("--tile", action="store_true", help="include both transform sizes and the adaptive coefficient tile writer")
     stage.add_argument("--live-tile", action="store_true", help="include live tile-local coefficient neighbor state")
+    stage.add_argument("--live-camera", action="store_true", help="stage the complete live q120 camera tile")
     args = parser.parse_args()
-    if args.tile or args.live_tile:
+    if args.live_camera:
+        if args.size:
+            parser.error("the camera tile already includes both transform sizes")
+        top = "av1_dc_live_camera_tile"
+        sources = SCAN_SOURCES + ENTROPY_SOURCES + CAMERA_SOURCES + LIVE_CAMERA_SOURCES + (WRITER,)
+        ports = LIVE_CAMERA_PORTS
+    elif args.tile or args.live_tile:
         if args.size:
             parser.error("the tile projects already include both transform sizes")
         top = "av1_dc_coeff_tile"
