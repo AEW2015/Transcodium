@@ -23,6 +23,7 @@ TOPS = {
     "i_cbp_qp": ("syntax/avc_cabac_i_cbp_qp.sv", None),
     "i_slice_scheduler": ("syntax/slice/avc_i_slice_macroblock_scheduler.sv", None),
     "i_first_mb_entropy": ("syntax/native_first/avc_i_first_mb_entropy.sv", None),
+    "i_pair_entropy": ("syntax/native_first/avc_i_first_mb_entropy.sv", ("MAX_MACROBLOCKS", 2)),
     "pb_mb_type": ("syntax/avc_cabac_pb_mb_type.sv", None),
     "pb_sub_mb_type": ("syntax/avc_cabac_sub_mb_type.sv", None),
     "poc": ("avc_uhd_poc_type0.sv", None),
@@ -54,18 +55,20 @@ TOPS = {
     "reconstruct8": ("avc_uhd_reconstruct_block.sv", ("SIZE", 8)),
 }
 INCLUDES = ("cabac/avc_cabac_context_420_table.svh", "cabac/avc_cabac_tables.svh")
+NATIVE_MB_DEPENDENCIES = (
+    "syntax/native_first/avc_cabac_residual_context.sv",
+    "cabac/avc_cabac_context_init.sv", "cabac/avc_cabac_context_rom.sv",
+    "cabac/avc_cabac_slice_feeder.sv", "cabac/avc_cabac_bin_decoder.sv",
+    "syntax/avc_cabac_i_mb_type.sv", "syntax/avc_cabac_i_pred.sv", "syntax/avc_cabac_i_cbp_qp.sv",
+    "residual/avc_cabac_i16_macroblock420.sv", "residual/avc_cabac_i8_macroblock420.sv",
+    "residual/avc_cabac_i16_luma_dc.sv", "residual/avc_cabac_i16_luma_ac.sv",
+    "residual/avc_cabac_i16_dc_map.sv", "residual/avc_cabac_i16_ac_map.sv",
+    "residual/avc_cabac_i16_dc_level.sv", "residual/avc_cabac_luma8_residual.sv",
+    "residual/avc_cabac_chroma420_residual.sv",
+)
 DEPENDENCIES = {
-    "i_first_mb_entropy": (
-        "syntax/native_first/avc_cabac_residual_context.sv",
-        "cabac/avc_cabac_context_init.sv", "cabac/avc_cabac_context_rom.sv",
-        "cabac/avc_cabac_slice_feeder.sv", "cabac/avc_cabac_bin_decoder.sv",
-        "syntax/avc_cabac_i_mb_type.sv", "syntax/avc_cabac_i_pred.sv", "syntax/avc_cabac_i_cbp_qp.sv",
-        "residual/avc_cabac_i16_macroblock420.sv", "residual/avc_cabac_i8_macroblock420.sv",
-        "residual/avc_cabac_i16_luma_dc.sv", "residual/avc_cabac_i16_luma_ac.sv",
-        "residual/avc_cabac_i16_dc_map.sv", "residual/avc_cabac_i16_ac_map.sv",
-        "residual/avc_cabac_i16_dc_level.sv", "residual/avc_cabac_luma8_residual.sv",
-        "residual/avc_cabac_chroma420_residual.sv",
-    ),
+    "i_first_mb_entropy": NATIVE_MB_DEPENDENCIES,
+    "i_pair_entropy": NATIVE_MB_DEPENDENCIES,
     "i16_ac_map": ("residual/avc_cabac_i16_dc_map.sv",),
     "i16_luma_dc": ("residual/avc_cabac_i16_dc_map.sv", "residual/avc_cabac_i16_dc_level.sv"),
     "i16_luma_ac": ("residual/avc_cabac_i16_ac_map.sv", "residual/avc_cabac_i16_dc_map.sv",
