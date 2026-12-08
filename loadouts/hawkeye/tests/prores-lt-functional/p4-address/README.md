@@ -161,6 +161,8 @@ The 45b9 codec setup miss was 0.489 ns through the reset, writer and cache ready
 
 The combined `97bf` board-top replay matched the `c4d2` HEVC capture, both decoded-plane hashes, and every release and completion timestamp. It delivered 12 outputs from six original Blackmagic pictures at **31.978 modeled fps**, with **38.846 ms** maximum latency and zero 50 ms misses. The matching three-second host bundle uses this runtime base for 96 releases. [12-output replay](worker-request-native-replay.json)
 
+The 60-picture `97bf` board-top run also matched `c4d2` at every release and completion timestamp. It delivered **32.006 modeled fps**, with **38.900 ms** maximum latency and zero 50 ms misses. The HEVC capture and both stock decoders matched the 60-picture oracle. The verified 600-second host source bundle binds the `97bf` base and uses the original firmware bytes for 19,200 releases. [60-picture replay](worker-request-sixty-native-replay.json) [Host preparation](../README.md#sixty-distinct-hevc-pictures)
+
 ```sh
 python3 "$tools/p4-address/stage_worker_request.py" compare "$READ_TOKEN_CANDIDATE/model-project" \
   "$WORKER_DIRECTED" --packet "$FIXTURE_60/frame-0.prores" --verilator "$VERILATOR"

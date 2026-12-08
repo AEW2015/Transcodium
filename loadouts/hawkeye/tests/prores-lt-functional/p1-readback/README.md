@@ -133,4 +133,27 @@ quartus_sta -t "$AUDIT_DIR/audit_placement.tcl" hawkeye_prores_av1_fit "$SEED3_P
 quartus_sta -t "$AUDIT_DIR/audit_placement.tcl" hawkeye_prores_av1_fit "$SEED2_PATHS"
 ```
 
+## RUN book prefix decode
+
+Seed 2 closed the EMIF PHY and PCIe setup paths at +0.292 ns and +0.016 ns and Bank A user setup at +0.077 ns. The remaining worst setup path was −0.101 ns in the 125 MHz ProRes decoder. Reservoir bits feed prefix and length calculation, a variable shift, full symbol reconstruction, and the next RUN book. The source candidate selects the next RUN book directly from the leading nine bits. A fixed-slice case preserves the original wrapped over-wide EXP2 token before the existing error check rejects it.
+
+The classification comparison covered 884,730 normally sized and 262,144 over-wide codewords across the six reachable RUN books. The streamed RTL comparison used 145 valid and malformed inputs, with 555 matching coefficients and 2,961 matching interface cycles. The candidate retains the seed-2 placement settings and adds no cycle to the decode. [Seed-2 routed timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-calibration-seed2-fit.json) [RUN comparison](run-prefix-comparison.json)
+
+The `b665` board-top model matched the six original Blackmagic AV1 outputs, both independent decoder hashes, and every release and completion timestamp from the calibration design. It delivered **31.986 modeled fps**, with **29.001 ms** maximum latency and zero 50 ms misses. The candidate is ready for the routed timing checks. [Candidate replay](run-prefix-native-replay.json)
+
+```sh
+python3 "$tools/p1-readback/stage_run_prefix.py" compare "$SEED2_CANDIDATE/model-project" \
+  "$RUN_PREFIX_DIRECTED" --verilator "$VERILATOR"
+python3 "$tools/p1-readback/stage_run_prefix.py" stage "$SEED2_CANDIDATE" "$RUN_PREFIX_CANDIDATE"
+python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$RUN_PREFIX_CANDIDATE/model-project" \
+  "$ORACLE" "$ORACLE" "$RUN_PREFIX_CANDIDATE/board-top-replay" --jobs 1 --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+Run the focused TimeQuest audit from the seed-2 control and RUN candidate fit directories with separate outputs. It binds worker 0 and worker 1 separately and records the worst reservoir-to-RUN-codebook setup and hold path at each of the four corners, including endpoints, slack, data delay, and logic depth. Compare it alongside the standard routed and named timing verdicts.
+
+```sh
+quartus_sta -t "$AUDIT_DIR/audit_run_prefix.tcl" hawkeye_prores_av1_fit "$SEED2_RUN_PATHS"
+quartus_sta -t "$AUDIT_DIR/audit_run_prefix.tcl" hawkeye_prores_av1_fit "$CANDIDATE_RUN_PATHS"
+```
+
 Seed 2 passed the two original setup paths at +0.292 ns for the EMIF PHY reset and +0.741 ns for the direct `rx_sample[102]` capture. The global PCIe HIP clock passed at +0.016 ns, Bank A user setup passed at +0.077 ns and the complete named audit passed. The only remaining violating clock is 125 MHz codec setup, with −0.101 ns from the ProRes entropy reservoir to the RUN codebook. [Seed-2 timing receipt](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-calibration-seed2-fit.json)
