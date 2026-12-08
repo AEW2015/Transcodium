@@ -21,6 +21,7 @@ TOPS = {
     "i_mb_type": ("syntax/avc_cabac_i_mb_type.sv", None),
     "i_pred": ("syntax/avc_cabac_i_pred.sv", None),
     "i_cbp_qp": ("syntax/avc_cabac_i_cbp_qp.sv", None),
+    "i_slice_scheduler": ("syntax/slice/avc_i_slice_macroblock_scheduler.sv", None),
     "pb_mb_type": ("syntax/avc_cabac_pb_mb_type.sv", None),
     "pb_sub_mb_type": ("syntax/avc_cabac_sub_mb_type.sv", None),
     "poc": ("avc_uhd_poc_type0.sv", None),
