@@ -81,7 +81,7 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/test_i16_first_luma.py \
   "$VERIFIED_AC/normalized-levels.json" "$FFMPEG_HEADER_TRACE" --ffmpeg "$FFMPEG"
 ```
 
-The next joined checkpoint is a complete original I picture with exact Y, Cb and Cr samples. It needs remaining intra residual categories, neighbor and block scheduling, and picture assembly. The subsequent P and B checkpoint adds reference indices, motion vectors, interpolation and reconstructed pictures in display order.
+The first complete original UHD I picture matched all 12,441,600 stock Y, Cb and Cr bytes using one live RTL instance for all eight original slices. The stalled replay took 121,215,792 model cycles. The P and B checkpoint adds reference indices, motion vectors, interpolation, pixel reconstruction and display ordering. [Complete native I-picture replay](syntax/native_picture/sony-native-i-picture.json)
 
 ## Quartus component elaboration
 
