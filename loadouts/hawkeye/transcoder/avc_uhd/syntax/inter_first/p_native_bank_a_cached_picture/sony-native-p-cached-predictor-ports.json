@@ -1,0 +1,31 @@
+{
+  "schema": "hawkeye-p-native-cached-predictor-ports-v1",
+  "result": "PASS",
+  "checked": [
+    "reuse same generation",
+    "reject stale generation",
+    "reload same address after generation change",
+    "defer new generation until active prediction retires",
+    "drain reads after Bank A error",
+    "retry successfully after a failed read"
+  ],
+  "exact_prediction_samples": 1536,
+  "physical_reads_accepted": 107,
+  "physical_reads_retired": 107,
+  "max_outstanding_reads": 4,
+  "reference_transition_stall_cycles": 775,
+  "stalled_bank_command_cycles": 30,
+  "bank_return_delay_cycles": 1903,
+  "other_reads_pending_on_error": 3,
+  "source_sha256": {
+    "avc_uhd_inter_p_group_requests.sv": "14ddfae29916da630cbcfed951ddafb55ddab9ae1ec55fc9363a6437c56626af",
+    "avc_uhd_qpel_luma4.sv": "8e2be0324fc331cb1b4570beb5355562b2c5e04b82797961ec50569e5a587c57",
+    "avc_uhd_qpel_chroma4.sv": "1ebd03d5e4f47c79194e4012f8f13d86b6082240d0356747aa263b4c6696baa0",
+    "avc_uhd_inter_p_packed_predict.sv": "249151f8715c27300b2947240279f087aa2a6c7aab3e79db5cc086185166390a",
+    "avc_uhd_qpel_reference_window.sv": "0f3a4b3d053de75e96d4dd654aee86d3f847083d2716dc64deb7fcb9fc9a75db",
+    "avc_bank_a_reference_cache.sv": "3d361805261741db8c8e38e022ab5f99ba88fa8f4f18ca2632916646d289dd49",
+    "avc_p_packed_cached_predictor.sv": "20e819e92a12190c7a908026a85c8407aa4aade0f73f7ceebf903d032e015f95",
+    "cached_predictor_tb.cpp": "11173028f56db99ab45137071092fad10d50f89dd092df96fc9f5c4a958f6325",
+    "test_cached_predictor_ports.py": "8db2d4631acb46d8a8c88792aa0b02b3bfe4622fb166aa400284a98f29299bb4"
+  }
+}

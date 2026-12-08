@@ -2,7 +2,8 @@
 // Chunks 0..3 carry 8x8 Y blocks. Chunks 4..7 and 8..11 carry 4x4 Cb and Cr blocks.
 module avc_uhd_i420_store #(
     parameter int WIDTH = 3840, HEIGHT = 2160,
-    parameter int HANDLE_BITS = 16
+    parameter int HANDLE_BITS = 16,
+    parameter int FIRST_MB_ROW = 0, MB_ROW_COUNT = HEIGHT / 16
 ) (
     input logic clk, reset, start_valid,
     output logic start_ready,
@@ -61,6 +62,8 @@ module avc_uhd_i420_store #(
     initial begin
         if (WIDTH < 64 || WIDTH % 64 != 0 || HEIGHT < 32 || HEIGHT % 16 != 0)
             $fatal(1, "I420 band store requires whole aligned macroblock rows");
+        if (FIRST_MB_ROW < 0 || MB_ROW_COUNT < 1 || FIRST_MB_ROW + MB_ROW_COUNT > MB_ROWS)
+            $fatal(1, "I420 band store requires a valid macroblock row range");
     end
 
     assign start_ready = !reset && state == IDLE;
@@ -136,9 +139,9 @@ module avc_uhd_i420_store #(
 
             case (state)
                 IDLE: if (start_valid) begin
-                    y_base <= surface_base;
-                    cb_base <= surface_base + 33'(Y_BYTES);
-                    cr_base <= surface_base + 33'(Y_BYTES + C_BYTES);
+                    y_base <= surface_base + 33'(FIRST_MB_ROW * 16 * WIDTH);
+                    cb_base <= surface_base + 33'(Y_BYTES + FIRST_MB_ROW * 4 * WIDTH);
+                    cr_base <= surface_base + 33'(Y_BYTES + C_BYTES + FIRST_MB_ROW * 4 * WIDTH);
                     done_base <= surface_base;
                     done_handle <= surface_handle;
                     {band_row, mb_col, expected_chunk} <= '0;
@@ -182,7 +185,7 @@ module avc_uhd_i420_store #(
                     end
                 end
                 WRITE_BAND: if (!sending && pending_b == 0 && (all_offered || done_error)) begin
-                    if (done_error || band_row == row_t'(MB_ROWS - 1)) state <= REPORT;
+                    if (done_error || band_row == row_t'(MB_ROW_COUNT - 1)) state <= REPORT;
                     else begin
                         band_row <= band_row + 1'b1;
                         y_base <= y_base + 33'(16 * WIDTH);

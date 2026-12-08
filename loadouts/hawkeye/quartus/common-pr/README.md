@@ -214,9 +214,12 @@ SG writes, TX stalls, and offline and link-loss behavior.
 [R4 routed evidence](../../../../benchmarks/hawkeye/pr-common-v20-r4-fit.json)
 [R5 donor evidence](v20-r5/donor-ledger.json)
 
-R5 requires a new fit and its own static export. Check actual postroute
-capture pins and every alias, including RX145, whose donor measurements
-changed with the packed endpoint pin.
+R5 assembled and exported the static region at 42,713 ALMs, 154 M20Ks, and
+66 DSPs. The 37 request paths, three status paths, and four updated PCIe
+capture groups passed their named audits. Five other PCIe capture paths
+or aliases missed setup by up to 0.142 ns. The Bank A verification path
+missed by 0.043 ns. The static export is timing-unqualified.
+[R5 routed evidence](../../../../benchmarks/hawkeye/pr-common-v20-r5-fit.json)
 
 ```sh
 python3 prepare.py v20-r5 "$ASSETS" "$V20_R5_BUILD"
