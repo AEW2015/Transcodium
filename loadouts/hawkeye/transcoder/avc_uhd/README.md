@@ -93,6 +93,12 @@ Sony B macroblocks 0 and 1 in AU 1 also reconstruct from one uninterrupted nativ
 
 The third Sony P macroblock in AU 3 has two 8×16 partitions with different quarter-pel luma phases. The joined RTL replay reconstructs all three original P macroblocks from one uninterrupted CABAC window and matches all 1,152 reconstructed samples against unmodified FFmpeg under both stall schedules. [Native P split reconstruction](syntax/inter_first/qpel/README.md)
 
+The mixed-partition P worker reconstructs the first 210 consecutive macroblocks of that original row, covering 16×16, 8×16 and 16×8. Both stall schedules match 80,640 reconstructed samples against unmodified FFmpeg. The row inventory identifies the sole P_8x8 at macroblock 210 and the 29 rectangular macroblocks that follow it. [First-row inventory and replay](syntax/inter_first/row/README.md)
+
+The four-partition P_8x8 path now completes all 240 original macroblocks in the first AU 3 row and matches all 92,160 reconstructed samples against unmodified FFmpeg under both stall schedules. The second row shares the same source slice and introduces top-neighbor state and its first P_Skip at macroblock address 277. [Complete first-row replay and next-row requirements](syntax/inter_first/full_row/README.md)
+
+The raster neighbor store extends the same original AU 3 slice through both first rows and 480 macroblocks. Both stall schedules match all 184,320 reconstructed samples. The first P_Skip uses the inferred L0 motion vector (−6, +10) in quarter-luma units and reconstructs 384 predictor-only samples. [Native two-row reconstruction](syntax/inter_first/raster/README.md)
+
 ## Quartus component elaboration
 
 Stage the standalone components for the HawkEye device in a fresh `PROJECTS` directory. Run these commands in a licensed Quartus 26.3 environment. The projects exercise the subblocks and both supported transform sizes independently. The routed decoder and board replay remain separate acceptance runs. [Elaboration receipt](../../../../benchmarks/hawkeye/sony-avc-uhd-component-elaboration.json)
