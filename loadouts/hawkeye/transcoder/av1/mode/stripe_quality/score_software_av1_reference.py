@@ -6,6 +6,7 @@ from fractions import Fraction
 import json
 from pathlib import Path
 import re
+from shutil import copyfile
 import subprocess
 from types import SimpleNamespace
 
@@ -13,7 +14,31 @@ from run_stripe_quality import software_comparison_capture
 from score_captured_stripe import FRAME_BYTES, decoded_digest, digest, score
 
 
-def run(reference, model_path, output, ffmpeg):
+def archived_first_attempt(archive, encoded_sha, model, ffmpeg, output):
+    receipt = json.loads(archive.read_text())
+    encoded = archive.parent / "encode/libaom-0.obu"
+    if (any(receipt[key] != model[key] for key in ("source_sha256", "fps", "gop", "distinct_source_pictures"))
+            or receipt["ffmpeg_sha256"] != digest(ffmpeg) or digest(encoded) != encoded_sha):
+        raise ValueError("the archived first attempt does not match the pinned input or software stream")
+    duration = Fraction(model["distinct_source_pictures"]) / Fraction(model["fps"])
+    observed = float(encoded.stat().st_size * 8 / duration)
+    target = model["achieved_elementary_bits_per_second"]
+    error = (observed - target) / target
+    if abs(error) > 0.03:
+        raise ValueError("the archived first attempt differs from the requested comparison rate by more than 3%")
+    work = output / "encode"
+    work.mkdir(mode=0o700)
+    target_path = work / encoded.name
+    copyfile(encoded, target_path)
+    comparison = {"encoder_options": receipt["encoder_options"],
+                  "requested_bits_per_second": round(receipt["rtl_elementary_bits_per_second"]),
+                  "delivered_bits_per_second": observed, "relative_bitrate_error": error,
+                  "within_three_percent": True, "encoded_sha256": encoded_sha,
+                  "archive_receipt_sha256": digest(archive), "archive_encode_attempt": 0}
+    return target_path, comparison
+
+
+def run(reference, model_path, output, ffmpeg, *, archive=None, archived_sha=None):
     model = json.loads(model_path.read_text())
     pictures = model["retired_frames"]
     fps = Fraction(model["fps"])
@@ -26,7 +51,10 @@ def run(reference, model_path, output, ffmpeg):
 
     output.mkdir(mode=0o700)
     args = SimpleNamespace(ffmpeg=ffmpeg, frames=pictures, fps=fps)
-    encoded, comparison = software_comparison_capture(args, reference, model_rate, output / "encode", threads=1)
+    if archive is None:
+        encoded, comparison = software_comparison_capture(args, reference, model_rate, output / "encode", threads=1)
+    else:
+        encoded, comparison = archived_first_attempt(archive, archived_sha, model, ffmpeg, output)
 
     select = [ffmpeg, "-nostdin", "-hide_banner", "-v", "info", "-xerror", "-threads", "1", "-f", "obu",
               "-c:v", "libdav1d", "-i", encoded, "-vf", "showinfo", "-f", "null", "-"]
@@ -58,5 +86,11 @@ if __name__ == "__main__":
     for name in ("reference", "model_receipt", "output"):
         parser.add_argument(name, type=lambda value: Path(value).resolve())
     parser.add_argument("--ffmpeg", type=lambda value: Path(value).absolute(), required=True)
+    parser.add_argument("--archive-first-attempt", type=lambda value: Path(value).resolve(),
+                        help="receipt from a prior comparison with its original encode/libaom-0.obu")
+    parser.add_argument("--archived-obu-sha256")
     args = parser.parse_args()
-    run(args.reference, args.model_receipt, args.output, args.ffmpeg)
+    if bool(args.archive_first_attempt) != bool(args.archived_obu_sha256):
+        parser.error("provide both the archive receipt and original AV1 packet digest")
+    run(args.reference, args.model_receipt, args.output, args.ffmpeg,
+        archive=args.archive_first_attempt, archived_sha=args.archived_obu_sha256)

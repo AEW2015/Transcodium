@@ -38,3 +38,17 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/surface/replay_i420_presentation.py 
   "$AU0_RTL_I420" "$AU1_RTL_I420" "$AU2_RTL_I420" "$AU2_PROOF" "$FRESH_OUTPUT" \
   --au0-rtl-proof "$AU0_PROOF" --verilator "$VERILATOR"
 ```
+
+The joined eight-writer pipeline passes completed surfaces to the display queue
+and scaler only after every slice write response drains. It blocks out-of-window
+pictures and duplicate live slots while accepting the next available slot. The
+three native opening rasters reproduced all 9,331,200 1080p samples in display
+order with the original timestamps. A middle-surface write error produced an
+ordered failure with zero scaler reads for that slot. The same-instance retry
+retired the last two pictures 2,138,903 modeled cycles apart at 125 MHz.
+[Joined replay receipt](sony-i420-slice-pipeline.json)
+
+```sh
+python3 loadouts/hawkeye/transcoder/avc_uhd/surface/replay_i420_slice_pipeline.py \
+  "$AU0_RTL_I420" "$AU1_RTL_I420" "$AU2_RTL_I420" "$FRESH_OUTPUT" --verilator "$VERILATOR"
+```

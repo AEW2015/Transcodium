@@ -77,6 +77,15 @@ All candidates stayed within 3,906,250 modeled stripe cycles on these windows. A
 
 The selected q117 profile retired **300 distinct pictures in 10.010 seconds** at **19.748 Mb/s** with identical stock decoder output. Its **89.979906 mean VMAF** falls **0.020094** below the required mean. It scored **89.015703 p05**, **35.735/47.442/42.748 dB** pooled PSNR for Y/Cb/Cr and **0.968626** mean SSIM. Worst stripe service was **3,880,285 cycles / 32.214 modeled fps** at 125 MHz, within 32 Hz, with an **83,524-byte** maximum packet and **58,377/26,408 bytes** of peak left/right tile scratch. [Full q117 replay receipt](held-out-q117-luma23-300-result.json)
 
+The archived first libaom attempt from the q120 reference run delivers **19.198 Mb/s** on the same 300 mixer surfaces, **2.786%** below the q117 capture. Both stock decoders agreed on all 300 all-intra pictures. The software stream scored **96.849 mean VMAF / 96.753 p05**, **53.378/55.015/55.314 dB** pooled PSNR for Y/Cb/Cr and **0.998402** mean SSIM. [Rate-matched q117 software comparison](held-out-q117-luma23-software-result.json)
+
+```sh
+python3 "$stripe/score_software_av1_reference.py" "$SCALER_NV12" \
+  "$stripe/held-out-q117-luma23-300-result.json" "$Q117_SOFTWARE" \
+  --ffmpeg "$FFMPEG" --archive-first-attempt "$Q120_SOFTWARE/result.json" \
+  --archived-obu-sha256 d96ec9c1b1f745275e2d91ccf280ec1ba8dd22a3cd4f002024f39e44d53d3a5c
+```
+
 ```sh
 stripe=loadouts/hawkeye/transcoder/av1/mode/stripe_quality
 python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_CONTROL" \
