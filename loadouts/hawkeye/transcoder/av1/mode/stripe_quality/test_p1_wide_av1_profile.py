@@ -3,6 +3,7 @@
 
 import argparse
 import json
+from os import devnull
 from pathlib import Path
 import re
 from runpy import run_path
@@ -10,7 +11,7 @@ import shutil
 import subprocess
 
 from replay_wide_av1_transport import CAPACITY, HAWKEYE, P1_BASE, digest, replace
-from stage_p1_wide_av1 import HOST_PROFILE, PROFILE_DIR, PROGRESSIVE_PARENT, PROGRESSIVE_WIDE_CAPS, WIDE_CAPS
+from stage_p1_wide_av1 import FIRMWARE, HOST_PROFILE, PROFILE_DIR, PROGRESSIVE_PARENT, PROGRESSIVE_WIDE_CAPS, WIDE_CAPS
 
 
 TRANSCODER = HAWKEYE / "transcoder"
@@ -77,6 +78,25 @@ int main(void) {
             "wrong_capacity_capability": "rejected", "other_wide_variant": "rejected", "directed_test_sha256": digest(source)}
 
 
+def check_scheduler(module, work):
+    mock = TRANSCODER / "bench/native_dma/slots/host/hawkeye_paced_two_slot_test.c"
+    staged_mock = work / mock.name
+    staged_mock.write_bytes(mock.read_bytes())
+    binary = work / "paced-two-slot-test"
+    scheduler = module / "hawkeye_paced_two_slot.c"
+    subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "-Werror", "-I", module, staged_mock, scheduler, "-o", binary], check=True)
+    base = [binary, module / FIRMWARE, devnull]
+    positive = subprocess.check_output([*base, "--all-keyframes"], text=True)
+    if not positive.startswith("pictures=19200 ") or "all blocked unsafe ACK/release" not in positive:
+        raise ValueError(positive)
+    negative = subprocess.run(base, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if not negative.returncode or "!hk_scheduler_init(&state, config)" not in negative.stdout:
+        raise ValueError("the staged all-intra scheduler accepted the old keyframe cadence")
+    return {"simulated_all_intra_pictures": 19200, "old_keyframe_cadence_rejected": True,
+            "mock_source_sha256": digest(mock), "scheduler_source_sha256": digest(scheduler),
+            "mock_output": positive.splitlines()}
+
+
 def check_gate(tool, env, deck, capacity, work):
     top = "frame_gate_two_slots_tb"
     original = (TRANSCODER / f"{top}.sv").read_text()
@@ -119,6 +139,8 @@ def main():
     legacy_deck = args.old_profile / "model-project"
     wide_deck = args.wide_profile / "model-project"
     manifest = json.loads((args.wide_profile / "profile.json").read_text())
+    if manifest["linux_profile"].get("keyframe_policy") != "all-intra":
+        raise ValueError("the wide profile must declare the all-intra scheduler contract")
     wide_base = manifest["base_id"]
     parent = manifest["source_identity"]["parent"]
     wide_caps = {P1_BASE: WIDE_CAPS, PROGRESSIVE_PARENT: PROGRESSIVE_WIDE_CAPS}[parent]
@@ -130,10 +152,12 @@ def main():
         raise ValueError("the C2H capability readback differs from the matched driver constants")
     tool = Path(shutil.which(args.verilator) or args.verilator).absolute()
     env = run_path(str(HAWKEYE / "tests/hevc-native-replay/replay.py"))["verilator_environment"](tool)
+    module = args.wide_profile.resolve() / "linux-module"
     result = {"scope": "Three-second P1 wide profile compatibility and directed frame gate checks",
               "physical_hardware": False, "legacy_base_id": P1_BASE,
               "wide_base_id": wide_base,
-              "host_compatibility": check_host(args.wide_profile / "linux-module" / HOST, work, wide_caps), "gates": {}}
+              "host_compatibility": check_host(module / HOST, work, wide_caps),
+              "scheduler_mock": check_scheduler(module, work), "gates": {}}
     for name, profile, cap in (("legacy", args.old_profile, LEGACY_CAPACITY), ("wide", args.wide_profile, CAPACITY)):
         directory = work / name
         directory.mkdir()

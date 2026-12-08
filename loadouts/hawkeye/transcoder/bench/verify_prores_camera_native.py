@@ -11,6 +11,7 @@ from struct import Struct
 import subprocess
 from tempfile import TemporaryDirectory
 
+from camera_native_farm import WIDE_AV1_PROFILE
 from native_dma.slots.host.farm_duplex_capture import (BDF, INSPECT_PREFIXES, KERNEL_RELEASE,
                                                         classify_transport, transcript_outcome, transport_markers)
 from prepare_prores_camera_input import digest
@@ -193,7 +194,8 @@ def verify(staged, capture, output, ffmpeg, dec265, hardware):
     require((persona, group, seconds) in ((1, 6, 3), (4, 12, 3), (4, 60, 600)) and
             host["release_count"] == fixture["release_count"] == expected_count and expected_count % group == 0 and
             host["duration_seconds"] == seconds and len(fixture["frames"]) == group, "invalid route or frame grouping")
-    frames = [{**frame, "keyframe": compact or index % 3 == 0}
+    all_keyframes = compact or fixture.get("profile_variant") == WIDE_AV1_PROFILE
+    frames = [{**frame, "keyframe": all_keyframes or index % 3 == 0}
               for index, frame in enumerate(fixture["frames"])]
     start, drained, observations, encoded, capture_sha = capture_rows(capture, host, frames, compact)
     identity = (physical_identity(host, capture, capture_sha, *hardware) if hardware else

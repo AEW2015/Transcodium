@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from camera_native_campaign import checked_host, checked_module, digest, profile_for, reviewed_timing, write
+from camera_native_campaign import checked_host, checked_module, digest, profile_for, reviewed_timing, stage_replay, write
 import camera_native_farm as farm
 
 
@@ -102,6 +102,45 @@ class CameraCampaignTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "staged host file differs"):
             checked_host(self.sources)
 
+    def test_wide_av1_uses_its_own_command_and_all_keyframes(self):
+        fixture = self.root / "wide-fixture"
+        fixture.mkdir()
+        frames = []
+        payload = bytearray(Struct("<8s12I").pack(b"HWPFX001", *([1] * 6), *([2] * 6)))
+        for index in range(6):
+            packet, output = bytes((index,)), bytes((index, 6))
+            (fixture / f"frame-{index}.prores").write_bytes(packet)
+            (fixture / f"frame-{index}.obu").write_bytes(output)
+            payload.extend(packet + output)
+            frames.append({**self.host["frames"][index], "original_index": index,
+                           "output_sha256": sha256(output).hexdigest(), "random_access": 1, "keyframe": 1})
+        manifest = fixture / "manifest.json"
+        write(manifest, {"persona_id": 1, "frames": frames})
+        firmware = self.sources / farm.WIDE_AV1_FIRMWARE
+        firmware.write_bytes(payload)
+        native = self.sources / "native-fixture.json"
+        host = {"base_id": self.base_id, "persona_id": 1, "group": 6, "duration_seconds": 3,
+                "release_count": 96, "release_fps": 32, "firmware": f"hawkeye/{firmware.name}",
+                "profile_variant": farm.WIDE_AV1_PROFILE, "c2h_capabilities": farm.WIDE_AV1_CAPABILITIES,
+                "keyframe_policy": "all-intra",
+                "minimum_configured_read_request_bytes": 256, "fixture_manifest_sha256": digest(manifest),
+                "capture_sha256": sha256(b"".join(bytes((index, 6)) for index in range(6))).hexdigest(),
+                "frames": frames}
+        native.write_text(json.dumps(host))
+        host["manifest_sha256"] = digest(native)
+        host["sources"] = {name: digest(self.sources / name) for name in (
+            "Makefile", "hawkeye_native_diag.c", "native-fixture.json", firmware.name)}
+        self.host_file.write_text(json.dumps(host))
+        checked, staged_firmware, limit = checked_host(self.sources)
+        profile = profile_for(self.sources, checked, staged_firmware, limit, self.build)
+        self.assertEqual((profile.suffix, profile.seconds), ("hawkeye-blackmagic-lt-p1-wide", (3,)))
+        self.assertIn(f"hawkeye/{firmware.name}", farm.host_wrapper(profile, digest(firmware)))
+        stage_replay(fixture, self.root / "staging", checked)
+        self.assertEqual(json.loads((self.root / "staging/replay/manifest.json").read_text())["frames"], frames)
+        self.host_file.write_text(json.dumps({**checked, "c2h_capabilities": "0x00000001"}))
+        with self.assertRaisesRegex(ValueError, "invalid fixed camera profile"):
+            checked_host(self.sources)
+
     def test_named_timing_and_stale_global_audit_fail(self):
         self.named_path.write_text(json.dumps({**self.named_audit, "named_timing_pass": False}))
         with self.assertRaisesRegex(ValueError, "image must pass"):
@@ -121,6 +160,7 @@ class CameraCampaignTest(unittest.TestCase):
         self.assertEqual(build["module_sha256"], digest(self.module))
         self.assertEqual(build["routed_timing_receipt_sha256"], digest(timing))
         self.assertEqual(build["sof_sha256"], digest(self.image))
+        self.assertEqual(build["minimum_configured_read_request_bytes"], 256)
         self.summary.write_text(self.summary.read_text() + "Type  : Setup 'slow'\nSlack : -0.012\n")
         timing.write_text(json.dumps({**reviewed, "sta_summary_sha256": digest(self.summary)}))
         with self.assertRaisesRegex(ValueError, "fails routed Setup"):

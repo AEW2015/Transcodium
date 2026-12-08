@@ -33,6 +33,22 @@ With a 131,072-byte complete packet limit and 65,534-byte tile scratch, the q120
 
 At q104 the same first picture fits the wide slot at **80,763 bytes** and the independent decoders still agree. The equivalent playback rate is **19.364 Mb/s**, VMAF is **89.098** and standalone stripe service is **4,387,792 cycles**, or **28.49 modeled fps**. The exploratory probe costs 9,321 bytes and 207,356 cycles to gain 0.949 VMAF on this picture. [Wide-packet and q104 probe receipts](wide-q120-packet-result.json)
 
+The q104 control's left tile took 4,293,583 cycles to buffer. It spent 1,676,966 cycles with a symbol waiting at the range writer, 1,658,864 with a coefficient interval waiting for that writer and 78,742 waiting for an unaccepted resident pixel request. The right tile buffered first despite 869,817 resident request-wait cycles. The counters overlap across stages. [Tile occupancy and candidate receipt](q104-tile-throughput.json)
+
+Registering the equiprobable binary interval at token admission lets those tokens skip the separate SCALE state. The candidate removes all 114,810 such cycles on the left tile and cuts stripe release by **117,440 cycles (2.68%)** to **4,270,352 cycles** or **29.27 fps** at 125 MHz. It reproduces every byte of the q104 packet and every decoded sample. The same staged writer also matches the existing instrumented libaom trace across 12 tiles and 3,013,255 symbols, reducing the summed range writer cycles from 14,804,308 to 14,227,026. This experiment measures cycle count in simulation. [Tile occupancy and candidate receipt](q104-tile-throughput.json)
+
+A second candidate skips the SHIFT state when a regular interval is already normalized. It commits the same low and range values and leaves the bit count intact before byte spills or carry repair. It removes 161,380 SHIFT cycles on the left and 101,078 on the right. With both changes, q104 retires in **4,126,504 stripe cycles**, or **30.29 modeled fps**. It reproduces the identical 80,763-byte AV1 packet, both decoder digests and the pinned 12-tile libaom trace. The 32 Hz workload still needs another 220,254 cycles per picture of margin at 125 MHz. [Combined range writer comparison](q104-tile-throughput.json)
+
+```sh
+stripe=loadouts/hawkeye/transcoder/av1/mode/stripe_quality
+python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_CONTROL" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_CANDIDATE" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --fast-binary
+python3 "$stripe/profile_stripe_tiles.py" "$SCALER_NV12" "$TILE_ZERO_SHIFT" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --fast-binary --skip-zero-shift
+```
+
 The first DDR stripe took 15,880 cycles to become available. The remaining 16 stripes were ready when requested. The continuous 71,427-byte Frame OBU drain took 83,331 cycles including stalls, or 1.99% of stripe service time. Between initial stripe availability and that drain the two tile paths consumed 4,081,223 cycles, including reads from resident stripes and synchronization at stripe boundaries. This interval alone exceeds the 3,906,250-cycle budget for the 32 Hz workload by 174,973 cycles. Changing from q120 to q132 on the same frame saved 164,578 cycles, with 154,761 of those cycles saved before Frame OBU drain. The timing receipt derives the drain from accepted bytes and the fixed output-ready pattern. The external read latency sum includes overlapping requests. [Wide-packet receipts](wide-q120-packet-result.json)
 
 Each tile consumed 261,120 resident words. The feeder requires at least 652,800 cycles per tile for the request, response and upper luma sample handshakes. Those cycles can overlap transform and entropy work. The q-dependent difference occurred with the same resident read count. Per-tile final-ready timestamps, coefficient backpressure and range-writer state counts would locate the difference inside tile production.
@@ -60,7 +76,7 @@ Increasing both tile scratch buffers from 32,768 to 65,534 bytes adds 65,532 log
 
 ## Paired P1 decks and Linux profiles
 
-`stage_p1_wide_av1.py` accepts the exact base `8ad1ec6d` or the progressive base `38815f42`. It stages separate fit and model projects along with matching Linux sources and a firmware fixture pinned to all six original Blackmagic ProRes LT packets and their q120 AV1 oracle. The base identity includes the changed RTL, Linux sources and fixture SHA-256. Both Linux drivers request random access for every ProRes picture and expect a keyframe on every AV1 completion.
+`stage_p1_wide_av1.py` accepts the exact base `8ad1ec6d` or the progressive base `38815f42`. It stages separate fit and model projects along with matching Linux sources and a firmware fixture pinned to all six original Blackmagic ProRes LT packets and their q120 AV1 oracle. The base identity includes the changed RTL, Linux sources and fixture SHA-256. The profile declares `keyframe_policy=all-intra`. Both Linux drivers request random access for every ProRes picture, and their scheduler requires all fixture pictures and all AV1 completions to be keyframes.
 
 The wide build advertises its ABI through the existing read-only C2H capability register at BAR0 `0x488`. The wide profile over `8ad1ec6d` advertises `0x00800001` and the progressive wide profile advertises `0x00800002`. Both encode 128 KiB in the high word. The released 64 KiB images advertise `1`. Directed tests use the staged kernel admission functions to reject both legacy/wide mismatch directions, a wrong capacity and the other wide variant. The frame gate models fence an exact-capacity result on both slot parities, reject a descriptor one byte over the limit and reject a result one byte over the limit.
 
@@ -75,7 +91,7 @@ python3 "$stripe/replay_p1_wide_av1.py" "$WIDE_PROFILE" "$ORIGINAL_PACKETS" "$Q1
 
 The progressive 128 KiB board-top model reproduced all **343,538** bytes from the six original Blackmagic pictures, with identical output from both AV1 decoders. The model accepted wide descriptors, verified that the BAR0 capability is read-only, and began consuming fenced stripes before each full scaler surface was available. At a 32 Hz modeled release cadence it delivered **31.900 fps** across the completion interval with **35.027 ms** worst release-to-host latency and **0/6** 50 ms misses. The original six camera packets fit within 64 KiB. The separate isolated replay exercised actual over-64-KiB AV1 egress and the exact 128 KiB boundary. [Progressive wide board model and edge-test receipt](p1-wide-profile-result.json)
 
-Both matched Linux modules built against the local `7.0.0-44-generic` headers. The module is a three-second diagnostic that verifies every captured packet against its pinned firmware oracle. Routed timing, the physical board replay and the sustained capture still need qualification. [Profile staging and module receipt](p1-wide-profile-result.json)
+Both matched Linux modules built against the local `7.0.0-44-generic` headers. The repository scheduler mock runs 19,200 repeated fixture pictures with the staged all-intra scheduler and verifies the old keyframe cadence is rejected. The actual module is a three-second diagnostic that checks every captured packet against its pinned firmware oracle. Routed timing, the physical board replay and the sustained capture still need qualification. [Profile staging and module receipt](p1-wide-profile-result.json)
 
 For an existing standalone stripe capture, `score_captured_stripe.py` streams both decoder checks and scores the fenced packets directly against the NV12 reference. It records per-frame VMAF, luma and chroma PSNR and SSIM without writing full-size raw decodes. Its fifth percentile uses nearest rank, matching the branch's board quality scorer. The earlier standalone one- and 16-picture receipts use linear interpolation.
 

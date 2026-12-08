@@ -132,3 +132,5 @@ Run the [global and named timing audits](../farm-campaign.md#prepare-the-exact-n
 quartus_sta -t "$AUDIT_DIR/audit_placement.tcl" hawkeye_prores_av1_fit "$SEED3_PATHS"
 quartus_sta -t "$AUDIT_DIR/audit_placement.tcl" hawkeye_prores_av1_fit "$SEED2_PATHS"
 ```
+
+Seed 2 passed the two original setup paths at +0.292 ns for the EMIF PHY reset and +0.741 ns for the direct `rx_sample[102]` capture. The global PCIe HIP clock passed at +0.016 ns, Bank A user setup passed at +0.077 ns and the complete named audit passed. The only remaining violating clock is 125 MHz codec setup, with −0.101 ns from the ProRes entropy reservoir to the RUN codebook. [Seed-2 timing receipt](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-calibration-seed2-fit.json)

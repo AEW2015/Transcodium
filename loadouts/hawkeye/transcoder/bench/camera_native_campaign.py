@@ -51,10 +51,17 @@ def checked_host(sources):
     persona = host["persona_id"]
     group = host["group"]
     seconds = host["duration_seconds"]
+    variant = host.get("profile_variant")
+    wide_av1 = variant == packager.WIDE_AV1_PROFILE
     require((persona, group, seconds) in PROFILES and host["release_fps"] == 32 and
             host["release_count"] == 32 * seconds and len(host["frames"]) == group and
             re.fullmatch(r"[a-f0-9]{64}", host["base_id"]), "invalid fixed camera profile")
-    firmware_name = f"blackmagic-prores-lt-p{persona}-{group}.hwp"
+    if variant is not None:
+        require(wide_av1 and (persona, group, seconds) == (1, 6, 3) and
+                host.get("minimum_configured_read_request_bytes") == 256 and
+                host.get("keyframe_policy") == "all-intra" and
+                host.get("c2h_capabilities") == packager.WIDE_AV1_CAPABILITIES, "invalid fixed camera profile")
+    firmware_name = packager.WIDE_AV1_FIRMWARE if wide_av1 else f"blackmagic-prores-lt-p{persona}-{group}.hwp"
     require(host["firmware"] == f"hawkeye/{firmware_name}", "unexpected native firmware name")
     files = host["sources"]
     require({"Makefile", "hawkeye_native_diag.c", "native-fixture.json", firmware_name}.issubset(files),
@@ -126,7 +133,10 @@ def lab_runner(lab):
 
 def profile_for(sources, host, firmware, limit, build):
     key = (host["persona_id"], host["group"], host["duration_seconds"])
-    return packager.Profile(suffix=PROFILES[key], source_dir=str(sources), fixture=firmware.name, persona=key[0],
+    suffix = PROFILES[key]
+    if host.get("profile_variant") == packager.WIDE_AV1_PROFILE:
+        suffix += "-wide"
+    return packager.Profile(suffix=suffix, source_dir=str(sources), fixture=firmware.name, persona=key[0],
                             group=key[1], seconds=(key[2],), allowed_base=host["base_id"], compact=key[0] == 4,
                             artifact_limit_mib=max(64, (limit + MIB - 1) // MIB),
                             module_sha=build["module_sha256"], build_id=build["module_build_id"])
@@ -142,10 +152,11 @@ def stage_replay(fixture, staging, host):
     staging.mkdir(mode=0o700)
     replay.mkdir(mode=0o700)
     rows = []
+    all_keyframes = persona == 4 or host.get("profile_variant") == packager.WIDE_AV1_PROFILE
     for row in host["frames"]:
         index, original = row["fixture_index"], row["original_index"]
         expected = manifest["frames"][original]
-        require(all(type(expected[key]) is int and expected[key] == int(persona == 4 or key == "random_access" or
+        require(all(type(expected[key]) is int and expected[key] == int(all_keyframes or key == "random_access" or
                                                                       original % 3 == 0)
                     for key in ("random_access", "keyframe")), "camera flags differ from the frozen profile")
         for source, target, kind in zip(frame_paths(fixture, persona, original), frame_paths(replay, persona, index),
@@ -200,6 +211,7 @@ def run_campaign(args, host, firmware, limit, runner):
     require(build["kernel_release"] == packager.KERNEL and build["base_id"] == timing["base_id"] == host["base_id"] and
             build["firmware_sha256"] == timing["firmware_sha256"] == digest(firmware) and
             build["sof_sha256"] == timing["sof_sha256"] == digest(args.image) and
+            build["minimum_configured_read_request_bytes"] == host["minimum_configured_read_request_bytes"] and
             build["routed_timing_receipt_sha256"] == digest(admin / "timing-receipt.json") and
             timing["host_source_sha256"] == digest(args.host / "host-source.json") and
             timing["native_fixture_sha256"] == host["manifest_sha256"] and

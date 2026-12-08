@@ -170,7 +170,7 @@ def stage_quantizer(source, work, qindex):
     return target
 
 
-def build_packet_model(tool, work, tile_capacity, packet_capacity, qindex):
+def build_packet_model(tool, work, tile_capacity, packet_capacity, qindex, *, testbench=diagnostic_top, range_variant=None):
     receipt = STRIPE / "camera-stripe-packet-result.json"
     verified = json.loads(receipt.read_text())
     tile = run_path(str(MODE / "buffered_borders/test_av1_camera_buffered_autoborders.py"))["codec_sources"]()
@@ -183,7 +183,9 @@ def build_packet_model(tool, work, tile_capacity, packet_capacity, qindex):
         if digest(source) != verified["source_sha256"].get(source.name):
             raise ValueError(f"{source.name} differs from the verified stripe replay")
     sources = tuple(stage_packet_capacity(source, work, tile_capacity, packet_capacity) if source.name == "av1_camera_buffered_frame.sv"
-                    else diagnostic_top(source, work) if source.name == f"{TOP}.sv" else source for source in sources)
+                    else testbench(source, work) if source.name == f"{TOP}.sv"
+                    else range_variant(source, work) if range_variant and source.name == "av1_tile_range_writer.sv"
+                    else source for source in sources)
     if qindex != DEFAULT_QINDEX:
         sources = tuple(stage_quantizer(source, work, qindex) if source.name in QUANTIZER_SITES else source
                         for source in sources)

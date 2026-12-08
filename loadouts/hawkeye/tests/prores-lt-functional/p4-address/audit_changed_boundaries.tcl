@@ -2,7 +2,7 @@ package require ::quartus::project
 package require ::quartus::sta
 
 if {[llength $quartus(args)] != 3} {
-    error "Usage: quartus_sta -t audit_changed_boundaries.tcl project dma|writer|b-response|upload-control|upload-issue|read-token-control|read-token report_directory"
+    error "Usage: quartus_sta -t audit_changed_boundaries.tcl project dma|writer|b-response|upload-control|upload-issue|read-token-control|read-token|worker-request-control|worker-request report_directory"
 }
 lassign $quartus(args) project mode output
 set output [file normalize $output]
@@ -61,6 +61,19 @@ switch $mode {
                 [list dma-token-to-c2h $dma_token $dma_return]
         }
     }
+    worker-request-control - worker-request {
+        set reset {codec_region|codec|stage|source|source|rst_codec|altera_reset_synchronizer_int_chain_out*}
+        set worker {codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers?1?.worker}
+        set held_bytes $worker|held_bytes*
+        set held_payload [list $worker|held_offset* $held_bytes $worker|held_is_parser*]
+        set checks [list [list codec-reset-to-held-bytes $reset $held_bytes]]
+        if {$mode eq "worker-request"} {
+            set decoder_payload [list $worker|read_offset* $worker|bytes_remaining* $worker|matrix_word*]
+            lappend checks [list held-valid-to-local-payload $worker|request_held* $held_payload] \
+                [list parser-to-held-payload $worker|parser|* $held_payload] \
+                [list decoder-to-held-payload $decoder_payload $held_payload]
+        }
+    }
     default {error "Unknown audit mode $mode"}
 }
 project_open -revision hawkeye_prores_av1_fit $project
@@ -97,8 +110,12 @@ try {
                     if {$mode eq "upload-issue" && $label eq "emif-read-to-upload-fifo" && $count != 0} {
                         error "$label still has a $check path at $name"
                     }
-                    if {(($mode in {upload-control read-token-control read-token}) ||
-                         ($mode eq "upload-issue" && $label ne "emif-read-to-upload-fifo")) && $count == 0} {
+                    if {$mode eq "worker-request" && $label eq "codec-reset-to-held-bytes" && $count != 0} {
+                        error "$label still has a $check path at $name"
+                    }
+                    if {(($mode in {upload-control read-token-control read-token worker-request-control}) ||
+                         ($mode eq "upload-issue" && $label ne "emif-read-to-upload-fifo") ||
+                         ($mode eq "worker-request" && $label ne "codec-reset-to-held-bytes")) && $count == 0} {
                         error "$label did not contain the expected $check path at $name"
                     }
                     if {$count == 0} {

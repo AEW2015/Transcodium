@@ -19,6 +19,15 @@ NAMED_TIMING="$TIMING/bound-audit.json"
 
 The global receipt records worst setup, hold, recovery, removal and minimum-pulse-width slack from the compiled TimeQuest summary. The named audit checks setup and hold at four corners for BAR and Bank A readback paths plus the direct HIP clock pair on P1. It checks H2C, C2H, Bank A read address and return, and codec egress on P4. Negative slack in either receipt keeps the exact image out of the hardware campaign.
 
+For progressive 128 KiB AV1, use the matched wide Linux profile and the six-picture wide board model receipt. The adapter checks the all-intra scheduler policy, read-only C2H capability, sealed Linux source inventory, original camera packets and AV1 capture. Prepare the smoke bundle under its own farm profile.
+
+```sh
+python3 loadouts/hawkeye/transcoder/bench/prepare_wide_av1_camera_campaign.py \
+  "$WIDE_PROFILE" "$ORIGINAL_FIXTURE" "$WIDE_MODEL_RECEIPT" "$WIDE_CAMPAIGN"
+HOST="$WIDE_CAMPAIGN/host"
+FIXTURE="$WIDE_CAMPAIGN/fixture"
+```
+
 ```sh
 campaign=loadouts/hawkeye/transcoder/bench/camera_native_campaign.py
 python3 "$campaign" "$HOST" prepare "$FIXTURE" "$STAGING"
@@ -26,7 +35,7 @@ python3 "$campaign" "$HOST" stage-admin "$SOF" "$GLOBAL_TIMING" "$NAMED_TIMING" 
   "$MODULE" "$FARM_BUILD_RECEIPT" "$STAGING" --expiry "$UTC_CUTOFF"
 ```
 
-Both timing receipts must bind the exact assembled image and pass their routed and named checks. The packager rehashes the TimeQuest summary, original-camera firmware, module and compiled source inputs. It binds the checks, firmware, duration, and module build receipt into the packaged permit. The generated installer grants only the exact duration command for the `farmer` operator through the supplied UTC cutoff. Install the reviewed files from `$STAGING/admin` on the farm with the matching kernel and an administrator account.
+Both timing receipts must bind the exact assembled image and pass their routed and named checks. The packager rehashes the TimeQuest summary, original-camera firmware, module and compiled source inputs. It binds the checks, firmware, duration, PCIe read request size and module build receipt into the packaged permit. The farm wrapper checks the configured read request size before touching BAR0 or loading the module. The generated installer grants only the exact duration command for the `farmer` operator through the supplied UTC cutoff. Install the reviewed files from `$STAGING/admin` on the farm with the matching kernel and an administrator account.
 
 ```sh
 sudo /usr/bin/python3 /path/to/reviewed-stage/install_farm_native.py \
@@ -52,3 +61,13 @@ python3 loadouts/hawkeye/transcoder/bench/test_camera_native_campaign.py
 ```
 
 The offline tests reject out-of-profile durations, changed firmware or module sources, failed or stale named timing, and a negative fitted timing corner. They also check that the generated permit binds the reviewed image, timing, firmware, and module.
+
+The userspace scheduler mock accepts the profile's compiled fixture count and output limits. Run it against the staged C source and exact prepared firmware. Use `--all-keyframes` for the HEVC camera profile. Passing `/dev/null` exercises every modeled completion without writing a ten-minute lossless payload journal. The restricted AV1 and 60-picture HEVC host profiles each completed 19,200 modeled releases. Both rejected all nine injected marker, integrity, ordering and timeout faults before an unsafe release.
+
+```sh
+mock_dir=$(mktemp -d)
+cp loadouts/hawkeye/transcoder/bench/native_dma/slots/host/hawkeye_paced_two_slot_test.c "$mock_dir/test.c"
+cc -std=c11 -O2 -Wall -Wextra -Werror -I"$HOST" "$mock_dir/test.c" \
+  "$HOST/hawkeye_paced_two_slot.c" -o "$mock_dir/paced-test"
+"$mock_dir/paced-test" "$FIRMWARE" /dev/null --all-keyframes
+```

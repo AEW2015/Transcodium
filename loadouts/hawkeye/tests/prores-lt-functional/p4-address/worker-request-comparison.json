@@ -1,0 +1,17 @@
+{
+  "scope": "actual ProRes worker, original camera packet, cycle-for-cycle stall and reset comparison",
+  "base_id": "c4d2c97109cbd9131c56eb1cdab46721aabcc048196b6e4048e3f7841cca5450",
+  "physical_hardware": false,
+  "packet_sha256": "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+  "sources": {
+    "codec-rtl/prores_frame_decode_worker.sv": "4421b9e18bffc80a41d895aa1fcf83a876effca70388df990d01b3b51a0c7c79",
+    "codec-rtl/prores_uhd_parser.sv": "956eedffd7956b7036976c96d7b8f680ad5cd459da09022f26cf22753f32c9a1",
+    "codec-rtl/prores_coefficients.sv": "9d4f5bbe2efdf0ff0308700ae6d46decf0d5abad33c371dfba7b6a4fafc8c367",
+    "codec-rtl/prores_idct8_1d.sv": "ab4e50241b9c34a462a5fda52e2343643bb8ddb8201e87ba4f4cfb0fc3c7f40f",
+    "codec-rtl/prores_idct8x8.sv": "14947500dd6e5f67a04e24cdf4ec284937d942a67e2d70cb3c40ce9e1673ef82",
+    "codec-rtl/prores_plane_decode.sv": "fbeb2eaa3fec6d1059668258eddb14035137497abaf56ccbc39f9fbe043f0c25"
+  },
+  "candidate_sha256": "aba844f647369a41f599b0e447752c0d7a2346c5f5388ccd922bb350f89b022e",
+  "testbench_sha256": "2576bace7509f59e75760a2bddcf985808da0c0fd578f4dd0db43385770377a6",
+  "observed": "P4_WORKER_REQUEST_PASS cycles=29390 reads=1800 parser_stalls=212 payload_stalls=1648 pixel_beats=20599 reset_held=1"
+}

@@ -177,12 +177,34 @@ def collect_bound(paced, permit, extent, seconds):
     return data
 
 
+def verify_read_request_size(device, minimum):
+    with (device / "config").open("rb", buffering=0) as config_file:
+        config = config_file.read(256)
+    require(len(config) == 256 and config[6] & 0x10, "the PCIe capability list is unavailable")
+    offset = config[0x34] & 0xFC
+    visited = set()
+    while 0x40 <= offset <= 0xFC and offset not in visited:
+        visited.add(offset)
+        if config[offset] == 0x10:
+            require(offset + 10 <= len(config), "the PCIe device control register is unavailable")
+            control = int.from_bytes(config[offset + 8:offset + 10], "little")
+            encoded_size = (control >> 12) & 7
+            require(encoded_size <= 5, "the PCIe maximum read request size is reserved")
+            actual = 128 << encoded_size
+            require(actual >= minimum, f"PCIe maximum read request size is {actual} bytes, needs {minimum}")
+            return actual
+        offset = config[offset + 1] & 0xFC
+    raise RuntimeError("the PCIe capability list has no device control register")
+
+
 def run(board, payload, paced, permit, firmware, seconds):
     identity = {"bdf": BDF, "sof_sha256": permit["sof_sha256"]}
     if payload.MODULE_STATE.exists():
         board.log("HAWKEYE_PAYLOAD_RETAINED", identity)
         raise RuntimeError("a native diagnostic module is already present")
     _, device = board.topology()
+    if "minimum_configured_read_request_bytes" in permit:
+        verify_read_request_size(device, permit["minimum_configured_read_request_bytes"])
     before = board.snapshot(device)
     require(before["command"] == before["enable_count"] == 0 and
             before["bar0_config"] in (0, before["bar0_start"]) and

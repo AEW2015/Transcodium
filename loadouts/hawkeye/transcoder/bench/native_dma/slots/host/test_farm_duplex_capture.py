@@ -31,6 +31,27 @@ SOF = "a" * 64
 
 
 class ProfileTest(unittest.TestCase):
+    def test_configured_read_request_bound(self):
+        with tempfile.TemporaryDirectory() as directory:
+            device = Path(directory)
+            registers = bytearray(256)
+            registers[6] = 0x10
+            registers[0x34] = 0x40
+            registers[0x41] = 0x70
+            registers[0x70] = 0x10
+            registers[0x79] = 0x20
+            (device / "config").write_bytes(registers)
+            self.assertEqual(duplex.verify_read_request_size(device, 256), 512)
+            registers[0x79] = 0
+            (device / "config").write_bytes(registers)
+            with self.assertRaisesRegex(RuntimeError, "128 bytes, needs 256"):
+                duplex.verify_read_request_size(device, 256)
+            registers[0x70] = 1
+            registers[0x71] = 0x40
+            (device / "config").write_bytes(registers)
+            with self.assertRaisesRegex(RuntimeError, "no device control register"):
+                duplex.verify_read_request_size(device, 256)
+
     def run_wrapper(self, records, capture=b"mock capture", insertion_status=0, note_matches=True):
         board = Mock()
         board.topology.return_value = (object(), object())

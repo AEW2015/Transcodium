@@ -29,6 +29,8 @@ def main():
     sys.path[:] = old_path
     project = args.wide_profile / "model-project"
     manifest = json.loads((args.wide_profile / "profile.json").read_text())
+    if manifest["linux_profile"].get("keyframe_policy") != "all-intra":
+        raise ValueError("expected the wide profile with the all-intra Linux scheduler")
     sources = manifest["source_identity"]
     wide_caps = sources["c2h_caps"]
     route, testbench = native["native_proof"](project)

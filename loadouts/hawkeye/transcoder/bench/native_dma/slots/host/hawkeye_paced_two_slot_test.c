@@ -233,33 +233,39 @@ static hk_u32 read_uint(const hk_u8 *p)
 	return p[0] | ((hk_u32)p[1] << 8) | ((hk_u32)p[2] << 16) | ((hk_u32)p[3] << 24);
 }
 
-static hk_u8 *load_fixtures(const char *name, struct hk_config *config)
+static hk_u8 *load_fixtures(const char *name, struct hk_config *config, int all_keyframes)
 {
 	FILE *file = fopen(name, "rb");
 	const hk_u8 *cursor;
 	hk_u8 *data;
 	long length;
 	unsigned int index;
+	const size_t header_bytes = 8 + 2 * HK_GROUP * sizeof(hk_u32);
+	const hk_u64 max_fixture_bytes = header_bytes +
+		(hk_u64)HK_GROUP * (HK_MAX_INPUT + (hk_u64)HK_MAX_OUTPUT);
 
 	CHECK(file && !fseek(file, 0, SEEK_END));
 	length = ftell(file);
-	CHECK(length > 56 && length <= 64 * 1024 * 1024 && !fseek(file, 0, SEEK_SET));
+	CHECK(length > (long)header_bytes && (hk_u64)length <= max_fixture_bytes &&
+	      !fseek(file, 0, SEEK_SET));
 	data = malloc((size_t)length);
-	CHECK(data && fread(data, 1, length, file) == (size_t)length && !fclose(file));
+	CHECK(data && fread(data, 1, (size_t)length, file) == (size_t)length && !fclose(file));
 	CHECK(!memcmp(data, "HWPFX001", 8));
-	cursor = data + 56;
+	cursor = data + header_bytes;
 	for (index = 0; index < HK_GROUP; index++) {
 		struct hk_fixture *fixture = &config->group[index];
 
-		fixture->input_bytes = read_uint(data + 8 + 4 * index);
-		fixture->output_bytes = read_uint(data + 32 + 4 * index);
-		CHECK((unsigned long)(data + length - cursor) >=
+		fixture->input_bytes = read_uint(data + 8 + sizeof(hk_u32) * index);
+		fixture->output_bytes = read_uint(data + 8 + sizeof(hk_u32) * (HK_GROUP + index));
+		CHECK(fixture->input_bytes && fixture->input_bytes <= HK_MAX_INPUT &&
+		      fixture->output_bytes && fixture->output_bytes <= HK_MAX_OUTPUT &&
+		      (hk_u64)(data + length - cursor) >=
 		      (hk_u64)fixture->input_bytes + fixture->output_bytes);
 		fixture->input = cursor;
 		cursor += fixture->input_bytes;
 		fixture->oracle = cursor;
 		cursor += fixture->output_bytes;
-		fixture->keyframe = index % 3 == 0;
+		fixture->keyframe = all_keyframes || index % 3 == 0;
 	}
 	CHECK(cursor == data + length);
 	return data;
@@ -315,8 +321,8 @@ int main(int argc, char **argv)
 	hk_u8 *data;
 	unsigned int fault;
 
-	CHECK(argc == 3);
-	data = load_fixtures(argv[1], &config);
+	CHECK(argc == 3 || (argc == 4 && !strcmp(argv[3], "--all-keyframes")));
+	data = load_fixtures(argv[1], &config, argc == 4);
 	config.picture_count = HK_MAX_PICTURES;
 	exercise(&config, argv[2], NO_FAULT);
 	config.picture_count = HK_GROUP;

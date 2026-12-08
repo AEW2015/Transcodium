@@ -148,3 +148,28 @@ The supplementary four-corner audit reports the original EMIF RID paths to all t
 quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit read-token-control "$READ_TOKEN_CONTROL_PATHS"
 quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit read-token "$READ_TOKEN_PATHS"
 ```
+
+## PCIe capture placement and decoder request enable
+
+The 45b9 final PCIe report lists seven failing zero-logic routes from the hard HIP to `payload_dma|rx_sample_tlp[141]`, `[158]`, `[178]`, `[184]`, `[189]`, `[247]`, and `[248]`. The fit-only sibling applies periphery-to-core placement and routing optimization to these captures. The archived panel also records two error captures whose routes pass through a logic level. The new placement has separate fit hashes and uses the same `c4d2` runtime base, model inputs, firmware, and host sources. [Exact 45b9 PCIe paths](hip-capture-45b9-timing.json)
+
+```sh
+python3 "$tools/p4-address/stage_hip_capture.py" "$READ_TOKEN_CANDIDATE" "$HIP_CANDIDATE"
+```
+
+The 45b9 codec setup miss was 0.489 ns through the reset, writer and cache ready gates into worker 1's held-request payload enable. The worker change samples the source tag, byte count, and offset while the hold slot is available. The existing hold flag still controls when the saved payload can drive the interface. The dedicated comparison used the first original Blackmagic packet with the exact decoder source. It matched 29,390 cycles, including 1,800 reads, parser and payload stalls, 20,599 pixel beats, and reset during a held request. [45b9 routed fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-upload-issue-fit.json) [Worker request comparison](worker-request-comparison.json)
+
+The combined `97bf` board-top replay matched the `c4d2` HEVC capture, both decoded-plane hashes, and every release and completion timestamp. It delivered 12 outputs from six original Blackmagic pictures at **31.978 modeled fps**, with **38.846 ms** maximum latency and zero 50 ms misses. The matching three-second host bundle uses this runtime base for 96 releases. [12-output replay](worker-request-native-replay.json)
+
+```sh
+python3 "$tools/p4-address/stage_worker_request.py" compare "$READ_TOKEN_CANDIDATE/model-project" \
+  "$WORKER_DIRECTED" --packet "$FIXTURE_60/frame-0.prores" --verilator "$VERILATOR"
+python3 "$tools/p4-address/stage_worker_request.py" stage "$HIP_CANDIDATE" "$WORKER_CANDIDATE"
+```
+
+The combined worker and PCIe image uses a new runtime base. Use its own replay receipt and the checked camera fixture to prepare the matching host. The four-corner audit checks the original codec reset path and the replacement capture paths from both the parser and decoder payload logic, plus the local hold enable. Run the [whole-design audit](../farm-campaign.md#prepare-the-exact-native-host) before programming.
+
+```sh
+quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit worker-request-control "$WORKER_CONTROL_PATHS"
+quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit worker-request "$WORKER_REQUEST_PATHS"
+```

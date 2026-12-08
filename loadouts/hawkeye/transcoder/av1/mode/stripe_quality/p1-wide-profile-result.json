@@ -1,11 +1,11 @@
 {
-  "scope": "Source-paired 128 KiB P1 q120 staging and directed validation",
+  "scope": "Source-paired all-intra 128 KiB P1 q120 staging, Linux checks and progressive board-top replay",
   "physical_hardware": false,
   "routed_timing": false,
   "profiles": {
     "stripe": {
       "profile": {
-        "base_id": "0cd1e350abfc793ed8ef4f4ef6af1d2cfd76b4aedc119591545556470f5ad2cc",
+        "base_id": "315554ac2f9d66bff7e0dbb5e95927ff1224af2e84924c35fa64f5d307c1aaa9",
         "source_identity": {
           "parent": "8ad1ec6d3c60110c457d59de9929ac1e67e32cb141a4070be4f37381652df29e",
           "scope": "P1 q120 paired 128 KiB slot and Linux ABI",
@@ -26,7 +26,7 @@
           "linux_source_sha256": {
             "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
             "hawkeye_native_diag.c": "8455a76dbd4ea8e8fbda5077f47c2f5aeca879aa5c3ebd253a4f334e7baa0685",
-            "hawkeye_paced_two_slot.c": "3a17618a53dcbe8a139ff5169afb4f8b9dd7083edda1bbcb521c591864a603f6",
+            "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
             "hawkeye_paced_two_slot.h": "7a0a56c616eb39aa68974f7704935282cf10f64e7a552fbfb05403a0e94d2949",
             "hawkeye_paced_two_slot_linux.h": "8d69df2d64ec2a834bb90c31dda6161212cb9c45705f65d345fa966010ca2e68",
             "hawkeye_payload_abi.h": "5bd5039d3f7df90e3226b1a741c47199a16d53c82e7e6b23d5b9ba60b60f74ba"
@@ -38,11 +38,12 @@
           }
         },
         "preparation_sha256": {
-          "fit-project": "be142bcf332b550f5dc28b131cdb327072856efd7abfad4656fed3f94021e51d",
-          "model-project": "4fd58645091202449bd545f4a19a45519be22c68593780b65148ec7bb041b63f"
+          "fit-project": "f9bc4c50b2230f9cc925001c56aedd81dd06cad897644899fb391da200ffea23",
+          "model-project": "52d4307d848046423960f0ddbf8a3091baba807d903000b14ce144e4b1486cdc"
         },
         "linux_profile": {
           "seconds": 3,
+          "keyframe_policy": "all-intra",
           "expected_c2h_caps": "0x00800001",
           "firmware_name": "hawkeye/prores-lt-av1-wide-6.hwp"
         },
@@ -54,7 +55,7 @@
         "scope": "Three-second P1 wide profile compatibility and directed frame gate checks",
         "physical_hardware": false,
         "legacy_base_id": "8ad1ec6d3c60110c457d59de9929ac1e67e32cb141a4070be4f37381652df29e",
-        "wide_base_id": "0cd1e350abfc793ed8ef4f4ef6af1d2cfd76b4aedc119591545556470f5ad2cc",
+        "wide_base_id": "315554ac2f9d66bff7e0dbb5e95927ff1224af2e84924c35fa64f5d307c1aaa9",
         "host_compatibility": {
           "legacy_driver_legacy_image": "pass",
           "wide_driver_wide_image": "pass",
@@ -63,6 +64,16 @@
           "wrong_capacity_capability": "rejected",
           "other_wide_variant": "rejected",
           "directed_test_sha256": "7f2e82659f2c88c8f85f1d6da8b43f0dce5ade4f73a26a1827a1d0d79645b524"
+        },
+        "scheduler_mock": {
+          "simulated_all_intra_pictures": 19200,
+          "old_keyframe_cadence_rejected": true,
+          "mock_source_sha256": "e75f80399fec817d0b5c73f2eea718f96cfe8d8958c0343821f66c2b4610db89",
+          "scheduler_source_sha256": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+          "mock_output": [
+            "pictures=19200 upload_during_codec=9599 upload_during_opposite_capture=9599 fence_during_opposite_capture=1",
+            "fault_cases=9 all blocked unsafe ACK/release"
+          ]
         },
         "gates": {
           "legacy": {
@@ -81,14 +92,14 @@
       },
       "linux_module": {
         "vermagic": "7.0.0-44-generic SMP preempt mod_unload modversions",
-        "gnu_build_id": "be898d74f0ae20f443a8a8fe0e75dd6eb962896f",
-        "sha256": "c4ecdc27ecfc302d7fff6114c4d1f39ac1185593545cf6ae5598fe13d5e5781d",
+        "gnu_build_id": "972904872805f76b4d278b2b6e1de9b421e84881",
+        "sha256": "873a103bf48d5e7ce867eff2624209b19f1cde66ef14654e9a2516c35e1bac80",
         "module_loaded": false
       }
     },
     "progressive_stripe": {
       "profile": {
-        "base_id": "ae80f3ba86ae13211cdf904b11fe2c62a7b7584d177e285330a4501ea67ddbc9",
+        "base_id": "6aa0d188af20c032b763c2ec5bcbcc988a2271e47b22ecd27c473abbfa3c88cc",
         "source_identity": {
           "parent": "38815f426a6a7b158679dc38522d01eed485cfab43b19253354d8d5403332557",
           "scope": "P1 q120 paired 128 KiB slot and Linux ABI",
@@ -109,7 +120,7 @@
           "linux_source_sha256": {
             "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
             "hawkeye_native_diag.c": "8455a76dbd4ea8e8fbda5077f47c2f5aeca879aa5c3ebd253a4f334e7baa0685",
-            "hawkeye_paced_two_slot.c": "3a17618a53dcbe8a139ff5169afb4f8b9dd7083edda1bbcb521c591864a603f6",
+            "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
             "hawkeye_paced_two_slot.h": "7a0a56c616eb39aa68974f7704935282cf10f64e7a552fbfb05403a0e94d2949",
             "hawkeye_paced_two_slot_linux.h": "8d69df2d64ec2a834bb90c31dda6161212cb9c45705f65d345fa966010ca2e68",
             "hawkeye_payload_abi.h": "86740c46c55d4354078437cfe5829fa0b9ca645ebe9c6bb81fe27ff08b315833"
@@ -121,11 +132,12 @@
           }
         },
         "preparation_sha256": {
-          "fit-project": "c2f166499ca72421c4cf77d96c41d93a34cf61bdfceca8886eb7fe7e16c325ac",
-          "model-project": "6c4b6a9d93fa9478199abfda57f5a40943ea92e37099d3c627e8736a6e329863"
+          "fit-project": "4ad0471b5b39019eccca73d4db39a795a749c8803c166f90c91888523dde55ab",
+          "model-project": "416eedae6e24c489e52709623ee36c687f7bd55b42f8d727bc7bbf0c262826a3"
         },
         "linux_profile": {
           "seconds": 3,
+          "keyframe_policy": "all-intra",
           "expected_c2h_caps": "0x00800002",
           "firmware_name": "hawkeye/prores-lt-av1-wide-6.hwp"
         },
@@ -137,7 +149,7 @@
         "scope": "Three-second P1 wide profile compatibility and directed frame gate checks",
         "physical_hardware": false,
         "legacy_base_id": "8ad1ec6d3c60110c457d59de9929ac1e67e32cb141a4070be4f37381652df29e",
-        "wide_base_id": "ae80f3ba86ae13211cdf904b11fe2c62a7b7584d177e285330a4501ea67ddbc9",
+        "wide_base_id": "6aa0d188af20c032b763c2ec5bcbcc988a2271e47b22ecd27c473abbfa3c88cc",
         "host_compatibility": {
           "legacy_driver_legacy_image": "pass",
           "wide_driver_wide_image": "pass",
@@ -146,6 +158,16 @@
           "wrong_capacity_capability": "rejected",
           "other_wide_variant": "rejected",
           "directed_test_sha256": "3603fec60e7e33fb7c941f9ea6b9e928ecb918ceb02a9ca72aecd1985c10e0a5"
+        },
+        "scheduler_mock": {
+          "simulated_all_intra_pictures": 19200,
+          "old_keyframe_cadence_rejected": true,
+          "mock_source_sha256": "e75f80399fec817d0b5c73f2eea718f96cfe8d8958c0343821f66c2b4610db89",
+          "scheduler_source_sha256": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+          "mock_output": [
+            "pictures=19200 upload_during_codec=9599 upload_during_opposite_capture=9599 fence_during_opposite_capture=1",
+            "fault_cases=9 all blocked unsafe ACK/release"
+          ]
         },
         "gates": {
           "legacy": {
@@ -164,8 +186,8 @@
       },
       "linux_module": {
         "vermagic": "7.0.0-44-generic SMP preempt mod_unload modversions",
-        "gnu_build_id": "3f7e40c265f1e627e0ef9719ae61187794bb7fc0",
-        "sha256": "319d5fc1bb4142a1e303c94cf0994f72773cd75cd9e17c1ae736e78062e77641",
+        "gnu_build_id": "f1b4b46d97f3c50fef67baf107d330b4e2bf436f",
+        "sha256": "ab21f11d39137c1976f08338902d3ab8906ed0635bbd0954d96a32ef54026365",
         "module_loaded": false
       }
     }
@@ -187,9 +209,9 @@
     ],
     "capture_sha256": "b69609cfac37cccdb7e2551c44a83008cb3f4093d045fbb96d063dbf657bc34c",
     "model_testbench_sha256": "2364342335df3f35237656841e403088df37c693a2d9c08d342be1fd4ada48d8",
-    "candidate_preparation_sha256": "6c4b6a9d93fa9478199abfda57f5a40943ea92e37099d3c627e8736a6e329863",
+    "candidate_preparation_sha256": "416eedae6e24c489e52709623ee36c687f7bd55b42f8d727bc7bbf0c262826a3",
     "expected_hd_nv12_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
-    "base_id": "ae80f3ba86ae13211cdf904b11fe2c62a7b7584d177e285330a4501ea67ddbc9",
+    "base_id": "6aa0d188af20c032b763c2ec5bcbcc988a2271e47b22ecd27c473abbfa3c88cc",
     "stock_decoder_i420_sha256": {
       "libaom-av1": "ec099b1478f11b6e5f787d2e4ee0111dca682d24bb0ff59a8e5bfb1e3438c9fc",
       "libdav1d": "ec099b1478f11b6e5f787d2e4ee0111dca682d24bb0ff59a8e5bfb1e3438c9fc"

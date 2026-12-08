@@ -16,6 +16,9 @@ NATIVE = HERE / "native_dma"
 HOST = NATIVE / "slots/host"
 KERNEL = "5.14.0-687.65.1.el9_8.x86_64"
 CHECKS = ("Setup", "Hold", "Recovery", "Removal", "Minimum Pulse Width")
+WIDE_AV1_PROFILE = "progressive-wide-av1"
+WIDE_AV1_FIRMWARE = "prores-lt-av1-wide-6.hwp"
+WIDE_AV1_CAPABILITIES = "0x00800002"
 
 
 @dataclass(frozen=True)
@@ -149,7 +152,8 @@ def package(profile, image, timing, module, output, expiry):
             "the exact reviewed firmware and farm module are required")
     permit = {"kernel_release": KERNEL, "module_sha256": profile.module_sha, "module_build_id": profile.build_id,
               "firmware_sha256": firmware_sha, "sof_sha256": digest(image), "routed_timing_pass": True,
-              "routed_timing_receipt_sha256": digest(timing), "base_id": profile.allowed_base, "timing_min_ns": minima}
+              "routed_timing_receipt_sha256": digest(timing), "base_id": profile.allowed_base, "timing_min_ns": minima,
+              "minimum_configured_read_request_bytes": host["minimum_configured_read_request_bytes"]}
     output.mkdir()
     for origin, name in ((module, "hawkeye_native_diag.ko"), (firmware, firmware.name), (timing, "timing-receipt.json"),
                          (HERE / "farm_bar0_smoke.py", "farm_bar0_smoke.py"),

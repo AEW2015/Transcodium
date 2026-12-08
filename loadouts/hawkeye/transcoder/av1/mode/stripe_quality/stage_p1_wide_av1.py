@@ -74,6 +74,9 @@ def linux_sources(firmware, wide_caps):
     paced = sources["hawkeye_paced_two_slot.h"].decode()
     paced = replace(paced, "#define HK_MAX_OUTPUT 0x00010000U", f"#define HK_MAX_OUTPUT 0x{CAPACITY:08x}U")
     sources["hawkeye_paced_two_slot.h"] = paced.encode()
+    scheduler = sources["hawkeye_paced_two_slot.c"].decode()
+    scheduler = replace(scheduler, "frame->keyframe != (index % 3 == 0)", "!frame->keyframe")
+    sources["hawkeye_paced_two_slot.c"] = scheduler.encode()
     native = sources["hawkeye_native_diag.c"].decode()
     native = replace(native, "#define PACED_FIRMWARE_BYTES 5848950U", f"#define PACED_FIRMWARE_BYTES {len(firmware)}U")
     expected = re.search(r"expected_sha256\[SHA256_DIGEST_SIZE\] = \{ [^\n]+ \};", native)
@@ -186,7 +189,7 @@ def stage(control, packets, oracle, output):
             (linux / name).write_bytes(data)
         manifest = {"base_id": base, "source_identity": identity,
                     "preparation_sha256": {kind: sha((stage_root / kind / "preparation.json").read_bytes()) for kind in DECKS},
-                    "linux_profile": {"seconds": 3, "expected_c2h_caps": f"0x{wide_caps:08x}",
+                    "linux_profile": {"seconds": 3, "keyframe_policy": "all-intra", "expected_c2h_caps": f"0x{wide_caps:08x}",
                                       "firmware_name": f"hawkeye/{FIRMWARE}"},
                     "full_p1_board_top_replay": False, "routed_timing": False, "physical_hardware": False}
         (stage_root / "profile.json").write_text(json.dumps(manifest, indent=2) + "\n")

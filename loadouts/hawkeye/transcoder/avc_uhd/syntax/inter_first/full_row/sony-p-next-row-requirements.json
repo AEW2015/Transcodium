@@ -1,0 +1,143 @@
+{
+  "source_prefix_sha256": "420ae30811d9c27cecaac8b723421c7d9b8fa0f69289eb7b138732d34184bf34",
+  "native_au": 3,
+  "macroblock_y": 1,
+  "macroblock_addresses": [
+    240,
+    479
+  ],
+  "slice_index": 0,
+  "au3_slice_headers": [
+    {
+      "first_mb_in_slice": 0,
+      "slice_type": 5,
+      "pic_parameter_set_id": 3,
+      "pic_order_cnt_lsb": 3,
+      "disable_deblocking_filter_idc": 1,
+      "cabac_init_idc": 0,
+      "num_ref_idx_active_override_flag": 1,
+      "num_ref_idx_l0_active_minus1": 0,
+      "slice_qp_delta": -5
+    },
+    {
+      "first_mb_in_slice": 3840,
+      "slice_type": 5,
+      "pic_parameter_set_id": 3,
+      "pic_order_cnt_lsb": 3,
+      "disable_deblocking_filter_idc": 1,
+      "cabac_init_idc": 0,
+      "num_ref_idx_active_override_flag": 1,
+      "num_ref_idx_l0_active_minus1": 0,
+      "slice_qp_delta": -5
+    },
+    {
+      "first_mb_in_slice": 7920,
+      "slice_type": 5,
+      "pic_parameter_set_id": 3,
+      "pic_order_cnt_lsb": 3,
+      "disable_deblocking_filter_idc": 1,
+      "cabac_init_idc": 0,
+      "num_ref_idx_active_override_flag": 1,
+      "num_ref_idx_l0_active_minus1": 0,
+      "slice_qp_delta": -5
+    },
+    {
+      "first_mb_in_slice": 12000,
+      "slice_type": 5,
+      "pic_parameter_set_id": 3,
+      "pic_order_cnt_lsb": 3,
+      "disable_deblocking_filter_idc": 1,
+      "cabac_init_idc": 0,
+      "num_ref_idx_active_override_flag": 1,
+      "num_ref_idx_l0_active_minus1": 0,
+      "slice_qp_delta": -5
+    },
+    {
+      "first_mb_in_slice": 16080,
+      "slice_type": 5,
+      "pic_parameter_set_id": 3,
+      "pic_order_cnt_lsb": 3,
+      "disable_deblocking_filter_idc": 1,
+      "cabac_init_idc": 0,
+      "num_ref_idx_active_override_flag": 1,
+      "num_ref_idx_l0_active_minus1": 0,
+      "slice_qp_delta": -5
+    },
+    {
+      "first_mb_in_slice": 20160,
+      "slice_type": 5,
+      "pic_parameter_set_id": 3,
+      "pic_order_cnt_lsb": 3,
+      "disable_deblocking_filter_idc": 1,
+      "cabac_init_idc": 0,
+      "num_ref_idx_active_override_flag": 1,
+      "num_ref_idx_l0_active_minus1": 0,
+      "slice_qp_delta": -5
+    },
+    {
+      "first_mb_in_slice": 24240,
+      "slice_type": 5,
+      "pic_parameter_set_id": 3,
+      "pic_order_cnt_lsb": 3,
+      "disable_deblocking_filter_idc": 1,
+      "cabac_init_idc": 0,
+      "num_ref_idx_active_override_flag": 1,
+      "num_ref_idx_l0_active_minus1": 0,
+      "slice_qp_delta": -5
+    },
+    {
+      "first_mb_in_slice": 28320,
+      "slice_type": 5,
+      "pic_parameter_set_id": 3,
+      "pic_order_cnt_lsb": 3,
+      "disable_deblocking_filter_idc": 1,
+      "cabac_init_idc": 0,
+      "num_ref_idx_active_override_flag": 1,
+      "num_ref_idx_l0_active_minus1": 0,
+      "slice_qp_delta": -5
+    }
+  ],
+  "stock_ffmpeg_row_type_counts": {
+    "P_L0_16x16": 175,
+    "P_L0_L0_16x8": 27,
+    "P_L0_L0_8x16": 37,
+    "P_Skip": 1
+  },
+  "first_macroblock_type": "P_L0_L0_16x8",
+  "skipped_macroblock_x": [
+    37
+  ],
+  "skipped_macroblock_addresses": [
+    277
+  ],
+  "previous_row_inventory_sha256": "8482f28b08900fcbb40609fe013fcc0e69ef3fd2b103cd31317a20378e511671",
+  "first_macroblock_entry_state": {
+    "cabac_bits_range_offset": [
+      11660,
+      508,
+      391
+    ],
+    "previous_raster_qp": 17,
+    "previous_raster_qp_delta": 0,
+    "left_available": false,
+    "top_available": true,
+    "top_right_present_in_same_slice": true,
+    "top_cbp": 15,
+    "top_luma_transform_size": 8,
+    "skip_context": 12
+  },
+  "reference": {
+    "active_l0_references_in_slice": 1,
+    "reference_index": 0,
+    "reference_au": 0
+  },
+  "requirements": [
+    "Advance row and macroblock origin at address 240 while retaining the live CABAC state, context bank, and previous raster-order QP.",
+    "Clear left availability at x=0 while retaining raster-order QP separately. Use same-slice top entries and select top-right or the top-left fallback as required by the partition.",
+    "Retain a bottom-edge motion, reference, and absolute-MVD record per 4x4 position across the preceding row. Read the appropriate positions for the next rectangle and for P_Skip.",
+    "Retain top skip, luma bottom-edge CBP, chroma pattern and coded edges, and transform size for next-row CABAC contexts.",
+    "Handle P_Skip at address 277, including its inferred motion, implied reference, predictor-only pixels, and terminate bin.",
+    "Keep the original AU 0 I420 reference surface valid through all current-slice reads. Route reconstructed pixels to a separate current surface.",
+    "Bypass deblocking for this original AU 3 because all eight slice headers carry disable_deblocking_filter_idc 1."
+  ]
+}
