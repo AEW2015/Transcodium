@@ -73,3 +73,4 @@ The board-test images use **10 of 12 high-speed transceiver channels** in each d
 | HEVC → AV1 with joined BAR read stage | 13,543 (7.4%) | 195 (13.6%) | 2 (0.1%) | −0.127 ns | [Fit and named paths](hevc-av1-1080-native-joined-bar-read-fit.json) |
 | HEVC → AVC with verification and C2H response stages | 13,806 (7.5%) | 175 (12.2%) | 1 (0.1%) | −1.350 ns | [Fit and named paths](hevc-avc-1080-native-verify-response-fit.json) |
 | Common PR V20 R5 with its boot persona | 42,713 (23.3%) | 154 (10.8%) | 66 (4.8%) | −0.142 ns | [Fit and named paths](pr-common-v20-r5-fit.json) |
+| Common PR V20 R6 with its boot persona | 41,835 (22.8%) | 162 (11.3%) | 66 (4.8%) | −0.115 ns | [Fit and named paths](pr-common-v20-r6-fit.json) |

@@ -22,12 +22,13 @@ def read(path):
 
 def checked_host(path):
     host = read(path / "host-source.json")
-    model = read(HERE / "joined-model-result.json")
+    models = (read(HERE / name) for name in ("joined-model-result.json", "h2c-bar-followup-result.json"))
+    model = next((report for report in models if report["base_id"] == host["base_id"]), None)
     inventory = HERE.parents[1] / "transcoder/bench/native_dma/profiles"
     profile = read(inventory / "profiles.json")["p2-module"]
     pin = profile["provenance"]
     snapshot = read(replay.checked(inventory / pin["path"], pin["sha256"]))
-    if (any(host[key] != model[key] for key in ("base_id", "fit_preparation_sha256", "model_result_sha256"))
+    if (model is None or any(host[key] != model[key] for key in ("fit_preparation_sha256", "model_result_sha256"))
             or host["sources"] != snapshot["sources"] or host["fixture_manifest_sha256"] != snapshot["manifest_sha256"]
             or host["firmware"] != Path(snapshot["firmware"]).name
             or host["firmware_sha256"] != snapshot["sources"][host["firmware"]]):
@@ -49,6 +50,8 @@ def reviewed_timing(fit, named, hip, host):
     paths = named / "paths.tsv"
     rows = audit["rows"](paths)
     groups = ("address-admission", "readback", "request-metadata")
+    if host["base_id"] == read(HERE / "h2c-bar-followup-result.json")["base_id"]:
+        groups += ("bar-predecode-admission", "bar-predecode-readback")
     checks = {(group, corner, test) for group in groups for corner in corners for test in ("setup", "hold")}
     if (len(rows) != len(checks) or {(row["group"], row["corner"], row["check"]) for row in rows} != checks
             or not all(float(row["slack_ns"]) >= 0 and int(row["launch_count"]) > 0 and int(row["capture_count"]) > 0

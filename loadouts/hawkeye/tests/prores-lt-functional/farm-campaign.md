@@ -114,3 +114,12 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q116_PROFILE" "$PACKETS" "$ORACLE/came
 python3 loadouts/hawkeye/transcoder/bench/prepare_wide_av1_camera_campaign.py \
   "$Q116_PROFILE" "$ORIGINAL_FIXTURE" "$Q116_BOARD/result.json" "$Q116_CAMPAIGN"
 ```
+
+Use the same q116 paired deck to check sixty consecutive original pictures in the board-top model. The oracle generator verifies the full 135-picture q116 capture and the first sixty scaler surfaces against the unchanged camera input. Its first six AV1 packets match the paired smoke. [Sixty-picture q116 oracle](../../transcoder/av1/mode/stripe_quality/p1-q116-sixty-oracle.json)
+
+```sh
+python3 "$stripe/capture_p1_q116_sixty.py" "$PACKETS_SIXTY" "$Q116_FULL_CAPTURE" "$Q116_ORACLE_SIXTY" --ffmpeg "$FFMPEG"
+python3 "$stripe/replay_p1_wide_av1.py" "$Q116_PROFILE" "$PACKETS_SIXTY" \
+  "$Q116_ORACLE_SIXTY/camera-q116-sixty.obu" "$Q116_BOARD_SIXTY" --sixty \
+  --oracle-receipt "$Q116_ORACLE_SIXTY/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```

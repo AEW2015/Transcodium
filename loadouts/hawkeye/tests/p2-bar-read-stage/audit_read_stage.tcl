@@ -1,10 +1,10 @@
 package require ::quartus::project
 package require ::quartus::sta
 
-if {[llength $quartus(args)] != 2} {
-    error "Usage: quartus_sta -t audit_read_stage.tcl project report_directory"
+if {[llength $quartus(args)] ni {2 3}} {
+    error "Usage: quartus_sta -t audit_read_stage.tcl project report_directory ?h2c-bar-followup?"
 }
-lassign $quartus(args) project output
+lassign $quartus(args) project output variant
 set output [file normalize $output]
 file mkdir $output
 set app {pcie|application}
@@ -13,6 +13,19 @@ set specifications [list \
     [list readback [list $app|read_address*] [list $app|completion_data*]] \
     [list request-metadata [list $app|read_tag* $app|read_requester*] \
         [list $app|completion_tag* $app|completion_requester*]]]
+if {$variant eq "h2c-bar-followup"} {
+    set offset_sources [list $app|rx_sample?29?*]
+    foreach start {64 96} {
+        for {set bit [expr {$start + 7}]} {$bit <= $start + 11} {incr bit} {
+            lappend offset_sources $app|rx_sample?$bit?*
+        }
+    }
+    set selects [list $app|read_h2c* $app|read_mailbox*]
+    lappend specifications [list bar-predecode-admission $offset_sources $selects]
+    lappend specifications [list bar-predecode-readback $selects [list $app|completion_data*]]
+} elseif {$variant ne ""} {
+    error "Unknown P2 read-stage variant $variant"
+}
 
 project_open -revision hawkeye_prores_av1_fit $project
 try {

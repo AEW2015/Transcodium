@@ -42,6 +42,20 @@ def sixty_fixture(profile, packets, receipt):
     return inputs, timestamps
 
 
+def q116_sixty_fixture(profile, packets, receipt_path):
+    sources = profile["source_identity"]
+    pinned = HERE / "p1-q116-sixty-oracle.json"
+    receipt = json.loads(pinned.read_text())
+    if (digest(receipt_path) != digest(pinned) or profile["base_id"] != receipt["eligible_p1_base_id"]
+            or sha(canonical(sources)) != profile["base_id"] or sources["parent"] != sixty.TRANSPORT_BASE):
+        raise ValueError("the sixty-picture q116 oracle must match the paired native profile")
+    inputs, timestamps = sixty.checked_inputs(packets)
+    if (receipt["submitted_prores_packet_sha256"] != [row["sha256"] for row in inputs]
+            or receipt["source_timestamps"] != timestamps):
+        raise ValueError("the sixty-picture q116 oracle must preserve the original camera timestamps and bytes")
+    return inputs, timestamps
+
+
 def sixty_bench(testbench, inputs):
     stride = (max(row["bytes"] for row in inputs) + 255) // 256 * 256
     testbench = replace(testbench, "COUNT = 6, INPUT_STRIDE = 4194304,",
@@ -93,7 +107,7 @@ def main():
         raise ValueError("the staged model does not match the paired wide profile")
     if args.sixty and (wide_caps != Q118_CAPS
                        or proof["candidate_preparation_sha256"] != manifest["preparation_sha256"]["model-project"]):
-        raise ValueError("the sixty-picture model requires the verified paired q118 deck")
+        raise ValueError("the sixty-picture model requires a verified paired q116 or q118 deck")
     progressive = wide_caps in (PROGRESSIVE_WIDE_CAPS, Q118_CAPS)
     testbench = replace(testbench, "OUTPUT_STRIDE = 65536;", f"OUTPUT_STRIDE = {CAPACITY};")
     testbench = replace(testbench, "row.output_capacity = 65536;", f"row.output_capacity = {CAPACITY};")
@@ -120,10 +134,13 @@ def main():
             raise ValueError("the tuned wide replay requires the staged oracle receipt")
         receipt = json.loads(args.oracle_receipt.read_text())
         qindex = sources["codec_profile"].get("qindex", 118)
-        if qindex not in (116, 118) or receipt["qindex"] != qindex or (args.sixty and qindex != 118):
+        if qindex not in (116, 118) or receipt["qindex"] != qindex:
             raise ValueError("the oracle quantizer does not match the prepared wide profile")
         if args.sixty:
-            inputs, timestamps = sixty_fixture(manifest, args.packets, receipt)
+            if qindex == 116:
+                inputs, timestamps = q116_sixty_fixture(manifest, args.packets, args.oracle_receipt)
+            else:
+                inputs, timestamps = sixty_fixture(manifest, args.packets, receipt)
             testbench = sixty_bench(testbench, inputs)
             camera_input = {**camera_input, "source_packets": inputs}
         frames = receipt["encoded_oracle_packets"]
@@ -141,7 +158,7 @@ def main():
                      codec_profile=sources["codec_profile"], capture_sha256=receipt["camera_obu_sha256"],
                      stock_decoder_i420_sha256=receipt["stock_decoded_i420_sha256"])
         if args.sixty:
-            proof.update(scope="Sixty consecutive original Blackmagic ProRes LT packets through the q118 native board model",
+            proof.update(scope=f"Sixty consecutive original Blackmagic ProRes LT packets through the q{qindex} native board model",
                          frames=count, distinct_source_pictures=count, release_hz=1_000_000_000 // board["PERIOD_NS"],
                          source_clip_sha256=sixty.SOURCE_CLIP_SHA,
                          submitted_packet_sha256=receipt["submitted_prores_packet_sha256"],
