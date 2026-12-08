@@ -1,0 +1,20 @@
+{
+  "schema": "hawkeye-bank-a-axi-read-arbiter-v1",
+  "result": "PASS",
+  "hardware_run": false,
+  "tested_clients": 3,
+  "configured_read_credits_per_client": 4,
+  "accepted_read_commands": 18,
+  "returned_read_beats": 40,
+  "peak_reserved_credits_per_client": 4,
+  "address_stall_cycles": 9,
+  "response_stall_cycles": 35,
+  "accepted_interleaved_burst_beats": 6,
+  "routed_error_responses": 1,
+  "rejected_unsolicited_ids": 2,
+  "source_sha256": {
+    "avc_bank_a_read_arbiter.sv": "6a9f03faeb6285e606cd7c1d78bbd8de4b1995d8ef63368b2220b74b090e6ea2",
+    "bank_a_read_arbiter_tb.sv": "a06cda25e0e357a941907576b5b450927554b1280d5bb5d3a59725ad5b0bad8d",
+    "test_bank_a_arbiter.py": "6ce1c33997fb0570861a966b4c6ce8228062b7f49638353b57af04d4a301e2da"
+  }
+}
