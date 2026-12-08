@@ -55,9 +55,16 @@ def replacement_source(control, route):
     return relative, source, identity_key
 
 
-def stage(control, output, workspace, fit_workspace, route, *, seed=None, threads=None):
+def source_identity(parent, source_key, source, qsf):
+    preimage = {"parent": parent, source_key: sha(source), "quartus_qsf_sha256": sha(qsf.encode())}
+    return sha(json.dumps(preimage, sort_keys=True, separators=(",", ":")).encode()), preimage
+
+
+def stage(control, output, workspace, fit_workspace, route, *, seed=None, threads=None, aw_match_hip=False):
     if not fit_workspace.is_absolute():
         raise ValueError("the Quartus workspace path must be absolute")
+    if aw_match_hip and route != "p1":
+        raise ValueError("the registered AW and PCIe capture experiment is specific to P1")
     manifest, _ = verified_control(control, route)
     reference_id = manifest["base_id"]
     relative_source, source, identity_key = replacement_source(control, route)
@@ -66,6 +73,17 @@ def stage(control, output, workspace, fit_workspace, route, *, seed=None, thread
     if model_qsf.count(f"{workspace}/") != len(manifest["external_assets"]):
         raise ValueError("all checked project assets must be under the mounted workspace")
     fit_qsf = model_qsf.replace(f"{workspace}/", f"{fit_workspace}/")
+    parent_id = reference_id
+    if aw_match_hip:
+        parent_id, _ = source_identity(reference_id, identity_key, source, fit_qsf)
+        experiment = HERE / "p1-readback"
+        helpers = run_path(str(experiment / "stage.py"))
+        source = helpers["make_aw_candidate"](source).encode()
+        proof = json.loads((experiment / "aw-match-model.json").read_text())
+        if sha(source) != proof["candidate_sha256"]:
+            raise ValueError("the registered AW candidate differs from the directed RTL regression")
+        identity_key = "aw_match_sha256"
+        fit_qsf = helpers["add_hip_capture_constraints"](fit_qsf)
     fit_threads = threads if threads is not None else 2 if route == "p4" else None
     for assignment, value in (("SEED", seed), ("NUM_PARALLEL_PROCESSORS", fit_threads)):
         if value is None:
@@ -76,9 +94,7 @@ def stage(control, output, workspace, fit_workspace, route, *, seed=None, thread
         fit_qsf, count = re.subn(rf"^{prefix}\d+$", f"{prefix}{value}", fit_qsf, flags=re.M)
         if count != 1:
             raise ValueError(f"the control Quartus {assignment} assignment changed")
-    preimage = {"parent": reference_id, identity_key: sha(source),
-                "quartus_qsf_sha256": sha(fit_qsf.encode())}
-    base_id = sha(json.dumps(preimage, sort_keys=True, separators=(",", ":")).encode())
+    base_id, preimage = source_identity(parent_id, identity_key, source, fit_qsf)
     top = f"{PROJECT}.sv"
     top_source = (control / top).read_text()
     if top_source.count(reference_id) != 1:
@@ -99,7 +115,7 @@ def stage(control, output, workspace, fit_workspace, route, *, seed=None, thread
         (project / QSF).write_text(qsf)
         sources = {path.relative_to(project).as_posix(): sha(path.read_bytes())
                    for path in sorted(project.rglob("*")) if path.is_file()}
-        report = {"expected_base_id": base_id, "predecessor_base_id": reference_id, "base_id_preimage": preimage}
+        report = {"expected_base_id": base_id, "predecessor_base_id": parent_id, "base_id_preimage": preimage}
         if route == "p4":
             report.update(boot_persona_id=4, minimum_configured_read_request_bytes=256)
         report.update(hardware_run=False, direct_files=sources, external_assets=manifest["external_assets"])
@@ -160,6 +176,8 @@ def main():
     build.add_argument("--fit-workspace", type=Path, default=Path("/workspace"))
     build.add_argument("--seed", type=int)
     build.add_argument("--fit-threads", type=int)
+    build.add_argument("--aw-match-hip", action="store_true",
+                       help="stage the P1 registered AW comparator with the follow-up PCIe capture placement")
     test = commands.add_parser("replay")
     for name in ("control", "project", "packets", "oracle", "output"):
         test.add_argument(name, type=lambda value: Path(value).resolve())
@@ -170,7 +188,7 @@ def main():
     args = parser.parse_args()
     if args.action == "stage":
         stage(args.control, args.output, args.workspace, args.fit_workspace, args.route,
-              seed=args.seed, threads=args.fit_threads)
+              seed=args.seed, threads=args.fit_threads, aw_match_hip=args.aw_match_hip)
     else:
         replay(args)
 

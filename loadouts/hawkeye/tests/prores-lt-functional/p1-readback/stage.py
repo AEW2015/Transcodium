@@ -78,6 +78,26 @@ def make_aw_candidate(original):
                    "end else if (!flush && address_saved && address_match_valid && data_saved) begin")
 
 
+def add_hip_capture_constraints(qsf):
+    # Reuse the two receive-register locations measured in the Arria 10
+    # common-PR V20-R3 fit. The two sample registers can be placed by Quartus.
+    capture_sites = {
+        "rx_valid_q": "FF_X11_Y14_N34",
+        "rx_eop_q": "FF_X11_Y19_N8",
+        "rx_sample[34]": None,
+        "rx_sample[71]": None,
+    }
+    for capture, site in capture_sites.items():
+        target = f"-to {{pcie|application|{capture}}}"
+        if target in qsf:
+            raise ValueError(f"unexpected receive placement in the readback control: {capture}")
+        qsf += ("set_instance_assignment -name PERIPHERY_TO_CORE_PLACEMENT_AND_ROUTING_OPTIMIZATION ON "
+                f"{target} -entity hawkeye_prores_av1_fit\n")
+        if site:
+            qsf += f"set_location_assignment {site} {target}\n"
+    return qsf
+
+
 def make_directed(source):
     source = replace(source, "    logic corrupt = 0;", """    logic corrupt = 0;
     logic full_rate = 0;

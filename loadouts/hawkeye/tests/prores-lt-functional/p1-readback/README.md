@@ -36,3 +36,12 @@ The follow-up captures AW before the registered duplicate-address comparisons. A
 ```sh
 python3 "$tools/p1-readback/run_aw_match.py" "$CANDIDATE/model-project" "$AW_REPLAY"
 ```
+
+Stage the registered comparator and its PCIe capture placements together from the checked P1 V6 control. The fit deck gives `rx_valid_q` and `rx_eop_q` the sites measured in the common PR V20 R3 design and enables periphery-to-core optimization for both registers and `rx_sample[34]` and `rx_sample[71]`. The exact project keeps the audited `rx_error_q` site at `FF_X21_Y36_N20`. Recheck its direct HIP setup and hold along with the newly assigned captures.
+
+```sh
+python3 "$tools/qualify_timing_candidate.py" p1 stage \
+  "$CONTROL" "$AW_CANDIDATE" "$MOUNTED_WORKSPACE" --aw-match-hip
+python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$AW_CANDIDATE/fit-project" \
+  "$ORACLE" "$ORACLE" "$AW_BOARD_REPLAY" --ffmpeg "$FFMPEG" --jobs 2
+```
