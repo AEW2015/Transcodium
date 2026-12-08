@@ -1,0 +1,346 @@
+{
+  "scope": "Closed-loop AV1 reconstruction and coefficient-only arithmetic payload on original Blackmagic P1 scaler output",
+  "physical_hardware": false,
+  "full_encoded_stream": false,
+  "tile_capacity_bytes": 32768,
+  "frame_egress_capacity_bytes": 65536,
+  "reconstruction_mode": "RTL DC prediction, transform, quantization and inverse with testbench-managed reconstructed borders",
+  "rtl_entropy_mode": "Actual accepted coefficient events checked against libaom syntax for every transform block",
+  "payload_mode": "Software libaom range-codes those events with tile-local DC sign and square transform-block skip contexts",
+  "payload_exclusions": [
+    "non-coefficient partition, mode and transform syntax",
+    "tile/frame/OBU framing",
+    "hardware egress"
+  ],
+  "timing_scope": "Serial per-plane simulation with testbench stalls and current RTL. No board throughput measurement.",
+  "luma_retained_frequencies": 20,
+  "chroma_retained_frequencies": 10,
+  "libaom_archive_sha256": "5ad278ef9b070e3a4f2e5884d9542f899e98eb282c7fc65575976be4b6a195ca",
+  "results": [
+    {
+      "qindex": 120,
+      "pictures": 6,
+      "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "reconstructed_i420_sha256": "ec099b1478f11b6e5f787d2e4ee0111dca682d24bb0ff59a8e5bfb1e3438c9fc",
+      "vmaf": {
+        "minimum": 90.267862,
+        "p05": 90.267862,
+        "mean": 91.26568633333333
+      },
+      "psnr_yuv": {
+        "Y": 39.78125387657358,
+        "U": 44.606625734204556,
+        "V": 45.106656429357734
+      },
+      "scanned_coefficients_and_blocks": {
+        "32": {
+          "blocks": 12240,
+          "events": 2973015,
+          "sequential_stall_model_cycles": 30015012,
+          "max_block_cycles": 3246
+        },
+        "16": {
+          "blocks": 24480,
+          "events": 295353,
+          "sequential_stall_model_cycles": 21681180,
+          "max_block_cycles": 905
+        }
+      },
+      "rtl_events_sha256": {
+        "tx32": "ef7cb2ef1082c9b17f8bec31f728464ebc02f782449e8919a782d46dca4ce68f",
+        "tx16": "a015e5cc65952816f689eabedec85846703c0bd1d9f5cc2da7b4e2bfe4813846"
+      },
+      "maximum_tile_coefficient_bytes": 29087,
+      "maximum_frame_coefficient_bytes": 57592,
+      "tile_byte_headroom_before_other_syntax": 3681,
+      "frame_byte_headroom_before_other_syntax": 7944,
+      "tile_results": [
+        {
+          "frame": 0,
+          "frame_coefficient_bytes": 56751,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 272592,
+              "payload_bytes": 28389,
+              "payload_sha256": "f87ff0d6fa8b2b7b710e3e245bb8b8389973ecc6726eba5f1733606a58cf0f37"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 267870,
+              "payload_bytes": 28362,
+              "payload_sha256": "515343880fd8928a6a90c69aeff0894e7ce09bc2837b5bbfdaa2106758ed1ad2"
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "frame_coefficient_bytes": 56643,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 271350,
+              "payload_bytes": 28265,
+              "payload_sha256": "79f3a03793847e65954573483a8712a126972aff883448b2250cfe6fb5281f4b"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 268713,
+              "payload_bytes": 28378,
+              "payload_sha256": "7f650e58fc9ae2e1cfcbb20a0ba059bcc673a3fd00227c8f7fb941ef7ae56a8c"
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "frame_coefficient_bytes": 57177,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 274109,
+              "payload_bytes": 28597,
+              "payload_sha256": "32080ab74492f8596de377979799f1562e6725a3a424e4cb1892e0189434ea4e"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 271220,
+              "payload_bytes": 28580,
+              "payload_sha256": "96e2bb1adb3952bc714b7dbae92b179986e2c555383982965541c3382a280124"
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "frame_coefficient_bytes": 57202,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 276250,
+              "payload_bytes": 28735,
+              "payload_sha256": "2e118ee888ae2a1ed8f767a34cce1344e4a0ccb26d32362498a9c7206de3cebe"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 268471,
+              "payload_bytes": 28467,
+              "payload_sha256": "390176b8ad3debeee606036440d3c67c7e2cd5b94185eaaae41aca9135e353c2"
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "frame_coefficient_bytes": 57592,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 280262,
+              "payload_bytes": 29051,
+              "payload_sha256": "c90be4b931484380d0987feedaa24b8a569c21406dc4d86a80c4bf27df1c571d"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 268437,
+              "payload_bytes": 28541,
+              "payload_sha256": "4aabd72ad1e4ecba203ea63dacad7bd7d5a48a0db99d5744551c4714f47f9d72"
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "frame_coefficient_bytes": 57589,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 279227,
+              "payload_bytes": 29087,
+              "payload_sha256": "f7a0b81bf1cedcc5041cf01eb50c164d7477386f27a48fbca98a25b0e2056900"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 269867,
+              "payload_bytes": 28502,
+              "payload_sha256": "f3d4df9fd14e005a0dea8743fa0a45a4dd8cefadd9afde27cb8bc528163fa9c1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "qindex": 124,
+      "pictures": 6,
+      "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "reconstructed_i420_sha256": "81f81e349b514ba7f4f6dde8a2c4ab91a3d45b7af506bf3a38aab3431cdd1719",
+      "vmaf": {
+        "minimum": 89.806674,
+        "p05": 89.806674,
+        "mean": 90.61844533333334
+      },
+      "psnr_yuv": {
+        "Y": 39.53295430850619,
+        "U": 44.46160750844807,
+        "V": 44.909992324719745
+      },
+      "scanned_coefficients_and_blocks": {
+        "32": {
+          "blocks": 12240,
+          "events": 2806801,
+          "sequential_stall_model_cycles": 29991718,
+          "max_block_cycles": 3176
+        },
+        "16": {
+          "blocks": 24480,
+          "events": 270382,
+          "sequential_stall_model_cycles": 21681180,
+          "max_block_cycles": 905
+        }
+      },
+      "rtl_events_sha256": {
+        "tx32": "6713a90da65c4a8fa57d5ed24296122195890c6d9a89c66f45ed5c34e7c25954",
+        "tx16": "3a927e4a1a8a03f167cbea051c37f360824574f6526c548e2ca58244b3c5b664"
+      },
+      "maximum_tile_coefficient_bytes": 26866,
+      "maximum_frame_coefficient_bytes": 53269,
+      "tile_byte_headroom_before_other_syntax": 5902,
+      "frame_byte_headroom_before_other_syntax": 12267,
+      "tile_results": [
+        {
+          "frame": 0,
+          "frame_coefficient_bytes": 52536,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 257579,
+              "payload_bytes": 26327,
+              "payload_sha256": "9f34dacfd22f8d46cad9d8203e246e21cfe936ce7a6c838771fdb520b8acc0c6"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 251442,
+              "payload_bytes": 26209,
+              "payload_sha256": "5bf318767e8e1a4d2d73e74fd4d55ee446c9b3af6add30ec4731715bf060c2c5"
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "frame_coefficient_bytes": 52413,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 255401,
+              "payload_bytes": 26141,
+              "payload_sha256": "5d0ba212a2493e534ca522e066cc282828333508e7439e7aa152a7aa3c11fd63"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 253551,
+              "payload_bytes": 26272,
+              "payload_sha256": "962601b74afe916b63c5a857537e33c676ce6312109ff27bc2d480adf36505b3"
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "frame_coefficient_bytes": 52933,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 257793,
+              "payload_bytes": 26460,
+              "payload_sha256": "100ed66c380e840e0a4ca86e6ce9c85097167f93924eb011733c18aee19ec1c9"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 254937,
+              "payload_bytes": 26473,
+              "payload_sha256": "cfc530207506127f8e49655dc88c1b035c4dbf2dcc304c0f26d43a96093c8a75"
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "frame_coefficient_bytes": 52910,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 260354,
+              "payload_bytes": 26604,
+              "payload_sha256": "f6c4c1b912bd1c2850f8ab7a1b66fa147e2fa175119196201993ea5cf56332a2"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 252683,
+              "payload_bytes": 26306,
+              "payload_sha256": "7916e23a4e14c0be4d280ef9e45c67d0ae2c4bbb1900243cdda0dfbb566b2a6a"
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "frame_coefficient_bytes": 53215,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 262788,
+              "payload_bytes": 26796,
+              "payload_sha256": "4b8b75ed2b3cf5b55df83a2a148bb1d05a320ae5ede6b2f5aea7ff029985db98"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 254421,
+              "payload_bytes": 26419,
+              "payload_sha256": "3360f94a91e9f79437476ff21442e884d8df4cd98d272ff90a385ae71c8c0c65"
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "frame_coefficient_bytes": 53269,
+          "tiles": [
+            {
+              "tile": 0,
+              "coefficient_events": 261690,
+              "payload_bytes": 26866,
+              "payload_sha256": "87f3ca88826c104543631070557802a4cdc6d8b9b8b4023b666945602b341b67"
+            },
+            {
+              "tile": 1,
+              "coefficient_events": 254544,
+              "payload_bytes": 26403,
+              "payload_sha256": "8f42598ccee6717e48c85464d5c1cbe323a76ae4dff4a459785e5d6b395fb13b"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources_sha256": {
+    "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+    "quality/av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+    "quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+    "quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+    "quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+    "quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+    "quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+    "quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+    "quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+    "quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+    "quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+    "scan/av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+    "scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904",
+    "scan/av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+    "scan/av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+    "entropy/av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+    "entropy/av1_dc_entropy_block.sv": "59b0f989e584bfa1e0272677badd77e3a25e6b0f5bd668d0e664ced9bbfefd5c",
+    "quality/av1_transform_reconstruct_tb.cpp": "d63b7a8d6d6fbf7a056603ceb32e9716d852a0307cab79b7d3b6872178d446d9",
+    "entropy/rate/capture_trace.h": "16e65ea595f4435aa1d98edf3192badf751c7ecd59286bdf59a411ec2ddd88ca",
+    "entropy/av1_coeff_events_ref.c": "87cca6dbd61918c5b580459773c7c92a2530363de67a7e85be1b0b34d0130415",
+    "entropy/av1_coeff_events_ref.h": "e8f92fccc3d953ca410c8c50e09fc933a17d2516076a13bd744f8447996a0e1c",
+    "entropy/av1_coeff_cdf_ref.c": "8587e30c9841e137f64feb192217d39b37e7d78bfcf99281e5ecc42d7d601af8"
+  },
+  "scaler_nv12_prefix_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+  "quality_tool_sha256": {
+    "ffmpeg": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+    "scorer": "9ad13b36ecce259b18b2eefb0037eb4228617411a75621610629acc94159c5b2"
+  }
+}

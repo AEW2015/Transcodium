@@ -22,7 +22,8 @@ def oracle(source, size):
     order = [int(entry) for entry in re.findall(r"\d+", block[1])]
     if sorted(order) != list(range(count)):
         raise ValueError(f"invalid libaom {size}×{size} scan table")
-    return order
+    # libaom stores the forward-transform output at x*size+y. RTL input uses y*size+x.
+    return [size * (address % size) + address // size for address in order]
 
 
 def vectors(output, size, order):

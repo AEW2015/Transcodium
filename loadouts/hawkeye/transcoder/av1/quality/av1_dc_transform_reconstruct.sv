@@ -1,6 +1,7 @@
 // One tile-local DC_PRED block at a time. The caller routes reconstructed borders.
 module av1_dc_transform_reconstruct #(
-    parameter int SIZE = 32
+    parameter int SIZE = 32,
+    parameter bit EXPORT_COEFFICIENTS = 1'b0
 ) (
     input  logic              clk, rst,
     input  logic              border_valid,
@@ -19,7 +20,12 @@ module av1_dc_transform_reconstruct #(
     output logic [4:0]        recon_x, recon_y,
     output logic [31:0]       recon_pixels,
     output logic              recon_last,
-    output logic [3:0]        accepted_nonzero
+    output logic [3:0]        accepted_nonzero,
+    output logic              quantized_valid,
+    input  logic              quantized_ready,
+    output logic [4:0]        quantized_x, quantized_y,
+    output logic              quantized_last,
+    output logic signed [20:0] quantized_level [0:3]
 );
     typedef enum logic [1:0] {BORDERS, DC_RESULT, RECONSTRUCT} phase_t;
     phase_t phase;
@@ -37,11 +43,12 @@ module av1_dc_transform_reconstruct #(
         .top_border, .left_border, .top_available, .left_available, .tile_top, .tile_left,
         .dc_valid, .dc_ready(phase == DC_RESULT), .dc_value(dc)
     );
-    av1_transform_reconstruct #(.SIZE(SIZE)) transform (
+    av1_transform_reconstruct #(.SIZE(SIZE), .EXPORT_COEFFICIENTS(EXPORT_COEFFICIENTS)) transform (
         .clk, .rst, .pixel_valid(pixel_valid && block_active), .pixel_ready(sample_ready), .samples,
         .predictors(prediction), .dc_qindex, .ac_qindex, .frequency_count, .prediction_valid(block_active),
         .prediction_ready(unused_prediction_ready), .prediction,
-        .recon_valid, .recon_ready, .recon_x, .recon_y, .recon_pixels, .recon_last, .accepted_nonzero
+        .recon_valid, .recon_ready, .recon_x, .recon_y, .recon_pixels, .recon_last, .accepted_nonzero,
+        .quantized_valid, .quantized_ready, .quantized_x, .quantized_y, .quantized_last, .quantized_level
     );
 
     always_ff @(posedge clk) begin

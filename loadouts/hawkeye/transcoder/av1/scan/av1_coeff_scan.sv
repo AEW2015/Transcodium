@@ -23,12 +23,24 @@ module av1_coeff_scan #(
     localparam int BANK_ADDR = 2 * LOG_SIZE - 2;
     localparam logic [4:0] EDGE = 5'(SIZE - 1);
     localparam logic [4:0] LAST_GROUP = 5'(SIZE - 4);
-    typedef enum logic [1:0] {LOAD, HEADER, COEFFICIENTS} state_t;
+
+    function automatic logic [10*SIZE-1:0] diagonal_starts();
+        for (int diagonal = 0; diagonal < SIZE; diagonal++)
+            diagonal_starts[10*diagonal+:10] = 10'(diagonal * (diagonal + 1) / 2);
+    endfunction
+    localparam logic [10*SIZE-1:0] DIAGONAL_STARTS = diagonal_starts();
+
+    typedef enum logic [2:0] {LOAD, EOB_COORDINATE, EOB_PREFIX, EOB_SUM, HEADER, COEFFICIENTS} state_t;
     state_t state;
 
     logic [4:0] load_x, load_y, last_x, last_y, candidate_x, candidate_y;
     logic nonzero, candidate_nonzero, proper_group;
     logic [10:0] eob;
+    logic [5:0] last_diagonal;
+    logic [LOG_SIZE-1:0] eob_prefix;
+    logic [4:0] eob_offset;
+    logic eob_falling;
+    logic [9:0] eob_prefix_value;
     logic [4:0] previous_x, previous_y;
     logic [LOG_SIZE-3:0] read_x_group;
     logic [LOG_SIZE-1:0] read_y;
@@ -39,7 +51,7 @@ module av1_coeff_scan #(
     function automatic logic [10:0] scan_key(input logic [4:0] x, y);
         logic [5:0] diagonal;
         diagonal = {1'b0, x} + {1'b0, y};
-        return {diagonal, (diagonal[0] ? x : ~x)};
+        return {diagonal, (diagonal[0] ? ~x : x)};
     endfunction
 
     function automatic logic [4:0] first_x(input logic [5:0] diagonal);
@@ -50,22 +62,7 @@ module av1_coeff_scan #(
         return diagonal > {1'b0, EDGE} ? EDGE : diagonal[4:0];
     endfunction
 
-    function automatic logic [10:0] end_of_block(input logic [4:0] x, y);
-        logic [5:0] diagonal, remaining;
-        logic [10:0] triangular, preceding;
-        logic [4:0] offset;
-        diagonal = {1'b0, x} + {1'b0, y};
-        remaining = 6'(2 * SIZE - 1) - diagonal;
-        if (diagonal <= {1'b0, EDGE}) begin
-            triangular = 11'(diagonal) * (11'(diagonal) + 11'd1);
-            preceding = triangular >> 1;
-        end else begin
-            triangular = 11'(remaining) * (11'(remaining) + 11'd1);
-            preceding = 11'(SIZE * SIZE) - (triangular >> 1);
-        end
-        offset = diagonal[0] ? x - first_x(diagonal) : final_x(diagonal) - x;
-        return preceding + 11'(offset) + 11'd1;
-    endfunction
+    assign last_diagonal = {1'b0, last_x} + {1'b0, last_y};
 
     always_comb begin : last_nonzero
         candidate_x = last_x;
@@ -85,14 +82,14 @@ module av1_coeff_scan #(
         logic [5:0] diagonal, previous_diagonal;
         diagonal = {1'b0, coeff_x} + {1'b0, coeff_y};
         previous_diagonal = diagonal - 6'd1;
-        if (diagonal[0] && coeff_x > first_x(diagonal)) begin
-            previous_x = coeff_x - 5'd1;
-            previous_y = coeff_y + 5'd1;
-        end else if (!diagonal[0] && coeff_x < final_x(diagonal)) begin
+        if (diagonal[0] && coeff_x < final_x(diagonal)) begin
             previous_x = coeff_x + 5'd1;
             previous_y = coeff_y - 5'd1;
+        end else if (!diagonal[0] && coeff_x > first_x(diagonal)) begin
+            previous_x = coeff_x - 5'd1;
+            previous_y = coeff_y + 5'd1;
         end else begin
-            previous_x = previous_diagonal[0] ? final_x(previous_diagonal) : first_x(previous_diagonal);
+            previous_x = previous_diagonal[0] ? first_x(previous_diagonal) : final_x(previous_diagonal);
             previous_y = 5'(previous_diagonal - {1'b0, previous_x});
         end
     end
@@ -134,18 +131,34 @@ module av1_coeff_scan #(
                     last_y <= candidate_y;
                     nonzero <= candidate_nonzero;
                     if (!proper_group || in_last) begin
-                        state <= HEADER;
+                        state <= proper_group && candidate_nonzero ? EOB_COORDINATE : HEADER;
                         load_x <= '0;
                         load_y <= '0;
                         nonzero <= 1'b0;
                         block_error <= !proper_group;
-                        eob <= proper_group && candidate_nonzero ? end_of_block(candidate_x, candidate_y) : 11'd0;
+                        eob <= 0;
                     end else if (load_x == LAST_GROUP) begin
                         load_x <= '0;
                         load_y <= load_y + 5'd1;
                     end else begin
                         load_x <= load_x + 5'd4;
                     end
+                end
+                EOB_COORDINATE: begin
+                    eob_falling <= last_diagonal > {1'b0, EDGE};
+                    eob_prefix <= last_diagonal <= {1'b0, EDGE} ? LOG_SIZE'(last_diagonal) :
+                                  LOG_SIZE'(6'(2 * SIZE - 1) - last_diagonal);
+                    eob_offset <= last_diagonal[0] ? final_x(last_diagonal) - last_x : last_x - first_x(last_diagonal);
+                    state <= EOB_PREFIX;
+                end
+                EOB_PREFIX: begin
+                    eob_prefix_value <= DIAGONAL_STARTS[10*eob_prefix+:10];
+                    state <= EOB_SUM;
+                end
+                EOB_SUM: begin
+                    if (eob_falling) eob <= 11'(SIZE * SIZE + 1) + 11'(eob_offset) - 11'(eob_prefix_value);
+                    else eob <= 11'(eob_prefix_value) + 11'(eob_offset) + 11'd1;
+                    state <= HEADER;
                 end
                 HEADER: if (block_ready) begin
                     if (eob == 0) state <= LOAD;

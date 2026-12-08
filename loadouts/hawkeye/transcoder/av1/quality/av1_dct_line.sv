@@ -13,7 +13,9 @@ module av1_dct_line #(
     output logic signed [19:0] out_coeff [0:SIZE-1]
 );
     localparam int ADDRESS_BITS = $clog2(SIZE);
-    localparam logic [3:0] LAST_STAGE = SIZE == 32 ? 4'd8 : 4'd6;
+    localparam int STAGES = SIZE == 32 ? 9 : 7;
+    localparam int STAGE_BITS = $clog2(STAGES);
+    localparam logic [STAGE_BITS-1:0] LAST_STAGE = STAGE_BITS'(STAGES - 1);
     typedef logic signed [19:0] value_t;
     typedef enum logic [1:0] {COPY, ADD, SUB, ROTATE} operation_kind_t;
     typedef struct packed {
@@ -28,7 +30,7 @@ module av1_dct_line #(
     `include "av1_dct_schedule.svh"
 
     logic working, cos13;
-    logic [3:0] stage;
+    logic [STAGE_BITS-1:0] stage;
     value_t next_coeff [0:SIZE-1];
 
     function automatic value_t clip_butterfly(input value_t value);
@@ -37,31 +39,52 @@ module av1_dct_line #(
         return value;
     endfunction
 
+    function automatic operation_t line_operation(input logic [STAGE_BITS-1:0] schedule_stage,
+                                                   input logic [ADDRESS_BITS-1:0] lane);
+        if (SIZE == 32) return INVERSE ? INV_32[int'(schedule_stage)][int'(lane)] :
+                                         FWD_32[int'(schedule_stage)][int'(lane)];
+        return INVERSE ? INV_16[int'(schedule_stage)][int'(lane)] : FWD_16[int'(schedule_stage)][int'(lane)];
+    endfunction
+
+    function automatic logic signed [14:0] signed_weight(input logic [5:0] index, input bit negative, use_cos13);
+        logic signed [14:0] cosine;
+        cosine = use_cos13 ? 15'(COS_13[index]) : 15'(COS_12[index]);
+        return negative ? -cosine : cosine;
+    endfunction
+
     assign in_ready = !rst && !working && (!out_valid || out_ready);
 
     for (genvar lane = 0; lane < SIZE; ++lane) begin : butterflies
-        operation_t current;
         value_t a, b;
-        logic signed [14:0] unsigned_weight_a, unsigned_weight_b, weight_a, weight_b;
+        value_t a_source [0:STAGES-1], b_source [0:STAGES-1];
+        operation_kind_t kind [0:STAGES-1];
+        logic signed [14:0] weight_a12 [0:STAGES-1], weight_b12 [0:STAGES-1];
+        logic signed [14:0] weight_a13 [0:STAGES-1], weight_b13 [0:STAGES-1];
+        logic signed [14:0] weight_a, weight_b;
         logic signed [35:0] product_a, product_b, sum;
 
-        if (SIZE == 32) begin : luma_schedule
-            assign current = INVERSE ? INV_32[stage][lane] : FWD_32[stage][lane];
-        end else begin : chroma_schedule
-            assign current = INVERSE ? INV_16[stage[2:0]][lane] : FWD_16[stage[2:0]][lane];
+        // Select among the actual source lanes for this butterfly stage.
+        // Each connection and cosine is constant before the stage mux.
+        for (genvar step = 0; step < STAGES; ++step) begin : route_stage
+            localparam operation_t OP = line_operation(STAGE_BITS'(step), ADDRESS_BITS'(lane));
+            assign a_source[step] = out_coeff[ADDRESS_BITS'(OP.a)];
+            assign b_source[step] = out_coeff[ADDRESS_BITS'(OP.b)];
+            assign kind[step] = OP.kind;
+            assign weight_a12[step] = signed_weight(OP.cos_a, OP.neg_a, 1'b0);
+            assign weight_b12[step] = signed_weight(OP.cos_b, OP.neg_b, 1'b0);
+            assign weight_a13[step] = signed_weight(OP.cos_a, OP.neg_a, 1'b1);
+            assign weight_b13[step] = signed_weight(OP.cos_b, OP.neg_b, 1'b1);
         end
-        assign a = out_coeff[ADDRESS_BITS'(current.a)];
-        assign b = out_coeff[ADDRESS_BITS'(current.b)];
-        assign unsigned_weight_a = cos13 ? COS_13[current.cos_a] : COS_12[current.cos_a];
-        assign unsigned_weight_b = cos13 ? COS_13[current.cos_b] : COS_12[current.cos_b];
-        assign weight_a = current.neg_a ? -unsigned_weight_a : unsigned_weight_a;
-        assign weight_b = current.neg_b ? -unsigned_weight_b : unsigned_weight_b;
+        assign a = a_source[stage];
+        assign b = b_source[stage];
+        assign weight_a = cos13 ? weight_a13[stage] : weight_a12[stage];
+        assign weight_b = cos13 ? weight_b13[stage] : weight_b12[stage];
         assign product_a = a * weight_a;
         assign product_b = b * weight_b;
         assign sum = product_a + product_b;
 
         always_comb begin
-            case (current.kind)
+            case (kind[stage])
                 ADD: next_coeff[lane] = clip_butterfly(a + b);
                 SUB: next_coeff[lane] = clip_butterfly(a - b);
                 ROTATE: next_coeff[lane] = cos13 ? value_t'((sum + 36'sd4096) >>> 13) :
@@ -90,7 +113,7 @@ module av1_dct_line #(
                     working <= 1'b0;
                     out_valid <= 1'b1;
                 end else begin
-                    stage <= stage + 4'd1;
+                    stage <= stage + 1'b1;
                 end
             end
         end

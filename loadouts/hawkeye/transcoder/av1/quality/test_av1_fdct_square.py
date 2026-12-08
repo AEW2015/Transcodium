@@ -22,11 +22,28 @@ def probe(args, temp, flags):
         model = 'av1_dc_transform_reconstruct'
         sources += [HERE.parent / 'intra/av1_dc_predict_square.sv', HERE / f'{model}.sv']
         extra_flags = ' -DDC_CLOSED_LOOP'
+    if args.scan or args.entropy:
+        model = 'av1_dc_scanned_block'
+        sources += [HERE.parent / 'scan' / f'{module}.sv' for module in ('av1_coeff_scan', model)]
+        extra_flags += ' -DAV1_SCANNED'
+    if args.entropy:
+        model = 'av1_dc_entropy_block'
+        entropy = HERE.parent / 'entropy'
+        sources += [entropy / f'{module}.sv' for module in ('av1_coeff_events', model)]
+        sources += [HERE.parent / 'scan' / f'{module}.sv' for module in ('av1_eob_symbols', 'av1_coeff_context')]
+        extra_flags = ' -DDC_CLOSED_LOOP -DAV1_ENTROPY'
+        oracle = temp / 'av1_coeff_events_ref.o'
+        subprocess.run([args.cc, '-std=c99', '-O2', '-DAV1_REFERENCE_COEFF_EVENTS_NO_MAIN',
+                        '-I', args.libaom_source, '-I', args.libaom.resolve().parent,
+                        '-c', entropy / 'av1_coeff_events_ref.c', '-o', oracle], check=True)
+        flags = (f'{shlex.quote(str(oracle))} {flags} -Wl,--wrap=od_ec_encode_cdf_q15 '
+                 '-Wl,--wrap=od_ec_encode_bool_q15')
     variants = ((32, args.keep), (16, (args.keep + 1) // 2))
+    lint_options = ['-Wno-PINCONNECTEMPTY'] if args.entropy else []
     binaries = {}
     for size, _ in variants:
         obj = temp / f'probe-{size}'
-        command = [args.verilator, '--cc', '--exe', '--build', '-Wall', '-j', '3', '--top-module', model,
+        command = [args.verilator, '--cc', '--exe', '--build', '-Wall', *lint_options, '-j', '3', '--top-module', model,
                    '--Mdir', obj, f'-I{HERE}', f'-GSIZE={size}', '-CFLAGS', f'-DFDCT_SIZE={size}{extra_flags}', '-LDFLAGS', flags,
                    *sources, HERE / 'av1_transform_reconstruct_tb.cpp']
         subprocess.run(command, stdout=subprocess.DEVNULL, check=True)
@@ -65,6 +82,10 @@ def main():
     parser.add_argument('--cache-dir', type=Path, help='Save checked camera transform output for diagnostic sweeps')
     parser.add_argument('--probe-output', type=Path, help='Write diagnostic I420 from the joined RTL reconstruction path')
     parser.add_argument('--closed-loop', action='store_true', help='Use reconstructed tile-local borders and the RTL DC predictor in the probe')
+    parser.add_argument('--scan', action='store_true', help='Also check the entropy-bound RTL coefficient stream against libaom')
+    parser.add_argument('--entropy', action='store_true', help='Check coefficient events from the joined RTL against the actual libaom encoder')
+    parser.add_argument('--libaom-source', type=Path, help='libaom 3.8.2 sources for the coefficient event oracle')
+    parser.add_argument('--cc', default='cc')
     parser.add_argument('--probe-jobs', type=int, default=1, help='Parallel plane or nonoverlapping frame-range probe jobs')
     parser.add_argument('--qindex', type=int, default=24, help='Fixed qindex for the diagnostic reconstruction')
     parser.add_argument('--keep', type=int, default=24, help='Retained luma frequencies per axis in the diagnostic reconstruction')
@@ -75,6 +96,10 @@ def main():
         parser.error('the reconstruction probe needs a camera capture, qindex 1–255 and retained frequencies 1–32')
     if args.closed_loop and not args.probe_output:
         parser.error('--closed-loop requires --probe-output')
+    if args.scan and not args.closed_loop:
+        parser.error('--scan requires --closed-loop')
+    if args.entropy and (args.scan or not args.closed_loop or not args.libaom_source):
+        parser.error('--entropy requires --closed-loop and --libaom-source, and includes the coefficient scan')
     if args.cache_dir:
         if not args.camera or args.probe_output:
             parser.error('coefficient caching requires a camera capture and is separate from --probe-output')

@@ -6,12 +6,26 @@
 
 `av1_coeff_context.sv` calculates the square DCT base and base-range contexts from the five forward neighbors in raster coordinates. Supply nonnegative neighbor magnitudes clipped to 15. The module zeroes neighbors outside the block. The outputs include the base symbol, base-range residual and Golomb value. The caller owns the schedule for multilevel symbols, coefficient signs and Golomb bits.
 
-The Icarus test checks the full scan against libaom 3.8.2 for both sizes, including malformed block recovery, empty blocks, signed limits and stalls. It compares all possible EOB values for both plane classes against libaom's group starts and offset lengths. The two sizes transferred 6,366 coefficients and 22,028 EOB symbols across the directed cases. With the compiled C reference, it also compares 19,749 coefficient context and magnitude cases.
+The Icarus test checks the full scan against libaom 3.8.2 for both sizes, including malformed block recovery, empty blocks, signed limits and stalls. RTL ports use natural x/y coordinates. libaom stores its coefficient array at `x*SIZE+y`, so the oracle converts its scan addresses to the RTL orientation. The two sizes transferred 6,367 coefficients and 22,028 EOB symbols across the directed cases. With the compiled C reference, it also compares 19,749 coefficient context and magnitude cases.
 
 Quartus 26.3 passed standalone analysis and elaboration for both sizes of all three components and the intra DC predictor on the HawkEye Arria 10 target. [Elaboration receipt](../../../../../benchmarks/hawkeye/blackmagic-av1-component-elaboration.json)
 
 ```sh
 python3 loadouts/hawkeye/transcoder/av1/scan/test_av1_coeff_scan.py "$AOM" --libaom-build "$AOM_BUILD"
+```
+
+`av1_dc_scanned_block.sv` sends the quantizer's levels to the scan and its dequantized levels to inverse reconstruction. Each branch retires a group independently, with the quantizer holding the group until both branches have accepted it. The camera `--closed-loop --scan` test checks the scan order and signed levels against libaom and verifies the reconstructed pixel surface. The `--entropy` configuration, documented in the [transform replay](../quality/README.md), also checks the emitted coefficient events.
+
+Run the block timing probe with a single 125 MHz codec clock and virtual data pins. These projects measure placement, utilization and timing of the selected block. The HawkEye board image has its own top-level pin, DDR, PCIe and clock constraints.
+
+The first routed 16×16 and 32×32 probes missed 125 MHz setup by 3.934 ns and 4.578 ns on the scan end-of-block rank. Registering the rank calculation moved the worst 16×16 setup path into the transform butterfly and reduced the miss to 2.692 ns. The constant butterfly operands then reduced the 32×32 synthesis count from 56,535 to 47,972 combinational ALUTs. The current changes still need routed timing in the complete persona. [Fit and synthesis study](../../../../../benchmarks/hawkeye/blackmagic-av1-block-timing-study.json)
+
+```sh
+python3 loadouts/hawkeye/transcoder/av1/scan/prepare_arria10_fit.py "$PROJECT" --size 32
+cd "$PROJECT"
+quartus_syn av1_dc_scanned_block
+quartus_fit av1_dc_scanned_block
+quartus_sta av1_dc_scanned_block
 ```
 
 ## Blackmagic lossy range-writer simulation

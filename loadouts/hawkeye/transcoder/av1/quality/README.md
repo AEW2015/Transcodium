@@ -25,6 +25,8 @@ python3 "$BLOCKS/test_av1_fdct_square.py" --libaom "$LIBAOM" --camera "$CAMERA" 
 
 For the longer replay, select the 60-frame original-camera scaler capture with `--frames 60 --probe-jobs 4`. Probe jobs run independent frame ranges and plane models, then write the result in presentation order. Use the same capture length for the planar quality reference. [Closed-loop receipt](camera-closed-loop.json)
 
+Add `--scan` to check the quantizer-to-scan handoff against the actual libaom tables. Use `--entropy --libaom-source "$AOM"` to check the joined transform-block skip and coefficient events against libaom's encoder. Both modes preserve the reconstructed pixels. The bench varies backpressure and supplies the tile's border and coefficient context metadata. [Coefficient RTL and range verification](../entropy/README.md)
+
 ```sh
 "$FFMPEG" -v error -f rawvideo -pixel_format nv12 -video_size 1920x1080 -i "$CAMERA" \
   -frames:v "$FRAMES" -pix_fmt yuv420p -f rawvideo "$RUN/reference.i420"
