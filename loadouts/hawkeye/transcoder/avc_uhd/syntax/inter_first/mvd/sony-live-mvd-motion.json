@@ -1,0 +1,189 @@
+{
+  "scope": "Original Sony P/B native byte windows through live CABAC skip, type, signed MVD and RTL motion prediction",
+  "physical_hardware": false,
+  "post_type_checkpoint_seeded_in_rtl": false,
+  "inter_residuals_joined": false,
+  "original_source_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "original_mb_type_vectors_sha256": "ce09bda85998d73ff4871b3517ada9ba1d84f2818961f89840fa34692806fd95",
+  "stock_source_oracle_sha256": "aa45b3febfdcf4cf9c5b732ae3532927db1930b273a5209a1c7037b383936e3a",
+  "sealed_motion_rtl_receipt_sha256": "6c8737322a3d0f3622ee7c434b5e82ed3117f3103ec762a27a61cfbaefd65c86",
+  "native_reference_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "compiled_sources_sha256": {
+    "pb_first_mvd_replay_top.sv": "fe42c2314e17e65afbfbb395493e1d61bc491f8f3c8c8026b8e826e265847d72",
+    "sony_first_mvd_motion_tb.cpp": "b2b97a15adc25d69ca06d8cf792f500c251136e2f4199fba7aad7dab7789a6ac",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "sony_first_mvd_motion_tb.sv": "e849a826373f27381b6934a711023dd9c425e2670e863ce73d98a80ff885e763",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_uhd_inter_first_predict.sv": "51d8c5dfd678fdd183c5a0ef0db31f99de6e4e4171d94a2650fd0f428b9648c8",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "independent_context_checkpoints": [
+    {
+      "native_au": 1,
+      "mv_x_qpel": 78,
+      "mv_y_qpel": -6,
+      "cabac_payload_bytes": 8,
+      "cabac_payload_sha256": "603fa72b07cd94ecb807aeaa52393fe03956a781223364093b572d65a2299297",
+      "post_mvd_bits_range_offset": [
+        36,
+        296,
+        188
+      ],
+      "committed_mvd_contexts": [
+        [
+          40,
+          1,
+          1
+        ],
+        [
+          43,
+          0,
+          1
+        ],
+        [
+          44,
+          14,
+          1
+        ],
+        [
+          45,
+          15,
+          1
+        ],
+        [
+          46,
+          27,
+          1
+        ],
+        [
+          46,
+          28,
+          1
+        ],
+        [
+          46,
+          29,
+          1
+        ],
+        [
+          46,
+          30,
+          1
+        ],
+        [
+          46,
+          31,
+          1
+        ],
+        [
+          47,
+          4,
+          0
+        ],
+        [
+          50,
+          1,
+          0
+        ],
+        [
+          51,
+          11,
+          1
+        ],
+        [
+          52,
+          13,
+          1
+        ],
+        [
+          53,
+          25,
+          1
+        ],
+        [
+          53,
+          26,
+          1
+        ],
+        [
+          53,
+          21,
+          1
+        ]
+      ]
+    },
+    {
+      "native_au": 3,
+      "mv_x_qpel": 0,
+      "mv_y_qpel": 0,
+      "cabac_payload_bytes": 8,
+      "cabac_payload_sha256": "5b667bc3d67671d2eaaa7723866e97c699a0e05a8f8d330a92d6cafab9b54a0e",
+      "post_mvd_bits_range_offset": [
+        13,
+        398,
+        187
+      ],
+      "committed_mvd_contexts": [
+        [
+          40,
+          0,
+          1
+        ],
+        [
+          47,
+          6,
+          0
+        ]
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "cases": [
+        {
+          "native_au": 1,
+          "matched_prediction_samples": 384,
+          "mvd_context_updates": 16,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992
+        },
+        {
+          "native_au": 3,
+          "matched_prediction_samples": 384,
+          "mvd_context_updates": 2,
+          "reference_fetches": 384,
+          "clamped_fetches": 0
+        }
+      ]
+    },
+    {
+      "gap_cycles": 3,
+      "cases": [
+        {
+          "native_au": 1,
+          "matched_prediction_samples": 384,
+          "mvd_context_updates": 16,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992
+        },
+        {
+          "native_au": 3,
+          "matched_prediction_samples": 384,
+          "mvd_context_updates": 2,
+          "reference_fetches": 384,
+          "clamped_fetches": 0
+        }
+      ]
+    }
+  ]
+}
