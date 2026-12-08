@@ -45,11 +45,11 @@ def camera_packets(data, lengths, *, count=COUNT):
     for length in lengths:
         packet = data[offset:offset + length]
         if len(packet) != length or [kind for kind, _, _ in obus(packet)] != [2, 1, 6]:
-            raise ValueError("a fenced q118 packet is not a complete temporal-delimiter, sequence and frame group")
+            raise ValueError("a fenced AV1 packet lacks a complete temporal-delimiter, sequence and frame group")
         frames.append({"bytes": length, "sha256": sha(packet)})
         offset += length
     if offset != len(data) or len(frames) != count:
-        raise ValueError(f"fixture requires {count} complete q118 packet groups")
+        raise ValueError(f"fixture requires {count} complete AV1 packet groups")
     return frames
 
 

@@ -97,3 +97,20 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -I"$HOST" "$mock_dir/test.c" \
   "$HOST/hawkeye_paced_two_slot.c" -o "$mock_dir/paced-test"
 "$mock_dir/paced-test" "$FIRMWARE" /dev/null --all-keyframes
 ```
+
+The original-camera q116 source path prepares its paired fit and model decks
+from the c011 coordinates and transport. It uses its own six-picture oracle,
+firmware, and fixed three-second grant. The exact model and farm module are
+recorded below. Fit and audit that specific image before staging a grant.
+[Model and decoders](../../transcoder/av1/mode/stripe_quality/p1-q116-camera-board-result.json)
+[Farm module](../../transcoder/av1/mode/stripe_quality/p1-q116-camera-farm-build.json)
+
+```sh
+stripe=loadouts/hawkeye/transcoder/av1/mode/stripe_quality
+python3 "$stripe/stage_p1_q116_smoke.py" capture "$PACKETS" "$SCALER_NV12_SIX" "$Q116_ENCODER" "$ORACLE" --ffmpeg "$FFMPEG"
+python3 "$stripe/stage_p1_q116_smoke.py" stage "$C011_PROFILE" "$Q116_PROBE" "$PACKETS" "$ORACLE" "$Q116_PROFILE"
+python3 "$stripe/replay_p1_wide_av1.py" "$Q116_PROFILE" "$PACKETS" "$ORACLE/camera-q116.obu" "$Q116_BOARD" \
+  --oracle-receipt "$ORACLE/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 loadouts/hawkeye/transcoder/bench/prepare_wide_av1_camera_campaign.py \
+  "$Q116_PROFILE" "$ORIGINAL_FIXTURE" "$Q116_BOARD/result.json" "$Q116_CAMPAIGN"
+```

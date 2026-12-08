@@ -64,8 +64,8 @@ def prepare(profile, source_fixture, model_receipt, output, model_capture=None):
             result["fps_first_to_last"] > 30 and result["misses_50ms"] == 0 and
             result["candidate_preparation_sha256"] == digest(model_deck / "preparation.json"),
             "the sealed model did not qualify the six original pictures on this wide profile")
-    variant = next((name for name, (caps, _, _) in WIDE_AV1_VARIANTS.items()
-                    if caps == result["c2h_read_only_caps"]), None)
+    variant = next((name for name, (caps, firmware, _) in WIDE_AV1_VARIANTS.items()
+                    if caps == result["c2h_read_only_caps"] and firmware == identity["firmware"]["name"]), None)
     require(variant is not None, "unknown progressive AV1 image capabilities")
     capabilities, firmware_file, _ = WIDE_AV1_VARIANTS[variant]
     require(identity["c2h_caps"] == int(capabilities, 16) and

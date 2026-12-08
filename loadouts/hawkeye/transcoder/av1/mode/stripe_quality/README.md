@@ -196,12 +196,17 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q118_RAM_REGULAR_PROFILE" "$ORIGINAL_P
 
 The exact `cb064258` Arria 10 image assembled at 137,980 ALMs, 754 M20Ks and 546 DSPs. Global setup missed by 11.120 ns on the 125 MHz codec clock, 0.495 ns in Bank A and 0.201 ns in PCIe. Global hold was +0.015 ns. The longest path takes a tile request, calculates a byte address, and divides by 60 to recover the stripe RAM row and word. The next revision carries the original coordinates directly to the RAM address logic. The separate Bank A and PCIe endpoints remain in the fit audit. [Routed timing](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-fit.json) [Endpoints and resources](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-endpoints.json) [Named paths](../../../../../../benchmarks/hawkeye/blackmagic-lt-p1-q118-block-ram-named.json)
 
-The `c011e7fa` child also addresses the two transport paths. The Bank A arbiter admits a new pair once a full write ring has retired its response. The C2H controller checks the original 32-bit command and uses an 18-bit remaining count for the admitted 128 KiB extent. Each nonterminal packet subtracts one 32-byte beat. The isolated replays preserve AW and W ownership, full-ring credit ordering, the maximum-size payload and its tail, the final host marker, and fault quarantine. The full original-camera model and routed timing are pending. [Exact transport control and candidate replay](p1-q118-transport-timing-result.json)
+The `c011e7fa` child also addresses the two transport paths. The Bank A arbiter admits a new pair once a full write ring has retired its response. The C2H controller checks the original 32-bit command and uses an 18-bit remaining count for the admitted 128 KiB extent. Each nonterminal packet subtracts one 32-byte beat. The isolated replays preserve AW and W ownership, full-ring credit ordering, the maximum-size payload and its tail, the final host marker, and fault quarantine. [Exact transport control and candidate replay](p1-q118-transport-timing-result.json)
+
+The exact child replay matched the `b85a2c5f` control across **60 original Blackmagic ProRes LT packets**, including original PTS/DTS, all 3,595,930 AV1 bytes, both stock decodes and the native completion timestamps. The FPGA scaler model exposed 17 stripe fences per picture and the AV1 encoder began reading before each complete surface. At a 32 Hz release cadence, the model measured **31.992 fps**, **32.964 ms** worst release-to-host and **0/60** 50 ms deadline misses. The post-run H2C bad-completion test isolated its slot and emitted zero extra payload writes. [Exact c011 continuity comparison](p1-q118-transport-sixty-continuity.json)
 
 ```sh
 python3 "$stripe/stage_p1_transport_timing.py" "$Q118_COORDINATE_PROFILE" "$Q118_TRANSPORT_PROFILE"
 python3 "$stripe/test_p1_transport_timing.py" "$Q118_COORDINATE_PROFILE" "$Q118_TRANSPORT_PROFILE" \
   "$FRESH_OUTPUT" --verilator "$VERILATOR"
+python3 "$stripe/replay_p1_wide_av1.py" "$Q118_TRANSPORT_PROFILE" "$ORIGINAL_PACKETS_60" \
+  "$Q118_CAMERA_ORACLE_60/camera-q118.obu" "$Q118_TRANSPORT_BOARD_MODEL_60" --sixty \
+  --oracle-receipt "$Q118_CAMERA_ORACLE_60/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
 
 ## Sixty original Blackmagic q118 pictures

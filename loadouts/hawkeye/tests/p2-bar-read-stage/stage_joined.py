@@ -178,6 +178,48 @@ def stage_fit(staged, workspace, output):
     (output / "preparation.json").write_text(json_text(evidence))
 
 
+def stage_h2c_followup(staged, receipt, output):
+    from stage_h2c_count import checked_candidate
+
+    joined = json.loads((HERE / "joined-model-result.json").read_text())
+    metadata = replay.checked(staged / "preparation.json", joined["model_preparation_sha256"])
+    prep = json.loads(metadata.read_text())
+    parent = prep["base_id"]
+    updated = staged / "project"
+    prior_recipe = staged / "recipe"
+    profile = with_fields(PARENT, base_id=parent, recipe_sha256=prep["recipe_sha256"])
+    list(replay.project_arguments(updated, prior_recipe, profile))
+    manifest = json.loads((prior_recipe / "manifest.json").read_text())
+    h2c = TRANSPORT + "hawkeye_dma_h2c.sv"
+    changed = checked_candidate((updated / h2c).read_bytes(), receipt)
+    identity = {"predecessor": parent, "recipe_sha256": prep["recipe_sha256"],
+                "changed_sources": {h2c: sha256(changed).hexdigest()}, "directed_proof_sha256": replay.digest(receipt)}
+    base = sha256(json_text(identity).encode()).hexdigest()
+    project, recipe = output / "project", output / "recipe"
+    project.mkdir(parents=True)
+    recipe.mkdir()
+    for name, checksum in manifest["source_files"].items():
+        if name == TEMPLATE:
+            shutil.copyfile(replay.checked(prior_recipe / name, checksum), recipe / name)
+            continue
+        data = replay.checked(updated / name, checksum).read_bytes()
+        if name == TOP:
+            data = replace(data.decode(), parent, base).encode()
+        if name == h2c:
+            data = changed
+        target = project / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        manifest["source_files"][name] = sha256(data).hexdigest()
+    shutil.copyfile(replay.checked(updated / QSF, prep["qsf_sha256"]), project / QSF)
+    manifest.update(base_id=base, predecessor_base_id=parent)
+    (recipe / "manifest.json").write_text(json_text(manifest))
+    (output / "preparation.json").write_text(json_text({"base_id": base, "base_id_preimage": identity,
+                                                       "recipe_sha256": replay.digest(recipe / "manifest.json"),
+                                                       "qsf_sha256": replay.digest(project / QSF)}))
+    print(base)
+
+
 def stage_host(fit, model, firmware, output):
     checked = json.loads((HERE / "joined-model-result.json").read_text())
     fit_plan = replay.checked(fit / "preparation.json", checked["fit_preparation_sha256"])
@@ -237,6 +279,9 @@ def main():
     host = commands.add_parser("host-build")
     for name in ("fit", "model", "firmware", "output"):
         host.add_argument(name, type=Path)
+    followup = commands.add_parser("stage-h2c-followup")
+    for name in ("staged", "receipt", "output"):
+        followup.add_argument(name, type=Path)
     args = parser.parse_args()
     if args.command == "stage":
         stage(args.parent.resolve(), args.output.resolve())
@@ -244,6 +289,8 @@ def main():
         stage_fit(args.staged.resolve(), args.workspace.resolve(), args.output.resolve())
     elif args.command == "host-build":
         stage_host(args.fit.resolve(), args.model.resolve(), args.firmware.resolve(), args.output.resolve())
+    elif args.command == "stage-h2c-followup":
+        stage_h2c_followup(args.staged.resolve(), args.receipt.resolve(), args.output.resolve())
     else:
         verify(args.staged.resolve(), args.fixture.resolve(), args.output.resolve(), args.ffmpeg, args.verilator)
 

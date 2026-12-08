@@ -23,6 +23,7 @@ WIDE_AV1_Q118_SUSTAINED = "progressive-wide-av1-q118-60"
 WIDE_AV1_VARIANTS = {
     WIDE_AV1_PROFILE: (WIDE_AV1_CAPABILITIES, WIDE_AV1_FIRMWARE, "-wide"),
     "progressive-wide-av1-q118": ("0x00800003", "prores-lt-av1-q118-wide-6.hwp", "-wide-q118"),
+    "progressive-wide-av1-q116": ("0x00800003", "prores-lt-av1-q116-wide-6.hwp", "-wide-q116"),
     WIDE_AV1_Q118_SUSTAINED: ("0x00800003", "prores-lt-av1-q118-wide-60.hwp", "-wide-q118"),
 }
 

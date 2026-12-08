@@ -66,7 +66,7 @@ def main():
         parser.add_argument(name, type=lambda value: Path(value).resolve())
     parser.add_argument("--verilator", default="verilator")
     parser.add_argument("--ffmpeg", default="ffmpeg")
-    parser.add_argument("--oracle-receipt", type=lambda value: Path(value).resolve(), help="source-pinned oracle receipt for q118")
+    parser.add_argument("--oracle-receipt", type=lambda value: Path(value).resolve(), help="source-pinned oracle for the staged quantizer")
     parser.add_argument("--sixty", action="store_true", help="replay the pinned sixty original Blackmagic pictures")
     execution = parser.add_mutually_exclusive_group()
     execution.add_argument("--prepare-only", action="store_true")
@@ -117,8 +117,11 @@ def main():
     timestamps = None
     if wide_caps == Q118_CAPS:
         if args.oracle_receipt is None or (not args.sixty and digest(args.oracle_receipt) != sources["oracle_receipt_sha256"]):
-            raise ValueError("q118 replay requires the staged oracle receipt")
+            raise ValueError("the tuned wide replay requires the staged oracle receipt")
         receipt = json.loads(args.oracle_receipt.read_text())
+        qindex = sources["codec_profile"].get("qindex", 118)
+        if qindex not in (116, 118) or receipt["qindex"] != qindex or (args.sixty and qindex != 118):
+            raise ValueError("the oracle quantizer does not match the prepared wide profile")
         if args.sixty:
             inputs, timestamps = sixty_fixture(manifest, args.packets, receipt)
             testbench = sixty_bench(testbench, inputs)
@@ -128,13 +131,13 @@ def main():
         av1 = args.camera_obu.read_bytes()
         count = sixty.COUNT if args.sixty else 6
         if sha(av1) != receipt["camera_obu_sha256"] or camera_packets(av1, packet_sizes, count=count) != frames:
-            raise ValueError("q118 oracle bytes differ from the staged proof")
+            raise ValueError("wide AV1 oracle bytes differ from the staged proof")
         offset = 0
         for index, size in enumerate(packet_sizes):
             (oracle / f"frame-{index}.obu").write_bytes(av1[offset:offset + size])
             offset += size
         route["encoded_oracles"] = {"frames": frames}
-        proof.update(scope="Six original Blackmagic ProRes LT packets through the P1 q118 128 KiB native board model",
+        proof.update(scope=f"Six original Blackmagic ProRes LT packets through the P1 q{qindex} 128 KiB native board model",
                      codec_profile=sources["codec_profile"], capture_sha256=receipt["camera_obu_sha256"],
                      stock_decoder_i420_sha256=receipt["stock_decoded_i420_sha256"])
         if args.sixty:
