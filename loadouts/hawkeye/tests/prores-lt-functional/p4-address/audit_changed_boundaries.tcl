@@ -2,7 +2,7 @@ package require ::quartus::project
 package require ::quartus::sta
 
 if {[llength $quartus(args)] != 3} {
-    error "Usage: quartus_sta -t audit_changed_boundaries.tcl project dma|writer|b-response|upload-control|upload-issue|read-token-control|read-token|worker-request-control|worker-request report_directory"
+    error "Usage: quartus_sta -t audit_changed_boundaries.tcl project dma|writer|b-response|upload-control|upload-issue|read-token-control|read-token|worker-request-control|worker-request|capture-control|capture report_directory"
 }
 lassign $quartus(args) project mode output
 set output [file normalize $output]
@@ -74,6 +74,28 @@ switch $mode {
                 [list decoder-to-held-payload $decoder_payload $held_payload]
         }
     }
+    capture-control - capture {
+        set verification_index {ddr|a_bridge|verify_fifo*}
+        set mismatch {ddr|a_bridge|mismatch_groups*}
+        set requester {pcie|requester_id*}
+        set completion_data {pcie|application|completion_data*}
+        set base_token {payload_dma|banks?0?.arbitration|read_expect_last?0?}
+        set return_stage {payload_dma|banks?0?.arbitration|base_read_return}
+        set return_data [list $return_stage|head* $return_stage|spare*]
+        set entropy {codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers*|plane|entropy}
+        set checks [list \
+            [list verification-index-to-mismatch $verification_index $mismatch] \
+            [list requester-to-completion-data $requester $completion_data] \
+            [list base-token-to-return-data $base_token $return_data] \
+            [list reservoir-to-level-table $entropy|reservoir* $entropy|level_table*]]
+        if {$mode eq "capture"} {
+            set compare_data {ddr|a_bridge|*bank_a_verify*expected*}
+            lappend checks [list verification-index-to-operand $verification_index $compare_data] \
+                [list verification-operand-to-mismatch $compare_data $mismatch] \
+                [list requester-to-completion-publication $requester {pcie|application|completion_slot*}] \
+                [list base-token-to-return-occupancy $base_token $return_stage|occupied*]
+        }
+    }
     default {error "Unknown audit mode $mode"}
 }
 project_open -revision hawkeye_prores_av1_fit $project
@@ -113,9 +135,13 @@ try {
                     if {$mode eq "worker-request" && $label eq "codec-reset-to-held-bytes" && $count != 0} {
                         error "$label still has a $check path at $name"
                     }
+                    set removed_capture_path [expr {$mode eq "capture" && $label in {
+                        verification-index-to-mismatch requester-to-completion-data base-token-to-return-data}}]
+                    if {$removed_capture_path && $count != 0} {error "$label still has a $check path at $name"}
                     if {(($mode in {upload-control read-token-control read-token worker-request-control}) ||
                          ($mode eq "upload-issue" && $label ne "emif-read-to-upload-fifo") ||
-                         ($mode eq "worker-request" && $label ne "codec-reset-to-held-bytes")) && $count == 0} {
+                         ($mode eq "worker-request" && $label ne "codec-reset-to-held-bytes") ||
+                         ($mode in {capture-control capture} && !$removed_capture_path)) && $count == 0} {
                         error "$label did not contain the expected $check path at $name"
                     }
                     if {$count == 0} {

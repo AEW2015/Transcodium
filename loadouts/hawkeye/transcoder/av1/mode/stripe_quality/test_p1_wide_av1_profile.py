@@ -11,7 +11,8 @@ import shutil
 import subprocess
 
 from replay_wide_av1_transport import CAPACITY, HAWKEYE, P1_BASE, digest, replace
-from stage_p1_wide_av1 import FIRMWARE, HOST_PROFILE, PROFILE_DIR, PROGRESSIVE_PARENT, PROGRESSIVE_WIDE_CAPS, WIDE_CAPS
+from stage_p1_q118_av1 import PARENT as Q118_PARENT, Q118_CAPS
+from stage_p1_wide_av1 import HOST_PROFILE, PROFILE_DIR, PROGRESSIVE_PARENT, PROGRESSIVE_WIDE_CAPS, WIDE_CAPS
 
 
 TRANSCODER = HAWKEYE / "transcoder"
@@ -33,6 +34,7 @@ def check_host(wide, work, wide_caps):
     if digest(legacy) != origin["sha256"]:
         raise ValueError("the legacy Linux capability check differs from its source profile")
     source = work / "profile.c"
+    wide_variants = ", ".join(f"0x{value:08x}U" for value in (WIDE_CAPS, PROGRESSIVE_WIDE_CAPS, Q118_CAPS))
     source.write_text(f"""#include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -48,6 +50,7 @@ def check_host(wide, work, wide_caps):
 #define CSR_EPOCH_A 0x69
 typedef uint32_t u32;
 static u32 live_caps;
+static const u32 wide_variants[] = {{ {wide_variants} }};
 static u32 readl(void *reg) {{ (void)reg; return live_caps; }}
 static int payload_limit(void *bar, u32 *limit) {{ (void)bar; *limit = HK_MAX_INPUT; return 0; }}
 static int mailbox_xfer(void *bar, int write, int csr, u32 *value) {{
@@ -65,8 +68,11 @@ int main(void) {
     if (wide_ready(bar) || legacy_ready(bar) != -ENODEV) return 2;
     live_caps = HAWKEYE_PAYLOAD_C2H_WIDE_CAPS ^ 0x00010000U;
     if (wide_ready(bar) != -ENODEV || legacy_ready(bar) != -ENODEV) return 3;
-    live_caps = HAWKEYE_PAYLOAD_C2H_WIDE_CAPS ^ 3U;
-    if (wide_ready(bar) != -ENODEV || legacy_ready(bar) != -ENODEV) return 4;
+    for (unsigned i = 0; i < sizeof(wide_variants) / sizeof(wide_variants[0]); i++) {
+        live_caps = wide_variants[i];
+        if (live_caps != HAWKEYE_PAYLOAD_C2H_WIDE_CAPS &&
+            (wide_ready(bar) != -ENODEV || legacy_ready(bar) != -ENODEV)) return 4;
+    }
     return 0;
 }
 """)
@@ -78,14 +84,14 @@ int main(void) {
             "wrong_capacity_capability": "rejected", "other_wide_variant": "rejected", "directed_test_sha256": digest(source)}
 
 
-def check_scheduler(module, work):
+def check_scheduler(module, work, firmware):
     mock = TRANSCODER / "bench/native_dma/slots/host/hawkeye_paced_two_slot_test.c"
     staged_mock = work / mock.name
     staged_mock.write_bytes(mock.read_bytes())
     binary = work / "paced-two-slot-test"
     scheduler = module / "hawkeye_paced_two_slot.c"
     subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "-Werror", "-I", module, staged_mock, scheduler, "-o", binary], check=True)
-    base = [binary, module / FIRMWARE, devnull]
+    base = [binary, module / firmware, devnull]
     positive = subprocess.check_output([*base, "--all-keyframes"], text=True)
     if not positive.startswith("pictures=19200 ") or "all blocked unsafe ACK/release" not in positive:
         raise ValueError(positive)
@@ -143,7 +149,7 @@ def main():
         raise ValueError("the wide profile must declare the all-intra scheduler contract")
     wide_base = manifest["base_id"]
     parent = manifest["source_identity"]["parent"]
-    wide_caps = {P1_BASE: WIDE_CAPS, PROGRESSIVE_PARENT: PROGRESSIVE_WIDE_CAPS}[parent]
+    wide_caps = {P1_BASE: WIDE_CAPS, PROGRESSIVE_PARENT: PROGRESSIVE_WIDE_CAPS, Q118_PARENT: Q118_CAPS}[parent]
     if verify(legacy_deck, "p1") != P1_BASE or verify(wide_deck, "p1") != wide_base:
         raise ValueError("the profile decks differ from their exact staging identities")
     c2h = "prepared/native_dma/hawkeye_dma_c2h_top.sv"
@@ -157,7 +163,7 @@ def main():
               "physical_hardware": False, "legacy_base_id": P1_BASE,
               "wide_base_id": wide_base,
               "host_compatibility": check_host(module / HOST, work, wide_caps),
-              "scheduler_mock": check_scheduler(module, work), "gates": {}}
+              "scheduler_mock": check_scheduler(module, work, manifest["source_identity"]["firmware"]["name"]), "gates": {}}
     for name, profile, cap in (("legacy", args.old_profile, LEGACY_CAPACITY), ("wide", args.wide_profile, CAPACITY)):
         directory = work / name
         directory.mkdir()

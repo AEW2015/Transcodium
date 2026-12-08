@@ -109,6 +109,18 @@ The progressive 128 KiB board-top model reproduced all **343,538** bytes from th
 
 Both matched Linux modules built against the local `7.0.0-44-generic` headers. The repository scheduler mock runs 19,200 repeated fixture pictures with the staged all-intra scheduler and verifies the old keyframe cadence is rejected. The actual module is a three-second diagnostic that checks every captured packet against its pinned firmware oracle. Routed timing, the physical board replay and the sustained capture still need qualification. [Profile staging and module receipt](p1-wide-profile-result.json)
 
+The q118 candidate stages separately from the corrected progressive `6aa0d188` profile. Its source identity binds the tested 22×22 luma window, 10×10 chroma window, both range writer cuts, the exact six original Blackmagic packets and their q118 oracle. The oracle came from the six SHA-verified P1 scaler surfaces in the standalone RTL model. Both decoders matched all output samples. These pictures scored **91.910 mean VMAF / 90.913 p05**, peaked at **61,480 bytes** and took at most **3,433,485 stripe cycles**, or **36.406 modeled fps**. This is the fixture for the prepared q118 P1 board model. The paired Linux module builds locally and validates the distinct firmware name and read-only `0x00800003` capability. [q118 staging and camera oracle receipt](p1-q118-profile-result.json)
+
+```sh
+python3 "$stripe/capture_p1_q118_oracle.py" "$Q118_STRIPE_MODEL" "$Q118_PROBE_RECEIPT" \
+  "$ORIGINAL_P1_SCALER_NV12" "$Q118_CAMERA_ORACLE" --ffmpeg "$FFMPEG"
+python3 "$stripe/stage_p1_q118_av1.py" "$CORRECTED_WIDE_Q120_PROFILE" "$ORIGINAL_PACKETS" \
+  "$Q118_CAMERA_ORACLE" "$Q118_WIDE_PROFILE"
+python3 "$stripe/replay_p1_wide_av1.py" "$Q118_WIDE_PROFILE" "$ORIGINAL_PACKETS" \
+  "$Q118_CAMERA_ORACLE/camera-q118.obu" "$Q118_BOARD_MODEL" \
+  --oracle-receipt "$Q118_CAMERA_ORACLE/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
 For an existing standalone stripe capture, `score_captured_stripe.py` streams both decoder checks and scores the fenced packets directly against the NV12 reference. It records per-frame VMAF, luma and chroma PSNR and SSIM without writing full-size raw decodes. Its fifth percentile uses nearest rank, matching the branch's board quality scorer. The earlier standalone one- and 16-picture receipts use linear interpolation.
 
 Production qualification requires a rate control profile that fits the tile and packet limits, meets the real-time deadlines and achieves mean VMAF ≥90 and p05 ≥85 for at least ten seconds of each held-out content class. A candidate quantizer selection policy needs to predict tile demand before encoding and reserve margin for packet syntax. A whole-frame retry would add roughly 32 ms of stripe service before retirement, exceeding the remaining latency margin in the progressive camera model. Measure the packet budget and quality across every frame of each clip.

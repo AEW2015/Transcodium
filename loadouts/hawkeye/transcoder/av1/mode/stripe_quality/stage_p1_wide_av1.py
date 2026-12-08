@@ -39,12 +39,25 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
 
 
+def original_packets(packets):
+    receipt = json.loads((P1 / "p1-stripe-native-replay.json").read_text())
+    source = [packets.joinpath(f"frame-{i}.prores").read_bytes() for i in range(6)]
+    if [sha(packet) for packet in source] != receipt["submitted_packet_sha256"]:
+        raise ValueError("the fixture must contain the exact six original ProRes packets")
+    return source
+
+
+def package_firmware(source, output):
+    header = FORMAT.pack(b"HWPFX001", *(len(packet) for packet in source), *(len(packet) for packet in output))
+    return header + b"".join(data for pair in zip(source, output, strict=True) for data in pair)
+
+
 def firmware_bundle(packets, oracle):
     receipt = json.loads((P1 / "p1-stripe-native-replay.json").read_text())
     stripe = json.loads((HERE.parent / "stripe_packet/camera-stripe-packet-result.json").read_text())
-    source = [packets.joinpath(f"frame-{i}.prores").read_bytes() for i in range(6)]
+    source = original_packets(packets)
     video = oracle.read_bytes()
-    if [sha(packet) for packet in source] != receipt["submitted_packet_sha256"] or sha(video) != receipt["capture_sha256"]:
+    if sha(video) != receipt["capture_sha256"]:
         raise ValueError("the fixture must contain the exact six original ProRes packets and q120 oracle")
     offset = 0
     output = []
@@ -56,11 +69,10 @@ def firmware_bundle(packets, oracle):
         offset = end
     if offset != len(video) or len(output) != 6:
         raise ValueError("expected six complete q120 output packets")
-    header = FORMAT.pack(b"HWPFX001", *(len(packet) for packet in source), *(len(packet) for packet in output))
-    return header + b"".join(data for pair in zip(source, output) for data in pair)
+    return package_firmware(source, output)
 
 
-def linux_sources(firmware, wide_caps):
+def linux_sources(firmware, wide_caps, firmware_name=FIRMWARE):
     profiles = json.loads((PROFILE_DIR / "profiles.json").read_text())
     profile = profiles[HOST_PROFILE]
     if sha(canonical(profile)) != PROFILE_SHA256:
@@ -85,7 +97,7 @@ def linux_sources(firmware, wide_caps):
     literal = ", ".join(f"0x{value:02x}" for value in sha256(firmware).digest())
     native = replace(native, expected[0], f"expected_sha256[SHA256_DIGEST_SIZE] = {{ {literal} }};")
     native = replace(native, "output_bytes > 0x00010000U", "output_bytes > HAWKEYE_PAYLOAD_MAX_C2H")
-    native = replace(native, '"hawkeye/prores-av1-6.hwp"', f'"hawkeye/{FIRMWARE}"')
+    native = replace(native, '"hawkeye/prores-av1-6.hwp"', f'"hawkeye/{firmware_name}"')
     native = replace(native, "(paced_seconds != 3 && paced_seconds != 600)", "paced_seconds != 3")
     sources["hawkeye_native_diag.c"] = native.encode()
     linux = sources["hawkeye_paced_two_slot_linux.h"].decode()
@@ -137,29 +149,24 @@ def rtl_sources(project, wide_caps):
     return sources
 
 
-def stage(control, packets, oracle, output):
+def paired_sources(control):
     verify = run_path(str(HAWKEYE / "tests/prores-lt-functional/audit_timing.py"))["verify_sources"]
     parent = verify(control / "fit-project", "p1")
-    if parent not in (P1_BASE, PROGRESSIVE_PARENT) or verify(control / "model-project", "p1") != parent:
-        raise ValueError("expected a source-verified paired 64 KiB P1 stripe parent")
-    progressive = parent == PROGRESSIVE_PARENT
-    wide_caps = PROGRESSIVE_WIDE_CAPS if progressive else WIDE_CAPS
+    if verify(control / "model-project", "p1") != parent:
+        raise ValueError("expected matching source-verified fit and model parents")
     prepar = {}
     for kind in DECKS:
         prepar[kind] = json.loads((control / kind / "preparation.json").read_text())
     direct = [{name: value for name, value in prepar[kind]["direct_files"].items() if name != QSF} for kind in DECKS]
     if direct[0] != direct[1]:
         raise ValueError("parent fit and model source hashes differ outside their QSF")
-    firmware = firmware_bundle(packets, oracle)
-    host = linux_sources(firmware, wide_caps)
-    rtl = rtl_sources(control / "fit-project", wide_caps)
-    if rtl.keys() - direct[0].keys():
+    return parent, prepar, verify
+
+
+def write_profile(control, output, prepar, verify, identity, rtl, host, firmware):
+    if rtl.keys() - prepar["fit-project"]["direct_files"].keys():
         raise ValueError("a changed RTL file is absent from the active P1 source manifest")
-    identity = {"parent": parent, "scope": "P1 q120 paired 128 KiB slot and Linux ABI", "packet_capacity_bytes": CAPACITY,
-                "tile_capacity_bytes": TILE_CAPACITY, "c2h_caps": wide_caps,
-                "rtl_changes_sha256": {name: sha(data) for name, data in rtl.items()},
-                "linux_source_sha256": {name: sha(data) for name, data in host.items()},
-                "firmware": {"name": FIRMWARE, "sha256": sha(firmware), "bytes": len(firmware)}}
+    parent, wide_caps, firmware_name = identity["parent"], identity["c2h_caps"], identity["firmware"]["name"]
     base = sha(canonical(identity))
     with TemporaryDirectory(prefix="p1-av1-wide-", dir=output.parent) as temp:
         stage_root = Path(temp) / output.name
@@ -185,17 +192,33 @@ def stage(control, packets, oracle, output):
                 raise ValueError("the staged wide deck identity differs")
         linux = stage_root / "linux-module"
         linux.mkdir()
-        for name, data in {**host, FIRMWARE: firmware}.items():
+        for name, data in {**host, firmware_name: firmware}.items():
             (linux / name).write_bytes(data)
         manifest = {"base_id": base, "source_identity": identity,
                     "preparation_sha256": {kind: sha((stage_root / kind / "preparation.json").read_bytes()) for kind in DECKS},
                     "linux_profile": {"seconds": 3, "keyframe_policy": "all-intra", "expected_c2h_caps": f"0x{wide_caps:08x}",
-                                      "firmware_name": f"hawkeye/{FIRMWARE}"},
+                                      "firmware_name": f"hawkeye/{firmware_name}"},
                     "full_p1_board_top_replay": False, "routed_timing": False, "physical_hardware": False}
         (stage_root / "profile.json").write_text(json.dumps(manifest, indent=2) + "\n")
         (linux / "host-source.json").write_text(json.dumps(manifest, indent=2) + "\n")
         stage_root.rename(output)
     return manifest
+
+
+def stage(control, packets, oracle, output):
+    parent, prepar, verify = paired_sources(control)
+    if parent not in (P1_BASE, PROGRESSIVE_PARENT):
+        raise ValueError("expected a source-verified paired 64 KiB P1 stripe parent")
+    wide_caps = PROGRESSIVE_WIDE_CAPS if parent == PROGRESSIVE_PARENT else WIDE_CAPS
+    firmware = firmware_bundle(packets, oracle)
+    host = linux_sources(firmware, wide_caps)
+    rtl = rtl_sources(control / "fit-project", wide_caps)
+    identity = {"parent": parent, "scope": "P1 q120 paired 128 KiB slot and Linux ABI", "packet_capacity_bytes": CAPACITY,
+                "tile_capacity_bytes": TILE_CAPACITY, "c2h_caps": wide_caps,
+                "rtl_changes_sha256": {name: sha(data) for name, data in rtl.items()},
+                "linux_source_sha256": {name: sha(data) for name, data in host.items()},
+                "firmware": {"name": FIRMWARE, "sha256": sha(firmware), "bytes": len(firmware)}}
+    return write_profile(control, output, prepar, verify, identity, rtl, host, firmware)
 
 
 def main():
