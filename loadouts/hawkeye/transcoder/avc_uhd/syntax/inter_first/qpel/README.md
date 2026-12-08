@@ -35,3 +35,17 @@ qt=loadouts/hawkeye/transcoder/avc_uhd/syntax/inter_first/qpel
 ```
 
 The result covers arithmetic and streaming handshakes with reference windows available. Integrate the packed reference-window reader and row reuse, then measure its delivery to the luma and chroma reconstruction paths on original slices.
+
+## Four adjacent chroma predictions
+
+The chroma datapath accepts two rows of five edge-clamped values from either chroma plane. The first stage computes the horizontal eighth-pixel weighted sum. The second applies the vertical weight and rounds once at the final sample, as the scalar predictor does. It accepts one group per cycle when its two-stage pipeline can advance.
+
+Both stall schedules matched **262,144** samples over all 64 phases in the directed test and **4,352** independent stock Cb and Cr predictions from 34 macroblocks of original Sony AU3. The source windows include 48 aligned groups with edge replication and use the pinned original AU0 reference. The native run took 1,090 unstalled cycles for 1,088 groups. The RTL test receives the complete reference window from the harness. [Chroma replay receipt](qpel-chroma4-replay.json)
+
+Build the native input and oracle using the [complete Sony P replay](../p_inter_luma4_remaining/README.md), then run with an independent stock FFmpeg.
+
+```sh
+qt=loadouts/hawkeye/transcoder/avc_uhd/syntax/inter_first/qpel
+python3 "$qt/replay_chroma4.py" "$FRESH_WORK" "$FIXTURE" "$PREFIX" "$REFERENCE" "$PICTURE_ORACLE" \
+  --ffmpeg "$FFMPEG" --verilator "$VERILATOR"
+```
