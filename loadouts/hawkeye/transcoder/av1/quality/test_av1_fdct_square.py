@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def probe(args, temp, flags):
-    sources = [HERE / 'av1_dct_line.sv', args.square_core]
+    sources = [args.line_core, args.square_core]
     sources += [HERE / f'{module}.sv' for module in
                 ('av1_fdct_square', 'av1_qcoeff_square', 'av1_transform_quantize', 'av1_idct_square',
                  'av1_transform_reconstruct')]
@@ -77,6 +77,7 @@ def probe(args, temp, flags):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verilator', default='verilator')
+    parser.add_argument('--line-core', type=Path, default=HERE / 'av1_dct_line.sv')
     parser.add_argument('--square-core', type=Path, default=HERE / 'av1_dct_square_core.sv')
     parser.add_argument('--build-jobs', type=int, default=3)
     parser.add_argument('--libaom', type=Path, required=True, help='libaom 3.8.2 static library with the C reference transforms')
@@ -96,6 +97,7 @@ def main():
     if args.frames < 1 or args.probe_jobs < 1 or args.build_jobs < 1:
         parser.error('--frames, --probe-jobs and --build-jobs must be positive')
     args.square_core = args.square_core.resolve(strict=True)
+    args.line_core = args.line_core.resolve(strict=True)
     if args.probe_output and (not args.camera or not 1 <= args.qindex <= 255 or not 1 <= args.keep <= 32):
         parser.error('the reconstruction probe needs a camera capture, qindex 1–255 and retained frequencies 1–32')
     if args.closed_loop and not args.probe_output:
@@ -117,7 +119,7 @@ def main():
             obj = Path(temp) / f'obj-{size}'
             command = [args.verilator, '--cc', '--exe', '--build', '-Wall', '-j', str(args.build_jobs), '--top-module', 'av1_fdct_square',
                        '--Mdir', obj, f'-I{HERE}', f'-GSIZE={size}', '-CFLAGS', f'-DFDCT_SIZE={size}', '-LDFLAGS', flags,
-                       HERE / 'av1_dct_line.sv', args.square_core, HERE / 'av1_fdct_square.sv',
+                       args.line_core, args.square_core, HERE / 'av1_fdct_square.sv',
                        HERE / 'av1_fdct_square_tb.cpp']
             subprocess.run(command, stdout=subprocess.DEVNULL, check=True)
             replay = [obj / 'Vav1_fdct_square']
@@ -129,7 +131,7 @@ def main():
             inverse_obj = Path(temp) / f'obj-inverse-{size}'
             command = [args.verilator, '--cc', '--exe', '--build', '-Wall', '-j', str(args.build_jobs), '--top-module', 'av1_idct_square',
                        '--Mdir', inverse_obj, f'-I{HERE}', f'-GSIZE={size}', '-CFLAGS', f'-DFDCT_SIZE={size}', '-LDFLAGS', flags,
-                       HERE / 'av1_dct_line.sv', args.square_core, HERE / 'av1_idct_square.sv',
+                       args.line_core, args.square_core, HERE / 'av1_idct_square.sv',
                        HERE / 'av1_idct_square_tb.cpp']
             subprocess.run(command, stdout=subprocess.DEVNULL, check=True)
             subprocess.run([inverse_obj / 'Vav1_idct_square'], check=True)

@@ -65,3 +65,11 @@ python3 "$BLOCKS/test_av1_fdct_square.py" --libaom "$LIBAOM" --verilator "$VERIL
   --build-jobs 1 --square-core "$RUN/av1_dct_square_core.sv"
 python3 "$BLOCKS/../mode/stripe_quality/stage_p1_q118_ram.py" "$Q118_PROFILE" "$Q118_RAM_PROFILE"
 ```
+
+The butterfly candidate shares one signed add/subtract path, preserves the existing 20-bit wrap before clipping, and leaves unused COPY and nonrotation operand routes inactive. It matched libaom on 332,800 forward coefficients and 327,680 inverse samples across both supported transform sizes. The 32×32 and 16×16 paths took the existing 1,312 and 464 peak unstalled cycles respectively. An isolated Arria 10 synthesis comparison is queued. [Butterfly source and test receipt](butterfly-routes-libaom.json)
+
+```sh
+python3 "$BLOCKS/stage_av1_dct_butterfly.py" "$BLOCKS/av1_dct_line.sv" "$RUN/av1_dct_line.sv"
+python3 "$BLOCKS/test_av1_fdct_square.py" --libaom "$LIBAOM" --verilator "$VERILATOR" \
+  --build-jobs 1 --line-core "$RUN/av1_dct_line.sv"
+```
