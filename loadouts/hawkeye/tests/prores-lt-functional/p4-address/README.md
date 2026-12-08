@@ -21,7 +21,7 @@ python3 "$tools/qualify_timing_candidate.py" p4 replay "$CONTROL" "$CANDIDATE/mo
   "$ORACLE" "$ORACLE" "$REPLAY" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
 ```
 
-The board-top replay checks all encoded bytes, both stock decoder reconstructions, and the modeled 1080p cadence against the six original UHD packets repeated twice. It also requires the running-address registers in the elaborated packed-reader instance.
+The board-top replay delivered 12 pictures from six original UHD packets repeated twice at **31.993 fps**, with **38.578 ms** maximum simulated host latency and zero 50 ms deadline misses. All encoded bytes and both stock decoder reconstructions matched the control. The replay confirmed the running-address registers in the elaborated packed-reader instance. [Packed board-top replay](packed-native-replay.json)
 
 From the staged `fit-project` in the licensed Quartus 26.3 container, run `quartus_sh --flow compile hawkeye_prores_av1_fit -c hawkeye_prores_av1_fit`. Verify the active packed reader from the synthesis report, then check final TimeQuest setup and hold across all four corners. The [physical smoke](../README.md#three-second-native-dma-smoke) uses the exact image that passes routed timing and the named Bank A, PCIe, and codec checks.
 
@@ -29,6 +29,8 @@ From the staged `fit-project` in the licensed Quartus 26.3 container, run `quart
 python3 "$tools/qualify_timing_candidate.py" p4 verify-elaboration \
   "$CANDIDATE/fit-project" "$SYNTHESIS_PROOF"
 ```
+
+The Quartus 26.3 synthesis report also confirms the active packed-reader instance and source. [Packed synthesis receipt](packed-active-synthesis.json)
 
 ## Historical scalar-reader experiment
 
