@@ -252,3 +252,44 @@ acceptance base. [R6 RTL replay](v20-r6-replay.json)
 python3 stage_r6.py stage "$ASSETS" "$V20_R6_BUILD"
 python3 stage_r6.py replay "$V20_R6_BUILD" "$V20_R6_REPLAY" --verilator "$VERILATOR"
 ```
+
+## Prepare the fixed physical switch playlist
+
+The farm playlist boots persona 1 and runs P1 → P2 → P1 → P2 → P10 → P2. Each segment has six AV1 outputs. The HEVC segments use two complete I/P/P GOPs with two distinct decoded source pictures. The transcript checks partial-image digests, fenced output bytes, generation increments and sampled PCIe Gen3 ×8 continuity. The campaign checks restoration of the original clocks, SRAM and farm PCIe state. This playlist exercises switching over BAR0.
+
+Fit the static base and then `prores_av1_impl`, `hevc_av1_impl` and `hevc_av1_1440_impl` under that base. Supply the `preparation.json` from the tracked project generator, a successful Fitter and Assembler report, and the complete TimeQuest summary for each revision. All five timing checks must pass. The three implementations must share the exported static QDB, baseline SOF and masks, and PR bitstream ID. Complete the named clock and CDC audits for the fitted build as described above.
+
+The fixture root is the lab's `build/hawkeye-bench` archive. Supply `prores-av1-held-out-v2`, `hevc-av1-1080p-eight-gop-v1` and `hevc-av1-1440p-eight-gop-v1` with their original manifests and packets. The materializer pins each manifest and every packet it uses. The [ProRes fixture builder](../../transcoder/bench/prepare_smoke_bundle.py) and [HEVC fixture builder](../../transcoder/bench/prepare_spatial_hevc_bundle.py) document the inputs used to prepare those archived bundles.
+
+```sh
+bench="$REPO/loadouts/hawkeye/transcoder/bench"
+python3 -B "$bench/prepare_pr_playlist.py" \
+  "$COMMON" "$COMMON" "$COMMON" "$COMMON" "$FIXTURE_ROOT" "$NEW_STAGE" \
+  --expiry "$REVIEWED_UTC_CUTOFF"
+python3 -B "$bench/test_pr_playlist.py" -v
+```
+
+Use separate directories for the three implementation arguments when fitting the revisions separately. The cutoff uses `YYYYMMDDHHMMSSZ`. The stage contains the generated BAR C source, the compiled farm-compatible executable, route fixtures, partial images, `plan.json` and the installer. Retain the printed plan and installer SHA-256 values for the administrator's review. The offline tests compile the actual host helper, verify each staged digest, exercise all six segments with a fake BAR transport, and reject mismatched static QDB and negative timing.
+
+Once the administrator has reviewed the staged directory and verified the installer digest, install the exact package from an administrator-controlled location on the farm. The installer verifies every staged file before installing a grant for the single fixed Python command. Both the grant and the installer check the supplied expiry.
+
+```sh
+sudo /usr/bin/python3 -IB /path/to/reviewed-stage/install_farm_pr_playlist.py
+```
+
+Stage the checked Tcl files under the lab worktree with the existing [restoration assets and locks](../../tests/prores-lt-functional/farm-campaign.md#staged-sram-lab). Keep the common project, fixture root and result directory under the workspace mounted by Quartus. Set the lab worktree, farm SSH destination and an FFmpeg with dav1d and libaom. From the workstation, run the common SOF through the campaign so the board-ready handshake and restoration surround the farm command.
+
+```sh
+export HAWKEYE_LAB_WORKTREE="$LAB"
+export HAWKEYE_LAB_TCL="$LAB/transcoder/bench"
+export HAWKEYE_FARM_HOST="$FARM_HOST"
+export HAWKEYE_PR_FFMPEG="$FFMPEG"
+python3 -B "$bench/run_sram_campaign.py" \
+  "$COMMON/output_files/hawkeye_prores_av1_fit.sof" \
+  "$FIXTURE_ROOT/prores-av1-held-out-v2" "$NEW_RESULT" \
+  --persona 1 --count 6 --transport pr-playlist --pr-plan "$NEW_STAGE/plan.json"
+```
+
+The campaign verifies both independent decoder reconstructions and writes `pr-playlist-receipt.json` after restoration. The software can also check a saved result with `pr_playlist_capture.py CAMPAIGN PLAN IMAGE --ffmpeg "$FFMPEG"`.
+
+The recovered lab sources were `common-pr-geometry/farm_pr_playlist.py` (`7b85341ae7720b25d3a66498e6b44a826abb0f740757429e1b7f5ca3e26093ea`) and `stage_playlist.py` (`d263988f7b77db0c54325d3e1240ddebd54b47f6630054ed4da3b70b40def89c`). The historical generated BAR C source (`d08ed89c4023609bf2e86a937c5e2685c080d2527db295d4754802cb4898d2f9`) matched the archived farm source. The tracked materializer builds from the current checked BAR C and routes P10 through its dedicated 1440p aperture.
