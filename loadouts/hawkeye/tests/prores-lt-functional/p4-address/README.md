@@ -249,3 +249,22 @@ python3 "$p4/stage_burst_tail.py" compare "$P4_RESPONSE_CUT/model-project" "$TAI
 python3 "$p4/stage_burst_tail.py" stage "$P4_RESPONSE_CUT" "$P4_PAYLOAD_ROW_CUT" "$TAIL_TEST/result.json" \
   --row-receipt "$p4/row-slot-directed.json"
 ```
+
+## C2H host acknowledgment timing
+
+C8 retains the host ACK transition into the outer `RELEASE` state. The child
+download engine retires its completion from registered `RELEASE` one cycle
+later. BAR status and the external lease release keep their original timing.
+[Directed C7-to-C8 comparison](c7-release-directed.json)
+
+Run the optional C8 audit from the fitted project directory. It measures both
+reported RX inputs to each outer ACK state and the registered release to the
+child FSM, including a separate check of its former worst `IDLE` endpoint.
+`nodes.tsv` records every exact routed register name and any fitter
+duplicate suffix. `paths.tsv` records the worst setup and hold path across all
+matched copies for each group at each of the four corners. Missing registers,
+paths or corners fail the audit. Use the whole-design audit for admission.
+
+```sh
+quartus_sta -t "$p4/audit_c8_release.tcl" hawkeye_prores_av1_fit "$C8_RELEASE_TIMING"
+```

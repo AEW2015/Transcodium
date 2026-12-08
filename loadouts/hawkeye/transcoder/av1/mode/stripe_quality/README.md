@@ -282,6 +282,8 @@ wide packet interface. [q116 source mapping](p1-q116-c011-source-mapping.json)
 
 ## Complete original Blackmagic clip
 
+The same paired q116 deck completed the 60-picture board-top control at **31.991 modeled fps**, with **33.332 ms** worst release-to-host and zero 50 ms deadline misses. All 60 original ProRes input hashes and ordered PTS/DTS matched the fixture. The encoded output and both stock decoder hashes matched the q116 oracle. [60-picture q116 board-top receipt](p1-q116-sixty-board-result.json)
+
 Reuse the verified 135-picture `fixture.json` and `input.prores` from the all-original scaler replay, the paired q116 deck, and the complete q116 capture. The runner verifies the original compressed packet stream, every packet boundary and original timestamp, and the exact AV1 oracle. It reads both concatenated files directly. The modeled host presents the compressed ProRes packets and captures the encoded AV1 stream. Each picture must publish all 17 scaler stripe fences, retire through native C2H in order, and match the full AV1 capture and both stock decoder hashes.
 
 ```sh
@@ -289,7 +291,7 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q116_CANDIDATE" "$ORIGINAL_PACKET_FIXT
   "$Q116_FULL_AV1_CAPTURE" "$REPLAY_OUTPUT" --full-clip --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
 
-The complete clip spans 4.5045 seconds. Mean VMAF is **92.586** and p05 is **91.767** against the verified 1080p scaler raster. The AV1 capture hash binds that score to the joined RTL result after byte and decode checks pass. The board-top model uses modeled PCIe and DDR. Physical qualification requires a separate full capture from the card. [Original scaler receipt](../../../../tests/prores-lt-functional/blackmagic-all-135-scaler.json) [Full q116 quality receipt](p1-q116-blackmagic-all135-quality.json)
+The complete clip spans 4.5045 seconds. Mean VMAF is **92.586** and p05 is **91.767** against the verified 1080p scaler raster. The AV1 capture hash binds that score to the joined RTL result after byte and decode checks pass. `model-proof.json` records the expected values before the run. `result.json` records completed replay checks and measured timings. The board-top model uses modeled PCIe and DDR. Physical qualification requires a separate full capture from the card. [Original scaler receipt](../../../../tests/prores-lt-functional/blackmagic-all-135-scaler.json) [Full q116 quality receipt](p1-q116-blackmagic-all135-quality.json)
 
 For an existing standalone stripe capture, `score_captured_stripe.py` streams both decoder checks and scores the fenced packets directly against the NV12 reference. It records per-frame VMAF, luma and chroma PSNR and SSIM without writing full-size raw decodes. Its fifth percentile uses nearest rank, matching the branch's board quality scorer. The earlier standalone one- and 16-picture receipts use linear interpolation.
 

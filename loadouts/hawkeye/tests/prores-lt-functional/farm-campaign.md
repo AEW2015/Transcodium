@@ -140,7 +140,7 @@ python3 "$bench/prepare_full_camera_native.py" "$FULL_ORACLE/fixture" "$MODEL_PR
 python3 "$bench/camera_native_campaign.py" "$FULL_PROFILE/host" prepare "$FULL_ORACLE/fixture" "$FULL_STAGING"
 ```
 
-The host uploads the compressed ProRes access units and retrieves the encoded output through PCIe DMA. Each output uses a cleared host DMA buffer and must carry the expected sequence, completion marker and nonce. The driver compares the returned bytes against the offline oracle and journals the same DMA bytes. The physical verifier binds the journal to the programmed SOF, kernel module, exact firmware and restored link state.
+The host uploads the compressed ProRes access units and retrieves the encoded output through PCIe DMA. The driver fills each host DMA buffer with a sentinel before starting the transfer and checks the sequence, completion marker and nonce. It compares the returned bytes against the offline oracle and journals the same DMA bytes. The physical verifier binds the journal to the programmed SOF, kernel module, exact firmware and restored link state.
 
 After physical verification, score the captured elementary stream against the independent 1080p reference whose samples matched the FPGA scaler. The scorer requires a complete physical PCIe journal and checks every presentation index before measuring mean VMAF, nearest-rank p05, PSNR and SSIM offline at the original cadence.
 

@@ -47,6 +47,7 @@ def score_full_clip(receipt, encoded, reference, output, ffmpeg):
     result = {"scope": "physical Arria 10 decode, downscale and encode with offline stock decode and VMAF",
               "physical_hardware": True, "physical_receipt_sha256": digest(receipt),
               "encoded_sha256": record["retained_group_sha256"], "reference_nv12_sha256": reference_sha,
+              "ffmpeg_sha256": digest(ffmpeg),
               "source_sha256": scaler["source_clip_sha256"], "image_sha256": record["image_sha256"],
               "frames": frames, "presentation_fps": str(rate), "duration_seconds": float(frames / rate),
               "physical_dma_fps": record["measured_first_to_last_fps"],
