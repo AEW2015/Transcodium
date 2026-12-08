@@ -212,4 +212,17 @@ python3 "$p4/stage_write_admission.py" stage "$NEXT_CANDIDATE" "$P1_DONOR_BRIDGE
   "$ADMISSION_CANDIDATE" "$ADMISSION_DIRECTED/result.json"
 ```
 
-The combined 60-picture model matched the previous HEVC stream byte-for-byte at the same 32 Hz release times and both independent decoders agreed. The model delivered 31.996 fps with 40.301 ms worst release-to-host and zero 50 ms misses. The worst release-to-host time rose by 1.080 ms. The 600-second driver built against the farm kernel. The fit and physical replay remain open. [60-picture replay](write-admission-sixty-native-replay.json) [Farm driver](write-admission-farm-600.json)
+The combined 60-picture model matched the previous HEVC stream byte-for-byte at the same 32 Hz release times and both independent decoders agreed. The model delivered 31.996 fps with 40.301 ms worst release-to-host and zero 50 ms misses. The worst release-to-host time rose by 1.080 ms. The 600-second driver built against the farm kernel. Routed closure and physical replay remain open. [60-picture replay](write-admission-sixty-native-replay.json) [Farm driver](write-admission-farm-600.json)
+
+## Bank A response and PCIe data timing
+
+The exact `921fde48` image assembled at 71,078 ALMs, 219 M20Ks and 128 DSPs. Codec setup reached +0.163 ns and global hold reached +0.015 ns. Setup still missed by 0.635 ns in Bank A and 0.601 ns in the PCIe core. The named H2C packet-half group missed by 0.086 ns. TimeQuest traced the misses through the return-to-FIFO control, the packed reader's pixel address selection, and requester-ID qualification of PCIe data and packet accounting. [Four-corner timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-write-admission-fit.json) [Exact endpoints](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-write-admission-endpoints.json) [Named groups](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-write-admission-named.json)
+
+The `4ee8f66f` successor registers the Bank A write returns and pixel stream before their asynchronous queues. The PCIe receiver keeps live owner validation at the state and issue boundary while separating private payload capture and packet-half updates. The transmitter samples data independently of the qualified issue. Its directed replay checks five exact posted beats, six blocked cycles, packet-owner retention after a split-beat pause, legacy priority, and the HIP ready latency. A long HIP sample placement is released so Quartus can place it against both the input and downstream completion memory. [Directed TX timing cut](response-cut-tx-result.json)
+
+```sh
+python3 "$tests/p4-address/stage_response_cut.py" "$P4_WRITE_ADMISSION" "$P4_RESPONSE_CUT"
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$P4_CONTROL" "$P4_RESPONSE_CUT/model-project" \
+  "$PACKETS_60" "$ORACLE_60" "$FRESH_MODEL" --sixty --jobs 1 \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+```
