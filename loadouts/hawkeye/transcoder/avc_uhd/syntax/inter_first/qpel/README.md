@@ -22,3 +22,16 @@ python3 loadouts/hawkeye/transcoder/avc_uhd/syntax/inter_first/qpel/test_sony_p_
 ```
 
 The joined and standalone predictor Verilator builds both use one compilation worker.
+
+## Four adjacent luma predictions
+
+The two-stage `avc_uhd_qpel_luma4` datapath accepts a 6×9 edge-clamped reference window and produces four adjacent samples. Its first stage shares horizontal and vertical six-tap sums across the output lanes. The second stage rounds the diagonal half samples and combines the appropriate half or integer samples for each quarter-pixel phase. The replay checked all 16 phases across 2,048 deterministic windows, including constant, impulse, clipping and random cases. The two handshake schedules matched 131,072 reference samples each. The unstalled run took 32,770 cycles for 32,768 groups. [Four-lane verification](qpel-luma4-replay.json)
+
+```sh
+qt=loadouts/hawkeye/transcoder/avc_uhd/syntax/inter_first/qpel
+"$VERILATOR" --cc --exe --build -j 1 --Wall --top-module avc_uhd_qpel_luma4 \
+  --Mdir "$QPEL_MODEL" "$qt/avc_uhd_qpel_luma4.sv" "$PWD/$qt/qpel_luma4_tb.cpp"
+"$QPEL_MODEL/Vavc_uhd_qpel_luma4"
+```
+
+The result covers arithmetic and streaming handshakes with reference windows available. Integrate the packed reference-window reader and row reuse, then measure its delivery to the luma and chroma reconstruction paths on original slices.

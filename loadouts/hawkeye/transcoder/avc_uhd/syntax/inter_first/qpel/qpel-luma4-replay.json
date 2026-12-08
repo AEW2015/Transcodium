@@ -1,0 +1,18 @@
+{
+  "scope": "Four adjacent H.264 luma predictions from an admitted preclamped reference window",
+  "hardware_run": false,
+  "verilator": "5.020",
+  "source_sha256": {
+    "avc_uhd_qpel_luma4.sv": "8e2be0324fc331cb1b4570beb5355562b2c5e04b82797961ec50569e5a587c57",
+    "qpel_luma4_tb.cpp": "0aa6b322baca45c550c21552ef350da669b7d2ac5cf1066553c9bd51a0f20e9a"
+  },
+  "result_log_sha256": "01b1c9a87bc95c20cf95299321e4b73ad785be56bf3628ca40ffd89e9d40e101",
+  "test_patterns": 2048,
+  "luma_fractional_phases_per_pattern": 16,
+  "groups_per_schedule": 32768,
+  "samples_per_schedule": 131072,
+  "unstalled_cycles": 32770,
+  "stalled_cycles": 49056,
+  "pipeline_latency_cycles": 2,
+  "steady_unstalled_samples_per_cycle": 4
+}
