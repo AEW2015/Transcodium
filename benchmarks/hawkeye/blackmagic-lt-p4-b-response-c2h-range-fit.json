@@ -1,0 +1,83 @@
+{
+  "assembler_report_sha256": "1451bb135a85682c5e55f48b2bb8deab357483d757783fcd6cc5e81670bf6115",
+  "base_id": "6994b4ae8414fadcac65cc9b463112ec001d8a3c880e38deb0fee3a63ef08eb4",
+  "codec_125mhz_setup_slack_ns": 0.072,
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "7a04cf4fe07a6378d85f85b942862dbb8716babe60cb18aa9678a4bba06f9f5d",
+  "hardware_run": false,
+  "limiting_setup_paths": [
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "from_node": "ddr|a_read_buffer|head[256]",
+      "slack_ns": -1.165,
+      "to_node": "payload_dma|bulk_upload|crossing[0].port_cdc|writes|memory_rtl_0|auto_generated|ram_block1a194~reg1"
+    },
+    {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "from_node": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "slack_ns": -0.311,
+      "to_node": "payload_dma|rx_sample_tlp[4]"
+    }
+  ],
+  "model_frames": 60,
+  "model_receipt_sha256": "f36c64ffc5b3e436293c6e526054650937505cd94da91e52e86bc5185fc24380",
+  "named_timing_pass": null,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -1.165,
+        "tns_ns": -2404.153
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.311,
+        "tns_ns": -8.556
+      }
+    ]
+  },
+  "preparation_sha256": "4c92f1fd7cc5f436bdfb7ee8f01b6da8438a5ed33d1e2b2b0b16b0a3ee517c6f",
+  "routed_timing_pass": false,
+  "scope": "native Arria 10 routed image and timing summary",
+  "sof_sha256": "ff814f26e1cd5d0e69f5396ebfc5d8066d05bad3427afd9bb98208698fdd1800",
+  "sta_report_sha256": "6f62356dc3603059596025a1c81023e4abf9a0db2fbd391b39b6966e28259424",
+  "sta_summary_sha256": "a772d812674595f923a48c5c9a74b290957e62f0a28bd1d374103c7a4cdfb6b3",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.013,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.807,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.147,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -1.165,
+      "tns_ns": -2404.153
+    }
+  }
+}
