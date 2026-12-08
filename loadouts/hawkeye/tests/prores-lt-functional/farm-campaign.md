@@ -8,6 +8,17 @@ The [camera campaign CLI](../../transcoder/bench/camera_native_campaign.py) and 
 
 Use the original-camera fixture and the matching fitted source manifest from the [camera replay commands](README.md#three-second-native-dma-smoke). The native host builder accepts `--seconds 600` for the verified 60-picture P4 group. Compile the staged Makefile and C/header files against the recorded farm kernel in a private, unprivileged build directory. Record the actual kernel release, the exact image base ID, the SHA-256 of `host-source.json`, the filename-to-SHA-256 map of every compiled source, the module SHA-256, and its GNU build ID. The receipt keys are `kernel_release`, `base_id`, `host_source_sha256`, `compiled_sources`, `module_sha256`, and `module_build_id`.
 
+Run the [camera timing audit](audit_timing.py) with Quartus 26.3 in the environment that can access the completed fit deck and licensed `quartus_sta`. Set `ROUTE` to `p1` or `p4`. Point `FIT` at the staged `fit-project` and `COMPILE_LOG` at the successful `quartus_sh --flow compile` transcript. Use a fresh `TIMING` output directory.
+
+```sh
+tests=loadouts/hawkeye/tests/prores-lt-functional
+python3 "$tests/audit_timing.py" "$ROUTE" "$FIT" "$COMPILE_LOG" "$TIMING"
+GLOBAL_TIMING="$TIMING/routed-timing.json"
+NAMED_TIMING="$TIMING/bound-audit.json"
+```
+
+The global receipt records worst setup, hold, recovery, removal and minimum-pulse-width slack from the compiled TimeQuest summary. The named audit checks setup and hold at four corners for BAR and Bank A readback paths plus the direct HIP clock pair on P1. It checks H2C, C2H, Bank A read address and return, and codec egress on P4. Negative slack in either receipt keeps the exact image out of the hardware campaign.
+
 ```sh
 campaign=loadouts/hawkeye/transcoder/bench/camera_native_campaign.py
 python3 "$campaign" "$HOST" prepare "$FIXTURE" "$STAGING"

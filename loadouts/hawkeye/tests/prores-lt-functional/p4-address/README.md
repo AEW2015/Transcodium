@@ -54,6 +54,30 @@ python3 "$tools/p4-address/stage_c2h_ar.py" verify-synthesis "$TRANSPORT" "$TRAN
 
 The routed DMA-command revision removed the former C2H FIFO-output path into the reader prefetch state. The registered AR offer into that state had +1.011 ns minimum setup slack across four corners. The H2C packet-half check reached +0.043 ns. The remaining worst global paths were the Bank A write ID RAM into the codec bridge B-channel FIFO at −1.450 ns, the writer backpressure into a vertical IDCT enable at −1.222 ns, and the PCIe C2H length into the read-state register at −0.361 ns. The named Bank A read address, read return, and C2H checks also missed setup. This routed image has no physical run. [DMA-command routed fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-dma-command-fit.json)
 
+Use the [camera timing audit](../farm-campaign.md#prepare-the-exact-native-host) for the main fit verdict. Run the supplementary boundary report from the TRANSPORT fit directory with licensed Quartus 26.3. Use an absolute `AUDIT_DIR` pointing to this directory and a fresh `BOUNDARIES` output directory.
+
+```sh
+quartus_sta -t "$AUDIT_DIR/audit_changed_boundaries.tcl" hawkeye_prores_av1_fit dma "$BOUNDARIES"
+```
+
+## Codec writer ingress and Bank A write responses
+
+The writer ingress buffers each scaler result before the fused NV12 row writer. Its registered queue occupancy drives the scaler's ready signal. Decode completion waits until the two queue stages drain. Both RTL variants wrote the same 97,200 DDR lines under independent AW and W stalls. The writer-ingress board-top model delivered 12 exact HEVC outputs at **31.994 fps** and **38.681 ms** maximum modeled latency. Both stock decoders matched the frozen output. [Writer directed test](writer-ingress-comparison.json) [Writer board-top replay](writer-ingress-native-replay.json)
+
+The Bank A B-channel stage buffers the original AXI write ID and response status before the codec bridge FIFO. The arbiter's idle indication accounts for queued responses. Both RTL variants preserved codec and upload reply order and status under AW/W skew, codec backpressure, malformed response IDs, and reset. The new buffer held two replies and reopened its input after a consumer handshake. [Write-response test](registered-b-comparison.json)
+
+The original-camera model with the B-channel stage matched all 12 HEVC outputs and both stock decoders at **31.994 fps**, with **38.681 ms** maximum modeled latency and zero 50 ms misses. Verilator elaborated the five buffer registers in the Bank A arbiter. [Write-response board-top replay](registered-b-native-replay.json) [Model elaboration](registered-b-active-model.json)
+
+```sh
+python3 "$tools/p4-address/run_writer_ingress.py" "$TRANSPORT/model-project" "$WRITER_DIRECTED" --verilator "$VERILATOR"
+python3 "$tools/p4-address/stage_writer_ingress.py" stage "$TRANSPORT" "$WRITER"
+python3 "$tools/p4-address/run_b_response.py" "$WRITER/model-project" "$B_DIRECTED" --verilator "$VERILATOR"
+python3 "$tools/p4-address/stage_b_response.py" stage "$WRITER" "$REGISTERED_B"
+python3 "$tools/qualify_timing_candidate.py" p4 replay "$CONTROL" "$REGISTERED_B/model-project" \
+  "$ORACLE" "$ORACLE" "$REGISTERED_B/board-top-replay" --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+python3 "$tools/p4-address/stage_b_response.py" verify-model "$REGISTERED_B" "$B_MODEL_PROOF"
+```
+
 ## Historical scalar-reader experiment
 
 Use `run.py --scalar` to reproduce the isolated scalar-reader prototype. The historical whole-board experiment staged that scalar source while the P4 route elaborated the original packed reader. Its **31.994 fps**, **38.578 ms** maximum modeled latency, and exact output hashes describe the baseline packed path. Its routed image repeated the baseline Bank A, PCIe, and codec setup failures. [Scalar comparison](comparison.json) [Historical replay](native-replay.json) [Historical fit](../../../../../benchmarks/hawkeye/blackmagic-lt-p4-registered-address-fit.json)
@@ -68,3 +92,5 @@ The budget formulas matched the original over 4,200,378 boundary and sampled com
 python3 "$tools/p4-address/test_c2h_range.py" "$DIRECTED" --verilator "$VERILATOR"
 python3 "$tools/p4-address/stage_c2h_range.py" "$P4_CONTROL_VARIANT" "$RANGE_CANDIDATE"
 ```
+
+The combined writer ingress, Bank A write-response, and C2H range candidate matched 12 native board-top model outputs from six original pictures. It measured 31.994 modeled fps and 38.681 ms maximum latency with zero 50 ms misses. The capture and both independent decoder outputs match the write-response-only revision. The full fit uses the same clock constraints as the earlier registered DMA image. [Combined native replay](b-response-c2h-range-native-replay.json)
