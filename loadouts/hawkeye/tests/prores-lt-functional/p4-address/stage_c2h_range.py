@@ -43,7 +43,7 @@ def stage(control, output):
     directed = json.loads(Path(__file__).with_name("c2h-range-comparison.json").read_text())
     if directed["candidate_sha256"] != digest(changed):
         raise ValueError("staged C2H range differs from the directed comparison")
-    identity = {"parent": parent, "p4_c2h_range_sha256": digest(changed),
+    identity = {**fit["base_id_preimage"], "parent": parent, "p4_c2h_range_sha256": digest(changed),
                 "quartus_qsf_sha256": fit["direct_files"][f"{PROJECT}.qsf"]}
     print(write_decks(output, {"fit-project": (fit, fit_sources), "model-project": (model, model_sources)},
                       {SOURCE: changed}, identity))
