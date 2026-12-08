@@ -49,3 +49,22 @@ python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$AW_CANDIDATE
 ```
 
 The exact staged design replayed six original camera packets at **31.987 fps**, with a **28.798 ms** maximum simulated host latency and zero 50 ms deadline misses. The six encoded outputs and both independent decoder reconstructions matched the control. [Board-top receipt](aw-match-native-replay.json)
+
+## Transmit priority and registered write responses
+
+The transport change reuses the P2 transmit arbiter. It selects packet ownership from offer signals that omit the common link qualifier and still checks the current link, readiness, configuration and requester before a transfer. The P1 legacy mailbox keeps its separate BAR data registers. The optional Bank A change loads the first write response as the verification fence retires, then loads each next response on acceptance. IDs and status hold until accepted, and the directed comparison shows no added response cycles. [Transmit comparison](tx-priority-model.json) · [Bank A comparison](b-response-model.json) · [Transmit-only original-camera replay](tx-priority-native-replay.json)
+
+The combined candidate delivered six original pictures with byte-exact AV1 at **31.987 modeled fps** and a **28.798 ms** maximum latency, with zero 50 ms misses. Both independent decoders matched. The full Arria 10 fit uses this exact revision. [Combined native replay](tx-b-native-replay.json)
+
+Use `CONTROL` and `MOUNTED_WORKSPACE` from the earlier staging commands. Use `AW_CANDIDATE` from the registered AW comparison and choose fresh output directories for the combined candidate and both regressions. The PCIe comparison uses Icarus Verilog, and the EMIF comparison uses Verilator.
+
+```sh
+python3 "$tools/p1-readback/stage_tx_priority.py" \
+  "$CONTROL" "$TX_B_CANDIDATE" "$MOUNTED_WORKSPACE" --register-b
+python3 "$tools/p1-readback/run_tx_priority.py" "$AW_CANDIDATE/model-project" \
+  "$TX_B_CANDIDATE/model-project" "$TX_COMPARISON"
+python3 "$tools/p1-readback/run_b_response.py" "$AW_CANDIDATE/model-project" \
+  "$TX_B_CANDIDATE/model-project" "$B_COMPARISON"
+python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$TX_B_CANDIDATE/model-project" \
+  "$ORACLE" "$ORACLE" "$TX_B_REPLAY" --ffmpeg "$FFMPEG"
+```
