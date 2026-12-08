@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Measure tile producer occupancy on the pinned q104 held-out picture."""
+"""Measure tile producer occupancy on the pinned held-out picture."""
 
 import argparse
 from fractions import Fraction
 from functools import partial
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
 from run_stripe_quality import (FRAME_BYTES, LARGE_PACKET_CAPACITY, PROBE_TILE_CAPACITIES, build_packet_model,
-                                checked_change, decode_exact, diagnostic_top, digest, file_prefix_digest, score)
+                                checked_change, decode_exact, diagnostic_top, digest, fault_evidence,
+                                file_prefix_digest, score)
 
 
 SCALER_FRAME_SHA = "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74"
@@ -31,7 +33,7 @@ COUNTERS = {
 }
 
 
-def profiled_top(original, work):
+def profiled_top(original, work, *, record_tile_length=False):
     target = diagnostic_top(original, work)
     path = "dut.packet.frame_encoder.tiles[tile]"
     core = f"{path}.engine.tile"
@@ -39,9 +41,10 @@ def profiled_top(original, work):
     aliases = {"core": core, "source": f"{path}.source", "coder": coder, "cdf": f"{core}.writer.coefficients"}
     clocks = "\n".join(f"                if ({condition.format(**aliases)}) value[{i}] <= value[{i}] + 1;"
                        for i, condition in enumerate(COUNTERS.values()))
-    values = ", ".join(["tile", "elapsed", *(f"value[{i}]" for i in range(len(COUNTERS))),
+    prefix = ["tile", "elapsed", f"{coder}.tile_length"] if record_tile_length else ["tile", "elapsed"]
+    values = ", ".join([*prefix, *(f"value[{i}]" for i in range(len(COUNTERS))),
                         *(f"state_count[{i}]" for i in range(len(STATE_NAMES)))])
-    columns = " ".join(["%0d"] * (2 + len(COUNTERS) + len(STATE_NAMES)))
+    columns = " ".join(["%0d"] * (len(prefix) + len(COUNTERS) + len(STATE_NAMES)))
     monitor = f"""    for (genvar tile = 0; tile < 2; tile++) begin : profile_tile
         logic measuring;
         logic binary_token;
@@ -120,9 +123,19 @@ def main():
     parser.add_argument("--ffmpeg", type=lambda value: Path(value).absolute(), required=True)
     parser.add_argument("--fast-binary", action="store_true", help="stage the equivalence candidate for binary intervals")
     parser.add_argument("--skip-zero-shift", action="store_true", help="also bypass the zero-shift regular normalization cycle")
+    parser.add_argument("--probe-qindex", type=int, default=QINDEX, help="fixed qindex for the diagnostic RTL model")
+    parser.add_argument("--luma-frequencies", type=int, default=20, help="retain a square of this width in each luma transform")
+    parser.add_argument("--left-luma-frequencies", type=int, help="override the left tile's luma window")
     args = parser.parse_args()
     if args.skip_zero_shift and not args.fast_binary:
         parser.error("--skip-zero-shift requires --fast-binary")
+    if not 1 <= args.probe_qindex <= 255:
+        parser.error("the diagnostic qindex must be between 1 and 255")
+    if not 1 <= args.luma_frequencies <= 32:
+        parser.error("the luma frequency window must be between 1 and 32")
+    left_luma = args.luma_frequencies if args.left_luma_frequencies is None else args.left_luma_frequencies
+    if not 1 <= left_luma <= 32:
+        parser.error("the left tile's luma frequency window must be between 1 and 32")
     args.frames = 1
     args.fps = Fraction(30000, 1001)
     if file_prefix_digest(args.nv12, FRAME_BYTES) != SCALER_FRAME_SHA:
@@ -131,39 +144,61 @@ def main():
     work.mkdir(mode=0o700)
     tool = Path(shutil.which(args.verilator) or args.verilator).absolute()
     candidate = partial(fast_binary_range_writer, skip_zero_shift=args.skip_zero_shift) if args.fast_binary else None
-    model, receipt, harness = build_packet_model(tool, work, PROBE_TILE_CAPACITIES[-1], LARGE_PACKET_CAPACITY, QINDEX,
-                                                 testbench=profiled_top, range_variant=candidate)
+    record_tile_length = args.probe_qindex != QINDEX or args.luma_frequencies != 20 or left_luma != 20
+    bench = partial(profiled_top, record_tile_length=record_tile_length)
+    tile_capacity = PROBE_TILE_CAPACITIES[-1]
+    model, receipt, harness = build_packet_model(tool, work, tile_capacity, LARGE_PACKET_CAPACITY, args.probe_qindex,
+                                                 testbench=bench, range_variant=candidate, luma_frequencies=args.luma_frequencies,
+                                                 left_luma_frequencies=left_luma)
     encoded = work / "camera.av1.obu"
     log = work / "packets.log"
     with log.open("wb") as output:
-        subprocess.run([model, args.nv12, encoded, "1", "38", "4"], stdout=output, stderr=subprocess.STDOUT, check=True)
-    if digest(encoded) != Q104_PACKET_SHA:
+        captured = subprocess.run([model, args.nv12, encoded, "1", "38", "4"], stdout=output, stderr=subprocess.STDOUT)
+    result = {"scope": "First held-out 1080p stripe frame with exact range-writer occupancy",
+              "physical_hardware": False, "qindex": args.probe_qindex, "fast_binary": args.fast_binary,
+              "skip_zero_shift": args.skip_zero_shift, "source_sha256": digest(args.nv12),
+              "luma_frequency_window": args.luma_frequencies, "chroma_frequency_window": 10,
+              "left_luma_frequency_window": left_luma,
+              "scaler_frame_sha256": SCALER_FRAME_SHA, "fps": str(args.fps), "gop": 1,
+              "stripe_receipt_sha256": digest(receipt), "capture_driver_sha256": digest(harness),
+              "testbench_sha256": digest(work / "av1_camera_bank_a_packet_tb.sv"),
+              "staged_range_writer_sha256": digest(work / "av1_tile_range_writer.sv") if candidate else None,
+              "staged_source_sha256": {path.name: digest(path) for path in work.glob("*.sv")},
+              "packet_capacity_bytes": LARGE_PACKET_CAPACITY, "tile_scratch_capacity_bytes": tile_capacity}
+    if captured.returncode:
+        if "AV1_RTL_FAULT " in log.read_text():
+            result["fault"] = fault_evidence(log, args.nv12, encoded.stat().st_size, tile_capacity,
+                                             args.probe_qindex, LARGE_PACKET_CAPACITY)
+            (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        captured.check_returncode()
+    packet_sha = digest(encoded)
+    if not record_tile_length and packet_sha != Q104_PACKET_SHA:
         raise ValueError("the profiled q104 output differs from the exact previously decoded packet")
-    counts, = [line for line in log.read_text().splitlines() if line and line.split()[0].isdigit()]
+    lines = log.read_text().splitlines()
+    counts, = [line for line in lines if re.fullmatch(r"\d+(?: \d+)*", line)]
     row = [int(value) for value in counts.split()]
     summaries = {}
-    for line in log.read_text().splitlines():
+    for line in lines:
         if line.startswith("AV1_TILE_PROFILE "):
             tile, elapsed, *values = map(int, line.split()[1:])
             name = ("left", "right")[tile]
+            tile_bytes = {}
+            if record_tile_length:
+                tile_bytes["completed_tile_bytes"], *values = values
+                if not 0 < tile_bytes["completed_tile_bytes"] <= tile_capacity:
+                    raise ValueError("the tile finished outside its declared scratch capacity")
             measures = dict(zip(COUNTERS, values[:len(COUNTERS)], strict=True))
             states = dict(zip(STATE_NAMES, values[len(COUNTERS):], strict=True))
             if name in summaries or sum(states.values()) != elapsed:
                 raise ValueError("tile interval record was duplicated or incomplete")
-            summaries[name] = {"cycles_to_buffered_tile_ready": elapsed, "counters": measures, "range_states": states}
+            summaries[name] = {"cycles_to_buffered_tile_ready": elapsed, **tile_bytes, "counters": measures, "range_states": states}
     if len(summaries) != 2 or row[0] != 0 or row[1] != encoded.stat().st_size:
         raise ValueError("missing a tile profile or exact packet retirement")
     pixels, decoders = decode_exact(args, encoded, work)
     metrics = score(args, args.nv12, pixels, work)
-    result = {"scope": "First held-out 1080p q104 stripe frame with exact range-writer occupancy",
-              "physical_hardware": False, "qindex": QINDEX, "fast_binary": args.fast_binary, "skip_zero_shift": args.skip_zero_shift,
-              "scaler_frame_sha256": SCALER_FRAME_SHA, "encoded_sha256": Q104_PACKET_SHA,
-              "stripe_receipt_sha256": digest(receipt), "capture_driver_sha256": digest(harness),
-              "testbench_sha256": digest(work / "av1_camera_bank_a_packet_tb.sv"),
-              "staged_range_writer_sha256": digest(work / "av1_tile_range_writer.sv") if candidate else None,
-              "packet_capacity_bytes": LARGE_PACKET_CAPACITY, "tile_scratch_capacity_bytes": PROBE_TILE_CAPACITIES[-1],
-              "maximum_packet_bytes": row[1], "stripe_release_cycles": row[3], "modeled_fps_at_125_mhz": 125e6 / row[3],
-              "decoder_i420_sha256": decoders, "vmaf": metrics, "tiles": summaries}
+    result.update(encoded_sha256=packet_sha, maximum_packet_bytes=row[1], stripe_release_cycles=row[3],
+                  modeled_fps_at_125_mhz=125e6 / row[3], equivalent_bits_per_second=float(row[1] * 8 * args.fps),
+                  decoder_i420_sha256=decoders, vmaf=metrics, tiles=summaries)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

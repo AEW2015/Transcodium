@@ -170,7 +170,44 @@ def stage_quantizer(source, work, qindex):
     return target
 
 
-def build_packet_model(tool, work, tile_capacity, packet_capacity, qindex, *, testbench=diagnostic_top, range_variant=None):
+def stage_luma_windows(sources, work, tile_capacity, left, right):
+    capacity = f" #(.CAPACITY({tile_capacity}))" if tile_capacity > TILE_CAPACITY else ""
+    parameter = "    parameter logic [5:0] LUMA_FREQUENCIES = 6'd20,\n"
+    edits = {
+        "av1_camera_overlap_plane.sv": (
+            ("    parameter int PLANE = 0,\n", "    parameter int PLANE = 0,\n" + parameter),
+            ("CHROMA ? 6'd10 : 6'd20", "CHROMA ? 6'd10 : LUMA_FREQUENCIES"),
+        ),
+        "av1_camera_buffered_tile.sv": (
+            ("    parameter int CAPACITY = 32768,\n", "    parameter int CAPACITY = 32768,\n" + parameter),
+            ("#(.PLANE(0)) luma (", "#(.PLANE(0), .LUMA_FREQUENCIES(LUMA_FREQUENCIES)) luma ("),
+        ),
+        "av1_camera_buffered_autoborders.sv": (
+            ("    parameter int CAPACITY = 32768,\n", "    parameter int CAPACITY = 32768,\n" + parameter),
+            ("#(.CAPACITY(CAPACITY)) tile", "#(.CAPACITY(CAPACITY), .LUMA_FREQUENCIES(LUMA_FREQUENCIES)) tile"),
+        ),
+        "av1_camera_buffered_frame.sv": (
+            (f"av1_camera_buffered_autoborders{capacity} engine (",
+             f"av1_camera_buffered_autoborders #(.CAPACITY({tile_capacity}), "
+             f".LUMA_FREQUENCIES(t == 0 ? 6'd{left} : 6'd{right})) engine ("),
+        ),
+    }
+    staged = []
+    for source in sources:
+        if source.name not in edits:
+            staged.append(source)
+            continue
+        text = source.read_text()
+        for before, after in edits[source.name]:
+            text = checked_change(text, before, after)
+        target = work / source.name
+        target.write_text(text)
+        staged.append(target)
+    return tuple(staged)
+
+
+def build_packet_model(tool, work, tile_capacity, packet_capacity, qindex, *, testbench=diagnostic_top,
+                       range_variant=None, luma_frequencies=20, left_luma_frequencies=None):
     receipt = STRIPE / "camera-stripe-packet-result.json"
     verified = json.loads(receipt.read_text())
     tile = run_path(str(MODE / "buffered_borders/test_av1_camera_buffered_autoborders.py"))["codec_sources"]()
@@ -189,6 +226,14 @@ def build_packet_model(tool, work, tile_capacity, packet_capacity, qindex, *, te
     if qindex != DEFAULT_QINDEX:
         sources = tuple(stage_quantizer(source, work, qindex) if source.name in QUANTIZER_SITES else source
                         for source in sources)
+    if left_luma_frequencies is not None and left_luma_frequencies != luma_frequencies:
+        sources = stage_luma_windows(sources, work, tile_capacity, left_luma_frequencies, luma_frequencies)
+    elif luma_frequencies != 20:
+        original, = [source for source in sources if source.name == "av1_camera_overlap_plane.sv"]
+        target = work / original.name
+        text = checked_change(original.read_text(), "CHROMA ? 6'd10 : 6'd20", f"CHROMA ? 6'd10 : 6'd{luma_frequencies}")
+        target.write_text(text)
+        sources = tuple(target if source == original else source for source in sources)
     harness = quality_harness(work, verified, packet_capacity)
     lint = work / "stripe.vlt"
     lint.write_text('`verilator_config\nlint_off -rule UNUSEDSIGNAL -file "*/av1_tile_range_writer.sv"\n')

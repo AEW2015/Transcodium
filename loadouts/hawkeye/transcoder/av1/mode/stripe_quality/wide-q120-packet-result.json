@@ -157,5 +157,105 @@
       "stripe_cycles": 207356,
       "vmaf": 0.9491799999999984
     }
+  },
+  "q88_first_frame_with_combined_writer": {
+    "scope": "First held-out 1080p stripe frame with exact range-writer occupancy",
+    "physical_hardware": false,
+    "qindex": 88,
+    "fast_binary": true,
+    "skip_zero_shift": true,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "scaler_frame_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "fps": "30000/1001",
+    "gop": 1,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "testbench_sha256": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+    "staged_range_writer_sha256": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "staged_source_sha256": {
+      "av1_camera_overlap_plane.sv": "3646f708ad4bda4a56eaa328ca3328684aa6dbb363d4470c19bd6eb49e58324a",
+      "av1_camera_bank_a_packet_tb.sv": "3e1c805d6a9b6f4f5c9c90fb3762cbc3faa0f00dc8e994bffb9a10ce9bedb516",
+      "av1_dc_camera_tile_writer.sv": "db04dc28ad3cc601dee3ba561e8f231297c210734536a4b1afda266b0c683574",
+      "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+      "av1_camera_buffered_frame.sv": "cb6e2c3e795fb82f7b811ebfc50fc3bf54cdcf5e97d0c59b8ef49009c8647e02",
+      "av1_camera_shared_chroma.sv": "420961de2a15633a71003eb8d6dfaa66fc0a3fa5661f639bb2b852a0bb5e5205"
+    },
+    "packet_capacity_bytes": 131072,
+    "tile_scratch_capacity_bytes": 65534,
+    "encoded_sha256": "9bbb0de5e40c219f6d358aeca1fe60c1b42e4442831aed6be5fdaa2a4f2d49f2",
+    "maximum_packet_bytes": 90293,
+    "stripe_release_cycles": 4315712,
+    "modeled_fps_at_125_mhz": 28.96393457209378,
+    "equivalent_bits_per_second": 21648671.32867133,
+    "decoder_i420_sha256": {
+      "libdav1d": "532306d6d8b90f0cfeed90fd9db49b976d04ca3ac5e50eadd75e49d10ce16b1f",
+      "libaom-av1": "532306d6d8b90f0cfeed90fd9db49b976d04ca3ac5e50eadd75e49d10ce16b1f"
+    },
+    "vmaf": {
+      "mean": 89.26705,
+      "p05": 89.26705,
+      "minimum": 89.26705,
+      "per_frame_scores": [
+        89.26705
+      ]
+    },
+    "tiles": {
+      "right": {
+        "cycles_to_buffered_tile_ready": 4146654,
+        "completed_tile_bytes": 28018,
+        "counters": {
+          "pixel_requested_but_not_ready": 832006,
+          "plane_requested_pixel_without_valid": 2780206,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 730433,
+          "coeff_out_waiting_for_range": 774471,
+          "range_ready_without_token": 3088568,
+          "range_busy_with_token_waiting": 787935,
+          "range_busy_without_token_waiting": 9093,
+          "range_accepted_token": 261057,
+          "range_accepted_binary_token": 60492
+        },
+        "range_states": {
+          "accept": 3088569,
+          "scale": 200565,
+          "interval": 200565,
+          "normalize": 200565,
+          "shift": 90694,
+          "bypass_update": 60492,
+          "spill": 289076,
+          "patch_read": 8064,
+          "patch_write": 8064
+        }
+      },
+      "left": {
+        "cycles_to_buffered_tile_ready": 4210385,
+        "completed_tile_bytes": 62246,
+        "counters": {
+          "pixel_requested_but_not_ready": 78702,
+          "plane_requested_pixel_without_valid": 2026902,
+          "plane_accepted_pixel": 391680,
+          "coeff_valid_cdf_not_ready": 1423604,
+          "coeff_out_waiting_for_range": 1524647,
+          "range_ready_without_token": 2159390,
+          "range_busy_with_token_waiting": 1538293,
+          "range_busy_without_token_waiting": 8282,
+          "range_accepted_token": 504419,
+          "range_accepted_binary_token": 130913
+        },
+        "range_states": {
+          "accept": 2159391,
+          "scale": 373506,
+          "interval": 373506,
+          "normalize": 373506,
+          "shift": 197381,
+          "bypass_update": 130913,
+          "spill": 566666,
+          "patch_read": 17758,
+          "patch_write": 17758
+        }
+      }
+    },
+    "libvmaf_version": "86da14d",
+    "passed_first_picture_vmaf_probe": false
   }
 }
