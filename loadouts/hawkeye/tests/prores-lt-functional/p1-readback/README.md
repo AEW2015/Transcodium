@@ -96,3 +96,20 @@ python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$BAR_AW_CANDI
 The staged combined revision matched all six reference outputs with both AV1 decoders at **31.986 modeled fps**. Worst release-to-host latency was **29.001 ms**, with zero 50 ms misses. The exact revision is in the Arria 10 full fit. [Combined native replay](bar-duplicate-native-replay.json)
 
 The combined BAR and duplicate-check fit passed all seven named Bank A and BAR setup and hold groups. Global setup still missed 0.284 ns from the Bank A EMIF reset anchor to the native command buffer and 0.246 ns from the PCIe hard block launch into `currentspeed_r[1]`. The 125 MHz codec passed at +0.147 ns. The independent PCIe audit includes all seven bound application capture sites and the direct HIP failures. The fitted image has no physical run. [Combined routed timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-bar-duplicate-fit.json)
+
+## Local Bank A command queue reset
+
+The local queue reset asserts immediately and releases after two Bank A rising edges. Queue ready and valid stay low during reset release. The directed test extracts the actual queue wiring from the staged EMIF source. Both variants flush two stalled commands before the next clock and transmit the same three checked read and write commands. The candidate uses the combined BAR and duplicate-check deck's original timing constraints. [Warm reset comparison](command-reset-comparison.json)
+
+The reset-only board-top model matched all six AV1 outputs and both stock decoders at **31.986 fps**, with **29.001 ms** maximum modeled latency and zero 50 ms misses. The Bank A command release register was present in the generated model. [Reset-only board-top replay](command-reset-native-replay.json) [Model elaboration](command-reset-active-model.json)
+
+The reported setup path also crosses `a_memory_ready` before the command queue's push enable. The follow-up uses local reset release for the command bridge's calibration gate and the queue's downstream ready gate. Its six-picture model matched every release and completion timestamp from the BAR and duplicate-check control, plus the exact encoded bytes and both independent decodes. Add `--local-calibration` to both `compare` and `stage` and choose fresh output directories for that variant. [Local calibration comparison](command-calibration-comparison.json) [Board-top replay](command-calibration-native-replay.json) [Model elaboration](command-calibration-active-model.json)
+
+```sh
+python3 "$tools/p1-readback/stage_command_reset.py" compare \
+  "$BAR_AW_CANDIDATE/model-project" "$RESET_DIRECTED" --verilator "$VERILATOR"
+python3 "$tools/p1-readback/stage_command_reset.py" stage "$BAR_AW_CANDIDATE" "$RESET_CANDIDATE"
+python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$RESET_CANDIDATE/model-project" \
+  "$ORACLE" "$ORACLE" "$RESET_CANDIDATE/board-top-replay" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$tools/p1-readback/stage_command_reset.py" verify-model "$RESET_CANDIDATE" "$RESET_MODEL_PROOF"
+```
