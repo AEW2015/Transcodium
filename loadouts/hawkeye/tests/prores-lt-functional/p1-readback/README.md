@@ -94,3 +94,5 @@ python3 "$tools/qualify_timing_candidate.py" p1 replay "$CONTROL" "$BAR_AW_CANDI
 ```
 
 The staged combined revision matched all six reference outputs with both AV1 decoders at **31.986 modeled fps**. Worst release-to-host latency was **29.001 ms**, with zero 50 ms misses. The exact revision is in the Arria 10 full fit. [Combined native replay](bar-duplicate-native-replay.json)
+
+The combined BAR and duplicate-check fit passed all seven named Bank A and BAR setup and hold groups. Global setup still missed 0.284 ns from the Bank A EMIF reset anchor to the native command buffer and 0.246 ns from the PCIe hard block launch into `currentspeed_r[1]`. The 125 MHz codec passed at +0.147 ns. The independent PCIe audit includes all seven bound application capture sites and the direct HIP failures. The fitted image has no physical run. [Combined routed timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-bar-duplicate-fit.json)
