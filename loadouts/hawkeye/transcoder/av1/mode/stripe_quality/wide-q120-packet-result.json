@@ -108,5 +108,54 @@
       "tile_production_and_resident_service_cycles": 3926462,
       "after_packet_fence_cycles": 2
     }
+  },
+  "q104_first_frame_probe": {
+    "scope": "Live stripe RTL standalone AV1 encoder quality at 1080p",
+    "physical_hardware": false,
+    "source_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+    "frames": 1,
+    "duration_seconds": 0.03336666666666667,
+    "fps": "30000/1001",
+    "software_decoded_input_reference": false,
+    "scaler_rtl_sha256": null,
+    "rtl_scaled_nv12_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+    "capture_driver_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "tile_scratch_capacity_bytes": 65534,
+    "packet_capacity_bytes": 131072,
+    "staged_source_sha256": {
+      "av1_camera_buffered_frame.sv": "a99263a4b8f5c76778154c1dbecdc667506c7663d31db457bc8ccb62310847eb",
+      "av1_camera_overlap_plane.sv": "c796fe5e0031fe42a1de3cab43c25f2206c7043f6ee0eb3333fa7da60ec27593",
+      "av1_camera_shared_chroma.sv": "02cf2144cfd18b4a234a67c293d726026fbd805ce6e4394c505f70be11d2cc01",
+      "av1_dc_camera_tile_writer.sv": "756b0c5b272e347e929d6d480ed00773f28c479cce02fac3978ebe74509688a6",
+      "av1_camera_bank_a_packet_tb.sv": "5ea09c9a8ee6f2a00b146a2570a078522c1acdbf428300a191c551aed0395318"
+    },
+    "vmaf_model": "vmaf_v0.6.1",
+    "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+    "qindex": 104,
+    "gop": 1,
+    "encoded_sha256": "545009133488a7002b1584765a4709b20b1da52fa12e1dcdbd1ad8871b8233b7",
+    "bits_per_second": 19363756.243756242,
+    "maximum_packet_bytes": 80763,
+    "worst_model_cycles": 4387792,
+    "projected_worst_fps_at_125_mhz": 28.48813252770414,
+    "stock_decoded_i420_sha256": {
+      "libdav1d": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36",
+      "libaom-av1": "07bbb6ac9743f7cfa1dbd261821310d6f095fdc78a7aaa5cc32aee0915af8c36"
+    },
+    "vmaf": {
+      "mean": 89.098226,
+      "p05": 89.098226,
+      "minimum": 89.098226,
+      "per_frame_scores": [
+        89.098226
+      ]
+    },
+    "libvmaf_version": "86da14d",
+    "difference_from_q120_first_frame": {
+      "packet_bytes": 9321,
+      "stripe_cycles": 207356,
+      "vmaf": 0.9491799999999984
+    }
   }
 }

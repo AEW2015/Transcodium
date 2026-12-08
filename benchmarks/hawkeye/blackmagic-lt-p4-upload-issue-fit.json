@@ -1,0 +1,135 @@
+{
+  "assembler_report_sha256": "8fdf2e640fb9650ada6ed45db37bde2052ae630dde9d43049925ecc3d14bf404",
+  "base_id": "45b91c981f58044f067536d96d85ced8110e5bc8e91ce3efecfbc5506e7953c8",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "69c719a0a0caa7622a6c4018efc3bfe43a12dcde706e25722d18e85276172dbe",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -1.424,
+        "tns_ns": -6049.894
+      },
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.489,
+        "tns_ns": -49.531
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.332,
+        "tns_ns": -5.444
+      }
+    ]
+  },
+  "preparation_sha256": "1df0aac378c7c0604f3de2cc80c203a72015fc3e19875959284d5477a53b5a68",
+  "routed_timing_pass": false,
+  "scope": "Blackmagic P4 upload issue buffer exact Arria 10 routed fit and four-corner named audits",
+  "sof_sha256": "bc19982ed65f4197da49a642bec65d49283a8bb9236d30c83988b9d17f037d19",
+  "sta_report_sha256": "8f0010c712ea6fa74393ba42f3f39bc10485e85169386731c36e89fae71f7112",
+  "sta_summary_sha256": "40c8a0b85593cf11f0480346b581082f122d151e3d6343cccfb8dc75b0d94122",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.013,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.626,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.168,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -1.424,
+      "tns_ns": -6049.894
+    }
+  },
+  "physical_hardware": false,
+  "quartus_release": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "model_receipt_sha256": "e8c6ef6538c7db6b8fc632caf3f09a299f9a5d5af92946be22930668fc4bd6a1",
+  "bound_audit_sha256": "5f67cbf02110a9acdfcebe2493b0420773c8deca30eb7650b24db4be813b7a47",
+  "named_timing_pass": false,
+  "named_groups_minimum_slack_ns": {
+    "bank-a-read-address": -0.555,
+    "bank-a-read-return": -0.749,
+    "codec-egress": 0.021,
+    "native-c2h-bank-a": -0.419,
+    "native-c2h-core": 0.025,
+    "native-h2c-packet-halves": 0.014
+  },
+  "upload_issue_path_inventory_sha256": "d0a98fc1868bac635f0c783456ec585a5e2ac4e166da5e134145354c932894ba",
+  "upload_issue_corner_checks": 24,
+  "original_upload_fifo_arcs_in_audit": 0,
+  "upload_issue_minimum_slack_ns": {
+    "emif-read-to-upload-issue": {
+      "setup": 0.028,
+      "hold": 1.105
+    },
+    "upload-issue-to-fifo": {
+      "setup": -0.036,
+      "hold": 1.487
+    }
+  },
+  "limiting_setup_paths": [
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -1.424,
+      "tns_ns": -6049.894,
+      "launch_register": "payload_dma|banks[0].arbitration|read_remaining[0][12][5]",
+      "capture_register": "payload_dma|bulk_download|crossing[0].read_cdc|responses|memory_rtl_0|auto_generated|ram_block1a156~reg0",
+      "launch_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "sdc_exception": "No SDC Exception on Path"
+    },
+    {
+      "clock": "clk_125m",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.489,
+      "tns_ns": -49.531,
+      "launch_register": "codec_region|codec|stage|source|source|rst_codec|altera_reset_synchronizer_int_chain_out",
+      "capture_register": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|held_bytes[1]",
+      "launch_clock": "clk_125m",
+      "sdc_exception": "No SDC Exception on Path"
+    },
+    {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.332,
+      "tns_ns": -5.444,
+      "launch_register": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "capture_register": "payload_dma|rx_sample_tlp[248]",
+      "launch_clock": "pcie|endpoint|native_hip|pld_clk",
+      "sdc_exception": "No SDC Exception on Path"
+    }
+  ],
+  "resources": {
+    "alm": 71341,
+    "registers": 113160,
+    "m20k": 217,
+    "dsp": 128
+  }
+}

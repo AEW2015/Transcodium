@@ -130,6 +130,8 @@ The exact 45b9 control and candidate matched every interface cycle at read depth
 
 The `c4d2` board-top replay matched the 45b9 encoded stream, both independent decoder hashes, and all release and completion timestamps. It produced 12 outputs from six original Blackmagic pictures at **31.978 modeled fps**, with **38.846 ms** maximum latency and zero 50 ms misses. The generated Verilator model contains both Bank A expectation bits. [Native camera replay](read-token-native-replay.json) [Model elaboration](read-token-active-model.json)
 
+The 60-picture `c4d2` run used 60 distinct original Blackmagic packets. It matched the `6994` HEVC bytes and both decoded-plane hashes at **32.006 modeled fps**, with **38.900 ms** maximum latency and zero 50 ms misses. The 600-second host bundle uses this exact candidate's runtime base for 19,200 releases. Its firmware hash matches the earlier fixture. [60-picture replay](read-token-sixty-native-replay.json) [Host preparation](../README.md#sixty-distinct-hevc-pictures)
+
 ```sh
 python3 "$tools/p4-address/stage_read_token.py" compare "$UPLOAD_CANDIDATE/model-project" \
   "$READ_TOKEN_DIRECTED" --verilator "$VERILATOR"

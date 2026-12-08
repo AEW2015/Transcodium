@@ -91,6 +91,8 @@ Sony P macroblocks 0 and 1 in AU 3 reconstruct from one uninterrupted native CAB
 
 Sony B macroblocks 0 and 1 in AU 1 also reconstruct from one uninterrupted native CABAC window. The second macroblock uses spatial Direct and inherits the first macroblock's L1 surface and motion vector without decoding MVD bins. Both stall schedules match all 768 reconstructed samples against unmodified FFmpeg. [Consecutive native B macroblocks](syntax/inter_first/direct/README.md)
 
+The third Sony P macroblock in AU 3 has two 8×16 partitions with different quarter-pel luma phases. The joined RTL replay reconstructs all three original P macroblocks from one uninterrupted CABAC window and matches all 1,152 reconstructed samples against unmodified FFmpeg under both stall schedules. [Native P split reconstruction](syntax/inter_first/qpel/README.md)
+
 ## Quartus component elaboration
 
 Stage the standalone components for the HawkEye device in a fresh `PROJECTS` directory. Run these commands in a licensed Quartus 26.3 environment. The projects exercise the subblocks and both supported transform sizes independently. The routed decoder and board replay remain separate acceptance runs. [Elaboration receipt](../../../../benchmarks/hawkeye/sony-avc-uhd-component-elaboration.json)

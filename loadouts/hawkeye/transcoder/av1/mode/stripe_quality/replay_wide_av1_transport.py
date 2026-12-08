@@ -35,6 +35,16 @@ def replace(source, text, updated, count=1):
     return source.replace(text, updated)
 
 
+def wide_writer(source):
+    writer = replace(source, "logic [16:0]", "logic [17:0]", count=2)
+    writer = replace(writer, "17'd65536", f"18'd{CAPACITY}", count=2)
+    return replace(writer, "17'd0", "18'd0")
+
+
+def wide_c2h(source):
+    return replace(source, "MAX_RESULT = 65536", f"MAX_RESULT = {CAPACITY}")
+
+
 def stage(project, work):
     if json.loads((project / "preparation.json").read_text())["expected_base_id"] != P1_BASE:
         raise ValueError("expected the source-verified P1 stripe model project")
@@ -42,13 +52,9 @@ def stage(project, work):
     for name, expected in P1_SOURCES.items():
         if digest(project / name) != expected:
             raise ValueError(f"pinned P1 source mismatch in {name}")
-    writer = replace(egress.read_text(), "logic [16:0]", "logic [17:0]", count=2)
-    writer = replace(writer, "17'd65536", f"18'd{CAPACITY}", count=2)
-    writer = replace(writer, "17'd0", "18'd0")
-    dma = replace(c2h.read_text(), "MAX_RESULT = 65536", f"MAX_RESULT = {CAPACITY}")
     writer_path, c2h_path = work / egress.name, work / c2h.name
-    writer_path.write_text(writer)
-    c2h_path.write_text(dma)
+    writer_path.write_text(wide_writer(egress.read_text()))
+    c2h_path.write_text(wide_c2h(c2h.read_text()))
     return package, writer_path, c2h_path
 
 
