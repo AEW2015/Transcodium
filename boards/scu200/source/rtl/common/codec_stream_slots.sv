@@ -57,7 +57,9 @@ module codec_stream_slots #(
     association_t ownership [2];
     logic [1:0] owned, input_closed;
     logic head, tail, feeding;
-    logic [31:0] remaining, bytes_written;
+    localparam int REMAINING_WIDTH = $clog2(MAX_INPUT_PACKET_BYTES+1);
+    logic [REMAINING_WIDTH-1:0] remaining;
+    logic [31:0] bytes_written;
     logic [7:0] commit_status;
     logic key;
     wire active = !reset && !quiesce && !protocol_error;
@@ -65,18 +67,25 @@ module codec_stream_slots #(
                      (owned[1] && ownership[1].slot == codec_slot);
     wire accept = codec_valid && codec_ready;
     wire complete = codec_done && codec_done_ready;
-    logic [31:0] input_bytes;
-    logic valid_keep;
+    localparam int SOURCE_BYTES = SOURCE_WIDTH == 288 ? 32 : 1;
+    logic source_last_beat, valid_keep;
     if (SOURCE_WIDTH == 288) begin : beat_ingress
-        wire [31:0] keep = remaining >= 32 ? '1 : (32'd1 << remaining[4:0]) - 1;
-        assign input_bytes = remaining > 32 ? 32 : remaining;
-        assign valid_keep = source_data[287:256] == keep;
+        logic [31:0] tail_keep;
+        logic last_beat;
+        assign source_last_beat = last_beat;
+        assign valid_keep = source_data[287:256] == (last_beat ? tail_keep : '1);
+        always_ff @(posedge clk) begin
+            if (accept) begin
+                last_beat <= (codec_bytes <= 32);
+                tail_keep <= codec_bytes[4:0] == 0 ? '1 : (32'd1 << codec_bytes[4:0]) - 1'b1;
+            end else if (hevc_valid && hevc_ready && !last_beat) last_beat <= (remaining <= 64);
+        end
     end else begin : byte_ingress
-        assign input_bytes = 1;
+        assign source_last_beat = remaining == 1;
         assign valid_keep = 1;
     end
     wire valid_source = source_slot == ownership[feeding].slot &&
-                        source_last == (remaining == input_bytes) && valid_keep;
+                        source_last == source_last_beat && valid_keep;
     wire within_limit = bytes_written < MAX_PACKET_BYTES;
 
     assign association_idle = owned == 0 && source_state == SOURCE_IDLE && result_state == RESULT_IDLE;
@@ -84,11 +93,11 @@ module codec_stream_slots #(
                          codec_bytes != 0 && codec_bytes <= MAX_INPUT_PACKET_BYTES;
     assign source_open_valid = active && source_state == SOURCE_OPEN;
     assign source_open_slot = ownership[feeding].slot;
-    assign source_open_bytes = remaining;
+    assign source_open_bytes = 32'(remaining);
     assign hevc_valid = active && source_state == SOURCE_DATA && source_valid && valid_source;
     assign source_ready = active && source_state == SOURCE_DATA && valid_source && hevc_ready;
     assign hevc_data = source_data;
-    assign hevc_last = remaining == input_bytes;
+    assign hevc_last = source_last_beat;
 
     assign result_open_valid = active && result_state == RESULT_IDLE && owned[head] && av1_valid;
     assign result_open_slot = ownership[head].slot;
@@ -127,14 +136,14 @@ module codec_stream_slots #(
                 input_closed[tail] <= 0;
                 tail <= !tail;
                 feeding <= tail;
-                remaining <= codec_bytes;
+                remaining <= REMAINING_WIDTH'(codec_bytes);
                 source_state <= SOURCE_OPEN;
             end
             if (source_open_valid && source_open_ready) source_state <= SOURCE_DATA;
             if (source_state == SOURCE_DATA && source_valid && !valid_source)
                 protocol_error <= 1;
             if (hevc_valid && hevc_ready) begin
-                remaining <= remaining - input_bytes;
+                remaining <= hevc_last ? '0 : remaining - REMAINING_WIDTH'(SOURCE_BYTES);
                 if (hevc_last) begin
                     source_state <= SOURCE_IDLE;
                     input_closed[feeding] <= 1;

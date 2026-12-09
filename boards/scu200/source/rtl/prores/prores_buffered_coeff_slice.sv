@@ -8,6 +8,7 @@ module prores_buffered_coeff_slice #(
     parameter bit READ_CLEAR = 0,
     parameter bit STREAM_CAPTURE = 0,
     parameter bit WIDE_INPUT = 0,
+    parameter bit RETIME_WORD_DECODER = 0,
     localparam int BANK_BITS = BANKS > 1 ? $clog2(BANKS) : 1
 ) (
     input logic clk, reset,
@@ -92,7 +93,8 @@ module prores_buffered_coeff_slice #(
         end
     end
 
-    prores_slice_coefficients #(.BANKS(BANKS), .READ_CLEAR(READ_CLEAR)) coefficients (
+    prores_slice_coefficients #(.BANKS(BANKS), .READ_CLEAR(READ_CLEAR),
+        .RETIME_WORD_DECODER(RETIME_WORD_DECODER)) coefficients (
         .clk, .reset, .abort_write(malformed_end),
         .start_valid(state == START), .start_ready(entropy_start_ready),
         .start_bank(saved_bank), .mb_width(saved_width),

@@ -2,7 +2,7 @@
 
 // One progressive ProRes slice-plane coefficient stream. A common reservoir
 // preserves the bit cursor between the last DC and the first AC word.
-module prores_slice_entropy (
+module prores_slice_entropy #(parameter bit RETIME_WORD_DECODER = 0) (
     input logic clk, reset,
     input logic start_valid,
     input logic [2:0] log2_blocks,
@@ -48,6 +48,7 @@ module prores_slice_entropy (
     logic [4:0] block_mask;
     logic [5:0] blocks, dc_read;
     logic [7:0] dc_book, run_book, level_book;
+    logic [3:0] level_code;
 
     logic dc_pending, dc_overflow, prior_negative;
     logic [16:0] dc_code;
@@ -63,7 +64,9 @@ module prores_slice_entropy (
     logic [5:0] valid_bits, word_bits, pop_bits;
     logic [30:0] word_code;
     logic [3:0] small_code;
-    logic word_valid, invalid_word, push_ready, pop_valid, pop_ready;
+    logic push_ready, pop_valid, pop_ready;
+    logic word_valid, invalid_word, peek_end_seen, peek_empty_padding;
+    logic has_sign, negative_ac;
     wire start_accept = start_valid && start_ready;
     wire active = state == DC || state == RUN || state == LEVEL;
     wire coeff_slot_free = !coeff_pending || coeff_ready;
@@ -88,9 +91,6 @@ module prores_slice_entropy (
     wire [15:0] magnitude_ac = 16'(level_minus_1) + 1;
     wire bad_level = coeff_pending && !coeff_dc &&
                      (level_overflow || (!level_negative && (&level_minus_1)));
-    wire has_sign = word_bits < valid_bits;
-    wire negative_ac = lookahead[5'd31 - 5'(word_bits)];
-
     assign start_ready = state == IDLE;
     assign in_ready = active && !end_seen && push_ready;
     assign coeff_valid = coeff_pending && !bad_level;
@@ -105,10 +105,67 @@ module prores_slice_entropy (
         .pop_valid, .pop_bits, .pop_ready, .lookahead, .valid_bits
     );
 
-    prores_word_peek peek (
-        .lookahead, .valid_bits, .codebook, .word_valid, .invalid_word,
-        .word_bits, .word_code, .small_code
-    );
+    if (RETIME_WORD_DECODER) begin : retimed_word
+        logic prefix_valid, prefix_invalid, prefix_is_exp;
+        logic [5:0] prefix_bits, prefix;
+        logic peek_pending, saved_word_valid, saved_invalid_word, saved_end_seen;
+        logic saved_has_sign, saved_is_exp, saved_empty_padding;
+        logic [31:0] saved_lookahead;
+        logic [5:0] saved_prefix;
+        logic [7:0] saved_book;
+        wire can_peek = active && (state != DC || want_dc) && (state != LEVEL || !bad_run);
+        wire know_word = prefix_invalid || end_seen ||
+                         (prefix_valid && (state != LEVEL || prefix_bits < valid_bits));
+        wire retire_peek = (state == DC && want_dc) || state == RUN ||
+                           (state == LEVEL && (!word_valid || !has_sign || coeff_slot_free || bad_run));
+
+        assign word_valid = peek_pending && saved_word_valid;
+        assign invalid_word = peek_pending && saved_invalid_word;
+        assign peek_end_seen = peek_pending && saved_end_seen;
+        assign peek_empty_padding = saved_empty_padding;
+        assign has_sign = saved_has_sign;
+        assign negative_ac = saved_lookahead[5'd31 - 5'(word_bits)];
+
+        prores_word_prefix geometry (
+            .lookahead, .valid_bits, .codebook, .word_valid(prefix_valid), .invalid_word(prefix_invalid),
+            .word_bits(prefix_bits), .prefix, .is_exp(prefix_is_exp)
+        );
+        prores_word_value value_stage (
+            .lookahead(saved_lookahead), .codebook(saved_book), .word_bits, .prefix(saved_prefix),
+            .word_valid, .is_exp(saved_is_exp), .word_code, .small_code
+        );
+
+        // Refill can append behind this snapshot. Commit its registered length
+        // before looking at a new prefix or changing the selected codebook.
+        always_ff @(posedge clk) begin
+            if (reset || !active || bad_level) begin
+                peek_pending <= 0;
+            end else if (peek_pending) begin
+                if (retire_peek) peek_pending <= 0;
+            end else if (can_peek && know_word) begin
+                peek_pending <= 1;
+                saved_word_valid <= prefix_valid;
+                saved_invalid_word <= prefix_invalid;
+                saved_end_seen <= end_seen;
+                saved_has_sign <= prefix_bits < valid_bits;
+                saved_is_exp <= prefix_is_exp;
+                saved_empty_padding <= valid_bits <= 7 && lookahead == 0;
+                saved_lookahead <= lookahead;
+                saved_prefix <= prefix;
+                saved_book <= codebook;
+                word_bits <= prefix_bits;
+            end
+        end
+    end else begin : direct_word
+        prores_word_peek peek (
+            .lookahead, .valid_bits, .codebook, .word_valid, .invalid_word,
+            .word_bits, .word_code, .small_code
+        );
+        assign peek_end_seen = end_seen;
+        assign peek_empty_padding = valid_bits <= 7 && lookahead == 0;
+        assign has_sign = word_bits < valid_bits;
+        assign negative_ac = lookahead[5'd31 - 5'(word_bits)];
+    end
 
     function automatic logic [7:0] next_dc_book(input logic [3:0] value);
         case (value)
@@ -167,7 +224,7 @@ module prores_slice_entropy (
                         position_limit <= 12'd64 << log2_blocks;
                         dc_book <= 8'hb8;
                         run_book <= RUN_BOOKS[4];
-                        level_book <= LEVEL_BOOKS[2];
+                        level_code <= 1;
                         state <= DC;
                     end
                 end
@@ -199,7 +256,7 @@ module prores_slice_entropy (
                         state <= FINISH;
                     end else if (reduce_dc && last_dc) begin
                         state <= RUN;
-                    end else if (want_dc && !word_valid && (invalid_word || end_seen)) begin
+                    end else if (want_dc && !word_valid && (invalid_word || peek_end_seen)) begin
                         status <= invalid_word ? 3 : 2;
                         state <= FINISH;
                     end
@@ -209,11 +266,14 @@ module prores_slice_entropy (
                         run_value <= 11'(word_code);
                         run_overflow <= |word_code[30:11];
                         run_book <= RUN_BOOKS[small_code];
+                        // Use the RUN cycle to select the next LEVEL book
+                        // from the preceding registered LEVEL code.
+                        level_book <= LEVEL_BOOKS[level_code >= 8 ? 4'd9 : level_code + 1'b1];
                         state <= LEVEL;
-                    end else if (end_seen && valid_bits <= 7 && lookahead == 0) begin
+                    end else if (peek_end_seen && peek_empty_padding) begin
                         status <= 0;
                         state <= FINISH;
-                    end else if (invalid_word || end_seen) begin
+                    end else if (invalid_word || peek_end_seen) begin
                         status <= invalid_word ? 3 : 2;
                         state <= FINISH;
                     end
@@ -234,10 +294,10 @@ module prores_slice_entropy (
                             level_negative <= negative_ac;
                             coeff_pending <= 1;
                             coeff_dc <= 0;
-                            level_book <= LEVEL_BOOKS[small_code >= 8 ? 4'd9 : small_code + 1'b1];
+                            level_code <= small_code;
                             state <= RUN;
                         end
-                    end else if (invalid_word || end_seen) begin
+                    end else if (invalid_word || peek_end_seen) begin
                         status <= invalid_word ? 3 : 2;
                         state <= FINISH;
                     end

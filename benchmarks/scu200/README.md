@@ -1,5 +1,7 @@
 # SCU200 native evidence
 
+[Output quality baseline](quality-baselines.json) records the Geto Boat diagnostic, two software AV1 controls, and the separate scaler comparison. It pins the payload and reference hashes, bitrate calculation, model and tool versions, and per-plane metrics. [Branch quality requirements](../../docs/scu200-hardware-demo-plan.md#output-quality-gates)
+
 [Multi-stream capture data](multistream-captures.json) reports actual ProRes-to-AV1 hardware jobs at 2×60 and 4×30 fps. Each capture records the programmed image, checked byte count, separately stock-decoded picture count, and paced deadline results. `max_release_to_completion_ms` runs from the scheduled job release through receipt of the paired DMA completion. Verification paths are relative to the lab's `work/transcode-demo/` directory. [Replay recipes and workload details](../../docs/scu200-streaming-prores.md)
 
 [Native capture data](native-captures.json) contains selected fields from eight physical bench runs. All inputs are 3840×2160. AV1 output is 1920×1080. The JSON retains the original measurement precision and source filenames relative to the lab's `work/transcode-demo/` directory.

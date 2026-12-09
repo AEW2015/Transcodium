@@ -43,6 +43,8 @@ module queued_codec_bar #(
 
     logic [31:0] epoch, sq_tail, dispatch_head, cq_tail, cq_head;
     logic [31:0] sq [2][SQ_WORDS], cq [2][CQ_WORDS];
+    logic [31:0] cq_payload [CQ_WORDS];
+    logic [1:0] cq_commit;
     logic [SQ_WORDS-1:0] staged [2];
     logic [63:0] now, dispatched_at [2];
     logic reset_pending, reset_counted, reset_seen, queue_error;
@@ -103,11 +105,18 @@ module queued_codec_bar #(
     wire [63:0] elapsed = now - dispatched_at[result_slot] + 1;
     wire [31:0] requested_bytes = sq[dispatch_head[0]][3];
     wire [31:0] requested_capacity = sq[dispatch_head[0]][4];
-    wire [64:0] source_last_block = {1'b0,submit_source} + (({33'd0,requested_bytes} - 1) & ~65'd31);
-    wire [64:0] destination_last_block = {1'b0,submit_destination} +
-                                         (({33'd0,requested_capacity} - 1) & ~65'd31);
+    // An aligned base plus a nonzero, at most 32-bit size can wrap only
+    // in the highest 4 GiB address range. An exclusive end exactly at
+    // 2**64 still leaves the final byte in range.
+    function automatic logic address_span_valid(input logic [63:0] base, input logic [31:0] size);
+        logic [27:0] block_sum;
+        block_sum = {1'b0,base[31:5]} + {1'b0,size[31:5]};
+        if (size == 0) return base != 0;
+        return !((&base[63:32]) && block_sum[27] && (|{block_sum[26:0],size[4:0]}));
+    endfunction
     wire descriptor_shape = (submit_source[4:0] | submit_destination[4:0] | requested_capacity[4:0]) == 0 &&
-                            !source_last_block[64] && !destination_last_block[64];
+                            address_span_valid(submit_source, requested_bytes) &&
+                            address_span_valid(submit_destination, requested_capacity);
 
     assign reset_request = reset_pending || external_reset_request;
     assign telemetry_epoch = epoch;
@@ -122,7 +131,37 @@ module queued_codec_bar #(
     assign submit_source = {sq[dispatch_head[0]][6],sq[dispatch_head[0]][5]};
     assign submit_destination = {sq[dispatch_head[0]][8],sq[dispatch_head[0]][7]};
     assign submit_pts = {sq[dispatch_head[0]][10],sq[dispatch_head[0]][9]};
-    assign result_ready = running && visible_results < 2 && result_identity;
+    assign result_ready = running && !reset_write && cq_commit == 0 &&
+                          visible_results < 2 && result_identity;
+
+    // Register the accepted completion and its slot enable before driving the
+    // MMIO storage. The producer can advance immediately, and the host sees
+    // the completion only when the payload reaches the queue.
+    always_ff @(posedge clk) begin
+        if (reset) cq_commit <= 0;
+        else begin
+            cq_commit <= 0;
+            if (result_valid && result_ready) cq_commit[result_slot] <= 1;
+            if (result_valid) begin
+                cq_payload[0] <= cq_tail;
+                cq_payload[1] <= epoch;
+                cq_payload[2] <= result_tag;
+                cq_payload[3] <= {31'd0,result_key};
+                cq_payload[4] <= result_bytes;
+                cq_payload[5] <= {24'd0,result_status};
+                cq_payload[6] <= result_pts[31:0];
+                cq_payload[7] <= result_pts[63:32];
+                cq_payload[8] <= elapsed[31:0];
+                cq_payload[9] <= elapsed[63:32];
+                cq_payload[10] <= result_transferred;
+            end
+        end
+    end
+
+    for (genvar slot=0; slot<2; slot++) begin : completion_storage
+        always_ff @(posedge clk)
+            if (cq_commit[slot]) cq[slot] <= cq_payload;
+    end
 
     always_comb begin
         read_value = 0;
@@ -170,6 +209,7 @@ module queued_codec_bar #(
             queue_error <= 0;
         end else begin
             now <= now + 1;
+            if (|cq_commit) cq_tail <= cq_tail + 1;
             if (mmio_read_valid && mmio_read_ready) mmio_read_valid <= 0;
             if (mmio_valid && mmio_ready && !mmio_write) begin
                 mmio_read_data <= read_value;
@@ -217,21 +257,7 @@ module queued_codec_bar #(
                     dispatched_at[dispatch_head[0]] <= now;
                     dispatch_head <= dispatch_head + 1;
                 end
-                if (result_valid && !result_identity) queue_error <= 1;
-                if (result_valid && result_ready) begin
-                    cq[result_slot][0] <= cq_tail;
-                    cq[result_slot][1] <= epoch;
-                    cq[result_slot][2] <= result_tag;
-                    cq[result_slot][3] <= {31'd0,result_key};
-                    cq[result_slot][4] <= result_bytes;
-                    cq[result_slot][5] <= {24'd0,result_status};
-                    cq[result_slot][6] <= result_pts[31:0];
-                    cq[result_slot][7] <= result_pts[63:32];
-                    cq[result_slot][8] <= elapsed[31:0];
-                    cq[result_slot][9] <= elapsed[63:32];
-                    cq[result_slot][10] <= result_transferred;
-                    cq_tail <= cq_tail + 1;
-                end
+                if (result_valid && cq_commit == 0 && !result_identity) queue_error <= 1;
             end
         end
     end

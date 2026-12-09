@@ -68,6 +68,20 @@ module packet_ddr_buffer #(
     logic [READ_INDEX_BITS:0] receive_index;
     read_index_t output_index;
     logic read_error_pending;
+    localparam int READ_OFFSET_WIDTH = $clog2(CAPACITY_BEATS + 1);
+    logic [READ_OFFSET_WIDTH-1:0] read_offset;
+    wire [8:0] read_burst_words = {1'b0, arlen} + 9'd1;
+    assign araddr = BASE + (64'(read_offset) << 5);
+
+    // Retire the AXI address with RLAST, before the packet is drained.
+    // Output backpressure and PCIe abort do not enable the address counter.
+    always_ff @(posedge clk) begin
+        if (state == IDLE)
+            read_offset <= 0;
+        else if (state == READ_RESP && rvalid && rlast)
+            read_offset <= read_offset + READ_OFFSET_WIDTH'(read_burst_words);
+    end
+
     wire [READ_INDEX_BITS-1:0] last_read_index = read_index_t'(arlen);
     // Saturate at the configured burst length before taking the packet tail.
     wire [READ_INDEX_BITS-1:0] packet_read_limit =
@@ -193,7 +207,6 @@ module packet_ddr_buffer #(
                     packet_bytes <= SIZE_FROM_LAST ? 32'd0 : command_bytes;
                     remaining <= command_bytes;
                     awaddr <= BASE;
-                    araddr <= BASE;
                     completion_error <= !SIZE_FROM_LAST &&
                                         (command_bytes == 0 || command_bytes > CAPACITY_BEATS*32);
                     if (!SIZE_FROM_LAST && command_bytes == 0) state <= COMPLETE;
@@ -240,7 +253,7 @@ module packet_ddr_buffer #(
                     receive_index <= 0;
                     read_error_pending <= 0;
                     // Keep the wide remaining count out of the output beat path.
-                    final_burst <= remaining <= {18'd0, (9'(arlen) + 9'd1), 5'd0};
+                    final_burst <= remaining <= {18'd0, read_burst_words, 5'd0};
                     tail_keep <= remaining[4:0] == 0 ? '1 : (32'd1 << remaining[4:0]) - 1;
                     state <= READ_RESP;
                 end
@@ -271,9 +284,6 @@ module packet_ddr_buffer #(
                         state <= COMPLETE;
                     end else begin
                         remaining <= remaining - 32;
-                        araddr <= araddr + 32;
-                        // araddr and remaining advance together. The receive
-                        // count holds the burst's terminal index during output.
                         if (READ_BURST_BEATS != 1 && {1'b0, output_index} < receive_index)
                             output_index <= output_index + 1'b1;
                         else state <= READ_ADDR;

@@ -19,7 +19,13 @@ package avc_pcm_profile;
     endfunction
 endpackage
 
-module avc_pcm_encode (
+module avc_pcm_encode #(
+    parameter int MACROBLOCKS = avc_pcm_profile::BLOCK_COUNT,
+    parameter int PREFIX_BYTES = 27,
+    parameter logic [8*PREFIX_BYTES-1:0] NAL_PREFIX = avc_pcm_profile::PREFIX,
+    localparam int BI = MACROBLOCKS > 1 ? $clog2(MACROBLOCKS) : 1,
+    localparam int HI = PREFIX_BYTES > 1 ? $clog2(PREFIX_BYTES) : 1
+) (
     input logic clk, reset,
     input logic in_valid,
     input logic [7:0] in_data,
@@ -32,17 +38,17 @@ module avc_pcm_encode (
     typedef enum logic [2:0] {IDLE, HEAD, FIRST, NEXT, SAMPLES, TAIL} state_t;
     state_t state;
     logic odd;
-    logic [4:0] header_index;
+    logic [HI-1:0] header_index;
     logic [1:0] marker_index, zeros;
     logic [8:0] sample_index;
-    logic [12:0] block_index;
+    logic [BI-1:0] block_index;
     logic [7:0] rbsp_data;
     logic escape_byte;
 
     always_comb begin
         out_valid = state != IDLE && (state != SAMPLES || in_valid);
         case (state)
-            HEAD: rbsp_data = prefix_byte(header_index);
+            HEAD: rbsp_data = NAL_PREFIX[(PREFIX_BYTES - 1 - int'(header_index)) * 8 +: 8];
             FIRST: rbsp_data = first_byte(odd, marker_index);
             NEXT: rbsp_data = marker_index == 0 ? 8'h0d : 8'h00;
             SAMPLES: rbsp_data = in_data;
@@ -71,7 +77,7 @@ module avc_pcm_encode (
             end else begin
                 zeros <= state != HEAD && rbsp_data == 0 ? zeros + 1'b1 : 2'd0;
                 case (state)
-                    HEAD: if (header_index == 26) begin
+                    HEAD: if (header_index == HI'(PREFIX_BYTES-1)) begin
                         header_index <= 0;
                         state <= FIRST;
                     end else header_index <= header_index + 1'b1;
@@ -81,7 +87,7 @@ module avc_pcm_encode (
                     end else marker_index <= marker_index + 1'b1;
                     SAMPLES: if (sample_index == 383) begin
                         sample_index <= 0;
-                        if (block_index == 13'(BLOCK_COUNT - 1)) begin
+                        if (block_index == BI'(MACROBLOCKS - 1)) begin
                             block_index <= 0;
                             state <= TAIL;
                         end else begin

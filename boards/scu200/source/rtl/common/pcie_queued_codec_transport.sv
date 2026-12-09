@@ -17,7 +17,11 @@ module pcie_queued_codec_transport #(
     parameter int INPUT_WRITE_BURST_BEATS = 1,
     parameter int INPUT_READ_BURST_BEATS = 4,
     parameter bit AVC_SELFTEST = 0,
-    parameter int INPUT_WIDTH = 8
+    parameter int INPUT_WIDTH = 8,
+    parameter bit RX_FILL_SKID = 0,
+    parameter bit RETURN_RESULT_FENCE = 0,
+    parameter int RESULT_WRITE_BURST_BEATS = 1,
+    parameter int RESULT_READ_BURST_BEATS = 1
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset, FREQ_HZ 250000000" *)
@@ -55,6 +59,8 @@ module pcie_queued_codec_transport #(
     input logic av1_valid, av1_last, av1_keyframe,
     output logic av1_ready,
     input logic [7:0] av1_data,
+    output logic codec_fence_valid, codec_fence_good,
+    input logic codec_fence_ready,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARVALID" *)
     output logic arvalid,
@@ -228,15 +234,22 @@ module pcie_queued_codec_transport #(
     logic [63:0] result_open_pts;
     logic packet_valid, packet_slot, packet_last, packet_ready;
     logic [7:0] packet_data;
-    logic result_commit_valid, result_commit_slot, result_commit_ready;
+    logic result_commit_valid, result_commit_slot, result_commit_ready, stream_commit_ready;
     logic [7:0] result_commit_status;
+    wire report_fence = RETURN_RESULT_FENCE && !reset && !quiesce;
+    wire fence_can_commit = !report_fence || codec_fence_ready;
+    assign codec_fence_valid = report_fence && result_commit_valid && stream_commit_ready;
+    assign codec_fence_good = result_commit_status == 0;
+    assign result_commit_ready = stream_commit_ready && fence_can_commit;
 
-    logic fill_ready, fill_beat_ready, fill_done;
+    logic fill_ready, fill_beat_valid, fill_beat_last, fill_beat_ready, fill_done;
+    logic [255:0] fill_beat_data;
+    logic [31:0] fill_beat_keep;
     logic [7:0] fill_status, rx_status;
-    logic rx_request_ready, rx_beat_valid, rx_beat_last, rx_done_valid, rx_done_slot;
+    logic rx_request_ready, rx_beat_valid, rx_beat_last, rx_beat_ready, rx_done_valid, rx_done_slot;
     logic [255:0] rx_beat_data;
     logic [31:0] rx_beat_keep;
-    logic rx_terminal, rx_error, rx_inject;
+    logic rx_terminal, rx_error, rx_inject, rx_inject_ready;
     wire rx_owner_fault = rx_done_valid && rx_done_slot != input_done_slot;
     assign input_ready = rx_request_ready && fill_ready;
     assign input_done = fill_done && rx_terminal;
@@ -255,7 +268,7 @@ module pcie_queued_codec_transport #(
                 rx_error <= rx_status != 0;
                 rx_inject <= rx_status != 0;
             end
-            if (rx_inject && fill_beat_ready) rx_inject <= 0;
+            if (rx_inject && rx_inject_ready) rx_inject <= 0;
         end
     end
 
@@ -266,7 +279,24 @@ module pcie_queued_codec_transport #(
     logic tx_request_ready, tx_beat_ready, tx_fence_valid, tx_fence_slot;
     logic [7:0] tx_fence_status;
     logic tx_active, tx_slot, tx_drained, tx_storage_error;
-    assign output_ready = tx_request_ready && !tx_active && drain_ready;
+    logic tx_pending, pending_slot;
+    logic [31:0] pending_bytes;
+    logic [63:0] pending_destination;
+    wire issue_tx = !force_stop && !quiesce && tx_pending;
+    wire enter_tx = issue_tx && drain_ready && tx_request_ready;
+    assign output_ready = !force_stop && !quiesce && !tx_pending && !tx_active;
+
+    // Capture a descriptor at the scheduler boundary before inspecting
+    // result length or arbitrating the PCIe requester. The store and
+    // requester accept the staged command on the same edge.
+    always_ff @(posedge clk) begin
+        if (reset || force_stop || quiesce || enter_tx) tx_pending <= 0;
+        else if (output_valid && output_ready) begin
+            tx_pending <= 1;
+            {pending_slot, pending_bytes, pending_destination} <=
+                {output_slot, output_bytes, output_destination};
+        end
+    end
     assign output_done = !quiesce && tx_fence_valid && tx_drained && tx_fence_slot == tx_slot;
     assign output_done_slot = tx_slot;
     assign output_status = tx_storage_error ? 8'd6 : tx_fence_status;
@@ -276,9 +306,9 @@ module pcie_queued_codec_transport #(
             tx_drained <= 0;
             tx_storage_error <= 0;
         end else begin
-            if (output_valid && output_ready) begin
+            if (enter_tx) begin
                 tx_active <= 1;
-                tx_slot <= output_slot;
+                tx_slot <= pending_slot;
             end
             if (drain_done && tx_active && drain_done_slot == tx_slot) begin
                 tx_drained <= 1;
@@ -375,19 +405,21 @@ module pcie_queued_codec_transport #(
         .storage_idle(packet_stores_idle && codec_drained), .protocol_error(association_fault),
         .codec_status(codec_store_status), .av1_key(av1_keyframe),
         .result_valid(packet_valid), .result_slot(packet_slot), .result_last(packet_last),
-        .result_ready(packet_ready), .result_data(packet_data), .*
+        .result_ready(packet_ready), .result_data(packet_data),
+        .result_commit_valid(result_commit_valid && fence_can_commit),
+        .result_commit_ready(stream_commit_ready), .*
     );
 
     queued_packet_requester #(.MAX_RX_REQUEST(MAX_RX_REQUEST), .READ_WINDOW(READ_WINDOW)) requester (
         .rst(reset || requester_abort), .stop_admission(quiesce), .rc_pending,
         .rx_request_valid(input_valid && fill_ready), .rx_request_slot(input_slot), .rx_request_ready,
         .rx_request_address(input_source), .rx_request_bytes(input_bytes),
-        .rx_beat_valid, .rx_beat_last, .rx_beat_ready(quiesce || (fill_beat_ready && !rx_inject)),
+        .rx_beat_valid, .rx_beat_last, .rx_beat_ready,
         .rx_beat_data, .rx_beat_keep, .rx_done_valid, .rx_done_slot, .rx_done_ready(1'b1),
         .rx_status, .rx_transferred_bytes(),
-        .tx_request_valid(output_valid && !tx_active && drain_ready),
-        .tx_request_slot(output_slot), .tx_request_ready,
-        .tx_request_address(output_destination), .tx_request_bytes(output_bytes),
+        .tx_request_valid(issue_tx && drain_ready),
+        .tx_request_slot(pending_slot), .tx_request_ready,
+        .tx_request_address(pending_destination), .tx_request_bytes(pending_bytes),
         .tx_beat_valid(drain_valid), .tx_beat_last(drain_last), .tx_store_failed(quiesce || tx_storage_error),
         .tx_beat_ready, .tx_beat_data(drain_data), .tx_beat_keep(drain_keep),
         .tx_fence_valid, .tx_fence_slot, .tx_fence_ready(quiesce || (output_done && output_done_ready)),
@@ -397,6 +429,15 @@ module pcie_queued_codec_transport #(
         .rc_data, .rc_user, .rc_valid(rc_valid && !requester_link_reset), .*
     );
 
+    pcie_rx_fill_stream #(.SKID(RX_FILL_SKID)) rx_fill (
+        .clk, .flush(reset || quiesce || (input_done && input_done_ready)), .quiesce,
+        .rx_valid(rx_beat_valid), .rx_last(rx_beat_last), .rx_ready(rx_beat_ready),
+        .rx_keep(rx_beat_keep), .rx_data(rx_beat_data),
+        .inject(rx_inject), .inject_ready(rx_inject_ready),
+        .fill_valid(fill_beat_valid), .fill_last(fill_beat_last), .fill_ready(fill_beat_ready),
+        .fill_keep(fill_beat_keep), .fill_data(fill_beat_data)
+    );
+
     compressed_input_slots #(
         .CAPACITY_BEATS(INPUT_CAPACITY_BEATS), .BASE(INPUT_BASE), .SLOT_STRIDE(INPUT_SLOT_STRIDE),
         .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS),
@@ -404,8 +445,8 @@ module pcie_queued_codec_transport #(
     ) input_slots (
         .clk, .reset, .quiesce, .storage_idle(input_store_idle), .read_fault(input_fault),
         .fill_valid(input_valid && rx_request_ready), .fill_slot(input_slot), .fill_ready, .fill_bytes(input_bytes),
-        .fill_beat_valid(rx_inject || rx_beat_valid), .fill_beat_last(rx_inject || rx_beat_last), .fill_beat_ready,
-        .fill_beat_data(rx_beat_data), .fill_beat_keep(rx_inject ? 32'd0 : rx_beat_keep),
+        .fill_beat_valid, .fill_beat_last, .fill_beat_ready,
+        .fill_beat_data, .fill_beat_keep,
         .fill_done, .fill_done_slot(input_done_slot), .fill_done_ready(rx_terminal && input_done_ready), .fill_status,
         .source_open_valid, .source_open_slot, .source_open_ready, .source_open_bytes,
         .source_valid, .source_slot, .source_last, .source_ready, .source_data,
@@ -418,14 +459,17 @@ module pcie_queued_codec_transport #(
         .bresp(s_bresp)
     );
 
-    compressed_result_slots #(.CAPACITY_BEATS(CAPACITY_BEATS), .BASE(RESULT_BASE), .SLOT_STRIDE(SLOT_STRIDE)) result_slots (
+    compressed_result_slots #(
+        .CAPACITY_BEATS(CAPACITY_BEATS), .BASE(RESULT_BASE), .SLOT_STRIDE(SLOT_STRIDE),
+        .RESULT_WRITE_BURST_BEATS(RESULT_WRITE_BURST_BEATS), .RESULT_READ_BURST_BEATS(RESULT_READ_BURST_BEATS)
+    ) result_slots (
         .clk, .reset, .quiesce, .storage_idle(result_store_idle), .protocol_error(result_fault),
         .result_open_valid, .result_open_slot, .result_open_ready, .result_open_tag, .result_open_pts,
         .result_valid(packet_valid), .result_slot(packet_slot), .result_last(packet_last),
         .result_ready(packet_ready), .result_data(packet_data),
         .result_commit_valid, .result_commit_slot, .result_commit_ready, .result_commit_status,
-        .drain_open_valid(output_valid && !tx_active && tx_request_ready),
-        .drain_open_slot(output_slot), .drain_open_ready(drain_ready), .drain_open_bytes(output_bytes),
+        .drain_open_valid(issue_tx && tx_request_ready),
+        .drain_open_slot(pending_slot), .drain_open_ready(drain_ready), .drain_open_bytes(pending_bytes),
         .drain_tag(), .drain_pts(), .drain_valid, .drain_last,
         .drain_ready(tx_beat_ready || (tx_fence_valid && tx_fence_status != 0)), .drain_data, .drain_keep,
         .drain_done, .drain_done_slot, .drain_done_ready(tx_active && drain_done_slot == tx_slot), .drain_status,
@@ -439,4 +483,65 @@ module pcie_queued_codec_transport #(
     );
 
     axi_video_dual packet_memory (.clk, .rst(reset), .*);
+endmodule
+
+// Preserve the order of PCIe payload beats and the injected failure terminal.
+module pcie_rx_fill_stream #(
+    parameter bit SKID = 0
+) (
+    input  logic clk, flush, quiesce,
+    input  logic rx_valid, rx_last,
+    output logic rx_ready,
+    input  logic [31:0] rx_keep,
+    input  logic [255:0] rx_data,
+    input  logic inject,
+    output logic inject_ready,
+    output logic fill_valid, fill_last,
+    input  logic fill_ready,
+    output logic [31:0] fill_keep,
+    output logic [255:0] fill_data
+);
+    wire input_last = inject || rx_last;
+    wire [31:0] input_keep = inject ? 32'd0 : rx_keep;
+    if (SKID) begin : buffered
+        typedef struct packed {
+            logic last;
+            logic [31:0] keep;
+            logic [255:0] data;
+        } beat_t;
+        beat_t front, skid;
+        logic front_valid, skid_valid;
+        wire can_accept = !flush && !skid_valid;
+        wire accept = can_accept && (inject || rx_valid);
+        wire beat_t incoming = {input_last, input_keep, rx_data};
+
+        assign rx_ready = quiesce || (can_accept && !inject);
+        assign inject_ready = can_accept;
+        assign fill_valid = !flush && front_valid;
+        assign {fill_last, fill_keep, fill_data} = front;
+
+        always_ff @(posedge clk) begin
+            if (flush) begin
+                front_valid <= 0;
+                skid_valid <= 0;
+            end else if (!front_valid || fill_ready) begin
+                if (skid_valid) begin
+                    front <= skid;
+                    front_valid <= 1;
+                    skid_valid <= 0;
+                end else begin
+                    front_valid <= accept;
+                    if (accept) front <= incoming;
+                end
+            end else if (accept) begin
+                skid <= incoming;
+                skid_valid <= 1;
+            end
+        end
+    end else begin : direct
+        assign rx_ready = quiesce || (fill_ready && !inject);
+        assign inject_ready = fill_ready;
+        assign fill_valid = inject || rx_valid;
+        assign {fill_last, fill_keep, fill_data} = {input_last, input_keep, rx_data};
+    end
 endmodule

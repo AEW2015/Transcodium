@@ -5,6 +5,7 @@
 module prores_slice_coefficients #(
     parameter int BANKS = 2,
     parameter bit READ_CLEAR = 0,
+    parameter bit RETIME_WORD_DECODER = 0,
     localparam int BANK_BITS = BANKS > 1 ? $clog2(BANKS) : 1
 ) (
     input logic clk, reset, abort_write,
@@ -56,7 +57,7 @@ module prores_slice_coefficients #(
     assign in_ready = state == DECODE && remaining != 0 && entropy_in_ready;
     assign status_valid = state == RESULT;
 
-    prores_dc_ac_shared entropy (
+    prores_dc_ac_shared #(.RETIME_WORD_DECODER(RETIME_WORD_DECODER)) entropy (
         .clk, .reset(reset || abort_write), .start_valid(state == START_PLANE), .start_ready(entropy_start_ready),
         .log2_blocks(plane == 0 ? luma_shift : luma_shift-3'd1),
         .in_valid(state == DECODE && remaining != 0 && in_valid), .in_ready(entropy_in_ready),

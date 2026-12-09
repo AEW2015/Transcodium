@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module prores_dc_error_tb;
+module prores_dc_error_tb #(parameter bit RETIME_WORD_DECODER = 0);
     logic clk = 0;
     logic reset = 1, start_valid = 0, start_ready;
     logic [2:0] log2_blocks;
@@ -15,7 +15,7 @@ module prores_dc_error_tb;
     int coefficients = 0;
 
     always #2.5 clk = !clk;
-    prores_slice_entropy dut (
+    prores_slice_entropy #(.RETIME_WORD_DECODER(RETIME_WORD_DECODER)) dut (
         .clk, .reset, .start_valid, .start_ready, .log2_blocks,
         .in_valid, .in_last, .in_bytes, .in_data, .in_ready,
         .coeff_valid, .coeff_dc, .coeff_ready(1'b1), .coeff_value,

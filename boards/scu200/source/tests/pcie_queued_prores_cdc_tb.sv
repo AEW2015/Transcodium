@@ -11,11 +11,34 @@ module pcie_queued_prores_cdc_tb #(
     parameter bit STRIPE_PAIRS = 0,
     parameter int STRIPE_FIFO_DEPTH = 512,
     parameter int REFERENCE_CONTEXTS = 1,
-    parameter int READ_WINDOW = 1
+    parameter int READ_WINDOW = 1,
+    parameter bit AV1_REPLAY = 0,
+    parameter int AV1_REPLAY_FRAMES = 2,
+    parameter bit QUALITY_DIAG = 0,
+    parameter bit FIXED_AV1 = 0,
+    parameter bit AVC_FULL = 0,
+    parameter bit FULL_PICTURE = 0,
+    parameter bit PARALLEL_TILES = 0,
+    parameter bit WINDOW_MEMORY = 0,
+    parameter bit PACKED_ROWS = 0,
+    parameter bit DUAL_SOURCE = 0,
+    parameter bit OVERLAP_INTER_PLANES = 0,
+    parameter bit RETIME_WORD_DECODER = 0,
+    parameter bit NO_FLUSH_FAST_PATH = 0,
+    parameter bit RETIRE_NO_FLUSH_AT_COMMIT = 0,
+    parameter bit REUSE_BASE_SIGN_RECORD = 0,
+    parameter int FULL_TILE_ADDRESS_WIDTH = 16,
+    parameter int COEFF_BLOCK_SLOTS = 2,
+    parameter int CODEC_CLOCK_KHZ = 200000,
+    parameter int HOST_QUEUE_DEPTH = 2,
+    parameter int RESULT_READ_BURST_BEATS = 1,
+    parameter int PCM_CODEC = 0
 );
     localparam int PACKED_BEAT_WIDTH = 288;
-    localparam int FRAME_COUNT = 4, CODEC_MHZ = 200;
-    localparam int INPUT_BYTES = 4*1024*1024, RESULT_BYTES = 192*1024;
+    localparam int FRAME_COUNT = FIXED_AV1 || AVC_FULL ? 3 : AV1_REPLAY ? AV1_REPLAY_FRAMES : 4;
+    localparam real CODEC_MHZ = CODEC_CLOCK_KHZ / 1000.0;
+    localparam int FRAME_READ_BEATS = FIXED_AV1 ? 4 : READ_BURST_BEATS;
+    localparam int INPUT_BYTES = 4*1024*1024, RESULT_BYTES = PCM_CODEC != 0 ? 4*1024*1024 : 192*1024;
     localparam logic [63:0] FRAME_BASE = 64'h84000000;
     logic clk=0, reset=1, bme=1, memory_ready=1;
     logic codec_clk=0, memory_clk=0;
@@ -27,8 +50,8 @@ module pcie_queued_prores_cdc_tb #(
         started = $realtime;
         repeat (7) @(posedge codec_clk);
         elapsed = $realtime - started;
-        if (elapsed < 34.9995 || elapsed > 35.0005)
-            $fatal(1, "Invalid 200 MHz codec clock: seven periods took %0.6f ns", elapsed);
+        if (elapsed < 7000.0/CODEC_MHZ - 0.007001 || elapsed > 7000.0/CODEC_MHZ + 0.007001)
+            $fatal(1, "Invalid %0.3f MHz codec clock: seven periods took %0.6f ns", CODEC_MHZ, elapsed);
         $display("PRORES_PIN_CLOCK_MEASURED periods=7 elapsed_ns=%0.3f", elapsed);
     end
     initial begin
@@ -51,7 +74,9 @@ module pcie_queued_prores_cdc_tb #(
     wire codec_reset, hevc_valid, hevc_ready, hevc_last, av1_valid, av1_ready, av1_last;
     wire codec_link_ready;
     wire codec_error, av1_keyframe;
-    logic codec_needs_independent=0;
+    logic codec_needs_independent=AVC_FULL;
+    wire codec_fence_valid, codec_fence_good, codec_fence_ready;
+    wire core_fence_valid, core_fence_good, core_fence_ready;
     wire [PACKED_BEAT_WIDTH-1:0] hevc_data;
     wire [7:0] av1_data;
 
@@ -68,17 +93,23 @@ module pcie_queued_prores_cdc_tb #(
     wire [31:0] wstrb;
 
     localparam logic [63:0] BASE = 64'h80000000;
-    localparam logic [63:0] STRIDE = 64'h40000;
+    localparam logic [63:0] STRIDE = PCM_CODEC != 0 ? 64'h400000 : 64'h40000;
+    localparam logic [31:0] INPUT_FORMAT = FIXED_AV1 ? 32'h31613470 : QUALITY_DIAG ? 32'h31647170 :
+                                          AV1_REPLAY ? 32'h31727661 : 32'h66706369;
     pcie_queued_codec_transport #(
         .CAPACITY_BEATS(RESULT_BYTES/32), .INPUT_BASE(BASE), .RESULT_BASE(BASE+2*INPUT_BYTES),
         .SLOT_STRIDE(STRIDE), .INPUT_CAPACITY_BEATS(INPUT_BYTES/32), .INPUT_SLOT_STRIDE(INPUT_BYTES),
-        .INPUT_FOURCC(32'h66706369), .MAX_RX_REQUEST(MAX_RX_REQUEST), .READ_WINDOW(READ_WINDOW),
+        .INPUT_FOURCC(INPUT_FORMAT), .MAX_RX_REQUEST(MAX_RX_REQUEST), .READ_WINDOW(READ_WINDOW),
         .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS),
-        .INPUT_READ_BURST_BEATS(INPUT_READ_BURST_BEATS), .INPUT_WIDTH(PACKED_BEAT_WIDTH)
+        .INPUT_READ_BURST_BEATS(INPUT_READ_BURST_BEATS), .INPUT_WIDTH(PACKED_BEAT_WIDTH),
+        .RETURN_RESULT_FENCE(AVC_FULL), .RX_FILL_SKID(AVC_FULL),
+        .RESULT_READ_BURST_BEATS(RESULT_READ_BURST_BEATS)
     ) dut (.*);
 
     int cycles=0, hevc_packets=0, total_hevc_bytes=0, decoded_words=0, scaled_words=0;
-    int inputs_at[FRAME_COUNT], fence_at[FRAME_COUNT], published_at[FRAME_COUNT], published_count=0;
+    int inputs_at[FRAME_COUNT], fence_at[FRAME_COUNT], published_at[FRAME_COUNT], submitted_at[FRAME_COUNT];
+    int published_count=0, submitted_count=0;
+    int avc_commits=0;
     logic first_byte=1;
     wire decoded_accept, scaled_accept;
     wire core_reset, core_error, frame_drained;
@@ -94,7 +125,8 @@ module pcie_queued_prores_cdc_tb #(
     wire [255:0] f_rdata, f_wdata;
     wire [31:0] f_wstrb;
 
-    codec_clock_bridge #(.WAIT_MEMORY_DRAIN(0), .INPUT_WIDTH(PACKED_BEAT_WIDTH)) cdc (
+    codec_clock_bridge #(.WAIT_MEMORY_DRAIN(FIXED_AV1 || AVC_FULL), .INPUT_WIDTH(PACKED_BEAT_WIDTH),
+                         .RETURN_RESULT_FENCE(AVC_FULL)) cdc (
         .pcie_clk(clk), .pcie_reset(reset), .pcie_flush(codec_reset),
         .pcie_online(codec_link_ready), .pcie_codec_error(codec_error),
         .pcie_hevc_valid(hevc_valid), .pcie_hevc_ready(hevc_ready),
@@ -106,12 +138,202 @@ module pcie_queued_prores_cdc_tb #(
         .codec_hevc_valid(core_hevc_valid), .codec_hevc_ready(core_hevc_ready),
         .codec_hevc_data(core_hevc_data), .codec_hevc_last(core_hevc_last),
         .codec_av1_valid(core_av1_valid), .codec_av1_ready(core_av1_ready),
-        .codec_av1_data(core_av1_data), .codec_av1_last(core_av1_last), .codec_av1_keyframe(core_av1_keyframe)
+        .codec_av1_data(core_av1_data), .codec_av1_last(core_av1_last), .codec_av1_keyframe(core_av1_keyframe),
+        .pcie_fence_valid(codec_fence_valid), .pcie_fence_good(codec_fence_good), .pcie_fence_ready(codec_fence_ready),
+        .codec_fence_valid(core_fence_valid), .codec_fence_good(core_fence_good), .codec_fence_ready(core_fence_ready)
     );
 
     wire write_wait, read_wait, primary_ref, parallel_ref;
     int stripe_blocked_cycles=0, stripe_peer_ready_cycles=0;
-    if (STRIPE_PAIRS) begin : striped_codecs
+    if (FIXED_AV1) begin : fixed_av1_codec
+        prores_av1_fixed_axi #(.FULL_PICTURE(FULL_PICTURE), .PARALLEL_TILES(PARALLEL_TILES),
+            .WINDOW_MEMORY(WINDOW_MEMORY), .PACKED_ROWS(PACKED_ROWS), .DUAL_SOURCE(DUAL_SOURCE),
+            .FULL_TILE_ADDRESS_WIDTH(FULL_TILE_ADDRESS_WIDTH), .OVERLAP_INTER_PLANES(OVERLAP_INTER_PLANES),
+            .NO_FLUSH_FAST_PATH(NO_FLUSH_FAST_PATH),
+            .RETIRE_NO_FLUSH_AT_COMMIT(RETIRE_NO_FLUSH_AT_COMMIT),
+            .REUSE_BASE_SIGN_RECORD(REUSE_BASE_SIGN_RECORD), .RETIME_WORD_DECODER(RETIME_WORD_DECODER),
+            .COEFF_BLOCK_SLOTS(COEFF_BLOCK_SLOTS)) codec (
+            .clk(codec_clk), .reset, .soft_reset(core_reset), .soft_reset_done(frame_drained),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .error(core_error),
+            .arvalid(f_arvalid), .arready(f_arready), .araddr(f_araddr), .arlen(f_arlen), .arsize(), .arburst(),
+            .rvalid(f_rvalid), .rready(f_rready), .rdata(f_rdata), .rresp, .rlast(f_rlast),
+            .awvalid(f_awvalid), .awready(f_awready), .awaddr(f_awaddr), .awlen(f_awlen), .awsize(), .awburst(),
+            .wvalid(f_wvalid), .wready(f_wready), .wdata(f_wdata), .wstrb(f_wstrb), .wlast(f_wlast),
+            .bvalid(f_bvalid), .bready(f_bready), .bresp
+        );
+        initial $display("AV1_BACKEND_CONFIGURATION parallel_tiles=%0d window_memory=%0d packed_rows=%0d dual_source=%0d inter_plane_overlap=%0d full_tile_address_width=%0d no_flush_fast_path=%0d retire_no_flush_at_commit=%0d reuse_base_sign_record=%0d",
+                         PARALLEL_TILES, WINDOW_MEMORY, PACKED_ROWS, DUAL_SOURCE, OVERLAP_INTER_PLANES,
+                         FULL_TILE_ADDRESS_WIDTH, NO_FLUSH_FAST_PATH, RETIRE_NO_FLUSH_AT_COMMIT, REUSE_BASE_SIGN_RECORD);
+        initial $display("AV1_COEFFICIENT_QUEUE_CONFIGURATION slots=%0d", COEFF_BLOCK_SLOTS);
+        if (OVERLAP_INTER_PLANES) begin : inter_plane_profile
+            int active_cycles = 0, transform_cycles = 0, frame = 0;
+            always @(posedge codec_clk) begin
+                if (reset || core_reset) begin
+                    active_cycles <= 0;
+                    transform_cycles <= 0;
+                    frame <= 0;
+                end else if (codec.result_valid) begin
+                    $display("AV1_INTER_PLANE_PROFILE frame=%0d workers_overlap=%0d transform_overlap=%0d",
+                             frame, active_cycles, transform_cycles);
+                    if ((frame == 0 && active_cycles != 0) || (frame != 0 && active_cycles == 0))
+                        $fatal(1, "Unexpected inter-plane scheduling overlap");
+                    active_cycles <= 0;
+                    transform_cycles <= 0;
+                    frame <= frame+1;
+                end else begin
+                    if (codec.codec.transforms[0].worker.state != 0 && codec.codec.transforms[1].worker.state != 0)
+                        active_cycles <= active_cycles+1;
+                    if (!codec.codec.transforms[0].worker.reconstruct.in_ready &&
+                        !codec.codec.transforms[1].worker.reconstruct.in_ready)
+                        transform_cycles <= transform_cycles+1;
+                end
+            end
+        end
+        if (DUAL_SOURCE) begin : dual_profile
+            int picture, pixel_overlap, packet_overlap, block_cycles;
+            bit encode_active;
+            always @(posedge codec_clk) begin
+                if (reset || core_reset) begin
+                    picture = 0;
+                    pixel_overlap = 0;
+                    packet_overlap = 0;
+                    block_cycles = 0;
+                    encode_active = 0;
+                end else begin
+                    if (codec.source_valid && codec.source_ready) begin
+                        if (encode_active || codec.prepared_source_base !=
+                            (picture[0] ? FRAME_BASE + 64'hc00000 : FRAME_BASE))
+                            $fatal(1, "unexpected AV1 source ownership at frame %0d", picture);
+                        encode_active = 1;
+                        pixel_overlap = 0;
+                        packet_overlap = 0;
+                        block_cycles = 0;
+                    end
+                    if (encode_active) begin
+                        block_cycles++;
+                        pixel_overlap += int'(codec.pixel_valid && codec.pixel_ready);
+                        packet_overlap += int'(core_hevc_valid && core_hevc_ready);
+                    end
+                    if (codec.result_valid) begin
+                        if (!encode_active || !codec.result_good)
+                            $fatal(1, "unexpected AV1 result without a fenced source");
+                        $display("AV1_DUAL_SOURCE frame=%0d encode_cycles=%0d overlapping_pixel_words=%0d overlapping_packet_beats=%0d",
+                                 picture, block_cycles, pixel_overlap, packet_overlap);
+                        if (picture < FRAME_COUNT-1 && (pixel_overlap == 0 || packet_overlap == 0))
+                            $fatal(1, "two queued AV1 jobs did not overlap");
+                        picture++;
+                        encode_active = 0;
+                    end
+                end
+            end
+        end else begin : serial_profile
+            // Passive observations. The stage counters can overlap within a cycle.
+            always @(posedge codec_clk) begin : codec_profile
+                int frame, cycles, ingest, read_wait, write_wait, luma_transform, chroma_transform;
+                int left_entropy, right_entropy, output_wait;
+                bit measuring;
+                if (reset || core_reset) begin
+                    measuring = 0;
+                    frame = 0;
+                end else begin
+                    if (!measuring && core_hevc_valid && core_hevc_ready) begin
+                        measuring = 1;
+                        cycles = 0;
+                        ingest = 0;
+                        read_wait = 0;
+                        write_wait = 0;
+                        luma_transform = 0;
+                        chroma_transform = 0;
+                        left_entropy = 0;
+                        right_entropy = 0;
+                        output_wait = 0;
+                    end
+                    if (measuring) begin
+                        cycles++;
+                        ingest += int'(codec.capture_open);
+                        read_wait += int'(codec.codec.read_valid ||
+                                          (codec.codec.response_ready && !codec.codec.response_valid));
+                        write_wait += int'(codec.write_valid && !codec.write_ready);
+                        luma_transform += int'(!codec.codec.transforms[0].worker.reconstruct.in_ready);
+                        chroma_transform += int'(!codec.codec.transforms[1].worker.reconstruct.in_ready);
+                        left_entropy += int'(codec.codec.tiles[0].syntax.entropy.lane.active &&
+                                            !codec.codec.tiles[0].syntax.entropy.lane.writer_ready);
+                        right_entropy += int'(codec.codec.tiles[1].syntax.entropy.lane.active &&
+                                             !codec.codec.tiles[1].syntax.entropy.lane.writer_ready);
+                        output_wait += int'(core_av1_valid && !core_av1_ready);
+                        if (codec.result_valid) begin
+                            $display("AV1_CODEC_PROFILE frame=%0d cycles=%0d ingest=%0d word_read=%0d write_wait=%0d luma_transform=%0d chroma_transform=%0d left_entropy_busy=%0d right_entropy_busy=%0d output_wait=%0d",
+                                     frame,cycles,ingest,read_wait,write_wait,luma_transform,chroma_transform,
+                                     left_entropy,right_entropy,output_wait);
+                            frame++;
+                            measuring = 0;
+                        end
+                    end
+                end
+            end
+        end
+    end else if (AVC_FULL && PCM_CODEC == 1) begin : avc_pcm_codec
+        prores_avc_full_pcm_axi codec (
+            .clk(codec_clk), .reset, .soft_reset(core_reset), .soft_reset_done(frame_drained),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .error(core_error),
+            .output_fence_valid(core_fence_valid), .output_fence_good(core_fence_good),
+            .output_fence_ready(core_fence_ready),
+            .arsize(), .arburst(), .awsize(), .awburst(),
+            .arvalid(f_arvalid), .arready(f_arready), .araddr(f_araddr), .arlen(f_arlen),
+            .rvalid(f_rvalid), .rready(f_rready), .rdata(f_rdata), .rresp(2'b00), .rlast(f_rlast),
+            .awvalid(f_awvalid), .awready(f_awready), .awaddr(f_awaddr), .awlen(f_awlen),
+            .wvalid(f_wvalid), .wready(f_wready), .wdata(f_wdata), .wstrb(f_wstrb), .wlast(f_wlast),
+            .bvalid(f_bvalid), .bready(f_bready), .bresp(2'b00)
+        );
+    end else if (AVC_FULL && PCM_CODEC == 2) begin : hevc_pcm_codec
+        prores_hevc_full_pcm_axi codec (
+            .clk(codec_clk), .reset, .soft_reset(core_reset), .soft_reset_done(frame_drained),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .error(core_error),
+            .output_fence_valid(core_fence_valid), .output_fence_good(core_fence_good),
+            .output_fence_ready(core_fence_ready),
+            .arsize(), .arburst(), .awsize(), .awburst(),
+            .arvalid(f_arvalid), .arready(f_arready), .araddr(f_araddr), .arlen(f_arlen),
+            .rvalid(f_rvalid), .rready(f_rready), .rdata(f_rdata), .rresp(2'b00), .rlast(f_rlast),
+            .awvalid(f_awvalid), .awready(f_awready), .awaddr(f_awaddr), .awlen(f_awlen),
+            .wvalid(f_wvalid), .wready(f_wready), .wdata(f_wdata), .wstrb(f_wstrb), .wlast(f_wlast),
+            .bvalid(f_bvalid), .bready(f_bready), .bresp(2'b00)
+        );
+    end else if (AVC_FULL) begin : full_avc_codec
+        prores_avc_full_intra_axi codec (
+            .clk(codec_clk), .reset, .soft_reset(core_reset), .soft_reset_done(frame_drained),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .error(core_error),
+            .output_fence_valid(core_fence_valid), .output_fence_good(core_fence_good),
+            .output_fence_ready(core_fence_ready),
+            .arsize(), .arburst(), .awsize(), .awburst(),
+            .arvalid(f_arvalid), .arready(f_arready), .araddr(f_araddr), .arlen(f_arlen),
+            .rvalid(f_rvalid), .rready(f_rready), .rdata(f_rdata), .rresp(2'b00), .rlast(f_rlast),
+            .awvalid(f_awvalid), .awready(f_awready), .awaddr(f_awaddr), .awlen(f_awlen),
+            .wvalid(f_wvalid), .wready(f_wready), .wdata(f_wdata), .wstrb(f_wstrb), .wlast(f_wlast),
+            .bvalid(f_bvalid), .bready(f_bready), .bresp(2'b00)
+        );
+    end else if (QUALITY_DIAG) begin : quality_codec
+        prores_quality_diagnostic codec (
+            .clk(codec_clk), .reset(core_reset),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .stream_error(core_error)
+        );
+    end else if (AV1_REPLAY) begin : av1_codec
+        av1_backend_replay codec (
+            .clk(codec_clk), .reset(core_reset),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .stream_error(core_error)
+        );
+    end else if (STRIPE_PAIRS) begin : striped_codecs
         prores_transcode_stripe_striped #(
             .DECODER_LANES(DECODER_LANES), .INPUT_FIFO_DEPTH(STRIPE_FIFO_DEPTH),
             .REFERENCE_CONTEXTS(REFERENCE_CONTEXTS)
@@ -144,18 +366,22 @@ module pcie_queued_prores_cdc_tb #(
             .keyframe(core_av1_keyframe), .error(), .frame_rejected(), .stream_error(core_error)
         );
     end
-    assign {f_arvalid, f_rready, f_awvalid, f_wvalid, f_wlast, f_bready} = '0;
-    assign {f_araddr, f_awaddr, f_arlen, f_awlen, f_wdata, f_wstrb} = '0;
+    if (!FIXED_AV1 && !AVC_FULL) begin : no_frame_bus
+        assign {f_arvalid, f_rready, f_awvalid, f_wvalid, f_wlast, f_bready} = '0;
+        assign {f_araddr, f_awaddr, f_arlen, f_awlen, f_wdata, f_wstrb} = '0;
+        assign frame_drained = 1'b1;
+    end
     assign {write_wait, read_wait, primary_ref, parallel_ref, decoded_accept, scaled_accept} = '0;
-    assign frame_drained = 1'b1;
 
     int reserved_slots, contested_slots, mixed_client_slots;
     int packet_read_beats, packet_write_beats, frame_read_beats, frame_write_beats;
     int frame_ar_requests=0, frame_aw_requests=0;
     int frame_word_write_stalls=0, frame_word_read_stalls=0, frame_bus_wait_cycles=0;
     int primary_boundary_requests=0, parallel_boundary_requests=0;
-    queued_shared_ddr_model #(.FRAME_BASE(FRAME_BASE), .PACKET_BYTES(9*1024*1024),
-                              .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS)) memory (
+    queued_shared_ddr_model #(.FRAME_BASE(FRAME_BASE), .PACKET_BYTES((PCM_CODEC != 0 ? 16 : 9)*1024*1024),
+                              .INPUT_WRITE_BURST_BEATS(INPUT_WRITE_BURST_BEATS),
+                              .FRAME_READ_CREDITS(WINDOW_MEMORY ? 4 : 1),
+                              .FRAME_WRITE_BURST_BEATS(WINDOW_MEMORY ? 4 : 1)) memory (
         .reset, .memory_clk, .client_clk({codec_clk,clk}),
         .arvalid({f_arvalid,arvalid}), .arready({f_arready,arready}), .araddr({f_araddr,araddr}), .arlen({f_arlen,arlen}),
         .rvalid({f_rvalid,rvalid}), .rready({f_rready,rready}), .rdata({f_rdata,rdata}), .rlast({f_rlast,rlast}),
@@ -169,11 +395,14 @@ module pcie_queued_prores_cdc_tb #(
     always @(posedge clk) begin
         cycles <= cycles+1;
         if (!reset) begin
-            if ((codec_reset || codec_error) && !$test$plusargs("cold_link"))
+            if ((codec_reset || codec_error) && !$test$plusargs("cold_link") && !$test$plusargs("abort_pending_result"))
                 $fatal(1,"codec aborted during normal fixture");
-            if (dut.submit_valid && dut.submit_ready)
+            if (dut.submit_valid && dut.submit_ready) begin
                 $display("QUEUED_CDC_SUBMIT tick=%0d tag=%h bytes=%0d capacity=%0d",
                          cycles,dut.submit_tag,dut.submit_bytes,dut.submit_capacity);
+                submitted_at[submitted_count] <= cycles;
+                submitted_count <= submitted_count+1;
+            end
             if (dut.codec_done && dut.codec_done_ready)
                 $display("QUEUED_CDC_STORE tick=%0d slot=%d bytes=%0d capacity=%0d store=%0d status=%0d scheduler_valid_length=%b",
                          cycles,dut.codec_done_slot,dut.codec_result_bytes,dut.slot_capacity[dut.codec_done_slot],
@@ -195,6 +424,10 @@ module pcie_queued_prores_cdc_tb #(
     end
 
     always @(posedge codec_clk) if (!reset) begin
+        if (AVC_FULL && core_fence_valid && core_fence_ready) begin
+            if (!core_fence_good) $fatal(1, "AVC result writer reported a failed fence");
+            avc_commits <= avc_commits + 1;
+        end
         if (core_hevc_valid && core_hevc_ready) begin
             if (first_byte) inputs_at[hevc_packets] <= cycles;
             first_byte <= core_hevc_last;
@@ -204,7 +437,11 @@ module pcie_queued_prores_cdc_tb #(
         if (decoded_accept) decoded_words <= decoded_words+1;
         if (scaled_accept) scaled_words <= scaled_words+1;
         if (f_arvalid && f_arready) begin
-            if (f_arlen != 8'(READ_BURST_BEATS - 1) || f_araddr % (READ_BURST_BEATS * 32) != 0)
+            if (AVC_FULL ? (!(f_arlen inside {8'd11, 8'd13, 8'd15}) ||
+                           f_araddr[4:0] != 0 || int'(f_araddr[11:0]) + 32 * (int'(f_arlen) + 1) > 4096) :
+                ((WINDOW_MEMORY && !(f_arlen inside {8'd1, 8'd3})) ||
+                 (!WINDOW_MEMORY && f_arlen != 8'(FRAME_READ_BEATS - 1)) ||
+                 f_araddr % (32 * (int'(f_arlen) + 1)) != 0))
                 $fatal(1, "invalid frame-store refill arlen=%0d addr=%h", f_arlen, f_araddr);
             frame_ar_requests <= frame_ar_requests+1;
         end
@@ -482,8 +719,12 @@ module pcie_queued_prores_cdc_tb #(
     string row;
     initial begin
         if (!$value$plusargs("ref=%s",reference)) $fatal(1,"missing +ref=…");
-        $display("QUEUED_CDC_CONFIGURATION decoder=prores lanes=%0d read_burst_beats=%0d",DECODER_LANES,READ_BURST_BEATS);
-        $display("QUEUED_CDC_CLOCK codec_mhz=%0d pcie_mhz=250",CODEC_MHZ);
+        $display("QUEUED_CDC_CONFIGURATION av1_replay=%0d lanes=%0d read_burst_beats=%0d",
+                 AV1_REPLAY,DECODER_LANES,READ_BURST_BEATS);
+        $display("QUEUED_CDC_CLOCK codec_mhz=%0.3f pcie_mhz=250 host_queue_depth=%0d",
+                 CODEC_MHZ,HOST_QUEUE_DEPTH);
+        if (!(HOST_QUEUE_DEPTH inside {1,2}) || CODEC_CLOCK_KHZ <= 0)
+            $fatal(1,"Unsupported host queue depth or codec clock");
         if ($value$plusargs("host_rc_extra_cycles=%d",host_rc_extra_cycles) &&
             (host_rc_extra_cycles < 0 || host_rc_extra_cycles > 1024))
             $fatal(1,"invalid modeled PCIe read response latency");
@@ -496,7 +737,10 @@ module pcie_queued_prores_cdc_tb #(
             if (count != 7) $fatal(1,"missing fixture row %0d",i);
             check(fixture_in[i]>0 && fixture_in[i]<=INPUT_BYTES && fixture_out[i]>0 &&
                   fixture_out[i]<=RESULT_BYTES,"fixture exceeds slot limits");
-            fixture_file=$fopen($sformatf("%s/fixture/packet-%02d.icpf",reference,i),"rb");
+            if (AV1_REPLAY || QUALITY_DIAG || FIXED_AV1 || AVC_FULL)
+                fixture_file=$fopen($sformatf("%s/input-%0d.bin",reference,i),"rb");
+            else
+                fixture_file=$fopen($sformatf("%s/fixture/packet-%02d.icpf",reference,i),"rb");
             if (fixture_file == 0) $fatal(1,"missing source AU %0d",i);
             count=$fread(host_memory,fixture_file,source_dma(i),fixture_in[i]);
             if (count != fixture_in[i]) $fatal(1,"short source AU %0d",i);
@@ -506,7 +750,8 @@ module pcie_queued_prores_cdc_tb #(
             output_total+=fixture_out[i];
         end
         $fclose(stats_file);
-        output_file=$fopen("native-pins.obu","wb");
+        output_file=$fopen(PCM_CODEC == 2 ? "native-pins.hevc" : AVC_FULL ? "native-pins.h264" :
+                           QUALITY_DIAG ? "native-pins.dat" : "native-pins.obu","wb");
         if (output_file == 0) $fatal(1,"missing capture output");
 
         repeat (32) @(negedge clk);
@@ -514,8 +759,8 @@ module pcie_queued_prores_cdc_tb #(
         rd(0,'h53435003);
         rd('h04,2);
         rd('h20,RESULT_BYTES);
-        rd('h24,INPUT_BYTES);
-        rd('h28,'h66706369);
+        rd('h24,INPUT_BYTES == RESULT_BYTES ? 0 : INPUT_BYTES);
+        rd('h28,INPUT_FORMAT);
         if ($test$plusargs("cold_link")) begin
             rd('h0c,1);
             $display("QUEUED_CDC_COLD_LINK_PASS signature after user reset, delayed link and full vendor XPM startup");
@@ -523,7 +768,26 @@ module pcie_queued_prores_cdc_tb #(
         end
         do cq('h08,0,0,boot_status); while (!boot_status[0]);
         start(0);
-        start(1);
+        if ($test$plusargs("abort_pending_result")) begin
+            wait (dut.tx_pending);
+            @(negedge clk);
+            check(!dut.tx_active && host_fences == 0, "result started before descriptor cancellation");
+            recovery_request = 1;
+            @(posedge clk);
+            @(negedge clk);
+            check(!dut.tx_active && !dut.tx_pending, "pending result survived force-stop");
+            for (int clocks=0; clocks<10000 && !recovery_ack; clocks++)
+                @(negedge clk);
+            check(recovery_ack && host_fences == 0 && published_count == 0,
+                  "reset failed or published a cancelled result");
+            recovery_request = 0;
+            repeat (100) @(negedge clk);
+            rd(0,'h53435003);
+            $display("SCU200_EGRESS_PENDING_CANCEL_PASS fences=%0d published=%0d",
+                     host_fences, published_count);
+            $finish;
+        end
+        if (HOST_QUEUE_DEPTH == 2) start(1);
         for (int i=0; i<FRAME_COUNT; i++) begin
             int offset;
             offset=i[0] ? 'h140 : 'h100;
@@ -537,21 +801,26 @@ module pcie_queued_prores_cdc_tb #(
                 check(host_memory[result_dma(i)+b]==0,"result tail padding");
             check(host_memory[result_dma(i)+((fixture_out[i]+31)/32)*32]==8'h71,"DMA guard changed");
             wr('h18,i+1);
-            if (i+2 < FRAME_COUNT) start(i+2);
+            if (i+HOST_QUEUE_DEPTH < FRAME_COUNT) start(i+HOST_QUEUE_DEPTH);
             check(fence_at[i] < published_at[i], "completion preceded its requester fence");
             if (i != 0) begin
-                if (i == 1) check(inputs_at[i]<fence_at[i-1],"second ProRes picture did not overlap its predecessor");
+                if (i == 1 && HOST_QUEUE_DEPTH == 2 && !AV1_REPLAY && !QUALITY_DIAG && !FIXED_AV1)
+                    check(inputs_at[i]<fence_at[i-1],"second ProRes picture did not overlap its predecessor");
                 if (published_at[i]-published_at[i-1] > max_interval)
                     max_interval=published_at[i]-published_at[i-1];
             end
             $display("QUEUED_CDC_FRAME index=%0d input_pcie_cycle=%0d fence_cycle=%0d publish_cycle=%0d bytes=%0d",
                      i,inputs_at[i],fence_at[i],published_at[i],fixture_out[i]);
+            $display("QUEUED_CDC_SERVICE frame=%0d submit_cycle=%0d completion_cycles=%0d",i,
+                     submitted_at[i],published_at[i]-submitted_at[i]);
         end
         $fclose(output_file);
         check(hevc_packets==FRAME_COUNT && total_hevc_bytes==input_total && host_fences==FRAME_COUNT &&
-              published_count==FRAME_COUNT && frame_read_beats==0 && frame_write_beats==0 &&
-              packet_read_beats>0 && packet_write_beats>0,
+              published_count==FRAME_COUNT && packet_read_beats>0 && packet_write_beats>0 &&
+              ((FIXED_AV1 || AVC_FULL) ? (frame_read_beats>0 && frame_write_beats>0) :
+                           (frame_read_beats==0 && frame_write_beats==0)),
               "incomplete codec workload or shared memory stress");
+        if (AVC_FULL) check(avc_commits==FRAME_COUNT, "AVC memory fence return count differed from the capture");
         if (READ_WINDOW > 1) begin
             check(!pending_read && queued_tags == 0 && peak_queued_tags == READ_WINDOW,
                   "tagged reads failed to fill or drain their window");
@@ -718,11 +987,12 @@ module pcie_queued_prores_cdc_tb #(
         end
     endtask
 
-    initial #400000000 $fatal(1,"queued codec pin sim watchdog");
+    initial #(FULL_PICTURE ? 900000000 : 400000000) $fatal(1,"queued codec pin sim watchdog");
     int input_read_transactions[FRAME_COUNT];
     int input_read_words[FRAME_COUNT];
     int input_read_response_words[FRAME_COUNT];
     int result_read_transactions = 0;
+    int result_read_words = 0;
     int packet_ar_left = 0;
     int packet_ar_slot = -1;
     int read_frame[2] = '{-2,-1};
@@ -752,8 +1022,11 @@ module pcie_queued_prores_cdc_tb #(
                     input_read_transactions[slot]++;
                     input_read_words[slot] += packet_ar_left;
                 end else begin
-                    if (arlen != 0) $fatal(1,"Result-store read altered");
+                    if (packet_ar_left > RESULT_READ_BURST_BEATS ||
+                        int'(araddr[11:0])+32*packet_ar_left > 4096)
+                        $fatal(1,"Invalid result-store AXI read burst");
                     result_read_transactions++;
+                    result_read_words += packet_ar_left;
                 end
             end
             if (rvalid && rready) begin
@@ -766,15 +1039,19 @@ module pcie_queued_prores_cdc_tb #(
     end
 
     task automatic report_packet_reads;
+        int expected_result_reads = 0;
         if (packet_ar_left != 0) $fatal(1,"Packet reread remains in flight");
         for (int slot=0; slot<FRAME_COUNT; slot++) begin
+            expected_result_reads += ((fixture_out[slot]+31)/32+RESULT_READ_BURST_BEATS-1)/RESULT_READ_BURST_BEATS;
             if (input_read_words[slot] != (fixture_in[slot]+31)/32 ||
                 input_read_words[slot] != input_read_response_words[slot])
                 $fatal(1,"Compressed packet reread dropped words");
             $display("PRORES_PACKET_REREAD slot=%0d width=%0d ar=%0d r=%0d", slot,
                      packet_reread_width, input_read_transactions[slot], input_read_response_words[slot]);
         end
-        if (result_read_transactions != output_w) $fatal(1,"Result readback dropped words");
+        if (result_read_words != output_w || result_read_transactions != expected_result_reads)
+            $fatal(1,"Result readback words or burst count did not match");
+        $display("PACKET_STORE_RESULT_READ ar=%0d r=%0d",result_read_transactions,result_read_words);
     endtask
 
 endmodule

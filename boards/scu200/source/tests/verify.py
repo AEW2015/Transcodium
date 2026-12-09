@@ -66,7 +66,7 @@ def capture_metrics(path, frames, output_size=None, source_units=None, output_pa
     if min(sizes) <= 0:
         raise ValueError("each picture requires a non-empty completion")
     if output_size is not None and sum(sizes) != output_size:
-        raise ValueError("completion byte counts differ from the OBU capture size")
+        raise ValueError("completion byte counts differ from the bitstream capture size")
     if output_packets is not None:
         expected_sizes, expected_keys = zip(*output_packets)
         require_equal(sizes, list(expected_sizes), "output packet lengths")

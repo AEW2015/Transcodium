@@ -78,12 +78,16 @@ module compressed_input_slots #(
     logic [1:0] output_valid, output_last, unit_error;
     logic [1:0][SOURCE_WIDTH-1:0] output_data;
     logic [1:0][31:0] packet_bytes;
+    logic packed_ready, packed_fault;
+    logic command_valid, command_slot;
+    logic [31:0] command_bytes;
     wire active = !reset && !quiesce && !read_fault;
     // Each packet buffer latches a one-cycle abort and keeps accepted AXI
     // work alive through the response. After the pulse, its command-ready
     // output becomes an independent proof of its return to IDLE.
     wire abort = quiesce && !was_quiesced;
     wire length_match = source_open_bytes == packet_bytes[source_open_slot];
+    wire fill_accept = fill_valid && fill_ready;
 
     assign storage_idle = !reset && !abort && (&command_ready) && !filling && !reading;
     assign fill_ready = active && !filling && !published[fill_slot] &&
@@ -94,10 +98,70 @@ module compressed_input_slots #(
     assign fill_status = completed[writer] && completion_error[writer] ? STORE_ERROR : 8'd0;
     assign source_open_ready = active && !reading && published[source_open_slot] &&
                                begin_valid[source_open_slot] && length_match;
-    assign source_valid = active && reading && output_valid[reader];
-    assign source_slot = reader;
-    assign source_last = output_last[reader];
-    assign source_data = output_data[reader];
+    if (SOURCE_WIDTH == 288) begin : packed_mode
+        logic command_pending;
+        logic [31:0] pending_bytes;
+
+        // Reserve the writer at the requester handshake, then start the
+        // idle DDR slot from the registered command on the next clock.
+        assign command_valid = active && command_pending;
+        assign command_slot = writer;
+        assign command_bytes = pending_bytes;
+        always_ff @(posedge clk) begin
+            command_pending <= fill_accept;
+            if (fill_accept)
+                pending_bytes <= fill_bytes;
+        end
+
+        typedef struct packed {
+            logic slot, last;
+            logic [31:0] keep;
+            logic [255:0] data;
+        } beat_t;
+        beat_t front, skid;
+        logic front_valid, skid_valid;
+        wire beat_t incoming = {reader, output_last[reader], output_data[reader]};
+        wire accept = active && reading && output_valid[reader] && packed_ready;
+
+        // The registered skid occupancy cuts the codec-side ready path
+        // back to DDR. Validate the response only after registering it.
+        assign packed_ready = !skid_valid;
+        assign packed_fault = active && reading && front_valid && front.keep == 0;
+        assign source_valid = active && reading && front_valid && !packed_fault;
+        assign source_slot = front.slot;
+        assign source_last = front.last;
+        assign source_data = {front.keep, front.data};
+
+        always_ff @(posedge clk) begin
+            if (!active) begin
+                front_valid <= 0;
+                skid_valid <= 0;
+            end else if (!front_valid || (source_valid && source_ready)) begin
+                if (skid_valid) begin
+                    front <= skid;
+                    front_valid <= 1;
+                    skid_valid <= 0;
+                end else begin
+                    front_valid <= accept;
+                    if (accept)
+                        front <= incoming;
+                end
+            end else if (accept) begin
+                skid <= incoming;
+                skid_valid <= 1;
+            end
+        end
+    end else begin : byte_mode
+        assign command_valid = fill_accept;
+        assign command_slot = fill_slot;
+        assign command_bytes = fill_bytes;
+        assign packed_ready = 0;
+        assign packed_fault = 0;
+        assign source_valid = active && reading && output_valid[reader];
+        assign source_slot = reader;
+        assign source_last = output_last[reader];
+        assign source_data = output_data[reader];
+    end
 
     always_ff @(posedge clk) begin
         if (reset) begin
@@ -114,7 +178,7 @@ module compressed_input_slots #(
                 reading <= 0;
                 if (storage_idle) read_fault <= 0;
             end else begin
-                if (fill_valid && fill_ready) begin
+                if (fill_accept) begin
                     filling <= 1;
                     writer <= fill_slot;
                 end
@@ -130,7 +194,8 @@ module compressed_input_slots #(
                     reading <= 0;
                     published[reader] <= 0;
                 end
-                if (|unit_error || (source_open_valid && published[source_open_slot] && !length_match))
+                if (packed_fault || |unit_error ||
+                    (source_open_valid && published[source_open_slot] && !length_match))
                     read_fault <= 1;
             end
         end
@@ -146,8 +211,8 @@ module compressed_input_slots #(
             .READ_BURST_BEATS(INPUT_READ_BURST_BEATS)
         ) storage (
             .clk, .rst(reset), .abort,
-            .command_valid(fill_valid && fill_ready && fill_slot == 1'(i)),
-            .command_ready(command_ready[i]), .command_tag(32'd0), .command_bytes(fill_bytes), .command_pts(64'd0),
+            .command_valid(command_valid && command_slot == 1'(i)),
+            .command_ready(command_ready[i]), .command_tag(32'd0), .command_bytes, .command_pts(64'd0),
             .in_valid(active && filling && writer == 1'(i) && fill_beat_valid), .in_ready(beat_ready[i]),
             .in_data(fill_beat_data), .in_keep(fill_beat_keep), .in_last(fill_beat_last),
             .packet_valid(offered[i]), .packet_ready, .packet_tag(), .packet_bytes(packet_bytes[i]), .packet_pts(),
@@ -164,14 +229,13 @@ module compressed_input_slots #(
         wire open_slot = source_open_valid && source_open_ready && source_open_slot == 1'(i);
         wire slot_reading = active && reading && reader == 1'(i);
         if (SOURCE_WIDTH == 288) begin : forward_beat
-            wire bad_beat = slot_out_keep == 0;
             assign begin_valid[i] = offered[i];
             assign packet_ready = open_slot;
-            assign slot_out_ready = slot_reading && (source_ready || bad_beat);
-            assign output_valid[i] = slot_out_valid && !bad_beat;
+            assign slot_out_ready = slot_reading && packed_ready;
+            assign output_valid[i] = slot_out_valid;
             assign output_data[i] = {slot_out_keep, slot_out_data};
             assign output_last[i] = slot_out_last;
-            assign unit_error[i] = slot_out_valid && slot_out_ready && bad_beat;
+            assign unit_error[i] = 0;
         end else begin : forward_byte
             packet_codec_ingress serializer (
                 .clk, .reset(reset || quiesce), .packet_valid(offered[i]), .packet_ready,

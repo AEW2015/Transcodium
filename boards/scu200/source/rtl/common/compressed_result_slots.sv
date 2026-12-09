@@ -1,11 +1,13 @@
 `timescale 1ns/1ps
-// Two DDR AV1 result slots. Publish commit only after the complete packet
+// Two DDR-backed result slots. Publish commit only after the complete packet
 // and its write responses. The caller retains the host lease through PCIe
 // fencing and host retirement.
 module compressed_result_slots #(
     parameter int CAPACITY_BEATS = 6144,
     parameter logic [63:0] BASE = 64'h80080000,
-    parameter logic [63:0] SLOT_STRIDE = 64'h40000
+    parameter logic [63:0] SLOT_STRIDE = 64'h40000,
+    parameter int RESULT_WRITE_BURST_BEATS = 1,
+    parameter int RESULT_READ_BURST_BEATS = 1
 ) (
     input logic clk, reset, quiesce,
     output logic storage_idle, protocol_error,
@@ -162,7 +164,8 @@ module compressed_result_slots #(
 
     for (genvar i=0; i<2; ++i) begin : slots
         packet_ddr_buffer #(
-            .CAPACITY_BEATS(CAPACITY_BEATS), .BASE(BASE + 64'(i)*SLOT_STRIDE), .SIZE_FROM_LAST(1)
+            .CAPACITY_BEATS(CAPACITY_BEATS), .BASE(BASE + 64'(i)*SLOT_STRIDE), .SIZE_FROM_LAST(1),
+            .WRITE_BURST_BEATS(RESULT_WRITE_BURST_BEATS), .READ_BURST_BEATS(RESULT_READ_BURST_BEATS)
         ) storage (
             .clk, .rst(reset), .abort,
             .command_valid(result_open_valid && result_open_ready && result_open_slot == 1'(i)),

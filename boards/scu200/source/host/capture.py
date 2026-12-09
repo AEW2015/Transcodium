@@ -214,14 +214,14 @@ def serial_results(codec, units, data, frames, first_pts, start, pace_fps):
         yield tag, source_index, deadline, size, submitted, 0, 0, completed, result, payload
 
 
-def queued_results(codec, units, data, frames, first_pts, start, pace_fps):
+def queued_results(codec, units, data, frames, first_pts, start, pace_fps, jobs_per_release=1):
     pending = deque()
     next_tag = 0
     poll_ns = 200_000
     last_progress = start
     while next_tag < frames or pending:
         if next_tag < frames and len(pending) < codec.queue_depth:
-            deadline = start + next_tag * 1_000_000_000 // pace_fps if pace_fps else 0
+            deadline = start + (next_tag // jobs_per_release) * 1_000_000_000 // pace_fps if pace_fps else 0
             if deadline <= time.monotonic_ns():
                 source_index, packet, pictures, size = frame_source(
                     units, data, next_tag, codec.pair_packer is not None)
@@ -261,6 +261,11 @@ def write_capture_record(stream, rows, record, payload, observations, predecesso
 def capture(codec, manifest, data, out, frames, first_pts, paced, pace_fps=30, observe_host=False,
             writer_queue=0):
     input_codec = manifest.get('input_codec', 'hevc')
+    output_codec = manifest.get('output_codec', 'av1')
+    output_names = {'av1': 'capture.obu', 'h264': 'capture.h264', 'hevc': 'capture.hevc'}
+    if not isinstance(output_codec, str) or output_codec not in output_names:
+        raise ValueError(f'unsupported output codec {output_codec!r}')
+    output_name = output_names[output_codec]
     expected_format = {'hevc': 0x00000000, 'prores': 0x66706369}.get(input_codec)
     if codec.input_format != expected_format:
         raise ValueError(f'SCU200 image input format {codec.input_format:#x} differs from requested {input_codec}')
@@ -282,7 +287,7 @@ def capture(codec, manifest, data, out, frames, first_pts, paced, pace_fps=30, o
     out.mkdir(parents=True, exist_ok=False)
     codec.reset()
     sink_pool = ThreadPoolExecutor(max_workers=1) if writer_queue else nullcontext()
-    with ((out / 'capture.obu').open('wb') as stream,
+    with ((out / output_name).open('wb') as stream,
           (out / 'packets.csv').open('w', newline='') as log, sink_pool as writer):
         rows = csv.writer(log)
         writes = deque()
@@ -334,6 +339,8 @@ def capture(codec, manifest, data, out, frames, first_pts, paced, pace_fps=30, o
                 'input_capacity': codec.input_capacity, 'output_capacity': codec.capacity}
     if codec.pair_packer is not None:
         metadata['live_prores_pair_packing'] = True
+    if 'output_codec' in manifest:
+        metadata.update(output_codec=output_codec, output_file=output_name)
     if writer_queue:
         metadata['writer_queue'] = writer_queue
     (out / 'run.json').write_text(json.dumps(metadata, indent=2) + '\n')

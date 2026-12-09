@@ -374,6 +374,8 @@ The first twelve software-reference AV1 pictures from each scene decoded as expe
 
 The encoder uses one reconstructed color per 32×32 luma block. Detailed scenes such as *Boat* lose fine texture at this profile's measured throughput. The *Boat* reference scored 99.79 VMAF against itself using the same model and frame count.
 
+[SCU200 video quality acceptance](scu200-video-quality.md) defines the per-clip measurements and proposed criteria for a watchable hardware demo.
+
 On 120 pictures made by repeating the twelve-picture *Boat* clip, the restricted stream used 566,140 bytes and scored 2.08 VMAF. A stock libaom realtime encode of the same inputs used 561,352 bytes and scored 62.28 VMAF. Both used the same downscaled reference and VMAF model.
 
 A luma-only transform model estimated the reconstruction error from the discarded energy of an orthonormal 32×32 DCT. It used the visible 1,056 rows that form whole transform blocks, with unquantized coefficients. The smaller DC mode used one mean per 16×16 block over the same pixels.

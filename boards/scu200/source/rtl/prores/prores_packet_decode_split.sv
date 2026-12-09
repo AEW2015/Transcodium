@@ -9,7 +9,9 @@ module prores_packet_decode_split #(
     parameter bit PARALLEL_IDCT_PASSES = 0,
     parameter bit READ_CLEAR = 0,
     parameter bit STREAM_CAPTURE = 0,
-    parameter bit WIDE_INPUT = 0
+    parameter bit WIDE_INPUT = 0,
+    parameter bit ALLOW_ALIGNMENT_PADDING = 0,
+    parameter bit RETIME_WORD_DECODER = 0
 ) (
     input logic clk, reset,
     input logic in_valid, in_last,
@@ -43,7 +45,7 @@ module prores_packet_decode_split #(
         logic [15:0] y_bytes, cb_bytes, cr_bytes;
     } slice_t;
     localparam int DESC_BITS = $bits(slice_t);
-    typedef enum logic [1:0] {IDLE, SCALE, START, RECONSTRUCT} transform_state_t;
+    typedef enum logic [2:0] {IDLE, SCALE, SCALE_DRAIN, START, RECONSTRUCT} transform_state_t;
     transform_state_t transform_state;
     slice_t parsed_slice, scheduled_slice, active_slice;
 
@@ -58,6 +60,10 @@ module prores_packet_decode_split #(
     logic [63:0][7:0] raw_y, raw_uv;
     logic [7:0] y_weight, uv_weight;
     logic [5:0] scale_index;
+    logic scale_input_valid, scale_result_valid;
+    logic [5:0] scale_input_index, scale_result_index;
+    logic [7:0] scale_y_weight, scale_uv_weight;
+    logic [15:0] scale_y_product, scale_uv_product;
     logic [7:0][7:0][15:0] scaled_y, scaled_uv;
 
     logic dispatch_pending, filling, packet_closed, aborting;
@@ -114,7 +120,9 @@ module prores_packet_decode_split #(
         assign out_keep[k] = 16'(out_y) < height && 16'(out_x) + 16'(k) < component_width;
     end
 
-    prores422_packet_parser #(.WIDE_INPUT(WIDE_INPUT)) framing (
+    prores422_packet_parser #(
+        .WIDE_INPUT(WIDE_INPUT), .ALLOW_ALIGNMENT_PADDING(ALLOW_ALIGNMENT_PADDING)
+    ) framing (
         .clk, .reset, .in_valid(in_valid && report_input_open), .in_last, .in_data,
         .in_ready(parser_in_ready), .in_pair, .in_second, .in_second_last, .pair_ready(parser_pair_ready), .frame_valid(parser_frame_valid), .frame_ready(frame_ready && matrices_ready),
         .width, .height, .slice_count, .color_primaries, .transfer_characteristics, .matrix_coefficients,
@@ -141,7 +149,7 @@ module prores_packet_decode_split #(
         wire slice_t desc = slice_t'(lane_desc[lane]);
         prores_buffered_coeff_slice #(
             .BUFFER_BYTES(BUFFER_BYTES), .READ_CLEAR(READ_CLEAR), .STREAM_CAPTURE(STREAM_CAPTURE),
-            .WIDE_INPUT(WIDE_INPUT)
+            .WIDE_INPUT(WIDE_INPUT), .RETIME_WORD_DECODER(RETIME_WORD_DECODER)
         ) entropy (
             .clk, .reset(sub_reset), .start_valid(lane_start_valid[lane]), .start_ready(lane_start_ready[lane]),
             .start_bank(lane_bank[lane]), .mb_width(desc.mb_width),
@@ -173,6 +181,8 @@ module prores_packet_decode_split #(
             dispatch_pending <= 0;
             transform_state <= IDLE;
             in_flight <= 0;
+            scale_input_valid <= 0;
+            scale_result_valid <= 0;
         end else begin
             if (admit)
                 dispatch_pending <= 1;
@@ -185,6 +195,25 @@ module prores_packet_decode_split #(
             if (last_slice_byte)
                 filling <= 0;
 
+            // Register matrix selection and multiplication separately from
+            // the indexed write. Keep one matrix element in flight per clock.
+            scale_input_valid <= transform_state == SCALE;
+            if (transform_state == SCALE) begin
+                scale_input_index <= scale_index;
+                scale_y_weight <= raw_y[scale_index];
+                scale_uv_weight <= raw_uv[scale_index];
+            end
+            scale_result_valid <= scale_input_valid;
+            if (scale_input_valid) begin
+                scale_result_index <= scale_input_index;
+                scale_y_product <= scale_y_weight * active_slice.qscale;
+                scale_uv_product <= scale_uv_weight * active_slice.qscale;
+            end
+            if (scale_result_valid) begin
+                scaled_y[scale_result_index[5:3]][scale_result_index[2:0]] <= scale_y_product;
+                scaled_uv[scale_result_index[5:3]][scale_result_index[2:0]] <= scale_uv_product;
+            end
+
             case (transform_state)
                 IDLE: if (accept_transform && !decoder_failed) begin
                     active_slice <= scheduled_slice;
@@ -194,12 +223,12 @@ module prores_packet_decode_split #(
                     transform_state <= SCALE;
                 end
                 SCALE: begin
-                    scaled_y[scale_index[5:3]][scale_index[2:0]] <= raw_y[scale_index] * active_slice.qscale;
-                    scaled_uv[scale_index[5:3]][scale_index[2:0]] <= raw_uv[scale_index] * active_slice.qscale;
                     scale_index <= scale_index + 1'b1;
                     if (scale_index == 63)
-                        transform_state <= START;
+                        transform_state <= SCALE_DRAIN;
                 end
+                SCALE_DRAIN: if (scale_result_valid && scale_result_index == 63)
+                    transform_state <= START;
                 START: if (transform_ready)
                     transform_state <= RECONSTRUCT;
                 RECONSTRUCT: if (release_valid && release_ready)

@@ -15,13 +15,15 @@ import capture
 
 
 class CaptureWriterTest(unittest.TestCase):
-    def run_capture(self, output, write, released=None):
+    def run_capture(self, output, write, released=None, output_codec=None):
         data = b"\x00\x00\x00\x08icpf"
         manifest = {
             "input_codec": "prores", "time_base": [1, 30],
             "input_sha256": hashlib.sha256(data).hexdigest(),
             "access_units": [{"pts": 0, "offset": 0, "size": len(data)}],
         }
+        if output_codec is not None:
+            manifest["output_codec"] = output_codec
         codec = SimpleNamespace(signature=0x53435003, queue_depth=2, input_format=0x66706369,
                                 input_capacity=196608, capacity=196608, pair_packer=None,
                                 reset=lambda: None)
@@ -73,6 +75,23 @@ class CaptureWriterTest(unittest.TestCase):
                 self.run_capture(output, fail)
             self.assertEqual((output / "capture.obu").read_bytes(), bytes(range(2)))
             self.assertFalse((output / "run.json").exists())
+
+    def test_manifest_selects_output_filename(self):
+        for codec, suffix in (("av1", "obu"), ("h264", "h264"), ("hevc", "hevc")):
+            with self.subTest(codec=codec), TemporaryDirectory() as directory:
+                output = Path(directory) / "capture"
+                report = self.run_capture(output, capture.write_capture_record, output_codec=codec)
+                expected_filename = f"capture.{suffix}"
+                self.assertEqual(report["output_codec"], codec)
+                self.assertEqual(report["output_file"], expected_filename)
+                self.assertEqual((output / expected_filename).read_bytes(), bytes(range(48)))
+
+    def test_unknown_output_codec_fails_before_capture(self):
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "capture"
+            with self.assertRaisesRegex(ValueError, "unsupported output codec"):
+                self.run_capture(output, capture.write_capture_record, output_codec="unknown")
+            self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

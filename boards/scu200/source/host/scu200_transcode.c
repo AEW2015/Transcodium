@@ -452,7 +452,8 @@ static int codec_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     } else {
         return -ENODEV;
     }
-    if (!capacity || capacity > SZ_1M || capacity % CODEC_ALIGNMENT ||
+    if (!capacity || capacity > (signature == SCU200_CODEC_QUEUED_SIGNATURE ? SZ_4M : SZ_1M) ||
+        capacity % CODEC_ALIGNMENT ||
         input_capacity > SZ_4M || input_capacity % CODEC_ALIGNMENT)
         return -EINVAL;
     if (!input_capacity)

@@ -11,6 +11,26 @@ cc -std=c11 -O3 -fPIC -shared -Wall -Wextra -Werror \
 PYTHONDONTWRITEBYTECODE=1 python3 "$root/tests/prores_pack_test.py" prores_pack.so
 PYTHONDONTWRITEBYTECODE=1 python3 "$root/tests/capture_writer_test.py"
 
+python3 "$root/tests/av1_cdf_vectors.py"
+iverilog -g2012 -s av1_cdf_tile_tb -o av1-cdf.vvp \
+    "$root"/rtl/common/{av1_adaptive_tile,av1_cdf_bank,av1_cdf_update,entropy_step,tile_bytes}.sv \
+    "$root/tests/av1_cdf_tile_tb.sv"
+timeout 20s vvp av1-cdf.vvp | tee av1-cdf.log
+grep -q '^AV1_CDF_TILE_PASS ' av1-cdf.log
+
+python3 "$root/tests/av1_frame_packet_vectors.py"
+iverilog -g2012 -s av1_frame_packet_tb -o av1-packet.vvp \
+    "$root/rtl/common/av1_frame_packet.sv" "$root/tests/av1_frame_packet_tb.sv"
+timeout 20s vvp av1-packet.vvp | tee av1-packet.log
+grep -q '^AV1_FRAME_PACKET_PASS ' av1-packet.log
+
+python3 "$root/tests/av1_frame_packet_vectors.py" --adaptive-tile
+iverilog -g2012 -s av1_two_tile_backend_tb -o av1-backend.vvp \
+    "$root"/rtl/common/{av1_two_tile_backend,av1_frame_packet,av1_adaptive_tile,av1_cdf_bank,av1_cdf_update,entropy_step,tile_bytes}.sv \
+    "$root/tests/av1_two_tile_backend_tb.sv"
+timeout 20s vvp av1-backend.vvp | tee av1-backend.log
+grep -q '^AV1_TWO_TILE_BACKEND_PASS ' av1-backend.log
+
 for config in '1 1 0' '4 1 0' '4 4 0' '4 4 4000' '4 4 4032' '4 4 4064' \
               '4 8 0' '4 16 0' '4 16 3808' '4 16 4064' \
               '8 16 0' '16 16 0' '16 16 3808' '16 16 4064'; do

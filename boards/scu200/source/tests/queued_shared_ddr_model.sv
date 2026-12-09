@@ -5,7 +5,9 @@
 module queued_shared_ddr_model #(
     parameter logic [63:0] FRAME_BASE = 64'h90000000,
     parameter int PACKET_BYTES = 1024*1024,
-    parameter int INPUT_WRITE_BURST_BEATS = 1
+    parameter int INPUT_WRITE_BURST_BEATS = 1,
+    parameter int FRAME_WRITE_BURST_BEATS = 1,
+    parameter int FRAME_READ_CREDITS = 1
 ) (
     input logic reset, memory_clk,
     input logic [1:0] client_clk,
@@ -55,6 +57,9 @@ module queued_shared_ddr_model #(
     logic read_busy [2], new_read [2], seen_read [2];
     logic [63:0] read_address [2], current_read_address [2];
     int read_length [2], read_remaining [2], read_due [2];
+    cursor_t frame_ar_tail, frame_ar_issue, frame_ar_retired;
+    logic [63:0] frame_read_address [DEPTH];
+    int frame_read_length [DEPTH], frame_read_due [DEPTH];
     logic [3:0] eligible;
     logic [1:0] next_service;
 
@@ -77,7 +82,9 @@ module queued_shared_ddr_model #(
     endfunction
 
     for (genvar port=0; port<2; port++) begin : clients
-        assign arready[port] = !reset && !read_busy[port];
+        localparam bit PIPELINED_READ = port == 1 && FRAME_READ_CREDITS > 1;
+        assign arready[port] = !reset && (PIPELINED_READ ?
+            (frame_ar_tail-frame_ar_retired) != cursor_t'(FRAME_READ_CREDITS) : !read_busy[port]);
         assign rvalid[port] = !reset && r_tail[port] != r_head[port];
         assign rdata[port] = returned_data[port][r_head[port][3:0]];
         assign rlast[port] = return_last[port][r_head[port][3:0]];
@@ -94,6 +101,10 @@ module queued_shared_ddr_model #(
             if (reset) begin
                 read_busy[port] <= 0;
                 new_read[port] <= 0;
+                if (PIPELINED_READ) begin
+                    frame_ar_tail <= 0;
+                    frame_ar_retired <= 0;
+                end
                 r_head[port] <= 0;
                 aw_tail[port] <= 0;
                 w_tail[port] <= 0;
@@ -102,19 +113,29 @@ module queued_shared_ddr_model #(
                 if (arvalid[port] && arready[port]) begin
                     if (!in_range(port,araddr[port],32*(int'(arlen[port])+1)))
                         $fatal(1,"client %0d invalid DDR AR %h",port,araddr[port]);
-                    read_busy[port] <= 1;
-                    read_address[port] <= araddr[port];
-                    read_length[port] <= int'(arlen[port])+1;
-                    new_read[port] <= !new_read[port];
+                    if (PIPELINED_READ) begin
+                        frame_read_address[frame_ar_tail[3:0]] <= araddr[port];
+                        frame_read_length[frame_ar_tail[3:0]] <= int'(arlen[port])+1;
+                        frame_read_due[frame_ar_tail[3:0]] <= memory_cycle+1+READ_LATENCY;
+                        frame_ar_tail <= frame_ar_tail+1;
+                    end else begin
+                        read_busy[port] <= 1;
+                        read_address[port] <= araddr[port];
+                        read_length[port] <= int'(arlen[port])+1;
+                        new_read[port] <= !new_read[port];
+                    end
                 end
                 if (rvalid[port] && rready[port]) begin
                     r_head[port] <= r_head[port]+1;
-                    if (rlast[port]) read_busy[port] <= 0;
+                    if (rlast[port]) begin
+                        if (PIPELINED_READ) frame_ar_retired <= frame_ar_retired+1;
+                        else read_busy[port] <= 0;
+                    end
                 end
                 if (awvalid[port] && awready[port]) begin
                     if (!in_range(port,awaddr[port],32*(int'(awlen[port])+1)) ||
-                        (int'(awlen[port])+1 > ((port == 0 &&
-                          awaddr[port] < PACKET_BASE+8*1024*1024) ? INPUT_WRITE_BURST_BEATS : 1)))
+                        (int'(awlen[port])+1 > (port == 1 ? FRAME_WRITE_BURST_BEATS :
+                            (awaddr[port] < PACKET_BASE+8*1024*1024 ? INPUT_WRITE_BURST_BEATS : 1))))
                         $fatal(1,"client %0d invalid DDR AW %h len=%0d",port,awaddr[port],awlen[port]);
                     write_address[port][aw_tail[port][3:0]] <= awaddr[port];
                     write_length[port][aw_tail[port][3:0]] <= awlen[port];
@@ -145,6 +166,7 @@ module queued_shared_ddr_model #(
             frame_read_beats <= 0;
             frame_write_beats <= 0;
             next_service <= 0;
+            frame_ar_issue <= 0;
             for (int i=0; i<2; i++) begin
                 seen_read[i] <= 0;
                 read_remaining[i] <= 0;
@@ -157,7 +179,14 @@ module queued_shared_ddr_model #(
         end else begin
             memory_cycle <= memory_cycle+1;
             for (int i=0; i<2; i++) begin
-                if (seen_read[i] != new_read[i]) begin
+                if (i == 1 && FRAME_READ_CREDITS > 1) begin
+                    if (read_remaining[i] == 0 && frame_ar_issue != frame_ar_tail) begin
+                        current_read_address[i] <= frame_read_address[frame_ar_issue[3:0]];
+                        read_remaining[i] <= frame_read_length[frame_ar_issue[3:0]];
+                        read_due[i] <= frame_read_due[frame_ar_issue[3:0]];
+                        frame_ar_issue <= frame_ar_issue+1;
+                    end
+                end else if (seen_read[i] != new_read[i]) begin
                     if (read_remaining[i] != 0) $fatal(1,"multiple outstanding DDR read bursts");
                     seen_read[i] <= new_read[i];
                     current_read_address[i] <= read_address[i];

@@ -3,13 +3,16 @@
 // State update from libaom's od_ec_encode_cdf_q15 plus renormalization.
 // The caller supplies CDF boundaries and handles byte carry, termination,
 // tile framing, and updates to the named CDF.
-module entropy_step(
+module entropy_step #(
+    parameter bit RETIRE_NO_FLUSH_AT_COMMIT = 0
+) (
     input logic clk, reset, symbol_valid,
     output logic symbol_ready,
     input logic [15:0] fl, fh,
     input logic [3:0] symbol, max_symbol,
     output logic result_valid,
     input logic result_ready,
+    output logic commit_without_payload,
     output logic [15:0] range_state,
     output logic [63:0] low_state,
     output logic signed [7:0] count_state,
@@ -44,6 +47,9 @@ module entropy_step(
 
     assign symbol_ready = phase == READY;
     assign result_valid = phase == RESULT;
+    // The arithmetic state is committed on this edge. Only the no-payload
+    // control handshake can retire early; the registered result stays in RESULT.
+    assign commit_without_payload = RETIRE_NO_FLUSH_AT_COMMIT && phase == COMMIT && flush_bytes == 0;
 
     always_ff @(posedge clk) begin
         if (reset) begin
@@ -78,7 +84,7 @@ module entropy_step(
                     low_state <= masked_low << shift_q;
                     range_state <= raw_range << shift_q;
                     count_state <= count_q;
-                    phase <= RESULT;
+                    phase <= commit_without_payload && result_ready ? READY : RESULT;
                 end
                 RESULT: if (result_ready) phase <= READY;
                 default: phase <= READY;

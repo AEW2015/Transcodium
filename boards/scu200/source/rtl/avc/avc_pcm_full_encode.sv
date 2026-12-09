@@ -1,0 +1,210 @@
+`timescale 1ns/1ps
+
+// Full 1920x1080 AVC I_PCM quality diagnostic, using a single IDR slice.
+module avc_pcm_full_encode #(
+    parameter int TAG_BITS = 32,
+    parameter int RESULT_BYTES = 4 * 1024 * 1024
+) (
+    input logic clk, reset,
+    input logic start_valid,
+    output logic start_ready,
+    input logic start_slot,
+    input logic [TAG_BITS-1:0] start_tag,
+
+    output logic fetch_req_valid,
+    input logic fetch_req_ready,
+    output logic fetch_slot,
+    output logic [6:0] fetch_row,
+    output logic [4:0] fetch_y_lines,
+    input logic fetch_valid,
+    output logic fetch_ready,
+    input logic [31:0] fetch_word,
+    input logic fetch_last, fetch_error,
+
+    output logic byte_valid, byte_last,
+    input logic byte_ready,
+    output logic [7:0] byte_data,
+    input logic output_fence_valid, output_fence_good,
+    output logic output_fence_ready,
+    input logic cancel,
+    output logic abort_valid,
+    input logic abort_ready,
+    output logic report_valid, report_good, report_slot,
+    output logic [TAG_BITS-1:0] report_tag,
+    input logic report_ready
+);
+    import avc_pcm_profile::*;
+    localparam int PREFIX_BYTES = 27;
+    localparam int COUNT_BITS = $clog2(RESULT_BYTES + 1);
+
+    typedef enum logic [3:0] {IDLE, HEADER, LEASE_ROW, MARKER,
+        READ_WORD, WAIT_WORD, PCM_BYTES, RETURN_ROW, TAIL,
+        WAIT_FENCE, WAIT_REPORT, ABORTED} state_t;
+    state_t state;
+
+    logic source_start_ready, row_valid, row_ready, row_done_ready;
+    logic read_valid, read_ready, read_rsp_valid, read_rsp_ready, fence_ready;
+    logic [6:0] row_number, column, header_offset;
+    logic [13:0] read_address;
+    logic [31:0] read_rsp_word, sample_word;
+    logic prefetch_issued;
+    logic [3:0] next_sample_row;
+    logic [1:0] next_plane, next_word_column;
+    logic first_block, odd;
+    logic [1:0] marker_index;
+    logic [3:0] sample_row;
+    logic [1:0] plane, word_column, byte_lane, zero_count;
+    logic [COUNT_BITS-1:0] output_count;
+    logic [7:0] symbol;
+
+    wire luma = plane == 0;
+    wire last_word_column = word_column == (luma ? 2'd3 : 2'd1);
+    wire last_sample_row = sample_row == (luma ? 4'd15 : 4'd7);
+    wire block_end_word = last_word_column && last_sample_row && plane == 2;
+    wire prefetch = state == PCM_BYTES && byte_lane[1] && !block_end_word && !prefetch_issued;
+    wire raw_valid = state == HEADER || state == MARKER || state == PCM_BYTES || state == TAIL;
+    wire insert_escape = state != HEADER && zero_count == 2 && symbol <= 3;
+    wire capacity_reached = output_count == COUNT_BITS'(RESULT_BYTES);
+    wire accepted = byte_valid && byte_ready;
+    wire symbol_accepted = accepted && !insert_escape;
+    wire pop_word = state == PCM_BYTES && (&byte_lane) && symbol_accepted && !block_end_word;
+
+    assign start_ready = !reset && !cancel && state == IDLE && source_start_ready;
+    assign byte_valid = !reset && !abort_valid && raw_valid && !capacity_reached;
+    assign byte_last = byte_valid && state == TAIL && !insert_escape;
+    assign byte_data = insert_escape ? 8'h03 : symbol;
+    assign row_ready = state == LEASE_ROW && !abort_valid;
+    assign read_valid = !abort_valid && (state == READ_WORD || prefetch);
+    assign read_rsp_ready = state == WAIT_WORD || pop_word || abort_valid || state == ABORTED;
+    assign output_fence_ready = state == WAIT_FENCE && fence_ready;
+    assign next_word_column = last_word_column ? 0 : word_column + 1'b1;
+    assign next_sample_row = !last_word_column ? sample_row :
+                             last_sample_row ? 0 : sample_row + 1'b1;
+    assign next_plane = last_word_column && last_sample_row ? plane + 1'b1 : plane;
+
+    function automatic logic [13:0] sample_address(
+        input logic [1:0] component, input logic [3:0] row, input logic [1:0] x_word
+    );
+        return component == 0 ? 14'(int'(row) * 480 + int'(column) * 4 + int'(x_word)) :
+            14'((component == 1 ? 7680 : 9600) + int'(row) * 240 + int'(column) * 2 + int'(x_word));
+    endfunction
+
+    // The row cache holds its registered response with ready low; it acts
+    // as a one-word skid buffer while the current sample word is serialized.
+    assign read_address = state == PCM_BYTES ? sample_address(next_plane, next_sample_row, next_word_column) :
+                                              sample_address(plane, sample_row, word_column);
+
+    always_comb begin
+        case (state)
+            HEADER: symbol = prefix_byte(header_offset[4:0]);
+            MARKER: symbol = first_block ? first_byte(odd, marker_index) :
+                (marker_index == 0 ? 8'h0d : 8'h00);
+            PCM_BYTES: symbol = sample_word[7:0];
+            default: symbol = 8'h80;
+        endcase
+    end
+
+    avc_prepared_row_cache #(.TAG_BITS(TAG_BITS)) cache (
+        .clk, .reset, .start_valid(start_valid && start_ready), .start_ready(source_start_ready),
+        .start_slot, .start_tag, .fetch_req_valid, .fetch_req_ready, .fetch_slot, .fetch_row,
+        .fetch_y_lines, .fetch_valid, .fetch_ready, .fetch_word, .fetch_last, .fetch_error,
+        .row_valid, .row_ready, .row_number, .read_valid, .read_ready, .read_address,
+        .read_rsp_valid, .read_rsp_ready, .read_rsp_word,
+        .row_done_valid(state == RETURN_ROW && !abort_valid), .row_done_ready,
+        .fence_valid(output_fence_valid && state == WAIT_FENCE), .fence_good(output_fence_good),
+        .fence_ready, .cancel(cancel || (raw_valid && capacity_reached)), .abort_valid, .abort_ready,
+        .report_valid, .report_good, .report_slot, .report_tag, .report_ready
+    );
+
+    always_ff @(posedge clk) begin
+        if (reset) begin
+            state <= IDLE;
+            output_count <= 0;
+            zero_count <= 0;
+            prefetch_issued <= 0;
+            odd <= 0;
+        end else begin
+            if (accepted) begin
+                output_count <= output_count + 1'b1;
+                if (state == HEADER || byte_data != 0) zero_count <= 0;
+                else zero_count <= zero_count + 1'b1;
+            end
+            if (prefetch && read_ready) prefetch_issued <= 1;
+            if (abort_valid) begin
+                state <= ABORTED;
+                prefetch_issued <= 0;
+            end else case (state)
+                IDLE: if (start_valid && start_ready) begin
+                    header_offset <= 0;
+                    column <= 0;
+                    first_block <= 1;
+                    marker_index <= 0;
+                    output_count <= 0;
+                    zero_count <= 0;
+                    state <= HEADER;
+                end
+                HEADER: if (symbol_accepted) begin
+                    if (header_offset == 7'(PREFIX_BYTES - 1)) state <= LEASE_ROW;
+                    else header_offset <= header_offset + 1'b1;
+                end
+                LEASE_ROW: if (row_valid && row_ready) state <= MARKER;
+                MARKER: if (symbol_accepted) begin
+                    if (marker_index == (first_block ? 2'd3 : 2'd1)) begin
+                        first_block <= 0;
+                        marker_index <= 0;
+                        plane <= 0;
+                        sample_row <= 0;
+                        word_column <= 0;
+                        state <= READ_WORD;
+                    end else marker_index <= marker_index + 1'b1;
+                end
+                READ_WORD: if (read_ready) state <= WAIT_WORD;
+                WAIT_WORD: if (read_rsp_valid) begin
+                    sample_word <= read_rsp_word;
+                    byte_lane <= 0;
+                    prefetch_issued <= 0;
+                    state <= PCM_BYTES;
+                end
+                PCM_BYTES: if (symbol_accepted) begin
+                    sample_word <= {8'd0, sample_word[31:8]};
+                    byte_lane <= byte_lane + 1'b1;
+                    if (&byte_lane) begin
+                        prefetch_issued <= 0;
+                        if (pop_word && read_rsp_valid) begin
+                            sample_word <= read_rsp_word;
+                            state <= PCM_BYTES;
+                        end else if (prefetch_issued || (prefetch && read_ready)) state <= WAIT_WORD;
+                        else state <= READ_WORD;
+                        if (!last_word_column) word_column <= word_column + 1'b1;
+                        else begin
+                            word_column <= 0;
+                            sample_row <= sample_row + 1'b1;
+                            if (last_sample_row) begin
+                                sample_row <= 0;
+                                plane <= plane + 1'b1;
+                                if (plane == 2) begin
+                                    if (column == 119) state <= RETURN_ROW;
+                                    else begin
+                                        column <= column + 1'b1;
+                                        state <= MARKER;
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+                RETURN_ROW: if (row_done_ready) begin
+                    column <= 0;
+                    state <= row_number == 67 ? TAIL : LEASE_ROW;
+                end
+                TAIL: if (symbol_accepted) state <= WAIT_FENCE;
+                WAIT_FENCE: if (output_fence_valid && output_fence_ready) state <= WAIT_REPORT;
+                WAIT_REPORT, ABORTED: if (report_valid && report_ready) begin
+                    if (report_good) odd <= !odd;
+                    state <= IDLE;
+                end
+                default: state <= IDLE;
+            endcase
+        end
+    end
+endmodule

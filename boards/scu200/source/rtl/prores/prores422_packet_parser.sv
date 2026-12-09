@@ -7,7 +7,8 @@ module prores422_packet_parser #(
     parameter int unsigned MAX_HEIGHT = 2160,
     parameter int unsigned MAX_PACKET_BYTES = 8*1024*1024,
     parameter int unsigned MAX_SLICES = 8192,
-    parameter bit WIDE_INPUT = 0
+    parameter bit WIDE_INPUT = 0,
+    parameter bit ALLOW_ALIGNMENT_PADDING = 0
 ) (
     input  logic clk, reset,
     input  logic in_valid, in_last,
@@ -51,7 +52,7 @@ module prores422_packet_parser #(
         ATOM, ATOM_CHECK, FRAME, FRAME_CHECK, FRAME_MATRICES,
         PICTURE, PICTURE_GEOMETRY, PICTURE_COUNT, PICTURE_CHECK, TABLE, TABLE_CHECK, FRAME_INFO,
         SLICE_LOOKUP, SLICE_HEADER, SLICE_CHECK, SLICE_INFO, PAYLOAD,
-        DISCARD, STATUS
+        PADDING, DISCARD, STATUS
     } state_t;
 
     state_t state;
@@ -81,6 +82,10 @@ module prores422_packet_parser #(
     wire [17:0] all_planes_end = y_u_end + 18'(explicit_v_bytes);
     wire [15:0] table_entry = {size_msb, in_data};
     wire [12:0] mb_left = mb_width - slice_mb_x;
+    wire [31:0] picture_capacity = frame_bytes - 32'(frame_header_bytes) - 8;
+    wire has_padding = picture_bytes != picture_capacity;
+    wire allowed_padding = ALLOW_ALIGNMENT_PADDING && picture_bytes < picture_capacity &&
+                           picture_capacity - picture_bytes <= 3;
 
     assign frame_valid = state == FRAME_INFO;
     assign slice_valid = state == SLICE_INFO;
@@ -98,7 +103,7 @@ module prores422_packet_parser #(
     assign status_valid = state == STATUS;
     assign in_ready = state == ATOM || state == FRAME || state == FRAME_MATRICES ||
                       state == PICTURE || state == TABLE || state == SLICE_HEADER ||
-                      (state == PAYLOAD && payload_ready) || state == DISCARD;
+                      (state == PAYLOAD && payload_ready) || state == PADDING || state == DISCARD;
     wire byte_accept = in_valid && in_ready;
 
     function automatic logic [3:0] fit_slice(
@@ -237,7 +242,7 @@ module prores422_packet_parser #(
                     PICTURE_CHECK: begin
                         if (picture_header_bytes != 8 || geometric_slice_count == 0 ||
                             32'(geometric_slice_count) > MAX_SLICES ||
-                            picture_bytes != frame_bytes - 32'(frame_header_bytes) - 8 ||
+                            (has_padding && !allowed_padding) ||
                             picture_bytes < 8 + (32'(geometric_slice_count) << 1))
                             reject(BAD_PICTURE);
                         else begin
@@ -332,7 +337,7 @@ module prores422_packet_parser #(
                             remaining <= slice_v_bytes;
                         end else if (slice_index + 16'd1 == slice_count) begin
                             packet_status <= PASS;
-                            state <= STATUS;
+                            state <= has_padding ? PADDING : STATUS;
                         end else begin
                             if (slice_mb_x + 13'(slice_mb_width) == mb_width) begin
                                 slice_mb_x <= 0;
@@ -342,6 +347,12 @@ module prores422_packet_parser #(
                             slice_index <= slice_index + 1;
                             state <= SLICE_LOOKUP;
                         end
+                    end
+                    PADDING: if (byte_accept) begin
+                        if (in_data != 0)
+                            reject(BAD_LENGTH);
+                        else if (accepted_last)
+                            state <= STATUS;
                     end
                     DISCARD: if (byte_accept && in_last)
                         state <= STATUS;

@@ -11,31 +11,30 @@ module prores_word_peek (
     output logic [30:0] word_code,
     output logic [3:0] small_code
 );
+    logic [5:0] prefix;
+    logic is_exp;
+    prores_word_prefix geometry (.*);
+    prores_word_value value_stage (.*);
+endmodule
+
+module prores_word_prefix (
+    input logic [31:0] lookahead,
+    input logic [5:0] valid_bits,
+    input logic [7:0] codebook,
+    output logic word_valid, invalid_word, is_exp,
+    output logic [5:0] word_bits, prefix
+);
     logic [7:0] nibble_has_one;
     logic [7:0][1:0] nibble_prefix;
-    logic [5:0] prefix;
     wire [1:0] switch_bits = codebook[1:0];
     wire [2:0] rice_order = codebook[7:5];
     wire [2:0] exp_order = codebook[4:2];
-    wire is_exp = prefix > 6'(switch_bits);
+    assign is_exp = prefix > 6'(switch_bits);
     wire [6:0] exp_length_bias = 7'(exp_order) - 7'(switch_bits);
     wire [6:0] exp_length = {prefix, 1'b0} + exp_length_bias;
     wire [6:0] rice_length = 7'(prefix) + 7'(rice_order) + 1;
     wire [6:0] full_length = is_exp ? exp_length : rice_length;
     wire [5:0] length = 6'(full_length);
-    wire [31:0] encoded = lookahead >> (6'd32 - length);
-    wire [31:0] rice_mask = (32'd1 << rice_order) - 1;
-    wire [30:0] exp_code_bias = ((31'(switch_bits) + 1) << rice_order) - (31'd1 << exp_order);
-
-    // Adaptive tables saturate at 15. When the Exp-Golomb suffix is at
-    // least nine bits, the encoded value is at least 512 and the negative
-    // bias has magnitude at most 128. Only smaller prefixes need the sum.
-    wire [9:0] bounded_exp = {1'b0, encoded[8:0]} + 10'(exp_code_bias);
-    wire [8:0] bounded_rice = (9'(prefix) << rice_order) | 9'(encoded & rice_mask);
-    wire exp_wide = 7'(prefix) + 7'(exp_order) > 7'(switch_bits) + 7'd9;
-    assign small_code = !word_valid ? 4'd0 : is_exp ?
-        ((exp_wide || (|bounded_exp[9:4])) ? 4'd15 : bounded_exp[3:0]) :
-        ((|bounded_rice[8:4]) ? 4'd15 : bounded_rice[3:0]);
 
     // Find the first nonzero nibble and the first one within it in parallel.
     for (genvar group = 0; group < 8; group++) begin : leading_nibble
@@ -62,18 +61,40 @@ module prores_word_peek (
         word_valid = 0;
         invalid_word = 0;
         word_bits = 0;
-        word_code = 0;
         if (prefix < valid_bits) begin
             if (full_length > 31)
                 invalid_word = 1;
             else if (length <= valid_bits) begin
                 word_valid = 1;
                 word_bits = length;
-                word_code = is_exp
-                    ? 31'(encoded) + exp_code_bias
-                    : (31'(prefix) << rice_order) | 31'(encoded & rice_mask);
             end
         end else if (valid_bits >= 31)
             invalid_word = 1;
     end
+endmodule
+
+module prores_word_value (
+    input logic [31:0] lookahead,
+    input logic [7:0] codebook,
+    input logic [5:0] word_bits, prefix,
+    input logic word_valid, is_exp,
+    output logic [30:0] word_code,
+    output logic [3:0] small_code
+);
+    wire [1:0] switch_bits = codebook[1:0];
+    wire [2:0] rice_order = codebook[7:5];
+    wire [2:0] exp_order = codebook[4:2];
+    wire [31:0] encoded = lookahead >> (6'd32 - word_bits);
+    wire [31:0] rice_mask = (32'd1 << rice_order) - 1;
+    wire [30:0] exp_code_bias = ((31'(switch_bits) + 1) << rice_order) - (31'd1 << exp_order);
+
+    // Only the bounded prefixes can yield an adaptive table index below 15.
+    wire [9:0] bounded_exp = {1'b0, encoded[8:0]} + 10'(exp_code_bias);
+    wire [8:0] bounded_rice = (9'(prefix) << rice_order) | 9'(encoded & rice_mask);
+    wire exp_wide = 7'(prefix) + 7'(exp_order) > 7'(switch_bits) + 7'd9;
+    assign small_code = !word_valid ? 4'd0 : is_exp ?
+        ((exp_wide || (|bounded_exp[9:4])) ? 4'd15 : bounded_exp[3:0]) :
+        ((|bounded_rice[8:4]) ? 4'd15 : bounded_rice[3:0]);
+    assign word_code = !word_valid ? 31'd0 : is_exp ? 31'(encoded) + exp_code_bias :
+                       (31'(prefix) << rice_order) | 31'(encoded & rice_mask);
 endmodule

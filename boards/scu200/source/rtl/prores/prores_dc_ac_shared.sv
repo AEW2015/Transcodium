@@ -2,7 +2,7 @@
 
 // Byte input and raster-indexed coefficient output for the slice-plane IDCT.
 // Both coefficient readers use the same bit cursor and reservoir.
-module prores_dc_ac_shared (
+module prores_dc_ac_shared #(parameter bit RETIME_WORD_DECODER = 0) (
     input logic clk, reset,
     input logic start_valid,
     output logic start_ready,
@@ -19,7 +19,7 @@ module prores_dc_ac_shared (
     input logic status_ready,
     output logic [1:0] status
 );
-    prores_slice_entropy entropy (
+    prores_slice_entropy #(.RETIME_WORD_DECODER(RETIME_WORD_DECODER)) entropy (
         .clk, .reset, .start_valid, .log2_blocks, .start_ready,
         .in_valid, .in_last, .in_bytes(3'd1), .in_data({in_data, 24'd0}), .in_ready,
         .coeff_valid, .coeff_dc(), .coeff_ready, .coeff_block,
