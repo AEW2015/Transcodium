@@ -1,0 +1,516 @@
+{
+  "schema": "hawkeye-sony-au0-i16-map-hot-context-vcl4-v1",
+  "physical": false,
+  "native_au": 0,
+  "native_vcl": 4,
+  "gap_cycles": 3,
+  "control_receipt_sha256": "3dc31bc72e557ab2388a698bf4fab41b494a7149fc64abeb4287ecf82446ad62",
+  "control_slice_cycles": 7714605,
+  "directed_receipt_sha256": "04498b16bd7036831b496458dcd26d11a2284a0f631f8ec159018edb0282292b",
+  "original_positive_terminate": [
+    16079,
+    2252133,
+    262,
+    263,
+    1
+  ],
+  "source_sha256": {
+    "avc_cabac_residual_context.sv": "dfbef8a7649d3ac0fe3383fed706b8e41d13980360269be735a4121b53c2a1e5",
+    "avc_i_row_cross_entropy.sv": "18c8a06a1d1976c3f5f4d4b0812cc2b9d0af26e713d94c47f0565f2db191ec37",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_i_mb_type.sv": "35d8576050508c9a4a43feaf2e12c25e95786b8d6aa25c9248b6f22024912ba6",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_cabac_i16_macroblock420.sv": "e6ca06f96851f4b8314aebc344438234c44768c7585a6514986bc010e2d4bd4d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_luma_dc.sv": "b06917349fcd30d9eaa39dd21ab1323697af494aff2d1461eed8f8b8b7a4b73c",
+    "avc_cabac_i16_luma_ac.sv": "0f7030a8508d0efa2b3039779f77765c40803a7d1d8bc4b24588cc84405c80e6",
+    "avc_cabac_i16_dc_map.sv": "10f40bb6fb3b1e43df44c16b174b25f518549d205876f2beb99b38268d7dd8e3",
+    "avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
+    "avc_cabac_i16_dc_level.sv": "36ed83275b6daf46853e5b709fd5c255a29987ccc2208440b7bea0b9e25a73b9",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_i16_luma_reconstruct.sv": "9d9f5844aea2a6d341953489a653221c0dc1de5768e979d15a2a19c3924bcbe6",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_intra8_two_edges.sv": "168bd244f66623e7df424daa4a533d43ba4be3d68ef0fa8610bf67a98c145f83",
+    "avc_uhd_i_live_i8_reconstruct.sv": "ba89113d9a4b6917532ea57bb6911fc6f7f408f6dac1c8ae457e3332904f43ed",
+    "sony_native_row_pixels_tb.sv": "d4e94e18649b4a54b0a6c7ea4af47025c6430326be1ca29afe90ecf4aa62c56c",
+    "sony_native_row_pixels_tb.cpp": "70364ade964e9323d07627e54c0c1d4328c1e73d8f1299773654bca535992d19",
+    "avc_uhd_prediction_blocks.sv": "5523698326e86600d6362eb20b0f9133b79c4dd8973b3413d77dbbdba71cb0b9",
+    "avc_i_row_neighbors.sv": "02abd900cc99bb6c126e7f7d01010ee2ffa1ffd57714f7c60a67591c26560543",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_intra16_predict.sv": "9fd0639635c2e4926da3cde28167602fc8d0f2bc56517d74bc0eec3fe59986a5",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d",
+    "avc_cabac_bin_decoder_window.sv": "3837a105f321cc711ba23bbbc376e6daa100f14b7fa59f73a1a45d9851e014bc",
+    "avc_cabac_window_reservoir.sv": "1354a6752f4653f69a8b5042b8c8aa70e0658340adf2498938305bc50573202d",
+    "au0_window_monitor.sv": "bab189a04f4c9ae35e49ccef01a3408e47081d342c0b95ec3706d68f98f5fb8d",
+    "au0_level_turnover_monitor.sv": "2744dabbdcc50cc77e2cefbc91e23830d3aa9fc0d8c949fab20b6b5add63475e",
+    "au0_map_turnover_monitor.sv": "cc33960dc242f4f15ef4a21604dd1456dee418332ec8d3eadf76c9fc90b1fb0c",
+    "avc_sony_i16_map_hot_context.sv": "cfbd514ec21eb2efb1fd8486e9e65043462c83de7877476b9b80cc2e5ee63119",
+    "au0_map_hot_monitor.sv": "49db6216c65594c2189543f1bc773200722a0aff28b5434dac6a1a8c9b734fa4"
+  },
+  "savings_vs_map_turnover_cycles": 734016,
+  "remaining_cycles_to_32_hz_slot": 3074339,
+  "turnover": {
+    "residual_cycles": 6577552,
+    "requests": 2948528,
+    "decisions": 2401945,
+    "bypasses": 546583,
+    "responses": 2948528,
+    "request_response_turnovers": 1921713,
+    "same_edge_arithmetic_issues": 1780317,
+    "forwarded_current_context_updates": 444210,
+    "lookups": 1059604,
+    "blocked_requests": 0
+  },
+  "map_attribution": {
+    "dc_map_requests": 92716,
+    "ac_map_requests": 711419,
+    "dc_map_turnovers": 89533,
+    "ac_map_turnovers": 660491,
+    "same_edge_arithmetic_issues": 749966,
+    "context_lookups": 54084,
+    "response_edges_without_offer": 54111
+  },
+  "hot_context": {
+    "requests": 750024,
+    "hot_hits": 749966,
+    "lookups": 58,
+    "hot_same_edge_issues": 749966
+  },
+  "context_histogram": [
+    {
+      "index": 105,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 106,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 107,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 108,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 109,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 110,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 111,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 112,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 113,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 114,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 115,
+      "requests": 3183,
+      "hot_hits": 3182,
+      "lookups": 1,
+      "hot_same_edge_issues": 3182
+    },
+    {
+      "index": 116,
+      "requests": 3180,
+      "hot_hits": 3179,
+      "lookups": 1,
+      "hot_same_edge_issues": 3179
+    },
+    {
+      "index": 117,
+      "requests": 3175,
+      "hot_hits": 3174,
+      "lookups": 1,
+      "hot_same_edge_issues": 3174
+    },
+    {
+      "index": 118,
+      "requests": 3145,
+      "hot_hits": 3144,
+      "lookups": 1,
+      "hot_same_edge_issues": 3144
+    },
+    {
+      "index": 119,
+      "requests": 3034,
+      "hot_hits": 3033,
+      "lookups": 1,
+      "hot_same_edge_issues": 3033
+    },
+    {
+      "index": 120,
+      "requests": 50727,
+      "hot_hits": 50726,
+      "lookups": 1,
+      "hot_same_edge_issues": 50726
+    },
+    {
+      "index": 121,
+      "requests": 50381,
+      "hot_hits": 50380,
+      "lookups": 1,
+      "hot_same_edge_issues": 50380
+    },
+    {
+      "index": 122,
+      "requests": 49073,
+      "hot_hits": 49072,
+      "lookups": 1,
+      "hot_same_edge_issues": 49072
+    },
+    {
+      "index": 123,
+      "requests": 47577,
+      "hot_hits": 47576,
+      "lookups": 1,
+      "hot_same_edge_issues": 47576
+    },
+    {
+      "index": 124,
+      "requests": 43864,
+      "hot_hits": 43863,
+      "lookups": 1,
+      "hot_same_edge_issues": 43863
+    },
+    {
+      "index": 125,
+      "requests": 38056,
+      "hot_hits": 38055,
+      "lookups": 1,
+      "hot_same_edge_issues": 38055
+    },
+    {
+      "index": 126,
+      "requests": 35738,
+      "hot_hits": 35737,
+      "lookups": 1,
+      "hot_same_edge_issues": 35737
+    },
+    {
+      "index": 127,
+      "requests": 31167,
+      "hot_hits": 31166,
+      "lookups": 1,
+      "hot_same_edge_issues": 31166
+    },
+    {
+      "index": 128,
+      "requests": 25326,
+      "hot_hits": 25325,
+      "lookups": 1,
+      "hot_same_edge_issues": 25325
+    },
+    {
+      "index": 129,
+      "requests": 19206,
+      "hot_hits": 19205,
+      "lookups": 1,
+      "hot_same_edge_issues": 19205
+    },
+    {
+      "index": 130,
+      "requests": 16618,
+      "hot_hits": 16617,
+      "lookups": 1,
+      "hot_same_edge_issues": 16617
+    },
+    {
+      "index": 131,
+      "requests": 8916,
+      "hot_hits": 8915,
+      "lookups": 1,
+      "hot_same_edge_issues": 8915
+    },
+    {
+      "index": 132,
+      "requests": 3917,
+      "hot_hits": 3916,
+      "lookups": 1,
+      "hot_same_edge_issues": 3916
+    },
+    {
+      "index": 133,
+      "requests": 2040,
+      "hot_hits": 2039,
+      "lookups": 1,
+      "hot_same_edge_issues": 2039
+    },
+    {
+      "index": 166,
+      "requests": 3109,
+      "hot_hits": 3108,
+      "lookups": 1,
+      "hot_same_edge_issues": 3108
+    },
+    {
+      "index": 167,
+      "requests": 2978,
+      "hot_hits": 2977,
+      "lookups": 1,
+      "hot_same_edge_issues": 2977
+    },
+    {
+      "index": 168,
+      "requests": 2992,
+      "hot_hits": 2991,
+      "lookups": 1,
+      "hot_same_edge_issues": 2991
+    },
+    {
+      "index": 169,
+      "requests": 2851,
+      "hot_hits": 2850,
+      "lookups": 1,
+      "hot_same_edge_issues": 2850
+    },
+    {
+      "index": 170,
+      "requests": 2851,
+      "hot_hits": 2850,
+      "lookups": 1,
+      "hot_same_edge_issues": 2850
+    },
+    {
+      "index": 171,
+      "requests": 2792,
+      "hot_hits": 2791,
+      "lookups": 1,
+      "hot_same_edge_issues": 2791
+    },
+    {
+      "index": 172,
+      "requests": 2860,
+      "hot_hits": 2859,
+      "lookups": 1,
+      "hot_same_edge_issues": 2859
+    },
+    {
+      "index": 173,
+      "requests": 2697,
+      "hot_hits": 2696,
+      "lookups": 1,
+      "hot_same_edge_issues": 2696
+    },
+    {
+      "index": 174,
+      "requests": 2770,
+      "hot_hits": 2769,
+      "lookups": 1,
+      "hot_same_edge_issues": 2769
+    },
+    {
+      "index": 175,
+      "requests": 2894,
+      "hot_hits": 2893,
+      "lookups": 1,
+      "hot_same_edge_issues": 2893
+    },
+    {
+      "index": 176,
+      "requests": 2733,
+      "hot_hits": 2732,
+      "lookups": 1,
+      "hot_same_edge_issues": 2732
+    },
+    {
+      "index": 177,
+      "requests": 2586,
+      "hot_hits": 2585,
+      "lookups": 1,
+      "hot_same_edge_issues": 2585
+    },
+    {
+      "index": 178,
+      "requests": 2756,
+      "hot_hits": 2755,
+      "lookups": 1,
+      "hot_same_edge_issues": 2755
+    },
+    {
+      "index": 179,
+      "requests": 2652,
+      "hot_hits": 2651,
+      "lookups": 1,
+      "hot_same_edge_issues": 2651
+    },
+    {
+      "index": 180,
+      "requests": 2465,
+      "hot_hits": 2464,
+      "lookups": 1,
+      "hot_same_edge_issues": 2464
+    },
+    {
+      "index": 181,
+      "requests": 36545,
+      "hot_hits": 36544,
+      "lookups": 1,
+      "hot_same_edge_issues": 36544
+    },
+    {
+      "index": 182,
+      "requests": 37462,
+      "hot_hits": 37461,
+      "lookups": 1,
+      "hot_same_edge_issues": 37461
+    },
+    {
+      "index": 183,
+      "requests": 26602,
+      "hot_hits": 26601,
+      "lookups": 1,
+      "hot_same_edge_issues": 26601
+    },
+    {
+      "index": 184,
+      "requests": 31145,
+      "hot_hits": 31144,
+      "lookups": 1,
+      "hot_same_edge_issues": 31144
+    },
+    {
+      "index": 185,
+      "requests": 27438,
+      "hot_hits": 27437,
+      "lookups": 1,
+      "hot_same_edge_issues": 27437
+    },
+    {
+      "index": 186,
+      "requests": 11716,
+      "hot_hits": 11715,
+      "lookups": 1,
+      "hot_same_edge_issues": 11715
+    },
+    {
+      "index": 187,
+      "requests": 15844,
+      "hot_hits": 15843,
+      "lookups": 1,
+      "hot_same_edge_issues": 15843
+    },
+    {
+      "index": 188,
+      "requests": 14623,
+      "hot_hits": 14622,
+      "lookups": 1,
+      "hot_same_edge_issues": 14622
+    },
+    {
+      "index": 189,
+      "requests": 11129,
+      "hot_hits": 11128,
+      "lookups": 1,
+      "hot_same_edge_issues": 11128
+    },
+    {
+      "index": 190,
+      "requests": 5014,
+      "hot_hits": 5013,
+      "lookups": 1,
+      "hot_same_edge_issues": 5013
+    },
+    {
+      "index": 191,
+      "requests": 10537,
+      "hot_hits": 10536,
+      "lookups": 1,
+      "hot_same_edge_issues": 10536
+    },
+    {
+      "index": 192,
+      "requests": 5879,
+      "hot_hits": 5878,
+      "lookups": 1,
+      "hot_same_edge_issues": 5878
+    },
+    {
+      "index": 193,
+      "requests": 2078,
+      "hot_hits": 2077,
+      "lookups": 1,
+      "hot_same_edge_issues": 2077
+    },
+    {
+      "index": 194,
+      "requests": 1873,
+      "hot_hits": 1872,
+      "lookups": 1,
+      "hot_same_edge_issues": 1872
+    }
+  ],
+  "build_mem_available_before_compile_kib": 19258956,
+  "build_resources": "maxrss_kib=259112 elapsed_seconds=12.72",
+  "slice_cycles": 6980589,
+  "cycles_saved": 5438176,
+  "matching_macroblocks": 4080,
+  "stock_i420_bytes": 1566720,
+  "stock_i420_sha256": "d77ac1b557aa78324fcda75e658fbc22a39545844aaae9af8584449bf21f5bce",
+  "model_log_sha256": "df5922033e5dcf374233559489c280746a854f5f4fa72aa9882ce94932e914b3",
+  "decision_commands": 2455165,
+  "bypass_commands": 546583,
+  "terminate_commands": 7263,
+  "cabac_bits_consumed": 2252133,
+  "staged_renormalizations": 1,
+  "fused_renormalizations": 1267371,
+  "multi_bit_renormalizations": 304793,
+  "window_wait_cycles": 10,
+  "renorm_stage_cycles_including_wait_upper_bound": 11,
+  "original_serial_renormalization_cycles": 1705541,
+  "optimistic_cycles_with_one_command_per_clock": 3009012,
+  "optimistic_margin_at_one_command_per_clock": 897238
+}

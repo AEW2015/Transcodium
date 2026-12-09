@@ -1,0 +1,182 @@
+{
+  "schema": "hawkeye-sony-au0-luma8-map-turnover-vcl4-v1",
+  "physical": false,
+  "native_au": 0,
+  "native_vcl": 4,
+  "gap_cycles": 3,
+  "control_receipt_sha256": "c5614f92ca51b270bf3e50927036a8d8807dcfafbbaf168918630379ce884517",
+  "control_slice_cycles": 6980589,
+  "directed_receipt_sha256": "aef344444531a36ea71c8cd342cef33b0331bb1e048b5d222546e88da1712f62",
+  "original_positive_terminate": [
+    16079,
+    2252133,
+    262,
+    263,
+    1
+  ],
+  "source_sha256": {
+    "avc_cabac_residual_context.sv": "dfbef8a7649d3ac0fe3383fed706b8e41d13980360269be735a4121b53c2a1e5",
+    "avc_i_row_cross_entropy.sv": "18c8a06a1d1976c3f5f4d4b0812cc2b9d0af26e713d94c47f0565f2db191ec37",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_i_mb_type.sv": "35d8576050508c9a4a43feaf2e12c25e95786b8d6aa25c9248b6f22024912ba6",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_cabac_i16_macroblock420.sv": "e6ca06f96851f4b8314aebc344438234c44768c7585a6514986bc010e2d4bd4d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_luma_dc.sv": "b06917349fcd30d9eaa39dd21ab1323697af494aff2d1461eed8f8b8b7a4b73c",
+    "avc_cabac_i16_luma_ac.sv": "0f7030a8508d0efa2b3039779f77765c40803a7d1d8bc4b24588cc84405c80e6",
+    "avc_cabac_i16_dc_map.sv": "10f40bb6fb3b1e43df44c16b174b25f518549d205876f2beb99b38268d7dd8e3",
+    "avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
+    "avc_cabac_i16_dc_level.sv": "36ed83275b6daf46853e5b709fd5c255a29987ccc2208440b7bea0b9e25a73b9",
+    "avc_cabac_luma8_residual.sv": "06200ff76355bab6f02fe5e620b82f93f20951fc9a64840c52788e9bf6a64b28",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_i16_luma_reconstruct.sv": "9d9f5844aea2a6d341953489a653221c0dc1de5768e979d15a2a19c3924bcbe6",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_intra8_two_edges.sv": "168bd244f66623e7df424daa4a533d43ba4be3d68ef0fa8610bf67a98c145f83",
+    "avc_uhd_i_live_i8_reconstruct.sv": "ba89113d9a4b6917532ea57bb6911fc6f7f408f6dac1c8ae457e3332904f43ed",
+    "sony_native_row_pixels_tb.sv": "d4e94e18649b4a54b0a6c7ea4af47025c6430326be1ca29afe90ecf4aa62c56c",
+    "sony_native_row_pixels_tb.cpp": "70364ade964e9323d07627e54c0c1d4328c1e73d8f1299773654bca535992d19",
+    "avc_uhd_prediction_blocks.sv": "5523698326e86600d6362eb20b0f9133b79c4dd8973b3413d77dbbdba71cb0b9",
+    "avc_i_row_neighbors.sv": "02abd900cc99bb6c126e7f7d01010ee2ffa1ffd57714f7c60a67591c26560543",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_intra16_predict.sv": "9fd0639635c2e4926da3cde28167602fc8d0f2bc56517d74bc0eec3fe59986a5",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d",
+    "avc_cabac_bin_decoder_window.sv": "3837a105f321cc711ba23bbbc376e6daa100f14b7fa59f73a1a45d9851e014bc",
+    "avc_cabac_window_reservoir.sv": "1354a6752f4653f69a8b5042b8c8aa70e0658340adf2498938305bc50573202d",
+    "au0_window_monitor.sv": "bab189a04f4c9ae35e49ccef01a3408e47081d342c0b95ec3706d68f98f5fb8d",
+    "au0_level_turnover_monitor.sv": "2744dabbdcc50cc77e2cefbc91e23830d3aa9fc0d8c949fab20b6b5add63475e",
+    "au0_map_turnover_monitor.sv": "cc33960dc242f4f15ef4a21604dd1456dee418332ec8d3eadf76c9fc90b1fb0c",
+    "avc_sony_i16_map_hot_context.sv": "cfbd514ec21eb2efb1fd8486e9e65043462c83de7877476b9b80cc2e5ee63119",
+    "au0_map_hot_monitor.sv": "49db6216c65594c2189543f1bc773200722a0aff28b5434dac6a1a8c9b734fa4",
+    "au0_lookup_class_monitor.sv": "82e981e84c8172f4721a54dc62b4b28105ac971897cdd2b8acd5a65e79e1be47"
+  },
+  "savings_vs_i16_hot_map_cycles": 345624,
+  "remaining_cycles_to_32_hz_slot": 2728715,
+  "turnover": {
+    "residual_cycles": 6231928,
+    "requests": 2948528,
+    "decisions": 2401945,
+    "bypasses": 546583,
+    "responses": 2948528,
+    "request_response_turnovers": 2183917,
+    "same_edge_arithmetic_issues": 1880000,
+    "forwarded_current_context_updates": 460425,
+    "lookups": 976136,
+    "blocked_requests": 0
+  },
+  "residual_lookup_classes": {
+    "i16_cbf": {
+      "decision_requests": 54111,
+      "lookups": 54026,
+      "same_edge_requests": 0,
+      "same_edge_issues": 0,
+      "responses_without_replacement": 201
+    },
+    "i16_sig": {
+      "decision_requests": 470153,
+      "lookups": 29,
+      "same_edge_requests": 470153,
+      "same_edge_issues": 470124,
+      "responses_without_replacement": 736
+    },
+    "i16_last": {
+      "decision_requests": 279871,
+      "lookups": 29,
+      "same_edge_requests": 279871,
+      "same_edge_issues": 279842,
+      "responses_without_replacement": 53174
+    },
+    "luma8_sig": {
+      "decision_requests": 172928,
+      "lookups": 125258,
+      "same_edge_requests": 169340,
+      "same_edge_issues": 47670,
+      "responses_without_replacement": 3
+    },
+    "luma8_last": {
+      "decision_requests": 92864,
+      "lookups": 40851,
+      "same_edge_requests": 92864,
+      "same_edge_issues": 52013,
+      "responses_without_replacement": 3585
+    },
+    "chroma_cbf": {
+      "decision_requests": 40544,
+      "lookups": 38656,
+      "same_edge_requests": 0,
+      "same_edge_issues": 0,
+      "responses_without_replacement": 40544
+    },
+    "chroma_sig": {
+      "decision_requests": 121575,
+      "lookups": 121575,
+      "same_edge_requests": 0,
+      "same_edge_issues": 0,
+      "responses_without_replacement": 121575
+    },
+    "chroma_last": {
+      "decision_requests": 81775,
+      "lookups": 81775,
+      "same_edge_requests": 0,
+      "same_edge_issues": 0,
+      "responses_without_replacement": 81775
+    },
+    "i16_levels": {
+      "decision_requests": 598658,
+      "lookups": 320926,
+      "same_edge_requests": 316042,
+      "same_edge_issues": 231628,
+      "responses_without_replacement": 0
+    },
+    "luma8_levels": {
+      "decision_requests": 269904,
+      "lookups": 74805,
+      "same_edge_requests": 177037,
+      "same_edge_issues": 155080,
+      "responses_without_replacement": 0
+    },
+    "chroma_levels": {
+      "decision_requests": 219562,
+      "lookups": 118206,
+      "same_edge_requests": 132027,
+      "same_edge_issues": 97060,
+      "responses_without_replacement": 0
+    },
+    "other": {
+      "decision_requests": 0,
+      "lookups": 0,
+      "same_edge_requests": 0,
+      "same_edge_issues": 0,
+      "responses_without_replacement": 0
+    }
+  },
+  "bypass_responses_without_replacement": 463018,
+  "build_mem_available_before_compile_kib": 17916800,
+  "build_disk_free_before_compile_bytes": 9189240832,
+  "build_resources": "maxrss_kib=258896 elapsed_seconds=13.89",
+  "slice_cycles": 6634965,
+  "cycles_saved": 5783800,
+  "matching_macroblocks": 4080,
+  "stock_i420_bytes": 1566720,
+  "stock_i420_sha256": "d77ac1b557aa78324fcda75e658fbc22a39545844aaae9af8584449bf21f5bce",
+  "model_log_sha256": "49c0a9c1a8b0c0c464978bbe44874e3e79a0f17344a8c38d7745e474daca465f",
+  "decision_commands": 2455165,
+  "bypass_commands": 546583,
+  "terminate_commands": 7263,
+  "cabac_bits_consumed": 2252133,
+  "staged_renormalizations": 1,
+  "fused_renormalizations": 1267371,
+  "multi_bit_renormalizations": 304793,
+  "window_wait_cycles": 10,
+  "renorm_stage_cycles_including_wait_upper_bound": 11,
+  "original_serial_renormalization_cycles": 1705541,
+  "optimistic_cycles_with_one_command_per_clock": 3009012,
+  "optimistic_margin_at_one_command_per_clock": 897238
+}

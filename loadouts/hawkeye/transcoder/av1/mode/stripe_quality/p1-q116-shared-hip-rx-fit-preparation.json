@@ -1,0 +1,121 @@
+{
+  "scope": "Shared PCIe HIP receive-bank placement and direct timing audit preparation",
+  "parent_base_id": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+  "combined_base_id": "9c7b61852c66206a6673045b431e3498cdb99e7bf64ae0277b070bd1ad6907df",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "exact_parent_named_audit_sha256": "7cac4b902d91f2824d1e9d68b82d624d4c2068c237b3986b812280476a69e992",
+  "exact_parent_failing_tsv_sha256": "2013784629569142bf7f83ae3567eab95ae8e0a4a4a06657607811cc1497e8d1",
+  "exact_parent_stable_fit_qsf_sha256": "6c965e4282970b4a2dacdd1a785073fe60a83301e1cfc0a1efccff6b9d0ae715",
+  "standalone_stable_fit_qsf_sha256": "899ce5e0e7b55ae6673ac92774a001e664006b157063d003eabccc6ce4f954ae",
+  "phy_overlay_input_stable_fit_qsf_sha256": "7224d5ee04a2e3d5de9335808c8bd1b108ea2f0eced5a5d364776d85a58e5c2a",
+  "combined_stable_fit_qsf_sha256": "fa3bc83e8a68dff0a2d03e8381f5ae8f062f3be8664ad7ba9df8dd5b27919f8e",
+  "combined_preparation_sha256": {
+    "fit-project": "3859f865f5a58082c3c8e1939703c76032e12261dc2745a105013f9b5b651b04",
+    "model-project": "d91fa0c540e60c6e4eb482df643934c14e7fe1b957252fc7e97761ccaad35cef"
+  },
+  "candidate_source_overlay_sha256": {
+    "hawkeye_pcie_native_mailbox.sv": "18fd954ea0cd7e49f357524d6d1bd5cda2b5192cc36541c52a449a7bdfc69d76",
+    "hawkeye_native_dma_mailbox.sv": "5dc36360026fb6b5cc525a502a416aedc2307d15753ebad2ebb12df64ded6970",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "3f98add59cf9766674dc0523065adfff1329300b546be778bac8303732e76050",
+    "hawkeye_payload_fit.svh": "51dc9662752d26ef02b5154e55cfee77312b895b7032e4bcf7053217e1cf5fdf",
+    "hawkeye_prores_av1_fit.sv": "4a7291f730493f1dab2bb74f126c2b858963c03cbdd32414e22da0a6f305f568"
+  },
+  "directed_receive_test_sha256": "0e5fbca8af024e1acb1649b59c1c1817604b57efc8355f7518b78092c8f4c11f",
+  "previous_negative_rows": {
+    "app_data": 26,
+    "dma_data": 28,
+    "app_rx_error": 1
+  },
+  "previous_negative_data_bits": [
+    3,
+    4,
+    7,
+    8,
+    24,
+    26,
+    27,
+    28,
+    30,
+    31,
+    32,
+    33,
+    36,
+    55,
+    63,
+    64,
+    65,
+    66,
+    68,
+    70,
+    79,
+    86,
+    87,
+    88,
+    89,
+    92,
+    95,
+    96,
+    100,
+    103,
+    107,
+    150,
+    152,
+    158,
+    159,
+    186,
+    221,
+    230,
+    248
+  ],
+  "retired_raw_capture_assignments": 33,
+  "optimized_data_bits": 256,
+  "optimized_qualifier": "pcie|application|rx_error_q",
+  "audited_targets": {
+    "shared_data": 40,
+    "explicit_extra_qualifiers": 1,
+    "fixed_total": 6,
+    "unique_total": 44
+  },
+  "reused_exact_bit_sites": {
+    "pcie|shared_rx_capture.data_q[103]": {
+      "site": "FF_X17_Y20_N32",
+      "control_endpoint": "pcie|application|rx_sample[103]",
+      "control_minimum_ns": 0.559
+    },
+    "pcie|shared_rx_capture.data_q[67]": {
+      "site": "FF_X18_Y17_N29",
+      "control_endpoint": "pcie|application|rx_sample[67]",
+      "control_minimum_ns": 0.096
+    }
+  },
+  "audit_policy": [
+    "Check detailed setup and hold paths at all four corners.",
+    "Bind each shared endpoint to its matching raw HIP data bit and one physical site.",
+    "Preserve replicas in the audit evidence and fail shared-data qualification if a named endpoint has replicas.",
+    "Retain all negative related-clock paths, including generated HIP endpoints."
+  ],
+  "offline_checks": {
+    "actual_legacy_physical_captures_reproduced": 33,
+    "actual_legacy_negative_rows_reproduced": 55,
+    "portable_tcl_named_path_records": 360,
+    "portable_tcl_negative_rows_retained": 16,
+    "portable_python_cases": [
+      "four-corner exact physical data ports",
+      "legacy fixed default",
+      "wrong raw HIP data bit rejected",
+      "missing corner rejected",
+      "modified sealed target inventory rejected",
+      "non-named optimization missing rejected",
+      "retired per-consumer assignment rejected",
+      "colliding shared register site rejected",
+      "replica and generated negative row retained and qualification rejected"
+    ]
+  },
+  "script_sha256": {
+    "loadouts/hawkeye/transcoder/av1/mode/stripe_quality/stage_q116_shared_hip_rx.py": "20619bc9a72369ffab6475bfe5f89a2e0ee5614e9b357395788e87b4b8392efe",
+    "loadouts/hawkeye/tests/prores-lt-functional/audit_timing.py": "061b4e1a567d42cb1ad7a89906b16c5c056ff184cccdc7814381d1a61dd8fc42",
+    "loadouts/hawkeye/tests/prores-lt-functional/test_shared_hip_audit.py": "3330a7ad903d1917d915155f84c30d45a1b1c3f5d92f4ce787030d39312553ed",
+    "loadouts/hawkeye/quartus/prores-av1-1080p-native-readback-verify-v4/timing/audit_p1_v4_hip.tcl": "74b098ef28a9a20b797e015876b10bc1e8c8eba73daa307112c600908d4dca4b"
+  }
+}

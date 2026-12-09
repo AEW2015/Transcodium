@@ -1,0 +1,77 @@
+{
+  "scope": "isolated C8 packed PCM reader with ordered synthetic DDR replies and stalls",
+  "physical_hardware": false,
+  "base_id": "4b9d313da3d267bc7d478f5eecd112ec8b3a011ef1e5b8a0f9206945ef74898e",
+  "current_read_window": 8,
+  "reader_sha256": "1bda37e04cbd103e97b560bf77ef56152515b01e023a93eab8602431a57cf82d",
+  "testbench_sha256": "855375e678843516a2154e6356b39012ae093230ca3c534ddd0a5ee4e6238f6e",
+  "coverage": "P4_REGISTERED_AR_PASS late_last=1 failed_response=1 full_picture_after_fault=1",
+  "window_sweep": {
+    "4": [
+      {
+        "minimum_memory_response_cycles": 8,
+        "reads": 97920,
+        "samples": 3133440,
+        "cycles": 1126077,
+        "stalled_ar": 25945,
+        "stalled_samples": 53964,
+        "maximum_debt": 4,
+        "duration_ns_at_200_mhz": 5630385
+      },
+      {
+        "minimum_memory_response_cycles": 24,
+        "reads": 97920,
+        "samples": 3133440,
+        "cycles": 1507389,
+        "stalled_ar": 26757,
+        "stalled_samples": 54145,
+        "maximum_debt": 4,
+        "duration_ns_at_200_mhz": 7536945
+      }
+    ],
+    "8": [
+      {
+        "minimum_memory_response_cycles": 8,
+        "reads": 97920,
+        "samples": 3133440,
+        "cycles": 1037508,
+        "stalled_ar": 20564,
+        "stalled_samples": 53670,
+        "maximum_debt": 8,
+        "duration_ns_at_200_mhz": 5187540
+      },
+      {
+        "minimum_memory_response_cycles": 24,
+        "reads": 97920,
+        "samples": 3133440,
+        "cycles": 1224852,
+        "stalled_ar": 22137,
+        "stalled_samples": 53957,
+        "maximum_debt": 8,
+        "duration_ns_at_200_mhz": 6124260
+      }
+    ],
+    "16": [
+      {
+        "minimum_memory_response_cycles": 8,
+        "reads": 97920,
+        "samples": 3133440,
+        "cycles": 1009724,
+        "stalled_ar": 20991,
+        "stalled_samples": 54909,
+        "maximum_debt": 13,
+        "duration_ns_at_200_mhz": 5048620
+      },
+      {
+        "minimum_memory_response_cycles": 24,
+        "reads": 97920,
+        "samples": 3133440,
+        "cycles": 1106174,
+        "stalled_ar": 19958,
+        "stalled_samples": 53978,
+        "maximum_debt": 16,
+        "duration_ns_at_200_mhz": 5530870
+      }
+    ]
+  }
+}

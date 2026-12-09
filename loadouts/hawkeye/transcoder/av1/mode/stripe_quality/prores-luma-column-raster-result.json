@@ -1,0 +1,61 @@
+{
+  "scope": "UHD normalized ProRes luma coordinates and standalone transpose RTL",
+  "physical": false,
+  "adapter": {
+    "sha256": {
+      "prores_luma_column_raster.sv": "8886c80150a6367c7c88808832bd8b640a66acc1d84752a0b33a54b43ec86c18",
+      "prores_luma_column_raster_tb.cpp": "e2bc57939031b30677dbe48697e1ff1571f9bbe723f8592bb48cb655616f3781"
+    },
+    "coverage": {
+      "width": 3840,
+      "height": 2160,
+      "input_columns": 1052160,
+      "raster_pixels": 8417280,
+      "frame_markers": 1,
+      "clocks": 1705184,
+      "input_stalls": 314626,
+      "output_stalls": 642983,
+      "concurrent": 648239,
+      "reset_full": 1,
+      "bad_coordinate_rejected": 1
+    },
+    "geometry": {
+      "group_rows": 16,
+      "live_slots": 2,
+      "banks": 8,
+      "bank_bits": 64,
+      "words_per_bank": 2048,
+      "live_payload_bytes": 122880,
+      "declared_bytes": 131072
+    }
+  },
+  "original_decoder_port": {
+    "source_sha256": {
+      "prores_uhd_parser.sv": "956eedffd7956b7036976c96d7b8f680ad5cd459da09022f26cf22753f32c9a1",
+      "prores_coefficients.sv": "a41c3540051caf99eb7e5c9a4f0545e867ced67944c44a7ad1b59008d85944a4",
+      "prores_idct8_1d.sv": "ab4e50241b9c34a462a5fda52e2343643bb8ddb8201e87ba4f4cfb0fc3c7f40f",
+      "prores_idct8x8.sv": "14947500dd6e5f67a04e24cdf4ec284937d942a67e2d70cb3c40ce9e1673ef82",
+      "prores_plane_decode.sv": "fbeb2eaa3fec6d1059668258eddb14035137497abaf56ccbc39f9fbe043f0c25",
+      "prores_frame_decode_worker.sv": "4421b9e18bffc80a41d895aa1fcf83a876effca70388df990d01b3b51a0c7c79",
+      "prores_frame_decode.sv": "a8980e252560b29ab2ef9caae06101e828f701e79ce531c813cae2e94acf5504",
+      "prores_nv12.sv": "b7a8ccf2d962da9c359518273a6f99bc4ec49b43ed20dfa44f6a0135e0e8d99a",
+      "prores_half_nv12_columns.sv": "ca0b874d9482ba75c163525e14a91a2acaa1c0e968872f9278e5e18371a94ed2",
+      "prores_frame_half_nv12.sv": "d98461252bc7837c49ff04d85e0d0a0f3972aeff9051a2cae2e79aa15429c804"
+    },
+    "probe_sha256": "019cfc1e0a1576927989c8c238b6054df049b05e9590841fade34c726989a1f1",
+    "testbench_sha256": "b75af411d5fa158a8df67f35779223a1a51336abb3e9c94bfb566f602e25ce2b",
+    "original_clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+    "first_packet_sha256": "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+    "stock_picture_sha256": "779fe1210fe252b681df8c11d06a17bcd4c5d7a0a8ed7f3b1556fed267b5cd0c",
+    "coverage": {
+      "luma_columns": 1036800,
+      "normalized_luma_samples": 8294400,
+      "chroma_columns": 1036800,
+      "groups": 135,
+      "unfinished_group_peak": 1,
+      "luma_stalls": 633599,
+      "worker_mask": 15,
+      "clocks": 3341769
+    }
+  }
+}

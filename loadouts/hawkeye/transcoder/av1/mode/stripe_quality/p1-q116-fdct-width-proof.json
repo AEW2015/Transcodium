@@ -1,0 +1,1473 @@
+{
+  "schema": "q116-fdct-signed-width-proof-v1",
+  "scope": "8-bit pixel-minus-predictor square forward DCT_DCT",
+  "narrow_control_sha256": {
+    "av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+    "av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+    "av1_dct_square_core.sv": "ba6ad26d53cdfa214a7becc9f387f72446bd358fb8b7b5933705b1bada1b70c7",
+    "av1_dct_line.sv": "a57babcec5c054c61a3b2177c3eda9436f0d67d7c8cf60bd36122d9f8526d247"
+  },
+  "forward_cut_sha256": {
+    "av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+    "av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+    "av1_dct_square_core.sv": "7eb423fdb5ff5b2e81b309e049891a6ad59677512bcfea8a61ffdfdcaf3eec39",
+    "av1_dct_line.sv": "07773fdf61a774e093d9cd33984d08a8ca8da205080a967f394c8b0780dd5a10"
+  },
+  "staged_forward_line_sha256": "5896a79c547a021493873dedca12946133e9a7d4bee4042c626f7ae880fd061c",
+  "residual_input": [
+    -255,
+    255
+  ],
+  "all_modular_adds_and_rounds_proved_no_wrap": true,
+  "aggregate": {
+    "intervals": {
+      "multiplier_data": [
+        -88167,
+        88167
+      ],
+      "multiplier_weight": [
+        -8153,
+        8192
+      ],
+      "rotate_data": [
+        -63025,
+        63025
+      ],
+      "rotate_weight": [
+        -8153,
+        8153
+      ],
+      "products": [
+        -361132032,
+        361132032
+      ],
+      "product_sums": [
+        -580857856,
+        580857856
+      ],
+      "rotate_biased_sums": [
+        -361131202,
+        361135298
+      ],
+      "linear_add_sub": [
+        -63025,
+        63025
+      ],
+      "writeback": [
+        -88167,
+        88167
+      ]
+    },
+    "signed_widths": {
+      "multiplier_data": 18,
+      "multiplier_weight": 15,
+      "rotate_data": 17,
+      "rotate_weight": 14,
+      "products": 30,
+      "product_sums": 31,
+      "rotate_biased_sums": 30,
+      "linear_add_sub": 17,
+      "writeback": 18
+    }
+  },
+  "sizes": {
+    "16": {
+      "column_input": [
+        -1020,
+        1020
+      ],
+      "column_cosine_shift": 13,
+      "column_store_shift": 2,
+      "row_input": [
+        -3997,
+        3997
+      ],
+      "row_cosine_shift": 12,
+      "output": [
+        -62634,
+        62634
+      ],
+      "column_summary": {
+        "intervals": {
+          "multiplier_data": [
+            -15989,
+            15989
+          ],
+          "multiplier_weight": [
+            -8153,
+            8192
+          ],
+          "rotate_data": [
+            -11360,
+            11360
+          ],
+          "rotate_weight": [
+            -8153,
+            8153
+          ],
+          "products": [
+            -130981888,
+            130981888
+          ],
+          "product_sums": [
+            -225525760,
+            225525760
+          ],
+          "rotate_biased_sums": [
+            -130976704,
+            130984896
+          ],
+          "linear_add_sub": [
+            -11360,
+            11360
+          ],
+          "writeback": [
+            -15989,
+            15989
+          ]
+        },
+        "signed_widths": {
+          "multiplier_data": 15,
+          "multiplier_weight": 15,
+          "rotate_data": 15,
+          "rotate_weight": 14,
+          "products": 28,
+          "product_sums": 29,
+          "rotate_biased_sums": 28,
+          "linear_add_sub": 15,
+          "writeback": 15
+        }
+      },
+      "row_summary": {
+        "intervals": {
+          "multiplier_data": [
+            -62634,
+            62634
+          ],
+          "multiplier_weight": [
+            -4076,
+            4096
+          ],
+          "rotate_data": [
+            -44509,
+            44509
+          ],
+          "rotate_weight": [
+            -4076,
+            4076
+          ],
+          "products": [
+            -256548864,
+            256548864
+          ],
+          "product_sums": [
+            -441753600,
+            441753600
+          ],
+          "rotate_biased_sums": [
+            -256547828,
+            256551924
+          ],
+          "linear_add_sub": [
+            -44509,
+            44509
+          ],
+          "writeback": [
+            -62634,
+            62634
+          ]
+        },
+        "signed_widths": {
+          "multiplier_data": 17,
+          "multiplier_weight": 14,
+          "rotate_data": 17,
+          "rotate_weight": 13,
+          "products": 29,
+          "product_sums": 30,
+          "rotate_biased_sums": 29,
+          "linear_add_sub": 17,
+          "writeback": 17
+        }
+      },
+      "column_stages": [
+        {
+          "stage": 0,
+          "multiplier_data": [
+            -1020,
+            1020
+          ],
+          "multiplier_weight": [
+            8192,
+            8192
+          ],
+          "rotate_data": null,
+          "rotate_weight": null,
+          "products": [
+            -8355840,
+            8355840
+          ],
+          "product_sums": [
+            -16711680,
+            16711680
+          ],
+          "rotate_biased_sums": null,
+          "linear_add_sub": [
+            -2040,
+            2040
+          ],
+          "writeback": [
+            -2040,
+            2040
+          ]
+        },
+        {
+          "stage": 1,
+          "multiplier_data": [
+            -2040,
+            2040
+          ],
+          "multiplier_weight": [
+            -5793,
+            8192
+          ],
+          "rotate_data": [
+            -2040,
+            2040
+          ],
+          "rotate_weight": [
+            -5793,
+            5793
+          ],
+          "products": [
+            -16711680,
+            16711680
+          ],
+          "product_sums": [
+            -33423360,
+            33423360
+          ],
+          "rotate_biased_sums": [
+            -23631344,
+            23639536
+          ],
+          "linear_add_sub": [
+            -4080,
+            4080
+          ],
+          "writeback": [
+            -4080,
+            4080
+          ]
+        },
+        {
+          "stage": 2,
+          "multiplier_data": [
+            -4080,
+            4080
+          ],
+          "multiplier_weight": [
+            -5793,
+            8192
+          ],
+          "rotate_data": [
+            -4080,
+            4080
+          ],
+          "rotate_weight": [
+            -5793,
+            5793
+          ],
+          "products": [
+            -33423360,
+            33423360
+          ],
+          "product_sums": [
+            -66846720,
+            66846720
+          ],
+          "rotate_biased_sums": [
+            -47266784,
+            47274976
+          ],
+          "linear_add_sub": [
+            -8160,
+            8160
+          ],
+          "writeback": [
+            -8160,
+            8160
+          ]
+        },
+        {
+          "stage": 3,
+          "multiplier_data": [
+            -8160,
+            8160
+          ],
+          "multiplier_weight": [
+            -7568,
+            8192
+          ],
+          "rotate_data": [
+            -8160,
+            8160
+          ],
+          "rotate_weight": [
+            -7568,
+            7568
+          ],
+          "products": [
+            -66846720,
+            66846720
+          ],
+          "product_sums": [
+            -107192320,
+            107192320
+          ],
+          "rotate_biased_sums": [
+            -94537664,
+            94545856
+          ],
+          "linear_add_sub": [
+            -9850,
+            9850
+          ],
+          "writeback": [
+            -11541,
+            11541
+          ]
+        },
+        {
+          "stage": 4,
+          "multiplier_data": [
+            -11541,
+            11541
+          ],
+          "multiplier_weight": [
+            -8035,
+            8192
+          ],
+          "rotate_data": [
+            -9850,
+            9850
+          ],
+          "rotate_weight": [
+            -8035,
+            8035
+          ],
+          "products": [
+            -94543872,
+            94543872
+          ],
+          "product_sums": [
+            -189087744,
+            189087744
+          ],
+          "rotate_biased_sums": [
+            -111911604,
+            111919796
+          ],
+          "linear_add_sub": [
+            -11360,
+            11360
+          ],
+          "writeback": [
+            -13662,
+            13662
+          ]
+        },
+        {
+          "stage": 5,
+          "multiplier_data": [
+            -13662,
+            13662
+          ],
+          "multiplier_weight": [
+            -8153,
+            8192
+          ],
+          "rotate_data": [
+            -11360,
+            11360
+          ],
+          "rotate_weight": [
+            -8153,
+            8153
+          ],
+          "products": [
+            -111919104,
+            111919104
+          ],
+          "product_sums": [
+            -206462976,
+            206462976
+          ],
+          "rotate_biased_sums": [
+            -130976704,
+            130984896
+          ],
+          "linear_add_sub": null,
+          "writeback": [
+            -15989,
+            15989
+          ]
+        },
+        {
+          "stage": 6,
+          "multiplier_data": [
+            -15989,
+            15989
+          ],
+          "multiplier_weight": [
+            8192,
+            8192
+          ],
+          "rotate_data": null,
+          "rotate_weight": null,
+          "products": [
+            -130981888,
+            130981888
+          ],
+          "product_sums": [
+            -225525760,
+            225525760
+          ],
+          "rotate_biased_sums": null,
+          "linear_add_sub": null,
+          "writeback": [
+            -15989,
+            15989
+          ]
+        }
+      ],
+      "row_stages": [
+        {
+          "stage": 0,
+          "multiplier_data": [
+            -3997,
+            3997
+          ],
+          "multiplier_weight": [
+            4096,
+            4096
+          ],
+          "rotate_data": null,
+          "rotate_weight": null,
+          "products": [
+            -16371712,
+            16371712
+          ],
+          "product_sums": [
+            -32743424,
+            32743424
+          ],
+          "rotate_biased_sums": null,
+          "linear_add_sub": [
+            -7994,
+            7994
+          ],
+          "writeback": [
+            -7994,
+            7994
+          ]
+        },
+        {
+          "stage": 1,
+          "multiplier_data": [
+            -7994,
+            7994
+          ],
+          "multiplier_weight": [
+            -2896,
+            4096
+          ],
+          "rotate_data": [
+            -7994,
+            7994
+          ],
+          "rotate_weight": [
+            -2896,
+            2896
+          ],
+          "products": [
+            -32743424,
+            32743424
+          ],
+          "product_sums": [
+            -65486848,
+            65486848
+          ],
+          "rotate_biased_sums": [
+            -46299200,
+            46303296
+          ],
+          "linear_add_sub": [
+            -15988,
+            15988
+          ],
+          "writeback": [
+            -15988,
+            15988
+          ]
+        },
+        {
+          "stage": 2,
+          "multiplier_data": [
+            -15988,
+            15988
+          ],
+          "multiplier_weight": [
+            -2896,
+            4096
+          ],
+          "rotate_data": [
+            -15988,
+            15988
+          ],
+          "rotate_weight": [
+            -2896,
+            2896
+          ],
+          "products": [
+            -65486848,
+            65486848
+          ],
+          "product_sums": [
+            -130973696,
+            130973696
+          ],
+          "rotate_biased_sums": [
+            -92600448,
+            92604544
+          ],
+          "linear_add_sub": [
+            -31976,
+            31976
+          ],
+          "writeback": [
+            -31976,
+            31976
+          ]
+        },
+        {
+          "stage": 3,
+          "multiplier_data": [
+            -31976,
+            31976
+          ],
+          "multiplier_weight": [
+            -3784,
+            4096
+          ],
+          "rotate_data": [
+            -31976,
+            31976
+          ],
+          "rotate_weight": [
+            -3784,
+            3784
+          ],
+          "products": [
+            -130973696,
+            130973696
+          ],
+          "product_sums": [
+            -210018304,
+            210018304
+          ],
+          "rotate_biased_sums": [
+            -185202944,
+            185207040
+          ],
+          "linear_add_sub": [
+            -38596,
+            38596
+          ],
+          "writeback": [
+            -45216,
+            45216
+          ]
+        },
+        {
+          "stage": 4,
+          "multiplier_data": [
+            -45216,
+            45216
+          ],
+          "multiplier_weight": [
+            -4017,
+            4096
+          ],
+          "rotate_data": [
+            -38596,
+            38596
+          ],
+          "rotate_weight": [
+            -4017,
+            4017
+          ],
+          "products": [
+            -185204736,
+            185204736
+          ],
+          "product_sums": [
+            -370409472,
+            370409472
+          ],
+          "rotate_biased_sums": [
+            -219300424,
+            219304520
+          ],
+          "linear_add_sub": [
+            -44509,
+            44509
+          ],
+          "writeback": [
+            -53541,
+            53541
+          ]
+        },
+        {
+          "stage": 5,
+          "multiplier_data": [
+            -53541,
+            53541
+          ],
+          "multiplier_weight": [
+            -4076,
+            4096
+          ],
+          "rotate_data": [
+            -44509,
+            44509
+          ],
+          "rotate_weight": [
+            -4076,
+            4076
+          ],
+          "products": [
+            -219303936,
+            219303936
+          ],
+          "product_sums": [
+            -404508672,
+            404508672
+          ],
+          "rotate_biased_sums": [
+            -256547828,
+            256551924
+          ],
+          "linear_add_sub": null,
+          "writeback": [
+            -62634,
+            62634
+          ]
+        },
+        {
+          "stage": 6,
+          "multiplier_data": [
+            -62634,
+            62634
+          ],
+          "multiplier_weight": [
+            4096,
+            4096
+          ],
+          "rotate_data": null,
+          "rotate_weight": null,
+          "products": [
+            -256548864,
+            256548864
+          ],
+          "product_sums": [
+            -441753600,
+            441753600
+          ],
+          "rotate_biased_sums": null,
+          "linear_add_sub": null,
+          "writeback": [
+            -62634,
+            62634
+          ]
+        }
+      ]
+    },
+    "32": {
+      "column_input": [
+        -1020,
+        1020
+      ],
+      "column_cosine_shift": 12,
+      "column_store_shift": 4,
+      "row_input": [
+        -2371,
+        2371
+      ],
+      "row_cosine_shift": 12,
+      "output": [
+        -88167,
+        88167
+      ],
+      "column_summary": {
+        "intervals": {
+          "multiplier_data": [
+            -37933,
+            37933
+          ],
+          "multiplier_weight": [
+            -4091,
+            4096
+          ],
+          "rotate_data": [
+            -27116,
+            27116
+          ],
+          "rotate_weight": [
+            -4091,
+            4091
+          ],
+          "products": [
+            -155373568,
+            155373568
+          ],
+          "product_sums": [
+            -249896960,
+            249901056
+          ],
+          "rotate_biased_sums": [
+            -155372632,
+            155376728
+          ],
+          "linear_add_sub": [
+            -27116,
+            27116
+          ],
+          "writeback": [
+            -37933,
+            37933
+          ]
+        },
+        "signed_widths": {
+          "multiplier_data": 17,
+          "multiplier_weight": 14,
+          "rotate_data": 16,
+          "rotate_weight": 13,
+          "products": 29,
+          "product_sums": 29,
+          "rotate_biased_sums": 29,
+          "linear_add_sub": 16,
+          "writeback": 17
+        }
+      },
+      "row_summary": {
+        "intervals": {
+          "multiplier_data": [
+            -88167,
+            88167
+          ],
+          "multiplier_weight": [
+            -4091,
+            4096
+          ],
+          "rotate_data": [
+            -63025,
+            63025
+          ],
+          "rotate_weight": [
+            -4091,
+            4091
+          ],
+          "products": [
+            -361132032,
+            361132032
+          ],
+          "product_sums": [
+            -580857856,
+            580857856
+          ],
+          "rotate_biased_sums": [
+            -361131202,
+            361135298
+          ],
+          "linear_add_sub": [
+            -63025,
+            63025
+          ],
+          "writeback": [
+            -88167,
+            88167
+          ]
+        },
+        "signed_widths": {
+          "multiplier_data": 18,
+          "multiplier_weight": 14,
+          "rotate_data": 17,
+          "rotate_weight": 13,
+          "products": 30,
+          "product_sums": 31,
+          "rotate_biased_sums": 30,
+          "linear_add_sub": 17,
+          "writeback": 18
+        }
+      },
+      "column_stages": [
+        {
+          "stage": 0,
+          "multiplier_data": [
+            -1020,
+            1020
+          ],
+          "multiplier_weight": [
+            4096,
+            4096
+          ],
+          "rotate_data": null,
+          "rotate_weight": null,
+          "products": [
+            -4177920,
+            4177920
+          ],
+          "product_sums": [
+            -8355840,
+            8355840
+          ],
+          "rotate_biased_sums": null,
+          "linear_add_sub": [
+            -2040,
+            2040
+          ],
+          "writeback": [
+            -2040,
+            2040
+          ]
+        },
+        {
+          "stage": 1,
+          "multiplier_data": [
+            -2040,
+            2040
+          ],
+          "multiplier_weight": [
+            -2896,
+            4096
+          ],
+          "rotate_data": [
+            -2040,
+            2040
+          ],
+          "rotate_weight": [
+            -2896,
+            2896
+          ],
+          "products": [
+            -8355840,
+            8355840
+          ],
+          "product_sums": [
+            -16711680,
+            16711680
+          ],
+          "rotate_biased_sums": [
+            -11813632,
+            11817728
+          ],
+          "linear_add_sub": [
+            -4080,
+            4080
+          ],
+          "writeback": [
+            -4080,
+            4080
+          ]
+        },
+        {
+          "stage": 2,
+          "multiplier_data": [
+            -4080,
+            4080
+          ],
+          "multiplier_weight": [
+            -2896,
+            4096
+          ],
+          "rotate_data": [
+            -4080,
+            4080
+          ],
+          "rotate_weight": [
+            -2896,
+            2896
+          ],
+          "products": [
+            -16711680,
+            16711680
+          ],
+          "product_sums": [
+            -33423360,
+            33423360
+          ],
+          "rotate_biased_sums": [
+            -23629312,
+            23633408
+          ],
+          "linear_add_sub": [
+            -8160,
+            8160
+          ],
+          "writeback": [
+            -8160,
+            8160
+          ]
+        },
+        {
+          "stage": 3,
+          "multiplier_data": [
+            -8160,
+            8160
+          ],
+          "multiplier_weight": [
+            -3784,
+            4096
+          ],
+          "rotate_data": [
+            -8160,
+            8160
+          ],
+          "rotate_weight": [
+            -3784,
+            3784
+          ],
+          "products": [
+            -33423360,
+            33423360
+          ],
+          "product_sums": [
+            -66846720,
+            66846720
+          ],
+          "rotate_biased_sums": [
+            -47260672,
+            47264768
+          ],
+          "linear_add_sub": [
+            -16320,
+            16320
+          ],
+          "writeback": [
+            -16320,
+            16320
+          ]
+        },
+        {
+          "stage": 4,
+          "multiplier_data": [
+            -16320,
+            16320
+          ],
+          "multiplier_weight": [
+            -3784,
+            4096
+          ],
+          "rotate_data": [
+            -16320,
+            16320
+          ],
+          "rotate_weight": [
+            -3784,
+            3784
+          ],
+          "products": [
+            -66846720,
+            66846720
+          ],
+          "product_sums": [
+            -107188224,
+            107188224
+          ],
+          "rotate_biased_sums": [
+            -94523392,
+            94527488
+          ],
+          "linear_add_sub": [
+            -19699,
+            19699
+          ],
+          "writeback": [
+            -23077,
+            23078
+          ]
+        },
+        {
+          "stage": 5,
+          "multiplier_data": [
+            -23077,
+            23078
+          ],
+          "multiplier_weight": [
+            -4017,
+            4096
+          ],
+          "rotate_data": [
+            -19699,
+            19699
+          ],
+          "rotate_weight": [
+            -4017,
+            4017
+          ],
+          "products": [
+            -94523392,
+            94527488
+          ],
+          "product_sums": [
+            -189046784,
+            189054976
+          ],
+          "rotate_biased_sums": [
+            -111927670,
+            111931766
+          ],
+          "linear_add_sub": [
+            -22716,
+            22716
+          ],
+          "writeback": [
+            -27327,
+            27327
+          ]
+        },
+        {
+          "stage": 6,
+          "multiplier_data": [
+            -27327,
+            27327
+          ],
+          "multiplier_weight": [
+            -4076,
+            4096
+          ],
+          "rotate_data": [
+            -22716,
+            22716
+          ],
+          "rotate_weight": [
+            -4076,
+            4076
+          ],
+          "products": [
+            -111931392,
+            111931392
+          ],
+          "product_sums": [
+            -206454784,
+            206458880
+          ],
+          "rotate_biased_sums": [
+            -130932976,
+            130937072
+          ],
+          "linear_add_sub": [
+            -27116,
+            27116
+          ],
+          "writeback": [
+            -31967,
+            31967
+          ]
+        },
+        {
+          "stage": 7,
+          "multiplier_data": [
+            -31967,
+            31967
+          ],
+          "multiplier_weight": [
+            -4091,
+            4096
+          ],
+          "rotate_data": [
+            -27116,
+            27116
+          ],
+          "rotate_weight": [
+            -4091,
+            4091
+          ],
+          "products": [
+            -130936832,
+            130936832
+          ],
+          "product_sums": [
+            -225460224,
+            225464320
+          ],
+          "rotate_biased_sums": [
+            -155372632,
+            155376728
+          ],
+          "linear_add_sub": null,
+          "writeback": [
+            -37933,
+            37933
+          ]
+        },
+        {
+          "stage": 8,
+          "multiplier_data": [
+            -37933,
+            37933
+          ],
+          "multiplier_weight": [
+            4096,
+            4096
+          ],
+          "rotate_data": null,
+          "rotate_weight": null,
+          "products": [
+            -155373568,
+            155373568
+          ],
+          "product_sums": [
+            -249896960,
+            249901056
+          ],
+          "rotate_biased_sums": null,
+          "linear_add_sub": null,
+          "writeback": [
+            -37933,
+            37933
+          ]
+        }
+      ],
+      "row_stages": [
+        {
+          "stage": 0,
+          "multiplier_data": [
+            -2371,
+            2371
+          ],
+          "multiplier_weight": [
+            4096,
+            4096
+          ],
+          "rotate_data": null,
+          "rotate_weight": null,
+          "products": [
+            -9711616,
+            9711616
+          ],
+          "product_sums": [
+            -19423232,
+            19423232
+          ],
+          "rotate_biased_sums": null,
+          "linear_add_sub": [
+            -4742,
+            4742
+          ],
+          "writeback": [
+            -4742,
+            4742
+          ]
+        },
+        {
+          "stage": 1,
+          "multiplier_data": [
+            -4742,
+            4742
+          ],
+          "multiplier_weight": [
+            -2896,
+            4096
+          ],
+          "rotate_data": [
+            -4742,
+            4742
+          ],
+          "rotate_weight": [
+            -2896,
+            2896
+          ],
+          "products": [
+            -19423232,
+            19423232
+          ],
+          "product_sums": [
+            -38846464,
+            38846464
+          ],
+          "rotate_biased_sums": [
+            -27463616,
+            27467712
+          ],
+          "linear_add_sub": [
+            -9484,
+            9484
+          ],
+          "writeback": [
+            -9484,
+            9484
+          ]
+        },
+        {
+          "stage": 2,
+          "multiplier_data": [
+            -9484,
+            9484
+          ],
+          "multiplier_weight": [
+            -2896,
+            4096
+          ],
+          "rotate_data": [
+            -9484,
+            9484
+          ],
+          "rotate_weight": [
+            -2896,
+            2896
+          ],
+          "products": [
+            -38846464,
+            38846464
+          ],
+          "product_sums": [
+            -77692928,
+            77692928
+          ],
+          "rotate_biased_sums": [
+            -54929280,
+            54933376
+          ],
+          "linear_add_sub": [
+            -18968,
+            18968
+          ],
+          "writeback": [
+            -18968,
+            18968
+          ]
+        },
+        {
+          "stage": 3,
+          "multiplier_data": [
+            -18968,
+            18968
+          ],
+          "multiplier_weight": [
+            -3784,
+            4096
+          ],
+          "rotate_data": [
+            -18968,
+            18968
+          ],
+          "rotate_weight": [
+            -3784,
+            3784
+          ],
+          "products": [
+            -77692928,
+            77692928
+          ],
+          "product_sums": [
+            -155385856,
+            155385856
+          ],
+          "rotate_biased_sums": [
+            -109860608,
+            109864704
+          ],
+          "linear_add_sub": [
+            -37936,
+            37936
+          ],
+          "writeback": [
+            -37936,
+            37936
+          ]
+        },
+        {
+          "stage": 4,
+          "multiplier_data": [
+            -37936,
+            37936
+          ],
+          "multiplier_weight": [
+            -3784,
+            4096
+          ],
+          "rotate_data": [
+            -37936,
+            37936
+          ],
+          "rotate_weight": [
+            -3784,
+            3784
+          ],
+          "products": [
+            -155385856,
+            155385856
+          ],
+          "product_sums": [
+            -249163776,
+            249163776
+          ],
+          "rotate_biased_sums": [
+            -219723264,
+            219727360
+          ],
+          "linear_add_sub": [
+            -45790,
+            45790
+          ],
+          "writeback": [
+            -53644,
+            53644
+          ]
+        },
+        {
+          "stage": 5,
+          "multiplier_data": [
+            -53644,
+            53644
+          ],
+          "multiplier_weight": [
+            -4017,
+            4096
+          ],
+          "rotate_data": [
+            -45790,
+            45790
+          ],
+          "rotate_weight": [
+            -4017,
+            4017
+          ],
+          "products": [
+            -219725824,
+            219725824
+          ],
+          "product_sums": [
+            -439451648,
+            439451648
+          ],
+          "rotate_biased_sums": [
+            -260176732,
+            260180828
+          ],
+          "linear_add_sub": [
+            -52805,
+            52805
+          ],
+          "writeback": [
+            -63520,
+            63520
+          ]
+        },
+        {
+          "stage": 6,
+          "multiplier_data": [
+            -63520,
+            63520
+          ],
+          "multiplier_weight": [
+            -4076,
+            4096
+          ],
+          "rotate_data": [
+            -52805,
+            52805
+          ],
+          "rotate_weight": [
+            -4076,
+            4076
+          ],
+          "products": [
+            -260177920,
+            260177920
+          ],
+          "product_sums": [
+            -479903744,
+            479903744
+          ],
+          "rotate_biased_sums": [
+            -304365972,
+            304370068
+          ],
+          "linear_add_sub": [
+            -63025,
+            63025
+          ],
+          "writeback": [
+            -74309,
+            74309
+          ]
+        },
+        {
+          "stage": 7,
+          "multiplier_data": [
+            -74309,
+            74309
+          ],
+          "multiplier_weight": [
+            -4091,
+            4096
+          ],
+          "rotate_data": [
+            -63025,
+            63025
+          ],
+          "rotate_weight": [
+            -4091,
+            4091
+          ],
+          "products": [
+            -304369664,
+            304369664
+          ],
+          "product_sums": [
+            -524095488,
+            524095488
+          ],
+          "rotate_biased_sums": [
+            -361131202,
+            361135298
+          ],
+          "linear_add_sub": null,
+          "writeback": [
+            -88167,
+            88167
+          ]
+        },
+        {
+          "stage": 8,
+          "multiplier_data": [
+            -88167,
+            88167
+          ],
+          "multiplier_weight": [
+            4096,
+            4096
+          ],
+          "rotate_data": null,
+          "rotate_weight": null,
+          "products": [
+            -361132032,
+            361132032
+          ],
+          "product_sums": [
+            -580857856,
+            580857856
+          ],
+          "rotate_biased_sums": null,
+          "linear_add_sub": null,
+          "writeback": [
+            -88167,
+            88167
+          ]
+        }
+      ]
+    }
+  }
+}

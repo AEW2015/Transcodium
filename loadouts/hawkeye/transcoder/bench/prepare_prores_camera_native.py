@@ -59,7 +59,8 @@ def allocate_large_group(source):
     return prefix + separator + run
 
 
-def prepare_camera_native(fixture, board_preparation, model_receipt, output, *, seconds=SECONDS):
+def prepare_camera_native(fixture, board_preparation, model_receipt, output, *, seconds=SECONDS,
+                          full_clip_source=None, ffmpeg="ffmpeg", dec265="dec265"):
     require(not output.exists() and not output.is_symlink(), f"output already exists: {output}")
     fixture_manifest = fixture / "manifest.json"
     manifest = json.loads(fixture_manifest.read_text())
@@ -76,6 +77,11 @@ def prepare_camera_native(fixture, board_preparation, model_receipt, output, *, 
     release_count = seconds * FPS
     base_id = board["expected_base_id"]
     profile = json.loads((PROFILES / "profiles.json").read_text())[profile_name]
+    projection = {}
+    if full_clip_source is not None:
+        require(persona == 4 and seconds == 600, "the complete clip projection is specific to sustained HEVC")
+        from project_p4_camera_prefix import project_full_model
+        model, projection = project_full_model(full_clip_source, manifest, board_preparation, model_receipt, ffmpeg, dec265)
     require(model["route"] == route and model["physical_hardware"] is False and model["base_id"] == base_id and
             board.get("boot_persona_id", persona) == persona and model["frames"] == group and
             model["release_hz"] == FPS and model["fps_first_to_last"] > 30 and model["misses_50ms"] == 0 and
@@ -119,12 +125,15 @@ def prepare_camera_native(fixture, board_preparation, model_receipt, output, *, 
     with TemporaryDirectory(prefix="hawkeye-prores-native-", dir=output.parent) as temporary:
         staged = Path(temporary) / "profile"
         prepare(profile, staged)
+        model_sha = digest(model_receipt)
+        if projection:
+            require(model_sha == projection["source_model_receipt_sha256"], "the full P4 model receipt changed during projection")
         record = {
             "scope": "bounded native PCIe replay, pending timing and physical qualification",
             "persona_id": persona, "group": group, "distinct_source_pictures": distinct,
             "duration_seconds": seconds, "release_fps": FPS, "release_count": release_count,
             "base_id": base_id, "minimum_configured_read_request_bytes": board.get("minimum_configured_read_request_bytes", 128),
-            "fixture_manifest_sha256": digest(fixture_manifest), "model_receipt_sha256": digest(model_receipt),
+            "fixture_manifest_sha256": digest(fixture_manifest), "model_receipt_sha256": model_sha,
             "source_sha256": manifest["source_sha256"], "capture_sha256": capture_sha,
             "source_time_base": manifest["time_base"], "scaled_surface_model_sha256": manifest["scaled_surface_sha256"],
             "stock_decoder_i420_sha256": decoders, "firmware": f"hawkeye/{firmware_leaf}",
@@ -134,6 +143,7 @@ def prepare_camera_native(fixture, board_preparation, model_receipt, output, *, 
                         "input_bytes": row["input_bytes"], "input_sha256": row["input_sha256"],
                         "output_bytes": row["output_bytes"], "output_sha256": row["output_sha256"]}
                        for index, row in enumerate(manifest["frames"] * repeats)],
+            **projection,
         }
         native_manifest = staged / "native-fixture.json"
         native_manifest.write_text(json.dumps(record, indent=2) + "\n")
@@ -181,9 +191,13 @@ def main():
         parser.add_argument(argument, type=Path)
     parser.add_argument("--seconds", type=int, choices=(SECONDS, 600), default=SECONDS,
                         help="qualify P4 for ten minutes with a matched sixty-picture group")
+    parser.add_argument("--full-clip-source", type=Path, help="original 135-packet fixture for a completed P4 model")
+    parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument("--dec265", default="dec265")
     args = parser.parse_args()
     print(prepare_camera_native(args.camera_fixture, args.board_preparation, args.model_receipt, args.output,
-                                seconds=args.seconds))
+                                seconds=args.seconds, full_clip_source=args.full_clip_source,
+                                ffmpeg=args.ffmpeg, dec265=args.dec265))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,163 @@
+{
+  "scope": "P4 paired H2C completion and Bank A calibration 12-submission original Blackmagic smoke simulation and matching farm build",
+  "base_id": "4c281f6e250f08052cca1c746e18521bf3f3dadd2da70da183da29d1dc9c539b",
+  "control_base_id": "b5f7c2f97ad4a46f48b51b2da25a878339e503154902d431889b79a15dc5d879",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "paired_staging_sha256": "d320397a26e6573d4b0c857969f37a22614bacfadadb7354fe6eca22bd4aa4e2",
+  "paired_preparation_sha256": {
+    "fit-project": "ddbd2e7fae3806d4bf6ae8af3505c7681781545516adabd954da2cbedbeeae75",
+    "model-project": "90ef7ed9bacf68cbf8b895a8a4fb2d56b8e1304829ae6740d92fd7b6a26ebf2f"
+  },
+  "model_receipt_sha256": "5227364516536a60222d23bb4e612f4c1d0dbcc0f5a1f53323e5a285028004aa",
+  "control_model_receipt_sha256": "47496252826e832f3f4645ebdafc04aeff3540ee51519df90970ac9c0b624a98",
+  "model_replay_trace_sha256": "de6a9d7025d0b6546ff3b81e2920393591877cdf19fd3caa3d83d8946e07ed73",
+  "elaboration": {
+    "completion_observed": {
+      "name": "payload_dma__DOT__bulk_upload__DOT__upload__DOT__capture_completion",
+      "header": "Vhawkeye_pio_replay_tb___024root.h",
+      "header_sha256": "40e34fff389616a4de6285b3f3c56a8ff669cfebddaabe0d655e3ede6a49d2f4"
+    },
+    "completion_accepted": {
+      "name": "payload_dma__DOT__bulk_upload__DOT__upload__DOT__capture_low",
+      "header": "Vhawkeye_pio_replay_tb___024root.h",
+      "header_sha256": "40e34fff389616a4de6285b3f3c56a8ff669cfebddaabe0d655e3ede6a49d2f4"
+    },
+    "bank_a_admission": {
+      "name": "ddr__DOT__a_hmc_launch__DOT__calibrated_for_admission",
+      "header": "Vhawkeye_pio_replay_tb___024root.h",
+      "header_sha256": "40e34fff389616a4de6285b3f3c56a8ff669cfebddaabe0d655e3ede6a49d2f4"
+    },
+    "bank_a_spill": {
+      "name": "ddr__DOT__a_launch_spill",
+      "header": "Vhawkeye_pio_replay_tb___024root.h",
+      "header_sha256": "40e34fff389616a4de6285b3f3c56a8ff669cfebddaabe0d655e3ede6a49d2f4"
+    }
+  },
+  "matches_control": [
+    "frames",
+    "distinct_source_pictures",
+    "release_hz",
+    "capture_sha256",
+    "stock_decoder_i420_sha256",
+    "original_packet_sha256",
+    "submitted_packet_sha256",
+    "release_and_completion_times_ns",
+    "fps_first_to_last",
+    "worst_release_to_host_ns",
+    "misses_50ms",
+    "modeled_transport_counts"
+  ],
+  "model": {
+    "frames": 12,
+    "distinct_source_pictures": 6,
+    "release_hz": 32,
+    "capture_sha256": "cf6282edcc19e71fbf769102d86a8ccc3f2ec24a21e7b6912898cc8afa0db16e",
+    "stock_decoder_i420_sha256": {
+      "libde265": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d",
+      "ffmpeg": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d"
+    },
+    "original_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3",
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "release_and_completion_times_ns": [
+      [
+        1000608,
+        37874076
+      ],
+      [
+        32250608,
+        69327180
+      ],
+      [
+        63500608,
+        101220612
+      ],
+      [
+        94750608,
+        132796468
+      ],
+      [
+        126000608,
+        164240708
+      ],
+      [
+        157250608,
+        195685188
+      ],
+      [
+        188500608,
+        226987508
+      ],
+      [
+        219750608,
+        257792532
+      ],
+      [
+        251000608,
+        289277140
+      ],
+      [
+        282250608,
+        320599684
+      ],
+      [
+        313500608,
+        351912084
+      ],
+      [
+        344750608,
+        382774196
+      ]
+    ],
+    "fps_first_to_last": 31.893291309959533,
+    "worst_release_to_host_ns": 38486900,
+    "misses_50ms": 0,
+    "modeled_transport_counts": {
+      "h2c_full": 80720,
+      "h2c_split": 80720,
+      "c2h_reads": 73836,
+      "c2h_full": 73824,
+      "c2h_beats": 1181208
+    }
+  },
+  "farm_module": {
+    "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+    "base_id": "4c281f6e250f08052cca1c746e18521bf3f3dadd2da70da183da29d1dc9c539b",
+    "host_source_sha256": "148b990b56a38cb72c644393b4c2591484dd18a661901da9b7c35d729da48921",
+    "compiled_sources": {
+      "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+      "hawkeye_native_diag.c": "d6e35c52503442a4b8ddf90e6d8c2df4c98c26246e4c7f08ed01c2bf589db0a0",
+      "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+      "hawkeye_paced_two_slot.h": "f1b34e263cf7028028de4270af87af9ed7ca2913c2b0949afa17a50f9c502d9f",
+      "hawkeye_paced_two_slot_linux.h": "f665bb51cb68ce946968ee7ab0b1aceed5b4931f686d0a1d8ef74294bad1e94c",
+      "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+    },
+    "module_sha256": "4976f7966fcbd1a647f49fe324fcc8796aa1203c0a010db4dbac8c3b3d7ed236",
+    "module_build_id": "69e357866169cc5dd1099fcec6aef89fb2af380a"
+  },
+  "farm_module_receipt_sha256": "eb7d85998272f95306dae49a14b29b9f33c06ec7f64474e56fd2181408575030",
+  "host_source_sha256": "148b990b56a38cb72c644393b4c2591484dd18a661901da9b7c35d729da48921",
+  "firmware_bytes": 58463512,
+  "firmware_sha256": "49a3c56070a282cb26bcf92b9f91cdab70bd60bcb4feaef1b3ca90eb437d1335",
+  "native_fixture_sha256": "b378ebd54a9ce3eef4e7f8cce32dbaefb79acc09c51195d750ca0171d9dacfa5"
+}

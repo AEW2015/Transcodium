@@ -1,0 +1,44 @@
+{
+  "scope": "P4 BAR completion split snapshots, posted writes and TX cycle comparison",
+  "parent_base_id": "f93ca78aa1bf6a8dd782b3ceceb81dd1d6242d26dce885f5582e856554675872",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "variants": [
+    "exact routed source",
+    "split snapshots opt-in",
+    "candidate defaults"
+  ],
+  "control_sha256": {
+    "hawkeye_native_dma_mailbox.sv": "f2a35516d40c7a9da1ec182b7d7ce9cca9741caea8b40ef6f8ad10f500bdc339",
+    "hawkeye_pcie_native_mailbox.sv": "7699ffead2c0e8b98a7cde3ffc2b4971044ca52b44e7ae868ef599ea82f9d56e",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "65035d02d1c2b05e81ce65384ff9b71fd81cac29a5245e5fefae95235b6fcad8",
+    "hawkeye_payload_fit.svh": "abe04d9206b0ea52a7746c60f98076a6f03c1d9192d7e24f93fcb5fb1c2ede7c",
+    "hawkeye_prores_av1_fit.sv": "72a2291c22ea02db743e66032990477811fb1a239d56658e39a502ce658458c3"
+  },
+  "candidate_sha256": {
+    "hawkeye_native_dma_mailbox.sv": "c038a649dafc3bb53f390545ea1cc672faeecd9485846692549c449e9da995be",
+    "hawkeye_pcie_native_mailbox.sv": "86a8756c989dd1499adb496db087fc50b180e0156751a955dbdb06eb0588c35b",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "519610efdd28295893f2951a06a2a81571d8010e37d20bfa10348602c0b180d2",
+    "hawkeye_payload_fit.svh": "79bb1cf4b8819df889ec73d390158e863ad7e642645f2bc4e36df206a7791434",
+    "hawkeye_prores_av1_fit.sv": "d939563d9f3a8fbd0206947e2034776bab28bb91ce0356d4685abd3a519fd87f"
+  },
+  "testbench_sha256": "e54f393f99e7f243b6778de359d499ca8aa66b644bbdaedd0ba8d3a7cc6c94f3",
+  "sg_writer_sha256": "622c0e39ab44cadfc36f15ca90ae63bebdf54d8171f445b68c41e25d995a1e95",
+  "checks": {
+    "cycles": 1611,
+    "accepted": 518,
+    "replaced": 363,
+    "rejected": 547,
+    "stalled": 760,
+    "retired": 513,
+    "posted": 117,
+    "consecutive_writes": 47,
+    "read_after_write": 25,
+    "local_reads": 131,
+    "pio_reads": 128,
+    "h2c_reads": 131,
+    "c2h_reads": 128,
+    "malformed": 270,
+    "interrupted_pending": 5
+  }
+}

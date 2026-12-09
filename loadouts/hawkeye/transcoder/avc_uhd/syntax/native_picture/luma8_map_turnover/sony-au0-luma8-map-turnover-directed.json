@@ -1,0 +1,36 @@
+{
+  "schema": "hawkeye-sony-au0-luma8-map-turnover-directed-v1",
+  "native_slice_replayed": false,
+  "physical": false,
+  "control_slice_sha256": "c5614f92ca51b270bf3e50927036a8d8807dcfafbbaf168918630379ce884517",
+  "control_luma8_sha256": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+  "candidate_luma8_sha256": "06200ff76355bab6f02fe5e620b82f93f20951fc9a64840c52788e9bf6a64b28",
+  "level_sha256": "36ed83275b6daf46853e5b709fd5c255a29987ccc2208440b7bea0b9e25a73b9",
+  "bench_sha256": "29ce35e6c7fabc1d11a9bb57a94f93834d7563cf86f291f71259214d35021eea",
+  "source_table_sha256": {
+    "h264_cabac.c": "c9f735f1f9497c162aa1621df6234f90a6a3f978bb015c607a4585ff30188f48",
+    "cabac.c": "2071685aebb034f27df24f950526bf5de883797331327a1c8deea5d5b203ff89",
+    "mathtables.c": "bcf0b4ef2eabd71959a46e44c86c2b45b65da055dc7b79bcb9e55355f7e397ea"
+  },
+  "vectors_sha256": "6931a827c1377490b11cbd2a7cedac5416cde2aa53f01eb5e4a59843121603d5",
+  "observations": [
+    {
+      "macroblocks": 241,
+      "blocks": 586,
+      "compared_bins": 32142,
+      "map_turnovers": 25106,
+      "map_fallbacks": 0,
+      "injected_errors": 126,
+      "stalls": 0
+    },
+    {
+      "macroblocks": 241,
+      "blocks": 586,
+      "compared_bins": 32142,
+      "map_turnovers": 16677,
+      "map_fallbacks": 8429,
+      "injected_errors": 126,
+      "stalls": 3
+    }
+  ]
+}

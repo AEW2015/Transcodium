@@ -9,11 +9,10 @@ from runpy import run_path
 import shutil
 import subprocess
 
-from stage import replace
-from stage_placement import BASE, digest
-
-
 HERE = Path(__file__).resolve().parent
+replace = run_path(str(HERE / "stage.py"))["replace"]
+PLACEMENT = run_path(str(HERE / "stage_placement.py"))
+BASE, digest = PLACEMENT["BASE"], PLACEMENT["digest"]
 COMMON = HERE.parents[2] / "quartus/common-pr/tests"
 BOOK_HELPERS = run_path(str(COMMON / "v17_level_lookup.py"))
 INTERVAL = BOOK_HELPERS["interval"]
@@ -136,9 +135,7 @@ def vectors():
     yield 3, start + "0" * 40
 
 
-def compare(control, output, verilator):
-    assert_base(control, "model-project")
-    original = (control / SOURCE).read_bytes()
+def compare_source(original, output, verilator):
     updated, normal, wide = candidate(original)
     output.mkdir()
     rtl = output / Path(SOURCE).name
@@ -162,11 +159,16 @@ def compare(control, output, verilator):
     observed = re.search(r"^LEVEL_PREFIX_HANDSHAKE_PASS (.+)$", run.stdout, re.M)
     if not observed:
         raise ValueError("the P1 RUN handshake and malformed-code comparison did not finish")
+    return {"source_sha256": digest(original), "candidate_sha256": digest(updated),
+            "normal_codewords": normal, "wide_codewords": wide, "testbench_sha256": digest(BENCH.read_bytes()),
+            "vectors_sha256": digest(stream.read_bytes()), "observed": observed.group(1)}
+
+
+def compare(control, output, verilator):
+    assert_base(control, "model-project")
+    observed = compare_source((control / SOURCE).read_bytes(), output, verilator)
     proof = {"scope": "native P1 ProRes RUN table, exhaustive classification and exact streamed differential",
-             "base_id": BASE, "physical_hardware": False, "source_sha256": digest(original),
-             "candidate_sha256": digest(updated), "normal_codewords": normal, "wide_codewords": wide,
-             "testbench_sha256": digest(BENCH.read_bytes()), "vectors_sha256": digest(stream.read_bytes()),
-             "observed": observed.group(1)}
+             "base_id": BASE, "physical_hardware": False, **observed}
     (output / "result.json").write_text(json.dumps(proof, indent=2) + "\n")
     if RECEIPT.exists() and json.loads(RECEIPT.read_text()) != proof:
         raise ValueError("the P1 RUN comparison differs from the checked receipt")

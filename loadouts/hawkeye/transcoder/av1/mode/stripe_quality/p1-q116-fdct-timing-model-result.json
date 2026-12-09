@@ -1,0 +1,151 @@
+{
+  "scope": "Exact opt-in q116 four-register forward timing variant on the narrow inverse DCT profile",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "source_parent": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+  "base_id": "10e5d2de12ab9346c7611fec82e28de4c9623cb3fd5b9707facd426fcb2adcf1",
+  "profile_sha256": "c5ae0d3848a034dcb1a6198f93126cc4f84de7ebf652cb46b86eeb4a7d605a3b",
+  "preparation_sha256": {
+    "fit-project": "6e9c7ee100553279f5b1976366db2526301a662b2510f599fd794d77f8458718",
+    "model-project": "19e7b608100af7f4948bf4c2496a9881aa39c0eb051742c9cfc60323afe2a14e"
+  },
+  "inverse_line_preserved_prefix_sha256": "a57babcec5c054c61a3b2177c3eda9436f0d67d7c8cf60bd36122d9f8526d247",
+  "forward_rtl_sha256": "5896a79c547a021493873dedca12946133e9a7d4bee4042c626f7ae880fd061c",
+  "stage_recipe_sha256": "7339767af966334b138087d410948e09db3fcec46ec9e6a1b52ab7fc0bc8afbe",
+  "directed_test_sha256": "744bc0e63f7cc701ecba9a8f2ca07bc15b1988ce2fa6362ec148c2d5bde130ef",
+  "directed": {
+    "scope": "Four-register forward DCT timing cut on the exact narrow q116 sources",
+    "physical_hardware": false,
+    "routed_timing": false,
+    "control_sources_sha256": {
+      "codec-rtl/p1-stripe/av1_dct_line.sv": "a57babcec5c054c61a3b2177c3eda9436f0d67d7c8cf60bd36122d9f8526d247",
+      "codec-rtl/p1-stripe/av1_dct_square_core.sv": "ba6ad26d53cdfa214a7becc9f387f72446bd358fb8b7b5933705b1bada1b70c7"
+    },
+    "candidate_sources_sha256": {
+      "codec-rtl/p1-stripe/av1_dct_line.sv": "07773fdf61a774e093d9cd33984d08a8ca8da205080a967f394c8b0780dd5a10",
+      "codec-rtl/p1-stripe/av1_dct_square_core.sv": "7eb423fdb5ff5b2e81b309e049891a6ad59677512bcfea8a61ffdfdcaf3eec39"
+    },
+    "line_testbench_sha256": "1f2c20bbbb124a2bc914460a7bbeb95fc02b75a62ddcfb0ae7261be73c9e0bac",
+    "libaom_sha256": "c806350e2853423ed0e0b9c4ae3da752d14346c77a33f1a1346e01d171764e67",
+    "results": {
+      "16": {
+        "tagged_forward_stages": {
+          "size": 16,
+          "groups": 160,
+          "compared_stages": 4480,
+          "compared_lanes": 71680,
+          "stalled_outputs": 1279
+        },
+        "libaom_forward_square": {
+          "control": {
+            "size": 16,
+            "blocks": 260,
+            "coefficients": 66560,
+            "peak_no_stall_cycles": 464,
+            "input_stalls": 2073,
+            "output_stalls": 4112
+          },
+          "candidate": {
+            "size": 16,
+            "blocks": 260,
+            "coefficients": 66560,
+            "peak_no_stall_cycles": 464,
+            "input_stalls": 2073,
+            "output_stalls": 4112
+          }
+        },
+        "libaom_unchanged_inverse_square": {
+          "idct_size": 16,
+          "blocks": 256,
+          "checked_pixels": 65536,
+          "peak_no_stall_cycles": 456,
+          "output_stalls": 4076
+        }
+      },
+      "32": {
+        "tagged_forward_stages": {
+          "size": 32,
+          "groups": 160,
+          "compared_stages": 5760,
+          "compared_lanes": 184320,
+          "stalled_outputs": 1279
+        },
+        "libaom_forward_square": {
+          "control": {
+            "size": 32,
+            "blocks": 260,
+            "coefficients": 266240,
+            "peak_no_stall_cycles": 1312,
+            "input_stalls": 8326,
+            "output_stalls": 16778
+          },
+          "candidate": {
+            "size": 32,
+            "blocks": 260,
+            "coefficients": 266240,
+            "peak_no_stall_cycles": 1312,
+            "input_stalls": 8326,
+            "output_stalls": 16778
+          }
+        },
+        "libaom_unchanged_inverse_square": {
+          "idct_size": 32,
+          "blocks": 256,
+          "checked_pixels": 262144,
+          "peak_no_stall_cycles": 1296,
+          "output_stalls": 16357
+        }
+      }
+    }
+  },
+  "mixer_test_sha256": "528c45d176d1920993f92d09d36dd9e2d1acdeebbcecc706e7da92d3f94f1f67",
+  "narrow_baseline_mixer_sha256": "95d609a659c7fb8a165b5441ce2da1842ff9c1295867ca394a8b25c6ae636293",
+  "hard_mixer": {
+    "scope": "q116 exact mixer packet timing comparison at original input phase",
+    "physical_hardware": false,
+    "candidate_base_id": "10e5d2de12ab9346c7611fec82e28de4c9623cb3fd5b9707facd426fcb2adcf1",
+    "reference_receipt_sha256": "57d5e32f10e531956e6afa93bb8409371e0fcc4ec9f6277ab16e71d8777e7560",
+    "frames": 4,
+    "harness_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "capture_sha256": "c8c56f8a075b7362c1d34ceb56f1ea707df68537a8c0fc80230ab037a3b5a4ca",
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "maximum_release_cycles": 3884878,
+    "cycles_inside_32_hz": 21372,
+    "modeled_worst_fps": 32.176042593872964,
+    "peak_tile_bytes": 58990,
+    "packets": [
+      {
+        "picture": 0,
+        "bytes": 83708,
+        "control_cycles": 3887313,
+        "candidate_cycles": 3877845,
+        "delta_cycles": -9468
+      },
+      {
+        "picture": 1,
+        "bytes": 84075,
+        "control_cycles": 3893672,
+        "candidate_cycles": 3884205,
+        "delta_cycles": -9467
+      },
+      {
+        "picture": 2,
+        "bytes": 84165,
+        "control_cycles": 3894086,
+        "candidate_cycles": 3884625,
+        "delta_cycles": -9461
+      },
+      {
+        "picture": 3,
+        "bytes": 84153,
+        "control_cycles": 3894339,
+        "candidate_cycles": 3884878,
+        "delta_cycles": -9461
+      }
+    ]
+  },
+  "same_four_mixer_cycles_and_bytes_as_narrow_baseline": true
+}

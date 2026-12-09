@@ -1,0 +1,113 @@
+{
+  "scope": "Filtered mixer Q8 luma and box chroma through the exact a43436 q116 standalone encoder RTL",
+  "physical_hardware": false,
+  "base_id": "a43436fe93f7a2495dd28f3c653ceb51fb749eb6b28c62fd24ec472b8e86da93",
+  "frames": 300,
+  "fps": "30000/1001",
+  "duration_seconds": 10.01,
+  "compiled_rtl_model_sha256": "29a150cfb47846054cc43d6f7f8ca3d28399e8c5655e45feebfbae06cec6fae9",
+  "four_picture_model_receipt_sha256": "60e1a197ab625cf1cb8286a4d6d2b1f65eb169f15ba5665bfc38cdd5829c8c3a",
+  "source_sha256": "cb2422946ceda9fbf67c841489a87b7e417a909cca5a3136c30d03a134ed8eb9",
+  "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "scaler_receipt_sha256": "9cfab53e738d9a8699c6239c9c610c08bcf1982161bd2cc02e46d2d034d76c2e",
+  "filtered_input_sha256": {
+    "nv12": "bdf235bcdc513e9a78b7134b494dafa45785be590e789d8a27952d95df57c924",
+    "luma": "685e7b8abbfe04b8b14657c53b643ae20f94f545cb7f5c75612dfd442591cb3e",
+    "chroma": "e5bbc59b5a279a748aeb1696864b3c70f5646ad75b49a3403c29b447bac7018e"
+  },
+  "baseline_box_receipt_sha256": "9270e907601b849d5c84bc8c12ceb48556042167977a4a66d3c786e4616dcec0",
+  "baseline_box_scope": "Previous complete 300-picture q116 box capture with the same independent Lanczos reference",
+  "baseline_box_capture_sha256": "76651890dc0fb8e7eb89101c840cdb63114ca2bf4615f9972a66b742b0c385d1",
+  "baseline_end_to_end_vmaf": {
+    "minimum": 88.041239,
+    "p05": 88.17847,
+    "mean": 88.70910352666667
+  },
+  "reference_graph": "scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt470bg:out_color_matrix=bt470bg,format=yuv420p",
+  "vmaf_model": "vmaf_v0.6.1",
+  "canonical_i420_comparison": {
+    "frames_per_capture": 4,
+    "results": {
+      "box": {
+        "decoded_i420_sha256": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+        "decoded_color": {
+          "range": "tv",
+          "matrix": "unknown",
+          "primaries": "unknown",
+          "transfer": "unknown"
+        },
+        "vmaf_mean": 88.40942525,
+        "identical_per_frame_vmaf_psnr_ssim": true
+      },
+      "q8": {
+        "decoded_i420_sha256": "4baddd91af7f912a40dd240f443c0f98d18b769de8377a2b391f864bae38e34e",
+        "decoded_color": {
+          "range": "tv",
+          "matrix": "unknown",
+          "primaries": "unknown",
+          "transfer": "unknown"
+        },
+        "vmaf_mean": 90.00214575,
+        "identical_per_frame_vmaf_psnr_ssim": true
+      }
+    },
+    "lanczos_reference_i420_sha256": "f8ddac5ae29950651a74cf3dc006675f4c9da424ee3355faa74209d5ca405719"
+  },
+  "libvmaf_version": "86da14d",
+  "p05_method": "nearest rank on ascending frame scores, using 1-based ranks",
+  "filtered_end_to_end_vmaf": {
+    "minimum": 88.756286,
+    "p05": 88.83752,
+    "mean": 89.44906848
+  },
+  "filtered_minus_box_vmaf": {
+    "minimum": 0.7150469999999984,
+    "p05": 0.6590499999999935,
+    "mean": 0.7399649533333275
+  },
+  "passes_mean_and_p05_floors": false,
+  "filtered_capture_sha256": "b9cb70d1c3235170e57ce65758c04e17e5e1c0cddc32e097660c9ce7be5b54e9",
+  "stock_decoder_i420_sha256": {
+    "libaom-av1": "f653267be850d54863011aefcf548d561cd949b08223b1b03e4ae47131832c15",
+    "libdav1d": "f653267be850d54863011aefcf548d561cd949b08223b1b03e4ae47131832c15"
+  },
+  "filtered_elementary_bytes": 24882234,
+  "box_elementary_bytes": 24989851,
+  "filtered_elementary_mbps": 19.8859012987013,
+  "filter_output_peak_packet_bytes": 84074,
+  "peak_tile_bytes": 58793,
+  "maximum_release_cycles": 3875498,
+  "cycles_inside_32_hz": 30752,
+  "modeled_worst_encoder_fps_at_125_mhz": 32.25391936726583,
+  "encoder_peak_rss_kib": 9064,
+  "encoder_resources_sha256": "b63e7e4a5a9058ea77bd75eeb745e1952dc0e724659813e793ee56283c97f7ce",
+  "packet_trace_sha256": "930830fc9c28c310c2f31ffb62a28367b50e40914add13d8ac451ae0588dbaa0",
+  "vmaf_log_sha256": "a8366d3b60ed26d4fd6f4dec282661df89a7c028339b3ac3da9d80400875cc52",
+  "end_to_end_psnr_db_yuv": {
+    "Y": 35.83195530999405,
+    "U": 47.46919783019158,
+    "V": 42.76343931968418
+  },
+  "end_to_end_ssim": {
+    "Y": {
+      "minimum": 0.959977,
+      "p05": 0.960254,
+      "mean": 0.9610009266666667
+    },
+    "U": {
+      "minimum": 0.987604,
+      "p05": 0.987798,
+      "mean": 0.9885890433333333
+    },
+    "V": {
+      "minimum": 0.985366,
+      "p05": 0.985486,
+      "mean": 0.9860954133333333
+    },
+    "All": {
+      "minimum": 0.969092,
+      "p05": 0.969298,
+      "mean": 0.9697813433333333
+    }
+  }
+}

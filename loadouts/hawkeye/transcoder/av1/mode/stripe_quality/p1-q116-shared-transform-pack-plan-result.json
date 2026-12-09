@@ -1,0 +1,208 @@
+{
+  "scope": "Quartus q116 transform DSP register packing inventory",
+  "base_id": "bfeef5f38c34c5ba727eab4b3a8a356a18f209726496a89308689ef9e3326892",
+  "preparation_sha256": "213c521831cd6abed7c67a1005b3188bf5ff0f6dd8e231c9f288a8f490cb4f77",
+  "stage": "planning",
+  "profile_sha256": "7015a8946bdd0d38422296cfb0fdcbedecac1d8e98f17a7811b02992c9f03f6f",
+  "planner_report_sha256": "5e4f6284733a8d7662411b3381f6b43cb5cef9e67699b68762897a8ebafb90dc",
+  "timequest_register_aliases_resolved": false,
+  "routed_arcs_verified": false,
+  "physical_hardware": false,
+  "packing_by_transform_and_tile": [
+    {
+      "transform": "forward",
+      "scope": "tile0-luma",
+      "lanes": 32,
+      "packed_modes": {
+        "Sum of two 18x18": 32
+      },
+      "logical_result_sum_bit_slices": {
+        "[11..31]": 32
+      },
+      "packed_input_fields_naming_operands": {
+        "AX/CoefSelA": 20,
+        "AY/ScanIn": 15,
+        "AZ": 0,
+        "BX/CoefSelB": 18,
+        "BY/ScanIn": 0,
+        "BZ": 0
+      },
+      "example_lane": 16,
+      "example_macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_80~DATAOUTA0",
+      "example_logical_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[16].result_sum[11..31]"
+    },
+    {
+      "transform": "forward",
+      "scope": "tile0-chroma",
+      "lanes": 16,
+      "packed_modes": {
+        "Sum of two 18x18": 16
+      },
+      "logical_result_sum_bit_slices": {
+        "[11..32]": 16
+      },
+      "packed_input_fields_naming_operands": {
+        "AX/CoefSelA": 16,
+        "AY/ScanIn": 13,
+        "AZ": 0,
+        "BX/CoefSelB": 16,
+        "BY/ScanIn": 0,
+        "BZ": 0
+      },
+      "example_lane": 8,
+      "example_macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_40~DATAOUTA0",
+      "example_logical_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[8].result_sum[11..32]"
+    },
+    {
+      "transform": "forward",
+      "scope": "tile1-luma",
+      "lanes": 32,
+      "packed_modes": {
+        "Sum of two 18x18": 32
+      },
+      "logical_result_sum_bit_slices": {
+        "[11..31]": 32
+      },
+      "packed_input_fields_naming_operands": {
+        "AX/CoefSelA": 20,
+        "AY/ScanIn": 15,
+        "AZ": 0,
+        "BX/CoefSelB": 18,
+        "BY/ScanIn": 0,
+        "BZ": 0
+      },
+      "example_lane": 16,
+      "example_macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_80~DATAOUTA0",
+      "example_logical_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[16].result_sum[11..31]"
+    },
+    {
+      "transform": "forward",
+      "scope": "tile1-chroma",
+      "lanes": 16,
+      "packed_modes": {
+        "Sum of two 18x18": 16
+      },
+      "logical_result_sum_bit_slices": {
+        "[11..32]": 16
+      },
+      "packed_input_fields_naming_operands": {
+        "AX/CoefSelA": 16,
+        "AY/ScanIn": 13,
+        "AZ": 0,
+        "BX/CoefSelB": 16,
+        "BY/ScanIn": 0,
+        "BZ": 0
+      },
+      "example_lane": 8,
+      "example_macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_40~DATAOUTA0",
+      "example_logical_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[8].result_sum[11..32]"
+    },
+    {
+      "transform": "inverse",
+      "scope": "tile0-luma",
+      "lanes": 32,
+      "packed_modes": {
+        "Sum of two 18x18": 32
+      },
+      "logical_result_sum_bit_slices": {
+        "[11..31]": 32
+      },
+      "packed_input_fields_naming_operands": {
+        "AX/CoefSelA": 30,
+        "AY/ScanIn": 20,
+        "AZ": 0,
+        "BX/CoefSelB": 31,
+        "BY/ScanIn": 0,
+        "BZ": 0
+      },
+      "example_lane": 16,
+      "example_macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_64~DATAOUTA0",
+      "example_logical_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[16].result_sum[11..31]"
+    },
+    {
+      "transform": "inverse",
+      "scope": "tile0-chroma",
+      "lanes": 16,
+      "packed_modes": {
+        "Sum of two 18x18": 16
+      },
+      "logical_result_sum_bit_slices": {
+        "[11..31]": 16
+      },
+      "packed_input_fields_naming_operands": {
+        "AX/CoefSelA": 3,
+        "AY/ScanIn": 15,
+        "AZ": 0,
+        "BX/CoefSelB": 1,
+        "BY/ScanIn": 0,
+        "BZ": 0
+      },
+      "example_lane": 8,
+      "example_macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_32~DATAOUTA0",
+      "example_logical_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[8].result_sum[11..31]"
+    },
+    {
+      "transform": "inverse",
+      "scope": "tile1-luma",
+      "lanes": 32,
+      "packed_modes": {
+        "Sum of two 18x18": 32
+      },
+      "logical_result_sum_bit_slices": {
+        "[11..31]": 32
+      },
+      "packed_input_fields_naming_operands": {
+        "AX/CoefSelA": 30,
+        "AY/ScanIn": 20,
+        "AZ": 0,
+        "BX/CoefSelB": 31,
+        "BY/ScanIn": 0,
+        "BZ": 0
+      },
+      "example_lane": 16,
+      "example_macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_64~DATAOUTA0",
+      "example_logical_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[16].result_sum[11..31]"
+    },
+    {
+      "transform": "inverse",
+      "scope": "tile1-chroma",
+      "lanes": 16,
+      "packed_modes": {
+        "Sum of two 18x18": 16
+      },
+      "logical_result_sum_bit_slices": {
+        "[11..31]": 16
+      },
+      "packed_input_fields_naming_operands": {
+        "AX/CoefSelA": 3,
+        "AY/ScanIn": 15,
+        "AZ": 0,
+        "BX/CoefSelB": 1,
+        "BY/ScanIn": 0,
+        "BZ": 0
+      },
+      "example_lane": 8,
+      "example_macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_32~DATAOUTA0",
+      "example_logical_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[8].result_sum[11..31]"
+    }
+  ],
+  "full_plan_inventory_sha256": "a9cd37a1b516d866381d6c587ba10086ab95e303e568d13c7ffa0b9467121c5f",
+  "separate_scope_map_sha256": {
+    "forward": "f7c6acacd531d338ffe211d27b87e3669b8e4a4d2617c278bc0aca71a67065dc",
+    "inverse": "076951d4b729c23553e5537f1d9b9d86ad5a42503834e3dfef0fcff7f8bde141"
+  },
+  "logical_input_arc_and_physical_sum_affinity_verified": false,
+  "audit_fixture": {
+    "synthetic_only": true,
+    "forward_probe_lanes": 96,
+    "inverse_probe_lanes": 96,
+    "inverse_named_checks": 80,
+    "missing_arc_or_alias_rejected": true,
+    "cross_direction_inventory_rejected": true,
+    "planning_only_tsv_rejected_as_routed_input": true
+  },
+  "active_signoff_snapshot_unmodified": {
+    "forward": "c90cf5bca7f0f37b5ec1abcad829ad13fc7065014f9ba8722ce0477c98c952fb",
+    "inverse": "92cd63e3a47684f3a731192dc9087830cce6f59b595e66fba2764862b4d446cf"
+  }
+}

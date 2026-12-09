@@ -268,3 +268,192 @@ paths or corners fail the audit. Use the whole-design audit for admission.
 ```sh
 quartus_sta -t "$p4/audit_c8_release.tcl" hawkeye_prores_av1_fit "$C8_RELEASE_TIMING"
 ```
+
+The exact C8 fit passed all six original named groups and all six new ACK groups at four corners. Global setup still missed by 0.253 ns from the PCIe HIP to `link_up_sync`, by 0.087 ns from the Bank A reset anchor to the native command queue head, and by 0.054 ns from the ProRes entropy reservoir to the RUN table. The fit used 71,921 ALMs, 219 M20Ks and 128 DSPs. The full 135-picture board-top model matched the C7 packet hash and both decoder hashes, preserved the source PTS and DTS, and delivered 31.987 modeled fps with 41.055 ms worst release-to-host. Mean VMAF was 98.802 and p05 was 98.129. Hardware admission remains open. [Routed C8 audit](c8-routed-audit.json) [Full C8 replay](c8-fullclip-native-replay.json)
+
+## PCM readout comparison with SCU200
+
+SCU200 `a6af712` overlaps the next 32-bit BRAM word request with PCM byte output and sweeps DDR result-read sizes independently of write bursts. The HawkEye C8 source already uses an outstanding read window ahead of PCM input. Its paired reader fetches 24 lines before emitting each pair and can have eight accepted row reads queued. The native C2H path gathers one burst of up to eight 32-byte beats across the clock bridge before it posts the result. The full C8 replay issued 1,661,175 of these DDR read requests over 135 pictures. [SCU200 PCM design and measurements](https://github.com/AEW2015/Transcodium/blob/a6af712014a671fffd49f00c1b8b8ab4688f54fa/docs/scu200-hardware-demo-plan.md#L67-L114)
+
+The full C8 board-top model spent a median 6.066 ms from H2C start to upload fence, 26.741 ms from codec submission to output fence, and 6.524 ms from output fence to host acknowledgment. Summed per-stage service times give 274.737 MB/s H2C and 482.910 MB/s payload delivery, with modeled PCIe and DDR. The isolated read sweep submits the first exact 3,149,860-byte HEVC packet using the C8 C2H engine and its asynchronous bridge at 250 MHz PCIe and 200 MHz DDR clocks. The codec and packet write stages are outside that measurement. [C8 phase timing and download sweep](c8-c2h-width-model.json)
+
+| Result burst | DDR reads per packet | Drain with 8-cycle memory response | Drain with 24-cycle memory response |
+| ---: | ---: | ---: | ---: |
+| 4 beats | 24,609 | 3.568 ms, 882.7 MB/s | 5.537 ms, 568.9 MB/s |
+| 8 beats | 12,305 | 2.461 ms, 1,280.0 MB/s | 3.445 ms, 914.2 MB/s |
+| 16 beats | 6,153 | 1.846 ms, 1,706.6 MB/s | 2.338 ms, 1,347.3 MB/s |
+
+Every isolated variant returned 98,434 beats and every payload byte. The test checked both 4 KiB address boundaries, short tails, posted-byte masks, TX backpressure, the result fence and terminal marker, ACK retirement, malformed RLAST and link-owner loss. The 16-beat candidate keeps the same external writes and one outstanding burst.
+
+The joined board-top replay submitted six original UHD ProRes LT packets twice and matched every HEVC access unit and both stock decoder hashes. Increasing the result burst to sixteen beats reduced DDR reads from 147,660 to 73,836, with 1,181,208 beats transferred in both cases. Median result fence to host acknowledgment fell from 6.523 ms to 4.285 ms, or 483.1 to 737.3 MB/s. Worst release-to-host fell from 40.179 ms to 37.996 ms, with zero 50 ms misses in both runs. These measurements use modeled PCIe and DDR. [Joined width comparison](c8-c2h-16-joined-replay.json)
+
+The separate packed-reader sweep matched all 97,920 row reads and 3,133,440 coded samples, including malformed RLAST, failed RRESP, and recovery. Increasing eight to sixteen outstanding rows saved 0.139 ms at the 8-cycle response and 0.593 ms at the 24-cycle response. Maximum read debt grew from eight to thirteen and sixteen respectively. Retain the existing eight-row window until a shared-memory test shows a benefit from spending those extra arbiter credits. [Packed PCM window sweep](c8-pcm-row-window-model.json)
+
+```sh
+python3 "$p4/test_c2h_burst_width.py" compare "$C8/model-project" "$FULL_P4_FIXTURE" \
+  "$FULL_C8_MODEL" "$C2H_SWEEP" --verilator "$VERILATOR"
+python3 "$p4/test_c2h_burst_width.py" stage "$C8" "$C2H_SWEEP/result.json" "$C8_C2H_16"
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$CONTROL" "$C8_C2H_16/model-project" \
+  "$SEALED_BLACKMAGIC_SIX" "$SEALED_BLACKMAGIC_SIX" "$C8_C2H_16_JOINED" \
+  --jobs 1 --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+python3 "$p4/test_c2h_burst_width.py" compare-joined "$C8_JOINED" "$C8_C2H_16_JOINED" "$JOINED_WIDTH_RECEIPT"
+python3 "$p4/test_pcm_read_window.py" "$C8/model-project" "$PCM_WINDOW_SWEEP" --verilator "$VERILATOR"
+```
+
+## Bank A native command data capture
+
+The C8 Bank A setup miss goes through `a_memory_ready` and the push enable into the 321-bit native command head. The separate timing candidate samples the data for a free parity bank locally, with the original push and pop conditions controlling occupancy, ordering and visibility. Its directed test preserved every valid transfer and ready/valid edge over 4,077 cycles. It checked 1,528 retired commands, 582 simultaneous pushes and pops, upstream and downstream stalls, and 23 nonempty resets. It retains the eight-beat result path. After fitting, check the Bank A command-bank write enables and the new output data mux separately. [Cycle-exact native command comparison](c8-native-command-capture-directed.json)
+
+```sh
+python3 "$p4/stage_native_command_capture.py" compare "$C8/model-project" "$COMMAND_CAPTURE" --verilator "$VERILATOR"
+python3 "$p4/stage_native_command_capture.py" stage "$C8" "$COMMAND_CAPTURE/result.json" "$C8_COMMAND_CAPTURE"
+```
+
+## ProRes RUN book timing
+
+The C8 worker 0 setup miss goes from reservoir bit 53 through symbol reconstruction to the next RUN book. The P1 `b665` implementation already used the same ProRes decoder source. Its RUN update selects the next book directly from the leading nine bits and preserves the wide malformed-code behavior. On exact C8 inputs, the test repeated 884,730 normal and 262,144 wide codeword checks, plus 145 streamed vectors with 555 matching coefficient events over 2,961 cycles. Updates and retirement stay in their original cycles. Use the two-worker four-corner RUN audit on fitted P4. [C8 RUN differential](c8-run-order-directed.json) [P1 routed reference](../p1-readback/README.md#run-book-prefix-decode)
+
+```sh
+python3 "$p4/stage_c8_run_order.py" compare "$C8/model-project" "$C8_RUN_COMPARE" --verilator "$VERILATOR"
+python3 "$p4/stage_c8_run_order.py" stage "$C8" "$C8_RUN_COMPARE/result.json" "$C8_RUN_ORDER"
+quartus_sta -t "$tests/p1-readback/audit_run_prefix.tcl" hawkeye_prores_av1_fit "$C8_RUN_TIMING"
+```
+
+## PCIe HIP capture placement
+
+The HIP `dl_up` signal reaches the canonical and duplicated fabric link registers with zero logic levels. Their setup slacks are −0.242 ns and −0.253 ns. The RX error violation is −0.104 ns through the generated HIP wrapper's single error reduction. The candidate requests periphery-to-core placement and routing optimization on both logical captures. Fitter register locations, duplicates, and resulting setup and hold slack still need measurement. The capture audit reports each fitted copy at all four corners. The separate core-side scatter page counter path also needs whole-design timing review. [HIP stage receipt and exact observed sites](c8-hip-captures-staged.json)
+
+```sh
+python3 "$p4/stage_c8_hip_captures.py" "$C8" "$C8_HIP_CAPTURES"
+quartus_sta -t "$p4/audit_c8_hip_captures.tcl" hawkeye_prores_av1_fit "$C8_HIP_TIMING"
+```
+
+## Combined C8 successor
+
+The stager rebuilds the four checked changes from the exact C8 predecessor. It rejects overlapping RTL edits and binds the five modified source files, the fit QSF, and each component receipt to the new base ID. The fit QSF carries the HIP capture assignments. The paired model uses the existing QSF and exercises the C2H width, Bank A capture, and ProRes RUN changes. [Combined source receipt](c8-successor-staged.json)
+
+The model for `3fbc067a` submitted the six original UHD ProRes LT packets once. It matched the six ordered HEVC access units and both stock decoder hashes, delivered **31.819 modeled fps**, and reached a maximum release-to-host latency of **37.807 ms** with zero 50 ms misses. The model issued 36,918 result DDR reads for all 590,604 transferred beats. [Six-picture replay](c8-successor-six-replay.json)
+
+The full original clip passed on the same model with all 135 packet hashes and original PTS and DTS verified. It delivered **31.988 modeled fps** with **38.886 ms** worst release-to-host latency and zero 50 ms misses. Both stock decoders matched the independent scaled reference. Mean VMAF was **98.802**, p05 was **98.129**, and the HEVC I_PCM playback rate was **755.211 Mb/s**. The sixteen-beat result path used 830,655 reads for 13,288,590 beats. [Full-clip successor replay](c8-successor-fullclip-native-replay.json)
+
+```sh
+python3 "$p4/stage_c8_successor.py" "$C8" "$C8_SUCCESSOR"
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$CONTROL" "$C8_SUCCESSOR/model-project" \
+  "$SEALED_BLACKMAGIC_SIX" "$SEALED_BLACKMAGIC_SIX" "$C8_SUCCESSOR_MODEL" --single-pass-six \
+  --jobs 1 --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+```
+
+The mounted fit bundle verifies both source decks and the nine external assets before admission to the shared Quartus guard. The guarded run compiles the exact fit QSF and records global timing and the six original P4 named groups. It also checks each fitted HIP capture, both ProRes RUN paths, and the six C2H acknowledgment groups at all four corners. Timing admission requires nonnegative setup and hold for every added group and a pass from the global and original named audits.
+
+```sh
+bash "$P4_FIT_BUNDLE/run.sh" --preflight
+bash "$P4_FIT_BUNDLE/run.sh" --run
+```
+
+The fitted `3fbc067a` image uses 72,978 ALMs, 112,709 registers, 219 M20Ks, and 128 DSPs. Every original named path and each supplemental HIP capture, RUN book, and ACK group passed. Global hold is +0.016 ns. Global setup misses are −0.343 ns from the fabric link register to the C2H host-base command registers, −0.113 ns from the Bank A reset anchor to the HMC tile register, and −0.046 ns from the packed PCM sample index to the Bank A pixel stage. Hardware admission remains open. [Exact routed receipt](c8-successor-routed-fit.json)
+
+The direct HIP capture minima are +0.550 ns for link and +0.132 ns for RX error. The whole hard HIP clock pair still has −0.073 ns setup and +0.545 ns hold across 441 timed paths. The timing-positive `b665` donor had +0.063 ns setup and +0.469 ns hold across 423 timed paths. Its fixed link capture at `FF_X14_Y21_N32` had +0.146 ns worst direct setup. The P4 link capture routed at `FF_X19_Y45_N2`. The supplemental HIP audit now exports every negative clock-pair endpoint and separate worst-path summaries at four corners. The earlier aggregate result gives only the worst slack for the pair. [Donor timing](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-run-prefix-fit.json)
+
+The PCM reader follow-up registers the row and per-lane byte selectors as it accepts the previous sample. It uses the existing packed sample rhythm and keeps the selection stable under backpressure. The directed model matched all 3,133,440 coded samples, 97,920 reads, both fault cases, and the original cycle counts at 8- and 24-cycle DDR response latencies. [Selector comparison](c8-successor-sample-select-directed.json)
+
+The PHY reset follow-up places the generated fabric launch register at the exact `b665` donor site `FF_X31_Y45_N56`. The donor and successor use the same Bank A EMIF QIP and HMC capture site `TILECTRL_X78_Y114_N2`. That donor path had +0.366 ns setup, and the P4 source had routed at `FF_X33_Y71_N38`. The fit-only assignment needs its own placement binding and four-corner timing check. [PHY placement receipt](c8-successor-bank-a-phy-placement.json)
+
+```sh
+python3 "$p4/stage_pcm_sample_select.py" compare "$C8_SUCCESSOR/model-project" \
+  "$PCM_SAMPLE_COMPARE" --verilator "$VERILATOR"
+python3 "$p4/stage_pcm_sample_select.py" stage "$C8_SUCCESSOR" "$PCM_SAMPLE_CANDIDATE" \
+  "$PCM_SAMPLE_COMPARE/result.json"
+python3 "$p4/stage_p4_phy_reset_placement.py" "$FITTED_C8_SUCCESSOR" "$POSITIVE_B665_FIT" "$PHY_PLACEMENT_CANDIDATE"
+quartus_sta -t "$p4/audit_p4_phy_reset_placement.tcl" hawkeye_prores_av1_fit "$PHY_RESET_TIMING"
+```
+
+The C2H follow-up captures each eligible BAR descriptor field before enabling the wide command-word registers. It applies the pending data alongside an immediately following GO and retains GO and ACK timing. It compared **102 external cycles** including consecutive writes, stale lease, exact result and marker bytes, and reset with a captured word pending. [Descriptor capture replay](c8-successor-c2h-descriptor-model.json)
+
+The combined follow-up with all three changes reproduced the same six original camera outputs, both stock decodes, and **31.819 modeled fps** with **37.807 ms** maximum latency and zero 50 ms misses. The candidate needs its own signoff and physical run. [Combined follow-up](c8-successor-retime-model.json)
+
+The `f93ca78a` full-clip model matched all 135 original access units, their timestamps, and both stock decodes. It sustained **31.988 modeled fps** with **38.886 ms** maximum release-to-host latency and zero 50 ms misses. Mean VMAF was **96.033**, with **95.214** p05 against the independent Lanczos reference also used for AV1. The complete HEVC bitstream and decoded picture hashes exactly matched the measured `3fbc067a` capture. The independently reproduced FPGA box surface scored **98.802** mean and **98.129** p05 as a separate reference. The local sustained-run host projection verified all 135 packet extents and both stock decodes of its first 60 pictures. [Full follow-up model](c8-retime-fullclip-native-replay.json) [Matched Lanczos score](c8-retime-fullclip-lanczos-quality.json) [Projected host receipt](c8-retime-sustained-host-projected.json)
+
+The exact `f93ca78a` fit assembled and used 71,167 ALMs, 106,772 registers, 226 M20Ks, and 128 DSPs. It passed all six original named groups and the RUN and release checks. The earlier Bank A user setup group has closed. PCIe setup missed by **0.452 ns** through the BAR read decode and mux into the inferred 2×32 completion M20K, with −132.378 ns total negative slack. The Bank A PHY reset path bound to the two requested sites and missed by **0.277 ns**. The supplemental HIP audit stopped at the `payload_dma|rx_sample_error` binding before completing the related-clock census. The exact image remains outside hardware admission. [Routed retime receipt](c8-retime-routed-fit.json)
+
+The registered Bank A launch stage captures its 320-bit payload and read or write strobe ahead of the final calibration gate. It preserves an in-flight command through wait states and allows same-edge refill. The directed replay checked 902 cycles, including 352 retire-and-refill edges and 80 consecutive issues. Its repeat-six board-top model matched the original HEVC bytes and both decoders at **31.893 modeled fps** with **38.487 ms** maximum latency. [Directed launch replay](c8-hmc-registered-launch-directed.json) · [Board-top launch replay](c8-hmc-registered-launch-model.json)
+
+The joined Bank A launch and BAR snapshot candidate elaborated both RTL boundaries and completed the original six camera packets at **31.782 modeled fps** with **38.240 ms** maximum latency and zero 50 ms misses. Every packet and both decoder hashes matched `f93ca78a`. The full-clip replay completed all **135** original packets at **31.987 modeled fps**. The revised HIP audit times the capture objects collected for each corner and completes the related-clock census even when a named path has a binding error. [Combined staging](stage_c8_local_boundaries.py) · [Six-picture model](c8-local-boundaries-model.json) · [Full-clip model](c8-local-boundaries-fullclip-model.json)
+
+The exact combined fit uses **71,358 ALMs**, **107,350 registers**, **225 M20Ks** and **128 DSPs**. Bank A's PHY reset setup passed at **+0.461 ns** and all six original named groups passed. PCIe setup missed by **0.246 ns** at the C2H private payload buffer's write enable. Two direct HIP captures also missed at the slow 0 °C corner. [Combined routed fit](c8-local-boundaries-routed-fit.json)
+
+The follow-up makes the reset-independent payload write rely on the local `state` and `response_pending` registers. They still reset asynchronously, and every eligible slot is written before transport publication. The independent checker covered **1,614 exact bytes** across four completed transfers and matched **400 external cycles**, including reset, backpressure, short tails and fault quarantine. The fit deck adds periphery optimization for the two measured HIP destinations. The signoff times the original and replicated destinations across all four corners and keeps the full related-clock census. [Directed payload write test](c8-c2h-private-write-directed.json) · [Paired source staging](stage_c8_pcie_followup.py)
+
+```sh
+python3 "$p4/stage_c2h_private_write.py" "$P4_COMBINED/candidate/model-project" \
+  "$C2H_PRIVATE_WRITE_TEST" --verilator "$VERILATOR"
+python3 "$p4/stage_c8_pcie_followup.py" "$P4_COMBINED/candidate" "$P4_PCIE_FOLLOWUP/candidate"
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$CONTROL" "$P4_PCIE_FOLLOWUP/candidate/model-project" \
+  "$SEALED_BLACKMAGIC_SIX" "$SEALED_BLACKMAGIC_SIX" "$P4_PCIE_FOLLOWUP/six" --single-pass-six \
+  --jobs 1 --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+bash "$p4/run_c8_retime_signoff.sh" "$P4_PCIE_FOLLOWUP"
+```
+
+The `41926985` fit reduced PCIe setup TNS to **−16.582 ns**. The remaining PCIe and Bank A user setup limits are **−0.234 ns** in C2H reservation and **−0.242 ns** in host PIO admission. The Bank A PHY and original named paths passed. Both of the previous residual HIP captures passed, and the full related-clock census found **20** setup misses on other receive captures. [Exact fitted result](c8-pcie-followup-routed-fit.json)
+
+The next deck combines a local C2H reservation register, a registered Bank A PIO grant, and one shared PCIe receive bank. The two existing consumers latch valid on their original edge with their own reset policy. The common bank holds data, SOP, EOP, error and BAR0 on that edge. Periphery routing optimization applies to the common bank. The targeted audit covers the mapped receive bits and the complete HIP clock pair. [C2H reservation regression](c8-c2h-reserve-boundary-directed.json) · [Bank A grant regression](c8-bank-a-pio-grant.md) · [Shared receive regression](c8-shared-hip-rx-directed.json)
+
+```sh
+python3 "$p4/test_c8_shared_hip_rx.py" "$P4_PCIE_FOLLOWUP/candidate/model-project" \
+  "$P4_SHARED_RX_TEST" --verilator "$VERILATOR"
+python3 "$p4/stage_c8_local_grants_shared_rx.py" "$P4_PCIE_FOLLOWUP/candidate" "$P4_REGISTERED_GRANTS/candidate"
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$CONTROL" "$P4_REGISTERED_GRANTS/candidate/model-project" \
+  "$SEALED_BLACKMAGIC_SIX" "$SEALED_BLACKMAGIC_SIX" "$P4_REGISTERED_GRANTS/six" --single-pass-six \
+  --jobs 1 --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+bash "$p4/run_c8_retime_signoff.sh" "$P4_REGISTERED_GRANTS"
+```
+
+The `4e0730f4` follow-up uses a registered C2H descriptor retirement event and a private, local Bank A reset release. Its exact six-picture replay matched every parent HEVC byte, both stock decoders, timestamps and modeled transport counts. Both new registers were present in the elaboration. It delivered **31.782 modeled fps**, with **38.240 ms** maximum release-to-host latency and zero 50 ms misses. The continuous twelve-picture smoke model delivered **31.893 modeled fps** and the exact host module compiled for the running farm kernel. The fit includes the placement hint for the remaining measured HIP status capture and audits the entire related clock pair. [Paired staging](stage_c8_retire_and_release.py) · [Descriptor test](c8-c2h-descriptor-retire-directed.json) · [Bank A test](c8-bank-a-native-release.md) · [Six-picture model](c8-retire-release-six-model.json) · [Smoke model and farm build](c8-retire-release-smoke-model.json)
+
+The same deck completes the full **135-picture** Blackmagic model at **31.987 modeled fps**, with **39.364 ms** peak latency and zero 50 ms misses. The complete HEVC packet stream, both stock decodes, original PTS/DTS and every release and completion timestamp match the prior deck. The independent Lanczos comparison scores **96.033 mean / 95.214 p05 VMAF**. [Full-clip model and quality](c8-retire-release-fullclip-model.json)
+
+```sh
+python3 "$p4/stage_c8_retire_and_release.py" "$P4_REGISTERED_GRANTS/candidate" "$P4_RETIRE_RELEASE/candidate"
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$CONTROL" "$P4_RETIRE_RELEASE/candidate/model-project" \
+  "$SEALED_BLACKMAGIC_SIX" "$SEALED_BLACKMAGIC_SIX" "$P4_RETIRE_RELEASE/six" --single-pass-six \
+  --jobs 1 --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+bash "$p4/run_c8_retime_signoff.sh" "$P4_RETIRE_RELEASE"
+```
+
+The `b5f7c2f9` deck registers H2C BAR descriptor writes and separates Bank A private word storage from return publication. Its full 135-picture Blackmagic RTL replay matches the original ProRes packet extents and timestamps, every captured HEVC byte, both stock decoders, and every `4e0730f4` completion time. It delivers **31.987 modeled fps**, with **39.364 ms** peak latency and zero 50 ms misses. The independently scored byte-identical stream measures **96.033 mean / 95.214 p05 VMAF**. The Arria 10 fit closes the named descriptor, read-window, HIP, release, and two-hop PHY reset paths. Global setup still misses by **0.326 ns** on H2C completion status and **0.032 ns** on Bank A credit flow. [Stage source](stage_c8_h2c_and_read_window.py) · [Full replay and quality](c8-h2c-read-window-fullclip-model.json) · [Routed timing](c8-h2c-read-window-routed-fit.json)
+
+The next candidate keeps accepted H2C transfers on their original cycle. It retires a malformed completion one edge later and blocks the following beat. Bank A samples calibration for queue admission and holds a replacement command if calibration disappears before the pending command retires. Raw calibration stops HMC issue immediately. The directed regression preserves read and write ownership through both forms of calibration loss and maintains three total owned commands and one warm issue per clock. The added four-corner audit checks the new boundaries and rejects a direct requester-to-status path. The related HIP census and existing P4 audits remain required. [H2C comparison](c8-h2c-completion-reject-directed.json) · [Bank A comparison](c8-bank-a-calibration-admission-directed.json) · [Timing audit](audit_c8_completion_calibration.tcl)
+
+The paired `4c281f6e` RTL replay completes all six original pictures at **31.782 modeled fps**, with **38.240 ms** maximum completion latency and zero 50 ms misses. The 12-submission smoke replay sustains **31.893 modeled fps**, with **38.487 ms** peak latency and zero misses. Both runs match the `b5f7c2f9` HEVC bytes, stock decoders, transport counts, and release and completion times. The matching 96-release host fixture and Farm kernel module are ready for the smoke campaign after timing signoff. [Six-picture replay](c8-completion-calibration-six-model.json) · [Smoke replay and module build](c8-completion-calibration-smoke-model.json)
+
+```sh
+python3 "$p4/stage_c8_h2c_and_read_window.py" "$P4_RETIRE_RELEASE/candidate" "$P4_H2C_READ_WINDOW/candidate"
+python3 "$p4/test_c8_h2c_completion_reject.py" "$P4_H2C_READ_WINDOW/candidate/model-project" \
+  "$H2C_REJECT_TEST" --verilator "$VERILATOR"
+python3 "$p4/test_c8_bank_a_calibration_admission.py" "$P4_H2C_READ_WINDOW/candidate/model-project" \
+  "$BANK_A_ADMISSION_TEST" --verilator "$VERILATOR"
+python3 "$p4/stage_c8_completion_calibration.py" "$P4_H2C_READ_WINDOW/candidate" \
+  "$P4_COMPLETION_CALIBRATION/candidate"
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$CONTROL" "$P4_COMPLETION_CALIBRATION/candidate/model-project" \
+  "$SEALED_BLACKMAGIC_SIX" "$SEALED_BLACKMAGIC_SIX" "$P4_COMPLETION_CALIBRATION/six" --single-pass-six \
+  --jobs 1 --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+bash "$p4/run_c8_retime_signoff.sh" "$P4_COMPLETION_CALIBRATION"
+```
+
+```sh
+python3 "$p4/test_c2h_descriptor_capture.py" "$FITTED_C8_SUCCESSOR/model-project" \
+  "$C2H_DESCRIPTOR_TEST" --verilator "$VERILATOR"
+python3 "$p4/stage_c8_successor_retime.py" "$FITTED_C8_SUCCESSOR" "$POSITIVE_B665_FIT" "$P4_RETIME/candidate"
+python3 "$tests/qualify_timing_candidate.py" p4 replay "$CONTROL" "$P4_RETIME/candidate/model-project" \
+  "$SEALED_BLACKMAGIC_SIX" "$SEALED_BLACKMAGIC_SIX" "$P4_RETIME/six" --single-pass-six \
+  --jobs 1 --verilator "$VERILATOR" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+bash "$p4/run_c8_retime_signoff.sh" "$P4_RETIME"
+```
+
+The BAR completion follow-up gives each spare slot separate fabric registers for local, PIO, H2C, and C2H response data. A one-hot tag captures the source on the same edge as its data, and the existing read admission publishes that slot. The directed comparison matched **1,611 cycles**, including 518 accepted reads, 363 same-edge replacements, 760 transmit stalls, and 117 posted writes. The read response keeps its original cycle and snapshot. The paired candidate needs a joined camera replay and its own timing audit. [Directed BAR completion comparison](c8-bar-completion-split-directed.json)
+
+```sh
+python3 "$p4/test_bar_completion_sources.py" "$P4_RETIME/candidate/model-project" \
+  "$P4_BAR_SPLIT_TEST" --verilator "$VERILATOR"
+python3 "$p4/stage_bar_completion_sources.py" "$P4_RETIME/candidate" "$P4_BAR_SPLIT/paired" \
+  --directed-receipt "$p4/c8-bar-completion-split-directed.json"
+```

@@ -1,0 +1,41 @@
+{
+  "scope": "Six original Blackmagic camera packets through the registered AV1 packet-start boundary",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "base_id": "5031bc4f8b21179507a36aef88cd60fbf8bd4daf6f4180e513fe17f5b54c3e8e",
+  "parent_base_id": "e0494d26ad3ecaa6b4178439f083b6f4e28f60469b742ceab256f0ea8179e218",
+  "preparation_sha256": {
+    "fit-project": "052c43f064d4654e9f7a86e321be4d890d3214db61bdf4a52a2c659713117df1",
+    "model-project": "e7014b14201229d1f924e23b96d4ae63ed889d0bd8de1ddc428209de1db55755"
+  },
+  "packet_start_fit_receipt_sha256": "0941e32e86008b96da5bccfafd4f7452ed5ec1f67382407390050d69bfddefeb",
+  "control_raw_model_sha256": "f3c4983423d4515992730bd007a032805976123758f9e010dc7fc5454593ac1f",
+  "candidate_raw_model_sha256": "1b6467b801a0c687ab9ae0b543f9b502e090395d35d6f4cdd8143efdcfda9a87",
+  "candidate_replay_sha256": "1cbeadd05a91452ab055de9970beffb24d789cb0f6f0dfb0f8222d4d7b7db35c",
+  "elaboration_header_sha256": "2a88580410cd63c8b9493c24e96eaf00734a09817c39a47d5f183d2342efd2f6",
+  "elaborated_registers": [
+    "CData/*0:0*/ hawkeye_pio_replay_tb__DOT__dut__DOT__codec_region__DOT__codec__DOT__stage__DOT__source__DOT__stripe_encoder__DOT__packet_start_pending;",
+    "SData/*12:0*/ hawkeye_pio_replay_tb__DOT__dut__DOT__codec_region__DOT__codec__DOT__stage__DOT__source__DOT__stripe_encoder__DOT__packet_parameters;"
+  ],
+  "exact_parent_fields": [
+    "capture_sha256",
+    "stock_decoder_i420_sha256",
+    "submitted_packet_sha256",
+    "release_and_completion_times_ns",
+    "scaler_surface_fences",
+    "native_first_read_and_tagged_fence_ns",
+    "fps_first_to_last",
+    "worst_release_to_host_ns",
+    "misses_50ms"
+  ],
+  "frame_count": 6,
+  "scaler_fence_count": 102,
+  "capture_sha256": "663a9221733479c023138194d6a5b12d7ae6008840936a2977b9a7c197adfc4c",
+  "both_stock_decoders_i420_sha256": {
+    "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+    "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+  },
+  "fps_first_to_last": 31.90115032995998,
+  "worst_release_to_host_ns": 33294864,
+  "misses_50ms": 0
+}

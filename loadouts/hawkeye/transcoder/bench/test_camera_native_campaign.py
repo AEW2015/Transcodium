@@ -13,6 +13,7 @@ from unittest.mock import patch
 from camera_native_campaign import checked_host, checked_module, digest, profile_for, reviewed_timing, stage_replay, write
 import camera_native_farm as farm
 from native_dma.slots.host.farm_duplex_capture import BDF, transcript_outcome
+from verify_prores_camera_native import PCM_HEADER, PCM_ROW, capture_rows
 
 
 class CameraCampaignTest(unittest.TestCase):
@@ -102,6 +103,74 @@ class CameraCampaignTest(unittest.TestCase):
         self.firmware.write_bytes(b"changed firmware")
         with self.assertRaisesRegex(ValueError, "staged host file differs"):
             checked_host(self.sources)
+
+    def test_q116_sustained_binding_and_compact_journal(self):
+        variant = farm.WIDE_AV1_Q116_SUSTAINED
+        caps, filename, _ = farm.WIDE_AV1_VARIANTS[variant]
+        firmware = self.firmware.with_name(filename)
+        self.firmware.rename(firmware)
+        frames = [{**row, "original_index": index, "source_pts": index * 1001,
+                   "source_dts": index * 1001, "duration": 1001}
+                  for index, row in enumerate(self.host["frames"])]
+        retained = b"".join(bytes((index, 60)) for index in range(60))
+        native = self.sources / "native-fixture.json"
+        source = json.loads(native.read_text())
+        source.update(persona_id=1, profile_variant=variant, firmware=f"hawkeye/{filename}",
+                      frames=frames, distinct_source_pictures=60, c2h_capabilities=caps,
+                      keyframe_policy="all-intra", source_time_base="1/30000",
+                      capture_sha256=sha256(retained).hexdigest())
+        native.write_text(json.dumps(source))
+        host = {**source, "manifest_sha256": digest(native),
+                "sources": {path.name: digest(path) for path in self.sources.iterdir() if path != self.host_file}}
+        self.host_file.write_text(json.dumps(host))
+        host, firmware, limit = checked_host(self.sources)
+        profile = profile_for(self.sources, host, firmware, limit, self.build)
+        self.assertEqual((profile.suffix, profile.seconds, profile.release_count, profile.compact),
+                         ("hawkeye-blackmagic-lt-p1-600s-wide-q116", (600,), 19200, True))
+        rule, = [line for line in farm.installer(profile, {}, {}, "20300102030405Z").splitlines()
+                 if "NOPASSWD:" in line]
+        self.assertEqual(rule.count("--seconds"), 1)
+        self.assertIn("--seconds 600", rule)
+        wrapper = farm.host_wrapper(profile, digest(firmware))
+        self.assertIn("sys.argv[1:] == ['--seconds', '600']", wrapper)
+
+        timing = self.root / "timing-q116.json"
+        reviewed = reviewed_timing(self.image, self.global_path, self.named_path, host)
+        write(timing, {**reviewed, "release_count": 96})
+        with self.assertRaisesRegex(ValueError, "exact release count"):
+            farm.package(profile, self.image, timing, self.module, self.root / "bad-admin", "20300102030405Z")
+        timing.write_text(json.dumps({**reviewed, "release_count": 19200}))
+        admin = self.root / "q116-admin"
+        farm.package(profile, self.image, timing, self.module, admin, "20300102030405Z")
+        self.assertEqual(json.loads((admin / "build.json").read_text())["release_count"], 19200)
+        functions = {"__name__": "capture_fixture_test"}
+        exec((admin / "farm_paced_capture.py").read_text(), functions)
+        self.assertEqual(functions["expected_capture_bytes"](firmware.read_bytes(), 600),
+                         host["compact_capture_limit"])
+        with self.assertRaisesRegex(RuntimeError, "duration differs"):
+            functions["expected_capture_bytes"](firmware.read_bytes(), 3)
+
+        capture = self.root / "compact.bin"
+        start = 1_000_000_000
+        period = 31_250_000
+        drained = start + 19200 * period
+        with capture.open("wb") as stream:
+            stream.write(PCM_HEADER.pack(b"HWPPCM01", 32, 19200, 60, 1, 1, start, drained, 0, 0,
+                                         bytes.fromhex(host["manifest_sha256"])))
+            for sequence in range(19200):
+                index = sequence % 60
+                release = start + sequence * period
+                stream.write(PCM_ROW.pack(sequence, index, 1, 0, 2, release,
+                                          release + 1, release + 2, release + 3, release + 4,
+                                          bytes.fromhex(frames[index]["output_sha256"])))
+            stream.write(retained)
+        self.assertEqual(len(functions["read_capture"](capture, host["compact_capture_limit"], 600)),
+                         host["compact_capture_limit"])
+        _, _, rows, encoded, _ = capture_rows(capture, host, frames, True)
+        self.assertEqual((len(rows), rows[-1]["fixture_index"], encoded), (19200, 59, retained))
+        wrong = {**host, "manifest_sha256": "0" * 64}
+        with self.assertRaisesRegex(ValueError, "compact capture metadata"):
+            capture_rows(capture, wrong, frames, True)
 
     def test_full_clip_has_one_exact_release_count_in_both_capture_layouts(self):
         count, command_seconds = farm.FULL_CLIP_PICTURES, farm.FULL_CLIP_COMMAND_SECONDS

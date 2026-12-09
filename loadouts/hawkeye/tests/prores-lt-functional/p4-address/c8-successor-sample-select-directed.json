@@ -1,0 +1,31 @@
+{
+  "scope": "isolated exact P4 PCM reader registered selection and byte comparison",
+  "physical_hardware": false,
+  "base_id": "3fbc067a59c481de0526fb6c29cafb1ac5a75278991b06cc7f070cadfa64a25b",
+  "reader_sha256": "1bda37e04cbd103e97b560bf77ef56152515b01e023a93eab8602431a57cf82d",
+  "candidate_reader_sha256": "16b44643743ad1600d90a75bc38eab5837bc315c1ff695f4d835ba8fb9ed92c2",
+  "generated_testbench_sha256": "855375e678843516a2154e6356b39012ae093230ca3c534ddd0a5ee4e6238f6e",
+  "read_window": 8,
+  "cases": [
+    {
+      "minimum_memory_response_cycles": 8,
+      "reads": 97920,
+      "samples": 3133440,
+      "cycles": 1037508,
+      "stalled_ar": 20564,
+      "stalled_samples": 53670,
+      "maximum_debt": 8,
+      "duration_ns_at_200_mhz": 5187540
+    },
+    {
+      "minimum_memory_response_cycles": 24,
+      "reads": 97920,
+      "samples": 3133440,
+      "cycles": 1224852,
+      "stalled_ar": 22137,
+      "stalled_samples": 53957,
+      "maximum_debt": 8,
+      "duration_ns_at_200_mhz": 6124260
+    }
+  ]
+}

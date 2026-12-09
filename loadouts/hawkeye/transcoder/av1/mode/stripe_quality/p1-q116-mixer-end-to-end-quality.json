@@ -1,0 +1,130 @@
+{
+  "scope": "q116 mixer RTL output against the first 300 independent Lanczos source pictures",
+  "physical_hardware": false,
+  "frames": 300,
+  "fps": "30000/1001",
+  "source_sha256": "cb2422946ceda9fbf67c841489a87b7e417a909cca5a3136c30d03a134ed8eb9",
+  "capture_sha256": "76651890dc0fb8e7eb89101c840cdb63114ca2bf4615f9972a66b742b0c385d1",
+  "stock_decoder_i420_sha256": {
+    "libaom-av1": "333054e2952e5fda4486d01997e733b48fec81e344303065b4c7ae24002441f2",
+    "libdav1d": "333054e2952e5fda4486d01997e733b48fec81e344303065b4c7ae24002441f2"
+  },
+  "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "reference_graph": "scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt470bg:out_color_matrix=bt470bg,format=yuv420p",
+  "color_scope": "preserves source BT.470 BG coded samples; output header leaves the color matrix unspecified",
+  "vmaf_model": "vmaf_v0.6.1",
+  "libvmaf_version": "86da14d",
+  "vmaf_encoder_only": {
+    "minimum": 89.067167,
+    "p05": 89.151947,
+    "mean": 90.13926780666667
+  },
+  "vmaf_end_to_end": {
+    "minimum": 88.041239,
+    "p05": 88.17847,
+    "mean": 88.70910352666667
+  },
+  "end_to_end_psnr_yuv": {
+    "Y": 35.43543069078631,
+    "U": 47.46919783019158,
+    "V": 42.76343931968418
+  },
+  "end_to_end_ssim": {
+    "Y": {
+      "minimum": 0.958749,
+      "p05": 0.959033,
+      "mean": 0.9598622166666667
+    },
+    "U": {
+      "minimum": 0.987604,
+      "p05": 0.987798,
+      "mean": 0.9885890433333333
+    },
+    "V": {
+      "minimum": 0.985366,
+      "p05": 0.985486,
+      "mean": 0.9860954133333333
+    },
+    "All": {
+      "minimum": 0.968273,
+      "p05": 0.968469,
+      "mean": 0.96902216
+    }
+  },
+  "reference_render_command": [
+    "/home/lada/quartus26-mcp-demos/pcie_dp_dma_overlay_a5_es/capture/tools/ffmpeg",
+    "-y",
+    "-nostdin",
+    "-hide_banner",
+    "-v",
+    "error",
+    "-xerror",
+    "-threads",
+    "1",
+    "-i",
+    "/home/lada/quartus26-mcp-demos/a5-video-mixer-webinar-20261116/media/final/a5_live_camera_mixer_native4k_20s.mp4",
+    "-map",
+    "0:v:0",
+    "-filter_threads",
+    "1",
+    "-vf",
+    "scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt470bg:out_color_matrix=bt470bg,format=nv12",
+    "-frames:v",
+    "300",
+    "-fps_mode",
+    "passthrough",
+    "-threads",
+    "1",
+    "-f",
+    "rawvideo"
+  ],
+  "reference_comparison": "Independent source-coded Limited BT.470 BG NV12 scalecopy streamed into canonical q116 VMAF/PSNR/SSIM scorer with raw planes and sequence index alignment.",
+  "vmaf_scaler_only": {
+    "minimum": 93.144884,
+    "p05": 93.201882,
+    "mean": 94.42462175
+  },
+  "scaler_output_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+  "scaler_only_command": [
+    "/home/lada/quartus26-mcp-demos/pcie_dp_dma_overlay_a5_es/capture/tools/ffmpeg",
+    "-nostdin",
+    "-hide_banner",
+    "-v",
+    "error",
+    "-xerror",
+    "-filter_complex_threads",
+    "1",
+    "-threads",
+    "1",
+    "-f",
+    "rawvideo",
+    "-video_size",
+    "1920x1080",
+    "-pixel_format",
+    "nv12",
+    "-framerate",
+    "30000/1001",
+    "-i",
+    "/home/lada/hawkeye-av1-stripe-quality.lk2MZB4M/held-out-300-v2/rtl-scaled.nv12",
+    "-threads",
+    "1",
+    "-i",
+    "/home/lada/quartus26-mcp-demos/a5-video-mixer-webinar-20261116/media/final/a5_live_camera_mixer_native4k_20s.mp4",
+    "-filter_complex",
+    "[0:v]format=yuv420p,settb=1001/30000,setpts=N[box];[1:v]trim=end_frame=300,scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt470bg:out_color_matrix=bt470bg,format=yuv420p,format=yuv420p,settb=1001/30000,setpts=N[source];[box][source]libvmaf=log_fmt=json:log_path=scaler-vmaf.json:model=version=vmaf_v0.6.1:n_threads=1:shortest=1:repeatlast=0",
+    "-frames:v",
+    "300",
+    "-enc_time_base",
+    "filter",
+    "-fps_mode",
+    "passthrough",
+    "-f",
+    "null",
+    "-"
+  ],
+  "source_file": "a5_live_camera_mixer_native4k_20s.mp4",
+  "quality_scope": "Aligned coded planes of 300 source frames with limited-range BT.470 BG retained. The AV1 sequence header leaves the color matrix unspecified.",
+  "end_to_end_mean_threshold": 90,
+  "end_to_end_p05_threshold": 85,
+  "end_to_end_quality_pass": false
+}

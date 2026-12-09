@@ -1,0 +1,119 @@
+{
+  "schema": "hawkeye-sony-au0-parallel-annexb-admission-replay-v1",
+  "scope": "standalone RTL ingress and decoder input equivalence with modeled external spool",
+  "physical": false,
+  "raw_annexb_sha256": "84f369ccd7647e8f5b35a2770f0f9f74db7698ee17c66c043dda27eff5b8bfe8",
+  "original_vectors_sha256": "bd7ab22c0cbf9302a97d8ea7e82923d9785d53f64083b219850aa9e6abe544ae",
+  "admission_source_stage": {
+    "schema": "hawkeye-sony-au0-parallel-annexb-admission-stage-v1",
+    "scope": "parser/descriptor adapter lint; no physical or joined decoder evidence",
+    "serial_stage_sha256": "1187591e800b21e95240ebbaf8cb8983cfc9a61617a94b93792d98b5e02506aa",
+    "serial_live_result_sha256": "8939b1a24e55b3f76d7b45a9904ee7b34710b698c9286e2c106c57be828fec03",
+    "parallel_prepacketized_result_sha256": "359937c6119f4018640446468d864fcd80a42c2e2328a0007a8491924fff1f8a",
+    "generated_source_sha256": {
+      "ingress_tb.sv": "570aa01d92ab0bc5b45e66fdd7131a3f09a2ed61d32a2fd1394830c1b1ff197e",
+      "avc_header_prefix.sv": "821445861d915730e15d214b4a33a1c6b94775faeb16f235d0b99860b55d44ee",
+      "avc_annexb_rbsp.sv": "404ffb0ea1afe622036b583fbdc0af86dbeb95d8c306a84253a9e937acabf523",
+      "avc_sony_live_pps.sv": "058f8bf97670b462737a28b3f4ac30a8db087b9798f9893b7f4b93cc97ef9a63",
+      "avc_pps_scaling_lists.sv": "34eebb295ec799f534b1ecc954420410836d265b331eca8d072ffd267fa4ef10",
+      "avc_uhd_au0_annexb_admission.sv": "257c2f30f7e7d54d26e3bed454043f3dabb86cafa4072deae7e182afe8f4c27b"
+    },
+    "lint_passed": true
+  },
+  "driver_sha256": "ff7564645d5748767e28e4686d062cfe7c8d85c767348c1a6132ca25c8ba718f",
+  "replay_log_sha256": "02a4aa839656afddd486d477a27172ac0ecfb368a5d5121df15cfbe2789a8c5f",
+  "scan_cases": [
+    {
+      "stalled": false,
+      "rejected": false,
+      "source_bytes": 2227972,
+      "spool_words": 2218936,
+      "last_input_cycle": 2230485,
+      "fenced_admission_cycle": 2230509
+    },
+    {
+      "stalled": true,
+      "rejected": false,
+      "source_bytes": 2227972,
+      "spool_words": 2218936,
+      "last_input_cycle": 2602494,
+      "fenced_admission_cycle": 2602518
+    },
+    {
+      "stalled": true,
+      "rejected": false,
+      "source_bytes": 2227972,
+      "spool_words": 2218936,
+      "last_input_cycle": 2602438,
+      "fenced_admission_cycle": 2602462
+    },
+    {
+      "stalled": true,
+      "rejected": true,
+      "source_bytes": 4096,
+      "spool_words": 3664,
+      "last_input_cycle": 6745,
+      "fenced_admission_cycle": 6769
+    }
+  ],
+  "distribution_cases": [
+    {
+      "stalled": false,
+      "distribution_cycles": 843673,
+      "spool_words_consumed": 2218936,
+      "peak_rd_credits": 8,
+      "lane_rbsp_bytes": [
+        264256,
+        282261,
+        282013,
+        281525,
+        279654,
+        279079,
+        279495,
+        279255
+      ],
+      "lane_tail_records": [
+        263248,
+        281224,
+        280897,
+        280436,
+        278555,
+        277980,
+        278421,
+        278175
+      ]
+    },
+    {
+      "stalled": true,
+      "distribution_cycles": 3851401,
+      "spool_words_consumed": 2218936,
+      "peak_rd_credits": 8,
+      "lane_rbsp_bytes": [
+        264256,
+        282261,
+        282013,
+        281525,
+        279654,
+        279079,
+        279495,
+        279255
+      ],
+      "lane_tail_records": [
+        263248,
+        281224,
+        280897,
+        280436,
+        278555,
+        277980,
+        278421,
+        278175
+      ]
+    }
+  ],
+  "fault_cases": [
+    {
+      "fault_tokens_forwarded": 1,
+      "pending_returns_drained": 6
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "scope": "Source-bound q116 f49 timing successor through exact native camera and original hard mixer models",
+  "base_id": "3586d0298cb7c312d8b21ff071b60ebc2cc55e96819fdfdc64fc6a78b2251fd2",
+  "parent_base_id": "f49cd40b0740a10f9d8fc1098ea36bfd285bbd63bd48e1b6bbd9835cedd8b559",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "paired_preparation_sha256": {
+    "fit-project": "17d982430087d7b2f82ecfb48333afa7ce5bbf2d62033e2002de0e82221bcbd9",
+    "model-project": "ac7fb6c565341cecd8ceea623d75b02d9087787cdd08c5bec2a855dafdf1fe3f"
+  },
+  "source_profile_sha256": "0469283d7218de1e30852964308244e615a481ce0d4cbcb17dbb7ff60c738eec",
+  "parent_and_leaf_receipts_sha256": {
+    "p1-q116-local-control-composition-six-model.json": "aacfaa51064fc84b1f18b6538629a3108f0f5a6b4e1840e093627bf84ce9cfd7",
+    "p1-q116-local-control-composition-full135-model-result.json": "5e282d6e3bf8725c0822d54e2b6fd09d2d267a37fa113b37e9b00ce08b237e41",
+    "p1-q116-chroma-fdct-capture-directed.json": "c70aba2090f0ce59a629ae42d99fb784eccb7460724a14e95a55a7c57ecb1743",
+    "p1-q116-f49-bank-address-rx-valid-directed.json": "aa108161f9f203307e09dade91af9f4c06884387ea0dd419e189c4606225e3a2"
+  },
+  "camera_six": {
+    "raw_model_receipt_sha256": "bed7f7d775186595d361e9ec7f63246e1b24ad0b050334d9ec207776d6c7608c",
+    "parent_raw_model_receipt_sha256": "ba5ca294d94bb426819248cb07ea871c1756c6292c84de27512dd78b926db097",
+    "equal_result_fields_excluding_base_and_preparation": [
+      "c2h_read_only_caps",
+      "capture_sha256",
+      "captured_packet_bytes",
+      "codec_profile",
+      "distinct_source_pictures",
+      "expected_hd_nv12_sha256",
+      "fps_first_to_last",
+      "frames",
+      "h2c_request_bytes",
+      "misses_50ms",
+      "model_testbench_sha256",
+      "native_first_read_and_tagged_fence_ns",
+      "packet_capacity_bytes",
+      "physical_hardware",
+      "real_time_30fps_model_pass",
+      "release_and_completion_times_ns",
+      "route",
+      "scaler_surface_fences",
+      "scope",
+      "source_clip_sha256",
+      "stock_decoder_i420_sha256",
+      "submitted_packet_sha256",
+      "worst_release_to_host_ns"
+    ],
+    "distinct_original_camera_packets": 6,
+    "captured_av1_sha256": "663a9221733479c023138194d6a5b12d7ae6008840936a2977b9a7c197adfc4c",
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "stock_decoder_i420_sha256": {
+      "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+      "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+    },
+    "scaler_fence_count": 102,
+    "release_and_completion_times_ns": [
+      [
+        1000652,
+        33846428
+      ],
+      [
+        32250652,
+        65325180
+      ],
+      [
+        63500652,
+        96723164
+      ],
+      [
+        94750652,
+        128015020
+      ],
+      [
+        126000652,
+        159327924
+      ],
+      [
+        157250652,
+        190587116
+      ]
+    ],
+    "worst_release_to_host_ns": 33336464,
+    "modeled_fps": 31.89982169786061,
+    "misses_50ms": 0
+  },
+  "hard_mixer_four": {
+    "raw_model_receipt_sha256": "218722961c58de192332f8f9a958fa45b93dde46e9220d6d75353ff48933dadc",
+    "prior_e049_raw_result_sha256": "d8d3c47ac9b36224840a8f837dbc7e7730ef157c4947f54bfb96e6207bc3d2d3",
+    "prior_e049_base_id": "e0494d26ad3ecaa6b4178439f083b6f4e28f60469b742ceab256f0ea8179e218",
+    "frames": 4,
+    "same_cycles_in_every_picture_as_prior_e049": true,
+    "maximum_release_cycles": 3886919,
+    "cycles_inside_32_hz": 19331,
+    "capture_sha256": "721b890b6ecf9532ddd7d29d0119967044eedd376ba0424d5f796aabc69b7783",
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "candidate_transform_source_sha256": {
+      "codec-rtl/p1-stripe/av1_dct_square_core.sv": "53cd80d65bf9a32cedc27d8af4a6fca8462080c29eeef403ddcd88e2d9cf75cb",
+      "codec-rtl/p1-stripe/av1_fdct_square.sv": "c06a9a13194fe481aeaed0d114362e8541b5044a3aab36b2089a62825240e4ff"
+    },
+    "packets": [
+      {
+        "picture": 0,
+        "bytes": 83708,
+        "control_cycles": 3887313,
+        "candidate_cycles": 3879885,
+        "delta_cycles": -7428
+      },
+      {
+        "picture": 1,
+        "bytes": 84075,
+        "control_cycles": 3893672,
+        "candidate_cycles": 3886245,
+        "delta_cycles": -7427
+      },
+      {
+        "picture": 2,
+        "bytes": 84165,
+        "control_cycles": 3894086,
+        "candidate_cycles": 3886665,
+        "delta_cycles": -7421
+      },
+      {
+        "picture": 3,
+        "bytes": 84153,
+        "control_cycles": 3894339,
+        "candidate_cycles": 3886919,
+        "delta_cycles": -7420
+      }
+    ]
+  }
+}

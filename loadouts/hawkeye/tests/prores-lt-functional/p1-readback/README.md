@@ -78,6 +78,8 @@ quartus_sta -t "$QUARTUS_RECIPES/prores-av1-1080p-native-readback-verify-v4/timi
   hawkeye_prores_av1_fit "$HAWKEYE_TESTS/prores-lt-functional/p1-readback/tx-b-hip-settings.tsv" "$AUDIT/hip" 7
 ```
 
+For a paired profile with sealed HIP retune targets, use `audit_timing.py p1` so the checked fit QSF supplies those targets alongside fixed sites. The audit reports each fitted capture and replica at all four setup and hold corners. The whole HIP failure census still includes generated endpoints that are outside the selected fabric captures.
+
 ## Registered BAR request and Bank A duplicate decision
 
 The TX and B-response fit moved the worst PCIe path to `rx_sample[67]` through the BAR data mux to the completion register. Bank A had two misses of 0.016 ns from the AW compare into the write pool. [Routed TX and B-response report](../../../../../benchmarks/hawkeye/blackmagic-lt-p1-tx-b-fit.json)

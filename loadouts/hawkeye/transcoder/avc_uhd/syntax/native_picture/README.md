@@ -4,6 +4,8 @@ The replay feeds each of the eight original RBSP slices of Sony AU 0 into one de
 
 The RTL surface writer places each accepted luma, Cb, and Cr sample at its absolute I420 address. It rejects duplicate writes and incomplete coverage. The finished 3840×2160 surface is hashed in planar order and compared to the pinned stock FFmpeg frame at native PTS 2002. The standalone CABAC model uses only original compressed data and checks decoded macroblock classes and terminate bins against the independent FFmpeg entropy trace. [Pinned first-picture software reference](../../reference/sony-first-i-picture.json) · [Native whole-picture verification](sony-native-i-picture.json)
 
+The original first IDR VCL also passes through the joined Annex B framer, header parser and native reconstruction. It matches the stock 3840×256 strip under two schedules and checks rejection of an absent PPS and premature payload end. [Live first-VCL ingress](ingress_handoff/README.md)
+
 ## Reproduce
 
 Generate the independent first-picture reference and native first-slice replay first. Their private outputs supply the pinned stock frame, native FFmpeg macroblock trace, and pinned CABAC table sources. Pass the original native Annex B fixture, PPS header trace, and checked source syntax metadata.

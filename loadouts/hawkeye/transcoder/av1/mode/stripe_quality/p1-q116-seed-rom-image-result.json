@@ -1,0 +1,74 @@
+{
+  "scope": "Quartus-generated q116 seed ROM image and reachable read addresses",
+  "physical_hardware": false,
+  "profiles": [
+    {
+      "base_id": "621c67ccfed57c78f8ec9c936545ea3fccb948be17cf22ba3fddd64aa17b93dd",
+      "rtl_sha256": "6ff8417f3c991b09d993e83b74a0dc914c94c4263f2b793211a63a721e3fd625",
+      "original_cdf_table_sha256": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+      "seed_hex_sha256": "03aa6783c51c558a428fbf00786b705b086a2890a28bf84115ceee792070e5f0",
+      "generated_mif_sha256": "5371b2ea719f9c63e2734e1353e958983227e66f4cfcbf2d309079d63e2d88cb",
+      "generated_adapter_sha256": "d31b3108f9663beb4a8210c37b7eac22d6387873b46751c6071735bf8b26d294",
+      "seed_rom_instances": [
+        "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|writer|coefficients|small_seed_rom_rtl_0",
+        "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|writer|coefficients|small_seed_rom_rtl_0"
+      ],
+      "rom_mode": "M20K ROM",
+      "data_bits": 48,
+      "address_bits": 11,
+      "mif_declared_depth": 2048,
+      "logical_depth": 1088,
+      "identical_initialized_words": 1088,
+      "uninitialized_padding_first": 1088,
+      "uninitialized_padding_last": 2047,
+      "quartus_truncates_only_uninitialized_padding": true
+    },
+    {
+      "base_id": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+      "rtl_sha256": "6ff8417f3c991b09d993e83b74a0dc914c94c4263f2b793211a63a721e3fd625",
+      "original_cdf_table_sha256": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+      "seed_hex_sha256": "03aa6783c51c558a428fbf00786b705b086a2890a28bf84115ceee792070e5f0",
+      "generated_mif_sha256": "5371b2ea719f9c63e2734e1353e958983227e66f4cfcbf2d309079d63e2d88cb",
+      "generated_adapter_sha256": "d31b3108f9663beb4a8210c37b7eac22d6387873b46751c6071735bf8b26d294",
+      "seed_rom_instances": [
+        "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|writer|coefficients|small_seed_rom_rtl_0",
+        "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|writer|coefficients|small_seed_rom_rtl_0"
+      ],
+      "rom_mode": "M20K ROM",
+      "data_bits": 48,
+      "address_bits": 11,
+      "mif_declared_depth": 2048,
+      "logical_depth": 1088,
+      "identical_initialized_words": 1088,
+      "uninitialized_padding_first": 1088,
+      "uninitialized_padding_last": 2047,
+      "quartus_truncates_only_uninitialized_padding": true
+    }
+  ],
+  "address_bound": {
+    "rows_per_bucket": 272,
+    "bucket_min": 0,
+    "bucket_max": 3,
+    "small_read_enable": "input_fire && input_good && in_kind != BYPASS && in_kind != EOB_FLAG",
+    "maximum_valid_small_row_by_event": {
+      "EOB_EXTRA": 188,
+      "BASE_EOB": 192,
+      "BASE": 218,
+      "BASE_RANGE": 239,
+      "DC_SIGN": 271,
+      "TXB_SKIP": 265
+    },
+    "maximum_valid_rom_address": 1087,
+    "simulation": {
+      "cases": 8192,
+      "reads": 2400,
+      "unique_addresses": 1072,
+      "min": 0,
+      "max": 1087
+    },
+    "simulation_inputs": "Both endpoints of every quantizer bucket, both sizes and planes, every kind and context. A legal alphabet and symbol zero admit every valid context.",
+    "testbench_sha256": "5ae0291a9d3e3dff02edf151ad6330f6a99387171bbb9bb5f83f8177994dd17e",
+    "raw_simulation_log_sha256": "f1da790374c94280a5c0ec64fd08a6dfd9e200fa9ecb651cee98e3c46aa9417c"
+  },
+  "quartus_report_auditor_sha256": "9de5b08c71681311e1a3b73879f1ef7e3257dfa630cbef6a12c95fe5f9d527a9"
+}

@@ -132,6 +132,27 @@ def expand_p4_testbench(source, input_stride, output_stride, frames=60, *, full_
     return source
 
 
+def p4_testbench_source(source, receipt, route):
+    proof = route['proof']
+    if proof['frames'] != 12:
+        input_stride = max(row['bytes'] for row in receipt['source_packets'])
+        output_stride = max(row['bytes'] for row in route['encoded_oracles']['frames'])
+        source = expand_p4_testbench(source, input_stride, output_stride, proof['frames'],
+                                    full_clip='source_timestamps' in proof)
+    burst_beats = proof.get('result_read_burst_beats', 8)
+    if burst_beats != 8:
+        require(burst_beats == 16, 'unsupported P4 result-read burst width')
+        changes = (
+            ('beats > 8 ||', 'beats > 16 ||\n            int\'(expected_address[11:0]) + beats * 32 > 4096 ||', 1),
+            ('beats == 8) dma_c2h_eight++', 'beats == 16) dma_c2h_eight++', 1),
+            ('c2h_eight', 'c2h_full', 4),
+        )
+        for old, new, count in changes:
+            require(source.count(old) == count, f'expected {count} P4 width-check occurrences of {old}')
+            source = source.replace(old, new)
+    return source
+
+
 def run(args, receipt, route, *, model_sources=None, check_capture=None):
     p1 = args.route == 'p1'
     proof = route['proof']
@@ -149,11 +170,8 @@ def run(args, receipt, route, *, model_sources=None, check_capture=None):
         require(source.count('COUNT = 24,') == 1, 'P1 fixture-count declaration differs')
         testbench = output / 'board_tb.sv'
         testbench.write_text(source.replace('COUNT = 24,', f"COUNT = {proof['frames']},"))
-    elif proof['frames'] != 12:
-        input_stride = max(row['bytes'] for row in receipt['source_packets'])
-        output_stride = max(row['bytes'] for row in route['encoded_oracles']['frames'])
-        source = expand_p4_testbench(testbench.read_text(), input_stride, output_stride, proof['frames'],
-                                    full_clip='source_timestamps' in proof)
+    elif proof['frames'] != 12 or proof.get('result_read_burst_beats', 8) != 8:
+        source = p4_testbench_source(testbench.read_text(), receipt, route)
         testbench = output / 'board_tb.sv'
         testbench.write_text(source)
     checked(testbench, proof['model_testbench_sha256'])

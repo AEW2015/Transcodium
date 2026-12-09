@@ -32,7 +32,7 @@ def packet_flags(persona, variant, index):
     return 1, int(persona == 4 or variant is not None or index % 3 == 0)
 
 
-def materialize_concat(source, encoded, sizes_file, fixture, persona, variant, scaler, model):
+def materialize_concat(source, encoded, sizes_file, fixture, persona, variant, scaler, model, linked_inputs=None):
     index = read(source / "fixture.json")
     sizes = read(sizes_file)
     require(digest(source / "fixture.json") == scaler["original_fixture_sha256"] and
@@ -51,7 +51,14 @@ def materialize_concat(source, encoded, sizes_file, fixture, persona, variant, s
             require(len(raw) == packet["bytes"] and len(result) == size and
                     sha256(raw).hexdigest() == packet["packet_sha256"], "concatenated camera packet differs")
             input_path, output_path = frame_paths(fixture, persona, sequence)
-            input_path.write_bytes(raw)
+            if linked_inputs is None:
+                input_path.write_bytes(raw)
+            else:
+                linked, _ = frame_paths(linked_inputs, persona, sequence)
+                linked = linked.resolve(strict=True)
+                require(linked.is_file() and linked.stat().st_size == packet["bytes"] and
+                        digest(linked) == packet["packet_sha256"], f"linked original camera packet differs at picture {sequence}")
+                input_path.symlink_to(linked)
             output_path.write_bytes(result)
             pts, dts, duration = scaler["source_timestamps"][sequence]
             random_access, keyframe = packet_flags(persona, variant, sequence)
@@ -185,9 +192,10 @@ def expand_sources(pilot_path, pilot, host, record, firmware):
     checked_host(host)
 
 
-def prepare(fixture, deck, model_path, pilot_path, output, *, restricted=False, encoded=None, sizes=None):
+def prepare(fixture, deck, model_path, pilot_path, output, *, restricted=False, encoded=None, sizes=None, linked_inputs=None):
     require(not output.exists() and not output.is_symlink(), "the full-camera preparation already exists")
     require((encoded is None) == (sizes is None), "a concatenated oracle needs both its data and packet lengths")
+    require(linked_inputs is None or encoded is not None, "linked original inputs require a concatenated fixture")
     pilot, _, _ = checked_host(pilot_path)
     persona, variant = pilot["persona_id"], pilot.get("profile_variant")
     require(pilot["duration_seconds"] == 3 and ((restricted and persona == 1 and variant is None) or
@@ -204,7 +212,7 @@ def prepare(fixture, deck, model_path, pilot_path, output, *, restricted=False, 
         host.mkdir(parents=True)
         if encoded is not None:
             materialized = staged / "fixture"
-            materialize_concat(fixture, encoded, sizes, materialized, persona, variant, scaler, model)
+            materialize_concat(fixture, encoded, sizes, materialized, persona, variant, scaler, model, linked_inputs)
             fixture = materialized
         manifest_path = fixture / "manifest.json"
         if restricted:
@@ -246,6 +254,7 @@ if __name__ == "__main__":
     parser.add_argument("--restricted-oracle", action="store_true")
     parser.add_argument("--encoded", type=Path, help="materialize split fixtures using this concatenated oracle")
     parser.add_argument("--encoded-sizes", type=Path, help="packet lengths for the concatenated oracle")
+    parser.add_argument("--linked-inputs", type=Path, help="reuse independently checked original split packet files")
     args = parser.parse_args()
     prepare(args.fixture, args.model_project, args.model_receipt, args.pilot_host, args.output,
-            restricted=args.restricted_oracle, encoded=args.encoded, sizes=args.encoded_sizes)
+            restricted=args.restricted_oracle, encoded=args.encoded, sizes=args.encoded_sizes, linked_inputs=args.linked_inputs)

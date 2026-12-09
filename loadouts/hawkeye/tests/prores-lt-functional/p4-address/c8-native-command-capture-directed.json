@@ -1,0 +1,25 @@
+{
+  "scope": "C8 Bank A native command queue cycle-equivalence with randomized stalls and reset",
+  "physical_hardware": false,
+  "base_id": "4b9d313da3d267bc7d478f5eecd112ec8b3a011ef1e5b8a0f9206945ef74898e",
+  "width_bits": 321,
+  "parent_sources_sha256": {
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "a8ae6ca9062e71058ae5e8dc4284bf18ff85a721e623937f3e2595f84f25aa8a",
+    "prepared/emif/hawkeye_codec_emif.sv": "709b5a5e721fce9b9fa56ab8c428756874204747e926f3b0bf15e7502acec432"
+  },
+  "updated_sources_sha256": {
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "8254beba684028ad62ab825259eb3ceafcc67e101610a6fe470d14a43523d659",
+    "prepared/emif/hawkeye_codec_emif.sv": "f500c127ae16816593215b6c0fd0bfcb87f088534f446e73c63ef7b0e08619e2"
+  },
+  "testbench_sha256": "f0130e99aebb3c112c4d48cf3515dd7e685d250cdda6feac5ecce5ec3616189c",
+  "checks": {
+    "cycles": 4077,
+    "pushes": 1562,
+    "pops": 1528,
+    "flushed": 34,
+    "flushes": 23,
+    "simultaneous": 582,
+    "upstream_stalls": 1965,
+    "downstream_stalls": 2513
+  }
+}

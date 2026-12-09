@@ -1,10 +1,11 @@
 package require ::quartus::project
 package require ::quartus::sta
 
-if {[llength $quartus(args)] != 2} {
-    error "Usage: quartus_sta -t audit_c8_release.tcl project report_directory"
+if {[llength $quartus(args)] ni {2 3}} {
+    error "Usage: quartus_sta -t audit_c8_release.tcl project report_directory ?shared?"
 }
-lassign $quartus(args) project output
+lassign $quartus(args) project output receive_profile
+if {$receive_profile ni {{} shared}} {error "Unknown P4 receive capture profile"}
 set output [file normalize $output]
 file mkdir $output
 
@@ -39,6 +40,7 @@ proc bind_release_nodes {table label logical_names} {
 proc report_release_group {table label clock from to corner index output} {
     lassign $from launch launch_names
     lassign $to capture capture_names
+    set violations 0
     foreach check {setup hold} {
         set flags [list -$check -from_clock $clock -to_clock $clock -from $launch -to $capture -npaths 1]
         set paths [get_timing_paths {*}$flags]
@@ -50,12 +52,15 @@ proc report_release_group {table label clock from to corner index output} {
             if {$source ni $launch_names || $target ni $capture_names} {
                 error "Unexpected $label $check path at $corner: $source -> $target"
             }
+            set slack [get_path_info -slack $path]
+            if {$slack < 0} {incr violations}
             puts $table [join [list $label $corner $check [llength $launch_names] [llength $capture_names] \
-                [get_path_info -slack $path] [get_path_info -data_delay $path] \
+                $slack [get_path_info -data_delay $path] \
                 [get_path_info -num_logic_levels $path] $source $target $report] \t]
         }
         report_timing {*}$flags -detail full_path -file [file join $output $report]
     }
+    return $violations
 }
 
 project_open -revision hawkeye_prores_av1_fit $project
@@ -77,8 +82,13 @@ try {
     set nodes [open [file join $output nodes.tsv] {WRONLY CREAT EXCL}]
     try {
         puts $nodes "group\tlogical_node\tfitted_node\tfitter_suffix"
-        set eop [bind_release_nodes $nodes rx-eop {pcie|application|rx_eop_q}]
-        set sample [bind_release_nodes $nodes rx-sample-29 {{pcie|application|rx_sample[29]}}]
+        if {$receive_profile eq "shared"} {
+            set eop [bind_release_nodes $nodes rx-eop {pcie|shared_rx_capture.eop_q}]
+            set sample [bind_release_nodes $nodes rx-sample-29 {{pcie|shared_rx_capture.data_q[29]}}]
+        } else {
+            set eop [bind_release_nodes $nodes rx-eop {pcie|application|rx_eop_q}]
+            set sample [bind_release_nodes $nodes rx-sample-29 {{pcie|application|rx_sample[29]}}]
+        }
         set wait_ack [bind_release_nodes $nodes outer-wait-ack [list $parent|state.WAIT_ACK]]
         set release [bind_release_nodes $nodes outer-release [list $parent|state.RELEASE]]
         set child_idle [bind_release_nodes $nodes child-idle [list $parent|download|state.IDLE]]
@@ -95,6 +105,7 @@ try {
         [list release-to-child-completion-fsm $release $child]]
 
     set table [open [file join $output paths.tsv] {WRONLY CREAT EXCL}]
+    set violations 0
     try {
         puts $table "group\tcorner\tcheck\tlaunch_count\tcapture_count\tslack_ns\tdata_delay_ns\tlogic_levels\tlaunch\tcapture\treport"
         set corners {}
@@ -104,7 +115,7 @@ try {
             update_timing_netlist
             foreach group $groups {
                 lassign $group label from to
-                report_release_group $table $label $core $from $to $corner [llength $corners] $output
+                incr violations [report_release_group $table $label $core $from $to $corner [llength $corners] $output]
             }
             lappend corners $corner
         }
@@ -114,6 +125,7 @@ try {
     } finally {
         close $table
     }
+    if {$violations} {error "$violations P4 release timing paths have negative slack"}
     puts "P4_C8_RELEASE_TIMING_AUDIT_COMPLETE corners=[llength $corners] groups=[llength $groups]"
 } finally {
     project_close

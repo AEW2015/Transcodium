@@ -1,0 +1,31 @@
+{
+  "scope": "exact q116 Bank A command queue cycle-equivalence with reset and stalls",
+  "base_id": "621c67ccfed57c78f8ec9c936545ea3fccb948be17cf22ba3fddd64aa17b93dd",
+  "physical_hardware": false,
+  "width_bits": 321,
+  "reference_path": {
+    "sta_report_sha256": "54ed2ff9b633ec0357b45b81d7cc072ae5669ece2b3259754ed5e067177db215",
+    "setup_slack_ns": -0.24,
+    "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+    "capture": "ddr|a_native_commands|head[200]"
+  },
+  "testbench_sha256": "f0130e99aebb3c112c4d48cf3515dd7e685d250cdda6feac5ecce5ec3616189c",
+  "parent_rtl_sha256": {
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "a43deafa84da294cf0899a0bfb683982504068248a13851594524e4ae983cd38",
+    "prepared/emif/hawkeye_codec_emif.sv": "d7747375632cf64ad26323bc9e8c331f68cabed75ae93951bd6a4d7e8444b4f8"
+  },
+  "candidate_rtl_sha256": {
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "05bb03fd6829bf5dfc72d846a4594230ad1dcdf786e93c7e7443c989b6877596",
+    "prepared/emif/hawkeye_codec_emif.sv": "97c47749b9440ce964ca45df105304c1696ff67f692956c06dd24fe4bf3a9d24"
+  },
+  "checks": {
+    "cycles": 4077,
+    "pushes": 1562,
+    "pops": 1528,
+    "flushed": 34,
+    "flushes": 23,
+    "simultaneous": 582,
+    "upstream_stalls": 1965,
+    "downstream_stalls": 2513
+  }
+}

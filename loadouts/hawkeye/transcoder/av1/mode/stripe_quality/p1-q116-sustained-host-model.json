@@ -1,0 +1,88 @@
+{
+  "scope": "Offline q116 sustained camera host synthesis, exact firmware, and userspace compact-journal replay",
+  "physical_hardware": false,
+  "kernel_module_loaded": false,
+  "profile_variant": "progressive-wide-av1-q116-60",
+  "fixed_profile": "hawkeye-blackmagic-lt-p1-600s-wide-q116",
+  "base_id": "5be6f5d467b32194724d604789c928a55daec6e1d53dfdf1e9d3f3b7226ebd94",
+  "duration_seconds": 600,
+  "scheduled_hz": 32,
+  "expected_release_count": 19200,
+  "distinct_source_pictures": 60,
+  "loops": 320,
+  "input_manifest_sha256": "38ef8473290622abedb9ffc0c0f77aaa2f742863232e3ccf45d22febaa5e3d0b",
+  "compressed_source_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "source_time_base": "1/30000",
+  "sixty_oracle_sha256": "2ca5bdac37f22e8ffd5bc611c172dcec9d4dc4202187986b95d314bc646f1731",
+  "sixty_model_sha256": "1ccc21a7856181c7a0bd780253649fb61ca5faf33eab9f70b225a2cdaf36037c",
+  "full_model_prefix": {
+    "full_model_frames": 135,
+    "full_model_sha256": "e6e6147bc959278a171650a964bb3239328e471225f1f4dcaec26ef1ff53c72d",
+    "full_model_capture_sha256": "55d3c7666c5f24112c19daebec092aed680726cdc3f2d7693578ab25f31ce90f",
+    "matches_sixty_fixture_and_firmware": true,
+    "host_source_sha256": "6b0f9470dcac5b98d8ce1020102f3974ef0ba6848fc37b5db2e1041c458b90f5"
+  },
+  "sixty_host_source_sha256": "0a6d286e8906f4bcf70265bfd661f99b7e79308c12e3e4a975c4ff79475d4918",
+  "native_fixture_sha256": "0906d17ba8a558b2ed01d07990563bfeabdca8586bd7776c3fd1077a3d50f38b",
+  "retained_group_sha256": "930423c651994c63a43d6f37268bbce8ec718f5b9ff306b8cacd95796587ca9b",
+  "retained_group_bytes": 3745362,
+  "stock_decoder_i420_sha256": {
+    "libdav1d": "d8cb16c27d9706034cfda6b13e3f2ae2d698942ab60905e93422cb606e770c0e",
+    "libaom-av1": "d8cb16c27d9706034cfda6b13e3f2ae2d698942ab60905e93422cb606e770c0e"
+  },
+  "firmware_name": "prores-lt-av1-q116-wide-60.hwp",
+  "firmware_sha256": "4ff14795e6a9c6e86aa8816b78208a922097513ed68bd0c454efe316e15e234c",
+  "firmware_bytes": 107070702,
+  "compact_capture_limit": 5511846,
+  "compact_mock": {
+    "completed_pictures": 19200,
+    "deadline_misses": 0,
+    "measured_first_to_last_fps": 31.99978665697734,
+    "peak_scheduled_backlog": 2,
+    "no_backlog_growth": true,
+    "latency_ns": {
+      "median": 36000000,
+      "p99": 40000000,
+      "maximum": 50000000
+    },
+    "independently_decoded_pictures": 60,
+    "qualified": false,
+    "phase_boundary_overlaps": {
+      "upload_during_codec": 9599,
+      "upload_during_opposite_capture": 9599,
+      "fence_during_opposite_capture": 1
+    },
+    "injected_faults_rejected_before_unsafe_release": 9,
+    "compact_capture_sha256": "78437550a0a74536517775fe704828b5fb7bd9ff9af9adc31d16c8c74f0ec0ff",
+    "full_mock_result_sha256": "244da93ba55763f3a5dc8a2cbabc4d6c5c232644cfdbb1c68b1077c9e1a71f16",
+    "mock_source": "existing userspace scheduler mock with only first group payload retained"
+  },
+  "q118_legacy_host_source_sha256": "a72d17a3d83e4f821d71fe86e8bf5af19bbf332bad06ee635de52f0412c17c93",
+  "q118_legacy_manifest_and_firmware_byte_identical": true,
+  "offline_reproduction": {
+    "prepare": [
+      "prepare_q118_sustained_campaign.py",
+      "PROFILE",
+      "PACKETS_60",
+      "ORACLE_60",
+      "BOARD_MODEL",
+      "PILOT_HOST",
+      "OUTPUT",
+      "--qindex",
+      "116"
+    ],
+    "full_model_extra_options": [
+      "--full-clip-source",
+      "ORIGINAL_FIXTURE_135"
+    ],
+    "host_tests": "test_camera_native_campaign.py",
+    "paced_mock": "hawkeye_paced_two_slot_test.c with staged hawkeye_paced_two_slot.c and --all-keyframes",
+    "script_sha256": {
+      "prepare_q118_sustained_campaign.py": "5567ff68f8fa397a096e03b98c886bf99dbb18de874ce688a5e1758a76625bcf",
+      "camera_native_campaign.py": "d77e5ec08ac6cce9042fad583170dac9d6dc9b3935a9268f242989bfe492c104",
+      "camera_native_farm.py": "f520747ec2d611bfc037dacbb5c4ab58504148718751abbfb0a679434e95cec3",
+      "verify_prores_camera_native.py": "5386a1e52313007f4b25c617a2e022136193d16738d6cd2e75c23655e0adc146",
+      "test_camera_native_campaign.py": "f77bf9c51464e37f4b0df647257e515102c2ea21aa0810e4ca52b52c9d4c3cc6"
+    }
+  }
+}

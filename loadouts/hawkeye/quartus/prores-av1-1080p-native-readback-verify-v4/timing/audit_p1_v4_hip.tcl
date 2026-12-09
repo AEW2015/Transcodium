@@ -12,16 +12,24 @@ if {![string is integer -strict $expected_locations] || $expected_locations < 1}
 set output [file normalize $output]
 file mkdir $output
 set locations [dict create]
+set optimized [dict create]
 set settings_file [open $settings r]
 try {
     while {[gets $settings_file line] >= 0} {
         lassign [split $line "\t"] kind target value
         if {$kind eq "location"} {dict set locations $target $value}
+        if {$kind eq "optimized_capture"} {
+            if {$value ne "ON" || [dict exists $optimized $target]} {
+                error "Invalid or duplicate optimized P1 V4 capture $target"
+            }
+            dict set optimized $target $value
+        }
     }
 } finally {
     close $settings_file
 }
 if {[dict size $locations] != $expected_locations} {error "Expected $expected_locations logical capture locations"}
+set requested [dict merge $locations $optimized]
 
 project_open -revision hawkeye_prores_av1_fit $project
 try {
@@ -42,18 +50,21 @@ try {
         }
     }
     set filters [list]
-    foreach target [dict keys $locations] {lappend filters [format {%s*} $target]}
+    foreach target [dict keys $requested] {lappend filters [format {%s*} $target]}
     set registers [get_registers -nowarn $filters]
     set seen [dict create]
     foreach_in_collection reg $registers {
         set capture [get_node_info -name $reg]
-        set logical [regsub {~DUPLICATE[0-9]*$} $capture {}]
-        if {[dict exists $locations $logical]} {dict lappend seen $logical $capture}
+        set logical [regsub {~DUPLICATE(_?[0-9]+)?$} $capture {}]
+        if {[dict exists $requested $logical]} {dict lappend seen $logical $capture}
     }
     foreach target [dict keys $locations] {
         if {![dict exists $seen $target] || $target ni [dict get $seen $target]} {
             error "Missing canonical P1 V4 capture $target"
         }
+    }
+    foreach target [dict keys $optimized] {
+        if {![dict exists $seen $target]} {error "Missing optimized P1 V4 capture $target"}
     }
     set evidence [open [file join $output captures.tsv] w]
     set whole_clock [open [file join $output failing.tsv] w]
@@ -79,8 +90,8 @@ try {
             set capture_index 0
             foreach_in_collection reg $registers {
                 set capture [get_node_info -name $reg]
-                set logical [regsub {~DUPLICATE[0-9]*$} $capture {}]
-                if {![dict exists $locations $logical]} {continue}
+                set logical [regsub {~DUPLICATE(_?[0-9]+)?$} $capture {}]
+                if {![dict exists $requested $logical]} {continue}
                 set limit [expr {$logical eq "pcie|application|rx_error_q" ? 8 : 1}]
                 foreach check {setup hold} {
                     set flags [list -$check -from_clock $launch -to_clock $latch -to $reg -npaths $limit -nworst $limit]

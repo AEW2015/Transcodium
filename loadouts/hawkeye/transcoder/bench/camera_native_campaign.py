@@ -63,15 +63,15 @@ def checked_host(sources):
             re.fullmatch(r"[a-f0-9]{64}", host["base_id"]), "invalid fixed camera profile")
     if variant is not None:
         expected = {
-            packager.WIDE_AV1_Q118_SUSTAINED: (1, 60, 600),
+            **dict.fromkeys(packager.SUSTAINED_WIDE_AV1_VARIANTS, (1, 60, 600)),
             packager.WIDE_AV1_Q116_FULL: (1, packager.FULL_CLIP_PICTURES, packager.FULL_CLIP_COMMAND_SECONDS),
         }.get(variant, (1, 6, 3))
         require(wide_av1 is not None and (persona, group, seconds) == expected and
                 host.get("minimum_configured_read_request_bytes") == 256 and
                 host.get("keyframe_policy") == "all-intra" and
                 host.get("c2h_capabilities") == wide_av1[0], "invalid fixed camera profile")
-    require((persona, group, seconds) != (1, 60, 600) or variant == packager.WIDE_AV1_Q118_SUSTAINED,
-            "the sustained AV1 campaign requires the wide q118 module")
+    require((persona, group, seconds) != (1, 60, 600) or variant in packager.SUSTAINED_WIDE_AV1_VARIANTS,
+            "the sustained AV1 campaign requires a fixed wide-camera module")
     firmware_name = wide_av1[1] if wide_av1 else f"blackmagic-prores-lt-p{persona}-{group}.hwp"
     require(host["firmware"] == f"hawkeye/{firmware_name}", "unexpected native firmware name")
     files = host["sources"]
@@ -86,14 +86,14 @@ def checked_host(sources):
             all(native[field] == host[field] for field in native), "the native fixture identity changed")
     input_sizes = [row["input_bytes"] for row in host["frames"]]
     output_sizes = [row["output_bytes"] for row in host["frames"]]
-    if full_clip or variant == packager.WIDE_AV1_Q118_SUSTAINED:
+    if full_clip or variant in packager.SUSTAINED_WIDE_AV1_VARIANTS:
         require(host["distinct_source_pictures"] == len({row["input_sha256"] for row in host["frames"]}) == group,
                 "this camera campaign requires a distinct input access unit for every picture")
-    if full_clip:
+    if full_clip or variant == packager.WIDE_AV1_Q116_SUSTAINED:
         require(host["source_time_base"] == "1/30000" and
                 all((row["original_index"], row["source_pts"], row["source_dts"], row["duration"]) ==
                     (index, 1001 * index, 1001 * index, 1001) for index, row in enumerate(host["frames"])),
-                "the full-clip campaign must preserve every original Blackmagic timestamp in order")
+                "the camera campaign must preserve every original Blackmagic timestamp in order")
     firmware = sources / firmware_name
     layout = Struct(f"<8s{group * 2}I")
     with firmware.open("rb") as stream:
@@ -107,7 +107,7 @@ def checked_host(sources):
                 require(size > 0 and file_digest_limited(stream, size) == row[f"{kind}_sha256"],
                         f"sealed firmware {kind} bytes differ at picture {index}")
         require(not stream.read(1), "trailing bytes in native firmware")
-    if persona == 4 or variant in (packager.WIDE_AV1_Q118_SUSTAINED, packager.WIDE_AV1_Q116_FULL):
+    if persona == 4 or variant in packager.COMPACT_WIDE_AV1_VARIANTS:
         capture_bytes = 84 + host["release_count"] * 92 + sum(output_sizes)
         require(host["compact_capture_limit"] == capture_bytes and
                 host["minimum_configured_read_request_bytes"] == 256, "compact capture or PCIe read boundary differs")
@@ -158,11 +158,10 @@ def profile_for(sources, host, firmware, limit, build):
         suffix += wide_av1[2]
     return packager.Profile(suffix=suffix, source_dir=str(sources), fixture=firmware.name, persona=key[0],
                             group=key[1], seconds=(key[2],), allowed_base=host["base_id"],
-                            compact=key[0] == 4 or host.get("profile_variant") in
-                            (packager.WIDE_AV1_Q118_SUSTAINED, packager.WIDE_AV1_Q116_FULL),
+                            compact=key[0] == 4 or host.get("profile_variant") in packager.COMPACT_WIDE_AV1_VARIANTS,
                             artifact_limit_mib=max(64, (limit + MIB - 1) // MIB),
                             module_sha=build["module_sha256"], build_id=build["module_build_id"],
-                            release_count=host["release_count"] if key[1] == packager.FULL_CLIP_PICTURES else None)
+                            release_count=packager.fixed_release_count(host))
 
 
 def stage_replay(fixture, staging, host):

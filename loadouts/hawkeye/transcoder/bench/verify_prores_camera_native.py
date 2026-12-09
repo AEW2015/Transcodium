@@ -11,8 +11,9 @@ from struct import Struct
 import subprocess
 from tempfile import TemporaryDirectory
 
-from camera_native_farm import (FULL_CLIP_COMMAND_SECONDS, FULL_CLIP_PICTURES, WIDE_AV1_Q116_FULL,
-                                WIDE_AV1_Q118_SUSTAINED, WIDE_AV1_VARIANTS)
+from camera_native_farm import (COMPACT_WIDE_AV1_VARIANTS, FULL_CLIP_COMMAND_SECONDS, FULL_CLIP_PICTURES,
+                                SUSTAINED_WIDE_AV1_VARIANTS, WIDE_AV1_Q116_FULL, WIDE_AV1_Q116_SUSTAINED,
+                                WIDE_AV1_VARIANTS, fixed_release_count)
 from native_dma.slots.host.farm_duplex_capture import (BDF, INSPECT_PREFIXES, KERNEL_RELEASE,
                                                         classify_transport, transcript_outcome, transport_markers)
 from prepare_prores_camera_input import digest
@@ -67,7 +68,7 @@ def physical_identity(host, capture, capture_sha, image, timing, named_audit, mo
     _, replay = passed[0]
     kernel = [line for line in lines[:safe[0][0]] if any(marker in line for marker in INSPECT_PREFIXES)]
     seconds = host["duration_seconds"]
-    release_count = host["release_count"] if seconds == FULL_CLIP_COMMAND_SECONDS else None
+    release_count = fixed_release_count(host)
     require(transcript_outcome(kernel, BDF, capture.stat().st_size, seconds, release_count=release_count)[2] and
             (release_count is None or timing_record.get("release_count") == replay.get("release_count") == release_count),
             "the farm kernel transcript lacks the expected exact capture and terminal fence")
@@ -192,13 +193,13 @@ def verify(staged, capture, output, ffmpeg, dec265, hardware):
     fixture = json.loads(fixture_path.read_text())
     persona = fixture["persona_id"]
     variant = fixture.get("profile_variant")
-    compact = persona == 4 or variant in (WIDE_AV1_Q118_SUSTAINED, WIDE_AV1_Q116_FULL)
+    compact = persona == 4 or variant in COMPACT_WIDE_AV1_VARIANTS
     group = fixture["group"]
     seconds = fixture["duration_seconds"]
     full_clip = (group, seconds) == (FULL_CLIP_PICTURES, FULL_CLIP_COMMAND_SECONDS)
     expected_count = group if full_clip else FPS * seconds
     valid_group = ((persona, group, seconds) in ((1, 6, 3), (4, 12, 3), (4, 60, 600)) or
-                   (persona, group, seconds, variant) == (1, 60, 600, WIDE_AV1_Q118_SUSTAINED) or
+                   ((persona, group, seconds) == (1, 60, 600) and variant in SUSTAINED_WIDE_AV1_VARIANTS) or
                    (full_clip and ((persona == 1 and variant in (None, WIDE_AV1_Q116_FULL)) or
                                    (persona == 4 and variant is None))))
     require(valid_group and
@@ -207,11 +208,11 @@ def verify(staged, capture, output, ffmpeg, dec265, hardware):
     all_keyframes = compact or variant in WIDE_AV1_VARIANTS
     frames = [{**frame, "keyframe": all_keyframes or index % 3 == 0}
               for index, frame in enumerate(fixture["frames"])]
-    if full_clip:
+    if full_clip or variant == WIDE_AV1_Q116_SUSTAINED:
         require(len({row["input_sha256"] for row in frames}) == group and fixture["source_time_base"] == "1/30000" and
                 all((row["original_index"], row["source_pts"], row["source_dts"], row["duration"]) ==
                     (index, 1001 * index, 1001 * index, 1001) for index, row in enumerate(frames)),
-                "full-clip capture requires all distinct original pictures and timestamps")
+                "camera capture requires distinct original pictures and timestamps")
     start, drained, observations, encoded, capture_sha = capture_rows(capture, host, frames, compact)
     identity = (physical_identity(host, capture, capture_sha, *hardware) if hardware else
                 {"physical_hardware": False, "transport": "mock", "routed_timing_pass": False})

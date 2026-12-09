@@ -1,0 +1,30 @@
+{
+  "scope": "P4 native H2C exact transport with staged malformed completion retirement",
+  "parent_base_id": "b5f7c2f97ad4a46f48b51b2da25a878339e503154902d431889b79a15dc5d879",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "control_sha256": "10c960d7496f1241412a68c70e91c070cc126c52a80fd160ae98f4090b27ab76",
+  "candidate_sha256": "229a66eeafd24a656f75dbf133c4d65268f020e7f937e4f396bd76399fb2bada",
+  "source_bench_sha256": "4f9003e3e43621a583210f391e3ac49c017e7713ffcce6d3cd9c53150228f626",
+  "trace_sha256": "c627f6a27a3922b577ec3538330eae5d28584b961f4648fac3f382dd11b3e9ef",
+  "support_sha256": {
+    "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+    "prepared/emif/hawkeye_emif_batch.sv": "dea65308033544bc4a77766a910863c69fa9f89cc27768dcdde58a6582295338",
+    "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba",
+    "prepared/emif/hawkeye_emif_read_window.sv": "b183fc81ec750a91ad7eb077df531670d80f489426f91f182a4462e2f8921451"
+  },
+  "faults_retired_one_cycle_later": 22,
+  "accepted_beat_and_transport_latency_delta_cycles": 0,
+  "checks": {
+    "cycles": 8645,
+    "adjacent_packets": 7,
+    "full_and_split_bytes": 512,
+    "malformed_headers": 14,
+    "malformed_bodies": 4,
+    "unrelated": 1,
+    "timeout_edge": 1,
+    "owner_loss": 1,
+    "pending_reset": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "hawkeye-sony-au0-vcl1-surface-publication-v1",
+  "physical": false,
+  "native_au": 0,
+  "native_vcl": 1,
+  "fixture_replays_captured_decoder_blocks": true,
+  "joined_live_decoder": false,
+  "prior_live_pps_receipt_sha256": "a0cf2c82dba415924565f69a86afa5b8cd2359b0ca7c5c2b714ee8ec16d85a4a",
+  "prior_writer_receipt_sha256": "6edb1412d3ab8bfdc531a9471506c479ee5003652ef6f5471f45cc5a5f6ffd37",
+  "input_strip_sha256": "b35da7a3491e74cd9a034a919410a6a8a0a778da011f07abf5d5b77d2da32d3a",
+  "stock_au0_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "transform_mode_sha256": "e36a5284eafd8fc3ce5e7fe515f40a62e8185748b6ef49bc5f72a1196c825121",
+  "intra16_macroblocks": 3508,
+  "intra8_macroblocks": 332,
+  "slice_bytes_written": 1474560,
+  "test_log_sha256": "8442a98c70d89eaabce7961951862e9b0e764e6a363ad5aaae2a90bca184855c",
+  "sources_sha256": {
+    "avc_uhd_i420_store.sv": "4a37017ebbaad4ec094b90540fa520bc84b23031a7a9d6b83d9f84e865a13e66",
+    "avc_uhd_i420_chunk_adapter.sv": "58d01835ee4c8c7cdcc1bbc056e6284e5a69276a175580a0412a3436a1e4245f",
+    "avc_uhd_au0_surface.sv": "b9eeb9adb55fe28662849fcbaa6abd5729df47fc04754481d7fd72943836cc53",
+    "avc_uhd_au0_surface.cpp": "baceb02661f966f0480393293f528a950b5d459125b64215cd8d2e7afb0761fb",
+    "au0_surface_replay.inc": "c4b2b70d2824f3bd3276b2de829660b1e6a2f12d9a6957e98ce90b772b3a02e7",
+    "i420_store_tb.cpp": "7d9b32bc724aebe938d21226b1ec6ad424479717cb600d32bc8d081669b365f6"
+  },
+  "observations": {
+    "ready": {
+      "cycles": 410525,
+      "accepted_pixel_blocks": 88176,
+      "matched_aligned_writes": 46080,
+      "retired_responses": 46080,
+      "peak_pending_responses": 1,
+      "cycles_waiting_for_decoder_after_writer_report": 0,
+      "stalled_raw_input_cycles": 319389,
+      "publication_error": false
+    },
+    "stalled": {
+      "cycles": 492752,
+      "accepted_pixel_blocks": 88176,
+      "matched_aligned_writes": 46080,
+      "retired_responses": 46080,
+      "peak_pending_responses": 8,
+      "cycles_waiting_for_decoder_after_writer_report": 38,
+      "stalled_raw_input_cycles": 386397,
+      "publication_error": false
+    },
+    "duplicate-block": {
+      "cycles": 9,
+      "accepted_pixel_blocks": 6,
+      "matched_aligned_writes": 0,
+      "retired_responses": 0,
+      "peak_pending_responses": 0,
+      "cycles_waiting_for_decoder_after_writer_report": 5,
+      "stalled_raw_input_cycles": 0,
+      "publication_error": true
+    },
+    "early-decode-error": {
+      "cycles": 403,
+      "accepted_pixel_blocks": 100,
+      "matched_aligned_writes": 0,
+      "retired_responses": 0,
+      "peak_pending_responses": 0,
+      "cycles_waiting_for_decoder_after_writer_report": 0,
+      "stalled_raw_input_cycles": 287,
+      "publication_error": true
+    },
+    "late-decode-error": {
+      "cycles": 492752,
+      "accepted_pixel_blocks": 88176,
+      "matched_aligned_writes": 46080,
+      "retired_responses": 46080,
+      "peak_pending_responses": 8,
+      "cycles_waiting_for_decoder_after_writer_report": 38,
+      "stalled_raw_input_cycles": 386397,
+      "publication_error": true
+    },
+    "ddr-error": {
+      "cycles": 114414,
+      "accepted_pixel_blocks": 88176,
+      "matched_aligned_writes": 8,
+      "retired_responses": 8,
+      "peak_pending_responses": 8,
+      "cycles_waiting_for_decoder_after_writer_report": 90804,
+      "stalled_raw_input_cycles": 17290,
+      "publication_error": true
+    },
+    "same-instance-retry": {
+      "cycles": 410525,
+      "accepted_pixel_blocks": 88176,
+      "matched_aligned_writes": 46080,
+      "retired_responses": 46080,
+      "peak_pending_responses": 1,
+      "cycles_waiting_for_decoder_after_writer_report": 0,
+      "stalled_raw_input_cycles": 319389,
+      "publication_error": false
+    }
+  }
+}

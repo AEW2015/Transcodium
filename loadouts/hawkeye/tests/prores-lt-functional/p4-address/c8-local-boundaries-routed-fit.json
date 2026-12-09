@@ -1,0 +1,1061 @@
+{
+  "scope": "Exact Arria 10 P4 local BAR completion and Bank A command boundaries, guarded routed fit",
+  "base_id": "2725128040a22ac530e324c321c5aa2a64b5ee64129cb25038cdd52b87462b00",
+  "physical_hardware": false,
+  "fit_preparation_sha256": "4cbc4a477949016ff60995b924a71360c6ac3d966510fa526ef079ac5d12c8d1",
+  "terminal_status": 1,
+  "compile_log_sha256": "772d82c6ed079c233a7b0b1d7ee186ec74eabdae1a9a3b693080197082c30958",
+  "compile_pass": true,
+  "timing_admission_pass": false,
+  "resources": {
+    "alms": 71358,
+    "alms_capacity": 183590,
+    "registers": 107350,
+    "m20ks": 225,
+    "m20ks_capacity": 1431,
+    "dsps": 128,
+    "dsps_capacity": 1368,
+    "memory_bits": 849184,
+    "memory_bits_capacity": 29306880
+  },
+  "fit_summary_sha256": "7d317d12035159b2f0626dbaf3a4543d11bb1f848194410888b42a0546301480",
+  "device": "10AX048E4F29E3SG",
+  "image_sha256": "85114991480d5e1f33ec9b261dbf1adde9a1f9258e8ef2f685970c9813b130fe",
+  "routed_timing_sha256": "11db0fbb494a32e2d524d33d1ffbc4fa20bde08213edc4a2e6cad4bc1bdf5219",
+  "sta_report_sha256": "374f1a14bfe5b3fa012fd1d727abaa6a837432dfe123db184dac27655bb35a37",
+  "routed_timing_pass": false,
+  "global": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.015,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.407,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.146,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.246,
+      "tns_ns": -67.652
+    }
+  },
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.246,
+        "tns_ns": -67.652
+      }
+    ]
+  },
+  "selected_worst_paths": [
+    {
+      "corner": "Slow 900mV 100C Model",
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": -0.246,
+      "examples": [
+        {
+          "source": "pcie|link_up_sync",
+          "target": "payload_dma|bulk_download|download|payload_buffer[2][239]",
+          "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "relationship_ns": 4.0,
+          "data_delay_ns": 4.324
+        },
+        {
+          "source": "pcie|link_up_sync",
+          "target": "payload_dma|bulk_download|download|payload_buffer[2][238]",
+          "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "relationship_ns": 4.0,
+          "data_delay_ns": 4.324
+        },
+        {
+          "source": "pcie|link_up_sync",
+          "target": "payload_dma|bulk_download|download|payload_buffer[2][237]",
+          "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "relationship_ns": 4.0,
+          "data_delay_ns": 4.324
+        },
+        {
+          "source": "pcie|link_up_sync",
+          "target": "payload_dma|bulk_download|download|payload_buffer[2][236]",
+          "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "relationship_ns": 4.0,
+          "data_delay_ns": 4.324
+        }
+      ],
+      "distinct_equal_slack_reported_endpoints": 8
+    }
+  ],
+  "bound_audit_sha256": "80571fa2f16177354dd82283056f54ae542ba6bb6c7384586a026d6dee748bc7",
+  "named_timing_pass": true,
+  "original_named_minimum_ns": {
+    "bank-a-read-address": 0.065,
+    "bank-a-read-return": 0.021,
+    "codec-egress": 0.024,
+    "native-c2h-bank-a": 0.022,
+    "native-c2h-core": 0.024,
+    "native-h2c-packet-halves": 0.079
+  },
+  "original_named_negative_paths": [],
+  "additional_paths": {
+    "hip": {
+      "pass": false,
+      "four_corner_complete": true,
+      "paths_tsv_sha256": "03f8869e4e64649eb95ed9c4aabbe7543a7af0cd664420c7a270862343eccb6c",
+      "minima_ns": {
+        "pcie|link_up_sync": {
+          "setup": 0.552,
+          "hold": 0.844
+        },
+        "payload_dma|rx_sample_error": {
+          "setup": 0.634,
+          "hold": 0.772
+        }
+      },
+      "worst_paths": {
+        "setup": {
+          "logical_capture": "pcie|link_up_sync",
+          "corner": "Slow 900mV 0C Model",
+          "check": "setup",
+          "slack_ns": 0.552,
+          "data_delay_ns": "3.099",
+          "logic_levels": "0",
+          "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "capture": "pcie|link_up_sync"
+        },
+        "hold": {
+          "logical_capture": "payload_dma|rx_sample_error",
+          "corner": "Fast 900mV 0C Model",
+          "check": "hold",
+          "slack_ns": 0.772,
+          "data_delay_ns": "1.137",
+          "logic_levels": "1",
+          "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "capture": "payload_dma|rx_sample_error"
+        }
+      },
+      "negative_rows": [],
+      "log_sha256": "b4be5ef9ac6e9d4f99c870cac30fce9b34a62c1035b2139cfee13fe3af47029c",
+      "related_clock_census_complete": true,
+      "clock_pair_negative_total": 2,
+      "clock_pair_negative_rows": [
+        {
+          "corner": "Slow 900mV 0C Model",
+          "check": "setup",
+          "slack_ns": "-0.061",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_sample[99]~DUPLICATE"
+        },
+        {
+          "corner": "Slow 900mV 0C Model",
+          "check": "setup",
+          "slack_ns": "-0.003",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_valid_q"
+        }
+      ],
+      "clock_pair_worst": [
+        {
+          "corner": "Slow 900mV 100C Model",
+          "check": "setup",
+          "slack_ns": "0.211",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_valid_q",
+          "failing_endpoints": "0"
+        },
+        {
+          "corner": "Slow 900mV 100C Model",
+          "check": "hold",
+          "slack_ns": "1.416",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_sample[68]",
+          "failing_endpoints": "0"
+        },
+        {
+          "corner": "Slow 900mV 0C Model",
+          "check": "setup",
+          "slack_ns": "-0.061",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_sample[99]~DUPLICATE",
+          "failing_endpoints": "2"
+        },
+        {
+          "corner": "Slow 900mV 0C Model",
+          "check": "hold",
+          "slack_ns": "1.380",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_sample[68]",
+          "failing_endpoints": "0"
+        },
+        {
+          "corner": "Fast 900mV 100C Model",
+          "check": "setup",
+          "slack_ns": "1.984",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_valid_q",
+          "failing_endpoints": "0"
+        },
+        {
+          "corner": "Fast 900mV 100C Model",
+          "check": "hold",
+          "slack_ns": "0.584",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_sample[68]",
+          "failing_endpoints": "0"
+        },
+        {
+          "corner": "Fast 900mV 0C Model",
+          "check": "setup",
+          "slack_ns": "2.164",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_valid_q",
+          "failing_endpoints": "0"
+        },
+        {
+          "corner": "Fast 900mV 0C Model",
+          "check": "hold",
+          "slack_ns": "0.497",
+          "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "target": "pcie|application|rx_sample[68]",
+          "failing_endpoints": "0"
+        }
+      ],
+      "clock_pair_negative_sha256": "80f06b418a227e0cf6f9c13070190f6af47a5b2372c32eba5ece853aea46b6a1",
+      "clock_pair_worst_sha256": "7270e3c442a6dce530039b63414877579b7f6ea1e011405ca90ceb6e6b64002b",
+      "worst_by_corner": {
+        "Fast 900mV 0C Model": {
+          "hold": {
+            "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+            "capture": "payload_dma|rx_sample_error",
+            "slack_ns": 0.772
+          },
+          "setup": {
+            "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+            "capture": "pcie|link_up_sync",
+            "slack_ns": 2.497
+          }
+        },
+        "Fast 900mV 100C Model": {
+          "hold": {
+            "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+            "capture": "payload_dma|rx_sample_error",
+            "slack_ns": 0.894
+          },
+          "setup": {
+            "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+            "capture": "pcie|link_up_sync",
+            "slack_ns": 2.376
+          }
+        },
+        "Slow 900mV 0C Model": {
+          "hold": {
+            "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+            "capture": "payload_dma|rx_sample_error",
+            "slack_ns": 1.917
+          },
+          "setup": {
+            "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+            "capture": "pcie|link_up_sync",
+            "slack_ns": 0.552
+          }
+        },
+        "Slow 900mV 100C Model": {
+          "hold": {
+            "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+            "capture": "payload_dma|rx_sample_error",
+            "slack_ns": 1.918
+          },
+          "setup": {
+            "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+            "capture": "pcie|link_up_sync",
+            "slack_ns": 0.796
+          }
+        }
+      },
+      "binding_issues_sha256": "e3a287ad9babf1f2c69947432a8fec0beaf3d73426f26a4d1ce3ec7779d6e74a",
+      "binding_issues": [],
+      "named_binding_and_path_pass": true
+    },
+    "run_prefix": {
+      "pass": true,
+      "four_corner_complete": true,
+      "paths_tsv_sha256": "9a7a133636bf0404741e6eca6183ec72e97c76f13a602707a48e2154e88dd98d",
+      "minima_ns": {
+        "0": {
+          "setup": 2.501,
+          "hold": 0.421
+        },
+        "1": {
+          "setup": 2.269,
+          "hold": 0.377
+        }
+      },
+      "worst_paths": {
+        "setup": {
+          "worker": "1",
+          "corner": "Slow 900mV 100C Model",
+          "check": "setup",
+          "slack_ns": 2.269,
+          "data_delay_ns": "6.034",
+          "logic_levels": "8",
+          "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|reservoir[63]~DUPLICATE",
+          "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|run_table.rice_order[1]"
+        },
+        "hold": {
+          "worker": "1",
+          "corner": "Fast 900mV 0C Model",
+          "check": "hold",
+          "slack_ns": 0.377,
+          "data_delay_ns": "0.659",
+          "logic_levels": "2",
+          "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|reservoir[32]",
+          "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|run_table.exp_length_bias[1]"
+        }
+      },
+      "negative_rows": [],
+      "log_sha256": "7ecfc23850677ac98452768e35c508306236ea304bb8eac5da62009eed8ab04b",
+      "worst_by_corner": {
+        "Fast 900mV 0C Model": {
+          "hold": {
+            "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|reservoir[32]",
+            "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|run_table.exp_length_bias[1]",
+            "slack_ns": 0.377
+          },
+          "setup": {
+            "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|entropy|reservoir[63]",
+            "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|entropy|run_table.rice_order[1]",
+            "slack_ns": 5.135
+          }
+        },
+        "Fast 900mV 100C Model": {
+          "hold": {
+            "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|reservoir[32]",
+            "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|run_table.exp_length_bias[1]",
+            "slack_ns": 0.492
+          },
+          "setup": {
+            "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|entropy|reservoir[63]",
+            "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|entropy|run_table.rice_order[1]",
+            "slack_ns": 4.614
+          }
+        },
+        "Slow 900mV 0C Model": {
+          "hold": {
+            "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|reservoir[32]",
+            "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|run_table.exp_length_bias[1]",
+            "slack_ns": 0.53
+          },
+          "setup": {
+            "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|reservoir[63]~DUPLICATE",
+            "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|run_table.rice_order[1]",
+            "slack_ns": 2.494
+          }
+        },
+        "Slow 900mV 100C Model": {
+          "hold": {
+            "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|reservoir[32]",
+            "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|run_table.exp_length_bias[1]",
+            "slack_ns": 0.609
+          },
+          "setup": {
+            "launch": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|reservoir[63]~DUPLICATE",
+            "capture": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[1].worker|plane|entropy|run_table.rice_order[1]",
+            "slack_ns": 2.269
+          }
+        }
+      }
+    },
+    "release": {
+      "pass": true,
+      "four_corner_complete": true,
+      "paths_tsv_sha256": "4fd0e123a3effa8198950fb17ffad5188cbc49000ef17dece16ef5d228ac972f",
+      "minima_ns": {
+        "rx-eop-to-wait-ack": {
+          "setup": 0.811,
+          "hold": 0.874
+        },
+        "rx-eop-to-release": {
+          "setup": 1.536,
+          "hold": 0.701
+        },
+        "rx-sample-29-to-wait-ack": {
+          "setup": 0.309,
+          "hold": 0.862
+        },
+        "rx-sample-29-to-release": {
+          "setup": 1.011,
+          "hold": 0.689
+        },
+        "release-to-child-idle": {
+          "setup": 1.885,
+          "hold": 0.63
+        },
+        "release-to-child-completion-fsm": {
+          "setup": 1.092,
+          "hold": 0.563
+        }
+      },
+      "worst_paths": {
+        "setup": {
+          "group": "rx-sample-29-to-wait-ack",
+          "corner": "Slow 900mV 100C Model",
+          "check": "setup",
+          "slack_ns": 0.309,
+          "data_delay_ns": "3.911",
+          "logic_levels": "7",
+          "launch": "pcie|application|rx_sample[29]",
+          "capture": "payload_dma|bulk_download|state.WAIT_ACK"
+        },
+        "hold": {
+          "group": "release-to-child-completion-fsm",
+          "corner": "Fast 900mV 0C Model",
+          "check": "hold",
+          "slack_ns": 0.563,
+          "data_delay_ns": "0.817",
+          "logic_levels": "2",
+          "launch": "payload_dma|bulk_download|state.RELEASE~DUPLICATE",
+          "capture": "payload_dma|bulk_download|download|state.COMPLETE"
+        }
+      },
+      "negative_rows": [],
+      "log_sha256": "78f29b25ed8cd4b24b654347cac8d0bc0de0f9b25c5cc3bd451537c08a7465ac",
+      "worst_by_corner": {
+        "Fast 900mV 0C Model": {
+          "hold": {
+            "launch": "payload_dma|bulk_download|state.RELEASE~DUPLICATE",
+            "capture": "payload_dma|bulk_download|download|state.COMPLETE",
+            "slack_ns": 0.563
+          },
+          "setup": {
+            "launch": "pcie|application|rx_sample[29]",
+            "capture": "payload_dma|bulk_download|state.WAIT_ACK~DUPLICATE",
+            "slack_ns": 2.188
+          }
+        },
+        "Fast 900mV 100C Model": {
+          "hold": {
+            "launch": "payload_dma|bulk_download|state.RELEASE~DUPLICATE",
+            "capture": "payload_dma|bulk_download|download|state.COMPLETE",
+            "slack_ns": 0.719
+          },
+          "setup": {
+            "launch": "pcie|application|rx_sample[29]",
+            "capture": "payload_dma|bulk_download|state.WAIT_ACK~DUPLICATE",
+            "slack_ns": 1.811
+          }
+        },
+        "Slow 900mV 0C Model": {
+          "hold": {
+            "launch": "payload_dma|bulk_download|state.RELEASE~DUPLICATE",
+            "capture": "payload_dma|bulk_download|download|state.COMPLETE",
+            "slack_ns": 0.963
+          },
+          "setup": {
+            "launch": "pcie|application|rx_sample[29]",
+            "capture": "payload_dma|bulk_download|state.WAIT_ACK",
+            "slack_ns": 0.409
+          }
+        },
+        "Slow 900mV 100C Model": {
+          "hold": {
+            "launch": "payload_dma|bulk_download|state.RELEASE~DUPLICATE",
+            "capture": "payload_dma|bulk_download|download|state.COMPLETE",
+            "slack_ns": 1.062
+          },
+          "setup": {
+            "launch": "pcie|application|rx_sample[29]",
+            "capture": "payload_dma|bulk_download|state.WAIT_ACK",
+            "slack_ns": 0.309
+          }
+        }
+      }
+    },
+    "bank_a_phy_reset": {
+      "pass": true,
+      "four_corner_complete": true,
+      "paths_tsv_sha256": "c3f90fa6e1137b415d68eda1eb6d573358731159b65e74fe64c38d0a04bdb382",
+      "minima_ns": {
+        "bank_a_phy_reset": {
+          "setup": 0.461,
+          "hold": 1.361
+        }
+      },
+      "worst_paths": {
+        "setup": {
+          "corner": "Slow 900mV 100C Model",
+          "check": "setup",
+          "slack_ns": 0.461,
+          "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+          "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+          "launch_site": "FF_X31_Y45_N56",
+          "capture_site": "TILECTRL_X78_Y114_N2",
+          "binding_pass": "1"
+        },
+        "hold": {
+          "corner": "Fast 900mV 0C Model",
+          "check": "hold",
+          "slack_ns": 1.361,
+          "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+          "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+          "launch_site": "FF_X31_Y45_N56",
+          "capture_site": "TILECTRL_X78_Y114_N2",
+          "binding_pass": "1"
+        }
+      },
+      "negative_rows": [],
+      "log_sha256": "a26e965f2fbf207a5f8d58ce077754bcd90c64d4dadddd432daa374edd36ed0b",
+      "worst_by_corner": {
+        "Fast 900mV 0C Model": {
+          "hold": {
+            "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+            "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+            "launch_site": "FF_X31_Y45_N56",
+            "capture_site": "TILECTRL_X78_Y114_N2",
+            "slack_ns": 1.361
+          },
+          "setup": {
+            "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+            "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+            "launch_site": "FF_X31_Y45_N56",
+            "capture_site": "TILECTRL_X78_Y114_N2",
+            "slack_ns": 2.227
+          }
+        },
+        "Fast 900mV 100C Model": {
+          "hold": {
+            "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+            "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+            "launch_site": "FF_X31_Y45_N56",
+            "capture_site": "TILECTRL_X78_Y114_N2",
+            "slack_ns": 1.703
+          },
+          "setup": {
+            "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+            "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+            "launch_site": "FF_X31_Y45_N56",
+            "capture_site": "TILECTRL_X78_Y114_N2",
+            "slack_ns": 1.844
+          }
+        },
+        "Slow 900mV 0C Model": {
+          "hold": {
+            "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+            "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+            "launch_site": "FF_X31_Y45_N56",
+            "capture_site": "TILECTRL_X78_Y114_N2",
+            "slack_ns": 2.263
+          },
+          "setup": {
+            "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+            "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+            "launch_site": "FF_X31_Y45_N56",
+            "capture_site": "TILECTRL_X78_Y114_N2",
+            "slack_ns": 0.61
+          }
+        },
+        "Slow 900mV 100C Model": {
+          "hold": {
+            "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+            "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+            "launch_site": "FF_X31_Y45_N56",
+            "capture_site": "TILECTRL_X78_Y114_N2",
+            "slack_ns": 2.432
+          },
+          "setup": {
+            "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+            "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+            "launch_site": "FF_X31_Y45_N56",
+            "capture_site": "TILECTRL_X78_Y114_N2",
+            "slack_ns": 0.461
+          }
+        }
+      }
+    }
+  },
+  "parent_base_id": "f93ca78aa1bf6a8dd782b3ceceb81dd1d6242d26dce885f5582e856554675872",
+  "fit_sources_verified": true,
+  "model_preparation_sha256": "2e6afcb47422dd051643a391e705ceb16f16973925d5598a284616abcfd6be76",
+  "guard_sha256": "0faca73f3f54a0583092b5a2c2a631847dae37fa4daad83e3abd9c082aa3caee",
+  "synthesis_evidence": {
+    "synthesis_report_sha256": "65769d5f0679bd78e1567c4732756d736ab6f3d6e5bfca2721d9dd8f00d97506",
+    "prior_inferred_bar_completion_ram_present": false,
+    "bank_a_registered_command_boundary_present": true
+  },
+  "programming_file_bytes": 19407672,
+  "global_worst_corner_rows": {
+    "method": "TimeQuest reports each clock and check at its worst of four timing corners. Only clock rows printed with each corner are summarized here. Omitted checks have no clock rows for which that corner was worst.",
+    "corner_rows": {
+      "Fast 900mV 0C Model": {
+        "Hold": {
+          "clock_rows": 21,
+          "clock": "clk_125m",
+          "slack_ns": 0.015,
+          "tns_ns": 0.0
+        },
+        "Removal": {
+          "clock_rows": 13,
+          "clock": "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk",
+          "slack_ns": 0.146,
+          "tns_ns": 0.0
+        },
+        "Minimum Pulse Width": {
+          "clock_rows": 2,
+          "clock": "sfp_gck0_fabric",
+          "slack_ns": 3.063,
+          "tns_ns": 0.0
+        }
+      },
+      "Fast 900mV 100C Model": {
+        "Hold": {
+          "clock_rows": 2,
+          "clock": "altera_reserved_tck",
+          "slack_ns": 0.018,
+          "tns_ns": 0.0
+        },
+        "Minimum Pulse Width": {
+          "clock_rows": 12,
+          "clock": "ddr|bank_a_emif|bank_b_emif_wf_clk_3",
+          "slack_ns": 0.585,
+          "tns_ns": 0.0
+        }
+      },
+      "Slow 900mV 0C Model": {
+        "Setup": {
+          "clock_rows": 7,
+          "clock": "pcie|endpoint|native_hip|pld_clk",
+          "slack_ns": 0.408,
+          "tns_ns": 0.0
+        },
+        "Recovery": {
+          "clock_rows": 23,
+          "clock": "ddr|bank_b_emif|bank_b_emif_core_usr_clk",
+          "slack_ns": 2.575,
+          "tns_ns": 0.0
+        },
+        "Removal": {
+          "clock_rows": 17,
+          "clock": "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|rx_pma_clk",
+          "slack_ns": 7.078,
+          "tns_ns": 0.0
+        },
+        "Minimum Pulse Width": {
+          "clock_rows": 114,
+          "clock": "a_bank_b_emif_mem_mem_dqs[1]_IN",
+          "slack_ns": 0.277,
+          "tns_ns": 0.0
+        }
+      },
+      "Slow 900mV 100C Model": {
+        "Setup": {
+          "clock_rows": 16,
+          "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "slack_ns": -0.246,
+          "tns_ns": -67.652
+        },
+        "Recovery": {
+          "clock_rows": 7,
+          "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "slack_ns": 0.407,
+          "tns_ns": 0.0
+        },
+        "Minimum Pulse Width": {
+          "clock_rows": 7,
+          "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+          "slack_ns": 0.124,
+          "tns_ns": 0.0
+        }
+      }
+    },
+    "clock_rows_per_check": {
+      "Setup": 23,
+      "Hold": 23,
+      "Recovery": 30,
+      "Removal": 30,
+      "Minimum Pulse Width": 135
+    }
+  },
+  "ddr_by_corner": {
+    "a": {
+      "Slow 900mV 100C Model": {
+        "Address/Command": {
+          "setup_ns": 0.339,
+          "hold_ns": 0.339
+        },
+        "Core": {
+          "setup_ns": 0.007,
+          "hold_ns": 0.091
+        },
+        "Core Recovery/Removal": {
+          "recovery_ns": 1.086,
+          "removal_ns": 0.369
+        },
+        "DQS Gating": {
+          "setup_ns": 0.91,
+          "hold_ns": 0.91
+        },
+        "Read Capture": {
+          "setup_ns": 0.076,
+          "hold_ns": 0.076
+        },
+        "Write": {
+          "setup_ns": 0.094,
+          "hold_ns": 0.094
+        },
+        "Write Levelling": {
+          "setup_ns": 0.222,
+          "hold_ns": 0.222
+        }
+      },
+      "Slow 900mV 0C Model": {
+        "Address/Command": {
+          "setup_ns": 0.339,
+          "hold_ns": 0.339
+        },
+        "Core": {
+          "setup_ns": 0.278,
+          "hold_ns": 0.062
+        },
+        "Core Recovery/Removal": {
+          "recovery_ns": 1.235,
+          "removal_ns": 0.376
+        },
+        "DQS Gating": {
+          "setup_ns": 0.91,
+          "hold_ns": 0.91
+        },
+        "Read Capture": {
+          "setup_ns": 0.076,
+          "hold_ns": 0.076
+        },
+        "Write": {
+          "setup_ns": 0.094,
+          "hold_ns": 0.094
+        },
+        "Write Levelling": {
+          "setup_ns": 0.222,
+          "hold_ns": 0.222
+        }
+      },
+      "Fast 900mV 100C Model": {
+        "Address/Command": {
+          "setup_ns": 0.339,
+          "hold_ns": 0.339
+        },
+        "Core": {
+          "setup_ns": 1.547,
+          "hold_ns": 0.028
+        },
+        "Core Recovery/Removal": {
+          "recovery_ns": 2.319,
+          "removal_ns": 0.169
+        },
+        "DQS Gating": {
+          "setup_ns": 0.91,
+          "hold_ns": 0.91
+        },
+        "Read Capture": {
+          "setup_ns": 0.076,
+          "hold_ns": 0.076
+        },
+        "Write": {
+          "setup_ns": 0.094,
+          "hold_ns": 0.094
+        },
+        "Write Levelling": {
+          "setup_ns": 0.222,
+          "hold_ns": 0.222
+        }
+      },
+      "Fast 900mV 0C Model": {
+        "Address/Command": {
+          "setup_ns": 0.339,
+          "hold_ns": 0.339
+        },
+        "Core": {
+          "setup_ns": 2.058,
+          "hold_ns": 0.026
+        },
+        "Core Recovery/Removal": {
+          "recovery_ns": 2.774,
+          "removal_ns": 0.147
+        },
+        "DQS Gating": {
+          "setup_ns": 0.91,
+          "hold_ns": 0.91
+        },
+        "Read Capture": {
+          "setup_ns": 0.076,
+          "hold_ns": 0.076
+        },
+        "Write": {
+          "setup_ns": 0.094,
+          "hold_ns": 0.094
+        },
+        "Write Levelling": {
+          "setup_ns": 0.222,
+          "hold_ns": 0.222
+        }
+      }
+    },
+    "b": {
+      "Slow 900mV 100C Model": {
+        "Address/Command": {
+          "setup_ns": 0.329,
+          "hold_ns": 0.329
+        },
+        "Core": {
+          "setup_ns": 0.0,
+          "hold_ns": 0.0
+        },
+        "Core Recovery/Removal": {
+          "recovery_ns": 2.613,
+          "removal_ns": 0.639
+        },
+        "DQS Gating": {
+          "setup_ns": 0.9,
+          "hold_ns": 0.9
+        },
+        "Read Capture": {
+          "setup_ns": 0.054,
+          "hold_ns": 0.054
+        },
+        "Write": {
+          "setup_ns": 0.074,
+          "hold_ns": 0.074
+        },
+        "Write Levelling": {
+          "setup_ns": 0.211,
+          "hold_ns": 0.211
+        }
+      },
+      "Slow 900mV 0C Model": {
+        "Address/Command": {
+          "setup_ns": 0.329,
+          "hold_ns": 0.329
+        },
+        "Core": {
+          "setup_ns": 0.0,
+          "hold_ns": 0.0
+        },
+        "Core Recovery/Removal": {
+          "recovery_ns": 2.575,
+          "removal_ns": 0.606
+        },
+        "DQS Gating": {
+          "setup_ns": 0.9,
+          "hold_ns": 0.9
+        },
+        "Read Capture": {
+          "setup_ns": 0.054,
+          "hold_ns": 0.054
+        },
+        "Write": {
+          "setup_ns": 0.074,
+          "hold_ns": 0.074
+        },
+        "Write Levelling": {
+          "setup_ns": 0.211,
+          "hold_ns": 0.211
+        }
+      },
+      "Fast 900mV 100C Model": {
+        "Address/Command": {
+          "setup_ns": 0.329,
+          "hold_ns": 0.329
+        },
+        "Core": {
+          "setup_ns": 0.0,
+          "hold_ns": 0.0
+        },
+        "Core Recovery/Removal": {
+          "recovery_ns": 3.623,
+          "removal_ns": 0.285
+        },
+        "DQS Gating": {
+          "setup_ns": 0.9,
+          "hold_ns": 0.9
+        },
+        "Read Capture": {
+          "setup_ns": 0.054,
+          "hold_ns": 0.054
+        },
+        "Write": {
+          "setup_ns": 0.074,
+          "hold_ns": 0.074
+        },
+        "Write Levelling": {
+          "setup_ns": 0.211,
+          "hold_ns": 0.211
+        }
+      },
+      "Fast 900mV 0C Model": {
+        "Address/Command": {
+          "setup_ns": 0.329,
+          "hold_ns": 0.329
+        },
+        "Core": {
+          "setup_ns": 0.0,
+          "hold_ns": 0.0
+        },
+        "Core Recovery/Removal": {
+          "recovery_ns": 3.792,
+          "removal_ns": 0.234
+        },
+        "DQS Gating": {
+          "setup_ns": 0.9,
+          "hold_ns": 0.9
+        },
+        "Read Capture": {
+          "setup_ns": 0.054,
+          "hold_ns": 0.054
+        },
+        "Write": {
+          "setup_ns": 0.074,
+          "hold_ns": 0.074
+        },
+        "Write Levelling": {
+          "setup_ns": 0.211,
+          "hold_ns": 0.211
+        }
+      }
+    }
+  },
+  "sta_summary_sha256": "38feffc3d72dee7e50621b55edc09cca3e61ce006abd7696fdbbf0e26d62297d",
+  "original_named_groups": [
+    "bank-a-read-address",
+    "bank-a-read-return",
+    "codec-egress",
+    "native-c2h-bank-a",
+    "native-c2h-core",
+    "native-h2c-packet-halves"
+  ],
+  "original_named_paths_per_group": 8,
+  "original_named_worst_by_corner": {
+    "Fast 900mV 0C Model": {
+      "hold": {
+        "source": "payload_dma|banks[0].arbitration|base_read_return|occupied[1]",
+        "target": "payload_dma|banks[0].arbitration|base_read_return|occupied[1]",
+        "slack_ns": 0.021
+      },
+      "setup": {
+        "source": "pcie|link_up_sync",
+        "target": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[4]",
+        "slack_ns": 2.206
+      }
+    },
+    "Fast 900mV 100C Model": {
+      "hold": {
+        "source": "payload_dma|banks[0].arbitration|base_read_return|occupied[1]",
+        "target": "payload_dma|banks[0].arbitration|base_read_return|occupied[1]",
+        "slack_ns": 0.025
+      },
+      "setup": {
+        "source": "pcie|link_up_sync",
+        "target": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[4]",
+        "slack_ns": 1.845
+      }
+    },
+    "Slow 900mV 0C Model": {
+      "hold": {
+        "source": "payload_dma|banks[0].arbitration|base_read_return|spare[57]",
+        "target": "payload_dma|banks[0].arbitration|base_read_return|head[57]",
+        "slack_ns": 0.069
+      },
+      "setup": {
+        "source": "codec_region|codec|stage|source|source|bridge|ar|queue|memory_rtl_0|auto_generated|ram_block1a25~reg1",
+        "target": "ddr|a_address_buffer|head[60]",
+        "slack_ns": 0.298
+      }
+    },
+    "Slow 900mV 100C Model": {
+      "hold": {
+        "source": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[3]",
+        "target": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[3]",
+        "slack_ns": 0.096
+      },
+      "setup": {
+        "source": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "target": "payload_dma|bulk_download|crossing[0].read_cdc|mem_remaining[1]~DUPLICATE",
+        "slack_ns": 0.395
+      }
+    }
+  },
+  "comparison_with_f93": {
+    "receipt_sha256": "5e69d76de2f613e14843504cf4be0313a94e1ffea467baac6647ece1055bec53",
+    "base_id": "f93ca78aa1bf6a8dd782b3ceceb81dd1d6242d26dce885f5582e856554675872",
+    "resource_delta": {
+      "alms": 191,
+      "registers": 578,
+      "m20ks": -1,
+      "dsps": 0,
+      "memory_bits": -64
+    },
+    "global_worst_slack_delta_ns": {
+      "Hold": 0.005,
+      "Minimum Pulse Width": 0.0,
+      "Recovery": -0.132,
+      "Removal": -0.01,
+      "Setup": 0.206
+    },
+    "global_violating_clocks_before": {
+      "Setup": [
+        "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0"
+      ]
+    },
+    "global_violating_clocks_after": {
+      "Setup": [
+        "pcie|endpoint|native_hip|wys~CORE_CLK_OUT"
+      ]
+    },
+    "bank_a_generated_reset_setup_slack_delta_ns": 0.738,
+    "hip_census_complete_before_and_after": [
+      false,
+      true
+    ]
+  },
+  "critical_pcie_enable_path": {
+    "failing_setup_endpoints": 878,
+    "launch": "pcie|link_up_sync",
+    "capture": "payload_dma|bulk_download|download|payload_buffer[2][239]",
+    "capture_pin": "ena",
+    "launch_site": "FF_X19_Y45_N2",
+    "capture_site": "FF_X19_Y15_N19",
+    "data_delay_ns": 4.324,
+    "interconnect_delay_ns": 3.639,
+    "last_data_route_delay_ns": 1.472,
+    "logic_levels": 3,
+    "routed_fanout": {
+      "pcie|i7~0~la_lab/laboutt[6]": 968,
+      "payload_dma|bulk_download|download|i6031~1~la_mlab/laboutt[10]": 256
+    },
+    "sdc_exception": "No SDC Exception on Path",
+    "source_implication": "The payload slot enable combines the shared PCIe mailbox reset with async-reset C2H state and response-valid registers. Removing the private write reset qualifier preserves the state, response validity, ownership, and posted TX reset controls."
+  }
+}

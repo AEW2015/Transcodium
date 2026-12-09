@@ -1,0 +1,35 @@
+{
+  "scope": "Isolated combinational CABAC two-regular-bin leaf simulation",
+  "physical_hardware": false,
+  "integrated_decoder": false,
+  "compiled_clock_or_area": false,
+  "sony_input_sha256": "bd7ab22c0cbf9302a97d8ea7e82923d9785d53f64083b219850aa9e6abe544ae",
+  "sony_profile_sha256": "b0ab05a9e9fe9854deee899c0a7eabc4a2d36ba4cd3d366747918e39c722aee7",
+  "sony_matched_macroblock_boundaries": 4080,
+  "sony_disjoint_eligible_pairs": 382245,
+  "counts": {
+    "directed": {
+      "cases": 178212,
+      "accepted": 107030,
+      "same_context": 54194,
+      "needs_renorm": 76378
+    },
+    "sony_au0_vcl4": {
+      "cases": 539528,
+      "accepted": 539528,
+      "same_context": 1183,
+      "needs_renorm": 292715
+    }
+  },
+  "sources_sha256": {
+    "avc_cabac_mps_pair.sv": "f0c8a8f05af166355393c9c15e30526132beae62845920667f5563beeeeb7256",
+    "avc_cabac_mps_pair_tb.cpp": "712c18cdbc74b4c0cffebb8f8ee6324aafd3cc166726eafc7d01a1e25c8fd5a8",
+    "test_mps_pair.py": "96d3dc5c02d065c52988f2636f48fa95ca5796f5c75f0adc772e088db5ee1982",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "test_cabac.py": "7e415f74a203061aa97a69de1c691c3b99173ceda09e11e34b61c02a718c0941"
+  },
+  "generated_vectors_sha256": {
+    "directed.txt": "f4e4ba4341aafa34d994b797d19cc76ebb911d2e3dbaffff4fd39d253205fe35",
+    "sony-edges.txt": "13d34ef2a0deeafe740fa1deed4f02f115eb92f4a3488fe87004e9bf33c2a019"
+  }
+}

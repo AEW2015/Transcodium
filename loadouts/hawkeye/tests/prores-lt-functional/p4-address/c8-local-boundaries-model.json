@@ -1,0 +1,54 @@
+{
+  "scope": "P4 split native BAR snapshots and registered HMC launch, original six-picture board-top RTL",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "preparation_sha256": {
+    "fit-project": "4cbc4a477949016ff60995b924a71360c6ac3d966510fa526ef079ac5d12c8d1",
+    "model-project": "2e6afcb47422dd051643a391e705ceb16f16973925d5598a284616abcfd6be76"
+  },
+  "model_result_sha256": "bfcb76489eb90d93fd95f95c768b476e60b5a65088f3f42fd6bd0dc1a0fc02e8",
+  "control_result_sha256": "0c8a6f9d760851f5a0a1333ac2564f1cf2d208c9b5e544e25561eae3246de799",
+  "elaboration_header_sha256": "1e60cc0b981e1cbd1814415ae0fffc506bde92c498e8e4dddd13e41188cb30b1",
+  "elaboration_markers": [
+    "a_hmc_launch__DOT__read_pending",
+    "a_hmc_launch__DOT__write_pending",
+    "split_completion__DOT__snapshot"
+  ],
+  "model": {
+    "base_id": "2725128040a22ac530e324c321c5aa2a64b5ee64129cb25038cdd52b87462b00",
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "capture_sha256": "d50df2959e8569144a336a6b9e8c99da740b3e9d7ce2fec9162694e8ebd62320",
+    "stock_decoder_i420_sha256": {
+      "ffmpeg": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "libde265": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053"
+    },
+    "fps_first_to_last": 31.782346355874306,
+    "worst_release_to_host_ns": 38240100,
+    "misses_50ms": 0
+  },
+  "control": {
+    "base_id": "f93ca78aa1bf6a8dd782b3ceceb81dd1d6242d26dce885f5582e856554675872",
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "capture_sha256": "d50df2959e8569144a336a6b9e8c99da740b3e9d7ce2fec9162694e8ebd62320",
+    "stock_decoder_i420_sha256": {
+      "ffmpeg": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "libde265": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053"
+    },
+    "fps_first_to_last": 31.81867934662251,
+    "worst_release_to_host_ns": 37807476,
+    "misses_50ms": 0
+  },
+  "difference_in_worst_modeled_latency_ns": 432624,
+  "p4_bar_completion_sources_sha256": {
+    "hawkeye_native_dma_mailbox.sv": "c038a649dafc3bb53f390545ea1cc672faeecd9485846692549c449e9da995be",
+    "hawkeye_pcie_native_mailbox.sv": "86a8756c989dd1499adb496db087fc50b180e0156751a955dbdb06eb0588c35b",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "519610efdd28295893f2951a06a2a81571d8010e37d20bfa10348602c0b180d2",
+    "hawkeye_payload_fit.svh": "79bb1cf4b8819df889ec73d390158e863ad7e642645f2bc4e36df206a7791434",
+    "hawkeye_prores_av1_fit.sv": "d939563d9f3a8fbd0206947e2034776bab28bb91ce0356d4685abd3a519fd87f"
+  },
+  "p4_bar_completion_receipt_sha256": "03d9dccb6babe3a1f36b72b60d0475f26301299eeeb76d454f80ea312d807445",
+  "p4_registered_hmc_launch_sha256": "0169634b65cd79b1b03f0deb5ff7f12b05e7c718be148f553a6614607ca7cb92",
+  "p4_registered_hmc_launch_receipt_sha256": "19b2108ce899c85e204904ab135c5e07da2d481b3848477d2f77b0dd45c34cc7"
+}

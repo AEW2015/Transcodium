@@ -163,9 +163,29 @@ def paired_sources(control):
     return parent, prepar, verify
 
 
-def write_profile(control, output, prepar, verify, identity, rtl, host, firmware):
+def verified_linux_inputs(control, identity):
+    linux = control / "linux-module"
+    expected = identity["linux_source_sha256"]
+    spec = identity["firmware"]
+    if any(Path(name).name != name for name in (*expected, spec["name"])):
+        raise ValueError("invalid P1 Linux source or firmware filename")
+    host = {name: (linux / name).read_bytes() for name in expected}
+    firmware = (linux / spec["name"]).read_bytes()
+    if ({name: sha(data) for name, data in host.items()} != expected or
+            sha(firmware) != spec["sha256"] or len(firmware) != spec["bytes"]):
+        raise ValueError("the P1 Linux paired source or firmware differs")
+    return host, firmware
+
+
+def write_profile(control, output, prepar, verify, identity, rtl, host, firmware, *, auxiliary_files=None,
+                  fit_qsf=None):
     if rtl.keys() - prepar["fit-project"]["direct_files"].keys():
         raise ValueError("a changed RTL file is absent from the active P1 source manifest")
+    auxiliary_files = auxiliary_files or {}
+    if auxiliary_files.keys() & prepar["fit-project"]["direct_files"].keys():
+        raise ValueError("an auxiliary file must not replace an existing P1 source")
+    if fit_qsf is not None and identity.get("fit_qsf_sha256") != sha(fit_qsf):
+        raise ValueError("the replacement P1 fit QSF is absent from the profile identity")
     parent, wide_caps, firmware_name = identity["parent"], identity["c2h_caps"], identity["firmware"]["name"]
     base = sha(canonical(identity))
     with TemporaryDirectory(prefix="p1-av1-wide-", dir=output.parent) as temp:
@@ -182,6 +202,13 @@ def write_profile(control, output, prepar, verify, identity, rtl, host, firmware
                     data = re.sub(rb"(?m)^set_global_assignment -name LAST_QUARTUS_VERSION .*\n", b"", data)
                     if sha(data) != pinned:
                         raise ValueError("the stable QSF differs from the verified P1 parent")
+                    if kind == "fit-project" and fit_qsf is not None:
+                        data = fit_qsf
+                target = deck / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                prep["direct_files"][name] = sha(data)
+            for name, data in auxiliary_files.items():
                 target = deck / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)

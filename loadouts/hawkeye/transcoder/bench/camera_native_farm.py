@@ -20,7 +20,10 @@ WIDE_AV1_PROFILE = "progressive-wide-av1"
 WIDE_AV1_FIRMWARE = "prores-lt-av1-wide-6.hwp"
 WIDE_AV1_CAPABILITIES = "0x00800002"
 WIDE_AV1_Q118_SUSTAINED = "progressive-wide-av1-q118-60"
+WIDE_AV1_Q116_SUSTAINED = "progressive-wide-av1-q116-60"
 WIDE_AV1_Q116_FULL = "progressive-wide-av1-q116-135"
+SUSTAINED_WIDE_AV1_VARIANTS = (WIDE_AV1_Q118_SUSTAINED, WIDE_AV1_Q116_SUSTAINED)
+COMPACT_WIDE_AV1_VARIANTS = (*SUSTAINED_WIDE_AV1_VARIANTS, WIDE_AV1_Q116_FULL)
 FULL_CLIP_PICTURES = 135
 FULL_CLIP_COMMAND_SECONDS = 5
 WIDE_AV1_VARIANTS = {
@@ -28,8 +31,15 @@ WIDE_AV1_VARIANTS = {
     "progressive-wide-av1-q118": ("0x00800003", "prores-lt-av1-q118-wide-6.hwp", "-wide-q118"),
     "progressive-wide-av1-q116": ("0x00800003", "prores-lt-av1-q116-wide-6.hwp", "-wide-q116"),
     WIDE_AV1_Q118_SUSTAINED: ("0x00800003", "prores-lt-av1-q118-wide-60.hwp", "-wide-q118"),
+    WIDE_AV1_Q116_SUSTAINED: ("0x00800003", "prores-lt-av1-q116-wide-60.hwp", "-wide-q116"),
     WIDE_AV1_Q116_FULL: ("0x00800003", "prores-lt-av1-q116-wide-135.hwp", "-wide-q116"),
 }
+
+
+def fixed_release_count(host):
+    if host["group"] == FULL_CLIP_PICTURES or host.get("profile_variant") == WIDE_AV1_Q116_SUSTAINED:
+        return host["release_count"]
+    return None
 
 
 @dataclass(frozen=True)

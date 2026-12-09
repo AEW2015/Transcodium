@@ -1,0 +1,84 @@
+{
+  "scope": "C8 exact P4 Arria 10 routed and release-path audit evidence",
+  "physical_hardware": false,
+  "base_id": "4b9d313da3d267bc7d478f5eecd112ec8b3a011ef1e5b8a0f9206945ef74898e",
+  "device": "10AX048E4F29E3SG",
+  "routed_timing_pass": false,
+  "named_timing_pass": true,
+  "release_cut_timing_pass": true,
+  "minimum_named_slack_ns": {
+    "bank-a-read-address": 0.064,
+    "bank-a-read-return": 0.023,
+    "codec-egress": 0.024,
+    "native-c2h-bank-a": 0.021,
+    "native-c2h-core": 0.024,
+    "native-h2c-packet-halves": 0.08
+  },
+  "release_cut_four_corner_minimum_ns": {
+    "release-to-child-completion-fsm": {
+      "setup": 2.206,
+      "hold": 0.292
+    },
+    "release-to-child-idle": {
+      "setup": 2.806,
+      "hold": 0.292
+    },
+    "rx-eop-to-release": {
+      "setup": 1.784,
+      "hold": 0.564
+    },
+    "rx-eop-to-wait-ack": {
+      "setup": 0.688,
+      "hold": 0.926
+    },
+    "rx-sample-29-to-release": {
+      "setup": 1.386,
+      "hold": 0.665
+    },
+    "rx-sample-29-to-wait-ack": {
+      "setup": 0.48,
+      "hold": 0.988
+    }
+  },
+  "worst_global_setup_endpoints_by_clock": {
+    "pcie|endpoint|native_hip|wys~CORE_CLK_OUT": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.253,
+      "tns_ns": -0.749,
+      "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "endpoint": "pcie|link_up_sync~DUPLICATE"
+    },
+    "ddr|bank_a_emif|bank_b_emif_core_usr_clk": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.087,
+      "tns_ns": -0.216,
+      "source": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+      "endpoint": "ddr|a_native_commands|head[172]"
+    },
+    "clk_125m": {
+      "clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.054,
+      "tns_ns": -0.054,
+      "source": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|entropy|reservoir[53]",
+      "endpoint": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|entropy|run_table.exp_order[0]"
+    }
+  },
+  "minimum_global_hold_ns": 0.015,
+  "resources": {
+    "logic_alms": 71921,
+    "registers": 110592,
+    "m20ks": 219,
+    "dsps": 128
+  },
+  "image_sha256": "b06582e77e0ea6e5ea250cb01c9ba4e8f901692ab185427cea95e888e0894b9d",
+  "model_preparation_sha256": "8f1eef7c75cb4a3276dfbf87be9db4998d80ab04cdfb2805489c2f36d1af8ebe",
+  "fit_preparation_sha256": "01fd81ab2dcb13e9f9d22f176f3eeeadef5bfda175ee0828afb17b165f29d45e",
+  "routed_timing_receipt_sha256": "293fd1b3029de75a3554c2d7f1fe6d0ea6a7acb2ed79e9efaa30fd80b0d0f0aa",
+  "named_path_audit_receipt_sha256": "694528c3902ae66c343c02b5a4a4130cd1ce65f16ef0745f00f1a8cb1e68c447",
+  "release_cut_paths_tsv_sha256": "e435d520ca52addcc1ec5c9d65a8aea61dff12f6f2d2830eab86153325374ffa",
+  "release_cut_nodes_tsv_sha256": "603c35bc4091c175ab8f57d193f4926005875879676d904fd016f40040af3c51",
+  "sta_report_sha256": "e01b5e7d7a8b2eacb33e16b5d10297f248b5315c8b688daa7dcf3066ff26c62b"
+}

@@ -1,0 +1,68 @@
+{
+  "scope": "q116 H2C split capture cycle-exact comparison including completion and terminal faults",
+  "parent_base_id": "bfeef5f38c34c5ba727eab4b3a8a356a18f209726496a89308689ef9e3326892",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "parent_sta_report_sha256": "435c178dac1f54f73a1fe7e3936050b872b9fe6ece8ce7905a358b1058d448ff",
+  "parent_setup_path": {
+    "launch": "pcie|shared_rx_capture.data_q[68]",
+    "capture": "payload_dma|bulk_upload|upload|capture_low",
+    "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+    "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+    "corner": "Slow 900mV 100C Model",
+    "setup_slack_ns": -0.146,
+    "data_delay_ns": 4.189,
+    "clock_skew_ns": -0.2,
+    "logic_levels": 5,
+    "launch_site": "FF_X31_Y28_N1",
+    "capture_site": "FF_X16_Y52_N17",
+    "data_delay_breakdown_ns": {
+      "IC": 3.492,
+      "Cell": 0.455,
+      "uTco": 0.242
+    },
+    "slow_launch_and_route_segments": [
+      {
+        "increment_ns": 0.242,
+        "type": "uTco",
+        "site": "FF_X31_Y28_N1",
+        "node": "pcie|shared_rx_capture.data_q[68]|q"
+      },
+      {
+        "increment_ns": 1.452,
+        "type": "IC",
+        "site": "MLABCELL_X17_Y37_N54",
+        "node": "payload_dma|bulk_upload|upload|receive_header~4|dataf"
+      },
+      {
+        "increment_ns": 1.038,
+        "type": "IC",
+        "site": "FF_X16_Y52_N17",
+        "node": "payload_dma|bulk_upload|upload|capture_low|asdata"
+      }
+    ]
+  },
+  "control_sha256": "9156bfc9c90692f49a434fc271f393608cd9dfe75de0311827c5035e40d36bc9",
+  "candidate_sha256": "517efb0bfb8ff63c09a90a0f9f60b94cbd106d7c3ac5ab631acf74166096683e",
+  "control_h2c_bench_sha256": "0991cc413289c9e2d9ab5fdf61d4718adf97a8b3894c120df8ae8af6023ccbed",
+  "generated_bench_sha256": "8c200178de7b47c50e334f376bea3ce1ed3b0eee7cf042a477f085f808cf5b3d",
+  "directed_cases_sha256": "1802773f92dd9ac52f002914756caa4d20ef3e0959e9e8699d9ac36d6d3ebf74",
+  "support_sha256": {
+    "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+    "prepared/emif/hawkeye_emif_batch.sv": "713831d47fe62860fd2ae03229eb7500397f633422669478ca0a95a455b3a1b2",
+    "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba",
+    "prepared/emif/hawkeye_emif_read_window.sv": "71e6a039e9611fb399be32db0b76a36c53d3faf6d21f4f6deced38e0971f0385"
+  },
+  "checks": {
+    "cycles": 8636,
+    "adjacent_packets": 7,
+    "full_and_split_bytes": 512,
+    "malformed_headers": 14,
+    "malformed_bodies": 4,
+    "unrelated": 1,
+    "timeout_edge": 1,
+    "owner_loss": 1,
+    "pending_reset": 1
+  }
+}

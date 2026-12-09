@@ -1,0 +1,81 @@
+{
+  "schema": "hawkeye-sony-chroma-sign-first-directed-v1",
+  "physical": false,
+  "control_sha256": "f77937fbb5dd1eedb4a8ad0a7c06ef7ffa6ade8f262e49aad466d8c4664e0362",
+  "source_sha256": {
+    "avc_cabac_i16_chain_level.sv": "ea687e1c5034438f865aa9e14dcdbb5a57f2a6c435d6b064845f5be01b64bff6",
+    "avc_cabac_i16_dc_level.sv": "36ed83275b6daf46853e5b709fd5c255a29987ccc2208440b7bea0b9e25a73b9",
+    "avc_cabac_chroma420_residual.sv": "2aeb3a99c8f45fc1164166eb5d295c16e6828898a75ab7306e29d24101d30751",
+    "avc_cabac_chroma420_residual_control.sv": "1ecc3e7fdf6a08f4c366c5fc2e03c8c715c604a8f512e8c6fa97cfd53ae47c75",
+    "chroma_sign_first_tb.sv": "29dc21e9637a78a5279a4e2a17512edade4997e2f628720ac63909118146890d",
+    "chroma_sign_first_tb.cpp": "5915b56db6aa63922681002fa069e69a94e333742dc8f6537ceafdddc438a5a8"
+  },
+  "vectors_sha256": "5db25db0421408a98fcfe74751fb1ba7529a0be26501cf0e9027b58e70741dfa",
+  "observations": {
+    "enabled_0_stalls_0": {
+      "macroblocks": 83,
+      "blocks": 438,
+      "compared_bins": 24909,
+      "map_turnovers": 5516,
+      "map_fallbacks": 0,
+      "injected_errors": 53,
+      "sign_successors": 1468,
+      "sign_turnovers": 0,
+      "sign_fallbacks": 0,
+      "sign_serial_gaps": 1468,
+      "repeated_regular_contexts": 10325,
+      "invalid_signed_results": 1,
+      "cycles": 31890,
+      "stalls": 0
+    },
+    "enabled_0_stalls_3": {
+      "macroblocks": 83,
+      "blocks": 438,
+      "compared_bins": 24909,
+      "map_turnovers": 3679,
+      "map_fallbacks": 1837,
+      "injected_errors": 53,
+      "sign_successors": 1468,
+      "sign_turnovers": 0,
+      "sign_fallbacks": 0,
+      "sign_serial_gaps": 0,
+      "repeated_regular_contexts": 10325,
+      "invalid_signed_results": 1,
+      "cycles": 92171,
+      "stalls": 3
+    },
+    "enabled_1_stalls_0": {
+      "macroblocks": 83,
+      "blocks": 438,
+      "compared_bins": 24909,
+      "map_turnovers": 5516,
+      "map_fallbacks": 0,
+      "injected_errors": 53,
+      "sign_successors": 1468,
+      "sign_turnovers": 1468,
+      "sign_fallbacks": 0,
+      "sign_serial_gaps": 0,
+      "repeated_regular_contexts": 10325,
+      "invalid_signed_results": 1,
+      "cycles": 27132,
+      "stalls": 0
+    },
+    "enabled_1_stalls_3": {
+      "macroblocks": 83,
+      "blocks": 438,
+      "compared_bins": 24909,
+      "map_turnovers": 3679,
+      "map_fallbacks": 1837,
+      "injected_errors": 53,
+      "sign_successors": 1468,
+      "sign_turnovers": 892,
+      "sign_fallbacks": 576,
+      "sign_serial_gaps": 0,
+      "repeated_regular_contexts": 10325,
+      "invalid_signed_results": 1,
+      "cycles": 86675,
+      "stalls": 3
+    }
+  },
+  "build_resources": "maxrss_kib=259076 elapsed_seconds=3.60"
+}

@@ -1,0 +1,476 @@
+{
+  "scope": "q116 coefficient and transport timing-cut RTL verification",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "control_base_id": "5be6f5d467b32194724d604789c928a55daec6e1d53dfdf1e9d3f3b7226ebd94",
+  "control_smoke_receipt_sha256": "cd1394535f7d5cd0422bd610e66234a914c07bf92cddb7a83019eeebe1656e3f",
+  "coefficient_cut_only": {
+    "base_id": "683b9aa0988dbb8e0c65db50e96fcac65004c57abebf5c9fff560e82a3c772d4",
+    "candidate_preparation_sha256": "60b2e94187bb8f057147d25bb16dd4ee7894cb896e204c1172cf4ead2ab94ec5",
+    "frames": 6,
+    "capture_sha256": "d0e9e276d84382a2fa7760cb017db14cd48dc8d3c9aabb8ff8873adff5b34d94",
+    "stock_decoder_i420_sha256": {
+      "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+      "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+    },
+    "fps_first_to_last": 31.911876247275682,
+    "worst_release_to_host_ns": 33296936,
+    "misses_50ms": 0,
+    "release_and_completion_times_ns": [
+      [
+        1000652,
+        33866108
+      ],
+      [
+        32250652,
+        65311652
+      ],
+      [
+        63500652,
+        96676388
+      ],
+      [
+        94750652,
+        127956540
+      ],
+      [
+        126000652,
+        159278860
+      ],
+      [
+        157250652,
+        190547588
+      ]
+    ],
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "scaler_surface_fences": [
+      {
+        "sequence_id": 0,
+        "complete_surface_ns": 24027676,
+        "stripe_fence_ns": [
+          7054732,
+          8041620,
+          9028484,
+          10015364,
+          11002244,
+          11989132,
+          12976012,
+          13962884,
+          14951540,
+          15951596,
+          16938484,
+          17925372,
+          18934532,
+          20098108,
+          21353012,
+          22685060,
+          24027660
+        ]
+      },
+      {
+        "sequence_id": 1,
+        "complete_surface_ns": 55172532,
+        "stripe_fence_ns": [
+          38633988,
+          39620860,
+          40607748,
+          41594636,
+          42581516,
+          43568388,
+          44555260,
+          45542148,
+          46529036,
+          47515916,
+          48502796,
+          49489684,
+          50476548,
+          51463436,
+          52542884,
+          53848516,
+          55172516
+        ]
+      },
+      {
+        "sequence_id": 2,
+        "complete_surface_ns": 86821700,
+        "stripe_fence_ns": [
+          69848884,
+          70835764,
+          71822644,
+          72809516,
+          73796396,
+          74783284,
+          75770164,
+          76757036,
+          77745052,
+          78748236,
+          79735116,
+          80722004,
+          81726460,
+          82893036,
+          84115036,
+          85456588,
+          86821684
+        ]
+      },
+      {
+        "sequence_id": 3,
+        "complete_surface_ns": 118057804,
+        "stripe_fence_ns": [
+          101097460,
+          102084348,
+          103071236,
+          104058116,
+          105044988,
+          106031884,
+          107018748,
+          108005636,
+          108996700,
+          109997412,
+          110984300,
+          111971188,
+          112975164,
+          114133524,
+          115370732,
+          116702732,
+          118057788
+        ]
+      },
+      {
+        "sequence_id": 4,
+        "complete_surface_ns": 149325252,
+        "stripe_fence_ns": [
+          132350644,
+          133337516,
+          134324396,
+          135311284,
+          136298164,
+          137285036,
+          138271916,
+          139258796,
+          140249276,
+          141248812,
+          142235684,
+          143222588,
+          144229388,
+          145394788,
+          146547596,
+          147924788,
+          149325236
+        ]
+      },
+      {
+        "sequence_id": 5,
+        "complete_surface_ns": 180616452,
+        "stripe_fence_ns": [
+          163603844,
+          164590732,
+          165577612,
+          166564484,
+          167551364,
+          168538244,
+          169525132,
+          170512012,
+          171500172,
+          172503764,
+          173490636,
+          174477524,
+          175478084,
+          176654132,
+          177842060,
+          179214964,
+          180616436
+        ]
+      }
+    ],
+    "raw_result_sha256": "74c93871310b07f90ebdaf080fa1a948fa55988d44ac0c3eba26dbf9b11ba3d9",
+    "trace_sha256": "506b0b2e2dfb4782f40c4d67266bf1cc4da6663d8094295cd0a2e40e446ea9ef"
+  },
+  "combined_smoke": {
+    "base_id": "621c67ccfed57c78f8ec9c936545ea3fccb948be17cf22ba3fddd64aa17b93dd",
+    "candidate_preparation_sha256": "8eac3b284a4c8908b86419280774c77d329818fd8e8b00ea961b3a2b48f52753",
+    "frames": 6,
+    "capture_sha256": "d0e9e276d84382a2fa7760cb017db14cd48dc8d3c9aabb8ff8873adff5b34d94",
+    "stock_decoder_i420_sha256": {
+      "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+      "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+    },
+    "fps_first_to_last": 31.9128066552652,
+    "worst_release_to_host_ns": 33297832,
+    "misses_50ms": 0,
+    "release_and_completion_times_ns": [
+      [
+        1000652,
+        33871572
+      ],
+      [
+        32250652,
+        65385932
+      ],
+      [
+        63500652,
+        96714012
+      ],
+      [
+        94750652,
+        127957204
+      ],
+      [
+        126000652,
+        159285036
+      ],
+      [
+        157250652,
+        190548484
+      ]
+    ],
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "scaler_surface_fences": [
+      {
+        "sequence_id": 0,
+        "complete_surface_ns": 24046948,
+        "stripe_fence_ns": [
+          7054772,
+          8041660,
+          9028540,
+          10015428,
+          11002284,
+          11989172,
+          12976060,
+          13962940,
+          14951644,
+          15951228,
+          16938108,
+          17924980,
+          18936412,
+          20099908,
+          21357372,
+          22692596,
+          24046932
+        ]
+      },
+      {
+        "sequence_id": 1,
+        "complete_surface_ns": 55188652,
+        "stripe_fence_ns": [
+          38634164,
+          39621036,
+          40607916,
+          41594796,
+          42581684,
+          43568564,
+          44555436,
+          45542316,
+          46529196,
+          47516084,
+          48502964,
+          49489836,
+          50476724,
+          51463596,
+          52546436,
+          53856044,
+          55188636
+        ]
+      },
+      {
+        "sequence_id": 2,
+        "complete_surface_ns": 86871452,
+        "stripe_fence_ns": [
+          69880684,
+          70867580,
+          71854460,
+          72841340,
+          73828212,
+          74815084,
+          75801972,
+          76788860,
+          77777100,
+          78781084,
+          79767972,
+          80754836,
+          81762212,
+          82930996,
+          84154644,
+          85497484,
+          86871436
+        ]
+      },
+      {
+        "sequence_id": 3,
+        "complete_surface_ns": 118080988,
+        "stripe_fence_ns": [
+          101098116,
+          102084996,
+          103071884,
+          104058764,
+          105045636,
+          106032516,
+          107019396,
+          108006284,
+          108997364,
+          109999308,
+          110986196,
+          111973076,
+          112977748,
+          114133012,
+          115376740,
+          116723684,
+          118080972
+        ]
+      },
+      {
+        "sequence_id": 4,
+        "complete_surface_ns": 149360028,
+        "stripe_fence_ns": [
+          132351436,
+          133338284,
+          134325172,
+          135312060,
+          136298940,
+          137285812,
+          138272684,
+          139259572,
+          140249844,
+          141249996,
+          142236884,
+          143223772,
+          144234612,
+          145412596,
+          146576036,
+          147971612,
+          149360012
+        ]
+      },
+      {
+        "sequence_id": 5,
+        "complete_surface_ns": 180643236,
+        "stripe_fence_ns": [
+          163605660,
+          164592540,
+          165579420,
+          166566308,
+          167553188,
+          168540060,
+          169526940,
+          170513820,
+          171503108,
+          172507764,
+          173494636,
+          174481540,
+          175483996,
+          176664532,
+          177857060,
+          179235524,
+          180643220
+        ]
+      }
+    ],
+    "raw_result_sha256": "5904b1ed70c085397151392b67342b6bd53d13991cb35979c3544921e93c5218",
+    "trace_sha256": "22b2acfdf30c2fb99755d520a3fab327e67c54bfe835ac5cadad9df6fd32b1b4"
+  },
+  "coefficient_directed": {
+    "scope": "q116 coefficient writer with exact adaptive intervals and packed bytes",
+    "physical_hardware": false,
+    "control_base_id": "5be6f5d467b32194724d604789c928a55daec6e1d53dfdf1e9d3f3b7226ebd94",
+    "candidate_base_id": "683b9aa0988dbb8e0c65db50e96fcac65004c57abebf5c9fff560e82a3c772d4",
+    "testbench_sha256": "ccfe5cfe8d3fae3a7ac774fc5498f0559ea2e0d7338d015a7e00b1bb8572e35c",
+    "rom_sha256": {
+      "p1_av1_coeff_cdf_small_seeds.hex": "03aa6783c51c558a428fbf00786b705b086a2890a28bf84115ceee792070e5f0"
+    },
+    "runs": [
+      {
+        "stalls": 0,
+        "tokens": 16320,
+        "bytes": 6084,
+        "carries": 1102,
+        "control_cycles": 96024,
+        "candidate_cycles": 96446,
+        "control_blocked": 49073,
+        "candidate_blocked": 45336
+      },
+      {
+        "stalls": 1,
+        "tokens": 16320,
+        "bytes": 3921,
+        "carries": 1021,
+        "control_cycles": 93160,
+        "candidate_cycles": 94168,
+        "control_blocked": 43684,
+        "candidate_blocked": 40338
+      }
+    ]
+  },
+  "mixer_prefix": {
+    "scope": "q116 exact mixer packet timing comparison at original input phase",
+    "physical_hardware": false,
+    "candidate_base_id": "621c67ccfed57c78f8ec9c936545ea3fccb948be17cf22ba3fddd64aa17b93dd",
+    "reference_receipt_sha256": "57d5e32f10e531956e6afa93bb8409371e0fcc4ec9f6277ab16e71d8777e7560",
+    "frames": 4,
+    "harness_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "capture_sha256": "c8c56f8a075b7362c1d34ceb56f1ea707df68537a8c0fc80230ab037a3b5a4ca",
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "maximum_release_cycles": 3894741,
+    "cycles_inside_32_hz": 11509,
+    "modeled_worst_fps": 32.09456033148289,
+    "peak_tile_bytes": 58990,
+    "packets": [
+      {
+        "picture": 0,
+        "bytes": 83708,
+        "control_cycles": 3887313,
+        "candidate_cycles": 3887717,
+        "delta_cycles": 404
+      },
+      {
+        "picture": 1,
+        "bytes": 84075,
+        "control_cycles": 3893672,
+        "candidate_cycles": 3894075,
+        "delta_cycles": 403
+      },
+      {
+        "picture": 2,
+        "bytes": 84165,
+        "control_cycles": 3894086,
+        "candidate_cycles": 3894489,
+        "delta_cycles": 403
+      },
+      {
+        "picture": 3,
+        "bytes": 84153,
+        "control_cycles": 3894339,
+        "candidate_cycles": 3894741,
+        "delta_cycles": 402
+      }
+    ]
+  },
+  "prepared_rtl_delta_sha256": {
+    "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv": "cf889a827807b488fe8dd863dc07ceb2dbc181a069c015a65d3598cb27940c8a",
+    "codec-rtl/p1-stripe/av1_camera_overlap_plane.sv": "3617fdef35c1b94c5a04abb3de013fb609b59edab1631911f84aad6df2cd332e",
+    "codec-rtl/p1-stripe/av1_camera_shared_chroma.sv": "3350e2bbaa9414ff269898da9ec3bd8e336df4b6d8f71596808053e9ccc01833",
+    "codec-rtl/p1-stripe/av1_dc_camera_tile_writer.sv": "4fa6d8c11eb463db4d702973eac0def584314a0eedaf4c2ed0367ed8f119ef2c",
+    "codec-rtl/p1-stripe/av1_coeff_cdf.sv": "6ff8417f3c991b09d993e83b74a0dc914c94c4263f2b793211a63a721e3fd625",
+    "prepared/native_dma/hawkeye_dma_h2c.sv": "9156bfc9c90692f49a434fc271f393608cd9dfe75de0311827c5035e40d36bc9",
+    "prepared/emif/hawkeye_codec_emif.sv": "d7747375632cf64ad26323bc9e8c331f68cabed75ae93951bd6a4d7e8444b4f8"
+  },
+  "prepared_auxiliary_sha256": {
+    "p1_av1_coeff_cdf_small_seeds.hex": "03aa6783c51c558a428fbf00786b705b086a2890a28bf84115ceee792070e5f0"
+  }
+}

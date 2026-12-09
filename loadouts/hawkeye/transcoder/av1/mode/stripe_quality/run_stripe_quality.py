@@ -208,7 +208,8 @@ def stage_luma_windows(sources, work, tile_capacity, left, right):
 
 
 def build_packet_model(tool, work, tile_capacity, packet_capacity, qindex, *, testbench=diagnostic_top,
-                       range_variant=None, luma_frequencies=20, left_luma_frequencies=None):
+                       range_variant=None, luma_frequencies=20, left_luma_frequencies=None, source_overrides=None,
+                       lint_rules=()):
     receipt = STRIPE / "camera-stripe-packet-result.json"
     verified = json.loads(receipt.read_text())
     tile = run_path(str(MODE / "buffered_borders/test_av1_camera_buffered_autoborders.py"))["codec_sources"]()
@@ -235,9 +236,14 @@ def build_packet_model(tool, work, tile_capacity, packet_capacity, qindex, *, te
         text = checked_change(original.read_text(), "CHROMA ? 6'd10 : 6'd20", f"CHROMA ? 6'd10 : 6'd{luma_frequencies}")
         target.write_text(text)
         sources = tuple(target if source == original else source for source in sources)
+    if source_overrides:
+        if source_overrides.keys() - {source.name for source in sources}:
+            raise ValueError("an overridden source does not belong to the sealed stripe model")
+        sources = tuple(source_overrides.get(source.name, source) for source in sources)
     harness = quality_harness(work, verified, packet_capacity)
     lint = work / "stripe.vlt"
-    lint.write_text('`verilator_config\nlint_off -rule UNUSEDSIGNAL -file "*/av1_tile_range_writer.sv"\n')
+    lint.write_text('`verilator_config\nlint_off -rule UNUSEDSIGNAL -file "*/av1_tile_range_writer.sv"\n' +
+                    ''.join(f'{rule}\n' for rule in lint_rules))
     executable = compile_model(tool, work, TOP, tuple(p for p in sources if p.suffix != ".svh") + (harness,),
                                ["--assert", "--output-split", "10000", "-Wno-PINCONNECTEMPTY",
                                 f"-I{AV1 / 'quality'}", f"-I{AV1 / 'entropy'}", lint])

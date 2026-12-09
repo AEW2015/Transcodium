@@ -1,0 +1,166 @@
+{
+  "schema": "hawkeye-sony-au0-picture-surface-fence-v1",
+  "physical": false,
+  "joined_live_decoder": false,
+  "input": "sealed RTL capture, original transform modes and terminal boundaries",
+  "memory": "shared AXI write RTL and ordered-per-ID simulated DDR service",
+  "native_au": 0,
+  "native_pts": 2002,
+  "native_source_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "reset_dropped_one_in_flight_b_with_external_quiescence_gate": true,
+  "native_capture_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "independent_stock_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "native_slice_boundaries": [
+    [
+      0,
+      3839
+    ],
+    [
+      3840,
+      7919
+    ],
+    [
+      7920,
+      11999
+    ],
+    [
+      12000,
+      16079
+    ],
+    [
+      16080,
+      20159
+    ],
+    [
+      20160,
+      24239
+    ],
+    [
+      24240,
+      28319
+    ],
+    [
+      28320,
+      32399
+    ]
+  ],
+  "frame_bytes": 12441600,
+  "native_vector_sha256": "bd7ab22c0cbf9302a97d8ea7e82923d9785d53f64083b219850aa9e6abe544ae",
+  "mode_sha256": "f1b9bfe1d3db69646e6b0b602145d55169923a4e46a536d7f0911f55ed2e054e",
+  "upstream_receipts_sha256": {
+    "sony-first-i-picture.json": "3223675d1fd4baf30ac31f6c67aafdf900576afeedb6962a6e1d46c7ff37b3b3",
+    "sony-native-i-picture.json": "fd9a26bb9f7cd2c892c484f63c61871ec695027c3add90f026a301c1ffcc4a24",
+    "sony-au0-context-handoff.json": "e78266a556d5ef0431978909268f83b8a31cddc12df65ab8aee361353858ad3a",
+    "sony-au0-vcl1-surface-publication.json": "b20fae560bd76ba4ede3f6a32aeff56e5e5a298b34f796c15e10e4312464c88f",
+    "sony-i420-slice-writers.json": "6edb1412d3ab8bfdc531a9471506c479ee5003652ef6f5471f45cc5a5f6ffd37"
+  },
+  "sources_sha256": {
+    "avc_uhd_i420_store.sv": "4a37017ebbaad4ec094b90540fa520bc84b23031a7a9d6b83d9f84e865a13e66",
+    "avc_uhd_i420_chunk_adapter.sv": "58d01835ee4c8c7cdcc1bbc056e6284e5a69276a175580a0412a3436a1e4245f",
+    "avc_uhd_au0_surface.sv": "b9eeb9adb55fe28662849fcbaa6abd5729df47fc04754481d7fd72943836cc53",
+    "avc_uhd_au0_picture_surface.sv": "c68dc6d8326f417af50544c6a889314130a356126ffbbc3b29008e27081ba4ea",
+    "i420_slice_writers_tb.cpp": "a1a2d7b0c1a6c97d816886c164d02e12d7948abe0290323c66a46129e02cb2d6",
+    "avc_uhd_au0_picture_surface.cpp": "715597211a28429fe6add7a20fb6967aa4c6a8df99cb11a7839f55f1ff26a0c4",
+    "picture_replay.inc": "b1456ad80f283b98931096d1b11c15f6e4f1599c2a035c7fc6d99fe6fd980557",
+    "replay_au0_picture_surface.py": "02080d1d718e0c3fd8d261060b33b4995a08ac8f1bdfe47f7f6e7679c30a8199"
+  },
+  "log_sha256": "9d92ca0c0d177578be4ce89967b89205ce7496e9e7fd68a4e3c8d2cf3a2ba09b",
+  "observations": {
+    "ready-after-reset": {
+      "cycles_to_report": 983418,
+      "writes": 388800,
+      "retired_b": 388800,
+      "peak_pending_b": 1,
+      "reordered_b": 0,
+      "fourth_slice_writes": 48960,
+      "last_b_cycle": 983415,
+      "last_decoder_status_cycle": 973910,
+      "report_error": false,
+      "success_consumed": true
+    },
+    "stalled": {
+      "cycles_to_report": 1323648,
+      "writes": 388800,
+      "retired_b": 388800,
+      "peak_pending_b": 19,
+      "reordered_b": 223541,
+      "fourth_slice_writes": 48960,
+      "last_b_cycle": 1323608,
+      "last_decoder_status_cycle": 1323646,
+      "report_error": false,
+      "success_consumed": true
+    },
+    "duplicate-terminal-band": {
+      "cycles_to_report": 1323648,
+      "writes": 388800,
+      "retired_b": 388800,
+      "peak_pending_b": 19,
+      "reordered_b": 223541,
+      "fourth_slice_writes": 48960,
+      "last_b_cycle": 1323608,
+      "last_decoder_status_cycle": 1323646,
+      "report_error": true,
+      "success_consumed": false
+    },
+    "missing-positive-terminate": {
+      "cycles_to_report": 1323648,
+      "writes": 388800,
+      "retired_b": 388800,
+      "peak_pending_b": 19,
+      "reordered_b": 223541,
+      "fourth_slice_writes": 48960,
+      "last_b_cycle": 1323608,
+      "last_decoder_status_cycle": 1323646,
+      "report_error": true,
+      "success_consumed": false
+    },
+    "ddr-error": {
+      "cycles_to_report": 1159213,
+      "writes": 339844,
+      "retired_b": 339844,
+      "peak_pending_b": 18,
+      "reordered_b": 178856,
+      "fourth_slice_writes": 4,
+      "last_b_cycle": 1159210,
+      "last_decoder_status_cycle": 1141462,
+      "report_error": true,
+      "success_consumed": false
+    },
+    "epoch-invalidates-held-result": {
+      "cycles_to_report": 1323648,
+      "writes": 388800,
+      "retired_b": 388800,
+      "peak_pending_b": 19,
+      "reordered_b": 223541,
+      "fourth_slice_writes": 48960,
+      "last_b_cycle": 1323608,
+      "last_decoder_status_cycle": 1323646,
+      "report_error": false,
+      "success_consumed": false
+    },
+    "stale-ddr-epoch": {
+      "cycles_to_report": 1323648,
+      "writes": 388800,
+      "retired_b": 388800,
+      "peak_pending_b": 19,
+      "reordered_b": 223541,
+      "fourth_slice_writes": 48960,
+      "last_b_cycle": 1323608,
+      "last_decoder_status_cycle": 1323646,
+      "report_error": true,
+      "success_consumed": false
+    },
+    "ready-after-quarantine-reset": {
+      "cycles_to_report": 983418,
+      "writes": 388800,
+      "retired_b": 388800,
+      "peak_pending_b": 1,
+      "reordered_b": 0,
+      "fourth_slice_writes": 48960,
+      "last_b_cycle": 983415,
+      "last_decoder_status_cycle": 973910,
+      "report_error": false,
+      "success_consumed": true
+    }
+  }
+}

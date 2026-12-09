@@ -8,6 +8,16 @@ The [camera campaign CLI](../../transcoder/bench/camera_native_campaign.py) and 
 
 Use the original-camera fixture and the matching fitted source manifest from the [camera replay commands](README.md#three-second-native-dma-smoke). The native host builder accepts `--seconds 600` for the verified 60-picture P4 group. Compile the staged Makefile and C/header files against the recorded farm kernel in a private, unprivileged build directory. Record the actual kernel release, the exact image base ID, the SHA-256 of `host-source.json`, the filename-to-SHA-256 map of every compiled source, the module SHA-256, and its GNU build ID. The receipt keys are `kernel_release`, `base_id`, `host_source_sha256`, `compiled_sources`, `module_sha256`, and `module_build_id`.
 
+For the same-base 600-second HEVC host, the native packager can also use a completed full135 P4 model. Supply its `result.json`, the original 135-picture split fixture, and the sealed 60-picture native fixture. The packager verifies the paired source identity, complete replay trace, original timestamps, all 135 input and output packets, and the cadence. It decodes the exact first 60 captured access units with both stock decoders and binds the full model and prefix measurements into the host record.
+
+```sh
+python3 loadouts/hawkeye/transcoder/bench/prepare_prores_camera_native.py \
+  "$P4_FIXTURE_60" "$P4_FIT/preparation.json" "$P4_FULL_MODEL/result.json" "$P4_HOST_60" \
+  --seconds 600 --full-clip-source "$ORIGINAL_PACKETS_135" --ffmpeg "$FFMPEG" --dec265 "$DEC265"
+```
+
+The local `3fbc067a` projection verified all 135 packet boundaries, the first 60 decoded pictures, and all 60 paired payloads in the 292,316,940-byte firmware. This exact image missed global setup, so hardware admission remains open. [Projected P4 host receipt](p4-address/c8-successor-sustained-host-projected.json)
+
 Run the [camera timing audit](audit_timing.py) with Quartus 26.3 in the environment that can access the completed fit deck and licensed `quartus_sta`. Set `ROUTE` to `p1` or `p4`. Point `FIT` at the staged `fit-project` and `COMPILE_LOG` at the successful `quartus_sh --flow compile` transcript. Use a fresh `TIMING` output directory.
 
 ```sh
@@ -19,7 +29,7 @@ NAMED_TIMING="$TIMING/bound-audit.json"
 
 The global receipt records worst setup, hold, recovery, removal and minimum-pulse-width slack from the compiled TimeQuest summary. The named audit checks setup and hold at four corners for BAR and Bank A readback paths plus the direct HIP clock pair on P1. It checks H2C, C2H, Bank A read address and return, and codec egress on P4. Negative slack in either receipt keeps the exact image out of the hardware campaign.
 
-For progressive 128 KiB AV1, use the matched wide Linux profile and the six-picture wide board model receipt. The adapter checks the all-intra scheduler policy, read-only C2H capability, sealed Linux source inventory, original camera packets and AV1 capture. Prepare the smoke bundle under its own farm profile. The q120 and q118 profiles bind separate capabilities, firmware names and farm commands. Both three-second profiles replay six original packets with all-intra output. The ten-minute q118 profile uses its own firmware and fixed command. It retains all sixty unique AV1 packets and one compact timing record for each of the 19,200 exact outputs.
+For progressive 128 KiB AV1, use the matched wide Linux profile and the six-picture wide board model receipt. The adapter checks the all-intra scheduler policy, read-only C2H capability, sealed Linux source inventory, original camera packets and AV1 capture. Prepare the smoke bundle under its own farm profile. The three-second q120, q118 and q116 profiles replay six original packets with all-intra output. The ten-minute q118 and q116 profiles each use their own firmware and fixed command. They retain all sixty AV1 packets in the group and one compact timing record for each of the 19,200 exact outputs.
 
 ```sh
 python3 loadouts/hawkeye/transcoder/bench/prepare_wide_av1_camera_campaign.py \
@@ -123,6 +133,18 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q116_PROFILE" "$PACKETS_SIXTY" \
   "$Q116_ORACLE_SIXTY/camera-q116-sixty.obu" "$Q116_BOARD_SIXTY" --sixty \
   --oracle-receipt "$Q116_ORACLE_SIXTY/oracle.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
 ```
+
+Prepare the q116 ten-minute host from the verified paired model and the six-picture q116 smoke host. The 600-second grant binds the exact image, module, firmware and all 19,200 releases at 32 Hz. The repeating group covers the original first sixty pictures and preserves their source timestamps in the manifest. [Offline q116 host validation](../../transcoder/av1/mode/stripe_quality/p1-q116-sustained-host-model.json)
+
+```sh
+python3 loadouts/hawkeye/transcoder/bench/prepare_q118_sustained_campaign.py \
+  "$Q116_PROFILE" "$PACKETS_SIXTY" "$Q116_ORACLE_SIXTY" \
+  "$Q116_BOARD_SIXTY" "$Q116_CAMPAIGN/host" "$Q116_CAMPAIGN_60" --qindex 116
+HOST="$Q116_CAMPAIGN_60/host"
+FIXTURE="$Q116_CAMPAIGN_60/fixture"
+```
+
+The same builder accepts a complete paired q116 model in place of `"$Q116_BOARD_SIXTY"` with the extra option `--full-clip-source "$ORIGINAL_FIXTURE_135"`. It checks all 135 original packets and their timing, then retains the byte-exact opening group verified by the sixty-picture oracle.
 
 ## One complete Blackmagic clip
 

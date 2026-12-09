@@ -7,6 +7,7 @@
 #include <iostream>
 #include <optional>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -110,6 +111,12 @@ struct AxiSink {
         require(*address >= base && *address + 32 <= base + frame_bytes && (*address % 32 == 0),
                 "an accepted write escaped the aligned surface");
         const auto offset = *address - base;
+        if (fault) {
+            const bool first_y_band = offset < 16 * width;
+            const bool first_cb_band = offset >= luma_bytes && offset < luma_bytes + 4 * width;
+            const bool first_cr_band = offset >= luma_bytes + chroma_bytes && offset < luma_bytes + chroma_bytes + 4 * width;
+            require(first_y_band || first_cb_band || first_cr_band, "faulted writer published another band");
+        }
         require(!written[offset / 32], "I420 address was written twice");
         written[offset / 32] = true;
         for (unsigned byte = 0; byte < 32; ++byte) {
@@ -173,7 +180,7 @@ void reject_chunk(Vavc_uhd_i420_store &dut) {
     release_report(dut, base, true);
 }
 
-void verify(Vavc_uhd_i420_store &dut, const Source &frame, bool stalled, bool fault, const char *label) {
+void verify(Vavc_uhd_i420_store &dut, const Source &frame, bool stalled, bool fault, const char *label, bool prefetch) {
     launch(dut, base);
     AxiSink sink(frame, stalled, fault);
     unsigned next = 0;
@@ -189,15 +196,20 @@ void verify(Vavc_uhd_i420_store &dut, const Source &frame, bool stalled, bool fa
         sink.advance(dut, cycle);
         if (dut.done_valid) {
             require(sink.drained(), "surface completion preceded the final DDR response");
-            if (fault)
-                require(next == 12 * mb_columns && sink.pairs > 0 && sink.pairs <= 8,
-                        "failed DDR fence escaped the first band or issued after quarantine");
-            else
+            if (fault) {
+                const unsigned first_band = 12 * mb_columns;
+                const bool bounded_accepts = prefetch ? next > first_band && next <= 2 * first_band : next == first_band;
+                require(bounded_accepts && sink.pairs > 0 && sink.pairs <= 8,
+                        "faulted writer exceeded its input or outstanding write credits");
+            } else {
                 require(next == chunks && sink.pairs == frame_bytes / 32,
                         "a complete surface did not write each aligned beat exactly once");
+            }
             dut.chunk_valid = dut.bvalid = 0;
             release_report(dut, base, fault);
-            std::cout << label << ' ' << cycle + 1 << ' ' << sink.pairs << ' ' << sink.replies << ' ' << sink.peak << '\n';
+            std::cout << label << ' ' << cycle + 1 << ' ' << sink.pairs << ' ' << sink.replies << ' ' << sink.peak;
+            if (prefetch) std::cout << ' ' << next;
+            std::cout << '\n';
             return;
         }
         tick(dut);
@@ -207,7 +219,8 @@ void verify(Vavc_uhd_i420_store &dut, const Source &frame, bool stalled, bool fa
 }
 
 int main(int argc, const char **argv) try {
-    require(argc == 3, "usage: i420_store_tb ORIGINAL_B.i420 ORIGINAL_P.i420");
+    const bool prefetch = argc == 4 && std::string_view(argv[3]) == "--prefetch";
+    require(argc == 3 || prefetch, "usage: i420_store_tb ORIGINAL_B.i420 ORIGINAL_P.i420 [--prefetch]");
     const auto b = read_surface(argv[1]);
     const auto p = read_surface(argv[2]);
     Vavc_uhd_i420_store dut;
@@ -218,10 +231,10 @@ int main(int argc, const char **argv) try {
     reject_extent(dut, base + 1);
     reject_extent(dut, (uint64_t{1} << 33) - 32);
     reject_chunk(dut);
-    verify(dut, b, false, false, "native-b");
-    verify(dut, p, true, false, "native-p-stalled");
-    verify(dut, p, true, true, "ddr-fault");
-    verify(dut, p, false, false, "native-p-retry");
+    verify(dut, b, false, false, "native-b", prefetch);
+    verify(dut, p, true, false, "native-p-stalled", prefetch);
+    verify(dut, p, true, true, "ddr-fault", prefetch);
+    verify(dut, p, false, false, "native-p-retry", prefetch);
     return 0;
 } catch (const std::exception &error) {
     std::cerr << error.what() << '\n';

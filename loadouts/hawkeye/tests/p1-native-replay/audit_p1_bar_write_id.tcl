@@ -2,10 +2,10 @@ package require ::quartus::project
 package require ::quartus::sta
 
 if {[llength $quartus(args)] ni {2 3}} {
-    error "Usage: quartus_sta -t audit_p1_bar_write_id.tcl project evidence_directory ?readback-stage?"
+    error "Usage: quartus_sta -t audit_p1_bar_write_id.tcl project evidence_directory ?readback-stage|readback-operands|readback-byte-pipeline?"
 }
 lassign $quartus(args) project output readback
-if {$readback ni {{} readback-stage}} {error "Unknown readback audit mode: $readback"}
+if {$readback ni {{} readback-stage readback-operands readback-byte-pipeline}} {error "Unknown readback audit mode: $readback"}
 set output [file normalize $output]
 file mkdir $output
 
@@ -18,11 +18,16 @@ proc verified_clock {name period} {
     return $clocks
 }
 
-proc audit_path {table label clock targets condition corner_index output} {
+proc audit_path {table label clock targets condition corner_index output {launches {}}} {
     set count [get_collection_size $targets]
     if {$count == 0} {error "No routed registers matched $label"}
+    set scope [list -from_clock $clock -to_clock $clock -to $targets -npaths 1]
+    if {$launches ne ""} {
+        if {[get_collection_size $launches] == 0} {error "No routed launch registers matched $label"}
+        lappend scope -from $launches
+    }
     foreach check {setup hold} {
-        set paths [get_timing_paths -$check -from_clock $clock -to_clock $clock -to $targets -npaths 1]
+        set paths [get_timing_paths -$check {*}$scope]
         if {[get_collection_size $paths] != 1} {error "Missing $check path to $label at $condition"}
         set report "$label-$corner_index-$check.rpt"
         foreach_in_collection path $paths {
@@ -30,8 +35,7 @@ proc audit_path {table label clock targets condition corner_index output} {
             set target [get_node_info -name [get_path_info -to $path]]
             puts $table [join [list $label $condition $check $count $source $target [get_path_info -slack $path] $report] \t]
         }
-        report_timing -$check -from_clock $clock -to_clock $clock -to $targets -npaths 1 \
-            -detail full_path -file [file join $output $report]
+        report_timing -$check {*}$scope -detail full_path -file [file join $output $report]
     }
 }
 
@@ -65,9 +69,20 @@ try {
     if {[llength $write_id_names]} {set write_id [get_registers -nowarn $write_id_names]}
     if {[llength $write_control_names]} {set write_control [get_registers -nowarn $write_control_names]}
     set verify_groups [get_registers -nowarn {ddr|a_bridge|mismatch_groups*}]
-    if {$readback eq "readback-stage"} {
+    if {$readback ne ""} {
         set verify_head [get_registers -nowarn {ddr|a_bridge|verify_head*}]
         set verify_stage [get_registers -nowarn {ddr|a_bridge|*verification_arrived*}]
+    }
+    if {$readback in {readback-operands readback-byte-pipeline}} {
+        set verify_operands [get_registers -nowarn [list {ddr|a_bridge|verify_expected*} \
+            {ddr|a_bridge|verify_actual*} {ddr|a_bridge|verify_keep*}]]
+    }
+    if {$readback eq "readback-byte-pipeline"} {
+        set verify_tag [get_registers -nowarn {ddr|a_bridge|*ready_tag*}]
+        set verify_bytes [get_registers -nowarn {ddr|a_bridge|*byte_mismatch*}]
+        if {[get_collection_size $verify_tag] == 0 || [get_collection_size $verify_bytes] == 0} {
+            error "Missing fitted Bank A tag or byte comparison registers"
+        }
     }
     puts "P1_BANK_A_WRITE_ID_REGISTERS count=[llength $write_id_names]"
     puts "P1_BANK_A_WRITE_CONTROL_REGISTERS count=[llength $write_control_names]"
@@ -87,10 +102,20 @@ try {
             if {[info exists write_control]} {
                 audit_path $table bank-a-write-control $bank_a $write_control $name $corners $output
             }
-            audit_path $table bank-a-readback-compare $bank_a $verify_groups $name $corners $output
-            if {$readback eq "readback-stage"} {
+            if {$readback eq "readback-byte-pipeline"} {
+                audit_path $table bank-a-readback-compare $bank_a $verify_groups $name $corners $output $verify_bytes
+                audit_path $table bank-a-readback-byte $bank_a $verify_bytes $name $corners $output $verify_operands
+                audit_path $table bank-a-verify-tag $bank_a $verify_tag $name $corners $output
+                audit_path $table bank-a-tag-to-operands $bank_a $verify_operands $name $corners $output $verify_tag
+            } else {
+                audit_path $table bank-a-readback-compare $bank_a $verify_groups $name $corners $output
+            }
+            if {$readback ne ""} {
                 audit_path $table bank-a-verify-head $bank_a $verify_head $name $corners $output
                 audit_path $table bank-a-verify-stage $bank_a $verify_stage $name $corners $output
+            }
+            if {$readback in {readback-operands readback-byte-pipeline}} {
+                audit_path $table bank-a-readback-operands $bank_a $verify_operands $name $corners $output
             }
             incr corners
         }

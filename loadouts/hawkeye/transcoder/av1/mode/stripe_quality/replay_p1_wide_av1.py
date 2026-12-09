@@ -11,8 +11,11 @@ import sys
 import p1_q118_sixty as sixty
 from capture_p1_q118_oracle import camera_packets
 from replay_wide_av1_transport import CAPACITY, HAWKEYE, digest, replace
+from stage_p1_q116_coeff_timing import coefficient_oracle_parent
 from stage_p1_q118_av1 import Q118_CAPS
 from stage_p1_wide_av1 import HERE, P1, PROGRESSIVE_WIDE_CAPS, WIDE_CAPS, canonical, sha
+from stage_q116_level41_high import CANDIDATE_PREFIX, CONTROL_PREFIX, PREFIX_PROOF, checked_sequence_header
+from stage_q116_level41_high import replace_sequence_prefix, retag_control_stream
 
 
 def sixty_fixture(profile, packets, receipt):
@@ -43,12 +46,18 @@ def sixty_fixture(profile, packets, receipt):
     return inputs, timestamps
 
 
+def q116_oracle_identity(profile, oracle_base):
+    base, sources = profile["base_id"], profile["source_identity"]
+    return sha(canonical(sources)) == base and (
+        (base == oracle_base and sources["parent"] == sixty.TRANSPORT_BASE)
+        or coefficient_oracle_parent(sources) == oracle_base
+    )
+
+
 def q116_sixty_fixture(profile, packets, receipt_path):
-    sources = profile["source_identity"]
     pinned = HERE / "p1-q116-sixty-oracle.json"
     receipt = json.loads(pinned.read_text())
-    if (digest(receipt_path) != digest(pinned) or profile["base_id"] != receipt["eligible_p1_base_id"]
-            or sha(canonical(sources)) != profile["base_id"] or sources["parent"] != sixty.TRANSPORT_BASE):
+    if digest(receipt_path) != digest(pinned) or not q116_oracle_identity(profile, receipt["eligible_p1_base_id"]):
         raise ValueError("the sixty-picture q116 oracle must match the paired native profile")
     inputs, timestamps = sixty.checked_inputs(packets)
     if (receipt["submitted_prores_packet_sha256"] != [row["sha256"] for row in inputs]
@@ -57,14 +66,13 @@ def q116_sixty_fixture(profile, packets, receipt_path):
     return inputs, timestamps
 
 
-def checked_full_clip(profile, packets, camera_obu):
+def checked_full_clip(profile, packets, camera_obu, *, received_level41=False):
     quality_path = HERE / "p1-q116-blackmagic-all135-quality.json"
     quality = json.loads(quality_path.read_text())
     scaler_path = HAWKEYE.parents[1] / quality["original_scaler_receipt"]
     opening = json.loads((HERE / "p1-q116-sixty-oracle.json").read_text())
     sources = profile["source_identity"]
-    if (profile["base_id"] != opening["eligible_p1_base_id"] or sha(canonical(sources)) != profile["base_id"]
-            or sources["parent"] != sixty.TRANSPORT_BASE or sources["codec_profile"]["qindex"] != 116
+    if (not q116_oracle_identity(profile, opening["eligible_p1_base_id"]) or sources["codec_profile"]["qindex"] != 116
             or digest(scaler_path) != quality["original_scaler_receipt_sha256"]):
         raise ValueError("the full clip requires the paired q116 deck and exact scaler proof")
 
@@ -94,16 +102,25 @@ def checked_full_clip(profile, packets, camera_obu):
             or quality["original_clip_sha256"] != scaler["source_clip_sha256"]
             or quality["qindex"] != 116 or quality["retired_frames"] != len(rows)
             or len(quality["packets"]) != len(rows) or quality["distinct_source_pictures"] != len(rows)
-            or quality["physical_hardware"] is not False or digest(camera_obu) != quality["encoded_sha256"]):
+            or quality["physical_hardware"] is not False):
         raise ValueError("the AV1 oracle differs from the exact full-clip quality capture")
     decoders = quality["stock_decoded_i420_sha256"]
     if set(decoders) != {"libaom-av1", "libdav1d"} or len(set(decoders.values())) != 1:
         raise ValueError("the full-clip AV1 oracle must agree in both stock decoders")
     output_lengths = [row["bytes"] for row in quality["packets"]]
-    frames = camera_packets(camera_obu.read_bytes(), output_lengths, count=len(rows))
+    capture = camera_obu.read_bytes()
+    control = capture
+    if received_level41:
+        directed = json.loads(PREFIX_PROOF.read_text())["clips"]["camera"]
+        if not checked_sequence_header(sources) or sha(capture) != directed["candidate_sha256"]:
+            raise ValueError("the full Level 4.1 High capture differs from the proved sequence-header replacement")
+        control = replace_sequence_prefix(capture, output_lengths, CANDIDATE_PREFIX, CONTROL_PREFIX)
+    if sha(control) != quality["encoded_sha256"]:
+        raise ValueError("the AV1 control stream differs from the exact full-clip quality capture")
+    frames = camera_packets(control, output_lengths, count=len(rows))
     if frames[:sixty.COUNT] != opening["encoded_oracle_packets"] or not all(0 < n <= CAPACITY for n in output_lengths):
         raise ValueError("the whole-clip AV1 oracle must reproduce the pinned opening sixty packets")
-    return rows, frames, timestamps, {
+    proof = {
         "source_clip_sha256": scaler["source_clip_sha256"],
         "submitted_packet_sha256": packet_hashes,
         "compressed_input_sha256": manifest["demuxed_packet_sha256"],
@@ -118,6 +135,10 @@ def checked_full_clip(profile, packets, camera_obu):
         "vmaf_model": quality["vmaf_model"],
         "vmaf": {key: quality["vmaf"][key] for key in ("mean", "p05", "minimum")},
     }
+    if received_level41:
+        proof.update(control_capture_sha256=proof["capture_sha256"], capture_sha256=sha(capture))
+        frames = camera_packets(capture, output_lengths, count=len(rows))
+    return rows, frames, timestamps, proof
 
 
 def paced_bench(testbench, inputs):
@@ -186,6 +207,7 @@ def main():
     if manifest["linux_profile"].get("keyframe_policy") != "all-intra":
         raise ValueError("expected the wide profile with the all-intra Linux scheduler")
     sources = manifest["source_identity"]
+    level41 = checked_sequence_header(sources)
     wide_caps = sources["c2h_caps"]
     route, testbench = native["native_proof"](project)
     proof = route["proof"]
@@ -219,8 +241,18 @@ def main():
         if args.oracle_receipt is not None:
             raise ValueError("the full clip uses the repository's pinned q116 quality receipt")
         inputs, frames, timestamps, full_proof = checked_full_clip(manifest, args.packets, args.camera_obu)
+        full_oracle = args.camera_obu
+        if level41:
+            data = retag_control_stream(args.camera_obu.read_bytes(), [row["bytes"] for row in frames])
+            directed = json.loads(PREFIX_PROOF.read_text())["clips"]["camera"]
+            if sha(data) != directed["candidate_sha256"] or full_proof["capture_sha256"] != directed["original_sha256"]:
+                raise ValueError("the qualified Level 4.1 High prefix differs from the full camera oracle")
+            args.output.mkdir(mode=0o700)
+            full_oracle = args.output / "level41-high-oracle.obu"
+            full_oracle.write_bytes(data)
+            full_proof.update(control_capture_sha256=full_proof["capture_sha256"], capture_sha256=sha(data))
         testbench = paced_bench(testbench, inputs)
-        fixture, header, testbench = stage_full_clip(testbench, args.output, args.packets, args.camera_obu, inputs, frames)
+        fixture, header, testbench = stage_full_clip(testbench, args.output, args.packets, full_oracle, inputs, frames)
         packet_sizes = [row["bytes"] for row in frames]
         proof.update(full_proof, scope="Full original Blackmagic clip through the paired q116 native board RTL model",
                      frames=len(inputs), distinct_source_pictures=len(inputs),
@@ -248,13 +280,19 @@ def main():
         count = sixty.COUNT if args.sixty else 6
         if sha(av1) != receipt["camera_obu_sha256"] or camera_packets(av1, packet_sizes, count=count) != frames:
             raise ValueError("wide AV1 oracle bytes differ from the staged proof")
+        if level41 and args.sixty:
+            proof["control_capture_sha256"] = sha(av1)
+            av1 = retag_control_stream(av1, packet_sizes)
+            frames = camera_packets(av1, packet_sizes, count=count)
+        if level41 and not args.sixty and sha(av1) != sources["av1_sequence_header"]["camera_six_capture_sha256"]:
+            raise ValueError("the six-picture oracle differs from the paired Level 4.1 High capture")
         offset = 0
         for index, size in enumerate(packet_sizes):
             (oracle / f"frame-{index}.obu").write_bytes(av1[offset:offset + size])
             offset += size
         route["encoded_oracles"] = {"frames": frames}
         proof.update(scope=f"Six original Blackmagic ProRes LT packets through the P1 q{qindex} 128 KiB native board model",
-                     codec_profile=sources["codec_profile"], capture_sha256=receipt["camera_obu_sha256"],
+                     codec_profile=sources["codec_profile"], capture_sha256=sha(av1),
                      stock_decoder_i420_sha256=receipt["stock_decoded_i420_sha256"])
         if args.sixty:
             proof.update(scope=f"Sixty consecutive original Blackmagic ProRes LT packets through the q{qindex} native board model",

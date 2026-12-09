@@ -293,6 +293,298 @@ python3 "$stripe/replay_p1_wide_av1.py" "$Q116_CANDIDATE" "$ORIGINAL_PACKET_FIXT
 
 The complete clip spans 4.5045 seconds. Mean VMAF is **92.586** and p05 is **91.767** against the verified 1080p scaler raster. The AV1 capture hash binds that score to the joined RTL result after byte and decode checks pass. `model-proof.json` records the expected values before the run. `result.json` records completed replay checks and measured timings. The board-top model uses modeled PCIe and DDR. Physical qualification requires a separate full capture from the card. [Original scaler receipt](../../../../tests/prores-lt-functional/blackmagic-all-135-scaler.json) [Full q116 quality receipt](p1-q116-blackmagic-all135-quality.json)
 
+## q116 coefficient timing cut
+
+The routed q116 control missed 125 MHz setup by 5.567 ns from coefficient neighbor RAM to a tile writer's CDF seed. The coefficient stage already captures the stencil read and its coordinates together. The timing candidate adds a one-entry token register between context formation and CDF addressing. It holds the complete token under backpressure and can accept its replacement on the same edge that the CDF consumes it. Each tile also uses a synchronous seed ROM at the existing CDF read boundary. Block retirement waits for both stages to drain.
+
+The directed writer test compares 16,320 coefficient intervals and every emitted byte in each case. It covers same-edge refill, producer and consumer stalls, adaptive CDF updates, reset during a partially written block and carry into preceding bytes. The four-picture mixer check includes the original worst-case picture at its original memory and jitter phase. Exact packets and both stock decodes match. The cut adds 402–404 modeled cycles per picture and leaves 11,509 cycles of margin at 32 Hz on the slowest of these four pictures. With the PCIe and Bank A changes included, the six-picture board-top check matched all encoded bytes and both stock decoders at 31.913 modeled fps, with 33.298 ms maximum release-to-host latency and zero misses. [Exact RTL receipts](p1-q116-coeff-timing-model-result.json)
+
+The combined coefficient and transport model also completed all 135 original pictures at 31.987 modeled fps, with 34.583 ms maximum release-to-host latency and zero 50 ms misses. It reproduced every encoded byte and both decoder hashes. The same capture yields **90.765 mean VMAF and 89.876 p05** against independent ProRes decode and Lanczos scaling. The model observed 2,295 scaler stripe fences and confirmed that an injected bad DMA completion quarantined its slot. [Full board-model receipt](p1-q116-coeff-timing-full135-model-result.json)
+
+Both tiles passed all four routed timing corners on the two new coefficient arcs. The worst setup slack was +0.467 ns from the context RAM to the token register and +0.686 ns from the token to the seed ROM. TimeQuest found no direct RAM-to-seed path. The design used 133,184 ALMs, 764 RAM blocks and 534 DSP blocks. Full-image setup still failed at the luma inverse DCT (−2.482 ns), Bank A (−0.344 ns) and PCIe RX capture (−0.278 ns), so this fitted image remained a timing diagnostic. [Exact routed receipt](p1-q116-coeff-routed-result.json)
+
+Quartus warning 127004 reports the 2,048-row MIF header against the ROM's 1,088-row logical depth. Both checked builds generate the same binary MIF, with each of the 1,088 initialized words identical to the original CDF table. Both tile ROMs use that file. Verilator exercised all 8,192 size, plane, event and context combinations at the quantizer-bucket endpoints and verified 2,400 admitted reads within rows 0–1087. Quartus truncates the uninitialized padding at addresses 1088–2047. [Seed image and address audit](p1-q116-seed-rom-image-result.json)
+
+```sh
+python3 "$stripe/audit_p1_q116_seed_rom.py" "$Q116_FIT_PROJECT" "$Q116_COMPILE_LOG"
+python3 "$stripe/stage_p1_q116_coeff_timing.py" "$Q116_CANDIDATE" "$TIMING_CANDIDATE" --transport
+python3 "$stripe/test_p1_q116_coeff_timing.py" "$Q116_CANDIDATE" "$TIMING_CANDIDATE" "$COEFFICIENT_TEST" \
+  --verilator "$VERILATOR"
+python3 "$stripe/replay_q116_coeff_timing_mixer.py" "$TIMING_CANDIDATE" "$MIXER_NV12" "$Q116_MIXER_AV1" \
+  "$MIXER_TEST" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+The inverse transform successor registers source selection, the signed DSP sum and the rounded or clipped writeback. It interleaves four independent vectors in one butterfly datapath and carries each vector slot through all three stages. The transpose RAM prefetches the next vector during input loading and drains completed vectors in order. The directed test compares 256,000 intermediate values with the original RTL and 327,680 final pixels with libaom. Worst unstalled cycles fall from 464 to 456 for 16×16 and from 1,312 to 1,296 for 32×32. The four hard mixer pictures reproduce the original AV1 packets and both stock decodes. The worst of the four took 3,884,878 cycles, leaving 21,372 cycles of margin at 32 Hz. The supplemental IDCT timing script checks both luma tiles at all four corners. The current IDCT evidence comes from RTL simulation. [Directed and mixer results](p1-q116-idct-model-result.json)
+
+```sh
+python3 "$stripe/stage_p1_q116_coeff_timing.py" "$Q116_CANDIDATE" "$IDCT_CANDIDATE" --transport --inverse-transform
+python3 "$stripe/test_p1_q116_idct.py" "$Q116_CANDIDATE/fit-project" "$IDCT_TEST" \
+  --verilator "$VERILATOR" --libaom "$LIBAOM_STATIC"
+quartus_sta -t "$stripe/audit_p1_idct_timing.tcl" hawkeye_prores_av1_fit "$IDCT_TIMING_REPORTS"
+```
+
+Use `--frames 300` to check the complete mixer sequence. After routing, `audit_p1_coeff_timing.tcl` checks each tile's context-RAM-to-token and token-to-seed paths at all four corners. Pair this audit with the global, Bank A and PCIe checks before considering the candidate for the board.
+
+### q116 Bank A command capture and HIP placement follow-ups
+
+The combined q116 fit had −0.240 ns setup from the Bank A reset anchor through `a_memory_ready` to the 321-bit native command queue head enable. A separate candidate uses parity storage and lets a free bank sample its payload before the push publishes it. The existing push and pop conditions retain the original transaction timing. The exact q116 directed comparison matched 4,077 cycles, 1,528 retirements, 582 simultaneous pushes and pops, and 23 nonempty resets. Compare the routed bank write enables and command output mux in the next build. [Directed receipt](p1-q116-command-capture-directed.json) [Staged command capture](p1-q116-command-capture-staged.json)
+
+The worst direct HIP capture was −0.278 ns at `pcie|application|rx_sample[153]`. The separate fit-only retune requests periphery-to-core placement optimization for 27 measured fabric captures, including the canonical targets of fitted replicas. It releases the failed `rx_sample[105]` fixed site and keeps the other fixed assignments. Three generated HIP endpoints still appear in the original failure list. Check all current PCIe setup and hold paths after routing. [Staged HIP retune](p1-q116-hip-retune-staged.json)
+
+```sh
+python3 "$stripe/stage_q116_physical_transport.py" compare-command "$Q116_CAMPAIGN" \
+  "$Q116_COMMAND_COMPARE" --verilator "$VERILATOR"
+python3 "$stripe/stage_q116_physical_transport.py" stage-command "$Q116_CAMPAIGN" \
+  "$Q116_COMMAND_CAPTURE" "$Q116_COMMAND_COMPARE/result.json"
+python3 "$stripe/stage_q116_physical_transport.py" stage-hip "$Q116_CAMPAIGN" "$Q116_HIP_RETUNE"
+```
+
+### Combined inverse-transform and transport fit
+
+The successor combines the inverse-transform pipeline, the Bank A native command and write-response buffers, the readback comparator operand registers, and the measured PCIe retune. The paired fit and model contain the same RTL. The fit QSF adds the PCIe assignments. The six-picture replay matched the original compressed input, every scaler fence, AV1 packets and both decoder hashes at **31.898 modeled fps**. The hardest mixer frame retained **21,372 cycles** of margin at 32 Hz. [Combined model and paired source inventory](p1-q116-idct-transport-model-result.json)
+
+The 17×14 multiplier-port variant preserves the transform stage schedule and exact signed arithmetic. Stage it from the paired 20-bit control so the width proof can bind the original input clip, cosine table, saturating butterfly and scale shifts. Both multiplier operands can fit in the Arria 10 dual-multiply adder mode. The fitted DSP mode and timing reports determine the physical result. [Signed-width proof and replay](p1-q116-idct-width-result.json)
+
+Analysis & Synthesis reports 96 inverse DCT DSP blocks, down from 192 in the first coefficient cut. Each luma engine uses 32 and each chroma engine uses 16. The project gained 96 sum-of-two 18×18 entries and removed 192 independent 27×27 entries. All 192 individual inverse multiplication rows use 17×14 inputs with 31-bit products. [Synthesis DSP receipt](p1-q116-idct-narrow-synth-result.json)
+
+The narrow inverse DCT profile completed the identical 135-picture Blackmagic capture at 31.987 modeled fps with 34.608 ms worst release-to-host latency and zero misses. Its complete AV1 stream and both decoded hashes matched the original quality capture at **90.765 mean VMAF / 89.876 p05** against the independent Lanczos reference. The physical fit used 134,752 ALMs, 764 RAM blocks and 438 DSPs. Global timing still failed in the forward transform, Bank A PHY and PCIe capture. The inverse-specific audit reached four checks before the packed DSP output required further TimeQuest binding. [Full model receipt](p1-q116-idct-narrow-full135-model-result.json) [Original quality result](p1-q116-blackmagic-end-to-end-quality.json) [Routed evidence](p1-q116-idct-narrow-routed-result.json)
+
+The inverse DSP inventory binds the exact preparation and frozen Fitter and TimeQuest reports to the routed receipt. It records the 96 packed DSP macros, their input-register fields and their logical `result_sum` output fields. Run the opt-in probe on the existing routed database to enumerate actual timing register names and check both directed setup arcs at the slow 100 °C corner. The probe reports unresolved lanes and emits a fitted alias only when that register has paths from the operand stage and to the coefficient state. The four-corner inverse audit remains the signoff gate.
+
+The shared packed candidate's Fitter Plan maps 96 forward and 96 inverse lanes to the sum-of-two multiplier mode. Every forward chroma lane packs `result_sum[11..32]`. Forward luma and both inverse planes pack `result_sum[11..31]`. The planning inventory records its source and report hashes and uses separate planning TSVs for each direction. A frozen routed inventory regenerates the macro candidates from the final Fitter report. Supply only actual TimeQuest register names to the optional alias input of either four-corner audit. The routed probe confirms the two explicit stage connections before reporting an alias. [Packed transform plan evidence](p1-q116-shared-transform-pack-plan-result.json)
+
+```sh
+python3 "$stripe/inventory_p1_idct_dsp_binding.py" "$NARROW_IDCT/paired/fit-project" \
+  "$stripe/p1-q116-idct-narrow-routed-result.json" "$IDCT_DSP_INVENTORY"
+quartus_sta -t "$stripe/probe_p1_idct_dsp_binding.tcl" hawkeye_prores_av1_fit \
+  "$IDCT_DSP_INVENTORY/macro-candidates.tsv" "$IDCT_DSP_PROBE_REPORTS"
+python3 "$stripe/inventory_p1_idct_dsp_binding.py" "$PACKED_PAIRED/fit-project" \
+  "$PACKED_PAIRED/profile.json" "$PACKED_DSP_PLAN" --plan --transform both
+```
+
+```sh
+tests=loadouts/hawkeye/tests/prores-lt-functional/p1-readback
+python3 "$stripe/stage_q116_idct_transport.py" "$Q116_CAMPAIGN" "$WIDE_IDCT/paired" \
+  "$tests/bank-a-b-response-timing-model.json" "$tests/bank-a-readback-timing-model.json" \
+  "$stripe/p1-q116-command-capture-directed.json"
+python3 "$stripe/stage_q116_idct_transport.py" "$Q116_CAMPAIGN" "$NARROW_IDCT/paired" \
+  "$tests/bank-a-b-response-timing-model.json" "$tests/bank-a-readback-timing-model.json" \
+  "$stripe/p1-q116-command-capture-directed.json" --narrow-from "$WIDE_IDCT/paired"
+python3 "$stripe/replay_p1_wide_av1.py" "$NARROW_IDCT/paired" "$CAMERA_PACKETS" "$CAMERA_SIX_AV1" \
+  "$NARROW_IDCT/six" --oracle-receipt "$CAMERA_SIX_ORACLE" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/replay_q116_coeff_timing_mixer.py" "$NARROW_IDCT/paired" "$MIXER_NV12" "$Q116_MIXER_AV1" \
+  "$NARROW_IDCT/mixer-four" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+bash "$stripe/run_q116_idct_signoff.sh" "$NARROW_IDCT"
+```
+
+Run the signoff from a campaign directory under the mounted Quartus workspace. The runner checks both same-base model receipts before acquiring the Arria 10 build guard and runs global timing plus dedicated Bank A, PCIe, coefficient and inverse-DCT audits. Use the native farm packager only after the same image passes timing.
+
+The routed `da58770e` HIP census includes 26 failing rows at the BAR application's data capture, 28 at the bulk DMA data capture, and one at the BAR application's receive-error capture. Both data banks sample the same HIP data on the same clock edge. The successor shares a single 256-bit capture in the PCIe wrapper and retains each consumer's original control capture edge. The exact original, shared, and default implementations matched across **366 clock cycles**, including 180 back-to-back receives, 72 errored packets, 96 split beats, resets and link loss, 41 BAR writes, and stalled transmit completions. The shared register has `preserve` and `dont_replicate` attributes. The joined six-picture board-top replay matched all original Blackmagic packets, scaler fences, encoded bytes and both decoded rasters at **31.898 modeled fps**. Fitted placement and direct HIP and downstream timing remain open. [Directed native comparison](p1-q116-shared-hip-rx-directed.json) · [Joined replay](p1-q116-shared-routed-model-result.json)
+
+The fit deck replaces 33 former receive data assignments with periphery optimization for all 256 shared bits and the receive-error qualifier. Bits 67 and 103 reuse the former application's verified positive sites for the same raw HIP bits. The audit checks 40 shared data bits individually at four corners, including those with failures on the earlier fit and those with fixed sites. It verifies each physical HIP data port and captures any replicas and every negative related-clock path. [Shared HIP fit preparation](p1-q116-shared-hip-rx-fit-preparation.json)
+
+```sh
+python3 "$stripe/stage_q116_shared_hip_rx.py" "$NARROW_IDCT/paired" "$SHARED_HIP_SOURCE"
+python3 "$stripe/test_q116_shared_hip_rx.py" "$NARROW_IDCT/paired" "$SHARED_HIP_COMPARE" \
+  --verilator "$VERILATOR"
+python3 "$stripe/stage_q116_shared_hip_rx.py" "$NARROW_IDCT/paired" "$SHARED_HIP_FIT" \
+  --signoff "$NARROW_IDCT/signoff/p1" --fit-qsf "$BANK_A_PHY_FIT_QSF"
+python3 loadouts/hawkeye/tests/prores-lt-functional/test_shared_hip_audit.py
+```
+
+Compose the selected codec and transport changes with the measured Bank A PHY placement. Run the six-picture native model and four-picture mixer replay on that new pair before fitting. The mixer checks the actual hashed transform source overrides, including the pixel wrapper when enabling narrower forward DSP ports.
+
+```sh
+python3 "$stripe/stage_q116_routed_followup.py" "$NARROW_IDCT/paired" "$BANK_A_PHY_OVERLAY" \
+  "$SHARED_Q116/paired" --shared-hip-signoff "$NARROW_IDCT/signoff/p1"
+python3 "$stripe/replay_p1_wide_av1.py" "$SHARED_Q116/paired" "$CAMERA_PACKETS" "$CAMERA_SIX_AV1" \
+  "$SHARED_Q116/six" --oracle-receipt "$CAMERA_SIX_ORACLE" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/replay_q116_coeff_timing_mixer.py" "$SHARED_Q116/paired" "$MIXER_NV12" "$Q116_MIXER_AV1" \
+  "$SHARED_Q116/mixer-four" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+bash "$stripe/run_q116_idct_signoff.sh" "$SHARED_Q116"
+```
+
+Use `--forward-width "$WIDTH_PROOF_PAIR" "$WIDTH_MIXER/width-result.json"` on the composer to select the proved 18×15 pixel wrapper and repeat both paired replays. [Forward width proof](q116-fdct-width-proof.md)
+
+Stage the quantizer, scan, H2C header and HMC launch changes from the routed packed pair. The quantizer captures the quotient product before rounding and registers the unsigned result before applying its sign. This adds two latency stages while allowing a new four-coefficient group every clock. The existing libaom differential checked **65,536 coefficients** at both supported transform sizes, including signed extremes and output backpressure. The other cuts retain the witnessed scan keys and the existing H2C payload publication edge, and preserve calibration withdrawal and reset at the DDR launch. [Quantizer model](p1-q116-quantizer-pipeline-directed.json) · [Scan replay](p1-q116-scan-best-key-model-result.json) · [H2C completion replay](p1-q116-h2c-completion-capture-directed.json)
+
+```sh
+python3 "$stripe/stage_q116_postroute.py" "$PACKED_Q116/paired" "$RETIME_Q116/paired"
+python3 "$stripe/replay_p1_wide_av1.py" "$RETIME_Q116/paired" "$CAMERA_PACKETS" "$CAMERA_SIX_AV1" \
+  "$RETIME_Q116/six" --oracle-receipt "$CAMERA_SIX_ORACLE" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/replay_q116_coeff_timing_mixer.py" "$RETIME_Q116/paired" "$MIXER_NV12" "$Q116_MIXER_AV1" \
+  "$RETIME_Q116/mixer-four" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+bash "$stripe/run_q116_idct_signoff.sh" "$RETIME_Q116"
+```
+
+The optional fourth register separates whole-vector slot selection from stage-dependent routing across lanes. It carries the slot and stage alongside the vector, writes back three clocks after selecting the slot and selects that slot again on the fourth clock. It preserves one issue per clock and the signed 17×14 DSP ports. RTL replay matched all 256,000 stage values and 327,680 libaom pixels. One extra clock per four-vector group brings unstalled square latency back to 464 cycles at 16×16 and 1,312 at 32×32. Routed timing remains unmeasured for this fallback. [Directed fallback receipt](p1-q116-idct-four-register-model-result.json)
+
+```sh
+python3 "$stripe/stage_q116_idct_four_register.py" "$NARROW_IDCT/paired/fit-project" "$FOUR_REGISTER_RTL"
+python3 "$stripe/test_p1_q116_idct.py" "$NARROW_IDCT/paired/fit-project" "$FOUR_REGISTER_TEST" \
+  --four-register --verilator "$VERILATOR" --libaom "$LIBAOM_STATIC"
+```
+
+The separate forward DCT profile applies the same four-vector issue schedule to the path that limited the narrow fit. It registers vector selection, lane and cosine selection, signed DSP sum, and writeback. Each vector carries its own cosine mode, including the 16-point column pass. The directed replay matched 256,000 intermediate values, 332,800 libaom forward coefficients and 327,680 inverse pixels. Forward block latency stayed at 464 cycles for 16×16 and 1,312 for 32×32. The narrow inverse butterfly source and its block latency are identical to the control. The four hard mixer pictures matched every byte, both decoders and every original release-cycle count. The worst picture retained 21,372 cycles of margin at 32 Hz. Routed timing remains unmeasured for this forward successor. [Exact staged model receipt](p1-q116-fdct-timing-model-result.json)
+
+```sh
+python3 "$stripe/stage_q116_fdct_timing.py" "$NARROW_IDCT/paired" "$FORWARD_DCT/paired"
+python3 "$stripe/test_q116_fdct_timing.py" "$NARROW_IDCT/paired/fit-project" "$FORWARD_DCT/directed" \
+  --verilator "$VERILATOR" --libaom "$LIBAOM_STATIC"
+python3 "$stripe/replay_q116_coeff_timing_mixer.py" "$FORWARD_DCT/paired" "$MIXER_NV12" "$Q116_MIXER_AV1" \
+  "$FORWARD_DCT/mixer-four" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+The supplemental forward audit checks eight registered boundaries for luma and chroma on both tiles. It includes the tile 1 chroma butterfly that limited the previous fit. It reports the worst setup and hold arc in every group at each of the four 125 MHz codec timing corners. It also checks for an uncut path from the issue registers to the DSP sum or coefficient state. `nodes.tsv` records the matched registers and `paths.tsv` records any missing paths or negative slack.
+
+The logical operand and sum names come from the forward RTL. DSP packing can give those registers primitive aliases. Use the exact fitted TimeQuest register names and the Fitter's packing evidence to supply the optional tab-separated file with columns `scope`, `role`, and `node`. Valid scopes range from `tile0-luma` through `tile1-chroma` and the roles are `operands` and `sum`. Every supplied alias must bind within its stated scope. Missing bindings or paths fail the audit. The offline fixture exercises the binding rules and failure cases. Physical alias binding requires the fitted successor.
+
+```sh
+tclsh "$stripe/test_audit_p1_fdct_timing.tcl"
+quartus_sta -t "$stripe/audit_p1_fdct_timing.tcl" hawkeye_prores_av1_fit "$FORWARD_DCT_TIMING_REPORTS"
+```
+
+The combined 18×15 forward and 17×14 inverse transform fit used 137,090 ALMs, 764 M20Ks and 342 DSPs. The worst codec setup slack improved from −2.439 to −1.753 ns. The routed report identifies new critical paths in quantization and the chroma scan. Four clock groups still failed setup, and the supplemental transform audits still require fitted DSP name binding. [Combined routed result](p1-q116-shared-packed-routed-result.json)
+
+The opt-in scan change selects the highest nonzero lane in each four-coefficient group and compares its zigzag key with a registered best key. This removes the serial key recomputation and compares from the feedback path. The 16×16 and 32×32 models matched the original input and output cycles, exact reverse libaom scan order, and block metadata across 28 blocks. The test checked 9,183 delivered coefficients, including 7,572 zeros, and 2,670 stall cycles. It also covered simultaneous nonzeros on the same diagonal, all lane masks, and malformed blocks. Routed timing remains unmeasured for this change. [Scan model result](p1-q116-scan-best-key-model-result.json)
+
+```sh
+python3 "$stripe/stage_q116_scan_best_key.py" "$SHARED_PACKED/paired" "$SCAN_TEST" \
+  --libaom-source "$LIBAOM_SOURCE" --verilator "$VERILATOR"
+```
+
+### q116 Level 4.1 High tier
+
+The original 1080p sequence header advertises Level 4.0 Main tier, whose Main-profile decoder model uses 12 Mb/s. At 32 pictures/s, the complete Blackmagic capture averages 16.627 Mb/s and the held-out mixer capture averages 21.325 Mb/s. The decoder model reproduces underflow at 89 of 135 Blackmagic access points and 270 of 300 mixer access points. Level 4.1 High tier uses 50 Mb/s. That covers both measured streams and the 33.554 Mb/s envelope from a full 128 KiB packet on each 32 Hz release. [AV1 profiles and levels](https://github.com/AOMediaCodec/av1-spec/blob/master/annex.a.levels.md) · [Decoder model](https://github.com/AOMediaCodec/av1-spec/blob/master/annex.e.decoder.model.md)
+
+The new packet prefix changes only the sequence level and tier bits. The directed RTL test preserved all 435 complete Frame OBUs, output stall behavior and both stock decoder hashes. With externally supplied constant picture cadence, the all-key resource-availability check passes from every access point at 30000/1001, 32 and 40 pictures/s. At 32 pictures/s, peak smoothing-buffer use is 21.318 Mbits for Blackmagic and 25.599 Mbits for the mixer, against a 50 Mbit limit. The 40 pictures/s check measures bitstream capacity. The fit and board must establish encoder throughput independently. The container or application supplies timing information for the raw OBU stream. [Prefix, decoder, and buffer results](p1-q116-level41-high-prefix-result.json)
+
+The composer stages a separate fit/model pair and patches only the proved prefix in the six-picture oracle and its host fixture. The native six and hard mixer four runners must generate fresh receipts for the new base before launching signoff.
+
+On the resulting `a43436fe` pair, six original Blackmagic pictures matched all 102 modeled scaler stripe fences, all encoded bytes against the new oracle and both decoder hashes. Modeled delivery was **31.901 fps** with **33.295 ms** worst release-to-host latency and zero 50 ms misses. The four hard mixer pictures preserved their cycle counts, with **19,331 cycles** of margin at 32 Hz. The exact host module compiled on the farm without loading it. [Paired model and host build results](p1-q116-level41-high-paired-model-result.json)
+
+```sh
+python3 "$stripe/compose_q116_level41_high.py" "$RETIME_Q116/paired" \
+  "$RETIME_Q116/six/capture.obu" "$RETIME_Q116/six/result.json" "$LEVEL41_Q116"
+python3 "$stripe/replay_p1_wide_av1.py" "$LEVEL41_Q116/paired" "$CAMERA_PACKETS" \
+  "$LEVEL41_Q116/oracles/camera-six.obu" "$LEVEL41_Q116/six" \
+  --oracle-receipt "$LEVEL41_Q116/oracles/camera-six.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/replay_q116_coeff_timing_mixer.py" "$LEVEL41_Q116/paired" "$MIXER_NV12" \
+  "$Q116_MIXER_AV1" "$LEVEL41_Q116/mixer-four" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+The full-camera runner takes the original pinned q116 OBU and derives the Level 4.1 High oracle. It checks every original compressed packet and PTS/DTS pair against the joined decoder, scaler and encoder replay. The sealer binds the new capture to the original Lanczos and encoder-only VMAF measurements through identical decoded I420 hashes and source presentation timestamps.
+
+The complete original **135-picture, 4.5045-second** Blackmagic clip delivered **31.987 modeled fps** at 32 Hz, with **34.594 ms** worst release-to-host latency and no 50 ms misses. All 2,295 modeled scaler fences and both stock decoder hashes matched. The decoded pixels preserve **90.765 mean VMAF / 89.876 p05** against the independently scaled Lanczos reference and **92.586 / 91.767** against the FPGA scaler reference. Every release, completion and stripe fence timestamp agrees with the prior q116 model. Routed timing and physical-board measurements remain open. [Full model and quality receipt](p1-q116-level41-high-full135-model-result.json)
+
+```sh
+python3 "$stripe/replay_p1_wide_av1.py" "$LEVEL41_Q116/paired" "$ORIGINAL_FULL135_PACKETS" \
+  "$ORIGINAL_FULL135_Q116_OBU" "$LEVEL41_Q116/native-prepare-full135" --full-clip --prepare-only
+python3 "$stripe/replay_p1_wide_av1.py" "$LEVEL41_Q116/paired" "$ORIGINAL_FULL135_PACKETS" \
+  "$ORIGINAL_FULL135_Q116_OBU" "$LEVEL41_Q116/full135" --full-clip --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/seal_q116_level41_full135.py" "$LEVEL41_Q116" "$ORIGINAL_FULL135_PACKETS" \
+  "$ORIGINAL_BLACKMAGIC_MOV" "$LEVEL41_Q116/full135/quality-bound-result.json"
+```
+
+For the sustained host preparation, put `p1-q116-sixty-oracle.json` at `$OPENING_SIXTY_ORACLE/oracle.json`. The builder checks the completed 135-picture ledger, derives the exact opening sixty from the actual capture, and independently decodes that opening group. It records the model's measured opening-sixty timing and configures the subsequent 600-second hardware run.
+
+```sh
+python3 "$stripe/../../../bench/prepare_q118_sustained_campaign.py" "$LEVEL41_Q116/paired" \
+  "$CAMERA_PACKETS_60" "$OPENING_SIXTY_ORACLE" "$LEVEL41_Q116/full135" "$LEVEL41_Q116/farm-smoke/host" \
+  "$LEVEL41_Q116/sustained" --full-clip-source "$ORIGINAL_FULL135_PACKETS" --qindex 116 --ffmpeg "$FFMPEG"
+```
+
+Stage the separate full-clip hardware host from the completed paired model and same-base six-picture pilot. `--linked-inputs` reuses the original split ProRes packet files after checking every digest against the concatenated camera capture. The firmware contains those original input bytes and the actual high-tier model outputs.
+
+The checked local preparation produced a 241,250,063-byte full-clip firmware and a separate 107,070,702-byte sustained-group firmware. The sustained group uses the actual opening sixty pictures at **31.991 modeled fps** and a **33.333 ms** peak latency. The 600-second host schedule configures the later sustained board test. [Local host and firmware readiness](p1-q116-level41-high-full135-host-readiness.json)
+
+```sh
+jq '[.encoded_packets[].bytes]' "$LEVEL41_Q116/full135/quality-bound-result.json" \
+  > "$LEVEL41_Q116/full135/physical-encoded-sizes.json"
+python3 "$stripe/../../../bench/prepare_full_camera_native.py" "$ORIGINAL_FULL135_PACKETS" \
+  "$LEVEL41_Q116/paired/model-project" "$LEVEL41_Q116/full135/result.json" \
+  "$LEVEL41_Q116/farm-smoke/host" "$LEVEL41_Q116/physical-full135" \
+  --encoded "$LEVEL41_Q116/full135/capture.obu" --encoded-sizes "$LEVEL41_Q116/full135/physical-encoded-sizes.json" \
+  --linked-inputs "$SPLIT_ORIGINAL_FULL135_PACKETS"
+```
+
+### Bank A writer row-slot timing experiment
+
+The `a43436fe` codec setup path from the writer's `stage_line[0]` to tile 1 chroma `saved_x[3]` measured −1.647 ns. The launch bit drove 2,369 routed endpoints. The path passed through the row collision logic, stripe-fence revocation and the encoder launch enable.
+
+This candidate predecodes the 12 row slots and registers each bank's address and byte with the accepted column. Each row slot checks its collision before the selected result contributes to the writer abort. The comparison matched the original writer, its publication handshakes and every fence bit for 2,296,281 cycles with 222,204 input stalls. It checked 194,400 aligned writes, all 17 successful fences and eight fault cases. A late bad write response revoked 16 visible fences in the same cycle. The writer adds zero cycles in the directed model. [Writer and fence model receipt](p1-q116-fence-row-slots-model-result.json)
+
+```sh
+python3 "$stripe/stage_q116_fence_row_slots.py" "$LEVEL41_Q116/paired" "$ROW_SLOT_MODEL" \
+  --verilator "$VERILATOR"
+```
+
+The paired `e0494d26` deck combines the writer cut, the H2C error boundary and independent Bank A return storage. It also targets the six measured HIP status captures for periphery placement. The joined board-top model matched all six original camera packets, both downstream decoders and the expected AV1 bitstream at **31.901 modeled fps**. The four-picture mixer model matched the original AV1 packets with **19,331 clocks** of margin against the 32 Hz slot. The six-picture host module compiled against the farm's running kernel. [H2C fault proof](p1-q116-h2c-reject-directed.json) · [Paired staging](stage_q116_local_fences.py) · [Six- and four-picture receipts](p1-q116-local-fences-model-result.json) · [Unprivileged farm module build](p1-q116-local-fences-farm-smoke-build.json)
+
+The exact full-clip model matches all **135** original Blackmagic pictures, both stock decoders and every one of the parent's **2,295** scaler fence timestamps. It delivers **31.987 modeled fps** at the 32 Hz offer, with **34.594 ms** maximum release-to-host latency and zero 50 ms misses. The identical decoded output binds to **90.765 mean / 89.876 p05 VMAF** against independent Lanczos scaling. Local host fixtures are staged for all 135 pictures and the ten-minute schedule of 19,200 releases. [Full-clip model and quality](p1-q116-local-fences-full135-model-result.json) · [Local host preparation](p1-q116-local-fences-full135-host-readiness.json)
+
+```sh
+python3 "$stripe/stage_q116_local_fences.py" "$LEVEL41_Q116/paired" "$LOCAL_FENCES_Q116/paired"
+python3 "$stripe/replay_p1_wide_av1.py" "$LOCAL_FENCES_Q116/paired" "$ORIGINAL_FULL135_PACKETS" \
+  "$ORIGINAL_FULL135_Q116_OBU" "$LOCAL_FENCES_Q116/native-prepare-full135" --full-clip --prepare-only
+python3 "$stripe/replay_p1_wide_av1.py" "$LOCAL_FENCES_Q116/paired" "$ORIGINAL_FULL135_PACKETS" \
+  "$ORIGINAL_FULL135_Q116_OBU" "$LOCAL_FENCES_Q116/full135" --full-clip --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+python3 "$stripe/seal_q116_level41_full135.py" "$LOCAL_FENCES_Q116" "$ORIGINAL_FULL135_PACKETS" \
+  "$ORIGINAL_BLACKMAGIC_MOV" "$LOCAL_FENCES_Q116/full135/quality-bound-result.json" \
+  --local-fence-control "$LEVEL41_Q116/full135/result.json"
+```
+
+The routed `e0494d26` image uses **138,034 ALMs**, **764 M20Ks** and **342 DSPs**. Codec setup misses by **2.079 ns** from the new writer slot register through abort and fence logic to a tile border write enable. Bank A user setup misses by **1.018 ns** through native queue reset release, and PCIe setup misses by **0.338 ns** on the direct HIP speed capture. The assembly is outside hardware admission. [Routed timing and resources](p1-q116-local-fences-routed-result.json)
+
+The next candidate registers the private packet start and captures its frame parameters together. The first stripe may begin filling as soon as its existing fence allows. This gives the encoder a local launch register and keeps raw writer control on the source side of the new boundary. [Registered initialization source](stage_q116_registered_packet_start.py)
+
+The separate packet-start model preserves all six original AV1 packets and the timestamps of every completion and **102** scaler fences. The combined `f49cd40b` deck adds the private Bank A reset release, registered readback tag and masked comparison, and shared EOP and BAR0 captures. The six-picture result matches the original submitted packets, AV1 bytes and both stock decoders at **31.900 modeled fps**, with **33.336 ms** maximum release-to-host and zero 50 ms misses. Per-picture completion moves by **35–43 µs**. [Packet-start model](p1-q116-registered-packet-start-six-model.json) · [Composed six-picture model](p1-q116-local-control-composition-six-model.json)
+
+```sh
+python3 "$stripe/compose_q116_local_controls.py" "$LOCAL_FENCES_Q116" "$LOCAL_CONTROLS_Q116/paired"
+python3 "$stripe/replay_p1_wide_av1.py" "$LOCAL_CONTROLS_Q116/paired" "$CAMERA_PACKETS" \
+  "$LOCAL_FENCES_Q116/oracles/camera-six.obu" "$LOCAL_CONTROLS_Q116/six" \
+  --oracle-receipt "$LOCAL_FENCES_Q116/oracles/camera-six.json" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+bash "$stripe/run_q116_local_controls_fit.sh" "$LOCAL_CONTROLS_Q116"
+```
+
+The fit retains the positive EOP donor site and audits its exact HIP port on the shared capture. The named Bank A audit checks the tag prefetch, operand capture, byte comparison and group reduction. A separate codec audit checks both sides of the packet-start boundary and searches for a direct writer-to-border bypass at each corner. The exact six-picture module compiled against the farm's running kernel. [Farm smoke module build](p1-q116-local-control-composition-farm-smoke-build.json)
+
+The composed `f49cd40b` source completed the unchanged 135-picture camera replay and all 2,295 scaler fences at **31.987 modeled fps**. Maximum release-to-host latency was **34.635 ms**, with zero 50 ms misses. The captured bytes, independently decoded pixels and source timestamps bind the **90.765 mean / 89.876 p05** Lanczos VMAF. The sealer checks the testbench's compressed upload and observed PCIe TX capture and records source hashes for the intervening decoder, scaler and AV1 stages. [Full modeled replay and data-path proof](p1-q116-local-control-composition-full135-model-result.json)
+
+Its packet-start setup minima were **+0.252 ns** into the local token and **+1.769 ns** from the token to the border registers. Both passed setup and hold at four corners, with no direct writer-to-border path. The new worst codec path is **−0.763 ns** into the tile 1 chroma forward-transform storage. Remaining Bank A read-address and direct PCIe valid setup misses are **−0.057 ns** and **−0.091 ns**. [Fitted paths and resource use](p1-q116-local-control-composition-routed-paths.json)
+
+The successor separates the chroma residual capture, native Bank A read-address carry, and HIP valid/reset gate. The Bank A change computes the donor offset's high sign bits independently of the lower decrement while preserving the existing underflow result. The PCIe consumer combines two sampled bits, keeping the same valid edge. The isolated comparison passed all **13,312 address cases** and **256 receive transitions**, while the chroma test retained one input group per clock. Use the source overlays together in the joined camera and worst-mixer replay before fitting. [Bank A and HIP test](p1-q116-f49-bank-address-rx-valid-directed.json) · [Chroma test](p1-q116-chroma-fdct-capture-directed.json) · [Named Bank A and raw HIP audit](audit_q116_bank_rx_boundaries.tcl)
+
+### Packed transform timing diagnosis
+
+The routed `a43436fe` Fitter report maps 96 forward and 96 inverse multiply-add lanes. The forward audit observed 224 of its 256 required arcs. All 32 missing checks are between the packed operand and sum registers. In tile 1 luma lane 24, an archived path reaches `operand_b[1]` at `add_120~DATAOUTA0|ay[1]`, and another launches from `result_sum[23]` through `|resulta[23]` on that same DSP site. Tile 0 chroma also has a packed input whose logical register comes from a neighboring lane. The inverse audit stopped after four upstream checks. [Archived endpoint witnesses](p1-q116-level41-high-packed-dsp-witness.json)
+
+The focused probe uses those three observed lanes. It checks the archived ingress and available egress controls and one internal operand-to-sum pair per lane with setup and hold timing. The inverse case uses operand and result bit 16 from the archived ingress and fitted register list. It records unrestricted paths from that inverse result and incoming paths to observable sums as diagnostics. TimeQuest expands lookups to include duplicate relatives, so each directed query passes the exact node objects selected during enumeration. `nodes.tsv` records additional operand names from the lookup. The portable fixture covers duplicate expansion, an absent exact register and missing internal arcs. The guarded run on the routed database reproduced all five archived controls with positive slack. The six logical operand-to-sum queries and six unrestricted incoming queries to those exact sums yielded no paths. Each selected DSP exposed `~reg0` and `~reg1`. The detailed reports identify `~reg0` as a physical ingress endpoint reached through AY pins with `clk[0]`. The primitive register pair still requires a directed query. [Exact-node routed receipt](p1-q116-level41-high-packed-dsp-witness.json) [TimeQuest report controls](https://docs.altera.com/r/docs/683641/25.3.1/quartus-prime-pro-edition-user-guide/report-timing)
+
+On the fitted `f49cd40b` database, the primitive diagnostic bound both selected names to one physical tile 1 DSP and enumerated **67 enabled synchronous edges**. It stopped at an ingress endpoint mismatch before the internal setup and hold queries. That run leaves the internal arc unresolved. The updated probe records mismatched endpoints and continues the independent queries for each lane. [Exact f49 partial diagnostic](p1-q116-f49-packed-dsp-probe-result.json)
+
+```sh
+python3 "$stripe/prepare_p1_dsp_endpoint_probe.py" "$LEVEL41_Q116" "$DSP_FOCUS"
+tclsh "$stripe/test_probe_p1_dsp_endpoints.tcl" "$DSP_FOCUS/focus.tsv"
+cd "$LEVEL41_Q116/paired/fit-project"
+quartus_sta -t "$stripe/probe_p1_dsp_endpoints.tcl" hawkeye_prores_av1_fit "$DSP_FOCUS/focus.tsv" "$DSP_FOCUS/reports"
+```
+
+The primitive follow-up checks the exact `~reg0` and `~reg1` setup and hold pair and confirms both registers are buried in the same fitted DSP. Its external paths require matching DSP data and clock pins on that physical site. It records enabled and disabled data edges in the cell timing graph and checks for a directed path within that cell. Intermediate registers stop the traversal. The graph and false-path reports explain what TimeQuest exposes. They provide separate evidence from the required setup and hold results. The probe uses the fitted project's constraints. The four-corner audit governs signoff. [Timing Netlist edge API](https://docs.altera.com/r/docs/683432/26.1/quartus-prime-pro-edition-user-guide/get_edge_info-quartus-sta) [Timing exception reporting](https://resources.altera.com/quartushelp/26.1/tafs/tafs/tcl_pkg_sta_ver_1.0_cmd_report_exceptions.htm)
+
+The preparation defaults to the three archived lanes, accepts repeated `--select` labels and supports `--all` to compare the 192 macros in a checked final fit inventory. Reports include a detailed trace for each path when selecting up to four lanes. The wider census writes edge, path and cell tables. The probe uses the slow 100 °C corner and requires a guarded TimeQuest slot.
+
+```sh
+python3 "$stripe/prepare_p1_dsp_primitive_probe.py" "$LEVEL41_Q116/paired/fit-project" \
+  "$LEVEL41_Q116/dsp-inventory/inventory.json" "$DSP_PRIMITIVES" \
+  --witness "$stripe/p1-q116-level41-high-packed-dsp-witness.json"
+tclsh "$stripe/test_probe_p1_dsp_primitive_arcs.tcl" "$DSP_PRIMITIVES/primitive-cases.tsv"
+cd "$LEVEL41_Q116/paired/fit-project"
+quartus_sta -t "$stripe/probe_p1_dsp_primitive_arcs.tcl" hawkeye_prores_av1_fit \
+  "$DSP_PRIMITIVES/primitive-cases.tsv" "$DSP_PRIMITIVES/reports"
+```
+
 For an existing standalone stripe capture, `score_captured_stripe.py` streams both decoder checks and scores the fenced packets directly against the NV12 reference. It records per-frame VMAF, luma and chroma PSNR and SSIM without writing full-size raw decodes. Its fifth percentile uses nearest rank, matching the branch's board quality scorer. The earlier standalone one- and 16-picture receipts use linear interpolation.
 
 Production qualification requires a rate control profile that fits the tile and packet limits, meets the real-time deadlines and achieves mean VMAF ≥90 and p05 ≥85 for at least ten seconds of each held-out content class. A candidate quantizer selection policy needs to predict tile demand before encoding and reserve margin for packet syntax. A whole-frame retry would add roughly 32 ms of stripe service before retirement, exceeding the remaining latency margin in the progressive camera model. Measure the packet budget and quality across every frame of each clip.
@@ -307,3 +599,160 @@ python3 "$stripe/score_software_av1_reference.py" "$HELD_OUT_NV12" "$RTL_QUALITY
 ```
 
 The rate-matched libaom comparison for the complete q118 mixer run delivered 19.008 Mb/s, within 0.213% of the 18.968 Mb/s RTL result. It measured **96.808 mean and 96.715 p05 VMAF** over the same 300 pictures, and both independent decoders matched. [Software q118-rate comparison](held-out-q118-300-software-result.json)
+
+## Eight-tap mixer luma scaling
+
+The software prototype applies separable symmetric Q8 taps `[-2, -11, 30, 111, 111, 30, -11, -2]` at the half-pixel centers in both axes. It clamps source indices to the image extent and rounds and saturates to eight bits after each pass. The original UHD decoder output reproduced every sample of the pinned FPGA box raster before the program replaced its luma. The resulting chroma is byte identical to the FPGA box output.
+
+Against independent limited-range BT.470 BG Lanczos scaling of the same 300 pictures, mean VMAF increased from **94.425 to 94.878** and p05 increased from **93.202 to 94.657**. The filter improved 137 pictures and reduced VMAF on 163 pictures, with per-picture changes from −0.686 to +1.920. [Scaler receipt](mixer-luma-q8-result.json)
+
+On the first four pictures, the same q116 RTL encoder and memory jitter produced **88.409 mean VMAF** from the box input and **90.002** from the filtered input. Every decoded picture improved. The stream went from 336,101 to 334,741 bytes, and worst stripe release went from 3,894,741 to 3,883,330 cycles at the same modeled clock. Both stock decoders matched for each output. The four-picture sample leaves the full-sequence end-to-end score open. [Four-picture comparison](mixer-luma-q8-result.json)
+
+The 300-picture comparison reuses the compiled `a43436fe` q116 Level 4.1 High encoder from the hard mixer replay at the same modeled DDR latency and jitter. Its filtered input contains 933,120,000 bytes and matches all three sealed Q8 hashes, with exact box chroma in every frame. The scorer checks the known four-picture coded prefix, verifies both stock decodes on the complete capture and pipes the independent limited-range BT.470 BG Lanczos reference directly to libvmaf. It checks the first four pictures of each stream against the canonical planar I420 scorer and requires identical per-frame VMAF, PSNR and SSIM. The existing 300-picture box capture provides **88.709 mean VMAF and 88.178 p05** for comparison. [Q8 scaler evidence](mixer-luma-q8-result.json) [Box encoder quality](p1-q116-mixer-end-to-end-quality.json)
+
+All 300 filtered pictures completed with **89.449 mean VMAF and 88.838 p05**, gains of **0.740** and **0.659** over the box capture. The fifth percentile clears 85. The mean remains **0.551** below the limit of 90. Both stock decoders produced identical I420. The stream averaged **19.886 Mb/s** and worst modeled encoder service was **3,875,498 cycles**, equivalent to **32.254 fps** at 125 MHz. The result uses software-generated Q8 reference surfaces at the encoder RTL boundary. [Full 300-picture Q8 receipt](mixer-luma-q8-full300-result.json)
+
+```sh
+set -o pipefail
+nice -n 17 "$FFMPEG" -nostdin -hide_banner -v error -xerror -threads 1 -i "$MIXER_SOURCE" \
+  -map 0:v:0 -frames:v 300 -f rawvideo -pix_fmt yuv420p -threads 1 pipe:1 |
+  nice -n 17 "$SCALE_LUMA_Q8" "$MIXER_NV12" 300 > "$Q8_NV12.part"
+read -r seal _ < <(sha256sum "$Q8_NV12.part")
+test "$seal" = bdf235bcdc513e9a78b7134b494dafa45785be590e789d8a27952d95df57c924
+mv -- "$Q8_NV12.part" "$Q8_NV12"
+nice -n 17 python3 "$stripe/replay_q116_filtered_mixer.py" "$LEVEL41_Q116" "$MIXER_SOURCE" \
+  "$MIXER_NV12" "$Q116_MIXER_AV1" "$Q8_NV12" "$Q8_MIXER_REPLAY" "$FFMPEG"
+```
+
+An eight-UHD-pixel beat can feed four output lanes. Use adjacent beats for the horizontal edge samples. Pair symmetric taps before the constant arithmetic and register the rounding boundary so the horizontal result stays eight bits. Each pass needs a signed 18-bit accumulator. Eight 1,920-byte row banks hold 15 KiB and can each use a 480×32 organization before any additional padding or FIFO storage. The first resource estimate is eight M20Ks for the luma rows. The shifts and adds can implement the fixed weights in fabric. Preserve the box chroma path and recheck routing, edge handling, bandwidth and packet timing after building the scaler RTL. [Arria 10 embedded memory configurations](https://docs.altera.com/r/docs/683461/current/arria-10-core-fabric-and-general-purpose-i/os-handbook)
+
+Run the pipeline from a scratch directory to retain the VMAF log without saving raw video. Set `stripe`, `FFMPEG`, `MIXER_SOURCE`, and `MIXER_NV12` to absolute paths. The NV12 input is the verified box raster from the first 300 source pictures.
+
+```sh
+cc -std=c11 -O3 -Wall -Wextra -Werror "$stripe/scale_luma_q8.c" -o scale_luma_q8
+set -o pipefail
+align='format=yuv420p,settb=1001/30000,setpts=N'
+scale='scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt470bg:out_color_matrix=bt470bg'
+"$FFMPEG" -nostdin -v error -xerror -threads 1 -i "$MIXER_SOURCE" -map 0:v:0 \
+  -frames:v 300 -pix_fmt yuv420p -threads 1 -f rawvideo pipe:1 |
+  ./scale_luma_q8 "$MIXER_NV12" 300 |
+  "$FFMPEG" -nostdin -v error -xerror -filter_complex_threads 1 -threads 1 \
+    -f rawvideo -video_size 1920x1080 -pixel_format nv12 -framerate 30000/1001 -i pipe:0 \
+    -threads 1 -i "$MIXER_SOURCE" \
+    -filter_complex "[0:v]$align[filtered];[1:v]trim=end_frame=300,$scale,format=yuv420p,$align[source];[filtered][source]libvmaf=log_fmt=json:log_path=scaler-vmaf.json:model=version=vmaf_v0.6.1:n_threads=1:shortest=1:repeatlast=0" \
+    -frames:v 300 -enc_time_base filter -fps_mode passthrough -f null -
+```
+
+The isolated streaming RTL implements one separable pass. Five elastic stages capture the symmetric sums, constant products, positive and negative partial sums, signed subtraction, and saturation. A directed replay checked 16,632 outputs over four and eight lanes, including 1,152 outputs from the two clamped raster passes. It covered signed saturation, held output, blocked input, and reset with all stages occupied. [RTL receipt](mixer-luma-q8-rtl-result.json)
+
+```sh
+"$VERILATOR" --binary --timing --assert -j 1 --timescale-override 1ns/1ps \
+  --top-module scale_luma_q8_lanes_tb --Mdir "$SCALER_RTL_OBJ" \
+  "$stripe/scale_luma_q8_lanes.sv" "$stripe/scale_luma_q8_lanes_tb.sv"
+"$SCALER_RTL_OBJ/Vscale_luma_q8_lanes_tb"
+```
+
+The isolated raster module keeps three preceding and three lookahead source samples around each eight-pixel input beat. It replicates the first and last samples when a horizontal tap crosses the current row. The horizontal pipeline writes four-pixel words to the row ring. Output row `y` consumes horizontal rows `2*y-3` through `2*y+4`, using registered bank reads and bypassing the arriving word for the latest tap. Top and bottom taps reuse the first or last retained row. After the last input row, the scheduler drains both bottom output rows and resumes at the next frame. A directed C differential checks consecutive complete rasters, both lane widths, held input and output beats, frame-end markers, and reset with backpressure. [Raster receipt](mixer-luma-q8-raster-result.json)
+
+```sh
+python3 "$stripe/test_scale_luma_q8_raster.py" "$SCALER_RASTER_SMALL" --verilator "$VERILATOR"
+python3 "$stripe/test_scale_luma_q8_raster.py" "$SCALER_RASTER_MINIMUM" \
+  --width 16 --height 4 --verilator "$VERILATOR"
+python3 "$stripe/test_scale_luma_q8_raster.py" "$SCALER_RASTER_FULL_WIDTH" \
+  --width 3840 --height 24 --verilator "$VERILATOR"
+```
+
+Integration requires the active decoder's luma stream, the existing box chroma path and a packed output FIFO that keeps luma ahead of chroma through stalls. Check the combined backpressure path and row-bank routing at the production clock after integrating those interfaces.
+
+### ProRes normalized column transpose
+
+The UHD parser advances slices in macroblock raster order. The four-worker decoder retires each original slice through its last Cr column before selecting the next slice. For luma, each 16×16 macroblock emits eight-pixel columns from the two top blocks left to right, followed by the two bottom blocks left to right. `prores_nv12` preserves the luma coordinates and supplies eight normalized Y bytes per column. The first unchanged Blackmagic LT picture exercised all four workers under memory and output stalls. All 1,036,800 accepted luma column coordinates followed that order, and all 8,294,400 normalized Y bytes matched the stock FFmpeg decode. The sequence opens one incomplete 16-row group at a time. [Original decoder and adapter receipt](prores-luma-column-raster-result.json)
+
+`prores_luma_column_raster.sv` tracks the next x coordinate independently for each eight-row half. Two slots let one group fill while the other drains. Eight inferred 64-bit banks select columns by x modulo eight. Each bank reads one column in parallel, and the registered row index selects the eight bytes in raster order. The eight-byte output maps to `scale_luma_q8_raster` with `LANES=4`. The first group requires 7,680 accepted columns before its first registered raster read. Two complete groups hold 120 KiB of valid data. Concatenating slot, half and column addresses uses 128 KiB of declared storage including padding. The standalone test covered a full 3840×2160 picture and two more row groups, 8,417,280 exact raster bytes, simultaneous read and write, held words, reset with both slots full, and malformed coordinates.
+
+When joining the scaler, send chroma to the existing box path and keep the scaler's vertical row ring active across all 16-row boundaries. Include decoder status, drained luma and chroma, and final DDR write completion in the picture fence. The port audit and the transpose use isolated RTL simulations. Measure fitted RAM use, timing and end-to-end scaler performance on the joined candidate.
+
+```sh
+python3 "$stripe/test_prores_luma_column_raster.py" "$COLUMN_RASTER_TEST" --verilator "$VERILATOR" \
+  --native-project "$Q116_PAIRED_MODEL_PROJECT" --clip "$BLACKMAGIC_LT_MOV" --ffmpeg "$FFMPEG"
+```
+
+The joined standalone replay sends the first original Blackmagic packet through the four-worker ProRes decoder, NV12 normalization, transpose and Q8 filter. It compares all 8,294,400 input raster luma bytes and 2,073,600 filtered 1080p luma bytes with stock FFmpeg and the fixed-point C oracle. The 1,036,800 chroma bytes match the box control. Both schedules preserve the frame markers, complete 236,885 compressed-memory reads and hold outputs stable through backpressure. Both transpose slots fill, its output register holds one word, and all five stages of both filters fill. [Joined replay receipt](prores-q8-luma-frame-result.json)
+
+| Shared output-word service | Box clocks to picture fence | Q8 clocks to picture fence | Q8 first-luma delay |
+| --- | ---: | ---: | ---: |
+| Always ready | 2,084,863 | 2,093,519 | 17,097 clocks |
+| Periodic input and output stalls | 3,341,768 | 2,713,660 | 21,534 clocks |
+
+The test grants one output word per cycle and alternates between waiting Q8 luma and box chroma. Separate outputs let the filter and chroma path keep working through more of the imposed stalls. The figures measure the standalone decoder and scaler through the picture fence. The production DDR write queues, encoder and PCIe transaction timing require a joined run.
+
+```sh
+python3 "$stripe/test_prores_q8_luma_frame.py" "$Q8_FRAME_TEST" "$Q116_PAIRED_MODEL_PROJECT" \
+  "$BLACKMAGIC_LT_MOV" --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+### Bank 2B surface output
+
+The Q8 output transpose collects four 1920-pixel rows in each of two slots. Four banks store packed raster words by row. A read selects the same x in every row and emits the existing writer's four vertical bytes, `write_offset = y * 1920 + x` and `write_row = y % 8`, with `y` advancing in groups of four. The two slots hold 15 KiB of pixels in 16 KiB of declared storage. Box chroma retains its two-byte addressed column format. The arbiter holds its selected column through stalls. The writer receives decode completion after the final luma column and pending chroma have been accepted.
+
+The standalone joined replay uses the exact paired Bank 2B writer and stripe-fence RTL. It checks 518,400 luma column tags, 97,200 unique aligned writes and B responses, and every byte of the 3,110,400-byte independent NV12 reference. The 17 fences rise in raster order as their luma and chroma writes are acknowledged. The last fence covers 56 luma and 28 chroma rows. The ready run took 2,095,583 model clocks. Independent AW, W and B stalls increased that to 2,969,386 clocks and exercised both transpose slots, both writer ingress registers, all four completed-line slots, and all eight B credits. The final-B-error replay returned `0xf2`, cleared visible fence bits and withheld the surface. [Surface writer replay receipt](prores-q8-bank2b-result.json)
+
+```sh
+python3 "$stripe/test_prores_q8_bank2b.py" "$Q8_BANK2B_TEST" "$Q116_PAIRED_MODEL_PROJECT" \
+  "$Q8_FRAME_TEST" --verilator "$VERILATOR"
+```
+
+### Opt-in q116 board model
+
+`stage_q116_eight_tap.py` takes the exact paired q116 timing control and creates a separate deck. Both model and fit manifests bind the experimental decoder and its filter modules under the existing decoder compile unit. The production packet reader, surface writer, fences and AV1 encoder retain their interfaces. The decoder presents successful completion after the final luma and chroma columns leave the registered writer handoff. On a compressed-read error it discards provisional filter data, accepts any remaining decoder columns, and holds a previously offered writer column until accepted. The experimental four-worker join observes the workers' latched status while their output drains.
+
+The board harness elaborated in Verilator. An early failed compressed read returned status `9` with zero writer columns. A mid-picture failure returned status `31`, held its already offered column stable for 59 abort clocks, and drained all 46,388 issued writes. The writer cleared the fence mask and withheld the failed surface. Both clean retries reproduced all 97,200 NV12 lines without a global reset. [Staged decoder and cancellation receipt](p1-q116-eight-tap-deck-result.json)
+
+```sh
+python3 "$stripe/stage_q116_eight_tap.py" "$Q116_NARROW_PAIRED" "$Q116_EIGHT_TAP_PAIRED" \
+  --lint --cancel-test "$Q8_FRAME_TEST" --verilator "$VERILATOR"
+python3 "$stripe/capture_q116_eight_tap_first_frame.py" "$Q116_EIGHT_TAP_PAIRED" "$Q8_FRAME_TEST" \
+  "$Q116_PACKET_MODEL" "$Q116_MIXER_RECEIPT" "$Q116_EIGHT_TAP_ORACLE" --ffmpeg "$FFMPEG"
+```
+
+The matched oracle uses original Blackmagic compressed packet 0 at PTS and DTS zero with duration 1001 in time base 1/30000. The sealed q116 encoder uses the independent filtered NV12 with Q8 Y and box UV, the 23-frequency luma window and 10-frequency chroma window. It produced one 63,752-byte keyframe in 3,229,298 encoder-only model cycles. Both stock decoders matched. [One-picture AV1 oracle](p1-q116-eight-tap-first-frame-oracle.json)
+
+The native board model ran one descriptor with the original packet and a 128 KiB output slot. It checked all 3,110,400 independent NV12 bytes at the Bank 2B writer, acknowledged all 17 stripe fences in order and captured the exact 63,752-byte AV1 access unit through C2H. Both stock decoders matched. Modeled release to host took 32.904 ms against a 50 ms deadline. H2C took 5.075 ms, decode start to codec completion took 27.003 ms, and codec completion to host took 0.824 ms. The first and last stripe fences followed release by 6.265 and 23.474 ms. This is a one-picture functional and latency check with modeled PCIe and DDR. [Joined board-model receipt](p1-q116-eight-tap-first-frame-board-result.json)
+
+```sh
+python3 "$stripe/replay_q116_eight_tap_first_frame.py" "$Q116_EIGHT_TAP_PAIRED" \
+  "$Q8_FRAME_TEST/private-first.icpf" "$Q116_EIGHT_TAP_ORACLE" "$Q116_EIGHT_TAP_BOARD_TEST" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+The paced six-picture board model passes all 102 stripe fences and checks 18,662,400 written NV12 bytes against independently generated Q8 Y plus box UV. The 384,855 captured AV1 bytes match their six packet oracles, and both stock decoders agree. At 32 Hz offered cadence the modeled host delivered 31.911 fps. Worst release-to-host latency was 33.362 ms, the longest completion interval was 31.472 ms, and no picture exceeded 50 ms. [Six-picture board and quality receipt](p1-q116-eight-tap-six-result.json)
+
+| q116 scaler | Mean VMAF | p05 VMAF | AV1 Mb/s | Modeled delivered fps |
+| --- | ---: | ---: | ---: | ---: |
+| Box | 90.407 | 89.346 | 15.238 | 31.898 |
+| Eight-tap luma with box chroma | 91.331 | 90.230 | 15.379 | 31.911 |
+
+Both VMAF scores use the same six-picture independent Lanczos reference and q116 encoder settings. The Q8 result gains 0.924 mean and 0.884 p05 VMAF, with 0.92% more AV1 bytes. The clip prefix spans 0.2002 seconds. The longer held-out quality and physical throughput gates remain separate.
+
+```sh
+python3 "$stripe/replay_q116_eight_tap_six.py" "$Q116_EIGHT_TAP_PAIRED" "$BLACKMAGIC_LT_MOV" \
+  "$Q116_PACKET_MODEL" "$Q116_MIXER_RECEIPT" "$Q116_BOX_SIX_RUN" "$Q116_EIGHT_TAP_SIX_RUN" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```
+
+### Eight-tap luma with the retimed writer
+
+The `97fea322` pair places the Q8 front end on the sealed `e0494d26` control. The combined decoder and retimed row-slot writer reproduce the four original cancellation and retry tests cycle for cycle. The clean retries each acknowledge **97,200** lines. The mid-picture error holds the offered column for **59** clocks, drains **46,388** writes and permits a clean retry. The exact `e0494d26` encoder oracle produces a **63,752-byte** Level 4.1 High access unit. Its coded frame body matches the earlier Q8 oracle and both stock decoders reconstruct identical pixels. [Combined cancellation proof](p1-q116-local-fences-eight-tap-cancel.json) · [Matched Level 4.1 High oracle](p1-q116-local-fences-eight-tap-first-frame-oracle.json)
+
+The joined one-picture model submits the untouched ProRes packet and verifies all **3,110,400** Q8 Y and box UV bytes through the new writer, all **17** stripe fences and the exact AV1 capture from C2H. Both stock decoders agree. Release to host is **32.966 modeled ms**. Paced performance, routed timing and hardware remain separate checks. [Joined one-picture receipt](p1-q116-local-fences-eight-tap-first-frame-board-result.json)
+
+```sh
+python3 "$stripe/stage_q116_eight_tap.py" "$LOCAL_FENCES_Q116/paired" "$Q8_LOCAL_FENCES/paired" \
+  --lint --cancel-test "$Q8_FRAME_TEST" --verilator "$VERILATOR"
+python3 "$stripe/capture_q116_eight_tap_first_frame.py" "$Q8_LOCAL_FENCES/paired" "$Q8_FRAME_TEST" \
+  "$LOCAL_FENCES_Q116/mixer-four/av1_camera_bank_a_packet_tb-obj/Vav1_camera_bank_a_packet_tb" \
+  "$LOCAL_FENCES_Q116/mixer-four/result.json" "$Q8_LOCAL_FENCES/first-oracle" --ffmpeg "$FFMPEG"
+python3 "$stripe/replay_q116_eight_tap_first_frame.py" "$Q8_LOCAL_FENCES/paired" \
+  "$Q8_FRAME_TEST/private-first.icpf" "$Q8_LOCAL_FENCES/first-oracle" "$Q8_LOCAL_FENCES/first-board" \
+  --verilator "$VERILATOR" --ffmpeg "$FFMPEG"
+```

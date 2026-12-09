@@ -1,0 +1,206 @@
+{
+  "scope": "One original Sony AU0 through modeled RTL decode, FPGA box scaling and separate RTL encoders",
+  "physical_hardware": false,
+  "distinct_pictures": 1,
+  "source_clip_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "input_annexb_sha256": "84f369ccd7647e8f5b35a2770f0f9f74db7698ee17c66c043dda27eff5b8bfe8",
+  "presentation_pts": 2002,
+  "time_base": "1/30000",
+  "fps": "30000/1001",
+  "source_decode_receipt_sha256": "1996f2d1b6b9c905f71afc851a97fcd598a780ff23bee1f562f8235f40946564",
+  "source_decoded_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "both_rtl_scaler_nv12_sha256": "40e73feed0e0311ca2c693910c510363b475bdc5f636a8424de785bcf1265e04",
+  "reference_filter": "scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt709:out_color_matrix=bt709,format=yuv420p",
+  "reference_i420_sha256": "8fe88bf7d9c648d061dc8b22369f058389c8d9e1b566681278f46acbe66be82f",
+  "comparison_sampling": "decoded and reference samples imported as matched raw I420",
+  "routes": {
+    "av1": {
+      "capture_bytes": 69776,
+      "capture_sha256": "5c1a5705c632675f9443319de1e53951d2845ee7b56e47e3fb5139c7763c2382",
+      "live_replay_receipt_sha256": "2f76c97be041457b2243b02288a3b832a388479eac9952892c21a2b31ce2b598",
+      "stock_decoder_i420_sha256": {
+        "libdav1d": "d9a4f11499b49d292889f33b2c3aead74065971386a92a12cacef54e5f7c272d",
+        "libaom-av1": "d9a4f11499b49d292889f33b2c3aead74065971386a92a12cacef54e5f7c272d"
+      },
+      "end_to_end": {
+        "geometry": [
+          1920,
+          1080
+        ],
+        "frames": 1,
+        "playback_fps": "30000/1001",
+        "elementary_bytes": 69776,
+        "elementary_bits_per_second": 16729510.48951049,
+        "pixel_format": "yuv420p",
+        "decoded_sha256": "d9a4f11499b49d292889f33b2c3aead74065971386a92a12cacef54e5f7c272d",
+        "reference_sha256": "8fe88bf7d9c648d061dc8b22369f058389c8d9e1b566681278f46acbe66be82f",
+        "ffmpeg_version": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "libvmaf_version": "86da14d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "vmaf_geometry": [
+          1920,
+          1080
+        ],
+        "vmaf_1440p_scaler": null,
+        "pooled_psnr_db_yuv": {
+          "Y": 41.3,
+          "U": 43.17999999999999,
+          "V": 42.85
+        },
+        "psnr_db_yuv_percentiles": {
+          "Y": {
+            "minimum": 41.3,
+            "p05": 41.3
+          },
+          "U": {
+            "minimum": 43.18,
+            "p05": 43.18
+          },
+          "V": {
+            "minimum": 42.85,
+            "p05": 42.85
+          }
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 0.960779,
+            "p05": 0.960779,
+            "mean": 0.960779
+          },
+          "U": {
+            "minimum": 0.965846,
+            "p05": 0.965846,
+            "mean": 0.965846
+          },
+          "V": {
+            "minimum": 0.963689,
+            "p05": 0.963689,
+            "mean": 0.963689
+          },
+          "All": {
+            "minimum": 0.962108,
+            "p05": 0.962108,
+            "mean": 0.962108
+          }
+        },
+        "vmaf": {
+          "minimum": 89.394656,
+          "p05": 89.394656,
+          "mean": 89.394656
+        },
+        "frame_metrics": [
+          {
+            "frame": 0,
+            "psnr_db": {
+              "Y": 41.3,
+              "U": 43.18,
+              "V": 42.85
+            },
+            "ssim": {
+              "Y": 0.960779,
+              "U": 0.965846,
+              "V": 0.963689,
+              "All": 0.962108
+            },
+            "vmaf": 89.394656
+          }
+        ]
+      }
+    },
+    "hevc": {
+      "capture_bytes": 3149860,
+      "capture_sha256": "65dbbb1e57f5021cf279f9b8f4b95a02e78e4f7d855cac4eb2750fc4d9dfb860",
+      "live_replay_receipt_sha256": "a6a74a004d4697e66192551935cf13c46b35033e2a43411862cbae8f1f68b9e6",
+      "stock_decoder_i420_sha256": {
+        "ffmpeg": "fc167c88cd36c51463b2ef7b66a58186cfe9f4b8216b0269725e122a6f39417a",
+        "libde265": "fc167c88cd36c51463b2ef7b66a58186cfe9f4b8216b0269725e122a6f39417a"
+      },
+      "end_to_end": {
+        "geometry": [
+          1920,
+          1080
+        ],
+        "frames": 1,
+        "playback_fps": "30000/1001",
+        "elementary_bytes": 3149860,
+        "elementary_bits_per_second": 755211188.8111888,
+        "pixel_format": "yuv420p",
+        "decoded_sha256": "fc167c88cd36c51463b2ef7b66a58186cfe9f4b8216b0269725e122a6f39417a",
+        "reference_sha256": "8fe88bf7d9c648d061dc8b22369f058389c8d9e1b566681278f46acbe66be82f",
+        "ffmpeg_version": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "libvmaf_version": "86da14d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "vmaf_geometry": [
+          1920,
+          1080
+        ],
+        "vmaf_1440p_scaler": null,
+        "pooled_psnr_db_yuv": {
+          "Y": 52.42,
+          "U": 55.75,
+          "V": 55.89
+        },
+        "psnr_db_yuv_percentiles": {
+          "Y": {
+            "minimum": 52.42,
+            "p05": 52.42
+          },
+          "U": {
+            "minimum": 55.75,
+            "p05": 55.75
+          },
+          "V": {
+            "minimum": 55.89,
+            "p05": 55.89
+          }
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 0.997152,
+            "p05": 0.997152,
+            "mean": 0.997152
+          },
+          "U": {
+            "minimum": 0.997959,
+            "p05": 0.997959,
+            "mean": 0.997959
+          },
+          "V": {
+            "minimum": 0.998097,
+            "p05": 0.998097,
+            "mean": 0.998097
+          },
+          "All": {
+            "minimum": 0.997444,
+            "p05": 0.997444,
+            "mean": 0.997444
+          }
+        },
+        "vmaf": {
+          "minimum": 94.899681,
+          "p05": 94.899681,
+          "mean": 94.899681
+        },
+        "frame_metrics": [
+          {
+            "frame": 0,
+            "psnr_db": {
+              "Y": 52.42,
+              "U": 55.75,
+              "V": 55.89
+            },
+            "ssim": {
+              "Y": 0.997152,
+              "U": 0.997959,
+              "V": 0.998097,
+              "All": 0.997444
+            },
+            "vmaf": 94.899681
+          }
+        ]
+      }
+    }
+  }
+}

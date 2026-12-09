@@ -1,0 +1,62 @@
+{
+  "scope": "Exact 4e0730 P4 repeated six-picture board-top RTL smoke and unprivileged farm module build",
+  "base_id": "4e0730f48bfba6b393c51631c328295a65421f4b8c31551a5922d3bc46b28a34",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "paired_preparation_sha256": {
+    "fit-project": "3b96e76b1fec518810074464bf46f249aa02493ff3dc0753937734fbd117324c",
+    "model-project": "dd10c169832922269a77eb33203d1661de35e3200b4d24cb83b5412a88a26db3"
+  },
+  "model_receipt_sha256": "11b29e595ccedc7009dca33187a4d178054217e7c30bc1c2ba4d1429c4c8587d",
+  "model_replay_trace_sha256": "df0dc30f6f1465b46b0e9ad0d0faacf4f91b095c900dcf22d2520eb7fdccd555",
+  "model_testbench_sha256": "8cd3f1c12fb6e0c6cf14b99f35800b366b4f0c8904c488a4ed0ee96d5357818a",
+  "model": {
+    "frames": 12,
+    "distinct_source_pictures": 6,
+    "release_hz": 32,
+    "fps_first_to_last": 31.893291309959533,
+    "worst_release_to_host_ns": 38486900,
+    "misses_50ms": 0,
+    "capture_sha256": "cf6282edcc19e71fbf769102d86a8ccc3f2ec24a21e7b6912898cc8afa0db16e",
+    "stock_decoder_i420_sha256": {
+      "libde265": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d",
+      "ffmpeg": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d"
+    },
+    "original_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ]
+  },
+  "control_base_id": "4dd19d0100b8fe6b3bcf72e70483c765ce8a2088098ad886d521b4868cd68cf2",
+  "control_model_receipt_sha256": "409a1930f1fababdb682164859d683ac5f8ca66cd366ad4f5f9f305e4061bd52",
+  "matches_control": [
+    "original input packets and their repeated ordering",
+    "complete HEVC elementary stream",
+    "both stock-decoder raster digests",
+    "all release and completion timestamps"
+  ],
+  "host_source_sha256": "8bc5c27531f9a7e6cbb90652e4b13a53e377462e17c22809b210638cb1845636",
+  "local_replay_manifest_sha256": "84dc6c96cea90bb91748c0dac5133a0c95a5a688c859e5f4343b0015d082edf9",
+  "firmware_sha256": "49a3c56070a282cb26bcf92b9f91cdab70bd60bcb4feaef1b3ca90eb437d1335",
+  "firmware_bytes": 58463512,
+  "farm_module_receipt_sha256": "9f0e81656e82cc535771c7f05b8617cd570c3545e4491c7a5eec93699e382dc8",
+  "farm_module": {
+    "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+    "base_id": "4e0730f48bfba6b393c51631c328295a65421f4b8c31551a5922d3bc46b28a34",
+    "host_source_sha256": "8bc5c27531f9a7e6cbb90652e4b13a53e377462e17c22809b210638cb1845636",
+    "compiled_sources": {
+      "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+      "hawkeye_native_diag.c": "d6e35c52503442a4b8ddf90e6d8c2df4c98c26246e4c7f08ed01c2bf589db0a0",
+      "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+      "hawkeye_paced_two_slot.h": "f1b34e263cf7028028de4270af87af9ed7ca2913c2b0949afa17a50f9c502d9f",
+      "hawkeye_paced_two_slot_linux.h": "bea4fad84a823754346178af6408329c32ca91bdeca19cad4fad93b376c841f4",
+      "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+    },
+    "module_sha256": "7ccf8f2ac4f8615b6e34492589fae1d1d7291deb0fab3c3f0250b5965c503e62",
+    "module_build_id": "27fb1cade5ffbf672f2e8bb2fa5795aa353fd01b"
+  }
+}

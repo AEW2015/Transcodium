@@ -21,6 +21,7 @@ PROJECT = "hawkeye_prores_av1_fit"
 QSF = f"{PROJECT}.qsf"
 PACKED_READER = "codec-rtl/nv12_coding_unit_reader_window_avc4.sv"
 PACKED_INSTANCE = "codec_region|codec|stage|source|reader|reader"
+C2H_WIDTH_SOURCES = {"prepared/native_dma/hawkeye_dma_c2h.sv", "prepared/native_dma/hawkeye_c2h_burst_read_cdc.sv"}
 
 
 def sha(data):
@@ -273,6 +274,15 @@ def replay(args):
                 raise ValueError("the generated P4 board-top model did not elaborate the packed running address registers")
             result["elaborated_reader"] = {"source": PACKED_READER, "source_sha256": packed_hash,
                                            "instance": PACKED_INSTANCE, "address_registers": ("araddr", *registers)}
+            if "result_read_burst_beats" in proof:
+                row, = re.findall(r"^P4_MODEL_TRANSPORT h2c_full=(\d+) h2c_split=(\d+) c2h_reads=(\d+) "
+                                  r"c2h_full=(\d+) c2h_beats=(\d+)$", log, re.M)
+                fields = ("h2c_full", "h2c_split", "c2h_reads", "c2h_full", "c2h_beats")
+                transport = dict(zip(fields, map(int, row), strict=True))
+                once = sum((entry["bytes"] + 31) // 32 for entry in route["encoded_oracles"]["frames"])
+                if not transport["c2h_full"] or transport["c2h_beats"] != once * count // proof["distinct_source_pictures"]:
+                    raise ValueError("native candidate did not move every HEVC byte with the staged burst width")
+                result["modeled_transport_counts"] = transport
         if args.full_clip:
             completed_tags = [tuple(map(int, row)) for row in re.findall(
                 r'^PCM_NATIVE_CAMERA_TAG sequence=(\d+) pts=(-?\d+) dts=(-?\d+)$', log, re.M)]
@@ -283,6 +293,29 @@ def replay(args):
 
     args.lint = False
     receipt, route = camera_receipt(args) if args.sixty or args.full_clip else (RECEIPT, RECEIPT["routes"][args.route])
+    single_pass = getattr(args, "single_pass_six", False)
+    if single_pass:
+        source = route["proof"]
+        if args.route != "p4" or len(receipt["source_packets"]) != 6 or source["distinct_source_pictures"] != 6:
+            raise ValueError("the single-pass replay requires the six original P4 camera packets")
+        oracle = route["encoded_oracles"]
+        route = {**route, "proof": {**source, "frames": 6,
+                                    "submitted_packet_sha256": source["original_packet_sha256"],
+                                    "capture_sha256": oracle["elementary_sha256"],
+                                    "stock_decoder_i420_sha256": dict.fromkeys(("ffmpeg", "libde265"),
+                                                                               oracle["decoded_i420_sha256"])}}
+    preimage = manifest.get("base_id_preimage", {})
+    if "result_read_burst_beats" in preimage:
+        bound_sources = preimage["p4_c2h_width_source_sha256"]
+        if (args.route != "p4" or preimage["result_read_burst_beats"] != 16 or bound_sources.keys() != C2H_WIDTH_SOURCES or
+                any(manifest["direct_files"].get(path) != pin for path, pin in bound_sources.items()) or
+                sha(json.dumps(preimage, sort_keys=True, separators=(",", ":")).encode()) != manifest["expected_base_id"]):
+            raise ValueError("P4 result-read width is not bound to both staged RTL sources")
+        route = {**route, "proof": {**route["proof"], "result_read_burst_beats": preimage["result_read_burst_beats"]}}
+    if single_pass or "result_read_burst_beats" in preimage:
+        original = BOARD["checked"](BOARD["P4_BENCH"], route["source_testbench_sha256"])
+        source = BOARD["p4_testbench_source"](original.read_text(), receipt, route)
+        route["proof"]["model_testbench_sha256"] = sha(source.encode())
     BOARD["run"](args, receipt, route, model_sources=sources, check_capture=score)
     print(args.output / "result.json")
 
@@ -307,6 +340,7 @@ def main():
     test.add_argument("--dec265", default="dec265")
     test.add_argument("--jobs", type=int, default=2)
     sizes = test.add_mutually_exclusive_group()
+    sizes.add_argument("--single-pass-six", action="store_true", help="replay the six pinned P4 camera packets once")
     sizes.add_argument("--sixty", action="store_true", help="replay sixty distinct native P4 camera packets")
     sizes.add_argument("--full-clip", action="store_true", help="replay all 135 original P4 camera packets")
     test.add_argument("--quality-reference", type=lambda value: Path(value).resolve(),

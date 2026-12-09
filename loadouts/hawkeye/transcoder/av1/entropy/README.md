@@ -27,6 +27,14 @@ python3 "$entropy/test_av1_coeff_events.py" "$AOM_SOURCE" "$AOM_BUILD"
 
 Pass `--camera-coefficients "$CACHE"` to add the first 128 checked Blackmagic FDCT blocks of each size from the [existing camera FDCT cache](../quality/README.md). The reference fixture uses qindex 100 and retains 20×20 luma or 10×10 chroma frequencies. The checked run matched 117,248 events per pass across both sizes. Event counts and clocks cover the block scheduler with a modeled ready sink. [Verification receipt](coeff-events-result.json)
 
+The spatial prototype keeps three reverse-scan diagonals in the context store. The fixed stencil only addresses the previous two diagonals, so the oldest bank can be reused as soon as the scan crosses into the next diagonal. The existing EOB bounds mask unfilled entries. Both the full-grid and three-diagonal implementations match the same 492 blocks and 117,248 events in each stall setting, with identical cycle counts. The experiment has RTL evidence and is separate from the integrated timing candidate. [Diagonal-memory receipt](context-diagonals-result.json)
+
+```sh
+python3 "$entropy/stage_av1_context_diagonals.py" "$entropy/av1_coeff_events.sv" "$DIAGONAL_RTL"
+python3 "$entropy/test_av1_coeff_events.py" "$AOM_SOURCE" "$AOM_BUILD" \
+  --events-source "$DIAGONAL_RTL" --camera-coefficients "$CACHE"
+```
+
 ## Tile-local CDFs and range coding
 
 `av1_coeff_cdf.sv` initializes on `tile_init_valid && tile_init_ready` with the frame base qindex and the tile's CDF-update enable. The fresh tile gets libaom's default coefficient distributions for qindex 0–20, 21–60, 61–120 or 121–255. The bank follows a single tile. When a token transfers to the range writer, its CDF updates if enabled, with same-row forwarding to a concurrent successor. Coefficient CDFs are indexed by size and plane except for the DC sign CDF shared across sizes and the transform-block skip CDF shared across planes. The CDF module also accepts kind 7 for transform-block skip using the caller's context from 0 to 12. Invalid kind metadata raises `tile_error` and suppresses the outgoing token.

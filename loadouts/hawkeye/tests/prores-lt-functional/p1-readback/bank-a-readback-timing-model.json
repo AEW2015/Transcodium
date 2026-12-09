@@ -1,0 +1,50 @@
+{
+  "scope": "Exact q116 Bank A readback operand capture and ordered error fencing",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "profiles": [
+    {
+      "memory_width": 256,
+      "interleaved": false,
+      "consecutive_verification_returns": 8,
+      "alternating_corrupt_returns": 4,
+      "matched_b_responses": 17,
+      "matched_r_responses": 1,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "retimed_last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "memory_width": 256,
+      "interleaved": true,
+      "consecutive_verification_returns": 8,
+      "alternating_corrupt_returns": 4,
+      "matched_b_responses": 18,
+      "matched_r_responses": 2,
+      "control_last_native_r_to_first_b_cycles": 5,
+      "retimed_last_native_r_to_first_b_cycles": 6
+    },
+    {
+      "memory_width": 512,
+      "interleaved": false,
+      "consecutive_verification_returns": 8,
+      "alternating_corrupt_returns": 4,
+      "matched_b_responses": 17,
+      "matched_r_responses": 1,
+      "control_last_native_r_to_first_b_cycles": 4,
+      "retimed_last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "memory_width": 512,
+      "interleaved": true,
+      "consecutive_verification_returns": 8,
+      "alternating_corrupt_returns": 4,
+      "matched_b_responses": 18,
+      "matched_r_responses": 2,
+      "control_last_native_r_to_first_b_cycles": 5,
+      "retimed_last_native_r_to_first_b_cycles": 6
+    }
+  ],
+  "candidate_sha256": {
+    "prepared/emif/hawkeye_emif_batch.sv": "713831d47fe62860fd2ae03229eb7500397f633422669478ca0a95a455b3a1b2"
+  }
+}

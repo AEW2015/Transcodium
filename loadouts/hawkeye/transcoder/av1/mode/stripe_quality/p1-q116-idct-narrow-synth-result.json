@@ -1,0 +1,99 @@
+{
+  "scope": "Quartus 26.3 Analysis & Synthesis DSP mapping for the sealed q116 inverse DCT variants",
+  "physical_hardware": false,
+  "placement_and_routed_timing_verified": false,
+  "first_coefficient_control": {
+    "base_id": "621c67ccfed57c78f8ec9c936545ea3fccb948be17cf22ba3fddd64aa17b93dd",
+    "synthesis_report_sha256": "e173b06fe8132bccf4128a164e3ebff5fb27dd5010059037a678e0365245e6b7",
+    "synthesis_dsp_mode_count": {
+      "Two Independent 18x18": 132,
+      "Sum of Two 18x18": 64,
+      "Independent 27x27": 404,
+      "Total number of DSP blocks": 600,
+      "Fixed Point Signed Multiplier": 292,
+      "Fixed Point Unsigned Multiplier": 56,
+      "Fixed Point Mixed Sign Multiplier": 316,
+      "Fixed Point Dedicated Output Adder Chain": 192
+    },
+    "inverse_multiplier_rows": 192,
+    "inverse_multiplier_width_bits": {
+      "a": 20,
+      "b": 15,
+      "result": 35
+    },
+    "inverse_dsp_blocks": 192,
+    "inverse_entities": [
+      {
+        "path": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|butterfly",
+        "DSPs": 32,
+        "dedicated_logic_registers": 325,
+        "combinational_aluts": 3354
+      },
+      {
+        "path": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|butterfly",
+        "DSPs": 64,
+        "dedicated_logic_registers": 646,
+        "combinational_aluts": 8145
+      },
+      {
+        "path": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|butterfly",
+        "DSPs": 32,
+        "dedicated_logic_registers": 325,
+        "combinational_aluts": 3354
+      },
+      {
+        "path": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|butterfly",
+        "DSPs": 64,
+        "dedicated_logic_registers": 646,
+        "combinational_aluts": 8145
+      }
+    ]
+  },
+  "narrow_inverse_transform": {
+    "base_id": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+    "synthesis_report_sha256": "74d30769c62332665b29994e0026683c8183479dba56f9f806b4bfd761ae3c30",
+    "synthesis_dsp_mode_count": {
+      "Two Independent 18x18": 132,
+      "Sum of Two 18x18": 160,
+      "Independent 27x27": 212,
+      "Total number of DSP blocks": 504,
+      "Fixed Point Signed Multiplier": 330,
+      "Fixed Point Unsigned Multiplier": 56,
+      "Fixed Point Mixed Sign Multiplier": 278,
+      "Fixed Point Dedicated Output Adder Chain": 96
+    },
+    "inverse_multiplier_rows": 192,
+    "inverse_multiplier_width_bits": {
+      "a": 17,
+      "b": 14,
+      "result": 31
+    },
+    "inverse_dsp_blocks": 96,
+    "inverse_entities": [
+      {
+        "path": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly",
+        "DSPs": 16,
+        "dedicated_logic_registers": 2648,
+        "combinational_aluts": 3349
+      },
+      {
+        "path": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly",
+        "DSPs": 32,
+        "dedicated_logic_registers": 5261,
+        "combinational_aluts": 9728
+      },
+      {
+        "path": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly",
+        "DSPs": 16,
+        "dedicated_logic_registers": 2648,
+        "combinational_aluts": 3369
+      },
+      {
+        "path": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly",
+        "DSPs": 32,
+        "dedicated_logic_registers": 5261,
+        "combinational_aluts": 9728
+      }
+    ]
+  }
+}

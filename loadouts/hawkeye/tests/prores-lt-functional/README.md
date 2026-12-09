@@ -96,3 +96,5 @@ python3 "$tests/qualify_timing_candidate.py" p4 replay "$P4_CONTROL" "$P4_CANDID
 ```
 
 The full-clip score uses VMAF v0.6.1, arithmetic mean, and nearest-rank p05. FFmpeg and libde265 must first decode the captured HEVC to the exact I420 reference. Keep `result.json` and `quality.json` together as simulation evidence for the matched hardware capture.
+
+C7 matched all 135 original ProRes packets and completion timestamps in one board-top RTL replay. Both HEVC decoders matched all 419,904,000 visible I420 bytes from the independent 1080p reference. The run delivered 31.987 modeled pictures/s with a 41.055 ms maximum release-to-host time and zero 50 ms misses. Mean VMAF was 98.802 and p05 was 98.129 at 755.211 Mb/s for the HEVC I_PCM output. [Full C7 replay receipt](p4-address/c7-fullclip-native-replay.json)

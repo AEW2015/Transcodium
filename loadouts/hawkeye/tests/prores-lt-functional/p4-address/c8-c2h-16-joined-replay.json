@@ -1,0 +1,190 @@
+{
+  "scope": "joined P4 board-top RTL replay of original compressed ProRes LT over modeled PCIe and DDR",
+  "physical_hardware": false,
+  "frames": 12,
+  "distinct_source_pictures": 6,
+  "misses_50ms": 0,
+  "capture_sha256": "cf6282edcc19e71fbf769102d86a8ccc3f2ec24a21e7b6912898cc8afa0db16e",
+  "stock_decoder_i420_sha256": {
+    "libde265": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d",
+    "ffmpeg": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d"
+  },
+  "original_packet_sha256": [
+    "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+    "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+    "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+    "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+    "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+    "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+  ],
+  "variants": {
+    "8": {
+      "base_id": "4b9d313da3d267bc7d478f5eecd112ec8b3a011ef1e5b8a0f9206945ef74898e",
+      "candidate_preparation_sha256": "8f1eef7c75cb4a3276dfbf87be9db4998d80ab04cdfb2805489c2f36d1af8ebe",
+      "model_testbench_sha256": "be6cff6afd2c1dbded680e1ab88eca7f392efc9fc9869538de91eed722cafdf6",
+      "fps_first_to_last": 31.900291798349137,
+      "worst_release_to_host_ns": 40179204,
+      "release_and_completion_times_ns": [
+        [
+          1000608,
+          39843924
+        ],
+        [
+          32250608,
+          71204452
+        ],
+        [
+          63500608,
+          103001620
+        ],
+        [
+          94750608,
+          134565620
+        ],
+        [
+          126000608,
+          165997764
+        ],
+        [
+          157250608,
+          197399652
+        ],
+        [
+          188500608,
+          228679812
+        ],
+        [
+          219750608,
+          259462532
+        ],
+        [
+          251000608,
+          290925044
+        ],
+        [
+          282250608,
+          322306580
+        ],
+        [
+          313500608,
+          353637492
+        ],
+        [
+          344750608,
+          384668356
+        ]
+      ],
+      "phases": {
+        "h2c": {
+          "median_ns": 6364432.0,
+          "maximum_ns": 6519012,
+          "payload_bytes": 20665088,
+          "effective_payload_bytes_per_second": 276771802.09190106
+        },
+        "codec_and_output_write_fence": {
+          "median_ns": 27105712.0,
+          "maximum_ns": 27189680
+        },
+        "result_read_and_c2h_ack": {
+          "median_ns": 6523140.0,
+          "maximum_ns": 6524360,
+          "payload_bytes": 37798320,
+          "effective_payload_bytes_per_second": 483119983.34925824
+        },
+        "native_transport": {
+          "h2c_full": 80720,
+          "h2c_split": 80720,
+          "c2h_reads": 147660,
+          "c2h_eight": 147648,
+          "c2h_beats": 1181208
+        }
+      },
+      "replay_result_sha256": "3b3989ab12a3eb90bdd6e3e21b526a4d27aceae04bf4bb5cecf001ca283b0c2c",
+      "replay_trace_sha256": "d25791fca5ea65cd4eaaf5b3bacfce1fa676c4b6d737faff16bb6c46972a66bd"
+    },
+    "16": {
+      "base_id": "e4dbfc94805b60a7149275cd14e01862f19d340059936936b774285c6abdfc53",
+      "candidate_preparation_sha256": "12008bd85a50366413fea48ec7a1414e2e845d7a512ab3720892d5abfad7c118",
+      "model_testbench_sha256": "8cd3f1c12fb6e0c6cf14b99f35800b366b4f0c8904c488a4ed0ee96d5357818a",
+      "fps_first_to_last": 31.910206211410987,
+      "worst_release_to_host_ns": 37995684,
+      "release_and_completion_times_ns": [
+        [
+          1000608,
+          37611380
+        ],
+        [
+          32250608,
+          68994828
+        ],
+        [
+          63500608,
+          100804244
+        ],
+        [
+          94750608,
+          132403972
+        ],
+        [
+          126000608,
+          163808084
+        ],
+        [
+          157250608,
+          195213556
+        ],
+        [
+          188500608,
+          226496292
+        ],
+        [
+          219750608,
+          257289476
+        ],
+        [
+          251000608,
+          288758180
+        ],
+        [
+          282250608,
+          320142292
+        ],
+        [
+          313500608,
+          351466132
+        ],
+        [
+          344750608,
+          382328676
+        ]
+      ],
+      "phases": {
+        "h2c": {
+          "median_ns": 6421574.0,
+          "maximum_ns": 6580660,
+          "payload_bytes": 20665088,
+          "effective_payload_bytes_per_second": 274716204.0154418
+        },
+        "codec_and_output_write_fence": {
+          "median_ns": 27115310.0,
+          "maximum_ns": 27191572
+        },
+        "result_read_and_c2h_ack": {
+          "median_ns": 4284642.0,
+          "maximum_ns": 4314112,
+          "payload_bytes": 37798320,
+          "effective_payload_bytes_per_second": 737315445.4476628
+        },
+        "native_transport": {
+          "h2c_full": 80720,
+          "h2c_split": 80720,
+          "c2h_reads": 73836,
+          "c2h_full": 73824,
+          "c2h_beats": 1181208
+        }
+      },
+      "replay_result_sha256": "3ab43b919d7c22deb1f2e4c617f176f4d413660969f494937e4f91787e4b55c7",
+      "replay_trace_sha256": "78ce274c980bcfc8ffa96e50bc99c8b60f02f615dd71d537073d582ea4ad0d4b"
+    }
+  }
+}

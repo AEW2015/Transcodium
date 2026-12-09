@@ -1,0 +1,46 @@
+{
+  "scope": "isolated two-pass Q8 luma filter arithmetic and streaming handshake in RTL simulation",
+  "physical_hardware": false,
+  "line_assembly_and_border_clamping": "testbench sample windows",
+  "reference_input_raster": [
+    32,
+    24
+  ],
+  "reference_output_raster": [
+    16,
+    12
+  ],
+  "software_receipt_sha256": "9cfab53e738d9a8699c6239c9c610c08bcf1982161bd2cc02e46d2d034d76c2e",
+  "files_sha256": {
+    "scale_luma_q8_lanes.sv": "38881f512939ea28b234c1ab625782cad7beceea79c673d3933c14368b10d4ac",
+    "scale_luma_q8_lanes_tb.sv": "a52ded4cfb258f87a863ca9e408ba554307df102026200798c62b7b89e346387"
+  },
+  "verilator": "5.020",
+  "pipeline_stages": 5,
+  "covered_output_samples": 16632,
+  "coverage": [
+    {
+      "lanes": 4,
+      "beats": 1434,
+      "outputs": 5736,
+      "raster_outputs": 576,
+      "stalls_in": 1048,
+      "stalls_out": 1108,
+      "low": 20,
+      "high": 4,
+      "reset_full": 1
+    },
+    {
+      "lanes": 8,
+      "beats": 1362,
+      "outputs": 10896,
+      "raster_outputs": 576,
+      "stalls_in": 999,
+      "stalls_out": 1044,
+      "low": 40,
+      "high": 8,
+      "reset_full": 1
+    }
+  ],
+  "pass_lines_sha256": "99185bece166ddb418a45ac1f089bdcd54e3a7b8aed94b58e516af91d9a544e9"
+}

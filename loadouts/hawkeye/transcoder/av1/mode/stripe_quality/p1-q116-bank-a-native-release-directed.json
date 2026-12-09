@@ -1,0 +1,37 @@
+{
+  "parent_base_id": "e0494d26ad3ecaa6b4178439f083b6f4e28f60469b742ceab256f0ea8179e218",
+  "scope": "e049 Bank A native reset, queue and read drain RTL comparison",
+  "routed_control": {
+    "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+    "to": "ddr|a_native_commands|read_bank",
+    "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+    "period_ns": 5.0,
+    "setup_slack_ns": -1.018,
+    "bank_a_user_tns_ns": -80.418,
+    "corner": "Slow 900mV 100C Model",
+    "routed_report_sha256": "2718f5fa64321ab5d3483f6b37c28739b01b682bb67c71e241cefa72b88f7fc1",
+    "routed_summary_sha256": "c66e91add9ceb3843a5a4b9f14a7818c6fe89bf4aea2354a344cba9c84f4a912"
+  },
+  "fit_and_model_source_sha256": {
+    "prepared/emif/hawkeye_codec_emif.sv": "65340eecb2fdc1ecc0a193c589bd18337b39d3c9a4e172e6db5b170943b8a1a2",
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "05bb03fd6829bf5dfc72d846a4594230ad1dcdf786e93c7e7443c989b6877596",
+    "prepared/emif/hawkeye_emif_batch.sv": "713831d47fe62860fd2ae03229eb7500397f633422669478ca0a95a455b3a1b2",
+    "prepared/emif/hawkeye_emif_read_window.sv": "b183fc81ec750a91ad7eb077df531670d80f489426f91f182a4462e2f8921451",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba",
+    "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471"
+  },
+  "related_p4_release_receipt_sha256": "f6f0ec5bfd6bfaec4e941f7a3157492e8ae5a90a134c472066e869314fd977ec",
+  "local_release_sha256": "2ae7661d525da9a1e46e5825aef159d02bf7c50678142ab6faf6841c137806a3",
+  "candidate_sha256": {
+    "prepared/emif/hawkeye_codec_emif.sv": "30dcb730381704beef278b6d4934534bf2f0ef76c3c84835de41a879ea727670"
+  },
+  "extracted_rtl_sha256": "3192638baccf42eb7597486e6b81d1b8fc7c6f668d40910981a4321005242d79",
+  "testbench_sha256": {
+    "bank_a_native_release_tb.sv": "c1639552b18402aed9560c3dabebd628ecee4fa6f136128c069b497e0b5a009a",
+    "p1_bank_a_reset_read_drain_tb.sv": "29152dc5d19b1cd0d99ad45f03e826710526fb0f967e121c8d18569b35724567"
+  },
+  "command_reset_result": "P4_BANK_A_NATIVE_RELEASE_PASS accepted=2565 retired=2562 reset_discarded=3 fault_cycles_with_debt=475 peak_full_rate=96 release_skew_cycles=1",
+  "read_drain_result": "P1_E049_BANK_A_READ_DRAIN_PASS requests=6 returned_beats=40 returned_quarters=20 reset_native_debt=8 held_returns=20",
+  "hardware_run": false,
+  "candidate_routed_timing_measured": false
+}

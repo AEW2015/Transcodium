@@ -1,0 +1,134 @@
+{
+  "scope": "Interleaved inverse DCT milestone on the source-verified q116 codec timing profile",
+  "physical_hardware": false,
+  "routed_timing_pass": null,
+  "profile": "e6a7e03e96b55a42ed7adae77a2f5ebfb43fb3df07ce71876500aa27bfd9a8a1",
+  "profile_sha256": "d9aa0529a8b8c94cad1641756dc324354088d5e40e1a4dfa2307faa7fb93140b",
+  "fit_preparation_sha256": "b24b2bac59c3623bfdbae0771d07b32bdc86f97ec78443df5d154e9e4dca87d6",
+  "model_preparation_sha256": "7a4e40d8400300751135744693236b84354a85cd625863dfbc74d908e7a4e275",
+  "directed": {
+    "scope": "q116 directed inverse DCT RTL comparison",
+    "physical_hardware": false,
+    "routed_timing": false,
+    "control_sources_sha256": {
+      "codec-rtl/p1-stripe/av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+      "codec-rtl/p1-stripe/av1_dct_square_core.sv": "42cb7c8178f47b6774e3953a7bcc919733e4978065d893aa0ff90a87adbd28e4"
+    },
+    "candidate_sources_sha256": {
+      "codec-rtl/p1-stripe/av1_dct_line.sv": "ea6972f6aee0c36bf3c9af8bb95ff4e6e311b0efd3691cf10543b5ddc48a5108",
+      "codec-rtl/p1-stripe/av1_dct_square_core.sv": "ba6ad26d53cdfa214a7becc9f387f72446bd358fb8b7b5933705b1bada1b70c7"
+    },
+    "results": {
+      "16": {
+        "tagged_stages": {
+          "size": 16,
+          "groups": 160,
+          "compared_stages": 4480,
+          "compared_lanes": 71680,
+          "stalled_outputs": 1279
+        },
+        "stock_libaom_pixel_check": {
+          "control": {
+            "idct_size": 16,
+            "blocks": 256,
+            "checked_pixels": 65536,
+            "peak_no_stall_cycles": 464,
+            "output_stalls": 4004
+          },
+          "candidate": {
+            "idct_size": 16,
+            "blocks": 256,
+            "checked_pixels": 65536,
+            "peak_no_stall_cycles": 456,
+            "output_stalls": 4076
+          }
+        }
+      },
+      "32": {
+        "tagged_stages": {
+          "size": 32,
+          "groups": 160,
+          "compared_stages": 5760,
+          "compared_lanes": 184320,
+          "stalled_outputs": 1279
+        },
+        "stock_libaom_pixel_check": {
+          "control": {
+            "idct_size": 32,
+            "blocks": 256,
+            "checked_pixels": 262144,
+            "peak_no_stall_cycles": 1312,
+            "output_stalls": 16360
+          },
+          "candidate": {
+            "idct_size": 32,
+            "blocks": 256,
+            "checked_pixels": 262144,
+            "peak_no_stall_cycles": 1296,
+            "output_stalls": 16357
+          }
+        }
+      }
+    }
+  },
+  "directed_receipt_sha256": "8ff3fd843e9a3021cfa22eb3d394e5a0a6ea954ce26de3a70ad4d35c0c4444c9",
+  "hard_mixer_prefix": {
+    "scope": "q116 exact mixer packet timing comparison at original input phase",
+    "physical_hardware": false,
+    "candidate_base_id": "e6a7e03e96b55a42ed7adae77a2f5ebfb43fb3df07ce71876500aa27bfd9a8a1",
+    "reference_receipt_sha256": "57d5e32f10e531956e6afa93bb8409371e0fcc4ec9f6277ab16e71d8777e7560",
+    "frames": 4,
+    "harness_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "capture_sha256": "c8c56f8a075b7362c1d34ceb56f1ea707df68537a8c0fc80230ab037a3b5a4ca",
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "maximum_release_cycles": 3884878,
+    "cycles_inside_32_hz": 21372,
+    "modeled_worst_fps": 32.176042593872964,
+    "peak_tile_bytes": 58990,
+    "packets": [
+      {
+        "picture": 0,
+        "bytes": 83708,
+        "control_cycles": 3887313,
+        "candidate_cycles": 3877845,
+        "delta_cycles": -9468
+      },
+      {
+        "picture": 1,
+        "bytes": 84075,
+        "control_cycles": 3893672,
+        "candidate_cycles": 3884205,
+        "delta_cycles": -9467
+      },
+      {
+        "picture": 2,
+        "bytes": 84165,
+        "control_cycles": 3894086,
+        "candidate_cycles": 3884625,
+        "delta_cycles": -9461
+      },
+      {
+        "picture": 3,
+        "bytes": 84153,
+        "control_cycles": 3894339,
+        "candidate_cycles": 3884878,
+        "delta_cycles": -9461
+      }
+    ]
+  },
+  "hard_mixer_prefix_sha256": "f9019eefd74560dd066d8f6d20a645bd685af72046d5992119d6d8508b40a388",
+  "timing_audit": {
+    "script_sha256": "92cd63e3a47684f3a731192dc9087830cce6f59b595e66fba2764862b4d446cf",
+    "script": "audit_p1_idct_timing.tcl",
+    "scope": "Luma inverse DCT stage/slot, transform state, registered operands, registered DSP sum and registered add/sub",
+    "stub_syntax_validated": true,
+    "stub_report_count": 80,
+    "stub_negative_slack_rejected": true,
+    "stub_pipeline_bypass_rejected": true,
+    "fitted_endpoint_binding_verified": false,
+    "synthesis_hierarchy_prefix": "inverse_transform|core|inverse.butterfly"
+  }
+}

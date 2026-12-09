@@ -1,0 +1,323 @@
+{
+  "schema": "hawkeye-sony-original-vcl7-l1-direct-source-v1",
+  "source_au": 4,
+  "source_vcl": 7,
+  "native_span": [
+    24240,
+    27815
+  ],
+  "original_cabac_payload_sha256": "374aaf0de823e50f6de23d35829eec625c316f8d609a4bee6931aa88b0828197",
+  "whole_slice_cabac_and_reference_trace_sha256": "93b78a20223b5539f743420b9dbced1baacf4ed22e9213e304ec5748badb3370",
+  "ffmpeg_source_taps_sha256": {
+    "h264_cabac.c": "325d60f478d1b0d35ea399217dca384c8bcdb509136f9bc9961a4f5355a153b0",
+    "h264_mb_template.c": "e2efbbf67a57447c306ad62cb99facd1947ffa8b994bc280b2b9ec2eb9329bec",
+    "h264_slice.c": "a97a79d22efb8f3d7c47dc521835ec51f810b393373254421447597cd0b5a8f7",
+    "h264_direct.c": "018348ee2ac1a8d36ffc5aec7cbd86f6d3813b3e40c7bc30e4ece44a4edbb976"
+  },
+  "private_records_sha256": "b4a0b92ff5f95888c02b81bdd8e830a76b6da0854c98988129eaaa4fb0e4ce76",
+  "stock_macroblock_order_i420_sha256": "4e9918ef4825133caf6ecc678c031ca8c1cd4c56712f46660a59d685e0998a3b",
+  "stock_macroblock_order_i420_bytes": 1373184,
+  "stock_full_au4_sha256": "a58881fa02ea2613f1aa0db4a497864df3b1aa1a0aeace2d397f3a3ce7b21ff7",
+  "stock_ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "first_intra_vector_sha256": "1638fe9e8e23aef3e2b2121f911466f983f508af8b12dd3bef2d27c015a1109d",
+  "first_intra": {
+    "address": 27575,
+    "luma_modes": [
+      6,
+      2,
+      6,
+      6
+    ],
+    "chroma_mode": 3,
+    "expected_context_at_first_chroma_bin": 64,
+    "source_luma_mode_edges": [
+      8738,
+      8738
+    ],
+    "top_chroma_mode_nonzero": false,
+    "causal_edge_samples_sha256": "e0324d28f4042743c9fdcb4316747513572ec26ac5d61573869805fdaaa6a5ad",
+    "au4_intra_scaling_list_sha256": [
+      "27c999cbcbbe59a6de7dffea10de68d1873b0acc6a09fde169c6fb46c645df7f",
+      "4d0b8ddc7c106f10727212c9328928783128e5e1b9c7ec2f3aa97d8dfc865666",
+      "4d0b8ddc7c106f10727212c9328928783128e5e1b9c7ec2f3aa97d8dfc865666"
+    ],
+    "stock_plane_sha256": {
+      "Y": "f27a5d5fa6a7a14faf895592ced1899dc7b1905c40a401fd948e7f7d45aaaee9",
+      "Cb": "dfb910e3fbb1061461f732dc7ee4804bb38c28d63d560c44454d0982e74dfedc",
+      "Cr": "8fcd7b6bca3fcd78a744a9797773f8b1b55ee52a59d601fa95392f0964bce6e1"
+    },
+    "cabac": {
+      "skip": [
+        69977,
+        304,
+        208,
+        0,
+        26,
+        18,
+        0
+      ],
+      "type": [
+        69995,
+        484,
+        93,
+        0,
+        0,
+        0
+      ],
+      "mvd": [
+        70010,
+        334,
+        164,
+        0,
+        -4,
+        1,
+        0,
+        0
+      ],
+      "cbp": [
+        70017,
+        402,
+        29,
+        29
+      ],
+      "tx": [
+        70017,
+        402,
+        29,
+        1
+      ],
+      "qp": [
+        70019,
+        450,
+        118,
+        23,
+        -1
+      ],
+      "residual": [
+        70088,
+        335,
+        169,
+        23
+      ],
+      "terminate": [
+        70088,
+        333,
+        169,
+        0
+      ]
+    }
+  },
+  "native_L1_macroblocks": [
+    27572,
+    27573,
+    27574,
+    27812,
+    27813,
+    27814,
+    27815
+  ],
+  "first_L1_spatial_direct": {
+    "macroblock": 27813,
+    "motion_qpel": [
+      16,
+      0
+    ],
+    "list": 1,
+    "reference_entry": 0,
+    "reference_ffmpeg_poc": 65539,
+    "source_neighbor_records": [
+      [
+        0,
+        0,
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        -1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        16,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        24,
+        4
+      ],
+      [
+        1,
+        2,
+        0,
+        16,
+        0
+      ],
+      [
+        1,
+        3,
+        -1,
+        0,
+        0
+      ]
+    ],
+    "colocated_AU3_records": [
+      [
+        0,
+        65539,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -14,
+        4,
+        -1,
+        0,
+        0
+      ],
+      [
+        1,
+        65539,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -14,
+        4,
+        -1,
+        0,
+        0
+      ],
+      [
+        2,
+        65539,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -14,
+        4,
+        -1,
+        0,
+        0
+      ],
+      [
+        3,
+        65539,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -14,
+        4,
+        -1,
+        0,
+        0
+      ]
+    ],
+    "cabac": {
+      "skip": [
+        75677,
+        418,
+        362,
+        0,
+        26,
+        15,
+        0
+      ],
+      "type": [
+        75678,
+        338,
+        226,
+        1,
+        0,
+        1
+      ],
+      "mvd": [
+        75678,
+        338,
+        226,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cbp": [
+        75685,
+        346,
+        123,
+        30
+      ],
+      "tx": [
+        75685,
+        339,
+        123,
+        1
+      ],
+      "qp": [
+        75689,
+        256,
+        198,
+        22,
+        -2
+      ],
+      "residual": [
+        75725,
+        274,
+        89,
+        22
+      ],
+      "terminate": [
+        75725,
+        272,
+        89,
+        0
+      ]
+    },
+    "stock_plane_sha256": {
+      "Y": "2ff354b6f3334713bb0f8d8c993495c91b6a6dc820104e3cc44461340e67a55c",
+      "Cb": "f602f3a470eb2227af6c33898a9782067ea077668119dc6fc9a20282b3b63b8f",
+      "Cr": "433777b245973a33d6406e43da1dac7159f1f457804b81797dd3b90c83f1aca2"
+    },
+    "prediction_plane_sha256": {
+      "Y": "0cd1cedbe65efb4550797a33d9a945a3d5cae435b982c7fb4156991319fa55d9",
+      "Cb": "73e852501342207b26a6c0c149569941e9a4f5690b5b08c30fd65cc0b35331ee",
+      "Cr": "787cf84aa37aa50413ebf3ab29f7463749798cf293cf9255d9fcd0aa1c541b07"
+    }
+  }
+}
