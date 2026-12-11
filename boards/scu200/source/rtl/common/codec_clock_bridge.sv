@@ -5,7 +5,8 @@
 module codec_clock_bridge #(
     parameter bit WAIT_MEMORY_DRAIN = 0,
     parameter int INPUT_WIDTH = 8,
-    parameter bit RETURN_RESULT_FENCE = 0
+    parameter bit RETURN_RESULT_FENCE = 0,
+    parameter int RESULT_WIDTH = 8
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 pcie_clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME pcie_clk, ASSOCIATED_RESET pcie_reset, FREQ_HZ 250000000" *)
@@ -18,7 +19,7 @@ module codec_clock_bridge #(
     input logic pcie_hevc_last,
     output logic pcie_av1_valid,
     input logic pcie_av1_ready,
-    output logic [7:0] pcie_av1_data,
+    output logic [RESULT_WIDTH-1:0] pcie_av1_data,
     output logic pcie_av1_last, pcie_av1_keyframe,
 
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 codec_clk CLK",
@@ -35,7 +36,7 @@ module codec_clock_bridge #(
     output logic codec_hevc_last,
     input logic codec_av1_valid,
     output logic codec_av1_ready,
-    input logic [7:0] codec_av1_data,
+    input logic [RESULT_WIDTH-1:0] codec_av1_data,
     input logic codec_av1_last, codec_av1_keyframe,
 
     input logic pcie_fence_valid, pcie_fence_good,
@@ -130,7 +131,7 @@ module codec_clock_bridge #(
         .rd_clk(codec_clk), .rd_enable(codec_hevc_valid && codec_hevc_ready),
         .rd_data({codec_hevc_last,codec_hevc_data}), .empty(hevc_empty), .rd_busy(hevc_rd_busy)
     );
-    codec_stream_async #(.WIDTH(10)) egress (
+    codec_stream_async #(.WIDTH(RESULT_WIDTH+2)) egress (
         .wr_clk(codec_clk), .wr_reset(codec_fifo_reset),
         .wr_enable(codec_av1_valid && codec_av1_ready),
         .wr_data({codec_av1_keyframe,codec_av1_last,codec_av1_data}),

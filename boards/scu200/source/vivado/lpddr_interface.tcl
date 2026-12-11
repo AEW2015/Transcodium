@@ -7,7 +7,8 @@ set fixed_av1 [expr {$variant in {prores-av1-fixed prores-av1-full}}]
 set quality_diag [expr {$variant eq "prores-quality-diag"}]
 set avc_viewport [expr {$variant eq "prores-avc-pcm-viewport"}]
 set avc_full [expr {$variant eq "prores-avc-full-intra"}]
-set pcm_full [expr {$variant in {prores-avc-full-pcm prores-hevc-full-pcm}}]
+set pcm_full [expr {$variant in {prores-avc-full-pcm prores-hevc-full-pcm prores-hevc-full-pcm-wide}}]
+set pcm_result_pair [expr {$variant eq "prores-hevc-full-pcm-wide"}]
 set picture_fence [expr {$avc_full || $pcm_full}]
 set hevc_viewport [expr {$variant eq "prores-hevc-main-viewport"}]
 set local_viewport [expr {$avc_viewport || $hevc_viewport}]
@@ -92,8 +93,15 @@ if {$pcm_full} {
     } else {
         set full_pcm_ref prores_hevc_full_pcm_axi
         set generated $outputs/${full_pcm_ref}.sv
-        exec python3 $platform/generate_hevc_pcm_wrapper.py $generated
-        add_files [list $generated $rtl/hevc_encode/hevc_pcm_full_encode.sv]
+        if {$pcm_result_pair} {
+            set full_pcm_ref prores_hevc_full_pcm_wide_axi
+            set generated $outputs/${full_pcm_ref}.sv
+            exec python3 $platform/generate_hevc_pcm_wrapper.py $generated --wide
+            add_files [list $generated $rtl/hevc_encode/hevc_pcm_full_encode_wide.sv]
+        } else {
+            exec python3 $platform/generate_hevc_pcm_wrapper.py $generated
+            add_files [list $generated $rtl/hevc_encode/hevc_pcm_full_encode.sv]
+        }
     }
 }
 if {$hevc_viewport} {
@@ -168,6 +176,10 @@ foreach {port direction pin} {
 set_property -dict [list CONFIG.CLKOUT2_USED true CONFIG.CLKOUT2_REQUESTED_OUT_FREQ $codec_mhz] $clock_wizard
 set cdc [create_bd_cell -type module -reference codec_clock_bridge codec_cdc]
 if {$picture_fence} {set_property CONFIG.RETURN_RESULT_FENCE 1 $cdc}
+if {$pcm_result_pair} {
+    set_property CONFIG.RESULT_WIDTH 17 $cdc
+    set_property CONFIG.RESULT_WIDTH 17 $mover
+}
 if {$local_viewport} {
     set_property CONFIG.WAIT_MEMORY_DRAIN 0 $cdc
 }

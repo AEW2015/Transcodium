@@ -7,7 +7,8 @@ module compressed_result_slots #(
     parameter logic [63:0] BASE = 64'h80080000,
     parameter logic [63:0] SLOT_STRIDE = 64'h40000,
     parameter int RESULT_WRITE_BURST_BEATS = 1,
-    parameter int RESULT_READ_BURST_BEATS = 1
+    parameter int RESULT_READ_BURST_BEATS = 1,
+    parameter int RESULT_WIDTH = 8
 ) (
     input logic clk, reset, quiesce,
     output logic storage_idle, protocol_error,
@@ -18,7 +19,7 @@ module compressed_result_slots #(
     input logic [63:0] result_open_pts,
     input logic result_valid, result_slot, result_last,
     output logic result_ready,
-    input logic [7:0] result_data,
+    input logic [RESULT_WIDTH-1:0] result_data,
     output logic result_commit_valid, result_commit_slot,
     input logic result_commit_ready,
     output logic [7:0] result_commit_status,
@@ -112,13 +113,25 @@ module compressed_result_slots #(
     assign drain_done_slot = reader;
     assign drain_status = completion_error[reader] ? STORE_ERROR : 8'd0;
 
-    bytes_packet #(.TAG_WIDTH(1)) packer (
-        .clk, .reset(reset || quiesce),
-        .byte_valid(active && writing && !writing_tail && result_valid && result_slot == writer),
-        .byte_ready(packed_ready), .byte_data(result_data), .byte_last(result_last), .byte_tag(1'b0),
-        .beat_valid(word_valid), .beat_ready(active && writing && beat_ready[writer]),
-        .beat_data(word_data), .beat_keep(word_keep), .beat_last(word_last), .beat_tag()
-    );
+    wire packing_valid = active && writing && !writing_tail && result_valid && result_slot == writer;
+    wire packing_ready = active && writing && beat_ready[writer];
+
+    if (RESULT_WIDTH == 17) begin : pair_result
+        result_pair_packet packer (
+            .clk, .reset(reset || quiesce),
+            .pair_valid(packing_valid), .pair_ready(packed_ready),
+            .pair_data(result_data), .pair_last(result_last),
+            .word_valid, .word_ready(packing_ready), .word_data, .word_keep, .word_last
+        );
+    end else begin : byte_result
+        bytes_packet #(.TAG_WIDTH(1)) packer (
+            .clk, .reset(reset || quiesce),
+            .byte_valid(packing_valid),
+            .byte_ready(packed_ready), .byte_data(result_data), .byte_last(result_last), .byte_tag(1'b0),
+            .beat_valid(word_valid), .beat_ready(packing_ready),
+            .beat_data(word_data), .beat_keep(word_keep), .beat_last(word_last), .beat_tag()
+        );
+    end
 
     always_ff @(posedge clk) begin
         if (reset) begin

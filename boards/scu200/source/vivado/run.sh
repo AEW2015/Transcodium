@@ -13,7 +13,7 @@ memory_gib=${SCU200_VIVADO_MEMORY_GIB:-12}
     ( $profile == prores && ( $variant == av1-replay || $variant == av1-replay-dma4 || $variant == prores-av1-fixed || $variant == prores-av1-full ||
         $variant == prores-quality-diag || $variant == prores-avc-pcm-viewport ||
         $variant == prores-avc-full-intra || $variant == prores-avc-full-pcm ||
-        $variant == prores-hevc-full-pcm || $variant == prores-hevc-main-viewport ||
+        $variant == prores-hevc-full-pcm || $variant == prores-hevc-full-pcm-wide || $variant == prores-hevc-main-viewport ||
         $variant == prores-reread16 || $variant == prores-stripe || $variant == prores-stripe3 ||
         $variant == prores-stripe-wide || $variant == prores-stripe-dual ||
         $variant == prores-stripe-dual-dma || $variant == prores-stripe-dual-striped ||

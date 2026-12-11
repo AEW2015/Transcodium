@@ -21,7 +21,8 @@ module pcie_queued_codec_transport #(
     parameter bit RX_FILL_SKID = 0,
     parameter bit RETURN_RESULT_FENCE = 0,
     parameter int RESULT_WRITE_BURST_BEATS = 1,
-    parameter int RESULT_READ_BURST_BEATS = 1
+    parameter int RESULT_READ_BURST_BEATS = 1,
+    parameter int RESULT_WIDTH = 8
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset, FREQ_HZ 250000000" *)
@@ -58,7 +59,7 @@ module pcie_queued_codec_transport #(
     output logic [INPUT_WIDTH-1:0] hevc_data,
     input logic av1_valid, av1_last, av1_keyframe,
     output logic av1_ready,
-    input logic [7:0] av1_data,
+    input logic [RESULT_WIDTH-1:0] av1_data,
     output logic codec_fence_valid, codec_fence_good,
     input logic codec_fence_ready,
 
@@ -233,7 +234,7 @@ module pcie_queued_codec_transport #(
     logic [31:0] result_open_tag;
     logic [63:0] result_open_pts;
     logic packet_valid, packet_slot, packet_last, packet_ready;
-    logic [7:0] packet_data;
+    logic [RESULT_WIDTH-1:0] packet_data;
     logic result_commit_valid, result_commit_slot, result_commit_ready, stream_commit_ready;
     logic [7:0] result_commit_status;
     wire report_fence = RETURN_RESULT_FENCE && !reset && !quiesce;
@@ -400,7 +401,8 @@ module pcie_queued_codec_transport #(
         .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES)
     ) scheduler (.result_bytes(), .*);
     codec_stream_slots #(
-        .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES), .SOURCE_WIDTH(INPUT_WIDTH)
+        .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES), .SOURCE_WIDTH(INPUT_WIDTH),
+        .RESULT_WIDTH(RESULT_WIDTH)
     ) streams (
         .storage_idle(packet_stores_idle && codec_drained), .protocol_error(association_fault),
         .codec_status(codec_store_status), .av1_key(av1_keyframe),
@@ -461,7 +463,8 @@ module pcie_queued_codec_transport #(
 
     compressed_result_slots #(
         .CAPACITY_BEATS(CAPACITY_BEATS), .BASE(RESULT_BASE), .SLOT_STRIDE(SLOT_STRIDE),
-        .RESULT_WRITE_BURST_BEATS(RESULT_WRITE_BURST_BEATS), .RESULT_READ_BURST_BEATS(RESULT_READ_BURST_BEATS)
+        .RESULT_WRITE_BURST_BEATS(RESULT_WRITE_BURST_BEATS), .RESULT_READ_BURST_BEATS(RESULT_READ_BURST_BEATS),
+        .RESULT_WIDTH(RESULT_WIDTH)
     ) result_slots (
         .clk, .reset, .quiesce, .storage_idle(result_store_idle), .protocol_error(result_fault),
         .result_open_valid, .result_open_slot, .result_open_ready, .result_open_tag, .result_open_pts,

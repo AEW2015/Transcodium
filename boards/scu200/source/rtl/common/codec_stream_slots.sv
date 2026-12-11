@@ -4,7 +4,8 @@
 module codec_stream_slots #(
     parameter int MAX_PACKET_BYTES = 196608,
     parameter int MAX_INPUT_PACKET_BYTES = MAX_PACKET_BYTES,
-    parameter int SOURCE_WIDTH = 8
+    parameter int SOURCE_WIDTH = 8,
+    parameter int RESULT_WIDTH = 8
 ) (
     input logic clk, reset, quiesce, storage_idle,
     output logic association_idle, protocol_error,
@@ -31,7 +32,7 @@ module codec_stream_slots #(
     output logic [SOURCE_WIDTH-1:0] hevc_data,
     input logic av1_valid, av1_last, av1_key,
     output logic av1_ready,
-    input logic [7:0] av1_data,
+    input logic [RESULT_WIDTH-1:0] av1_data,
 
     output logic result_open_valid, result_open_slot,
     input logic result_open_ready,
@@ -39,7 +40,7 @@ module codec_stream_slots #(
     output logic [63:0] result_open_pts,
     output logic result_valid, result_slot, result_last,
     input logic result_ready,
-    output logic [7:0] result_data,
+    output logic [RESULT_WIDTH-1:0] result_data,
     input logic result_commit_valid, result_commit_slot,
     output logic result_commit_ready,
     input logic [7:0] result_commit_status
@@ -86,7 +87,13 @@ module codec_stream_slots #(
     end
     wire valid_source = source_slot == ownership[feeding].slot &&
                         source_last == source_last_beat && valid_keep;
-    wire within_limit = bytes_written < MAX_PACKET_BYTES;
+    logic [31:0] beat_bytes;
+    if (RESULT_WIDTH == 17) begin : pair_result
+        assign beat_bytes = av1_data[16] ? 32'd2 : 32'd1;
+    end else begin : byte_result
+        assign beat_bytes = 32'd1;
+    end
+    wire within_limit = bytes_written <= MAX_PACKET_BYTES - beat_bytes;
 
     assign association_idle = owned == 0 && source_state == SOURCE_IDLE && result_state == RESULT_IDLE;
     assign codec_ready = active && source_state == SOURCE_IDLE && !owned[tail] && !duplicate &&
@@ -157,7 +164,7 @@ module codec_stream_slots #(
             if (result_state == RESULT_DATA && av1_valid && !within_limit)
                 protocol_error <= 1;
             if (result_valid && result_ready) begin
-                bytes_written <= bytes_written + 1;
+                bytes_written <= bytes_written + beat_bytes;
                 if (bytes_written == 0) key <= av1_key;
                 if (result_last) result_state <= RESULT_COMMIT;
             end

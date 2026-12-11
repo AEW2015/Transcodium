@@ -19,6 +19,7 @@ module hevc_viewport_capture_tb;
     byte unsigned captured_i420[FRAMES*WORDS*4];
     int expected_bytes[FRAMES], output_file;
     int cycles = 0, unit_bytes = 0, output_frames = 0, held_clocks = 0;
+    int picture_start = 0, bin_count = 0, bin_stalls = 0;
     logic prior_stall = 0, approved = 0;
     logic [8:0] prior_byte;
     always @(negedge clk) byte_ready = !reset && cycles%19 >= 5;
@@ -26,7 +27,16 @@ module hevc_viewport_capture_tb;
     always @(posedge clk) begin
         if (!reset) begin
             cycles <= cycles + 1;
-            if (accepted_picture) approved <= 1;
+            if (accepted_picture) begin
+                approved <= 1;
+                picture_start <= cycles;
+                bin_count <= 0;
+                bin_stalls <= 0;
+            end
+            if (dut.encoder.writer.bin_valid) begin
+                if (dut.encoder.writer.bin_ready) bin_count <= bin_count + 1;
+                else bin_stalls <= bin_stalls + 1;
+            end
             if (byte_valid && !approved) $fatal(1,"HEVC byte escaped provisional capture");
             if (prior_stall && (!byte_valid || {byte_last,byte_data} !== prior_byte))
                 $fatal(1,"HEVC changed under egress backpressure");
@@ -40,6 +50,8 @@ module hevc_viewport_capture_tb;
                 if (byte_last) begin
                     if (output_frames >= FRAMES || unit_bytes+1 != expected_bytes[output_frames])
                         $fatal(1,"Wrong HEVC access-unit length frame=%0d received=%0d",output_frames,unit_bytes+1);
+                    $display("HEVC_VIEWPORT_MEASURE frame=%0d cycles=%0d bins=%0d bin_stalls=%0d bytes=%0d",
+                             output_frames, cycles-picture_start, bin_count, bin_stalls, unit_bytes+1);
                     output_frames <= output_frames + 1;
                     unit_bytes <= 0;
                     approved <= 0;

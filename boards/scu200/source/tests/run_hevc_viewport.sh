@@ -22,6 +22,7 @@ timeout --kill-after=5s 60s xvlog --sv "$root/rtl/hevc_encode/"{hevc_cabac_write
     "$root/tests/hevc_viewport_capture_tb.sv" > compile.log 2>&1
 timeout --kill-after=5s 60s xelab hevc_viewport_capture_tb -mt off -s hevc_viewport_capture > elaborate.log 2>&1
 timeout --kill-after=5s 60s xsim hevc_viewport_capture -runall -log xsim.log
+[[ $(grep -c '^HEVC_VIEWPORT_MEASURE frame=[0-2] cycles=[0-9]* bins=[0-9]* bin_stalls=[0-9]* bytes=[0-9]*$' xsim.log) == 3 ]]
 grep -Eq '^HEVC_VIEWPORT_CAPTURE_XSIM_PASS frames=3 rejected=2 held_clocks=[1-9][0-9]*$' xsim.log
 
 cmp expected.265 viewport.265

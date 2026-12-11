@@ -116,6 +116,10 @@ module hevc_main_viewport_writer (
     logic bin_valid, bin_ready, bin_data, bin_mps;
     logic [5:0] bin_probability;
     logic [1:0] bin_mode;
+    logic queued_bin_valid, core_bin_ready;
+    logic [1:0] queued_bin_mode;
+    logic [5:0] queued_bin_probability;
+    logic queued_bin_mps, queued_bin_data;
     logic [1:0] zeros;
     logic insert_escape, payload_pending, payload_last, payload_pop;
     logic [7:0] payload_data;
@@ -138,6 +142,7 @@ module hevc_main_viewport_writer (
 
     assign levels_ready = !reset && !start && state == SLICE && step == LOAD;
     assign bin_valid = state == SLICE && step != LOAD && step != PREPARE;
+    assign bin_ready = !reset && !start && (!queued_bin_valid || core_bin_ready);
     assign {bin_probability, bin_mps} = context_state[context_index];
     assign insert_escape = zeros == 2 && payload_data <= 3;
     assign payload_pop = !reset && !start && state != HEADER &&
@@ -166,10 +171,24 @@ module hevc_main_viewport_writer (
     end
 
     hevc_cabac_writer cabac (
-        .clk, .reset, .start, .bin_valid, .bin_ready, .bin_mode, .bin_probability, .bin_mps, .bin_data,
+        .clk, .reset, .start,
+        .bin_valid(queued_bin_valid), .bin_ready(core_bin_ready), .bin_mode(queued_bin_mode),
+        .bin_probability(queued_bin_probability), .bin_mps(queued_bin_mps), .bin_data(queued_bin_data),
         .byte_valid(core_valid), .byte_ready(core_ready), .byte_data(core_data),
         .byte_last(core_last), .error
     );
+
+    // Commit context transitions at enqueue. The registered bin carries the
+    // previous context state to the arithmetic coder and cannot be overtaken.
+    always_ff @(posedge clk) begin
+        if (reset || start) queued_bin_valid <= 0;
+        else if (bin_ready) begin
+            queued_bin_valid <= bin_valid;
+            if (bin_valid)
+                {queued_bin_mode, queued_bin_probability, queued_bin_mps, queued_bin_data}
+                    <= {bin_mode, bin_probability, bin_mps, bin_data};
+        end
+    end
 
     always_comb begin
         context_index = 0;

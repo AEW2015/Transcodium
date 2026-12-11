@@ -11,7 +11,7 @@ if {[llength $original_app] != 1 || [llength $original_top] != 1} {
 lassign $argv profile jobs stage variant
 if {$profile ni {hevc prores} || $stage ni {wire route}} {error "Expected hevc|prores, jobs and wire|route"}
 if {$variant ni {{} avc-selftest} && !($profile eq "prores" && $variant in {
-    av1-replay av1-replay-dma4 prores-av1-fixed prores-av1-full prores-avc-pcm-viewport prores-avc-full-intra prores-avc-full-pcm prores-hevc-full-pcm prores-hevc-main-viewport prores-quality-diag prores-reread16 prores-stripe prores-stripe3 prores-stripe-wide
+    av1-replay av1-replay-dma4 prores-av1-fixed prores-av1-full prores-avc-pcm-viewport prores-avc-full-intra prores-avc-full-pcm prores-hevc-full-pcm prores-hevc-full-pcm-wide prores-hevc-main-viewport prores-quality-diag prores-reread16 prores-stripe prores-stripe3 prores-stripe-wide
     prores-stripe-dual prores-stripe-dual-dma prores-stripe-dual-striped prores-stripe-four
 })} {
     error "Unknown shell variant '$variant' for $profile"
@@ -24,7 +24,7 @@ if {![string match "[file normalize $outputs/project]/*" $physical_xci]} {
 }
 set flr_property CONFIG.PF0_DEV_CAP_FUNCTION_LEVEL_RESET_CAPABLE
 set_property $flr_property true $physical_pcie
-if {$variant in {av1-replay-dma4 prores-av1-fixed prores-av1-full prores-avc-pcm-viewport prores-avc-full-intra prores-avc-full-pcm prores-hevc-full-pcm prores-hevc-main-viewport prores-quality-diag prores-stripe-dual-dma prores-stripe-dual-striped prores-stripe-four}} {
+if {$variant in {av1-replay-dma4 prores-av1-fixed prores-av1-full prores-avc-pcm-viewport prores-avc-full-intra prores-avc-full-pcm prores-hevc-full-pcm prores-hevc-full-pcm-wide prores-hevc-main-viewport prores-quality-diag prores-stripe-dual-dma prores-stripe-dual-striped prores-stripe-four}} {
     set tag_property CONFIG.axisten_if_enable_client_tag
     set_property $tag_property true $physical_pcie
     if {![get_property $tag_property $physical_pcie]} {error "Requester client tags did not apply"}
@@ -64,6 +64,12 @@ if {$wide} {
     set setup [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
     if {$setup < 0 && $setup >= -0.200} {
         phys_opt_design -directive AggressiveExplore
+        if {$pcm_result_pair} {
+            set incomplete [get_nets -quiet -hier -filter {ROUTE_STATUS == UNROUTED || ROUTE_STATUS == PARTIAL}]
+            if {[llength $incomplete]} {
+                route_design -nets $incomplete
+            }
+        }
         set setup [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
         set hold [get_property SLACK [get_timing_paths -delay_type min -max_paths 1]]
         if {$setup >= 0 && $hold >= 0} {

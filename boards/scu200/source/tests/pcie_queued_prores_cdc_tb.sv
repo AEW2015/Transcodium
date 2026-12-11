@@ -78,7 +78,8 @@ module pcie_queued_prores_cdc_tb #(
     wire codec_fence_valid, codec_fence_good, codec_fence_ready;
     wire core_fence_valid, core_fence_good, core_fence_ready;
     wire [PACKED_BEAT_WIDTH-1:0] hevc_data;
-    wire [7:0] av1_data;
+    localparam int RESULT_WIDTH = PCM_CODEC == 3 ? 17 : 8;
+    wire [RESULT_WIDTH-1:0] av1_data;
 
     wire arvalid, awvalid, wvalid, rready, bready, wlast;
     wire arready, awready, wready;
@@ -97,6 +98,7 @@ module pcie_queued_prores_cdc_tb #(
     localparam logic [31:0] INPUT_FORMAT = FIXED_AV1 ? 32'h31613470 : QUALITY_DIAG ? 32'h31647170 :
                                           AV1_REPLAY ? 32'h31727661 : 32'h66706369;
     pcie_queued_codec_transport #(
+        .RESULT_WIDTH(RESULT_WIDTH),
         .CAPACITY_BEATS(RESULT_BYTES/32), .INPUT_BASE(BASE), .RESULT_BASE(BASE+2*INPUT_BYTES),
         .SLOT_STRIDE(STRIDE), .INPUT_CAPACITY_BEATS(INPUT_BYTES/32), .INPUT_SLOT_STRIDE(INPUT_BYTES),
         .INPUT_FOURCC(INPUT_FORMAT), .MAX_RX_REQUEST(MAX_RX_REQUEST), .READ_WINDOW(READ_WINDOW),
@@ -116,7 +118,7 @@ module pcie_queued_prores_cdc_tb #(
     wire core_hevc_valid, core_hevc_ready, core_hevc_last;
     wire core_av1_valid, core_av1_ready, core_av1_last, core_av1_keyframe;
     wire [PACKED_BEAT_WIDTH-1:0] core_hevc_data;
-    wire [7:0] core_av1_data;
+    wire [RESULT_WIDTH-1:0] core_av1_data;
 
     wire f_arvalid, f_arready, f_rready, f_awvalid, f_awready, f_wvalid, f_wready, f_wlast, f_bvalid, f_bready;
     wire f_rvalid, f_rlast;
@@ -125,7 +127,7 @@ module pcie_queued_prores_cdc_tb #(
     wire [255:0] f_rdata, f_wdata;
     wire [31:0] f_wstrb;
 
-    codec_clock_bridge #(.WAIT_MEMORY_DRAIN(FIXED_AV1 || AVC_FULL), .INPUT_WIDTH(PACKED_BEAT_WIDTH),
+    codec_clock_bridge #(.RESULT_WIDTH(RESULT_WIDTH), .WAIT_MEMORY_DRAIN(FIXED_AV1 || AVC_FULL), .INPUT_WIDTH(PACKED_BEAT_WIDTH),
                          .RETURN_RESULT_FENCE(AVC_FULL)) cdc (
         .pcie_clk(clk), .pcie_reset(reset), .pcie_flush(codec_reset),
         .pcie_online(codec_link_ready), .pcie_codec_error(codec_error),
@@ -276,6 +278,21 @@ module pcie_queued_prores_cdc_tb #(
         end
     end else if (AVC_FULL && PCM_CODEC == 1) begin : avc_pcm_codec
         prores_avc_full_pcm_axi codec (
+            .clk(codec_clk), .reset, .soft_reset(core_reset), .soft_reset_done(frame_drained),
+            .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
+            .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
+            .keyframe(core_av1_keyframe), .error(core_error),
+            .output_fence_valid(core_fence_valid), .output_fence_good(core_fence_good),
+            .output_fence_ready(core_fence_ready),
+            .arsize(), .arburst(), .awsize(), .awburst(),
+            .arvalid(f_arvalid), .arready(f_arready), .araddr(f_araddr), .arlen(f_arlen),
+            .rvalid(f_rvalid), .rready(f_rready), .rdata(f_rdata), .rresp(2'b00), .rlast(f_rlast),
+            .awvalid(f_awvalid), .awready(f_awready), .awaddr(f_awaddr), .awlen(f_awlen),
+            .wvalid(f_wvalid), .wready(f_wready), .wdata(f_wdata), .wstrb(f_wstrb), .wlast(f_wlast),
+            .bvalid(f_bvalid), .bready(f_bready), .bresp(2'b00)
+        );
+    end else if (AVC_FULL && PCM_CODEC == 3) begin : hevc_pcm_wide_codec
+        prores_hevc_full_pcm_wide_axi codec (
             .clk(codec_clk), .reset, .soft_reset(core_reset), .soft_reset_done(frame_drained),
             .in_valid(core_hevc_valid), .in_ready(core_hevc_ready), .in_last(core_hevc_last), .in_data(core_hevc_data),
             .byte_valid(core_av1_valid), .byte_ready(core_av1_ready), .byte_last(core_av1_last), .byte_data(core_av1_data),
@@ -750,7 +767,7 @@ module pcie_queued_prores_cdc_tb #(
             output_total+=fixture_out[i];
         end
         $fclose(stats_file);
-        output_file=$fopen(PCM_CODEC == 2 ? "native-pins.hevc" : AVC_FULL ? "native-pins.h264" :
+        output_file=$fopen(PCM_CODEC >= 2 ? "native-pins.hevc" : AVC_FULL ? "native-pins.h264" :
                            QUALITY_DIAG ? "native-pins.dat" : "native-pins.obu","wb");
         if (output_file == 0) $fatal(1,"missing capture output");
 

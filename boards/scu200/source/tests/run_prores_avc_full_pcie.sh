@@ -9,7 +9,8 @@ case "${4:-qp26}" in
     qp26) codec=h264; pcm_codec=0 ;;
     h264-pcm) codec=h264; pcm_codec=1 ;;
     hevc-pcm) codec=hevc; pcm_codec=2 ;;
-    *) printf 'Expected qp26, h264-pcm, or hevc-pcm\n' >&2; exit 2 ;;
+    hevc-pcm-wide) codec=hevc; pcm_codec=3 ;;
+    *) printf 'Expected qp26, h264-pcm, hevc-pcm, or hevc-pcm-wide\n' >&2; exit 2 ;;
 esac
 result_read_beats=${RESULT_READ_BURST_BEATS:-$((pcm_codec ? 16 : 1))}
 case "$result_read_beats" in
@@ -17,7 +18,7 @@ case "$result_read_beats" in
     *) printf 'RESULT_READ_BURST_BEATS must be 1 or 16\n' >&2; exit 2 ;;
 esac
 if [[ -n ${VIVADO_ROOT:-} ]]; then export PATH="$VIVADO_ROOT/bin:$PATH"; fi
-tool_root=$(dirname "$(dirname "$(realpath "$(command -v vivado)")")")
+tool_root=${VIVADO_ROOT:-$(dirname "$(dirname "$(realpath "$(command -v vivado)")")")}
 mkdir -- "$out"
 cd "$out"
 
@@ -33,6 +34,10 @@ if (( pcm_codec )); then
         "$root/rtl/hevc_encode/hevc_pcm_full_encode.sv")
     python3 "$root/vivado/generate_hevc_pcm_wrapper.py" prores_hevc_full_pcm_axi.sv
     pcm_sources+=(prores_hevc_full_pcm_axi.sv)
+    if (( pcm_codec == 3 )); then
+        python3 "$root/vivado/generate_hevc_pcm_wrapper.py" prores_hevc_full_pcm_wide_axi.sv --wide
+        pcm_sources+=(prores_hevc_full_pcm_wide_axi.sv "$root/rtl/hevc_encode/hevc_pcm_full_encode_wide.sv")
+    fi
 fi
 for index in 0 1 2; do
     packet="$packets/packet-$index.icpf"
@@ -58,7 +63,7 @@ timeout --kill-after=5s 120s xvlog --sv \
     "$root"/tests/{pcie_queued_prores_cdc_tb,queued_shared_ddr_model,codec_clock_bridge_tb}.sv >compile.log 2>&1
 xvlog "$tool_root/data/verilog/src/glbl.v" >>compile.log 2>&1
 timeout --kill-after=5s 120s xelab codec_clock_bridge_tb glbl -L unisims_ver -mt off \
-    -s avc_fence_bridge >bridge-elaborate.log 2>&1
+    -generic_top RESULT_WIDTH="$((pcm_codec == 3 ? 17 : 8))" -s avc_fence_bridge >bridge-elaborate.log 2>&1
 timeout --kill-after=5s 30s xsim avc_fence_bridge -runall -log bridge.log
 grep -q '^CODEC_CLOCK_BRIDGE_PIPELINE_PASS ' bridge.log
 timeout --kill-after=5s 120s xelab pcie_queued_prores_cdc_tb glbl -L unisims_ver -mt off \
@@ -71,6 +76,13 @@ timeout --kill-after=10s 950s xsim avc_full_pins -runall -testplusarg ref=. -tes
 grep -Eq '^QUEUED_CDC_PASS frames=3 bytes=[1-9][0-9]* .* pcie_fences=3$' xsim.log
 capture=native-pins.$codec
 cmp "$reference" "$capture"
-ffmpeg -nostdin -v error -xerror -err_detect explode -threads 1 -c:v "$codec" -f "$codec" -i "$capture" \
-    -map 0:v:0 -pix_fmt yuv420p -fps_mode passthrough -f rawvideo - | cmp reference.i420 -
+if [[ $codec == hevc ]] && ! command -v ffmpeg >/dev/null; then
+    gst-launch-1.0 -q filesrc location="$capture" blocksize="$bytes" '!' \
+        'video/x-h265,stream-format=byte-stream,alignment=au' '!' avdec_h265 '!' \
+        'video/x-raw,format=I420,width=1920,height=1080' '!' filesink location=decoded.i420
+    cmp reference.i420 decoded.i420
+else
+    ffmpeg -nostdin -v error -xerror -err_detect explode -threads 1 -c:v "$codec" -f "$codec" -i "$capture" \
+        -map 0:v:0 -pix_fmt yuv420p -fps_mode passthrough -f rawvideo - | cmp reference.i420 -
+fi
 printf 'AVC_FULL_PICTURE_PCIE_PASS frames=3 samples=9331200\n'

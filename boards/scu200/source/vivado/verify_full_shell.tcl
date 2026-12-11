@@ -40,7 +40,7 @@ if {$variant eq "prores-avc-full-intra"} {
     puts SCU200_AVC_FULL_INTRA_ROUTED_BACKEND_PASS
 }
 if {$pcm_full} {
-    set pcm_encoder [expr {$variant eq "prores-avc-full-pcm" ? "avc_pcm_full_encode" : "hevc_pcm_full_encode"}]
+    set pcm_encoder [expr {$variant eq "prores-avc-full-pcm" ? "avc_pcm_full_encode" : $pcm_result_pair ? "hevc_pcm_full_encode_wide" : "hevc_pcm_full_encode"}]
     foreach ref [list $full_pcm_ref $pcm_encoder avc_prepared_row_refill_axi avc_prepared_row_cache pitched_word_ddr] {
         if {[llength [get_cells -quiet -hier -filter "REF_NAME == $ref || ORIG_REF_NAME == $ref"]] != 1} {
             error "Expected one routed full-picture PCM instance of $ref"

@@ -27,7 +27,7 @@ module hevc_main_viewport_capture (
     logic [11:0] accepted_words;
     logic malformed;
     logic [4:0] ctu;
-    logic [8:0] sample_number;
+    logic [6:0] word_number;
     logic encoder_ready, sample_ready, encoder_error;
 
     wire capture_luma = pixel_plane == 0;
@@ -38,11 +38,18 @@ module hevc_main_viewport_capture (
     wire [11:0] capture_address = capture_luma ? {1'b0, pixel_y[5:0], pixel_x[6:2]} :
         (pixel_plane == 1 ? 12'(Y_WORDS) : 12'(Y_WORDS+CHROMA_WORDS)) +
         {3'b0, pixel_y[4:0], pixel_x[5:2]};
-    wire read_luma = !sample_number[8];
+    wire last_sample = ctu == 31 && word_number == 95;
+    wire refill_word = state == SEND_WORD && sample_ready && !last_sample;
+    // Accepting the current word clocks in the next
+    // synchronous RAM response. During encoder stalls, hold the current word.
+    wire [4:0] read_ctu = (state == SEND_WORD && word_number == 95) ? ctu + 1'b1 : ctu;
+    wire [6:0] read_word = state == SEND_WORD ?
+        (word_number == 95 ? 7'd0 : word_number + 1'b1) : word_number;
+    wire read_luma = !read_word[6];
     wire [11:0] output_address = read_luma ?
-        {1'b0, ctu[4:3], sample_number[7:4], ctu[2:0], sample_number[3:2]} :
-        (sample_number[6] ? 12'(Y_WORDS+CHROMA_WORDS) : 12'(Y_WORDS)) +
-        {3'b0, ctu[4:3], sample_number[5:3], ctu[2:0], sample_number[2]};
+        {1'b0, read_ctu[4:3], read_word[5:2], read_ctu[2:0], read_word[1:0]} :
+        (read_word[4] ? 12'(Y_WORDS+CHROMA_WORDS) : 12'(Y_WORDS)) +
+        {3'b0, read_ctu[4:3], read_word[3:1], read_ctu[2:0], read_word[0]};
     wire approved = source_good && !malformed && accepted_words == 12'(PICTURE_WORDS);
 
     assign capture_open = !reset && state == CAPTURE;
@@ -53,14 +60,14 @@ module hevc_main_viewport_capture (
     hevc_main_viewport encoder (
         .clk, .reset, .start(state == START_FRAME), .start_ready(encoder_ready),
         .pixel_valid(state == SEND_WORD), .pixel_ready(sample_ready),
-        .pixel_data(word_data[8*sample_number[1:0]+:8]),
-        .pixel_last(ctu == 31 && sample_number == 383),
+        .pixel_data(word_data),
+        .pixel_last(last_sample),
         .byte_ready, .byte_valid, .byte_last, .byte_data, .error(encoder_error)
     );
 
     always_ff @(posedge clk) begin
         if (pixel_valid && pixel_ready && legal_word) raster[capture_address] <= pixel_data;
-        if (state == READ_WORD) word_data <= raster[output_address];
+        if (state == READ_WORD || refill_word) word_data <= raster[output_address];
     end
 
     always_ff @(posedge clk) begin
@@ -78,20 +85,19 @@ module hevc_main_viewport_capture (
                 if (source_valid && source_ready) begin
                     frame_good <= approved;
                     ctu <= 0;
-                    sample_number <= 0;
+                    word_number <= 0;
                     state <= approved ? START_FRAME : RESULT;
                 end
             end
             START_FRAME: if (encoder_ready) state <= READ_WORD;
             READ_WORD: state <= SEND_WORD;
             SEND_WORD: if (sample_ready) begin
-                if (sample_number == 383) begin
-                    sample_number <= 0;
+                if (word_number == 95) begin
+                    word_number <= 0;
                     ctu <= ctu + 1'b1;
-                    state <= (&ctu) ? WAIT_TAIL : READ_WORD;
+                    if (last_sample) state <= WAIT_TAIL;
                 end else begin
-                    sample_number <= sample_number + 1'b1;
-                    if (&sample_number[1:0]) state <= READ_WORD;
+                    word_number <= word_number + 1'b1;
                 end
             end
             WAIT_TAIL: if (encoder_error || (byte_valid && byte_last && byte_ready)) begin
