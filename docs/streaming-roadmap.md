@@ -11,6 +11,64 @@
 | 4 | JPEG 2000, Motion JPEG 2000, JPEG XL, PNG, WebP, DNxHD, DNxHR, CineForm, FFV1, HuffYUV, UT Video, VC-2 | Establish a software encode/decode control for each direction and profile. Use repeated stills only for overhead checks. Use varied frames for throughput and content-dependent quality. |
 | 5 | MPEG-1, MPEG-2, MPEG-4 Part 2, H.263, VP8, VP9, VC-1, H.266/VVC, LCEVC | Qualify decode first where input demand or tooling favors it. For LCEVC, score the base and enhanced paths independently at the same total bitrate and record base codec and decoder versions. |
 
+## IMX477 low-bitrate camera track
+
+December 2026 literature review for FPGA encode, low bitrate, and low latency from an IMX477. The priority judgments below are qualitative. The model run later in this section is a separate measurement on synthetic pictures. This track does not replace the qualification order above, and it does not reorder the ProRes-first custom IR. H.266/VVC remains in priority 5 for decode-first qualification.
+
+| Priority | Architecture | Purpose |
+| --- | --- | --- |
+| 1 | Existing AV1, low delay | Immediate functional streaming. No lookahead and no frame reordering. |
+| 2 | H.265 / HEVC | Phone and FPV goggle decode. |
+| 3 | CCSDS 122.0-B-2 | Deterministic scientific and raw imaging. Intra-frame wavelet. |
+| 4 | AV2 | Next open video codec after a low-delay measurement. Final v1.0.0 is dated 28 May 2026. |
+| 5 | H.266 / VVC | Advanced compression research. Android 17 MediaCodec can extract VVC, and the vendor supplies the decoder. |
+
+CCSDS 123.0-B-2 is a separate candidate: adaptive prediction with a bounded sample error, for multispectral and radiometric data. It is not a wavelet codec and it has no motion-compensated temporal coding.
+
+1080p30 8-bit YUV 4:2:0 is 746.5 Mbps uncompressed. A 2 Mbps stream is about 373× and 8.33 KB per frame. CCSDS 122 codes each frame alone, so 1–2 Mbps continuous HD is a poor fit. AV2 and VVC can use frame-to-frame redundancy. On a 10 Mbps usable link, a 20 Mbps intra stream serializes in about 66.7 ms and cannot hold 30 FPS (33.3 ms/frame). A 2 Mbps inter stream serializes in about 6.7 ms. Encoding can overlap the send.
+
+Published FPGA rates are not interchangeable. The 2020 space-grade result is a 9/7M DWT at 831 MS/s on an XQRKU060, two samples per clock, transform only. A 2026 spaceborne compression core reports 90.64 MS/s. 1080p30 Bayer is about 62.2 MS/s. AV2 has no verified published full-encoder FPGA utilization. The November 2026 VVC result is content-adaptive partitioning on a ZU7EV at 300 MHz: 2,888 LUTs, 4 DSPs, 8 URAMs, 757 mW. That is one subsystem.
+
+Rate-distortion citations to keep attached to the ranking: AV2 v13 versus AV1 in random access, about 29.81% PSNR-YUV and 33.79% VMAF BD-rate (IEEE ICIP 2026). VVC versus HEVC in low-delay B, about 26.7–29.5% bitrate at about 7.5× software encode cost (IEEE 2021). Teng et al. 2024 compared low-delay AVM, the AV2 predecessor, with VVC; it does not rank finalized AV2. Random-access savings are not a low-delay FPGA result.
+
+Phone decode, as of this review: H.264 and HEVC are widespread, AV1 is increasingly available from Android 10, VVC depends on a vendor Android 17 decoder, and AV2 and CCSDS need a custom receiver. A wavelet front-end that only guides quantization and activity for a standard AV1 or HEVC bitstream would keep the phone decoder. That hybrid is a research item, not a committed encoder.
+
+Proposed controls before new RTL: IMX477, 720p and 1080p, 30 and 60 FPS, bitrates 0.5, 1, 2, 4, 8, 16, and 32 Mbps, YUV420 8-bit plus a RAW12 Bayer pass, lookahead and reordering off, packet loss 0%, 0.1%, 1%, and 5%. Report pixels per second per LUT beside PSNR, SSIM, and VMAF.
+
+### Synthetic model, 11 December 2026
+
+Modeled on 640×352 4:2:0, 8 frames, 30 fps. Scenes are an 8 px/frame pan, a still mosaic plus a moving rectangle, independent noise, and an exposure swing. Rates are bits per pixel scaled to 1080p30. The uncompressed anchor checks at 746.496 Mbps. Step 1 of the wavelet and of both predictors is lossless. AV2, VVC, and a conforming CCSDS encoder were not installed, so they have no rows. libx265 and libaom-av1 are real elementary streams. Their curves do not overlap the per-sample models, so this section states no BD-rate between them.
+
+Exp-golomb codes a zero as one bit. One code per 4:2:0 sample therefore floors at 93.312 Mbps on the 1080p30 scale. The integer 5/3 wavelet (three levels, deadzone, same endpoint rule as the [5/3 kernel](../codecs/primitives/README.md)) and both pixel predictors stay above that floor at every step through 64. A bit-plane coder can spend less than one bit on a zero. That would lower the rate of a given quant step. It would not raise that step's PSNR. The 16×16 mean path has 2,640 symbols per frame and does reach 1–12 Mbps.
+
+| Scene | Method | What the model did |
+| --- | --- | --- |
+| Pan | 5/3 wavelet | Lossless at 398 Mbps. Step 64 is 102 Mbps, 15.93 dB Y, max absolute error 139. |
+| Pan | Predict, intra | Lossless at 335 Mbps. Step 64 is 111 Mbps, 25.03 dB Y. Max absolute error is half the step at every step. |
+| Pan | Predict, zero motion | Lossless at 910 Mbps. Step 64 is 194 Mbps, 23.27 dB Y. Global motion makes zero motion cost more than intra. |
+| Pan | 16×16 means | Lossy at step 1: 11.75 Mbps, 19.29 dB Y. Zero-motion means at step 32: 2.08 Mbps, 18.83 dB Y. |
+| Object | Predict, zero motion | Lossless at 146 Mbps against 340 Mbps intra. The still background is the gain. |
+| Object | 16×16 means | Step 1 is 11.60 Mbps, 13.11 dB Y. Zero-motion means hold 13.11 dB at 2.34 Mbps. The rectangle is smaller than the block. |
+| Noise | Predict, either mode | Lossless near 844–858 Mbps. A new noise field has nothing to copy. |
+| Noise | 16×16 means | The block average removes most of the pixel noise: 19.60 dB Y at 11.25 Mbps, and 19.59 dB at 1.90 Mbps with zero-motion means. |
+| Exposure | Predict, zero motion | Lossless at 790 Mbps against 335 Mbps intra. A gain change is not zero motion. |
+| Exposure | 16×16 means | Step 1 is 11.51 Mbps, 14.09 dB Y. Quality barely moves until the quantizer is very coarse. |
+
+Mean-fill quality on this source stays near 19 dB Y for the pan and the noise, 14 dB Y for the exposure swing, and 13 dB Y for the moving rectangle. The quantizer is not the limiter.
+
+Low-delay software, same pictures, actual file size scaled the same way. Targets were the local rates that match 2, 5, and 10 Mbps at 1080p30. Eight frames, so the keyframe dominates. libx265 used ultrafast, zerolatency, and no B frames. libaom-av1 used realtime, cpu-used 8, and lag 0.
+
+| Scene | Encoder | Actual Mbps at the 2 Mbps target | Y dB | YUV dB |
+| --- | --- | ---: | ---: | ---: |
+| Pan | HEVC | 9.58 | 31.54 | 31.11 |
+| Pan | AV1 | 5.39 | 31.03 | 31.38 |
+| Object | HEVC | 11.20 | 29.60 | 29.70 |
+| Object | AV1 | 5.26 | 34.60 | 34.51 |
+| Noise | HEVC | 12.66 | 21.27 | 23.08 |
+| Noise | AV1 | 18.54 | 23.09 | 23.07 |
+
+On the pan, the 5 and 10 Mbps targets landed at 14.64 and 24.80 Mbps for HEVC (34.72 and 39.87 dB Y) and at 7.32 and 8.64 Mbps for AV1 (36.42 and 40.05 dB Y). On the rectangle, AV1 stayed at 6.85 and 8.24 Mbps (40.94 and 45.40 dB Y) while HEVC landed at 13.74 and 23.09 Mbps. On noise, rate control did not hold: HEVC reached 30.82 Mbps and AV1 reached 66.37 Mbps at the highest target. Where AV1 did hold a mid-single-digit rate, it is well above the 13–19 dB Y ceiling of the 16×16 mean front end.
+
 SCU200 is the first hardware control because it has independently decoded AVC/HEVC/ProRes/AV1 evidence across its branches and the strongest multistream record for ProRes → AV1. Agilex 5 and HawkEye provide independent PCIe and codec comparisons. Avant-E is a candidate for bounded intra-frame pipelines after the camera replay issues are resolved. VEK385 remains a proposed AVC/HEVC/AV1 target in this review.
 
 ## Review of remote branch heads
