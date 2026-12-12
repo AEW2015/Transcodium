@@ -45,6 +45,7 @@ module queued_codec_bar #(
     logic [31:0] sq [2][SQ_WORDS], cq [2][CQ_WORDS];
     logic [31:0] cq_payload [CQ_WORDS];
     logic [1:0] cq_commit;
+    logic [1:0] visible_results;
     logic [SQ_WORDS-1:0] staged [2];
     logic [63:0] now, dispatched_at [2];
     logic reset_pending, reset_counted, reset_seen, queue_error;
@@ -85,7 +86,6 @@ module queued_codec_bar #(
     wire draining = reset_request || scheduler_quiesce;
     wire running = !reset && platform_ready && !draining;
     wire credit = sq_tail - cq_head < 2;
-    wire [31:0] visible_results = cq_tail - cq_head;
     wire [3:0] word_index = mmio_address[5:2];
     wire sq_address = mmio_address >= 12'h040 && mmio_address < 12'h0c0;
     wire cq_address = mmio_address >= 12'h100 && mmio_address < 12'h180;
@@ -96,6 +96,8 @@ module queued_codec_bar #(
     wire aligned_full_word = mmio_address[1:0] == 0 && mmio_write_keep == 4'hf;
     wire write_fire = mmio_valid && mmio_ready && mmio_write;
     wire reset_write = write_fire && mmio_address == 12'h01c && aligned_full_word && mmio_write_data[0];
+    wire retire_result = running && write_fire && mmio_address == 12'h018 &&
+                         aligned_full_word && visible_results != 0 && mmio_write_data == cq_head + 1;
     wire admission = credit && mmio_write_data == sq_tail + 1 && (&staged[sq_tail[0]]) &&
                      sq[sq_tail[0]][0] == sq_tail && sq[sq_tail[0]][1] == epoch &&
                      sq[sq_tail[0]][11] == 0;
@@ -201,6 +203,7 @@ module queued_codec_bar #(
             dispatch_head <= 0;
             cq_tail <= 0;
             cq_head <= 0;
+            visible_results <= 0;
             staged[0] <= 0;
             staged[1] <= 0;
             reset_pending <= 0;
@@ -210,6 +213,13 @@ module queued_codec_bar #(
         end else begin
             now <= now + 1;
             if (|cq_commit) cq_tail <= cq_tail + 1;
+            // Track the published occupancy directly. Reading a completion
+            // needs only two bits instead of a subtract of the sequence IDs.
+            case ({|cq_commit,retire_result})
+                2'b10: visible_results <= visible_results + 1'b1;
+                2'b01: visible_results <= visible_results - 1'b1;
+                default: ;
+            endcase
             if (mmio_read_valid && mmio_read_ready) mmio_read_valid <= 0;
             if (mmio_valid && mmio_ready && !mmio_write) begin
                 mmio_read_data <= read_value;
@@ -228,6 +238,7 @@ module queued_codec_bar #(
                 dispatch_head <= 0;
                 cq_tail <= 0;
                 cq_head <= 0;
+                visible_results <= 0;
                 staged[0] <= 0;
                 staged[1] <= 0;
                 queue_error <= 0;
@@ -248,7 +259,7 @@ module queued_codec_bar #(
                     end else queue_error <= 1;
                 end
                 if (write_fire && mmio_address == 12'h018) begin
-                    if (aligned_full_word && visible_results != 0 && mmio_write_data == cq_head + 1)
+                    if (retire_result)
                         cq_head <= cq_head + 1;
                     else queue_error <= 1;
                 end

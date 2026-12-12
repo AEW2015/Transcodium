@@ -22,7 +22,9 @@ module pcie_queued_codec_transport #(
     parameter bit RETURN_RESULT_FENCE = 0,
     parameter int RESULT_WRITE_BURST_BEATS = 1,
     parameter int RESULT_READ_BURST_BEATS = 1,
-    parameter int RESULT_WIDTH = 8
+    parameter int RESULT_WIDTH = 8,
+    parameter bit CAM5 = 0,
+    parameter int CAM5_RAW_BYTES = 3133440
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset, FREQ_HZ 250000000" *)
@@ -62,6 +64,19 @@ module pcie_queued_codec_transport #(
     input logic [RESULT_WIDTH-1:0] av1_data,
     output logic codec_fence_valid, codec_fence_good,
     input logic codec_fence_ready,
+
+    // PCIe-clock descriptor and lease channels; CDC lives in the caller.
+    input logic raw_desc_valid, raw_desc_slot, output logic raw_desc_ready,
+    input logic [63:0] raw_desc_base, raw_desc_frame_id,
+    output logic raw_release_valid, raw_release_slot, raw_release_good,
+    output logic [63:0] raw_release_frame_id, input logic raw_release_ready,
+    output logic raw_cmd_valid, input logic raw_cmd_ready,
+    output logic [63:0] raw_cmd_base, raw_cmd_id, output logic raw_abort,
+    input logic raw_data_valid, raw_data_last, input logic [255:0] raw_data,
+    input logic [31:0] raw_data_keep, input logic [63:0] raw_data_id,
+    output logic raw_data_ready, input logic raw_cancel_valid, output logic raw_cancel_ack,
+    input logic raw_status_valid, raw_status_good, input logic [63:0] raw_status_id,
+    output logic raw_status_ready,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARVALID" *)
     output logic arvalid,
@@ -142,8 +157,9 @@ module pcie_queued_codec_transport #(
     wire forced_dma_drained = !(rq_offered || rq_tail_owned || rc_pending);
     wire requester_abort = requester_link_reset || (force_stop && forced_dma_drained);
     wire packet_stores_idle = input_store_idle && result_store_idle;
+    logic cam5_idle, cam5_fault;
     wire codec_drained = !codec_flushing && !codec_reset && codec_link_ready;
-    wire adapters_idle = packet_stores_idle && association_idle && codec_drained &&
+    wire adapters_idle = packet_stores_idle && association_idle && codec_drained && cam5_idle &&
                          (force_stop ? forced_dma_drained && (completer_idle || requester_link_reset) : requester_idle);
     assign codec_reset = !reset && quiesce && !was_quiesced;
     assign recovery_ack = force_stop && function_ack_latched;
@@ -203,8 +219,10 @@ module pcie_queued_codec_transport #(
     logic next_slot;
     logic [31:0] tx_transferred_bytes;
     logic [31:0] slot_capacity [2], produced_bytes [2], fence_bytes [2];
+    wire [32:0] total_codec_bytes = {1'b0,codec_result_bytes} + (CAM5 ? 33'(CAM5_RAW_BYTES) : 33'd0);
+    wire [31:0] scheduler_codec_bytes = total_codec_bytes[31:0];
     assign codec_status = codec_store_status != 0 ? 8'd6 :
-                          codec_result_bytes > slot_capacity[codec_done_slot] ? 8'd4 : 8'd0;
+                          total_codec_bytes[32] || total_codec_bytes > {1'b0,slot_capacity[codec_done_slot]} ? 8'd4 : 8'd0;
     always_ff @(posedge clk) begin
         if (reset || reset_ack) begin
             next_slot <= 0;
@@ -220,9 +238,9 @@ module pcie_queued_codec_transport #(
                 next_slot <= !next_slot;
             end
             if (codec_done && codec_done_ready && !quiesce)
-                produced_bytes[codec_done_slot] <= codec_result_bytes;
+                produced_bytes[codec_done_slot] <= scheduler_codec_bytes;
             if (output_done && output_done_ready)
-                fence_bytes[output_done_slot] <= tx_transferred_bytes;
+                fence_bytes[output_done_slot] <= CAM5 ? cam5_transferred : tx_transferred_bytes;
         end
     end
 
@@ -283,6 +301,41 @@ module pcie_queued_codec_transport #(
     logic tx_pending, pending_slot;
     logic [31:0] pending_bytes;
     logic [63:0] pending_destination;
+    logic dma_tx_request_valid, dma_tx_request_slot, dma_tx_beat_valid, dma_tx_beat_last, dma_tx_store_failed;
+    logic [63:0] dma_tx_request_address; logic [31:0] dma_tx_request_bytes;
+    logic [255:0] dma_tx_beat_data; logic [31:0] dma_tx_beat_keep;
+    logic dma_tx_fence_ready, dma_drain_open_valid, dma_drain_open_slot, dma_drain_ready, dma_drain_done_ready;
+    logic [31:0] dma_drain_open_bytes, cam5_transferred;
+    if (CAM5) begin : cam5_output
+      logic cam5_idle_internal;
+      cam5_overlap_control #(.RAW_BYTES(CAM5_RAW_BYTES)) mover (
+        .clk, .reset(reset), .quiesce(quiesce || force_stop), .requester_abandoned(requester_abort), .result_store_idle,
+        .job_valid(submit_valid && submit_ready), .job_slot(next_slot),
+        .job_destination(submit_destination), .job_capacity(submit_capacity),
+        .raw_desc_valid, .raw_desc_slot, .raw_desc_ready, .raw_desc_base, .raw_desc_frame_id,
+        .raw_release_valid, .raw_release_slot, .raw_release_good, .raw_release_frame_id, .raw_release_ready,
+        .raw_cmd_valid, .raw_cmd_ready, .raw_cmd_base, .raw_cmd_id, .raw_abort,
+        .raw_data_valid, .raw_data_last, .raw_data, .raw_data_keep, .raw_data_id, .raw_data_ready,
+        .raw_cancel_valid, .raw_cancel_ack, .raw_status_valid, .raw_status_good, .raw_status_id, .raw_status_ready,
+        .output_valid, .output_slot, .output_done_ready, .output_destination, .output_bytes,
+        .output_ready, .output_done, .output_done_slot, .output_status, .output_transferred(cam5_transferred),
+        .drain_open_valid(dma_drain_open_valid), .drain_open_slot(dma_drain_open_slot),
+        .drain_open_ready(drain_ready), .drain_open_bytes(dma_drain_open_bytes),
+        .drain_valid, .drain_last, .drain_data, .drain_keep, .drain_ready(dma_drain_ready),
+        .drain_done, .drain_done_slot, .drain_status, .drain_done_ready(dma_drain_done_ready),
+        .tx_request_valid(dma_tx_request_valid), .tx_request_slot(dma_tx_request_slot), .tx_request_ready,
+        .tx_request_address(dma_tx_request_address), .tx_request_bytes(dma_tx_request_bytes),
+        .tx_beat_valid(dma_tx_beat_valid), .tx_beat_last(dma_tx_beat_last), .tx_store_failed(dma_tx_store_failed),
+        .tx_beat_data(dma_tx_beat_data), .tx_beat_keep(dma_tx_beat_keep), .tx_beat_ready,
+        .tx_fence_valid, .tx_fence_slot, .tx_fence_status, .tx_fence_bytes(tx_transferred_bytes),
+        .tx_fence_ready(dma_tx_fence_ready), .idle(cam5_idle_internal), .fault(cam5_fault)
+      );
+      assign cam5_idle = cam5_idle_internal;
+      assign tx_active = 0; assign tx_slot = 0;
+    end else begin : legacy_output
+      assign cam5_idle = 1; assign cam5_fault = 0; assign cam5_transferred = 0;
+      assign {raw_desc_ready,raw_release_valid,raw_release_slot,raw_release_good,raw_release_frame_id,
+              raw_cmd_valid,raw_cmd_base,raw_cmd_id,raw_abort,raw_data_ready,raw_cancel_ack,raw_status_ready} = '0;
     wire issue_tx = !force_stop && !quiesce && tx_pending;
     wire enter_tx = issue_tx && drain_ready && tx_request_ready;
     assign output_ready = !force_stop && !quiesce && !tx_pending && !tx_active;
@@ -318,6 +371,21 @@ module pcie_queued_codec_transport #(
         end
     end
 
+
+      assign dma_tx_request_valid = issue_tx && drain_ready;
+      assign dma_tx_request_slot = pending_slot;
+      assign dma_tx_request_address = pending_destination;
+      assign dma_tx_request_bytes = pending_bytes;
+      assign dma_tx_beat_valid = drain_valid; assign dma_tx_beat_last = drain_last;
+      assign dma_tx_store_failed = quiesce || tx_storage_error;
+      assign dma_tx_beat_data = drain_data; assign dma_tx_beat_keep = drain_keep;
+      assign dma_tx_fence_ready = quiesce || (output_done && output_done_ready);
+      assign dma_drain_open_valid = issue_tx && tx_request_ready;
+      assign dma_drain_open_slot = pending_slot; assign dma_drain_open_bytes = pending_bytes;
+      assign dma_drain_ready = tx_beat_ready || (tx_fence_valid && tx_fence_status != 0);
+      assign dma_drain_done_ready = tx_active && drain_done_slot == tx_slot;
+    end
+
     logic [1:0] s_arvalid;
     logic [1:0] s_arready;
     logic [1:0][63:0] s_araddr;
@@ -351,12 +419,13 @@ module pcie_queued_codec_transport #(
     always_ff @(posedge clk) begin
         if (reset) reset_requested <= 0;
         else reset_requested <= force_stop || codec_error || input_fault || result_fault ||
-                                association_fault || rx_owner_fault;
+                                association_fault || rx_owner_fault || cam5_fault ||
+                                (CAM5 && codec_done && codec_done_ready && codec_status != 0);
     end
 
     queued_codec_cq_cc completer (.reset(reset || requester_link_reset), .quiesce(force_stop), .*);
     queued_codec_bar #(
-        .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES),
+        .MAX_PACKET_BYTES(PACKET_BYTES + (CAM5 ? CAM5_RAW_BYTES : 0)), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES),
         .INPUT_FOURCC(INPUT_FOURCC), .AVC_SELFTEST(AVC_SELFTEST)
     ) bar (
         .platform_ready(bme && memory_ready && codec_link_ready),
@@ -398,8 +467,8 @@ module pcie_queued_codec_transport #(
     );
 
     codec_descriptor_queue #(
-        .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES)
-    ) scheduler (.result_bytes(), .*);
+        .MAX_PACKET_BYTES(PACKET_BYTES + (CAM5 ? CAM5_RAW_BYTES : 0)), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES)
+    ) scheduler (.result_bytes(), .codec_result_bytes(scheduler_codec_bytes), .*);
     codec_stream_slots #(
         .MAX_PACKET_BYTES(PACKET_BYTES), .MAX_INPUT_PACKET_BYTES(INPUT_PACKET_BYTES), .SOURCE_WIDTH(INPUT_WIDTH),
         .RESULT_WIDTH(RESULT_WIDTH)
@@ -419,12 +488,12 @@ module pcie_queued_codec_transport #(
         .rx_beat_valid, .rx_beat_last, .rx_beat_ready,
         .rx_beat_data, .rx_beat_keep, .rx_done_valid, .rx_done_slot, .rx_done_ready(1'b1),
         .rx_status, .rx_transferred_bytes(),
-        .tx_request_valid(issue_tx && drain_ready),
-        .tx_request_slot(pending_slot), .tx_request_ready,
-        .tx_request_address(pending_destination), .tx_request_bytes(pending_bytes),
-        .tx_beat_valid(drain_valid), .tx_beat_last(drain_last), .tx_store_failed(quiesce || tx_storage_error),
-        .tx_beat_ready, .tx_beat_data(drain_data), .tx_beat_keep(drain_keep),
-        .tx_fence_valid, .tx_fence_slot, .tx_fence_ready(quiesce || (output_done && output_done_ready)),
+        .tx_request_valid(dma_tx_request_valid),
+        .tx_request_slot(dma_tx_request_slot), .tx_request_ready,
+        .tx_request_address(dma_tx_request_address), .tx_request_bytes(dma_tx_request_bytes),
+        .tx_beat_valid(dma_tx_beat_valid), .tx_beat_last(dma_tx_beat_last), .tx_store_failed(dma_tx_store_failed),
+        .tx_beat_ready, .tx_beat_data(dma_tx_beat_data), .tx_beat_keep(dma_tx_beat_keep),
+        .tx_fence_valid, .tx_fence_slot, .tx_fence_ready(dma_tx_fence_ready),
         .tx_fence_status, .tx_transferred_bytes,
         .rq_data(dma_rq_data), .rq_user(dma_rq_user), .rq_keep(dma_rq_keep),
         .rq_valid(dma_rq_valid), .rq_last(dma_rq_last), .rq_ready(rq_ready && permit_rq),
@@ -471,11 +540,11 @@ module pcie_queued_codec_transport #(
         .result_valid(packet_valid), .result_slot(packet_slot), .result_last(packet_last),
         .result_ready(packet_ready), .result_data(packet_data),
         .result_commit_valid, .result_commit_slot, .result_commit_ready, .result_commit_status,
-        .drain_open_valid(issue_tx && tx_request_ready),
-        .drain_open_slot(pending_slot), .drain_open_ready(drain_ready), .drain_open_bytes(pending_bytes),
+        .drain_open_valid(dma_drain_open_valid),
+        .drain_open_slot(dma_drain_open_slot), .drain_open_ready(drain_ready), .drain_open_bytes(dma_drain_open_bytes),
         .drain_tag(), .drain_pts(), .drain_valid, .drain_last,
-        .drain_ready(tx_beat_ready || (tx_fence_valid && tx_fence_status != 0)), .drain_data, .drain_keep,
-        .drain_done, .drain_done_slot, .drain_done_ready(tx_active && drain_done_slot == tx_slot), .drain_status,
+        .drain_ready(dma_drain_ready), .drain_data, .drain_keep,
+        .drain_done, .drain_done_slot, .drain_done_ready(dma_drain_done_ready), .drain_status,
         .arsize(), .arburst(), .awsize(), .awburst(),
         .arvalid(s_arvalid[1]), .arready(s_arready[1]), .araddr(s_araddr[1]), .arlen(s_arlen[1]),
         .rvalid(s_rvalid[1]), .rready(s_rready[1]), .awvalid(s_awvalid[1]), .awready(s_awready[1]),

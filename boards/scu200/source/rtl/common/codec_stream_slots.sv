@@ -90,10 +90,13 @@ module codec_stream_slots #(
     logic [31:0] beat_bytes;
     if (RESULT_WIDTH == 17) begin : pair_result
         assign beat_bytes = av1_data[16] ? 32'd2 : 32'd1;
+    end else if (RESULT_WIDTH == 68) begin : wide_result
+        assign beat_bytes = 32'(av1_data[67:64]);
     end else begin : byte_result
         assign beat_bytes = 32'd1;
     end
-    wire within_limit = bytes_written <= MAX_PACKET_BYTES - beat_bytes;
+    wire within_limit = beat_bytes != 0 && beat_bytes <= 8 &&
+                        bytes_written <= MAX_PACKET_BYTES - beat_bytes;
 
     assign association_idle = owned == 0 && source_state == SOURCE_IDLE && result_state == RESULT_IDLE;
     assign codec_ready = active && source_state == SOURCE_IDLE && !owned[tail] && !duplicate &&

@@ -20,6 +20,11 @@ set config [dict create \
     CONFIG.AXISTEN_IF_RC_STRADDLE true \
     CONFIG.axisten_if_enable_client_tag false \
     CONFIG.pf0_device_id D004]
+if {[info exists ::env(SCU200_PCIE_GEN)] && $::env(SCU200_PCIE_GEN) eq "3"} {
+    dict set config CONFIG.PL_LINK_CAP_MAX_LINK_SPEED 8.0_GT/s
+    dict set config CONFIG.axisten_if_width 256_bit
+    dict set config CONFIG.axisten_freq 125
+}
 set_property -dict $config $ip
 # Advanced mode exposes the additional LTSSM debug logic.
 set ltssm [dict create CONFIG.enable_ltssm_dbg false]

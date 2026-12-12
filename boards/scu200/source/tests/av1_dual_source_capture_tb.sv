@@ -20,7 +20,12 @@ module av1_dual_source_capture_tb;
     logic [31:0] write_word;
     int writes = 0;
 
-    av1_dual_source_capture dut (.*);
+    av1_dual_source_capture dut (
+        .frame_id(64'd0), .frame_capture_ticks(64'd0),
+        .prepared_slot(), .prepared_frame_id(), .picture_frame_id(), .picture_capture_ticks(),
+        .raw_release_valid(1'b0), .raw_release_slot(1'b0), .raw_release_good(1'b0),
+        .raw_release_frame_id(64'd0), .raw_release_ready(), .raw_lease_error(), .*
+    );
 
     always @(posedge clk)
         if (write_valid && write_ready) writes <= writes + 1;

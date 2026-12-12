@@ -14,7 +14,14 @@ module prores_av1_fixed_axi #(
     parameter bit REUSE_BASE_SIGN_RECORD = 0,
     parameter bit RETIME_WORD_DECODER = 0,
     parameter int FULL_TILE_ADDRESS_WIDTH = 16,
-    parameter int COEFF_BLOCK_SLOTS = 2
+    parameter int COEFF_BLOCK_SLOTS = 2,
+    parameter int QINDEX = 96,
+    parameter bit EXTERNAL_SOURCE = 0,
+    parameter bit PAIRED_CAPTURE = 0,
+    parameter bit PAIR_METADATA = 0,
+    parameter bit SEPARATE_RAW = 0,
+    parameter int RESULT_WIDTH = 8,
+    parameter bit RAW_REPLAY = 0
 ) (
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF M_AXI, ASSOCIATED_RESET reset" *)
@@ -30,8 +37,26 @@ module prores_av1_fixed_axi #(
     output logic in_ready,
     output logic byte_valid,
     input logic byte_ready,
-    output logic [7:0] byte_data,
+    output logic [RESULT_WIDTH-1:0] byte_data,
     output logic byte_last, keyframe, error,
+
+    // Planar words and frame status from a synchronous external video source.
+    input logic external_pixel_valid,
+    output logic external_pixel_ready,
+    input logic [1:0] external_pixel_plane,
+    input logic [10:0] external_pixel_x, external_pixel_y,
+    input logic [31:0] external_pixel_data,
+    output logic external_capture_open,
+    input logic external_source_valid, external_source_good, external_error,
+    input logic [63:0] external_frame_id, external_capture_ticks,
+    output logic external_source_ready,
+
+    output logic raw_desc_valid, raw_desc_slot,
+    input logic raw_desc_ready,
+    output logic [63:0] raw_desc_base, raw_desc_frame_id,
+    input logic raw_release_valid, raw_release_slot, raw_release_good,
+    input logic [63:0] raw_release_frame_id,
+    output logic raw_release_ready,
 
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARVALID" *)
     output logic arvalid,
@@ -97,9 +122,20 @@ module prores_av1_fixed_axi #(
     logic [63:0] read_address, write_address;
     logic [31:0] response_word, write_word;
     logic [127:0] response_source_pixels, response_reference_pixels;
+    logic codec_byte_valid, codec_byte_last, codec_byte_key, codec_byte_ready;
+    logic [7:0] codec_byte_data;
+    logic codec_result_ready, capture_result_valid, paired_read_idle, paired_error;
+    logic paired_owner, paired_arvalid, paired_rready;
+    logic [63:0] paired_araddr;
+    logic [7:0] paired_arlen;
+    logic memory_arvalid, memory_arready, memory_rready;
+    logic [63:0] memory_araddr;
+    logic [7:0] memory_arlen;
     logic result_valid, result_good;
     logic [63:0] source_base, reference_base, reconstruction_base;
     logic [63:0] prepared_source_base;
+    logic [63:0] picture_frame_id, picture_capture_ticks;
+    logic raw_lease_error;
     logic reference_valid;
     wire pipeline_reset = reset || soft_reset;
     logic codec_memory_drained, capture_memory_drained, frame_writes_idle;
@@ -117,17 +153,58 @@ module prores_av1_fixed_axi #(
     if (FULL_PICTURE && FULL_TILE_ADDRESS_WIDTH != 16 && FULL_TILE_ADDRESS_WIDTH != 17)
         initial $fatal(1, "full-picture AV1 tiles require a 16- or 17-bit buffer address");
 
-    // Both geometries use the same fixed Q index and factors as the
-    // simulation at Q=96, with 8-bit YUV and no plane quantizer deltas.
-    prores_av1_fixed_ingress #(.X(FULL_PICTURE ? 0 : 864), .Y(FULL_PICTURE ? 0 : 480),
-        .WIDTH(WIDTH), .HEIGHT(VISIBLE_HEIGHT), .CODED_HEIGHT(CODED_HEIGHT),
-        .RETIME_WORD_DECODER(RETIME_WORD_DECODER)) ingress (
-        .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready, .capture_open,
-        .pixel_valid(ingress_pixel_valid), .pixel_ready(ingress_pixel_ready),
-        .pixel_plane(ingress_pixel[55:54]), .pixel_x(ingress_pixel[53:43]),
-        .pixel_y(ingress_pixel[42:32]), .pixel_data(ingress_pixel[31:0]),
-        .source_valid(ingress_source_valid), .source_good(ingress_source_good), .source_ready(ingress_source_ready)
-    );
+    // The 8-bit AV1 dequantizer steps match libaom's quantizer tables.
+    // Keep the header, quantization, and reconstruction tied to one index.
+    if (QINDEX != 80 && QINDEX != 88 && QINDEX != 96)
+        initial $fatal(1, "Unsupported fixed AV1 quantizer index");
+    localparam int DEQUANT_DC = QINDEX == 80 ? 74 : QINDEX == 88 ? 80 : 87;
+    localparam int DEQUANT_AC = QINDEX == 80 ? 87 : QINDEX == 88 ? 95 : 104;
+    localparam int ROUND_DC = DEQUANT_DC / 2;
+    localparam int ROUND_AC = DEQUANT_AC / 2;
+    localparam int QUANT_DC = 65536 / DEQUANT_DC;
+    localparam int QUANT_AC = 65536 / DEQUANT_AC;
+    logic replay_error;
+    if (!RAW_REPLAY) assign replay_error = 0;
+    if (RAW_REPLAY && (EXTERNAL_SOURCE || !FULL_PICTURE || !DUAL_SOURCE))
+        initial $fatal(1, "I420 replay requires the full-picture dual-source encoder");
+    if (SEPARATE_RAW && (!EXTERNAL_SOURCE || !DUAL_SOURCE || PAIRED_CAPTURE || RESULT_WIDTH != 8))
+        initial $fatal(1, "Independent source DMA requires the full camera backend and byte AV1 output");
+    if (EXTERNAL_SOURCE) begin : external_ingress
+        initial if (!FULL_PICTURE || !DUAL_SOURCE)
+            $fatal(1, "External video requires the full-picture dual-source encoder");
+        assign in_ready = 0;
+        assign external_capture_open = capture_open && !pipeline_reset;
+        assign ingress_pixel_valid = external_pixel_valid;
+        assign external_pixel_ready = ingress_pixel_ready;
+        assign ingress_pixel = {external_pixel_plane, external_pixel_x,
+                                external_pixel_y, external_pixel_data};
+        assign ingress_source_valid = external_source_valid;
+        assign ingress_source_good = external_source_good;
+        assign external_source_ready = ingress_source_ready;
+    end else if (RAW_REPLAY) begin : replay_ingress
+        assign {external_capture_open, external_pixel_ready, external_source_ready} = '0;
+        av1_i420_replay_ingress #(.WIDTH(WIDTH), .CODED_HEIGHT(CODED_HEIGHT)) ingress (
+            .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready, .capture_open,
+            .pixel_valid(ingress_pixel_valid), .pixel_ready(ingress_pixel_ready),
+            .pixel_plane(ingress_pixel[55:54]), .pixel_x(ingress_pixel[53:43]),
+            .pixel_y(ingress_pixel[42:32]), .pixel_data(ingress_pixel[31:0]),
+            .source_valid(ingress_source_valid), .source_good(ingress_source_good),
+            .source_ready(ingress_source_ready), .error(replay_error)
+        );
+    end else begin : prores_ingress
+        assign external_capture_open = 0;
+        assign external_pixel_ready = 0;
+        assign external_source_ready = 0;
+        prores_av1_fixed_ingress #(.X(FULL_PICTURE ? 0 : 864), .Y(FULL_PICTURE ? 0 : 480),
+            .WIDTH(WIDTH), .HEIGHT(VISIBLE_HEIGHT), .CODED_HEIGHT(CODED_HEIGHT),
+            .RETIME_WORD_DECODER(RETIME_WORD_DECODER)) ingress (
+            .clk, .reset(pipeline_reset), .in_valid, .in_last, .in_data, .in_ready, .capture_open,
+            .pixel_valid(ingress_pixel_valid), .pixel_ready(ingress_pixel_ready),
+            .pixel_plane(ingress_pixel[55:54]), .pixel_x(ingress_pixel[53:43]),
+            .pixel_y(ingress_pixel[42:32]), .pixel_data(ingress_pixel[31:0]),
+            .source_valid(ingress_source_valid), .source_good(ingress_source_good), .source_ready(ingress_source_ready)
+        );
+    end
     prores_av1_source_buffer source_buffer (
         .clk, .reset(pipeline_reset), .in_valid(ingress_pixel_valid), .in_ready(ingress_pixel_ready),
         .in_word(ingress_pixel), .out_valid(pixel_valid), .out_ready(pixel_ready),
@@ -136,6 +213,7 @@ module prores_av1_fixed_axi #(
         .frame_out_valid(staged_source_valid), .frame_out_ready(staged_source_ready)
     );
     av1_fixed_picture_encoder #(.WIDTH(WIDTH), .HEIGHT(CODED_HEIGHT), .RENDER_HEIGHT(VISIBLE_HEIGHT),
+        .QINDEX(8'(QINDEX)),
         .TILE_SPLIT(FULL_PICTURE ? 1024 : 64), .Y_PITCH(FULL_PICTURE ? 2048 : 128),
         .C_PITCH(FULL_PICTURE ? 1024 : 64), .SLOT_STRIDE(FULL_PICTURE ? 4*1024*1024 : 16384),
         .TILE_ADDRESS_WIDTH(FULL_PICTURE ? FULL_TILE_ADDRESS_WIDTH : 13),
@@ -148,14 +226,16 @@ module prores_av1_fixed_axi #(
         .pixel_ready(store_pixel_ready), .pixel_plane, .pixel_x, .pixel_y,
         .pixel_data, .source_valid, .source_good, .source_ready,
         .capture_open(store_capture_open), .prepared_source_base,
-        .round_dc(15'd43), .round_ac(15'd52), .quant_dc(15'd753), .quant_ac(15'd630),
-        .dequant_dc(15'd87), .dequant_ac(15'd104),
+        .round_dc(15'(ROUND_DC)), .round_ac(15'(ROUND_AC)),
+        .quant_dc(15'(QUANT_DC)), .quant_ac(15'(QUANT_AC)),
+        .dequant_dc(15'(DEQUANT_DC)), .dequant_ac(15'(DEQUANT_AC)),
         .read_valid, .read_ready, .read_address, .response_valid, .response_error, .response_ready,
         .response_word, .response_source_pixels, .response_reference_pixels,
         .write_valid, .write_flush, .read_invalidate, .write_ready, .write_idle,
         .memory_error, .write_address, .write_word,
-        .byte_valid, .byte_last, .byte_keyframe(keyframe), .byte_ready, .byte_data,
-        .result_valid, .result_good, .result_ready(1'b1),
+        .byte_valid(codec_byte_valid), .byte_last(codec_byte_last), .byte_keyframe(codec_byte_key),
+        .byte_ready(codec_byte_ready), .byte_data(codec_byte_data),
+        .result_valid, .result_good, .result_ready(codec_result_ready),
         .source_base, .reference_base, .reconstruction_base, .reference_valid
     );
     if (WINDOW_MEMORY) begin : windowed
@@ -167,7 +247,9 @@ module prores_av1_fixed_axi #(
             .response_valid, .response_ready, .response_word, .response_error,
             .response_source_pixels, .response_reference_pixels,
             .frame_done(result_valid), .source_base, .reference_base, .reconstruction_base,
-            .reference_valid, .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rresp, .rlast,
+            .reference_valid, .arvalid(memory_arvalid), .arready(memory_arready),
+            .araddr(memory_araddr), .arlen(memory_arlen), .rvalid(rvalid && !paired_owner),
+            .rready(memory_rready), .rdata, .rresp, .rlast,
             .awvalid(lane_awvalid[1]), .awready(lane_awready[1]), .awaddr(lane_awaddr[1]), .awlen(lane_awlen[1]),
             .wvalid(lane_wvalid[1]), .wready(lane_wready[1]), .wdata(lane_wdata[1]),
             .wstrb(lane_wstrb[1]), .wlast(lane_wlast[1]),
@@ -181,7 +263,8 @@ module prores_av1_fixed_axi #(
             .write_ready, .write_idle, .write_error(memory_error), .write_address, .write_word,
             .read_valid, .read_invalidate, .read_ready, .read_address,
             .response_valid, .response_ready, .response_word, .response_error,
-            .arvalid, .arready, .araddr, .arlen, .rvalid, .rready, .rdata, .rresp, .rlast,
+            .arvalid(memory_arvalid), .arready(memory_arready), .araddr(memory_araddr),
+            .arlen(memory_arlen), .rvalid(rvalid && !paired_owner), .rready(memory_rready), .rdata, .rresp, .rlast,
             .awvalid(lane_awvalid[1]), .awready(lane_awready[1]), .awaddr(lane_awaddr[1]), .awlen(lane_awlen[1]),
             .wvalid(lane_wvalid[1]), .wready(lane_wready[1]), .wdata(lane_wdata[1]),
             .wstrb(lane_wstrb[1]), .wlast(lane_wlast[1]),
@@ -195,11 +278,24 @@ module prores_av1_fixed_axi #(
         logic capture_write_valid, capture_write_flush, capture_write_ready, capture_write_idle, capture_error;
         logic [63:0] capture_write_address;
         logic [31:0] capture_write_word;
-        av1_dual_source_capture capture (
+        logic prepared_valid, prepared_ready;
+        // Post the DMA lease in the same cycle as encoder admission.
+        // An invalid source goes through the existing codec error path.
+        assign raw_desc_valid = SEPARATE_RAW && prepared_valid && source_good && source_ready;
+        assign raw_desc_base = prepared_source_base;
+        assign source_valid = prepared_valid && (!SEPARATE_RAW || !source_good || raw_desc_ready);
+        assign prepared_ready = source_ready && (!SEPARATE_RAW || !source_good || raw_desc_ready);
+        av1_dual_source_capture #(.TRACK_RAW_LEASE(SEPARATE_RAW)) capture (
             .clk, .reset(pipeline_reset), .pixel_valid, .pixel_ready, .pixel_plane, .pixel_x, .pixel_y, .pixel_data,
             .frame_valid(staged_source_valid), .frame_good(ingress_source_good), .frame_ready(staged_source_ready),
-            .capture_open, .prepared_valid(source_valid), .prepared_ready(source_ready),
-            .prepared_good(source_good), .prepared_base(prepared_source_base), .result_valid, .result_good,
+            .frame_id(external_frame_id), .frame_capture_ticks(external_capture_ticks),
+            .picture_frame_id, .picture_capture_ticks,
+            .raw_release_valid, .raw_release_ready, .raw_release_slot,
+            .raw_release_good, .raw_release_frame_id, .raw_lease_error,
+            .capture_open, .prepared_valid, .prepared_ready,
+            .prepared_good(source_good), .prepared_base(prepared_source_base),
+            .prepared_slot(raw_desc_slot), .prepared_frame_id(raw_desc_frame_id),
+            .result_valid(capture_result_valid), .result_good,
             .write_valid(capture_write_valid), .write_flush(capture_write_flush),
             .write_address(capture_write_address), .write_word(capture_write_word),
             .write_ready(capture_write_ready), .write_idle(capture_write_idle), .memory_error(capture_error)
@@ -234,6 +330,10 @@ module prores_av1_fixed_axi #(
         assign capture_open = store_capture_open;
         assign pixel_ready = store_pixel_ready;
         assign prepared_source_base = 0;
+        assign picture_frame_id = 0;
+        assign picture_capture_ticks = 0;
+        assign {raw_desc_valid, raw_desc_slot, raw_desc_base, raw_desc_frame_id,
+                raw_release_ready, raw_lease_error} = '0;
         assign {awvalid, awaddr, awlen, wvalid, wdata, wstrb, wlast, bready} =
             {lane_awvalid[1],lane_awaddr[1],lane_awlen[1],lane_wvalid[1],lane_wdata[1],
              lane_wstrb[1],lane_wlast[1],lane_bready[1]};
@@ -241,14 +341,58 @@ module prores_av1_fixed_axi #(
         assign capture_memory_drained = 1;
         assign frame_writes_idle = 1;
     end
-    assign soft_reset_done = codec_memory_drained && capture_memory_drained && frame_writes_idle;
+    if (PAIRED_CAPTURE) begin : paired_output
+        initial if (!EXTERNAL_SOURCE || !FULL_PICTURE || !DUAL_SOURCE || !WINDOW_MEMORY)
+            $fatal(1, "Paired capture requires the full camera source and windowed encoder");
+        av1_paired_source_output #(.PAIR_METADATA(PAIR_METADATA), .RESULT_WIDTH(RESULT_WIDTH)) paired (
+            .clk, .reset, .abort(soft_reset),
+            .encoded_valid(codec_byte_valid), .encoded_last(codec_byte_last),
+            .encoded_key(codec_byte_key), .encoded_data(codec_byte_data), .encoded_ready(codec_byte_ready),
+            .picture_valid(result_valid), .picture_good(result_good), .picture_ready(codec_result_ready),
+            .picture_base(source_base), .picture_frame_id, .picture_capture_ticks, .capture_retire(capture_result_valid),
+            .byte_valid, .byte_last, .byte_key(keyframe), .byte_data, .byte_ready,
+            .read_owner(paired_owner), .read_idle(paired_read_idle), .error(paired_error),
+            .arvalid(paired_arvalid), .araddr(paired_araddr), .arlen(paired_arlen), .arready,
+            .rvalid, .rlast, .rdata, .rresp, .rready(paired_rready)
+        );
+    end else if (SEPARATE_RAW) begin : overlapped_output
+        av1_overlap_footer #(.WIDTH(WIDTH), .HEIGHT(CODED_HEIGHT), .VISIBLE_HEIGHT(VISIBLE_HEIGHT)) footer (
+            .clk, .reset(pipeline_reset), .encoded_valid(codec_byte_valid),
+            .encoded_ready(codec_byte_ready), .encoded_data(codec_byte_data),
+            .encoded_last(codec_byte_last), .encoded_key(codec_byte_key),
+            .picture_valid(result_valid), .picture_ready(codec_result_ready), .picture_good(result_good),
+            .picture_frame_id, .picture_capture_ticks, .byte_valid, .byte_ready,
+            .byte_data, .byte_last, .byte_key(keyframe), .error(paired_error)
+        );
+        assign capture_result_valid = result_valid && codec_result_ready;
+        assign {paired_owner, paired_arvalid, paired_araddr, paired_arlen, paired_rready} = '0;
+        assign paired_read_idle = 1;
+    end else begin : direct_output
+        assign {byte_valid, byte_last, keyframe} =
+               {codec_byte_valid, codec_byte_last, codec_byte_key};
+        if (RESULT_WIDTH == 68) assign byte_data = {4'd1, 56'd0, codec_byte_data};
+        else assign byte_data = codec_byte_data;
+        assign codec_byte_ready = byte_ready;
+        assign codec_result_ready = 1;
+        assign capture_result_valid = result_valid;
+        assign {paired_owner, paired_error, paired_arvalid, paired_araddr, paired_arlen, paired_rready} = '0;
+        assign paired_read_idle = 1;
+    end
+    assign arvalid = paired_owner ? paired_arvalid : memory_arvalid;
+    assign araddr = paired_owner ? paired_araddr : memory_araddr;
+    assign arlen = paired_owner ? paired_arlen : memory_arlen;
+    assign memory_arready = arready && !paired_owner;
+    assign rready = paired_owner ? paired_rready : memory_rready;
+    assign soft_reset_done = codec_memory_drained && capture_memory_drained && frame_writes_idle && paired_read_idle;
     assign arsize = 3'd5;
     assign awsize = 3'd5;
     assign arburst = 2'b01;
     assign awburst = 2'b01;
     always_ff @(posedge clk) begin
         if (pipeline_reset) error <= 0;
-        else if (result_valid && !result_good) error <= 1;
+        else if ((result_valid && !result_good) || (EXTERNAL_SOURCE && external_error) ||
+                 paired_error || replay_error || raw_lease_error)
+            error <= 1;
     end
 endmodule
 

@@ -116,7 +116,15 @@ module compressed_result_slots #(
     wire packing_valid = active && writing && !writing_tail && result_valid && result_slot == writer;
     wire packing_ready = active && writing && beat_ready[writer];
 
-    if (RESULT_WIDTH == 17) begin : pair_result
+    if (RESULT_WIDTH == 68) begin : wide_result
+        codec_result_pack packer (
+            .clk, .reset(reset || quiesce),
+            .in_valid(packing_valid), .in_ready(packed_ready),
+            .in_data(result_data), .in_last(result_last),
+            .out_valid(word_valid), .out_ready(packing_ready),
+            .out_data(word_data), .out_keep(word_keep), .out_last(word_last)
+        );
+    end else if (RESULT_WIDTH == 17) begin : pair_result
         result_pair_packet packer (
             .clk, .reset(reset || quiesce),
             .pair_valid(packing_valid), .pair_ready(packed_ready),
@@ -204,4 +212,74 @@ module compressed_result_slots #(
     end
 
     axi_video_dual memory_mux (.clk, .rst(reset), .*);
+endmodule
+
+
+// Coalesce variable-width codec transfers into 32-byte DDR words.
+module codec_result_pack (
+    input logic clk, reset,
+    input logic in_valid,
+    output logic in_ready,
+    input logic [67:0] in_data,
+    input logic in_last,
+    output logic out_valid,
+    input logic out_ready,
+    output logic [255:0] out_data,
+    output logic [31:0] out_keep,
+    output logic out_last
+);
+    logic [4:0] occupied;
+    logic [255:0] partial_word;
+    logic tail_pending;
+    wire [3:0] count = in_data[67:64];
+    wire [5:0] total = {1'b0, occupied} + {2'b0, count};
+    wire writable = !out_valid || out_ready;
+    wire [63:0] byte_mask = 64'hffff_ffff_ffff_ffff >> ((4'd8 - count) * 8);
+    wire [319:0] merged = {64'b0, partial_word} |
+                           (320'(in_data[63:0] & byte_mask) << {occupied, 3'b0});
+    assign in_ready = !reset && writable && !tail_pending;
+
+    function automatic logic [31:0] keep_mask(input logic [5:0] size);
+        return 32'hffff_ffff >> (6'd32 - size);
+    endfunction
+
+    always_ff @(posedge clk) begin
+        if (reset) begin
+            occupied <= 0;
+            partial_word <= 0;
+            tail_pending <= 0;
+            out_valid <= 0;
+        end else if (writable) begin
+            out_valid <= 0;
+            if (tail_pending) begin
+                out_valid <= 1;
+                out_data <= partial_word;
+                out_keep <= keep_mask({1'b0, occupied});
+                out_last <= 1;
+                occupied <= 0;
+                partial_word <= 0;
+                tail_pending <= 0;
+            end else if (in_valid && in_ready) begin
+                if (total >= 32) begin
+                    out_valid <= 1;
+                    out_data <= merged[255:0];
+                    out_keep <= '1;
+                    out_last <= in_last && total == 32;
+                    occupied <= total[4:0];
+                    partial_word <= {192'b0, merged[319:256]};
+                    tail_pending <= in_last && total > 32;
+                end else if (in_last) begin
+                    out_valid <= 1;
+                    out_data <= merged[255:0];
+                    out_keep <= keep_mask(total);
+                    out_last <= 1;
+                    occupied <= 0;
+                    partial_word <= 0;
+                end else begin
+                    occupied <= total[4:0];
+                    partial_word <= merged[255:0];
+                end
+            end
+        end
+    end
 endmodule

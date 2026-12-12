@@ -57,7 +57,7 @@ module av1_fixed_picture_encoder #(
         GET_EDGES, SUM_EDGES, ROUND_DC, START_PLANE, PROCESS_PLANE, RETURN_BLOCK, FINISH_TILES,
         WAIT_TILES, BEGIN_PACKET, OUTPUT_PREFIX, OUTPUT_PACKET, COMMIT, RETIRE, INTER_PLANES } state_t;
     state_t state;
-    logic key, bad_block, good_packet, tile_block_finished;
+    logic key, bad_block, good_packet, tile_block_finished, tile_abort;
     logic [1:0] plane;
     logic [7:0] dc_pixel;
     logic [9:0] north_groups[4], west_groups[4];
@@ -118,7 +118,7 @@ module av1_fixed_picture_encoder #(
     wire store_rejected = result_valid && !result_good;
     wire abort_block = block_return && (bad_block || (|tile_error));
     wire abort_dispatch = PARALLEL_TILES && state == START_BLOCK && (|tile_error);
-    wire tile_reset = reset || store_rejected || abort_block || abort_dispatch;
+    wire tile_reset = reset || tile_abort;
     wire can_finish_tiles = (&tile_finish_ready) && (&tile_queue_empty);
 
     logic headers_valid, packet_ready, packet_reject, header_ready;
@@ -333,6 +333,13 @@ module av1_fixed_picture_encoder #(
         .tile_address, .tile_data, .byte_valid(packet_valid), .byte_last(packet_last),
         .byte_data(packet_data), .byte_ready(byte_ready && state == OUTPUT_PACKET), .reject(packet_reject)
     );
+
+    // Tile handshakes contribute to the abort decision. Sample it before
+    // it can reset the syntax and token logic that drives those handshakes.
+    always_ff @(posedge clk) begin
+        if (reset) tile_abort <= 0;
+        else tile_abort <= store_rejected || abort_block || abort_dispatch;
+    end
 
     always_ff @(posedge clk) begin
         if (reset) begin

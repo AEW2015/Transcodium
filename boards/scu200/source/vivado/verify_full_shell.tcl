@@ -8,7 +8,32 @@ set core [get_cells -quiet -hier -filter {REF_NAME == PCIE4CEE4}]
 if {[llength $core] != 1} {error "Expected one PCIe hard endpoint"}
 set decoder [expr {$profile eq "prores" ? "prores_packet_decode_split" : "hevc_natural_decoder"}]
 set codec_count [expr {$variant in {prores-stripe-dual prores-stripe-dual-dma prores-stripe-dual-striped prores-stripe-four} ? 2 : 1}]
-if {$replay} {
+if {$camera_av1} {
+    foreach {port pin} {
+        mipi_clk_p Y27 mipi_clk_n Y28 mipi_data_p[0] U26 mipi_data_n[0] T26
+        mipi_data_p[1] Y29 mipi_data_n[1] Y30 sys_diff_clock_clk_p V28 sys_diff_clock_clk_n U28
+        camera_power AJ28 camera_sda AM29 camera_scl AM28 camera_aux AK28
+    } {
+        if {[get_property PACKAGE_PIN [get_ports $port]] ne $pin} {
+            error "Unexpected SCU200 camera pin $port (expected $pin)"
+        }
+    }
+    foreach {clock_name mhz} [list dphy_ref200 200 clk_out2_microblaze_v_preset_clk_wiz_1_0 $codec_mhz user_clk $pcie_mhz] {
+        set camera_clock [get_clocks -quiet $clock_name]
+        if {[llength $camera_clock] != 1 || abs([get_property PERIOD $camera_clock] - 1000.0 / $mhz) > 0.002} {
+            error "Unexpected camera clock $clock_name"
+        }
+    }
+    foreach ref {imx477_video imx477_av1_frontend imx477_av1_source av1_fixed_picture_encoder} {
+        if {[llength [get_cells -quiet -hier -filter "REF_NAME == $ref || ORIG_REF_NAME == $ref"]] != 1} {
+            error "Expected one routed camera instance of $ref"
+        }
+    }
+} elseif {[info exists raw_replay] && $raw_replay} {
+    if {[llength [get_cells -quiet -hier -filter {REF_NAME == av1_i420_replay_ingress || ORIG_REF_NAME == av1_i420_replay_ingress}]] != 1} {
+        error "Missing routed I420 replay ingress"
+    }
+} elseif {$replay} {
     if {[llength [get_cells -quiet -hier -filter {REF_NAME == av1_backend_replay || ORIG_REF_NAME == av1_backend_replay}]] != 1} {
         error "Missing routed AV1 replay endpoint"
     }
@@ -118,5 +143,8 @@ set setup [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
 set hold [get_property SLACK [get_timing_paths -delay_type min -max_paths 1]]
 puts "PLATFORM_SHELL_TIMING setup=$setup hold=$hold"
 if {$setup < 0 || $hold < 0} {error "Physical shell timing failed"}
+if {$camera_av1} {
+    write_debug_probes -force $outputs/codec_shell.ltx
+}
 file copy -force $physical_pdi $outputs/codec_shell.pdi
 puts PLATFORM_CODEC_SHELL_BUILD_PASS
