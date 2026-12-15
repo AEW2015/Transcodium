@@ -1,0 +1,164 @@
+"""Fixed 16x16 AV2 subset. Independent block model and tile syntax oracle."""
+from pathlib import Path
+import sys
+
+import av2_range
+from dc import level, residual
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] /
+                       "boards/scu200/source/camera/imx477/host"))
+from av2_packet import packet
+
+# AV2 v1.0.0 §9 initial Q15 probabilities, coefficient quantizer context 0.
+# For the H,V,H,V recursion the context is determined by the two edges.
+SPLIT = (
+    ((20492, 19330), (8099, 26218), (6963, 15921), (1529, 24318)),
+    ((20492, 15278), (8099, 21921), (6963, 10137), (1529, 14621)),
+    ((21934, 13854), (11984, 18380), (10440, 10750), (3474, 17505)),
+    ((21934, 10594), (21934, 10594), (10440, 7000), (10440, 7000)),
+)
+EOB = ((321, 2376, 5427, 7836, 12726, 18552, 21084),
+       (1954, 2587, 3867, 5133, 7560, 10574, 14742),
+       (13125, 16136, 21482, 26341, 29681, 31034))
+BASE = ((9881, 28329, 30354, 31217), (28950, 31443, 32009, 32257))
+U_ZERO = ((5170, 12844, 22336), (5152, 15362, 24814))
+V_ZERO = ((1439, 6191, 14610), (7648, 16148, 24565))
+FRAME = 1920 * 1088 * 3 // 2
+
+
+def positions():
+    for sy in range(0, 68, 4):
+        for sx in range(0, 120, 4):
+            for i in range(16):
+                yield sx + (i & 1) + ((i >> 1) & 2), sy + ((i >> 1) & 1) + ((i >> 2) & 2), i
+
+
+def high_range(value):
+    # §8, first nonzero level, Rice m=1 with cMax=5 and order-2 escape.
+    if value < 10:
+        bits = '0' * (value // 2) + '1' + str(value & 1)
+    else:
+        code = f'{value - 10 + 4:b}'
+        bits = '0' * (5 + len(code) - 3) + code
+    for bit in bits:
+        yield int(bit), None
+
+
+def symbols(levels, key):
+    zero = (0, 0, 0)
+    left = [zero] * 4
+    above = [zero] * 120
+    for x, y, i in positions():
+        a = above[x] if y else zero
+        b = left[y % 4] if x else zero
+        block = levels[y * 120 + x]
+        above[x] = left[y % 4] = block
+        edges = (x > 0) + 2 * (y > 0)
+        for depth, table in enumerate(SPLIT):
+            if i % (16 >> depth) == 0:
+                split, vertical = table[edges]
+                yield 1, (split,)
+                yield depth % 2, (vertical,)
+        yield 0, (24961,)
+        if key:
+            yield 0, (28863, 31022, 31724)
+            yield 0, (15175, 20075, 21728, 24098, 26405, 27655, 28860)
+            yield 0, (9363, 20957, 22865, 24753, 26411, 27983, 30428)
+        else:
+            yield 1, (1522,)
+            # At an edge AV2 takes both probes on the same adjacent block.
+            ctx = int(not any(a)) + int(not any(b)) if x and y else (
+                2 * int(not any(a if y else b)) if x or y else 0)
+            skip = int(not any(block))
+            yield skip, ((25865, 14316, 4598)[ctx],)
+            m = (x > 0) + (y > 0)
+            yield 0, ((10043, 11100), (21561, 21758), (25411, 25714))[m]
+            yield 0, ((15721, 21115, 19567)[m],)
+            if skip:
+                continue
+        for p, signed in enumerate(block):
+            ctx = (a[p] != 0) + (b[p] != 0)
+            prob = ((18946 if key else 31891), U_ZERO[not key][ctx],
+                    V_ZERO[block[1] != 0][ctx])[p]
+            yield int(signed == 0), (prob,)
+            if not signed:
+                continue
+            n = abs(signed)
+            yield 0, EOB[2 if p else int(not key)]
+            if not p and not key:
+                yield 1, (16384,)
+            yield min(n, 5) - 1, BASE[p != 0]
+            if not p and n >= 5:
+                yield min(n - 5, 3), (7943, 14193, 20775)
+            vote = sum((v > 0) - (v < 0) for v in (a[p], b[p]))
+            yield int(signed < 0), None if p else (
+                13632 if vote < 0 else 19041 if vote > 0 else 15831,)
+            threshold = 5 if p else 8
+            if n >= threshold:
+                yield from high_range(n - threshold)
+
+
+def means(raw):
+    if len(raw) != FRAME:
+        raise ValueError("expected padded 1920x1088 I420")
+    off = 0
+    planes = []
+    for side in (16, 8, 8):
+        w = 120 * side
+        area = side * side
+        plane = []
+        for y in range(68):
+            for x in range(120):
+                pos = off + (y * w + x) * side
+                s = sum(sum(raw[j:j+side]) for j in range(pos, pos + w*side, w))
+                plane.append((s + area // 2) // area)
+        planes.append(plane)
+        off += w * 68 * side
+    return list(zip(*planes))
+
+
+def expand(recon, crop=True):
+    out = bytearray()
+    for p, side in enumerate((16, 8, 8)):
+        for y in range(68):
+            row = b''.join(bytes([v[p]]) * side for v in recon[y*120:(y+1)*120])
+            out.extend(row * (side // 2 if crop and y == 67 else side))
+    return bytes(out)
+
+
+class Encoder:
+    def __init__(self, deadzone=2):
+        self.index = 0
+        self.deadzone = deadzone
+        self.anchor = None
+
+    def encode(self, raw):
+        index = self.index
+        source = means(raw)
+        recon, levels = [None] * 8160, [None] * 8160
+        changes = 0
+        for x, y, _ in positions():
+            j = y * 120 + x
+            if index:
+                pred = self.anchor[j]
+            elif x and y:
+                pred = tuple((a+b+1)//2 for a, b in zip(recon[j-120], recon[j-1]))
+            else:
+                pred = recon[j-1] if x else recon[j-120] if y else (128,)*3
+            diffs = [s-p for s, p in zip(source[j], pred)]
+            changes += abs(diffs[0]) >= 6
+            levels[j] = tuple(0 if index and abs(d) <= self.deadzone else level(d, p != 0)
+                              for p,d in enumerate(diffs))
+            recon[j] = tuple(v + residual(l, p != 0)
+                             for p,(v,l) in enumerate(zip(pred,levels[j])))
+        tile = av2_range.encode(symbols(levels, index == 0))
+        self.index += 1
+        if not index:
+            self.anchor = recon
+            self.stable = True
+            self.cost = len(tile)
+        else:
+            self.stable &= changes <= 408 and 20 * len(tile) <= 11 * self.cost
+            if len(tile) >= 32768 or self.index >= (120 if self.stable else 30):
+                self.index = 0
+        return index, tile, packet(tile, index), expand(recon)

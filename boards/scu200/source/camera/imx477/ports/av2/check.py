@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Verify the staged AV2 design, actual Vivado route and optional paired source hashes."""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from budget import digest, parse_hierarchy, route_stats
+
+PART = {'su45': 'xcsu45p-sbvd529-2-i', 'scu200': 'xcsu200p-sbva1024-2-e'}
+TOP = {'su45': 'su45_camera_top', 'scu200': 'xilinx_pcie4_uscale_ep'}
+CAPACITY = dict(lut=24000, ff=48000, bram36=72, dsp=96, uram=0)
+COMMON = ('/encoder', '/encoder/worker', '/encoder/strips', '/encoder/syntax')
+
+
+def inputs(stage):
+    subprocess.run(['sha256sum', '--quiet', '-c', 'source.sha256'], check=True, cwd=stage)
+    target = (stage/'target.txt').read_text().strip()
+    if target not in PART:
+        raise ValueError(f'Unknown target {target}')
+    files = [*sorted((stage/'rtl').glob('*.sv')), *sorted((stage/'camera/rtl').glob('*'))]
+    if not {'av2_stream.sv', 'av2_predict.sv', 'av2_range.sv', 'av2_syntax.sv',
+            'av2_means.sv'} <= {p.name for p in files}:
+        raise ValueError('Incomplete AV2 sources')
+    if 'av2_stream encoder (' not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
+        raise ValueError('Unexpected standalone encoder')
+    if target == 'scu200':
+        for file, tag in (('stream_platform.sv', "32'h376d6163"),
+                          ('pcie_queued_codec_transport.sv', "32'h376d6163"),
+                          ('stream_pair.sv', "32'h37525043")):
+            if tag not in (stage/'platform'/file).read_text():
+                raise ValueError(f'Expected cam7 in {file}')
+    elif (stage/'platform').exists():
+        raise ValueError('Unexpected diagnostic platform')
+    return target, {str(path.relative_to(stage)): digest(path) for path in files}
+
+
+def routed(stage, target):
+    paired = target == 'scu200'
+    folder = stage/'work/vivado-prores.stream/codec' if paired else stage
+    image = 'codec_shell' if paired else 'su45_camera'
+    top, state, rows = parse_hierarchy(folder/'hierarchy.rpt', device=PART[target])
+    if top != TOP[target] or state not in ('Routed', 'Physopt postRoute'):
+        raise ValueError(f'Unexpected implementation {top} {state}')
+    required = (('/scu200_pcie_i', '/user_application', '/codec_cdc',
+                 '/imx477_live', '/pair/encoder') if paired else
+                ('/camera/video/receiver', '/camera/ingress'))
+    for suffix in (*required, *COMMON):
+        if not any(name.endswith(suffix) and used['lut'] for name, used in rows.items()):
+            raise ValueError(f'Missing or empty hierarchy {suffix}')
+    forbidden = r'lpddr|hyperram' if paired else r'lpddr|hyperram|pcie|/pair$'
+    if any(re.search(forbidden, k, re.I) for k in rows):
+        raise ValueError(f'Unexpected interface in {top}')
+    route = route_stats(folder)
+    if not route['passed']:
+        raise ValueError(route)
+    timing = (folder/'timing.rpt').read_text()
+    for item in ('no_clock', 'unconstrained_internal_endpoints'):
+        if f'checking {item} (0)' not in timing:
+            raise ValueError(f'Review {item} in final timing')
+    for name in ('cdc', 'methodology', 'drc'):
+        if re.search(r'(?im)^(?:\|[^|]*\|\s*|CDC-\d+\s+)(?:Critical(?: Warning)?|Error)\b', (folder/f'{name}.rpt').read_text()):
+            raise ValueError(f'Review {name} report')
+    for name in (('bus_skew',) if paired else ('bus_skew', 'outputs_min', 'outputs_max')):
+        report = (folder/f'{name}.rpt').read_text()
+        if 'VIOLATED' in report or 'Slack (MET)' not in report:
+            raise ValueError(f'Review {name} timing')
+    clocks = re.search(r'^AV2_CODEC_CLOCK (.+)$', (folder/'route-launcher.log').read_text(), re.M)
+    expected_clock = 'clk0_unbuf' if paired else 'codec_unbuffered'
+    if not clocks or expected_clock not in clocks[1].split():
+        raise ValueError('Missing 187.5 MHz clock check')
+    version = (stage/'version.log').read_text()
+    release = re.search(r'[Vv]ivado v2026\.2[^\n]*', version)
+    if not release:
+        raise ValueError('Expected Vivado 2026.2')
+    paths = [stage/'source.sha256', stage/'version.log',
+             folder/f'{image}.pdi', folder/f'{image}.ltx', folder/'route-launcher.log']
+    paths.extend(folder/f'{name}.rpt' for name in (
+        'hierarchy', 'timing', 'route_status', 'cdc', 'methodology', 'io', 'clocks',
+        'bus_skew', 'drc'))
+    if not paired:
+        paths.extend(folder/f'outputs_{k}.rpt' for k in ('min', 'max'))
+    if not all(path.stat().st_size for path in paths):
+        raise ValueError('Missing report or image')
+    hashes = {str(path.relative_to(stage)): digest(path) for path in paths}
+    used = rows[top]
+    modules = {k: v for k, v in rows.items() if '/encoder/' in k or
+               k.endswith((*COMMON, *required, '/camera', '/pair'))}
+    result = dict(device=PART[target], top=top, state=state, route=route, used=used,
+                  modules=modules, sha256=hashes, vivado=release[0], codec_mhz=187.5)
+    if not paired:
+        margin = {k: v-used[k] for k, v in CAPACITY.items()}
+        if min(margin.values()) < 0:
+            raise ValueError(f'Exceeded SU45P capacity {margin}')
+        result.update(capacity=CAPACITY, margin=margin,
+                      percent={k: round(100*used[k]/v, 2) for k, v in CAPACITY.items() if v})
+    (stage/'resources.json').write_text(json.dumps(result, indent=2)+'\n')
+    checksums = {**hashes, 'resources.json': digest(stage/'resources.json')}
+    (stage/'image.sha256').write_text(''.join(f'{h}  {name}\n' for name, h in checksums.items()))
+    print(PART[target], route, used)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('stage', type=Path)
+    parser.add_argument('--paired', type=Path, help='SCU200 stage for comparison against SU45P')
+    parser.add_argument('--sources-only', action='store_true', help='skip route checks')
+    args = parser.parse_args()
+    target, shared = inputs(args.stage)
+    if args.paired:
+        other, candidate = inputs(args.paired)
+        if target != 'su45' or other != 'scu200' or shared != candidate:
+            raise ValueError('Expected paired SU45P/SCU200 stages with identical encoder and camera')
+        (args.stage/'shared.json').write_text(json.dumps(shared, indent=2)+'\n')
+        print(f'AV2_SHARED_PASS files={len(shared)}')
+    if not args.sources_only:
+        routed(args.stage, target)
+        if args.paired:
+            routed(args.paired, other)

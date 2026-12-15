@@ -1,0 +1,118 @@
+{
+  "device": "xcsu45p-sbvd529-2-i",
+  "top": "su45_camera_top",
+  "state": "Routed",
+  "route": {
+    "setup_ns": 1.294,
+    "hold_ns": 0.015,
+    "routing_errors": 0,
+    "routed": true,
+    "timing_met": true,
+    "passed": true
+  },
+  "used": {
+    "lut": 4999,
+    "ff": 4826,
+    "bram36": 12.5,
+    "uram": 0,
+    "dsp": 5
+  },
+  "modules": {
+    "su45_camera_top/stream/camera": {
+      "lut": 3300,
+      "ff": 3349,
+      "bram36": 5.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/camera/video/receiver": {
+      "lut": 1599,
+      "ff": 2293,
+      "bram36": 2.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/camera/ingress": {
+      "lut": 484,
+      "ff": 215,
+      "bram36": 1.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/encoder": {
+      "lut": 1266,
+      "ff": 717,
+      "bram36": 7.5,
+      "uram": 0,
+      "dsp": 5
+    },
+    "su45_camera_top/stream/encoder/strips": {
+      "lut": 154,
+      "ff": 153,
+      "bram36": 2.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/encoder/syntax": {
+      "lut": 812,
+      "ff": 275,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "su45_camera_top/stream/encoder/syntax/coder": {
+      "lut": 470,
+      "ff": 152,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "su45_camera_top/stream/encoder/worker": {
+      "lut": 218,
+      "ff": 214,
+      "bram36": 5.5,
+      "uram": 0,
+      "dsp": 3
+    }
+  },
+  "sha256": {
+    "source.sha256": "eeb94fa08aed812b76a38408e544bd5d12c543ae0c33e332f33dc69e3d247764",
+    "version.log": "40bf7c22f792b4c7b86e7e3b085a3cf394787c52ddad832acf1d38bbb090604b",
+    "su45_camera.pdi": "f7738c08e57b446ad52b6fbaa872cbb5a92decec123d29975417f83264638f96",
+    "su45_camera.ltx": "43a303151ee49099805f8ad36aa19dc0ae20c41d5d0058c0a36ad0115d379a74",
+    "route-launcher.log": "874f278c4bd7bed1a8eebc14361c7b6513bddce9540186ad4499e4daa4107f42",
+    "hierarchy.rpt": "cfe9b8ceb4e98bfa3aad6f72efa9221e47cccb5c9d489efd3ff3c0819fd57732",
+    "timing.rpt": "23bb871726950f860bc60fab03ed47d9bd9bbc9753aaabe6aa843d1794f48db3",
+    "route_status.rpt": "e57c7d03497aad4528ca16a380fb063fdceb3b9cc00532417d41471e389a0335",
+    "cdc.rpt": "21b3eeda5a9917289314f89efc8b036eb4456243f6069713d3caabf4f6f7ef79",
+    "methodology.rpt": "7e570f2bffcd0f3c73f0be5cb448bdf9915072f241e04232355da4d885098d2e",
+    "io.rpt": "86b46016e6a69bcf6398e3ad20b951cff1308175709a18ef6717725919c3847a",
+    "clocks.rpt": "ca4b5505f945bb342aca5b9cec5ae31500247148b4f7faccd043955a6483ccd5",
+    "bus_skew.rpt": "ecd133c5c9d2398936622d61a7a1e619c8bad7be00156a248a9ce23b7ac6141e",
+    "drc.rpt": "3d4bce6c0e3da3ebc555171fc1bd91baff0d540f694de6ac493f6e94beb08922",
+    "outputs_min.rpt": "45c8c7f61c537f226778f5e7642e603858004e91656cbc2e6b70b80f5deccc5a",
+    "outputs_max.rpt": "fe7bed6dce7b0d5c50f419d643a7dcb81a1e0ad048db4a7b48961b3e8da5c356"
+  },
+  "vivado": "vivado v2026.2 (64-bit)",
+  "codec_mhz": 187.5,
+  "capacity": {
+    "lut": 24000,
+    "ff": 48000,
+    "bram36": 72,
+    "dsp": 96,
+    "uram": 0
+  },
+  "margin": {
+    "lut": 19001,
+    "ff": 43174,
+    "bram36": 59.5,
+    "dsp": 91,
+    "uram": 0
+  },
+  "percent": {
+    "lut": 20.83,
+    "ff": 10.05,
+    "bram36": 17.36,
+    "dsp": 5.21
+  }
+}

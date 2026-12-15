@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Assemble the common AV2 RTL with standalone pins or the cam7 diagnostic."""
+import argparse
+from pathlib import Path
+from runpy import run_path
+import shutil
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+CAMERA = HERE.parents[1]
+SOURCE = CAMERA.parents[1]
+RTL = SOURCE.parents[2] / 'codecs/av2/rtl'
+SU45 = HERE.parent / 'su45'
+PAIRED = SU45 / 'paired'
+STREAM = HERE.parent / 'su65/stream/camera'
+
+
+def replace_once(path, old, new):
+    data = path.read_text()
+    if data.count(old) != 1:
+        raise ValueError(f'Expected exactly one {old!r} in {path}')
+    path.write_text(data.replace(old, new))
+
+
+def copy(src, dst, *names):
+    for name in names:
+        target = dst / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src / name, target)
+
+
+def diagnostic(out):
+    platform = out / 'platform'
+    platform.mkdir()
+    # Reuse the established two-slot requester, posted-write fence and CDC.
+    # prepare.transport() is independent of the old Q80 asset flow.
+    transport = run_path(str(PAIRED / 'prepare.py'))['transport']
+    with TemporaryDirectory(dir=out) as scratch:
+        transport(Path(scratch), platform)
+    mover = platform / 'pcie_queued_codec_transport.sv'
+    replace_once(mover, "32'h366d6163", "32'h376d6163")
+    command = mover.read_text()
+    if 'CAM6_REQUEST' not in command:
+        raise ValueError('Missing command constant')
+    mover.write_text(command.replace('CAM6_REQUEST', 'CAM7_REQUEST'))
+    copy(SOURCE/'vivado', platform, 'codec_clock_bridge.xdc')
+    copy(SOURCE/'rtl/common', platform, 'queued_codec_bar.sv', 'queued_codec_cq_cc.sv')
+    copy(PAIRED, platform, 'stream_platform.sv', 'stream_clocks.sv', 'pcie.xdc',
+         'imx477_av1_frontend.sv')
+    replace_once(platform/'stream_platform.sv', "32'h366d6163", "32'h376d6163")
+    copy(HERE, platform, 'stream_pair.sv')
+    copy(CAMERA/'rtl', platform, 'imx477_av1_request.sv')
+    replace_once(platform/'imx477_av1_request.sv', 'FIFO_WRITE_DEPTH(4096)',
+                 'FIFO_WRITE_DEPTH(1024)')
+    copy(STREAM, out/'camera', 'add_stream.tcl')
+    copy(CAMERA, out/'camera', 'camera-io.xdc')
+    copy(PAIRED, out/'camera', 'camera-ip.tcl')
+    copy(PAIRED, out, 'ip.tcl', 'route.tcl')
+
+
+def stage(target, out):
+    out.mkdir(parents=True, exist_ok=True)
+    if any(out.iterdir()):
+        raise ValueError('Expected a new or empty stage directory')
+    sources = sorted(p.name for p in RTL.glob('*.sv'))
+    if not {'av2_stream.sv', 'av2_range.sv', 'av2_means.sv', 'av2_predict.sv',
+            'av2_syntax.sv'} <= set(sources):
+        raise ValueError(f'Incomplete encoder source list {sources}')
+    copy(RTL, out/'rtl', *sources)
+    copy(CAMERA/'host', out/'host', 'av2_packet.py')
+    cam = out/'camera/rtl'
+    copy(CAMERA/'rtl', cam, 'imx477_av1_source.sv', 'imx477_compact_demosaic.sv')
+    copy(STREAM, cam, 'imx477_stream_camera.sv')
+    copy(SU45/'camera/rtl', cam, 'imx477_video.v', 'imx477_pattern.sv',
+         'rgb_yuyv.sv', 'imx477_stream_ingress.sv', 'imx477_av1_stream.sv')
+    replace_once(cam/'imx477_av1_stream.sv', 'su65_av1_stream encoder (', 'av2_stream encoder (')
+    if target == 'scu200':
+        diagnostic(out)
+    elif target == 'su45':
+        copy(SU45, out, 'camera/add_stream.tcl', 'camera/camera-ip.tcl',
+             'camera.xdc', 'camera_top.sv', 'ip.tcl', 'route.tcl')
+    else:
+        raise ValueError(target)
+    (out/'target.txt').write_text(target+'\n')
+    # Compile the same scripts as AV1. Also check the generated 187.5 MHz
+    # clock in the implemented design rather than trusting an RTL parameter.
+    replace_once(out/'route.tcl', 'open_run impl_1\n', '''open_run impl_1
+set av2_clocks [get_clocks -quiet -filter {PERIOD >= 5.332 && PERIOD <= 5.335}]
+if {![llength $av2_clocks]} {error "Missing AV2 187.5 MHz clock"}
+puts "AV2_CODEC_CLOCK $av2_clocks"
+''')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('target', choices=['su45', 'scu200'])
+    parser.add_argument('out', type=Path)
+    args = parser.parse_args()
+    stage(args.target, args.out.resolve())

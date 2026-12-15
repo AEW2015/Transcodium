@@ -1,0 +1,110 @@
+{
+  "device": "xcsu200p-sbva1024-2-e",
+  "top": "xilinx_pcie4_uscale_ep",
+  "state": "Routed",
+  "route": {
+    "setup_ns": 1.309,
+    "hold_ns": 0.01,
+    "routing_errors": 0,
+    "routed": true,
+    "timing_met": true,
+    "passed": true
+  },
+  "used": {
+    "lut": 9494,
+    "ff": 14030,
+    "bram36": 34.5,
+    "uram": 0,
+    "dsp": 5
+  },
+  "modules": {
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/imx477_live": {
+      "lut": 3402,
+      "ff": 3696,
+      "bram36": 5.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/user_application": {
+      "lut": 1782,
+      "ff": 3119,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/codec_cdc": {
+      "lut": 229,
+      "ff": 353,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair": {
+      "lut": 2326,
+      "ff": 1226,
+      "bram36": 7.5,
+      "uram": 0,
+      "dsp": 5
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder": {
+      "lut": 1352,
+      "ff": 715,
+      "bram36": 7.5,
+      "uram": 0,
+      "dsp": 5
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/strips": {
+      "lut": 158,
+      "ff": 153,
+      "bram36": 2.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax": {
+      "lut": 811,
+      "ff": 275,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax/coder": {
+      "lut": 469,
+      "ff": 152,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/worker": {
+      "lut": 218,
+      "ff": 214,
+      "bram36": 5.5,
+      "uram": 0,
+      "dsp": 3
+    },
+    "xilinx_pcie4_uscale_ep/scu200_pcie_i": {
+      "lut": 1311,
+      "ff": 4874,
+      "bram36": 22.0,
+      "uram": 0,
+      "dsp": 0
+    }
+  },
+  "sha256": {
+    "source.sha256": "54a5d887d2a33e23cb18cc0856aa396d14567cdf537c6e6c615433b330d66bac",
+    "version.log": "40bf7c22f792b4c7b86e7e3b085a3cf394787c52ddad832acf1d38bbb090604b",
+    "work/vivado-prores.stream/codec/codec_shell.pdi": "1567578b0de2c8e4dc9118d0a55931e94c8b17b038901597ca4841532896a263",
+    "work/vivado-prores.stream/codec/codec_shell.ltx": "a359c538e9309383a8f60f57c59dee0c40a095dbd43cc5f87da410988eb2088c",
+    "work/vivado-prores.stream/codec/route-launcher.log": "054ab320a29839803c404052f74584495654260025ddcb4e7b22da0a71940c0d",
+    "work/vivado-prores.stream/codec/hierarchy.rpt": "560e607f57282b7648ed7d74a782ed111a3d142b08efedf69ac8cd512c574a39",
+    "work/vivado-prores.stream/codec/timing.rpt": "00d24e4bf27d3cebc68024184a79e081276adc40ccfe7002bfd72ce40841d02f",
+    "work/vivado-prores.stream/codec/route_status.rpt": "0a9b68a488635e576b828230cae51cf72ebb8b00fb754a01711ac821bd4200b3",
+    "work/vivado-prores.stream/codec/cdc.rpt": "cc03eff27a41953f74c2ca824b79051e6d7c8a9bebcc64f659291727f6086ec0",
+    "work/vivado-prores.stream/codec/methodology.rpt": "88ff55c8296d05418eddf321120816f54c009f21ffcc10a3e1f0a295b4f73ea7",
+    "work/vivado-prores.stream/codec/io.rpt": "1eaecb488b8521b07bab6b78bde3b17f97dfb4c2290e8d3919535a5772f81497",
+    "work/vivado-prores.stream/codec/clocks.rpt": "e910a8273a56ac5726a75a78147a3ff9882d8f4a6bf53ba3eb96393d09f44d51",
+    "work/vivado-prores.stream/codec/bus_skew.rpt": "ce25db4fdeb53b448e1b99151f9d24331a0ddab003a66c64f693616db43600ed",
+    "work/vivado-prores.stream/codec/drc.rpt": "3a866477d742276c284115104910895894c0065327371ac6df39ea008b9094a7"
+  },
+  "vivado": "vivado v2026.2 (64-bit)",
+  "codec_mhz": 187.5
+}

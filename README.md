@@ -1,6 +1,41 @@
 # Transcodium
 
-## Featured example · SCU200 IMX477 to AV1 without external memory on SU45P
+## Featured example · IMX477 to AV2 without external memory
+
+[Build and run](boards/scu200/source/camera/imx477/ports/av2/README.md) · [Live AV2](boards/scu200/source/camera/imx477/camera-av2-low-latency.ipynb) · [Paired VMAF](boards/scu200/source/camera/imx477/camera-paired-su45-av2.ipynb) · [AV1 comparison](docs/av2-host.md) · [Literature and sizing](docs/av2-review.md)
+
+The J31 camera feeds a **1080p30 AV2 encoder** with a single on-chip
+keyframe reference. The FPGA sends tile bytes before the final row
+arrives. The processor adds headers and handles transport. The SCU200
+Rev B diagnostic also copies the exact encoder input for verification.
+
+```mermaid
+flowchart LR
+    Sensor["IMX477 · J31<br/>Two-lane RAW12"] --> ISP["CSI-2 and ISP<br/>8-bit I420"]
+    ISP --> Means["Rolling block sums"]
+    Means --> Pred["Intra DC or zero motion<br/>Transform and quantize"]
+    Pred <--> Key[("24,480 bytes<br/>Reconstructed key")]
+    Pred --> Tile["AV2 syntax<br/>Range encoder"]
+    Tile -->|SU45P| Pins["8-bit tile port"] --> CPU["Header and packet"]
+    Tile -->|SCU200| DMA["cam7 · paired DMA"]
+    ISP -. Matched input .-> DMA
+    DMA -->|Gen3 ×4| Host["AVM playback<br/>and VMAF"]
+```
+
+**SCU200 hardware** sustained 30.004 fps across 1,800 frames with zero
+missing sensor IDs or skipped previews. A separate 500-frame paired take
+measured 0.718 Mb/s and 6.697 VMAF. The [hardware report](docs/av2-hardware.md)
+includes latency, a failed take and the subsequent transition tests.
+
+**The quality target remains open.** The first implementation retains
+one DC value per block. On the same 500 chart pictures the AV2 RTL
+replay scored **6.718 VMAF at 0.718 Mb/s**. The original AV1 hardware
+scored **93.448 at 2.739 Mb/s**. The image loses fine edges and texture.
+The smaller stream does not establish an improvement at equal quality.
+The standalone SU45P design routed at 187.5 MHz with 4,999 LUTs,
+12.5 BRAM36 and 5 DSPs. Physical SU45P validation remains open.
+
+## AV1 baseline · SCU200 IMX477 without external memory on SU45P
 
 The J31 camera on an AMD SCU200 Rev B lets us test the **1080p30 AV1 encoder**
 routed for the **Spartan UltraScale+ SU45P**. Both designs use on-chip strips

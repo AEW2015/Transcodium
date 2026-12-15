@@ -10,11 +10,16 @@ current_hw_device $d
 set probes build/camera/scu200-lite-dma.ltx
 set sensor_dir [file dirname [file normalize [info script]]]
 set sensor30 0
-if {[llength $argv] == 2 && [lindex $argv 0] in {startup startup30 status bars solid scene snapshot}} {
+if {[llength $argv] == 2 && [lindex $argv 0] in {startup startup30 status bars solid scene snapshot av2-exposure av2-cut}} {
     lassign $argv mode probes
     set argv [lrange $argv 0 0]
     set sensor30 [expr {$mode eq "startup30"}]
     if {$mode in {startup startup30}} {set argv {}}
+}
+if {[lindex $argv 0] in {av2-exposure av2-cut}} {
+    if {[llength $argv] != 1 || ![info exists mode] || ![file isfile $probes]} {
+        error "AV2 transition tests require mode and matching LTX"
+    }
 }
 set_property PROBES.FILE [file normalize $probes] $d
 refresh_hw_device $d
@@ -100,6 +105,13 @@ proc table {path} {
     } finally {
         close $fd
     }
+}
+if {[lindex $argv 0] in {av2-exposure av2-cut}} {
+    try {
+        source [file join $sensor_dir av2_transition.tcl]
+        av2_transition [lindex $argv 0]
+    } finally {close_hw_manager}
+    return
 }
 if {[llength $argv] && [lindex $argv 0] in {tune bars solid scene snapshot chart-exposure status}} {
     camdiag::attach 0
