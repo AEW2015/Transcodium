@@ -53,6 +53,32 @@ def crop(raw):
     return raw[:visible] + raw[y:y+visible//4] + raw[v:v+visible//4]
 
 
+def _planar_numpy(payload, indices):
+    """Extract padded I420 directly from tag-zero CPR7 records."""
+    visible_records = VISIBLE_BYTES // 128
+    if len(indices) != RAW_RECORDS or not np.all(payload[indices[visible_records:]] == 128):
+        raise PairingError('Invalid CPR7 I420 padding')
+
+    # A pair of visible lines occupies 45 whole 128-byte records. The
+    # first 15 hold even Y. Each 16-byte group in the rest holds eight
+    # odd Y samples followed by four U and four V. Gather records before
+    # reshaping so intervening entropy records never enter the picture.
+    pairs, blocks, groups = VISIBLE // 2, WIDTH // 128, WIDTH // 8
+    rows = indices[:visible_records].reshape(pairs, 3 * blocks)
+    picture = np.empty(RAW_BYTES, dtype=np.uint8)
+    y_end = WIDTH * CODED
+    y = picture[:y_end].view('<u8').reshape(CODED, groups)
+    uv = picture[y_end:].view('<u4').reshape(2, CODED // 2, groups)
+    y[:VISIBLE:2] = payload[rows[:, :blocks]].view('<u8').reshape(pairs, groups)
+    odd = payload[rows[:, blocks:]].reshape(pairs, 2 * WIDTH)
+    y[1:VISIBLE:2] = odd.view('<u8')[:, ::2]
+    uv[0, :pairs] = odd.view('<u4')[:, 2::4]
+    uv[1, :pairs] = odd.view('<u4')[:, 3::4]
+    y[VISIBLE:].view('u1').fill(128)
+    uv[:, pairs:].view('u1').fill(128)
+    return picture.tobytes()
+
+
 def _records(body, size, paired):
     # A structured view avoids Python work on all 24,480 raw blocks per frame.
     if np is None:
@@ -76,12 +102,7 @@ def _records(body, size, paired):
     data = records['payload'][indices].tobytes()
     if any(data[size:]):
         raise PairingError('Nonzero CPR7 tile padding')
-    raw = None
-    if paired:
-        try:
-            raw = _planar(records['payload'][tags == 0].tobytes())
-        except PairingError as exc:
-            raise PairingError('Invalid CPR7 I420 padding') from exc
+    raw = _planar_numpy(records['payload'], np.flatnonzero(tags == 0)) if paired else None
     return data[:size], raw
 
 

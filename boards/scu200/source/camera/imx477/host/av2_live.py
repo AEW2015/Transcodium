@@ -99,7 +99,9 @@ def serve(stream, port):
 def decode(stream, binary):
     """The fixed subset has one visible output per temporal unit, in order."""
     cmd = ['stdbuf', '-o0', binary, '--i420', '--output-bit-depth=8', '-o', '-', '-']
-    with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+    # Let a notebook interrupt stop capture and drain the remaining pairs.
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          start_new_session=True) as child:
         try:
             child.stdin.write(ivf_header())
             for i, frame in enumerate(stream.pictures()):

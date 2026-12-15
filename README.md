@@ -2,7 +2,7 @@
 
 ## Featured example · IMX477 to AV2 without external memory
 
-[Build and run](boards/scu200/source/camera/imx477/ports/av2/README.md) · [Live AV2](boards/scu200/source/camera/imx477/camera-av2-low-latency.ipynb) · [Paired VMAF](boards/scu200/source/camera/imx477/camera-paired-su45-av2.ipynb) · [AV1 comparison](docs/av2-quality-replay.md) · [Literature and sizing](docs/av2-review.md)
+[Build and run](boards/scu200/source/camera/imx477/ports/av2/README.md) · [Live video, Mb/s and VMAF](boards/scu200/source/camera/imx477/camera-av2-live-vmaf.ipynb) · [Live AV2](boards/scu200/source/camera/imx477/camera-av2-low-latency.ipynb) · [Paired VMAF](boards/scu200/source/camera/imx477/camera-paired-su45-av2.ipynb) · [AV1 comparison](docs/av2-quality-replay.md) · [Literature and sizing](docs/av2-review.md)
 
 The J31 camera feeds a **1080p30 AV2 encoder** with a single on-chip
 keyframe reference. The FPGA sends tile bytes before the final row

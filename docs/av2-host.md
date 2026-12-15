@@ -151,6 +151,7 @@ In the archived layout 2 simulation, all 36 sensor-timed excerpt tiles matched D
 
 Use the [cam7 SCU200 image](../boards/scu200/source/camera/imx477/ports/av2/README.md), Linux driver and J31 sensor setup from the [camera guide](../boards/scu200/source/camera/imx477/README.md). The host rejects the cam6 AV1 image. The standalone SU45P path omits the raw diagnostic tap. Open one notebook at a time with the camera directory as the working directory.
 
+* [Live video, bitrate and VMAF](../boards/scu200/source/camera/imx477/camera-av2-live-vmaf.ipynb) displays the decoded camera feed and rolling metrics together. It needs stock AVM, OpenCV, NumPy, IPython and the VMAF CLI on Linux. Set `vmaf` on PATH or use Geto's existing camera installation. Select **Python (SCU200 Camera)** there. Run the single cell and interrupt it to stop. No raw recording is written.
 * The stream notebook sends the packet as soon as its fenced DMA completion is parsed. The optional preview pipes IVF into the pinned decoder. Only the inline preview is JPEG. A local client can consume the native stream with the command below. Frame delivery over HTTP depends on the client. A late or stalled reader waits for a new key when it has fallen outside the eight-packet history.
 * The paired notebook stores the two matched streams under `build/paired-av2/`, validates hashes and chronology, then decodes all pictures once for scoring. Supply the programmed PDI path in the settings cell to record its hash. This labels the supplied file and cannot independently identify the loaded hardware. The capture summary and score report include `layout`. Expect 3 for luma AC and 2 for the earlier DC-only image. The preview defaults to the lowest-scoring pair.
 * A camera gap, bad status, stale reference, wrong image, malformed record or FPGA test pattern stops acceptance. The parser requires a fresh key after failure. Restart the queue before collecting another uninterrupted run. There is no inferred zero-loss result for a failed capture.
@@ -194,6 +195,44 @@ score, count at or below 90, supplementary VMAF NEG and the same-input
 AV1 comparison. It exits unsuccessfully when the mean fails to exceed
 90. Passing that minimum alone does not demonstrate an advantage over AV1.
 The supplementary pass uses the same visible input and decoded files.
+
+### Low-latency live quality monitor
+
+The [monitor](../boards/scu200/source/camera/imx477/host/av2_monitor.py)
+pairs each camera reference with the stock AVM decode of the corresponding
+AV2 packet. The display uses a 960 × 540 JPEG with a separate metric strip.
+The scorer uses the full 1920 × 1080 I420 crop and vmaf_v0.6.1. It supplies
+one adjacent reference on each side of every six-picture batch when
+available, then discards the overlap scores. This preserves Motion2
+across batch boundaries. Anonymous Linux memory files hold the working
+images. No capture is saved to disk.
+
+Mb/s covers the last 30 complete sensor intervals. The first timestamp
+is the anchor and its packet predates the interval. The VMAF value
+averages up to 30 contiguous scored pictures. Score lag counts pictures
+since the most recent score. Under overload the monitor skips a display
+update or a scoring batch in preference to delaying capture. A gap in
+scoring resets the rolling average. The final summary reports any skips.
+Camera discontinuity or decoder overrun stops the monitor.
+
+On Geto with the [layout 3 PDI](av2-hardware.md#physical-scu200-rev-b)
+and PCIe Gen3 ×4, the J31 static chart ran at **30.004 fps, 0.800 Mb/s
+and 95.453 mean VMAF**. The notebook displayed and scored all 1,800
+pictures. The final six scores completed during shutdown. Median and
+p95 DMA completion to Jupyter submission were 24.85 and 31.33 ms.
+The score trailed the picture by 9 frames at median and 11 at p95.
+These intervals exclude sensor exposure and browser presentation.
+A four-picture batch trial missed 36 of 450 scores, so the default is
+six. See the [run counters](../boards/scu200/source/camera/imx477/verify/av2-monitor-results.json).
+
+To validate on a saved scored take, run the following in the camera
+directory. The check compares each score with the continuous offline
+pass and checks every rendered bitrate and rolling average. The
+500-frame chart and 240-frame color-bars transition both passed.
+
+```bash
+python3 -B verify/av2_monitor_replay.py "$recording"
+```
 
 ### Diagnostic wire format
 
