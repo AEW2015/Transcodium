@@ -1,5 +1,12 @@
 # IMX477 to AV2 · SCU200 Rev B and SU45P
 
+**Compare both encoders on one camera.** [Live AV1 and AV2 notebook](camera-av1-av2-live.ipynb) · [Build the SCU200 cam8 image](ports/dual/README.md) · [Bitrate variation](../../../../../docs/av-bitrate.md)
+
+The dual SCU200 design feeds each J31 camera word to both hardware
+encoders. The notebook shows synchronized decoded video, Mb/s, VMAF,
+sensor fps and score lag. Use cam8 for this comparison and cam7 for
+the single AV2 notebooks.
+
 [AV2 build, setup and tests](ports/av2/README.md) · [Live video, Mb/s and VMAF](camera-av2-live-vmaf.ipynb) · [Live AV2](camera-av2-low-latency.ipynb) · [Paired AV2 and VMAF](camera-paired-su45-av2.ipynb) · [Hardware report](../../../../../docs/av2-hardware.md)
 
 Use **cam7 layout 3** for AV2 with up to 35 luma AC coefficients. The two AV2 builds reuse the J31 receiver, ISP and

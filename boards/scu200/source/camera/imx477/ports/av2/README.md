@@ -2,6 +2,10 @@
 
 [RTL](../../../../../../../codecs/av2/rtl) · [Design review](../../../../../../../docs/av2-review.md) · [Specification checks](../../../../../../../docs/av2-spec.md) · [Entropy tests](../../../../../../../docs/av2-entropy.md) · [AV1 comparison](../../../../../../../docs/av2-quality-replay.md) · [Live video, Mb/s and VMAF](../../camera-av2-live-vmaf.ipynb) · [Streaming notebook](../../camera-av2-low-latency.ipynb) · [Paired notebook](../../camera-paired-su45-av2.ipynb)
 
+For simultaneous AV1 and AV2 with a common raw reference, use the
+[cam8 build and notebook](../dual/README.md). The procedures here
+target the single AV2 encoder.
+
 This branch starts at AV1 commit `e234af53d5595ac177f96f388f7babcc5dda8347`.
 It implements one restricted AV2 mode for 1920 × 1080 at 30 fps. The
 hardware uses Q80, DC and up to 35 luma AC values per 16 × 16 block,

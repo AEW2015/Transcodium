@@ -30,14 +30,26 @@ def inputs(stage):
     if "av2_stream #(.AC(1'b1)) encoder (" not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
         raise ValueError('Unexpected standalone encoder')
     if target == 'scu200':
-        for file, tag in (('stream_platform.sv', "32'h376d6163"),
-                          ('pcie_queued_codec_transport.sv', "32'h376d6163"),
-                          ('stream_pair.sv', "32'h37525043")):
+        dual = (stage/'dual.txt').exists()
+        command, magic = (("32'h386d6163", "32'h38525043") if dual else
+                          ("32'h376d6163", "32'h37525043"))
+        for file, tag in (('stream_platform.sv', command),
+                          ('pcie_queued_codec_transport.sv', command),
+                          ('stream_pair.sv', magic)):
             if tag not in (stage/'platform'/file).read_text():
-                raise ValueError(f'Expected cam7 in {file}')
+                raise ValueError(f'Expected {tag} in {file}')
         pair = (stage/'platform/stream_pair.sv').read_text()
-        if ("av2_stream #(.AC(1'b1)) encoder (" not in pair or
-                "32'd80, 16'd3, 16'd1088, 16'd1080, 16'd1920" not in pair):
+        if "av2_stream #(.AC(1'b1)) encoder (" not in pair:
+            raise ValueError('Missing AV2 AC core')
+        if dual:
+            if ((stage/'dual.txt').read_text().strip() != 'cam8' or
+                    'su65_av1_stream encoder_av1 (' not in pair or
+                    "32'h80380350" not in pair or "16'd64, 16'd8" not in pair or
+                    not (stage/'rtl/su65_av1_stream.sv').is_file() or
+                    'FIFO_WRITE_DEPTH(32768)' not in
+                    (stage/'platform/imx477_av1_request.sv').read_text()):
+                raise ValueError('Expected both cam8 encoders, CPR8 profile and 32,768-word FIFO')
+        elif "32'd80, 16'd3, 16'd1088, 16'd1080, 16'd1920" not in pair:
             raise ValueError('Expected the AC encoder and CPR7 layout 3')
     elif (stage/'platform').exists():
         raise ValueError('Unexpected diagnostic platform')
@@ -54,6 +66,9 @@ def routed(stage, target):
     required = (('/scu200_pcie_i', '/user_application', '/codec_cdc',
                  '/imx477_live', '/pair/encoder') if paired else
                 ('/camera/video/receiver', '/camera/ingress'))
+    if (stage/'dual.txt').exists():
+        required += ('/pair/encoder_av1', '/pair/encoder_av1/strips',
+                     '/pair/av1_queue', '/pair/av2_queue')
     for suffix in (*required, *COMMON):
         if not any(name.endswith(suffix) and used['lut'] for name, used in rows.items()):
             raise ValueError(f'Missing or empty hierarchy {suffix}')
@@ -97,7 +112,7 @@ def routed(stage, target):
         raise ValueError('Missing report or image')
     hashes = {str(path.relative_to(stage)): digest(path) for path in paths}
     used = rows[top]
-    modules = {k: v for k, v in rows.items() if '/encoder/' in k or
+    modules = {k: v for k, v in rows.items() if '/encoder/' in k or '/encoder_av1/' in k or
                k.endswith((*COMMON, *required, '/camera', '/pair'))}
     result = dict(device=PART[target], top=top, state=state, route=route, used=used,
                   modules=modules, sha256=hashes, vivado=release[0], codec_mhz=187.5)

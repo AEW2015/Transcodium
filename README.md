@@ -1,5 +1,18 @@
 # Transcodium
 
+**Compare both encoders on one camera.** [Live AV1 and AV2 notebook](boards/scu200/source/camera/imx477/camera-av1-av2-live.ipynb) · [Build the SCU200 cam8 image](boards/scu200/source/camera/imx477/ports/dual/README.md) · [Bitrate variation](docs/av-bitrate.md)
+
+The dual SCU200 design feeds each J31 camera word to both hardware
+encoders. The notebook shows synchronized decoded video, Mb/s, VMAF,
+sensor fps and score lag. Use cam8 for this comparison and cam7 for
+the single AV2 notebooks.
+
+On the final SCU200 image, both encoders ran together at 30.004 fps.
+Across 500 shared chart frames AV1 scored 93.472 VMAF at 2.809 Mb/s
+and AV2 scored 95.351 at 0.829 Mb/s. The [hardware report](boards/scu200/source/camera/imx477/ports/dual/README.md#final-scu200-cam8-image)
+also covers the two sub-90 transition pictures, VMAF NEG and excluded
+runs.
+
 ## Featured example · IMX477 to AV2 without external memory
 
 [Build and run](boards/scu200/source/camera/imx477/ports/av2/README.md) · [Live video, Mb/s and VMAF](boards/scu200/source/camera/imx477/camera-av2-live-vmaf.ipynb) · [Live AV2](boards/scu200/source/camera/imx477/camera-av2-low-latency.ipynb) · [Paired VMAF](boards/scu200/source/camera/imx477/camera-paired-su45-av2.ipynb) · [AV1 comparison](docs/av2-quality-replay.md) · [Literature and sizing](docs/av2-review.md)

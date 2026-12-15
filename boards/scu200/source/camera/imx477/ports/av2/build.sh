@@ -2,17 +2,22 @@
 # The SCU200-only diagnostic is a separate project. Neither build programs hardware.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-if (( $# != 2 )) || [[ ! $1 =~ ^(su45|scu200)$ || ! $2 =~ ^(stage|ip|route)$ ]]; then
-    echo "Usage: $0 su45|scu200 stage|ip|route" >&2
+if (( $# != 2 )) || [[ ! $1 =~ ^(su45|scu200|dual)$ || ! $2 =~ ^(stage|ip|route)$ ]]; then
+    echo "Usage: $0 su45|scu200|dual stage|ip|route" >&2
     exit 2
 fi
 target=$1
+flow=$here
+if [[ $target == dual ]]; then
+    flow="$here/../dual"
+    target=scu200
+fi
 action=$2
 camera=$(realpath "$here/../..")
 mkdir -p "$camera/build/ports"
-out=$(mktemp -d "$camera/build/ports/av2.$target.XXXXXXXX")
+out=$(mktemp -d "$camera/build/ports/${flow##*/}.$target.XXXXXXXX")
 echo "AV2 output $out"
-python3 -B "$here/stage.py" "$target" "$out"
+python3 -B "$flow/stage.py" "$target" "$out"
 cd "$out"
 # At this point every staged file is a source. Newly wired PCIe files are
 # added separately so none of the existing inputs silently change.

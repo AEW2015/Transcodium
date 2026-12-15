@@ -4,7 +4,11 @@
 
 ## Select the right comparison
 
-The current SCU200 cam7 image uses **layout 3**. The FPGA can code up to 35 luma AC coefficients per 16 × 16 block in addition to DC. Chroma uses DC only. The processor reads the layout from the CPR7 footer and adds AV2 headers. Both notebooks also accept the earlier **layout 2** DC-only image. A recording must use one layout throughout.
+For simultaneous FPGA encoding and paired live viewing, use
+[cam8](../boards/scu200/source/camera/imx477/ports/dual/README.md).
+The cam7 instructions below apply to the single AV2 image.
+
+The SCU200 cam7 image uses **layout 3**. The FPGA can code up to 35 luma AC coefficients per 16 × 16 block in addition to DC. Chroma uses DC only. The processor reads the layout from the CPR7 footer and adds AV2 headers. Both notebooks also accept the earlier **layout 2** DC-only image. A recording must use one layout throughout.
 
 | Question | Evidence |
 |---|---|

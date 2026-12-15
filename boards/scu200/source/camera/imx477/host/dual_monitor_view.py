@@ -1,0 +1,83 @@
+"""Aligned decoded AV1 and AV2 views with a shared five-second rate scale."""
+import cv2
+import numpy as np
+
+from av2_monitor_view import _CONVERT, _INK, _MINT, _MUTED, _SKY, _text
+
+
+def _picture(output, decoded):
+    raw = np.frombuffer(decoded, np.uint8)
+    y = raw[:2073600].reshape(1080, 1920)
+    u, v = raw[2073600:].reshape(2, 540, 960)
+    planes = [cv2.resize(p, (640, 360), interpolation=cv2.INTER_AREA) for p in (y, u, v)]
+    cv2.transform(cv2.merge(planes), _CONVERT, dst=output)
+
+
+def _trace(canvas, history, keys, k, x, top, color):
+    y, w, h = 101, 202, 37
+    _text(canvas, f'0 - {top:g} Mb/s', x, y-47, .44, _MUTED)
+    _text(canvas, '5 s', x+w-25, y-47, .44, _MUTED)
+    for row in (y-h, y-h//2, y):
+        cv2.line(canvas, (x, row), (x+w, row), (67, 54, 41))
+    # Each tick marks the start of a new reference. The first key has
+    # no rate yet, so align marks and rates from the newest frame.
+    for age, flags in enumerate(reversed(keys)):
+        if flags[k]:
+            mark = x+w-round(age*w/149)
+            cv2.line(canvas, (mark, y-h), (mark, y+4), (85, 189, 245), 1, cv2.LINE_AA)
+    if history:
+        points = np.array([(x+w-round(i*w/149), y-round(v[k]*h/top))
+                           for i, v in enumerate(reversed(history))], dtype=np.int32)
+        cv2.polylines(canvas, [points], False, color, 2, cv2.LINE_AA)
+        cv2.circle(canvas, tuple(points[0]), 3, color, -1, cv2.LINE_AA)
+
+
+def panel(left, right, *, sensor_id, fps, mbps, vmaf, lag, history, keys, packet_bytes, sampled=False,
+          score_error=None, status='LIVE'):
+    """JPEG, with both decodes shown uncropped at the same spatial scale."""
+    canvas = np.empty((480, 1280, 3), np.uint8)
+    _picture(canvas[120:, :640], left)
+    _picture(canvas[120:, 640:], right)
+    bar = canvas[:120]
+    bar[:] = (36, 26, 19)
+    bar[:36] = (49, 36, 26)
+    cv2.line(bar, (640, 36), (640, 118), (80, 62, 49))
+    live = _MINT if status == 'LIVE' else _SKY
+    cv2.circle(bar, (22, 18), 5, live, -1, cv2.LINE_AA)
+    _text(bar, status, 37, 24, .56, live, 2)
+    _text(bar, f'J31   /   Frame {sensor_id}', 144, 24, .52, _INK)
+    rate = '--' if fps is None else f'{fps:.3f}'
+    _text(bar, f'Sensor   {rate} fps', 433, 24, .52, _INK)
+    if score_error:
+        note = 'VMAF unavailable'
+    elif lag is None:
+        note = 'VMAF warming up'
+    else:
+        suffix = 'frame' if lag == 1 else 'frames'
+        note = f'Score lag   {lag} {suffix}'
+    _text(bar, note, 682, 24, .52, _INK)
+    if mbps[0] and mbps[1] is not None:
+        change = 100*(mbps[1]/mbps[0]-1)
+        _text(bar, f'AV2 RATE  {change:+.1f}%', 939, 24, .52, _MINT)
+    label = 'VMAF ERROR' if score_error else 'SAMPLED' if sampled else 'PAIRED'
+    _text(bar, label, 1140, 24, .52, (111, 198, 255) if sampled else _MUTED, 1)
+
+    peak = max((max(row) for row in history), default=0)
+    top = next((s for s in (1, 2, 3, 4, 5, 8, 10, 15, 20, 30, 50, 80, 100) if s >= peak),
+               float(np.ceil(peak)))
+    for k, color in enumerate((_SKY, _MINT)):
+        x = k*640
+        cv2.line(bar, (x+19, 58), (x+19, 95), color, 3, cv2.LINE_AA)
+        _text(bar, ('AV1', 'AV2')[k], x+34, 76, .86, color, 2)
+        kind = 'KEY' if keys[-1][k] else 'INT'
+        tint = (85, 189, 245) if keys[-1][k] else _MUTED
+        _text(bar, f'{kind} {packet_bytes[k]/1000:.1f} kB', x+33, 100, .40, tint)
+        _text(bar, 'BITRATE   Mb/s', x+134, 61, .46, _MUTED)
+        _text(bar, 'VMAF', x+283, 61, .46, _MUTED)
+        _text(bar, '--' if mbps[k] is None else f'{mbps[k]:.3f}', x+134, 97, .86, _INK, 2)
+        _text(bar, '--' if vmaf[k] is None else f'{vmaf[k]:.2f}', x+283, 97, .86, _INK, 2)
+        _trace(bar, history, keys, k, x+414, top, color)
+    ok, jpg = cv2.imencode('.jpg', canvas, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    if not ok:
+        raise RuntimeError('Dual preview JPEG encoding failed')
+    return jpg.tobytes()

@@ -1,4 +1,4 @@
-"""Verify each recorded cam7 packet and decoded sample against the encoder model."""
+"""Verify each recorded cam7 or cam8 AV2 packet and decoded sample against the encoder model."""
 import argparse
 from hashlib import sha256
 import json
@@ -34,14 +34,23 @@ def verify(folder):
     folder = Path(folder)
     raw, ivf = folder/'reference.i420', folder/'av2.ivf'
     manifest = json.loads((folder/'capture.json').read_text())
-    require(manifest['format'] == 'CPR7' and manifest['clock_hz'] == TICKS and manifest['color'] == COLOR,
-            'Expected a CPR7 recording')
-    rows = manifest['frames']
+    require(manifest['clock_hz'] == TICKS and manifest['color'] == COLOR, 'Unexpected clock or color')
+    dual = manifest['format'] == 'CPR8'
+    if dual:
+        from cam8 import PROFILE
+        require(manifest['profile'] == PROFILE and manifest['source'] == 'J31 cam8 FPGA',
+                'Expected the physical dual-encoder profile')
+        ivf = folder/'AV02.ivf'
+        rows = manifest['rows']['AV02']
+        layout = TILE_AC
+    else:
+        require(manifest['format'] == 'CPR7', 'Expected a CPR7 or CPR8 recording')
+        rows = manifest['frames']
+        layout = capture_layout(manifest)
     count = len(rows)
     result = timing(rows)
     require(raw.stat().st_size == count*RAW_BYTES, 'Incomplete raw capture')
     avm = decoder()
-    layout = capture_layout(manifest)
     if layout == TILE_AC:
         from ac_encoder import ACEncoder
         model = ACEncoder()
@@ -63,7 +72,8 @@ def verify(folder):
                 require(sha256(picture).hexdigest() == row['raw_sha256'], f'{label}, raw hash differs')
                 require(sha256(actual).hexdigest() == row['packet_sha256'] and
                         len(actual) == row['packet_bytes'], f'{label}, packet hash or size differs')
-                require(row['qindex'] == QINDEX, f'{label}, unexpected qindex')
+                if not dual:
+                    require(row['qindex'] == QINDEX, f'{label}, unexpected qindex')
                 index, _, expected, recon = model.encode(picture)
                 require(row['key'] == (index == 0), f'{label}, key flag differs')
                 if index == 0:
@@ -76,7 +86,14 @@ def verify(folder):
                   key_indices=keys, reference_sha256=file_hash(raw), ivf_sha256=file_hash(ivf),
                   decoded_visible_sha256=digest, decoder_sha256=file_hash(avm), native_bytes=native_bytes,
                   supplied_image_sha256=manifest['supplied_image_sha256'])
-    if (folder/'quality.json').is_file():
+    if dual:
+        data = json.loads((folder/'results.json').read_text())
+        scores = data['AV02']
+        for key in ('frames', 'key_indices', 'native_bytes', 'reference_sha256', 'ivf_sha256',
+                    'decoded_visible_sha256', 'decoder_sha256'):
+            require(result[key] == scores[key], f'Quality pass differs in {key}')
+        require(result['supplied_image_sha256'] == data['supplied_image_sha256'], 'Different PDI')
+    elif (folder/'quality.json').is_file():
         scores = json.loads((folder/'quality.json').read_text())
         require(scores.get('layout', TILE_DC) == layout, 'Quality pass differs in layout')
         for key in ('frames', 'key_indices', 'native_bytes', 'reference_sha256', 'ivf_sha256',
