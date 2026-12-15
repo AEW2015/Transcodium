@@ -21,7 +21,7 @@ def find_vmaf():
     return binary
 
 
-def score_window(binary, pairs, *, planar_input=False):
+def window_report(binary, pairs, *, planar_input=False, threads=2):
     with TemporaryDirectory(prefix="scu200-vmaf-") as scratch:
         scratch = Path(scratch)
         ref = scratch / "reference.yuv"
@@ -40,10 +40,15 @@ def score_window(binary, pairs, *, planar_input=False):
                 distorted.write(decoded)
         subprocess.run([
             binary, "-q", "-r", str(ref), "-d", str(av1), "-w", str(WIDTH),
-            "-h", str(HEIGHT), "-p", "420", "-b", "8", "--threads", "2", "--json",
+            "-h", str(HEIGHT), "-p", "420", "-b", "8", "--threads", str(threads), "--json",
             "--model", "version=vmaf_v0.6.1", "-o", str(result),
         ], capture_output=True, check=True, timeout=20)
         report = json.loads(result.read_text())
         if len(report["frames"]) != len(pairs):
             raise RuntimeError("VMAF analyzed an incomplete frame window")
-        return round(report["pooled_metrics"]["vmaf"]["mean"], 2)
+        return report
+
+
+def score_window(binary, pairs, *, planar_input=False):
+    report = window_report(binary, pairs, planar_input=planar_input)
+    return round(report["pooled_metrics"]["vmaf"]["mean"], 2)

@@ -25,15 +25,15 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def parse_hierarchy(report):
+def parse_hierarchy(report, *, device=DEVICE):
     data = report.read_text()
     def field(key):
         m = re.search(r"^\| " + key + r"\s*:\s*(.+)$", data, re.M)
         if not m:
             raise ValueError(f"Missing Vivado {key}")
         return m[1].strip()
-    if field("Device") != DEVICE:
-        raise ValueError("Expected SCU200 Rev B reports")
+    if field("Device") != device:
+        raise ValueError(f"Expected {device} reports")
     rows, stack, columns = {}, [], []
     for line in data.splitlines():
         if not line.startswith("|") or not line.endswith("|"):
@@ -103,23 +103,27 @@ def route_stats(folder):
                 timing_met=met, passed=complete and not errors and met)
 
 
-def measure(report):
+def measure(report, *, paired_stream=False):
     top, state, rows = parse_hierarchy(report)
     folder = report.parent
     result = dict(part=DEVICE, top=top, state=state, usage=rows[top],
                   hierarchy_sha256=digest(report))
     # Preserve hierarchy paths to avoid double-counting parents and children.
-    picks = re.compile(r"/(imx477_live|receiver|debayer|axi_smc|user_application|requester|"
+    picks = re.compile(r"/(imx477_live|receiver|debayer|axi_smc|user_application|requester|pair|encoder|anchor|cache|strips|"
                        r"scu200_pcie_i|codec_cdc|camera_raw_reader|lpddrmc_0|uhd_transcode|"
                        r"codec|windowed.memory|windows|worker|dct|contexts|coefficients|.*\.worker|.*\.syntax|entropy|"
                        r"writer|.*\.queue|.*\.cache|.*\.fwd|.*\.inv|.*\.dct|.*\.storage|"
                        r"tile_cache|tile_pool|pool|bank_[ab]|predictor|pattern|store|packet|reconstruct)$")
     result["modules"] = {k:v for k,v in rows.items() if picks.search(k)}
     if top == TOP:
-        # The split replay mode connects both AXI masters directly to the
-        # controller. A SmartConnect is optional, the controller is required.
-        required = ["scu200_pcie_i", "user_application", "uhd_transcode",
-                    "lpddrmc_0", "codec_cdc"]
+        required = ["scu200_pcie_i", "user_application", "codec_cdc"]
+        if paired_stream:
+            # The diagnostic tap and reference cache must be in this image.
+            required += ["imx477_live", "pair", "pair/encoder", "encoder/anchor/cache"]
+            if any("lpddr" in name.lower() or "hyperram" in name.lower() for name in rows):
+                raise ValueError("Unexpected external memory on paired stream")
+        else:
+            required += ["uhd_transcode", "lpddrmc_0"]
         if not all(any(k.endswith("/"+suffix) and v["lut"] for k,v in rows.items()) for suffix in required):
             raise ValueError("Incomplete shell, possibly unresolved IP")
         result["budgets"] = margins(rows[top])
@@ -144,8 +148,9 @@ def main():
     p.add_argument("report", type=Path, help="Vivado report_utilization -hierarchical")
     p.add_argument("--target", choices=CAPACITY, help="require timing, routing, capacity and 85%% LUTs (all resources for SU65P)")
     p.add_argument("--json", type=Path)
+    p.add_argument("--paired-stream", action="store_true", help="check the cam6 streaming shell")
     args = p.parse_args()
-    result = measure(args.report)
+    result = measure(args.report, paired_stream=args.paired_stream)
     if args.json:
         args.json.write_text(json.dumps(result, indent=2)+"\n")
     print(result["top"], result["state"], result["usage"])

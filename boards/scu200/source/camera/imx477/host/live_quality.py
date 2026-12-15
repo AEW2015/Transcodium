@@ -4,12 +4,19 @@ import cv2
 import numpy as np
 
 
-def comparison_canvas(raw, encoded, rates, vmaf=None, measuring=False, *,
-                      planar_input=False, capture_header=None):
+def comparison_pixels(raw, encoded, *, planar_input=False, crop=None):
+    """Convert matching visible BT.709 limited-range inputs for display only."""
     width, height = 640, 360
     size = (width, height)
 
     def to_bgr(y, cb, cr):
+        if crop is not None:
+            x, top = crop
+            if (x % 2 or top % 2 or not 0 <= x <= 1920-width or not 0 <= top <= 1080-height):
+                raise ValueError("The 640 by 360 I420 crop needs an even origin inside the frame")
+            y = y[top:top+height, x:x+width]
+            region = np.s_[top//2:(top+height)//2, x//2:(x+width)//2]
+            cb, cr = cb[region], cr[region]
         y = (cv2.resize(y, size, interpolation=cv2.INTER_AREA).astype(np.int32) - 16) * 298
         cb = cv2.resize(cb, size, interpolation=cv2.INTER_AREA).astype(np.int32) - 128
         cr = cv2.resize(cr, size, interpolation=cv2.INTER_AREA).astype(np.int32) - 128
@@ -26,12 +33,17 @@ def comparison_canvas(raw, encoded, rates, vmaf=None, measuring=False, *,
 
     if planar_input:
         left = planar_to_bgr(raw)
-        labels = ("Encoder input I420", "Decoded FPGA AV1")
     else:
         yuyv = np.frombuffer(raw, dtype=np.uint8).reshape(1080, 1920, 2)
         left = to_bgr(yuyv[:, :, 0], yuyv[:, ::2, 1], yuyv[:, 1::2, 1])
-        labels = ("Raw YUYV", "Decoded AV1")
-    right = planar_to_bgr(encoded)
+    return left, planar_to_bgr(encoded)
+
+
+def comparison_canvas(raw, encoded, rates, vmaf=None, measuring=False, *,
+                      planar_input=False, capture_header=None):
+    left, right = comparison_pixels(raw, encoded, planar_input=planar_input)
+    height, width = left.shape[:2]
+    labels = ("Encoder input I420", "Decoded FPGA AV1") if planar_input else ("Raw YUYV", "Decoded AV1")
     header_height = 56 if capture_header else 30
     canvas = np.zeros((height + header_height, width * 2 + 4, 3), dtype=np.uint8)
     canvas[header_height:, :width] = left

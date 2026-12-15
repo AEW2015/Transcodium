@@ -1,0 +1,483 @@
+{
+  "vivado": "2026.2 (6713330)",
+  "codec_mhz": 187.5,
+  "su45p_routed": {
+    "device": "xcsu45p-sbvd529-2-i",
+    "top": "su45_camera_top",
+    "state": "Routed",
+    "route": {
+      "setup_ns": 0.668,
+      "hold_ns": 0.01,
+      "routing_errors": 0,
+      "routed": true,
+      "timing_met": true,
+      "passed": true
+    },
+    "used": {
+      "lut": 17049,
+      "ff": 17313,
+      "bram36": 56.5,
+      "uram": 0,
+      "dsp": 79
+    },
+    "capacity": {
+      "lut": 24000,
+      "ff": 48000,
+      "bram36": 72,
+      "dsp": 96,
+      "uram": 0
+    },
+    "percent": {
+      "lut": 71.04,
+      "ff": 36.07,
+      "bram36": 78.47,
+      "dsp": 82.29
+    },
+    "margin": {
+      "lut": 6951,
+      "ff": 30687,
+      "bram36": 15.5,
+      "dsp": 17,
+      "uram": 0
+    },
+    "modules": {
+      "su45_camera_top/stream/camera": {
+        "lut": 3287,
+        "ff": 3349,
+        "bram36": 5.0,
+        "uram": 0,
+        "dsp": 0
+      },
+      "su45_camera_top/stream/camera/video/receiver": {
+        "lut": 1594,
+        "ff": 2293,
+        "bram36": 2.0,
+        "uram": 0,
+        "dsp": 0
+      },
+      "su45_camera_top/stream/camera/ingress": {
+        "lut": 479,
+        "ff": 215,
+        "bram36": 1.0,
+        "uram": 0,
+        "dsp": 0
+      },
+      "su45_camera_top/stream/encoder": {
+        "lut": 13142,
+        "ff": 13204,
+        "bram36": 51.5,
+        "uram": 0,
+        "dsp": 79
+      },
+      "su45_camera_top/stream/encoder/anchor/cache": {
+        "lut": 566,
+        "ff": 450,
+        "bram36": 20.0,
+        "uram": 0,
+        "dsp": 0
+      },
+      "su45_camera_top/stream/encoder/strips": {
+        "lut": 412,
+        "ff": 349,
+        "bram36": 30.5,
+        "uram": 0,
+        "dsp": 0
+      },
+      "su45_camera_top/stream/encoder/syntax": {
+        "lut": 3089,
+        "ff": 1979,
+        "bram36": 1.0,
+        "uram": 0,
+        "dsp": 0
+      },
+      "su45_camera_top/stream/encoder/worker": {
+        "lut": 8119,
+        "ff": 9569,
+        "bram36": 0.0,
+        "uram": 0,
+        "dsp": 79
+      }
+    },
+    "sha256": {
+      "source.sha256": "7909636ab8186d0fdb85aa43afc7f37ab9396e96ce93fbc3872dca4e983ca347",
+      "su45_camera.pdi": "f7bea1fb630363b93f52edbefa4654020ff0bea9bd09e5a8f51da8264fac93d9",
+      "su45_camera.ltx": "43a303151ee49099805f8ad36aa19dc0ae20c41d5d0058c0a36ad0115d379a74",
+      "hierarchy.rpt": "728d3696110abcef02f4a65e741cee1bc8e83b2c9525e8346404252e2fe1c764",
+      "timing.rpt": "d088e249fd5c21bd9fccd9336408d0ded16327f47411f961cbb4acc95b0a033a",
+      "route_status.rpt": "44d0fd564298e67c84d922fe8ef536c1ecb9ea077b28d63b8cc48d0a49785f30"
+    }
+  },
+  "scu200_routed": {
+    "part": "xcsu200p-sbva1024-2-e",
+    "top": "xilinx_pcie4_uscale_ep",
+    "state": "Routed",
+    "usage": {
+      "lut": 21504,
+      "ff": 26396,
+      "bram36": 78.5,
+      "uram": 0,
+      "dsp": 81
+    },
+    "hierarchy_sha256": "2da786746dbb4a27eee184ac7bf3a3aedde427e12719cbe597f0c3cab7d3e0de",
+    "route": {
+      "setup_ns": 0.718,
+      "hold_ns": 0.01,
+      "routing_errors": 0,
+      "routed": true,
+      "timing_met": true,
+      "passed": true
+    },
+    "sha256": {
+      "timing.rpt": "366bb065212288f917972060cddc06c517fffe641a3433e1b42170f2a01c7fbd",
+      "route_status.rpt": "aa8cf5cfc30f987e265b941925a2b2649a0fef1237a64dcb06901a156a829657",
+      "codec_shell.pdi": "a54f58682e7df18bbb0bd8a03796559d8a98f8c8114c3afdf5f83f939c3e31e3",
+      "codec_shell.ltx": "a359c538e9309383a8f60f57c59dee0c40a095dbd43cc5f87da410988eb2088c"
+    },
+    "modules": {
+      "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/imx477_live": {
+        "lut": 3390,
+        "ff": 3696,
+        "bram36": 5.0,
+        "uram": 0,
+        "dsp": 0
+      },
+      "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair": {
+        "lut": 13975,
+        "ff": 13558,
+        "bram36": 51.5,
+        "uram": 0,
+        "dsp": 81
+      },
+      "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder": {
+        "lut": 13042,
+        "ff": 13143,
+        "bram36": 51.5,
+        "uram": 0,
+        "dsp": 81
+      },
+      "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/anchor/cache": {
+        "lut": 553,
+        "ff": 450,
+        "bram36": 20.0,
+        "uram": 0,
+        "dsp": 0
+      },
+      "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/strips": {
+        "lut": 384,
+        "ff": 325,
+        "bram36": 30.5,
+        "uram": 0,
+        "dsp": 0
+      },
+      "xilinx_pcie4_uscale_ep/scu200_pcie_i": {
+        "lut": 1306,
+        "ff": 4874,
+        "bram36": 22.0,
+        "uram": 0,
+        "dsp": 0
+      }
+    }
+  },
+  "rtl_replay": {
+    "chart": {
+      "frames": 31,
+      "visible_sha256": "020f4c3babd98df627b30ae73decd95e52b2b0c0b35ca283f7f829fb4f1474c5",
+      "matched_tiles": 31,
+      "matched_changed_counts": 31,
+      "key_indices": [
+        0
+      ],
+      "peak_ingress_pairs": 1,
+      "aborts": 0,
+      "start": 0
+    },
+    "hd11": {
+      "frames": 11,
+      "visible_sha256": "e37e390f4c4b30d0bd811c38d2a9aa0a038b71c8e7d17da944454dec3981247d",
+      "matched_tiles": 11,
+      "matched_changed_counts": 11,
+      "key_indices": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "peak_ingress_pairs": 1,
+      "aborts": 0,
+      "start": 0
+    },
+    "motionA": {
+      "frames": 4,
+      "visible_sha256": "3b9ccc836dd5fbf15b37841b7ef3bbe5edf138209c0a324e44614ade427453ce",
+      "matched_tiles": 4,
+      "matched_changed_counts": 4,
+      "key_indices": [
+        0
+      ],
+      "peak_ingress_pairs": 1,
+      "aborts": 0,
+      "start": 30
+    },
+    "motionB": {
+      "frames": 4,
+      "visible_sha256": "0eba13bf5436aa62736d5db0a95db3f9793af4289e928dda5296a73caeea2367",
+      "matched_tiles": 4,
+      "matched_changed_counts": 4,
+      "key_indices": [
+        0
+      ],
+      "peak_ingress_pairs": 1,
+      "aborts": 0,
+      "start": 30
+    }
+  },
+  "j31": {
+    "chart": {
+      "verification": {
+        "frames": 500,
+        "first_sensor_id": 224,
+        "last_sensor_id": 723,
+        "raw_sha256_matched": 500,
+        "reference_sha256": "0dc58a05ed7c2fc0b1db14799188af0de55b097daabf6116b126a99302cfb248",
+        "ivf_sha256": "2b8f39192e226b9a6b42dc9aa7871a3e730346d5a87d99a43ba47463a3972662",
+        "live_csv_sha256": "8b33ec621b7398be282e1de56af5c848e7d1d45de0a4d975e387b444302e631f",
+        "sensor_fps": 30.004211124102042,
+        "preview_drops": 0,
+        "av1_bytes": 5707269,
+        "raw_mbps_measured": 752.1311624376505,
+        "av1_mbps_measured": 2.7276153689135976,
+        "av1_mbps_at_sensor_fps": 2.739873664288684,
+        "live_summary_checked": true,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "live_vmaf_mean": 93.447553466,
+        "continuous_vmaf_mean": 93.447553466,
+        "max_abs_error": 0.0,
+        "tolerance": 1e-06,
+        "matched_scores": 500,
+        "passed": true
+      },
+      "comparison": {
+        "hardware": "combined",
+        "input": {
+          "frames": 500,
+          "visible_sha256": "e8d0d1cb390a8929e6021aa37a692cd2a4823a9b3abc2290391728fa1e80dfa1"
+        },
+        "hardware_native": {
+          "frames": 500,
+          "keyframes": 5,
+          "inter_frames": 495,
+          "key_indices": [
+            0,
+            120,
+            240,
+            360,
+            480
+          ],
+          "native_bytes": 5707269,
+          "peak_packet": 37003,
+          "mbps_at_30fps": 2.73948912
+        },
+        "measurement": "Native AV1 at nominal 30 fps, VMAF v0.6.1 on 1920x1080. Other profile is software.",
+        "combined": {
+          "bytes": 5707269,
+          "mbps": 2.739489,
+          "matched_dav1d": 500,
+          "mean_vmaf": 93.44755,
+          "p05_vmaf": 93.349205,
+          "error_delta_y": 1.10566,
+          "key_count": 5,
+          "key_indices": [
+            0,
+            120,
+            240,
+            360,
+            480
+          ],
+          "longest_key_gap": 120,
+          "peak_reference_bytes": 75438,
+          "overflows": 0,
+          "p95_mbps_1s": 2.879984,
+          "edge_pct": 10.21,
+          "flat_pct": 63.07,
+          "matched_camera_packets": 500
+        },
+        "baseline": {
+          "bytes": 6074158,
+          "mbps": 2.915596,
+          "matched_dav1d": 500,
+          "mean_vmaf": 93.38899,
+          "p05_vmaf": 93.264446,
+          "error_delta_y": 1.10788,
+          "key_count": 17,
+          "key_indices": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330,
+            360,
+            390,
+            420,
+            450,
+            480
+          ],
+          "longest_key_gap": 30,
+          "peak_reference_bytes": 75438,
+          "overflows": 0,
+          "p95_mbps_1s": 2.929472
+        },
+        "rate_percent": -6.0402,
+        "vmaf_change": 0.05856
+      }
+    },
+    "high_gain": {
+      "verification": {
+        "frames": 90,
+        "first_sensor_id": 1509,
+        "last_sensor_id": 1598,
+        "raw_sha256_matched": 90,
+        "reference_sha256": "099bf88fd7dc27b33253adb0e60dd2dbb923cd6c88488a849dd84e4f7fc2bb6c",
+        "ivf_sha256": "b61aa2b58ad9cc35cd90c81fcba704c8dca839bd751ac0ffb0540b75806f191a",
+        "live_csv_sha256": "b204ab101270161a3f322bbfc9384ca9ef4b44989181b098f63534c333e17836",
+        "sensor_fps": 30.004210838146662,
+        "preview_drops": 0,
+        "av1_bytes": 803656,
+        "raw_mbps_measured": 752.1311552694582,
+        "av1_mbps_measured": 2.09710959255792,
+        "av1_mbps_at_sensor_fps": 2.143383472474808,
+        "live_summary_checked": true,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "live_vmaf_mean": 91.28329101111112,
+        "continuous_vmaf_mean": 91.28329101111112,
+        "max_abs_error": 0.0,
+        "tolerance": 1e-06,
+        "matched_scores": 90,
+        "passed": true
+      },
+      "comparison": {
+        "hardware": "combined",
+        "input": {
+          "frames": 90,
+          "visible_sha256": "8e2ab2bbe3efcb5d9024f00beea05cf9cbc51ecf9957968ba113656ec8ada3d4"
+        },
+        "hardware_native": {
+          "frames": 90,
+          "keyframes": 1,
+          "inter_frames": 89,
+          "key_indices": [
+            0
+          ],
+          "native_bytes": 803656,
+          "peak_packet": 26087,
+          "mbps_at_30fps": 2.1430826666666665
+        },
+        "measurement": "Native AV1 at nominal 30 fps, VMAF v0.6.1 on 1920x1080. Other profile is software.",
+        "combined": {
+          "bytes": 803656,
+          "mbps": 2.143083,
+          "matched_dav1d": 90,
+          "mean_vmaf": 91.28329,
+          "p05_vmaf": 91.128027,
+          "error_delta_y": 1.06688,
+          "key_count": 1,
+          "key_indices": [
+            0
+          ],
+          "longest_key_gap": 90,
+          "peak_reference_bytes": 67496,
+          "overflows": 0,
+          "p95_mbps_1s": 2.110936,
+          "edge_pct": 2.9,
+          "flat_pct": 70.81,
+          "matched_camera_packets": 90
+        },
+        "baseline": {
+          "bytes": 885870,
+          "mbps": 2.36232,
+          "matched_dav1d": 90,
+          "mean_vmaf": 91.36699,
+          "p05_vmaf": 91.197554,
+          "error_delta_y": 1.07196,
+          "key_count": 3,
+          "key_indices": [
+            0,
+            30,
+            60
+          ],
+          "longest_key_gap": 30,
+          "peak_reference_bytes": 67496,
+          "overflows": 0,
+          "p95_mbps_1s": 2.366312
+        },
+        "rate_percent": -9.2806,
+        "vmaf_change": -0.0837
+      }
+    }
+  },
+  "host_stream": {
+    "verified_ivf_frames": 75,
+    "direct_player_frames": 60,
+    "ivf_seconds": 2.418870948953554,
+    "cached_key_ms": 2.2359099821187556,
+    "obu_sequence_header": true,
+    "notebook": {
+      "profile": "adaptive",
+      "frames": 177,
+      "keys": 2,
+      "missing_ids": 0,
+      "previews": 176,
+      "camera_fps": 30.004,
+      "mbps_at_30fps": 2.7288,
+      "packet_ready_ms": {
+        "median": 0.235,
+        "p95": 0.374
+      },
+      "display_submit_ms": {
+        "median": 11.94,
+        "p95": 13.117
+      }
+    },
+    "restart": {
+      "profile": "adaptive",
+      "frames": 62,
+      "keys": 1,
+      "missing_ids": 0,
+      "previews": 61,
+      "camera_fps": 30.004,
+      "mbps_at_30fps": 2.7406,
+      "packet_ready_ms": {
+        "median": 0.199,
+        "p95": 0.331
+      },
+      "display_submit_ms": {
+        "median": 9.456,
+        "p95": 10.531
+      }
+    },
+    "stream_only": {
+      "profile": "adaptive",
+      "frames": 62,
+      "keys": 1,
+      "missing_ids": 0,
+      "previews": 0,
+      "camera_fps": 30.004,
+      "mbps_at_30fps": 2.7586,
+      "packet_ready_ms": {
+        "median": 0.144,
+        "p95": 0.296
+      },
+      "display_submit_ms": null
+    }
+  }
+}

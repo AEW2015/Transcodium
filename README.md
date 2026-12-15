@@ -1,45 +1,38 @@
 # Transcodium
 
-## Featured example · SCU200 IMX477 to FPGA AV1 with an SU65P resource budget
+## Featured example · SCU200 IMX477 to AV1 without external memory on SU45P
 
-The J31 IMX477 on the AMD SCU200 Rev B sends 1080p30 Bayer video. A compact
-demosaic and color converter produce **8-bit I420**. A single-tile **AV1**
-encoder uses a base quantizer index of 80 and starts a keyframe every 30
-successful pictures. The host receives both the native AV1 packet and its
-exact I420 input, ready for side-by-side playback.
+The J31 camera on an AMD SCU200 Rev B lets us test the **1080p30 AV1 encoder**
+routed for the **Spartan UltraScale+ SU45P**. Both designs use on-chip strips
+and an 88 KiB compressed reference. Neither needs LPDDR. The SU45P streams
+one tile per picture to a processor that adds AV1 headers. The SCU200 adds
+a PCIe path for comparing each decoded picture with the exact encoder input.
 
 ```mermaid
 flowchart LR
     Camera["IMX477<br/>1080p30 RAW12"]
-    subgraph Board["AMD SCU200 Rev B"]
-        ISP["MIPI CSI-2 RX<br/>Compact demosaic and BT.709"]
-        Pixels["I420 frame capture"]
-        Memory[("LPDDR5X<br/>Source and reference frames")]
-        Encoder["Single-tile AV1<br/>Q80 · 30-picture refresh"]
-        Store["192 KiB tile store<br/>Block RAM"]
-        Pair["Paired output<br/>AV1 + I420 + CPR3 footer"]
-        DMA["PCIe DMA"]
-        ISP --> Pixels --> Memory
-        Memory --> Encoder
-        Encoder -. Reconstructed reference .-> Memory
-        Encoder --> Store --> Pair
-        Memory -->|Exact encoder input| Pair
-        Pair --> DMA
+    subgraph Common["Shared camera and encoder RTL"]
+        ISP["Two-lane CSI-2<br/>Demosaic and I420"]
+        Strips["On-chip strips"]
+        Encoder["Single-tile AV1<br/>Q80 · adaptive refresh"]
+        Cache[("88 KiB<br/>keyframe reference")]
+        ISP --> Strips --> Encoder
+        Encoder <--> Cache
     end
     Camera --> ISP
-    DMA -->|Gen3 ×4| Host["Linux + Jupyter<br/>Side-by-side playback and VMAF"]
+    Encoder -->|SU45P| Pins["8-bit tile output"] --> CPU["Processor<br/>AV1 headers"]
+    Encoder -->|SCU200| Pair["Paired PCIe DMA"]
+    ISP -. Exact input .-> Pair
+    Pair -->|Gen3 ×4| Host["Live AV1 or<br/>paired VMAF"]
 ```
 
-The SCU200 camera route used **21,579 LUTs, 91 BRAM36 tiles, 100 DSPs and
-zero UltraRAM**. This fits the SU65P planning budget. A physical SU65P
-implementation still needs its own board integration and qualification.
+**SU45P routed at 187.5 MHz** with 17,049 LUTs, 56.5 of 72 BRAM tiles
+and 79 DSPs. Physical testing used the SCU200. Across 500 consecutive
+J31 chart frames it delivered **30.004 fps, 2.739 Mb/s and 93.448 VMAF**.
+The adaptive encoder used 6.04% fewer AV1 bytes than the fixed-cutoff
+software model on the same input. Savings depend on the scene.
 
-In an earlier SCU200 run, the host decoded **36,015 consecutive pairs at
-30.004 fps** over 20 minutes. A separate 1,800-frame live capture averaged
-**93.62 VMAF** against the matched encoder input. The strict drop-counter
-check remains open because two hardware counters were unavailable.
-
-[Build and run the reduced example](boards/scu200/source/camera/imx477/README.md) · [SU65P design and resource budget](boards/scu200/source/camera/imx477/ports/su65/README.md) · [Open the paired notebook](boards/scu200/source/camera/imx477/camera-paired-fpga-av1.ipynb)
+[Build and run](boards/scu200/source/camera/imx477/README.md) · [SU45P design and measurements](boards/scu200/source/camera/imx477/ports/su45/README.md) · [Low-latency stream](boards/scu200/source/camera/imx477/camera-av1-low-latency.ipynb) · [Paired camera and VMAF](boards/scu200/source/camera/imx477/camera-paired-su45-experiments.ipynb)
 
 ## About Transcodium
 

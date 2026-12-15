@@ -12,12 +12,15 @@ import subprocess
 import sys
 import threading
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'host'))
+_DRIVER = str(Path(__file__).resolve().parents[3] / 'host')
+if _DRIVER not in sys.path:
+    sys.path.insert(0, _DRIVER)
 
 from capture import Codec
 from camera_quality_capture import FRAME_BYTES, IVF_HEADER, IVF_FRAME, submit_frames
 from capture_camera_av1 import WIDTH, CODED_HEIGHT, FPS
 from paired_frames import Pairer, PairRecorder, parse_cpr3, parse_cpr5
+from cam6 import CameraProfile, MIN_RESULT_BYTES, parse_cpr6
 YUV420_BYTES = 1920 * 1080 * 3 // 2
 WINDOW_FRAMES = 8
 
@@ -29,13 +32,25 @@ def visible_i420(frame):
 
 
 FORMAT = int.from_bytes(b'cam3', 'little')
-PAIR_FORMATS = {FORMAT: (b'cam3', parse_cpr3), int.from_bytes(b'cam5', 'little'): (b'cam5', parse_cpr5)}
+PAIR_FORMATS = {FORMAT: (b'cam3', parse_cpr3),
+                int.from_bytes(b'cam5', 'little'): (b'cam5', parse_cpr5),
+                int.from_bytes(b'cam6', 'little'): (b'cam6', parse_cpr6)}
 END = object()
+
+
+def _format_name(codec):
+    return codec.input_format.to_bytes(4, 'little').decode('ascii', errors='replace')
+
+
+def camera_format(device):
+    """Read the driver's FourCC without submitting a request or resetting the queue."""
+    with Path(device).open('rb', buffering=0) as fd:
+        return _format_name(Codec(fd.fileno()))
 
 
 def live(device, output, show_frame=None, show_rates=None, *, frames=120, measure_vmaf=False,
          save_raw=False, queue_capacity=32, evidence_path=None, epoch=0, av1_sample_frames=None,
-         raw_sha256=False, on_decoded=None):
+         raw_sha256=False, on_decoded=None, required_format=None, cam6_profile=None):
     """Optionally send every verified pair and visible decoded I420 to a fast observer.
 
     The observer runs on the decode thread, before the lossy preview queue.
@@ -221,9 +236,19 @@ def live(device, output, show_frame=None, show_rates=None, *, frames=120, measur
     try:
         with Path(device).open('r+b', buffering=0) as fd:
             codec = Codec(fd.fileno())
+            if required_format is not None and _format_name(codec) != required_format:
+                raise RuntimeError(f'Required {required_format}, device reports {_format_name(codec)!r}')
             if codec.input_format not in PAIR_FORMATS or codec.capacity <= FRAME_BYTES + 64:
-                raise RuntimeError('A sensor-timed cam3 or cam5 paired image is required')
+                raise RuntimeError('A sensor-timed cam3, cam5 or cam6 paired image is required')
             camera_request, parse_pair = PAIR_FORMATS[codec.input_format]
+            if cam6_profile is not None:
+                if camera_request != b'cam6':
+                    raise RuntimeError('The selected profile requires cam6')
+                parse_pair = cam6_profile
+            elif camera_request == b'cam6':
+                parse_pair = CameraProfile()
+            if camera_request == b'cam6' and codec.capacity < MIN_RESULT_BYTES:
+                raise RuntimeError('SCU200 result slot is too small for a cam6 pair')
             def completed(request_id, elapsed, payload):
                 nonlocal previous_id, start, last, total_raw, total_av1, captured, first_raw, first_av1
                 if failures: raise failures[0]
@@ -305,6 +330,8 @@ def main():
     parser.add_argument('--queue-capacity', type=int, default=32)
     parser.add_argument('--epoch', type=int, default=0, help='host acquisition/reset generation')
     parser.add_argument('--save-raw', action='store_true')
+    parser.add_argument('--required-format', choices=('cam3', 'cam5', 'cam6'),
+                        help='Check the loaded image before submitting a camera request')
     parser.add_argument('--raw-sha256', action='store_true',
                         help='include the SHA-256 of each complete padded I420 frame in its pair event')
     parser.add_argument('--av1-sample-frames', type=int,
@@ -313,7 +340,8 @@ def main():
     args = parser.parse_args()
     result = live(args.device, args.output, frames=args.frames, queue_capacity=args.queue_capacity,
                   epoch=args.epoch, save_raw=args.save_raw, evidence_path=args.evidence_path,
-                  av1_sample_frames=args.av1_sample_frames, raw_sha256=args.raw_sha256)
+                  av1_sample_frames=args.av1_sample_frames, raw_sha256=args.raw_sha256,
+                  required_format=args.required_format)
     print(json.dumps({k: str(v) if isinstance(v, Path) else v for k, v in result.items() if k != 'manifest'}, indent=2))
 
 
