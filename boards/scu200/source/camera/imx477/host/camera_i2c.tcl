@@ -3,6 +3,7 @@
 namespace eval camdiag { variable output 0; variable outprobe; variable inprobe; variable vio }
 proc camdiag::attach {{initialize 1}} {
     variable outprobe; variable inprobe; variable output; variable vio
+    variable hex_digits
     set v [get_hw_vios -quiet]
     if {[llength $v] != 1} {error "Expected one diagnostic VIO, got $v"}
     set vio [lindex $v 0]
@@ -11,17 +12,23 @@ proc camdiag::attach {{initialize 1}} {
     if {$outprobe eq "" || $inprobe eq ""} {error "VIO probes missing; load matching LTX"}
     set_property OUTPUT_VALUE_RADIX HEX $outprobe
     foreach probe $inprobe {set_property INPUT_VALUE_RADIX HEX $probe}
+    # Vivado requires exactly the probe's number of hex digits, including
+    # leading zeros. The compact diagnostic adds a ninth control bit.
+    refresh_hw_vio -update_output_values $vio
+    set current [get_property OUTPUT_VALUE $outprobe]
+    set hex_digits [string length $current]
+    if {$hex_digits ni {2 3}} {error "Unexpected camera VIO value width: $current"}
     if {$initialize} {
         set output 0
         camdiag::commit
     } else {
-        refresh_hw_vio -update_output_values $vio
-        scan [get_property OUTPUT_VALUE $outprobe] %x output
+        scan $current %x output
     }
 }
 proc camdiag::commit {} {
     variable output; variable outprobe; variable vio
-    set_property OUTPUT_VALUE [format %02X $output] $outprobe
+    variable hex_digits
+    set_property OUTPUT_VALUE [format %0*X $hex_digits $output] $outprobe
     commit_hw_vio $vio
 }
 proc camdiag::bit {n value} {

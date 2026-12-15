@@ -22,7 +22,9 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def prepare(source_path, output, image, clip_id, split):
+def prepare(source_path, output, image, clip_id, split, *, allow_gaps=False):
+    if allow_gaps and split != 'tuning':
+        raise ValueError('gapped recordings are diagnostic only')
     source_path, output, image = Path(source_path).resolve(), Path(output), Path(image).resolve()
     data = json.loads(source_path.read_text())
     frames = data['frames']
@@ -38,14 +40,18 @@ def prepare(source_path, output, image, clip_id, split):
     if not isinstance(hz, int) or hz <= 0:
         raise ValueError('invalid capture clock')
     previous = None
+    missing = 0
     for i, entry in enumerate(frames):
         if (entry['epoch'] != epoch or entry['capture_timestamp_hz'] != hz or
             entry['reference_offset'] != i * RAW_BYTES or
             entry['pts'] != entry['capture_timestamp'] - first_time):
             raise ValueError(f'capture metadata inconsistent at frame {i}')
-        if previous and (entry['frame_id'] != previous['frame_id'] + 1 or
-                         entry['capture_timestamp'] <= previous['capture_timestamp']):
-            raise ValueError(f'frame ID gap or non-increasing timestamp at frame {i}')
+        if previous:
+            gap = entry['frame_id'] - previous['frame_id'] - 1
+            if (gap < 0 or (gap and not allow_gaps) or
+                    entry['capture_timestamp'] <= previous['capture_timestamp']):
+                raise ValueError(f'frame ID gap or non-increasing timestamp at frame {i}')
+            missing += gap
         previous = entry
     output.mkdir(parents=True, exist_ok=False)
     try:
@@ -61,6 +67,8 @@ def prepare(source_path, output, image, clip_id, split):
                     source_manifest=str(source_path), source_manifest_sha256=sha(source_path),
                     source_ivf_sha256=sha(ivf), capture_clock='sensor',
                     capture_timestamp_hz=hz, sensor_epoch=epoch, frames=[])
+    if allow_gaps:
+        manifest.update(diagnostic_only=True, missing_sensor_frames=missing)
     with ivf.open('rb') as inp, (output / manifest['av1_path']).open('wb') as out:
         header = inp.read(HEADER.size)
         if len(header) != HEADER.size:
@@ -98,7 +106,10 @@ def main():
     parser.add_argument('--image', type=Path, required=True)
     parser.add_argument('--clip-id', required=True)
     parser.add_argument('--split', choices=('tuning', 'acceptance'), default='acceptance')
+    parser.add_argument('--allow-gaps', action='store_true',
+                        help='measure retained pairs only, preserving sensor gaps for diagnostics')
     args = parser.parse_args()
-    print(prepare(args.manifest, args.output, args.image, args.clip_id, args.split))
+    print(prepare(args.manifest, args.output, args.image, args.clip_id, args.split,
+                  allow_gaps=args.allow_gaps))
 
 if __name__ == '__main__': main()

@@ -1,6 +1,7 @@
 """Capture sensor-timed pairs with bounded recording, decode and preview queues."""
 import argparse
 from collections import deque
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -33,7 +34,13 @@ END = object()
 
 
 def live(device, output, show_frame=None, show_rates=None, *, frames=120, measure_vmaf=False,
-         save_raw=False, queue_capacity=32, evidence_path=None, epoch=0, av1_sample_frames=None):
+         save_raw=False, queue_capacity=32, evidence_path=None, epoch=0, av1_sample_frames=None,
+         raw_sha256=False, on_decoded=None):
+    """Optionally send every verified pair and visible decoded I420 to a fast observer.
+
+    The observer runs on the decode thread, before the lossy preview queue.
+    Queue long-running work outside this callback.
+    """
     if frames < 1 or queue_capacity < 1 or epoch < 0:
         raise ValueError('frames and queue capacity must be positive and epoch nonnegative')
     if measure_vmaf:
@@ -58,7 +65,7 @@ def live(device, output, show_frame=None, show_rates=None, *, frames=120, measur
         'docker', 'run', '--rm', '-i', '--init', '--network', 'none', '--user',
         f'{os.getuid()}:{os.getgid()}', '--entrypoint', 'ffmpeg', 'scu200-fpga:2026.2',
     ]
-    needs_pixels = bool(show_frame or vmaf_binary)
+    needs_pixels = bool(show_frame or vmaf_binary or on_decoded)
     decode += ['-nostdin', '-v', 'error', '-xerror', '-f', 'ivf', '-probesize', '32',
                '-analyzeduration', '0', '-c:v', 'libdav1d', '-threads', '4',
                '-max_frame_delay', '1', '-i', 'pipe:0', '-vf', 'crop=1920:1080:0:0',
@@ -149,8 +156,12 @@ def live(device, output, show_frame=None, show_rates=None, *, frames=120, measur
                              raw_bytes=len(raw.payload), av1_bytes=len(pair.av1.payload),
                              raw_complete=True, av1_complete=True, decoded=True,
                              width=raw.width, height=raw.visible_height, coded_height=raw.coded_height)
+                if raw_sha256:
+                    event['raw_sha256'] = hashlib.sha256(raw.payload).hexdigest()
                 evidence.write(json.dumps(event) + '\n')
                 with lock: counters['decoded'] += 1
+                if on_decoded is not None:
+                    on_decoded(pair, decoded)
                 if show_frame or show_rates or vmaf_binary:
                     try: previews.put_nowait((pair, decoded))
                     except Full:
@@ -294,13 +305,15 @@ def main():
     parser.add_argument('--queue-capacity', type=int, default=32)
     parser.add_argument('--epoch', type=int, default=0, help='host acquisition/reset generation')
     parser.add_argument('--save-raw', action='store_true')
+    parser.add_argument('--raw-sha256', action='store_true',
+                        help='include the SHA-256 of each complete padded I420 frame in its pair event')
     parser.add_argument('--av1-sample-frames', type=int,
                         help='retain only this many native AV1 packets while decoding and counting all pairs')
     parser.add_argument('--evidence-path', type=Path)
     args = parser.parse_args()
     result = live(args.device, args.output, frames=args.frames, queue_capacity=args.queue_capacity,
                   epoch=args.epoch, save_raw=args.save_raw, evidence_path=args.evidence_path,
-                  av1_sample_frames=args.av1_sample_frames)
+                  av1_sample_frames=args.av1_sample_frames, raw_sha256=args.raw_sha256)
     print(json.dumps({k: str(v) if isinstance(v, Path) else v for k, v in result.items() if k != 'manifest'}, indent=2))
 
 

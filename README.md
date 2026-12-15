@@ -1,44 +1,45 @@
 # Transcodium
 
-## Featured example · SCU200 IMX477 camera to FPGA AV1
+## Featured example · SCU200 IMX477 to FPGA AV1 with an SU65P resource budget
 
-The IMX477 camera connects to J31 on the AMD SCU200 Rev B. The FPGA takes the
-1080p30 Bayer stream, converts it to **8-bit I420**, and encodes it as **AV1**
-at a fixed base quantizer index of 80. The host receives the compressed stream and
-the exact I420 frames fed to the encoder, so the notebook can show them
-side by side and measure compression quality.
+The J31 IMX477 on the AMD SCU200 Rev B sends 1080p30 Bayer video. A compact
+demosaic and color converter produce **8-bit I420**. A single-tile **AV1**
+encoder uses a base quantizer index of 80 and starts a keyframe every 30
+successful pictures. The host receives both the native AV1 packet and its
+exact I420 input, ready for side-by-side playback.
 
 ```mermaid
 flowchart LR
-    Camera["IMX477<br/>1080p30 Bayer"]
+    Camera["IMX477<br/>1080p30 RAW12"]
     subgraph Board["AMD SCU200 Rev B"]
-        ISP["MIPI CSI-2 RX<br/>Debayer and color conversion"]
+        ISP["MIPI CSI-2 RX<br/>Compact demosaic and BT.709"]
         Pixels["I420 frame capture"]
-        Memory[("Off-chip LPDDR5X<br/>Source and reference frames")]
-        Encoder["Two-tile AV1 encoder<br/>Prediction, DCT, quantization, entropy"]
-        Raw["Raw I420<br/>Burst reader"]
-        DMA["Paired PCIe DMA"]
+        Memory[("LPDDR5X<br/>Source and reference frames")]
+        Encoder["Single-tile AV1<br/>Q80 · 30-picture refresh"]
+        Store["192 KiB tile store<br/>Block RAM"]
+        Pair["Paired output<br/>AV1 + I420 + CPR3 footer"]
+        DMA["PCIe DMA"]
         ISP --> Pixels --> Memory
         Memory --> Encoder
         Encoder -. Reconstructed reference .-> Memory
-        Memory --> Raw
-        Encoder -->|Native AV1| DMA
-        Raw -->|Exact encoder input| DMA
+        Encoder --> Store --> Pair
+        Memory -->|Exact encoder input| Pair
+        Pair --> DMA
     end
     Camera --> ISP
     DMA -->|Gen3 ×4| Host["Linux + Jupyter<br/>Side-by-side playback and VMAF"]
 ```
 
-The raw frame transfer overlaps encoding. Each PCIe result contains the I420
-frame, its AV1 packet, and metadata with the sensor frame ID and timestamp.
-The host uses libdav1d to decode the FPGA's AV1 output for preview and VMAF.
+The SCU200 camera route used **21,579 LUTs, 91 BRAM36 tiles, 100 DSPs and
+zero UltraRAM**. This fits the SU65P planning budget. A physical SU65P
+implementation still needs its own board integration and qualification.
 
-On Geto, the SCU200 delivered **36,121 consecutive pairs at 29.99 fps** in
-a 20-minute test, moving **97.42 MB/s** over PCIe. A separate 120-frame
-calibration-chart clip scored **92.91 mean VMAF** against the matching I420
-input. The routed design used **84.02% of available LUTs**.
+In an earlier SCU200 run, the host decoded **36,015 consecutive pairs at
+30.004 fps** over 20 minutes. A separate 1,800-frame live capture averaged
+**93.62 VMAF** against the matched encoder input. The strict drop-counter
+check remains open because two hardware counters were unavailable.
 
-[Build and run the camera example](boards/scu200/source/camera/imx477/README.md) · [Open the paired notebook](boards/scu200/source/camera/imx477/camera-paired-fpga-av1.ipynb)
+[Build and run the reduced example](boards/scu200/source/camera/imx477/README.md) · [SU65P design and resource budget](boards/scu200/source/camera/imx477/ports/su65/README.md) · [Open the paired notebook](boards/scu200/source/camera/imx477/camera-paired-fpga-av1.ipynb)
 
 ## About Transcodium
 

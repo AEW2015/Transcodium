@@ -1,0 +1,94 @@
+--- a/lpddr_interface.tcl
++++ b/lpddr_interface.tcl
+@@ -245,11 +245,22 @@
+ if {[llength $video] != 1} {error "User application M_AXI interface was not inferred"}
+ set smart [get_bd_cells axi_smc]
+ source $platform/compact_shell.tcl
+-set existing 0
+-set memory_clocks [expr {$codec_local ? 2 : 3}]
+-set_property -dict [list CONFIG.NUM_SI [expr {$existing + $memory_clocks - 1 + $camera_overlap}] \
+-    CONFIG.NUM_CLKS $memory_clocks] $smart
+-set extra [format {axi_smc/S%02d_AXI} $existing]
++# Give the codec a private synchronous 256-bit LPDDR port. Only the
++# live path needs arbitration between PCIe and the leased raw reader.
++foreach pin {lpddrmc_0/aclk0 lpddrmc_0/aclk1 axi_smc/aclk} {
++    set clk_pin [get_bd_pins $pin]
++    disconnect_bd_net [get_bd_nets -of_objects $clk_pin] $clk_pin
++}
++if {$camera_overlap} {
++    set_property -dict {CONFIG.NUM_SI 2 CONFIG.NUM_CLKS 1} $smart
++    set extra axi_smc/S00_AXI
++    set rst_pin [get_bd_pins axi_smc/aresetn]
++    disconnect_bd_net [get_bd_nets -of_objects $rst_pin] $rst_pin
++} else {
++    delete_bd_objs [get_bd_intf_nets axi_smc_M00_AXI]
++    delete_bd_objs $smart
++    set extra lpddrmc_0/S0_AXI
++}
+ connect_bd_intf_net $video [get_bd_intf_pins $extra]
+ set clock_wizard [get_bd_cells clk_wiz_1]
+ set video_reset [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_video]
+@@ -258,8 +269,12 @@
+ connect_bd_net [get_bd_pins rst_video/peripheral_reset] [get_bd_pins $mover/reset]
+ set user_clock [create_bd_port -dir I -type clk pcie_user_clk]
+ set_property CONFIG.FREQ_HZ $pcie_hz $user_clock
+-connect_bd_net $user_clock [get_bd_pins $mover/clk] [get_bd_pins axi_smc/aclk1] \
++connect_bd_net $user_clock [get_bd_pins $mover/clk] [get_bd_pins lpddrmc_0/aclk0] \
+     [get_bd_pins rst_video/slowest_sync_clk]
++if {$camera_overlap} {
++    connect_bd_net $user_clock [get_bd_pins axi_smc/aclk]
++    connect_bd_net [get_bd_pins rst_video/peripheral_aresetn] [get_bd_pins axi_smc/aresetn]
++}
+ foreach {port direction pin} {
+     pcie_recovery_request I recovery_request
+     pcie_requester_link_reset I requester_link_reset
+@@ -371,9 +386,9 @@
+ } else {
+     set_property CONFIG.WAIT_MEMORY_DRAIN 1 $cdc
+     set frames [get_bd_intf_pins $codec/M_AXI]
+-    set frame_port [format {axi_smc/S%02d_AXI} [expr {$existing + 1}]]
++    set frame_port lpddrmc_0/S1_AXI
+     connect_bd_intf_net $frames [get_bd_intf_pins $frame_port]
+-    connect_bd_net [get_bd_pins clk_wiz_1/clk_out2] [get_bd_pins axi_smc/aclk2]
++    connect_bd_net [get_bd_pins clk_wiz_1/clk_out2] [get_bd_pins lpddrmc_0/aclk1]
+     connect_bd_net [get_bd_pins $cdc/codec_reset] [get_bd_pins $codec/soft_reset]
+     connect_bd_net [get_bd_pins $codec/soft_reset_done] [get_bd_pins $cdc/codec_memory_drained]
+     connect_bd_net [get_bd_pins $codec_reset/peripheral_reset] [get_bd_pins $codec/reset]
+@@ -385,7 +400,7 @@
+ if {$camera_overlap} {
+     set raw_reader [create_bd_cell -type module -reference i420_source_dma_reader camera_raw_reader]
+     set raw_link [create_bd_cell -type module -reference camera_raw_cdc camera_raw_link]
+-    set raw_port [format {axi_smc/S%02d_AXI} [expr {$existing + $memory_clocks - 1}]]
++    set raw_port axi_smc/S01_AXI
+     connect_bd_intf_net [get_bd_intf_pins $raw_reader/M_AXI] [get_bd_intf_pins $raw_port]
+     lappend memory_masters $raw_reader
+     connect_bd_net $user_clock [get_bd_pins $raw_reader/clk] [get_bd_pins $raw_link/pcie_clk]
+@@ -500,12 +515,13 @@
+     if {[llength $external] != 1} {error "Expected one external port for $module_pin"}
+     set_property NAME $pin $external
+ }
+-foreach n {0} {
++# The two LPDDR ports see the same physical address space. The host
++# slots and codec surfaces are disjoint. Raw DMA reads codec surfaces.
++foreach cell $memory_masters {
++    set n [expr {$cell eq $codec ? 1 : 0}]
+     set seg [get_bd_addr_segs lpddrmc_0/LPDDRMC_S${n}_AXI/LPDDRMC_ADDRESS_BLOCK]
+-    foreach cell $memory_masters {
+-        assign_bd_address -offset [format "0x%X" [expr {0x80000000 + $n * 0x40000000}]] \
+-            -range 0x40000000 -target_address_space [get_bd_addr_spaces $cell/M_AXI] $seg
+-    }
++    assign_bd_address -offset 0x80000000 -range 0x40000000 \
++        -target_address_space [get_bd_addr_spaces $cell/M_AXI] $seg
+ }
+ validate_bd_design
+ if {$pcm_full} {
+@@ -519,7 +535,8 @@
+     if {[get_property CONFIG.FREQ_HZ $frames] != 187500000} {error "Unexpected full-picture PCM AXI clock"}
+     puts "SCU200_FULL_PCM_WIRING_PASS $variant"
+ }
+-if {[get_property CONFIG.NUM_CLKS $smart] != $memory_clocks ||
++if {[get_property CONFIG.FREQ_HZ [get_bd_pins lpddrmc_0/aclk0]] != $pcie_hz ||
++    [get_property CONFIG.FREQ_HZ [get_bd_pins lpddrmc_0/aclk1]] != $codec_hz ||
+     (!$codec_local && ([get_property CONFIG.DATA_WIDTH $frames] != 256 ||
+                   [get_property CONFIG.FREQ_HZ $frames] != $codec_hz ||
+                   ($window_memory && [get_property CONFIG.NUM_READ_OUTSTANDING $frames] != 4))) ||

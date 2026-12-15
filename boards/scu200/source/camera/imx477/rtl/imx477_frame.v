@@ -201,16 +201,27 @@ module imx477_video(
         subtract_black = sample > 256 ? sample-12'd256 : 12'd0;
     endfunction
 
+    initial config_failed=0;
+    assign video_status = {config_failed, configured, input_loss, rgb_valid && rgb_eol,
+                          rgb_valid && rgb_sof, rgb_valid, raw_valid && raw_sof, raw_valid};
+
+`ifdef SCU200_COMPACT_DEMOSAIC
+    assign configured = !reset;
+    assign rgb_input_ready = 1'b1;
+    imx477_compact_demosaic debayer(
+        .clk(clk), .reset(reset),
+        .raw({subtract_black(raw[23:12]),subtract_black(raw[11:0])}),
+        .valid(raw_valid && forward_pair), .sof(first_line && crop_sof), .eol(crop_eol),
+        .rgb(rgb), .rgb_valid(rgb_valid), .rgb_sof(rgb_sof), .rgb_eol(rgb_eol)
+    );
+`else
     // Program width, height, RGGB phase, and auto-restart through AXI-Lite.
     reg [2:0] setting=0;
     reg aw_sent=0, w_sent=0;
     wire aw_ready, w_ready, b_valid;
     wire [1:0] b_response;
-    initial config_failed=0;
     wire configuring=setting<4 && !config_failed;
     assign configured = setting==4 && !config_failed;
-    assign video_status = {config_failed, configured, input_loss, rgb_valid && rgb_eol,
-                          rgb_valid && rgb_sof, rgb_valid, raw_valid && raw_sof, raw_valid};
     wire [5:0] aw_address = setting==0 ? 6'h10 : setting==1 ? 6'h18 :
                             setting==2 ? 6'h28 : 6'h00;
     wire [31:0] w_data = setting==0 ? 1920 : setting==1 ? 1080 :
@@ -250,6 +261,7 @@ module imx477_video(
         .m_axis_video_TDATA(rgb), .m_axis_video_TVALID(rgb_valid), .m_axis_video_TREADY(1'b1),
         .m_axis_video_TUSER(rgb_sof), .m_axis_video_TLAST(rgb_eol)
     );
+`endif
 
     rgb_yuyv convert(
         .clk(clk), .valid(rgb_valid), .sof(rgb_sof), .eol(rgb_eol), .rgb(rgb),

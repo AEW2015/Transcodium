@@ -1,0 +1,96 @@
+--- a/av1_dct_coeff_tokens.sv
++++ b/av1_dct_coeff_tokens.sv
+@@ -32,3 +32,3 @@
+         LEVEL_CONTEXT, BASE, RANGE, SIGN_ADDRESS, SIGN_READ, SIGN, GOLOMB_ZERO,
+-        GOLOMB_VALUE, COMPLETE
++        GOLOMB_VALUE
+     } state_t;
+@@ -67,3 +67,5 @@
+     wire [7:0] scan_raster = chroma ? UV_SCAN[8*scan_index+:8] : SCAN[8*scan_index+:8];
+-    wire blank = !(|row_levels[143:0]) && (chroma || !(|row_levels[287:144]));
++    // A row containing only column zero can be stored on its first clock.
++    wire single_column = !(|row_levels[143:18]) && (chroma || !(|row_levels[287:144]));
++    logic [17:0] dc;
+     logic [3:0] context_levels[5];
+@@ -80,5 +82,9 @@
+     wire token_fire = token_valid && token_ready;
+-    assign row_ready = !reset && state == LOAD && (blank || column == last);
++    assign row_ready = !reset && state == LOAD && (single_column || column == last);
+     assign tx_type_gap = !reset && state == TX_TYPE;
+-    assign block_done = !reset && state == COMPLETE;
++    // Retire only on the final accepted token. A stalled token keeps its
++    // plane, context and coefficient RAM intact.
++    assign block_done = !reset && token_fire && ((state == SKIP && eob == 0) ||
++                        (eob_coeff && ((state == SIGN && magnitude <= 14) ||
++                         (state == GOLOMB_VALUE && bit_index == 0))));
+ 
+@@ -110,2 +116,2 @@
+-    logic [15:0] populated;
++    logic [15:0] full_rows;
+     logic [17:0] stored;
+@@ -126,3 +132,3 @@
+     wire [17:0] incoming = row_levels[18*column+:18];
+-    wire writing = !reset && state == LOAD && row_valid && !blank;
++    wire writing = !reset && state == LOAD && row_valid;
+     wire [7:0] level_addr = writing ? position : {read_row[3:0],read_col[3:0]};
+@@ -131,6 +137,11 @@
+         else stored <= levels[level_addr];
+-        present <= read_row <= {1'b0,last} && read_col <= {1'b0,last} && populated[read_row[3:0]];
+-        if (row_valid && row_ready) populated[row_index] <= !blank;
++        // Mask stale columns when a later row contains AC coefficients.
++        present <= (read_row <= {1'b0,last}) && (read_col <= {1'b0,last}) &&
++                   (read_col == 0 || full_rows[read_row[3:0]]);
++        if (row_valid && row_ready) begin
++            full_rows[row_index] <= !single_column;
++            if (row_index == 0) dc <= row_levels[17:0];
++        end
+     end
+-    wire [17:0] level = present ? stored : 18'd0;
++    wire [17:0] level = state == SKIP ? dc : present ? stored : 18'd0;
+     wire [17:0] coefficient = absolute($signed(level));
+@@ -185,3 +196,3 @@
+     task automatic next_base;
+-        if (scan_index == 0) state <= SIGN_ADDRESS;
++        if (scan_index == 0) state <= eob == 1 ? SIGN : SIGN_ADDRESS;
+         else state <= BASE_ADDRESS;
+@@ -191,3 +202,6 @@
+     task automatic next_sign;
+-        if (eob_coeff) state <= COMPLETE;
++        if (eob_coeff) begin
++            state <= LOAD;
++            eob <= 0;
++        end
+         else begin
+@@ -218,3 +232,14 @@
+                 end
+-                SKIP: if (token_fire) state <= eob == 0 ? COMPLETE : TX_TYPE;
++                SKIP: if (token_fire) begin
++                    // For a DC-only block all five neighbors are zero.
++                    // Reuse the normal absolute-value and Golomb datapath.
++                    magnitude <= coefficient;
++                    negative <= level[17];
++                    golomb_value <= next_golomb;
++                    bit_index <= log2_floor(next_golomb);
++                    zero_count <= log2_floor(next_golomb);
++                    base_context <= 0;
++                    range_context <= 0;
++                    state <= eob == 0 ? LOAD : TX_TYPE;
++                end
+                 TX_TYPE: if (tx_type_done) state <= EOB;
+@@ -222,4 +247,7 @@
+                     scan_index <= POS_BITS'(eob - 1'b1);
+-                    bit_index <= 5'(eob_extra_bits) - 1'b1;
+-                    state <= eob_extra_bits != 0 ? EOB_EXTRA : BASE_ADDRESS;
++                    if (eob == 1) state <= BASE;
++                    else begin
++                        bit_index <= 5'(eob_extra_bits) - 1'b1;
++                        state <= eob_extra_bits != 0 ? EOB_EXTRA : BASE_ADDRESS;
++                    end
+                 end
+@@ -307,6 +335,2 @@
+                 end
+-                COMPLETE: begin
+-                    eob <= 0;
+-                    state <= LOAD;
+-                end
+                 default: state <= LOAD;

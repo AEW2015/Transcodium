@@ -1,0 +1,112 @@
+{
+  "profile": "quality90g30",
+  "board": "SCU200 Rev B",
+  "date": "2026-12-15",
+  "tool": "Vivado 2026.2",
+  "codec_mhz": 187.5,
+  "pcie_application_mhz": 125,
+  "scope": "Earlier SCU200 measurements. SU65P is a resource comparison only.",
+  "camera": {
+    "mode": "paired-fast",
+    "state": "Routed",
+    "usage": {
+      "lut": 21579,
+      "ff": 27030,
+      "bram36": 91.0,
+      "uram": 0,
+      "dsp": 100
+    },
+    "hierarchy_sha256": "9955bc54159a7856cd3141c7f672d86053613dc27b463e77bac4f7c6b4ca56f3",
+    "route": {
+      "setup_ns": 0.393,
+      "hold_ns": 0.01,
+      "routing_errors": 0,
+      "routed": true,
+      "timing_met": true,
+      "passed": true
+    },
+    "sha256": {
+      "timing.rpt": "5a03419c4e0b5dcad27313a6040b2373fbe27bde31f53a356c6a9f0ae0de748f",
+      "route_status.rpt": "95e35d9bc11a31e6a8f6720c35112dea696013ccd97f6e28f6831dd01c0d518f",
+      "codec_shell.pdi": "600c345df965a86cda4c8441c6b8648b0b3b707c706289625e41b9cb7b5ff21a",
+      "codec_shell.ltx": "13977da1265c4448a8e8db0c46f9126b71cf456ae93dadfe8229f0f7be0d2419"
+    }
+  },
+  "replay": {
+    "mode": "replay",
+    "state": "Routed",
+    "usage": {
+      "lut": 18672,
+      "ff": 24361,
+      "bram36": 83.0,
+      "uram": 0,
+      "dsp": 95
+    },
+    "hierarchy_sha256": "ad4c382d0d30cdd4a87612c32e975439fa1de7944d6ff5d7f3fdd30ee7f31b76",
+    "route": {
+      "setup_ns": 0.323,
+      "hold_ns": 0.01,
+      "routing_errors": 0,
+      "routed": true,
+      "timing_met": true,
+      "passed": true
+    },
+    "sha256": {
+      "timing.rpt": "9781a1dd2f2eba9326dd87bcfd9cff2d514f68cd5334cf82619bc5a323779b39",
+      "route_status.rpt": "72e7cec989a7cf87806f6caebb8b64b7829329d57ee4f258bfef7385fedf2852",
+      "codec_shell.pdi": "36dc4837bf8d83bf58a19ed72758403fa72bb6d8a56901d94997403acb392db6"
+    }
+  },
+  "quality": {
+    "split": "tuning",
+    "qindex": 80,
+    "reference_sha256": "b4897a3bf166f705a0156175467f0ab3bacdd7c5898a84d47ef00a19267aeb72",
+    "av1_sha256": "c8889b51aeef6b226fa51696c1cc02ff346c98c7094a4f66717ce6016bf3b158",
+    "image_sha256": "600c345df965a86cda4c8441c6b8648b0b3b707c706289625e41b9cb7b5ff21a",
+    "matched_frame_ids_sha256": "9bcab7daea3ba00f14dc4aad0804387d978a49d3e5d8b206a2226ffc564cc834",
+    "model": "vmaf_v0.6.1",
+    "vmaf_tool_version": "17a67b2",
+    "frames": 1800,
+    "captured_fps": 30.00420779677273,
+    "mean_vmaf": 93.6207866188889,
+    "p05_vmaf": 93.503942,
+    "worst_one_second_vmaf": 93.57857873333334,
+    "av1_mbps_measured": 4.273465392893084,
+    "maximum_frame_gap_ms": 33.32867200000322
+  },
+  "endurance": {
+    "frames": 36015,
+    "first_id": 2183,
+    "last_id": 38197,
+    "decoded": 36015,
+    "distinct_raw_hashes": 36015,
+    "observed_dma_completions": 36015,
+    "q80_headers": 36015,
+    "sensor_fps": 30.004208999436205,
+    "elapsed_sensor_s": 1200.2982648426666,
+    "host_fps_including_startup": 30.00272814602098,
+    "max_interval_ms": 33.328672,
+    "raw_payload_bytes": 112850841600,
+    "av1_payload_bytes": 645417549,
+    "av1_mbps": 4.301467826146332,
+    "combined_payload_mb_s": 94.55407212546169,
+    "image_sha256": "600c345df965a86cda4c8441c6b8648b0b3b707c706289625e41b9cb7b5ff21a",
+    "strict_paired_acceptance": {
+      "pass": false,
+      "pairs": 36015,
+      "elapsed_s": 1200.298264842,
+      "fps": 30.00420899945287,
+      "max_sensor_gap_ms": 33.328672,
+      "raw_payload_bytes": 112850841600,
+      "av1_payload_bytes": 645417549,
+      "raw_bytes_per_s": 94016388.6472456,
+      "av1_bytes_per_s": 537683.4782685902,
+      "preview_drops": 0,
+      "errors": [
+        "missing or invalid dma_drops",
+        "missing or invalid raw_overflows"
+      ]
+    },
+    "keyframes": 1201
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "input_sha256": {
+    "worker.sv": "f63b6a499a6caa4c5fd3abc5e7c2a99afcda6b62ca94522e3d37c33e863ac1d0",
+    "compare.sv": "971496dd9acf638126f965ba587203fe16b50e3f6d382c437ca66a78dea8170b",
+    "dct.sv": "3909928c32f847e6aea60f4c1554c89aeda44b724ad25a725025ec8a5cc29b62",
+    "serial.sv": "3eb744abb88d53561d934f23a8d4793772ad45822110ff10ac7e28301d029f57"
+  },
+  "max_abs_fwd_col_bound": {
+    "8": 3416,
+    "16": 3997
+  },
+  "rtl": {
+    "blocks": 192,
+    "pixels": 29696,
+    "level_rows": 2224,
+    "serial_y": 2391,
+    "serial_uv": 847,
+    "wide_y": 787,
+    "wide_uv": 403,
+    "serial_yuv": 4085,
+    "wide_yuv": 1593
+  },
+  "estimate": {
+    "tool": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)",
+    "mapping": "xcup isolated worker, fixed Q80",
+    "logic_luts": 8608,
+    "cells": {
+      "$scopeinfo": 64,
+      "CARRY4": 840,
+      "DSP48E2": 112,
+      "FDRE": 11930,
+      "INV": 555,
+      "LUT1": 3,
+      "LUT2": 2507,
+      "LUT3": 2645,
+      "LUT4": 268,
+      "LUT5": 825,
+      "LUT6": 2360,
+      "MUXF7": 278,
+      "MUXF8": 58,
+      "MUXF9": 16,
+      "RAM32M16": 240,
+      "SRL16E": 172
+    }
+  }
+}

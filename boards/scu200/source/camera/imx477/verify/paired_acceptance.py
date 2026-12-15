@@ -101,13 +101,24 @@ def validate(path, mode):
 
 
 def q80(path):
-    p = subprocess.run(['ffmpeg', '-v', 'verbose', '-i', str(path), '-map', '0:v:0',
-                        '-c:v', 'copy', '-bsf:v', 'trace_headers', '-f', 'null', '-'],
-                       text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    values = [int(x) for x in re.findall(r'base_q_idx\s+\d+\s*=\s*(\d+)', p.stderr)]
-    if p.returncode or not values or any(v != 80 for v in values):
-        raise ValueError(f'header check failed: ffmpeg={p.returncode}, q indices={values[:20]}')
-    return len(values)
+    # A full 20-minute recording produces several GB of verbose trace output.
+    count = 0
+    first_wrong = None
+    pattern = re.compile(rb'base_q_idx\s+\d+\s*=\s*(\d+)')
+    with subprocess.Popen(['ffmpeg', '-nostdin', '-nostats', '-v', 'verbose', '-i', str(path),
+                           '-map', '0:v:0', '-c:v', 'copy', '-bsf:v', 'trace_headers', '-f', 'null', '-'],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE) as p:
+        for line in p.stderr:
+            if b'base_q_idx' not in line:
+                continue
+            for match in pattern.finditer(line):
+                value = int(match[1])
+                if value != 80 and first_wrong is None:
+                    first_wrong = (count, value)
+                count += 1
+    if p.returncode or not count or first_wrong is not None:
+        raise ValueError(f'header check failed: ffmpeg={p.returncode}, count={count}, first wrong={first_wrong}')
+    return count
 
 
 def main():

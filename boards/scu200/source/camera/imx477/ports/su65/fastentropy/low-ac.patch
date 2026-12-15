@@ -1,0 +1,99 @@
+--- a/av1_dct_coeff_tokens.sv
++++ b/av1_dct_coeff_tokens.sv
+@@ -66,7 +66,12 @@
+     wire [8:0] row_end = {1'b0,scan_position} + 1'b1;
+     wire [7:0] scan_raster = chroma ? UV_SCAN[8*scan_index+:8] : SCAN[8*scan_index+:8];
+-    // A row containing only column zero can be stored on its first clock.
+-    wire single_column = !(|row_levels[143:18]) && (chroma || !(|row_levels[287:144]));
+-    logic [17:0] dc;
++    // The first three scan positions are DC, H1 and V1 for both sizes.
++    // Retain H1 separately so row zero can take DC and H1 in one cycle.
++    wire short_row = !(|row_levels[143:36]) && (chroma || !(|row_levels[287:144])) &&
++                     (row_index == 0 || row_levels[35:18] == 0);
++    logic [17:0] dc, h1, v1;
++    logic [4:0] neighbor_sum;
++    logic reading_h1;
++    wire low_ac = eob <= 3;
+     logic [3:0] context_levels[5];
+     logic [3:0] saved_skip;
+@@ -81,5 +86,5 @@
+     wire eob_coeff = eob == {1'b0,scan_index} + 1'b1;
+     wire token_fire = token_valid && token_ready;
+-    assign row_ready = !reset && state == LOAD && (single_column || column == last);
++    assign row_ready = !reset && state == LOAD && (short_row || column == last);
+     assign tx_type_gap = !reset && state == TX_TYPE;
+     // Retire only on the final accepted token. A stalled token keeps its
+@@ -139,10 +144,15 @@
+         present <= (read_row <= {1'b0,last}) && (read_col <= {1'b0,last}) &&
+                    (read_col == 0 || full_rows[read_row[3:0]]);
++        // The normal scan still needs H1 when a later row extends EOB.
++        reading_h1 <= read_row == 0 && read_col == 1;
+         if (row_valid && row_ready) begin
+-            full_rows[row_index] <= !single_column;
+-            if (row_index == 0) dc <= row_levels[17:0];
++            full_rows[row_index] <= !short_row;
++            if (row_index == 0) {h1,dc} <= row_levels[35:0];
++            if (row_index == 1) v1 <= row_levels[17:0];
+         end
+     end
+-    wire [17:0] level = state == SKIP ? dc : present ? stored : 18'd0;
++    wire [17:0] low_level = scan_index == 0 ? dc : scan_index == 1 ? h1 : v1;
++    wire [17:0] level = state == SKIP ? dc : low_ac ? low_level :
++                        reading_h1 ? h1 : present ? stored : 18'd0;
+     wire [17:0] coefficient = absolute($signed(level));
+     wire [17:0] next_golomb = coefficient - 18'd14;
+@@ -218,5 +228,6 @@
+             eob <= 0;
+         end else begin
+-            if (writing && incoming != 0 && row_end > eob) eob <= row_end;
++            if (writing && position == 0 && row_levels[35:18] != 0) eob <= 2;
++            else if (writing && incoming != 0 && row_end > eob) eob <= row_end;
+             case (state)
+                 LOAD: if (row_valid) begin
+@@ -241,4 +252,5 @@
+                     base_context <= 0;
+                     range_context <= 0;
++                    neighbor_sum <= 1;
+                     state <= eob == 0 ? LOAD : TX_TYPE;
+                 end
+@@ -259,5 +271,18 @@
+                     end
+                 end
+-                BASE_ADDRESS: begin
++                BASE_ADDRESS: if (low_ac) begin
++                    // H1 and V1 are diagonal peers. Neither is in the
++                    // other's positive-direction neighbor set. Both count
++                    // toward DC's range context, using the usual capped sum.
++                    magnitude <= coefficient;
++                    if (scan_index != 0) begin
++                        base_context <= 1;
++                        range_context <= 7;
++                    end else begin
++                        base_context <= 0;
++                        range_context <= neighbor_sum >= 12 ? 5'd6 : {1'b0,neighbor_sum[4:1]};
++                    end
++                    state <= BASE;
++                end else begin
+                     raster_index <= scan_raster;
+                     tap <= 0;
+@@ -295,4 +320,6 @@
+                 end
+                 BASE: if (token_fire) begin
++                    if (low_ac && scan_index != 0)
++                        neighbor_sum <= neighbor_sum + (magnitude > 15 ? 5'd15 : magnitude[4:0]);
+                     if (magnitude > 2) begin
+                         range_remaining <= magnitude - 18'd3;
+@@ -308,10 +335,9 @@
+                     end
+                 end
+-                SIGN_ADDRESS: begin
++                SIGN_LATENCY: state <= SIGN_READ;
++                SIGN_ADDRESS, SIGN_READ: if (state == SIGN_ADDRESS && !low_ac) begin
+                     raster_index <= scan_raster;
+                     state <= SIGN_LATENCY;
+-                end
+-                SIGN_LATENCY: state <= SIGN_READ;
+-                SIGN_READ: begin
++                end else begin
+                     magnitude <= coefficient;
+                     negative <= level[17];

@@ -148,7 +148,7 @@ def find_vmaf():
         return binary
     if local.is_file():
         return str(local)
-    raise FileNotFoundError("VMAF executable was not found on Geto")
+    raise FileNotFoundError("Install vmaf on PATH or disable VMAF for live preview")
 
 
 def score(manifest_path, output):

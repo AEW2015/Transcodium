@@ -8,14 +8,17 @@ open_hw_target [lindex $t 0]
 set d [get_hw_devices -quiet xcsu200p*]
 current_hw_device $d
 set probes build/camera/scu200-lite-dma.ltx
-if {[llength $argv] == 2 && [lindex $argv 0] in {startup status}} {
+set sensor_dir [file dirname [file normalize [info script]]]
+set sensor30 0
+if {[llength $argv] == 2 && [lindex $argv 0] in {startup startup30 status bars solid scene snapshot}} {
     lassign $argv mode probes
     set argv [lrange $argv 0 0]
-    if {$mode eq "startup"} {set argv {}}
+    set sensor30 [expr {$mode eq "startup30"}]
+    if {$mode in {startup startup30}} {set argv {}}
 }
 set_property PROBES.FILE [file normalize $probes] $d
 refresh_hw_device $d
-source [file join [file dirname [file normalize [info script]]] camera_i2c.tcl]
+source [file join $sensor_dir camera_i2c.tcl]
 proc startbus {p} {
     camdiag::line $p sda 0
     camdiag::scl_high $p
@@ -143,7 +146,12 @@ if {[llength $argv] && [lindex $argv 0] in {tune bars solid scene snapshot chart
                 }
                 puts [format "DGK_ORIENTATION=%02x" [expr {[readid 1 0x1a 0x0101] >> 8}]]
             }
-            bars {wr 0x0600 0 2}
+            bars - scene {
+                set pattern [expr {[lindex $argv 0] eq "bars" ? 2 : 0}]
+                wr 0x0600 0 $pattern
+                if {[readid 1 0x1a 0x0600] != $pattern} {error "J31 pattern readback mismatch"}
+                puts "J31_PATTERN=$pattern"
+            }
             solid {
                 wr 0x0602 0x0f 0xfc
                 wr 0x0604 0x08 0x00
@@ -151,7 +159,6 @@ if {[llength $argv] && [lindex $argv 0] in {tune bars solid scene snapshot chart
                 wr 0x0608 0x08 0x00
                 wr 0x0600 0 1
             }
-            scene {wr 0x0600 0 0}
         }
     } finally {
         close_hw_manager
@@ -168,17 +175,26 @@ try {
     if {[llength $argv] && [lindex $argv 0] eq "id"} {return}
     camdiag::control 2 0 0
     wr 0x0100 0
-    table host/common.regs
-    table host/2028x1080.regs
+    table [file join $sensor_dir common.regs]
+    table [file join $sensor_dir 2028x1080.regs]
     wr 0x030e 0 150
     wr 0x0820 0x07 0x08 0 0
     wr 0x0112 12 12
     wr 0x0309 12
     wr 0x3f0d 1
     # HMAX gives 2028 RAW12 pixels time to traverse two 900 Mb/s lanes.
-    # 840 MHz / (12000 * 2334) = 29.99 frames/s.
+    # Preserve the original 2334-line mode. The optional 2333-line mode
+    # removes one blank line for 840 MHz / (12000 * 2333) = 30.004 fps.
     wr 0x0342 0x2e 0xe0
-    wr 0x0340 0x09 0x1e
+    if {$sensor30} {
+        wr 0x0340 0x09 0x1d
+        set lines [readid 1 0x1a 0x0340]
+        set clocks [readid 1 0x1a 0x0342]
+        puts "J31_TIMING frame_lines=$lines line_clocks=$clocks"
+        if {$lines != 2333 || $clocks != 12000} {error "Unexpected J31 timing readback"}
+    } else {
+        wr 0x0340 0x09 0x1e
+    }
     wr 0x0202 0x07 0xd0
     wr 0x0204 0x03 0xa0
     wr 0x020e 0x01 0x00

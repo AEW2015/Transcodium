@@ -17,7 +17,7 @@ def find_vmaf():
     local = Path(__file__).resolve().parents[3] / "work/av1-encode-sim/vmaf"
     binary = shutil.which("vmaf") or (str(local) if local.is_file() else None)
     if binary is None:
-        raise FileNotFoundError("VMAF executable was not found on Geto")
+        raise FileNotFoundError("Install vmaf on PATH or disable VMAF for live preview")
     return binary
 
 
