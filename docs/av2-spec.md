@@ -1,6 +1,12 @@
 # AV2 v1.0.0 restricted encoder and independent checks
 
-The current encoder represents each 16 × 16 luma region and its two 8 × 8
+The active camera uses the [AC profile](av2-quality-replay.md), including
+[additional coefficient syntax](av2-entropy.md#ac-luma-profile) and
+[level 5.1 High](av2-quality-replay.md#ac-level-check). The source pins,
+common header tools and crop below still apply. The DC-only examples,
+level 4.0 limits and original test hashes describe layout 2.
+
+The original encoder represents each 16 × 16 luma region and its two 8 × 8
 chroma regions with three constant values. That choice makes an exact
 reconstructed key fit in 24 KiB of on-chip storage. It also discards nearly
 all detail in the [chart benchmark](av2-host.md). The [spatial experiment](#spatial-experiment)

@@ -2,7 +2,7 @@
 
 [AV2 build, setup and tests](ports/av2/README.md) · [Live AV2](camera-av2-low-latency.ipynb) · [Paired AV2 and VMAF](camera-paired-su45-av2.ipynb) · [Hardware report](../../../../../docs/av2-hardware.md)
 
-Use **cam7** for AV2. The two AV2 builds reuse the J31 receiver, ISP and
+Use **cam7 layout 3** for AV2 with up to 35 luma AC coefficients. The two AV2 builds reuse the J31 receiver, ISP and
 187.5 MHz camera clock. Only the SCU200 diagnostic pairs raw and coded
 data. Start with the AV2 build guide above. The commands that follow
 describe the retained AV1 baseline.

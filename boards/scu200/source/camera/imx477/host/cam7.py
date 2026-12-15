@@ -20,7 +20,7 @@ FOOTER = struct.Struct('<QQIIII4sHHIIHHHHII')
 FILE = struct.Struct('<4sHH4sHHIIII')
 FRAME = struct.Struct('<IQ')
 KEY, PATTERN, ABORT, ERROR = 1, 2, 4, 8
-TILE = 2
+TILE_DC, TILE_AC = 2, 3
 VISIBLE_BYTES = WIDTH * VISIBLE * 3 // 2
 
 
@@ -36,6 +36,7 @@ class Picture:
     raw: bytes | None
     completed_ns: int
     packet_ns: int
+    layout: int = TILE_DC
 
 
 def ivf_header(count=0):
@@ -103,7 +104,8 @@ class Parser:
         body = view[:-FOOTER.size]
         (sensor_id, ticks, hz, flags, first, final, magic, version, footer_size,
          size, raw_bytes, width, visible, coded, layout, qindex, reserved) = FOOTER.unpack_from(view, len(body))
-        if ((magic, version, footer_size, hz, layout) != (b'CPR7', 7, FOOTER.size, TICKS, TILE)
+        if ((magic, version, footer_size, hz) != (b'CPR7', 7, FOOTER.size, TICKS)
+                or layout not in (TILE_DC, TILE_AC)
                 or (width, visible, coded, raw_bytes) != (WIDTH, VISIBLE, CODED, RAW_BYTES)
                 or reserved or qindex > 255 or first > final):
             raise PairingError('Invalid CPR7 footer or incompatible encoder layout')
@@ -118,19 +120,21 @@ class Parser:
             if not key:
                 raise PairingError('Need a keyframe before accepting an inter picture')
         else:
-            last_id, last_ticks, last_index, last_qindex = last
+            last_id, last_ticks, last_index, last_qindex, last_layout = last
             if ticks <= last_ticks or sensor_id <= last_id:
                 raise PairingError('Non-monotone CPR7 ID or timestamp')
             if sensor_id != last_id + 1:
                 raise PairingError(f'Missing {sensor_id - last_id - 1} sensor IDs before {sensor_id}')
+            if last_layout != layout:
+                raise PairingError('Encoder layout changed during capture')
             if last_qindex != qindex:
                 raise PairingError('Encoder operating point changed during capture')
         index = 0 if key else last_index + 1
         tile, raw = _records(body, size, self.paired)
-        packet = self.pack(tile, index)
-        self.previous = sensor_id, ticks, index, qindex
+        packet = self.pack(tile, index, ac=True) if layout == TILE_AC else self.pack(tile, index)
+        self.previous = sensor_id, ticks, index, qindex, layout
         return Picture(sensor_id, ticks, key, first, final, qindex, packet, raw,
-                       completed_ns, monotonic_ns())
+                       completed_ns, monotonic_ns(), layout)
 
 
 class Camera(Codec):

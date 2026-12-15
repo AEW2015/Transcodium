@@ -1,5 +1,7 @@
 # AV1 control sweep on the AV2 inputs
 
+This historical comparison covers layout 2. See the [current AC results](av2-quality-replay.md) for layout 3.
+
 **The DC-only AV2 model trails the AV1 model by an estimated 76–86 mean VMAF points at matched rates** on these four 12-picture excerpts. The clips are too short for steady-state rates. All include an initial key. The two codecs' tested VMAF ranges are disjoint, so these data support neither a BD-rate result nor a bitrate saving at equivalent quality.
 
 ## Measured software outputs

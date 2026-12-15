@@ -2,7 +2,7 @@
 
 ## Featured example · IMX477 to AV2 without external memory
 
-[Build and run](boards/scu200/source/camera/imx477/ports/av2/README.md) · [Live AV2](boards/scu200/source/camera/imx477/camera-av2-low-latency.ipynb) · [Paired VMAF](boards/scu200/source/camera/imx477/camera-paired-su45-av2.ipynb) · [AV1 comparison](docs/av2-host.md) · [Literature and sizing](docs/av2-review.md)
+[Build and run](boards/scu200/source/camera/imx477/ports/av2/README.md) · [Live AV2](boards/scu200/source/camera/imx477/camera-av2-low-latency.ipynb) · [Paired VMAF](boards/scu200/source/camera/imx477/camera-paired-su45-av2.ipynb) · [AV1 comparison](docs/av2-quality-replay.md) · [Literature and sizing](docs/av2-review.md)
 
 The J31 camera feeds a **1080p30 AV2 encoder** with a single on-chip
 keyframe reference. The FPGA sends tile bytes before the final row
@@ -12,9 +12,9 @@ Rev B diagnostic also copies the exact encoder input for verification.
 ```mermaid
 flowchart LR
     Sensor["IMX477 · J31<br/>Two-lane RAW12"] --> ISP["CSI-2 and ISP<br/>8-bit I420"]
-    ISP --> Means["Rolling block sums"]
-    Means --> Pred["Intra DC or zero motion<br/>Transform and quantize"]
-    Pred <--> Key[("24,480 bytes<br/>Reconstructed key")]
+    ISP --> Means["64-row strip<br/>Luma DCT and chroma means"]
+    Means --> Pred["Intra DC or zero motion<br/>Q80 · up to 35 AC terms"]
+    Pred <--> Key[("126 KiB<br/>Compressed key")]
     Pred --> Tile["AV2 syntax<br/>Range encoder"]
     Tile -->|SU45P| Pins["8-bit tile port"] --> CPU["Header and packet"]
     Tile -->|SCU200| DMA["cam7 · paired DMA"]
@@ -22,18 +22,22 @@ flowchart LR
     DMA -->|Gen3 ×4| Host["AVM playback<br/>and VMAF"]
 ```
 
-**SCU200 hardware** sustained 30.004 fps across 1,800 frames with zero
-missing sensor IDs or skipped previews. A separate 500-frame paired take
-measured 0.718 Mb/s and 6.697 VMAF. The [hardware report](docs/av2-hardware.md)
-includes latency, a failed take and the subsequent transition tests.
+**SCU200 hardware** scored **95.277 mean VMAF at 0.827 Mb/s** on 500
+consecutive J31 chart frames at 30.004 fps with zero missing IDs.
+The lowest per-frame score was 94.767. The [board report](docs/av2-hardware.md)
+includes the controlled transitions, timing and comparison on this take.
 
-**The quality target remains open.** The first implementation retains
-one DC value per block. On the same 500 chart pictures the AV2 RTL
-replay scored **6.718 VMAF at 0.718 Mb/s**. The original AV1 hardware
-scored **93.448 at 2.739 Mb/s**. The image loses fine edges and texture.
-The smaller stream does not establish an improvement at equal quality.
-The standalone SU45P design routed at 187.5 MHz with 4,999 LUTs,
-12.5 BRAM36 and 5 DSPs. Physical SU45P validation remains open.
+On the [original 500 chart frames](docs/av2-quality-replay.md), the AV2
+RTL replay achieved **95.537 VMAF at 0.827 Mb/s**. Adaptive AV1 hardware
+measured **93.448 at 2.739 Mb/s** on that input. The selected AV2
+setting slightly strengthens high-energy coefficients. The chart advantage
+in standard VMAF reverses on VMAF NEG. On the 500-frame motion clip,
+AV2 used 2.66% more bytes and scored 0.446 points below AV1.
+
+**Standalone SU45P** routed at 187.5 MHz using 8,333 LUTs, 8,750 FFs,
+64 of 72 BRAM36s and 50 DSPs. Physical SU45P testing remains open.
+The [RTL tests](docs/av2-rtl.md) include a full-band noise case that
+overloads the camera FIFO and requires recovery on the next key.
 
 ## AV1 baseline · SCU200 IMX477 without external memory on SU45P
 

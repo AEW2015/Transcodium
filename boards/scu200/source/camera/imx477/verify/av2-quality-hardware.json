@@ -1,0 +1,497 @@
+{
+  "hardware": "SCU200 Rev B, J31 IMX477, cam7 CPR7 layout 3",
+  "clock_hz": 187500000,
+  "minimum": "mean_vmaf > 90 per clip",
+  "proof": {
+    "sensor_fps": 30.00421019077397,
+    "missing_ids": 0,
+    "first_id": 50,
+    "last_id": 52,
+    "interval_mbps": 0.659852590515501,
+    "first_word_to_first_entropy_ms": {
+      "p50": 0.22890133333333335,
+      "p95": 0.229232,
+      "peak": 0.229232
+    },
+    "first_word_to_last_entropy_ms": {
+      "p50": 15.759968,
+      "p95": 16.08792,
+      "peak": 16.08792
+    },
+    "dma_to_packet_ms": {
+      "p50": 10.635062,
+      "p95": 11.159322999999999,
+      "peak": 11.159322999999999
+    },
+    "layout": 3,
+    "frames": 3,
+    "stock_matching_frames": 3,
+    "model_matching_packets": 3,
+    "key_indices": [
+      0
+    ],
+    "reference_sha256": "fe12b564a198256f6c10e4f0496baaf29a46ea66b669bd841a49a123e9d6e965",
+    "ivf_sha256": "8c0d9ba96d2e78c8da93e2a136ac111f28885fe78865a12f1f870f96f76917e8",
+    "decoded_visible_sha256": "41ba97187a125e8cc23ebe581056d90511ff1c26b8446e8a3658a43934fc2636",
+    "decoder_sha256": "e0e031e1773eef08a1a2f51b3faf2274bddc5ec687978ec2f8cb888376318e36",
+    "native_bytes": 78006,
+    "supplied_image_sha256": "fd300c4669b75f3706136c34995edfbbef980abe6767c71f656b399476db4468"
+  },
+  "notebook": {
+    "previews": 1800,
+    "preview_fps": 30.02711083879889,
+    "dma_to_display_submit_ms": {
+      "p50": 29.873614999999997,
+      "p95": 40.394396,
+      "peak": 197.253333
+    },
+    "frames": 1800,
+    "keyframes": 15,
+    "native_bytes": 5995517,
+    "peak_bytes": 72680,
+    "mbps_at_30fps": 0.7994022666666667,
+    "dma_to_packet_ms": {
+      "p50": 0.256865,
+      "p95": 0.535772,
+      "peak": 1.5364149999999999
+    },
+    "first_word_to_first_entropy_ms": {
+      "p50": 0.22889066666666666,
+      "p95": 0.22890133333333335,
+      "peak": 0.22924266666666668
+    },
+    "first_word_to_last_entropy_ms": {
+      "p50": 15.759973333333333,
+      "p95": 15.759973333333333,
+      "peak": 16.090112
+    },
+    "sensor_fps": 30.004209582265258,
+    "missing_ids": 0,
+    "preview_skipped": 0,
+    "loopback_frames": 1800,
+    "loopback_visible_bytes": 5598720000,
+    "loopback_ivf_sha256": "e1a175ca2cd3e4afb85137588d0a3fef0e992b2c2ea8922a99fce40fc4d54c56"
+  },
+  "paired": {
+    "chart": {
+      "av2": {
+        "codec": "AV02",
+        "source": "J31 cam7 FPGA",
+        "scene": "J31 static chart at startup30",
+        "color": "1920x1080 I420 8-bit BT.709 limited",
+        "frames": 500,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "visible_sha256": "9ab761c69735e4d5eb405d1272b823b572c2c344a38aca4b6a4daf2471119a78",
+        "reference_sha256": "b6349296d6bc74c0f91e70699e10f6bd9281293b75d3e12fb1157427eabb6e5a",
+        "ivf_sha256": "b501ede92305fa5440e3e6b2b9f6b7492c823d09460f2fe21c005908f4aae0c8",
+        "decoder_sha256": "e0e031e1773eef08a1a2f51b3faf2274bddc5ec687978ec2f8cb888376318e36",
+        "decoded_visible_sha256": "0c9313b804c25e1af0c1e1a0b0f7347efc6012afeb20894d92e9bcd19fe2a281",
+        "native_bytes": 1723012,
+        "peak_bytes": 72572,
+        "key_indices": [
+          0,
+          120,
+          240,
+          360,
+          480
+        ],
+        "mbps_at_30fps": 0.82704576,
+        "mean_vmaf": 95.277334028,
+        "p05_vmaf": 94.990601,
+        "worst_index": 201,
+        "decode_wall_fps": 52.853768445414964,
+        "sensor_fps": 30.00421157633319,
+        "missing_ids": 0,
+        "first_id": 83,
+        "last_id": 582,
+        "interval_mbps": 0.7939924917711086,
+        "first_word_to_first_entropy_ms": {
+          "p50": 0.22889066666666666,
+          "p95": 0.22890133333333335,
+          "peak": 0.22924266666666668
+        },
+        "first_word_to_last_entropy_ms": {
+          "p50": 15.759968,
+          "p95": 15.759973333333333,
+          "peak": 16.088858666666667
+        },
+        "dma_to_packet_ms": {
+          "p50": 7.120544,
+          "p95": 10.614815,
+          "peak": 12.818334
+        },
+        "layout": 3,
+        "qindex": 80,
+        "supplied_image_sha256": "fd300c4669b75f3706136c34995edfbbef980abe6767c71f656b399476db4468",
+        "min_vmaf": 94.766721,
+        "frames_at_or_below_90": 0,
+        "mean_vmaf_neg": 91.272654008
+      },
+      "av1": {
+        "codec": "AV01",
+        "source": "adaptive AV1 model",
+        "scene": "J31 static chart at startup30",
+        "color": "1920x1080 I420 8-bit BT.709 limited",
+        "frames": 500,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "visible_sha256": "9ab761c69735e4d5eb405d1272b823b572c2c344a38aca4b6a4daf2471119a78",
+        "reference_sha256": "b6349296d6bc74c0f91e70699e10f6bd9281293b75d3e12fb1157427eabb6e5a",
+        "ivf_sha256": "aef2c343cdf620c60c92ecf7176bb024cf917867bc3c21535b326123bd4ca541",
+        "oracle_sha256": "26e16c2bd48f2e3723ffb58fc8a153ffe0bb12f9b9d5b0e8705c03118fac539f",
+        "source_sha256": "1669c06a2fad955c6305a755c6332d362744a48830e444c4693388863fc71fcb",
+        "mean_vmaf": 93.383446918,
+        "p05_vmaf": 93.272642,
+        "key_indices": [
+          0,
+          120,
+          240,
+          360,
+          480
+        ],
+        "mbps_at_30fps": 2.72631072,
+        "native_bytes": 5679814,
+        "peak_bytes": 37097,
+        "decoded_visible_sha256": "1b94c813f2aa11d489a49ebb7d4b0448ce41ddb34ee39a591ec6d4fc3c41bfa8",
+        "min_vmaf": 92.839467,
+        "frames_at_or_below_90": 0,
+        "mean_vmaf_neg": 91.894655378
+      },
+      "comparison": {
+        "scene": "J31 static chart at startup30",
+        "av1": "adaptive AV1 model",
+        "av2": "J31 cam7 FPGA",
+        "rate_change_pct": -69.66428830239863,
+        "vmaf_change": 1.8938871099999943,
+        "mean_above_90": true,
+        "neg_change": -0.6220013699999924,
+        "lower_rate_at_equal_or_higher_quality": true
+      },
+      "model_matching_packets": 500,
+      "stock_matching_frames": 500
+    },
+    "high_gain": {
+      "av2": {
+        "codec": "AV02",
+        "source": "J31 cam7 FPGA",
+        "scene": "600 lines gain 970",
+        "color": "1920x1080 I420 8-bit BT.709 limited",
+        "frames": 90,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "visible_sha256": "e1d3b6c44101e67e5654c2931b8e981ed0736208c9c9d4a7afb8adc43e1a2867",
+        "reference_sha256": "5f127982acea00b49322832c287587c986dbaad0ba4d792951d24c925d0f4f3b",
+        "ivf_sha256": "6fc00312ff438c2af973e2218303bc0b0f3584a9a731b879ce5c30b80ea2f4aa",
+        "decoder_sha256": "e0e031e1773eef08a1a2f51b3faf2274bddc5ec687978ec2f8cb888376318e36",
+        "decoded_visible_sha256": "deab210feb23008017484eb643d9dd370547df18330711825e14aa16005f18f4",
+        "native_bytes": 300374,
+        "peak_bytes": 55691,
+        "key_indices": [
+          0
+        ],
+        "mbps_at_30fps": 0.8009973333333333,
+        "mean_vmaf": 91.94091751111111,
+        "p05_vmaf": 91.652333,
+        "worst_index": 72,
+        "decode_wall_fps": 51.411810826606555,
+        "sensor_fps": 30.00420814076063,
+        "missing_ids": 0,
+        "first_id": 3661,
+        "last_id": 3750,
+        "interval_mbps": 0.6599118795960209,
+        "first_word_to_first_entropy_ms": {
+          "p50": 0.22889066666666666,
+          "p95": 0.22890133333333335,
+          "peak": 0.229232
+        },
+        "first_word_to_last_entropy_ms": {
+          "p50": 15.759973333333333,
+          "p95": 15.759978666666667,
+          "peak": 16.05168
+        },
+        "dma_to_packet_ms": {
+          "p50": 7.0047999999999995,
+          "p95": 10.445672,
+          "peak": 10.697788
+        },
+        "layout": 3,
+        "qindex": 80,
+        "supplied_image_sha256": "fd300c4669b75f3706136c34995edfbbef980abe6767c71f656b399476db4468",
+        "min_vmaf": 91.548056,
+        "frames_at_or_below_90": 0,
+        "mean_vmaf_neg": 89.25203004444444
+      },
+      "av1": {
+        "codec": "AV01",
+        "source": "adaptive AV1 model",
+        "scene": "600 lines gain 970",
+        "color": "1920x1080 I420 8-bit BT.709 limited",
+        "frames": 90,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "visible_sha256": "e1d3b6c44101e67e5654c2931b8e981ed0736208c9c9d4a7afb8adc43e1a2867",
+        "reference_sha256": "5f127982acea00b49322832c287587c986dbaad0ba4d792951d24c925d0f4f3b",
+        "ivf_sha256": "5970583539b28d53c3236a5b705885c9727289292e4a7b6103efa772248b0678",
+        "oracle_sha256": "26e16c2bd48f2e3723ffb58fc8a153ffe0bb12f9b9d5b0e8705c03118fac539f",
+        "source_sha256": "1669c06a2fad955c6305a755c6332d362744a48830e444c4693388863fc71fcb",
+        "mean_vmaf": 91.18549359999999,
+        "p05_vmaf": 91.036223,
+        "key_indices": [
+          0
+        ],
+        "mbps_at_30fps": 2.1658453333333334,
+        "native_bytes": 812192,
+        "peak_bytes": 26096,
+        "decoded_visible_sha256": "12e47ab7e3275f9dff1771e4d9a9156e9eec2db30360cb350754071441528b5a",
+        "min_vmaf": 90.979226,
+        "frames_at_or_below_90": 0,
+        "mean_vmaf_neg": 89.6207585111111
+      },
+      "comparison": {
+        "scene": "600 lines gain 970",
+        "av1": "adaptive AV1 model",
+        "av2": "J31 cam7 FPGA",
+        "rate_change_pct": -63.01687285764943,
+        "vmaf_change": 0.755423911111123,
+        "mean_above_90": true,
+        "neg_change": -0.36872846666666703,
+        "lower_rate_at_equal_or_higher_quality": true
+      },
+      "model_matching_packets": 90,
+      "stock_matching_frames": 90
+    },
+    "exposure_step": {
+      "av2": {
+        "codec": "AV02",
+        "source": "J31 cam7 FPGA",
+        "scene": "J31 exposure 2000/928 to 600/970 and back",
+        "color": "1920x1080 I420 8-bit BT.709 limited",
+        "frames": 240,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "visible_sha256": "5bdde442c6026ba510f98d2d82146de408500abe7c07f16b1970efda1d63b662",
+        "reference_sha256": "2eaa59c5bdf3f857a8c1b3e29186b490e77fbbc67ef33ac58215cc1fc0d17997",
+        "ivf_sha256": "df976418d8d405b1835212a0dbb221f50bb55bcc27272a73b5169362c1fc0c13",
+        "decoder_sha256": "e0e031e1773eef08a1a2f51b3faf2274bddc5ec687978ec2f8cb888376318e36",
+        "decoded_visible_sha256": "04c85ec3583797c543f3c5b3d25575a2f9194f91e73fc5d0961863c527912ae4",
+        "native_bytes": 968511,
+        "peak_bytes": 72796,
+        "key_indices": [
+          0,
+          93,
+          191
+        ],
+        "mbps_at_30fps": 0.968511,
+        "mean_vmaf": 94.26604640416667,
+        "p05_vmaf": 92.289482,
+        "worst_index": 190,
+        "decode_wall_fps": 52.27435994174442,
+        "sensor_fps": 30.004207739877195,
+        "missing_ids": 0,
+        "first_id": 4300,
+        "last_id": 4539,
+        "interval_mbps": 0.8995889183505974,
+        "first_word_to_first_entropy_ms": {
+          "p50": 0.22889066666666666,
+          "p95": 0.22890133333333335,
+          "peak": 0.22924266666666668
+        },
+        "first_word_to_last_entropy_ms": {
+          "p50": 15.759973333333333,
+          "p95": 15.759978666666667,
+          "peak": 16.089306666666666
+        },
+        "dma_to_packet_ms": {
+          "p50": 6.412584,
+          "p95": 9.405666,
+          "peak": 11.0223
+        },
+        "layout": 3,
+        "qindex": 80,
+        "supplied_image_sha256": "fd300c4669b75f3706136c34995edfbbef980abe6767c71f656b399476db4468",
+        "min_vmaf": 88.27059,
+        "frames_at_or_below_90": 1,
+        "mean_vmaf_neg": 90.49262737083333
+      },
+      "av1": {
+        "codec": "AV01",
+        "source": "adaptive AV1 model",
+        "scene": "J31 exposure 2000/928 to 600/970 and back",
+        "color": "1920x1080 I420 8-bit BT.709 limited",
+        "frames": 240,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "visible_sha256": "5bdde442c6026ba510f98d2d82146de408500abe7c07f16b1970efda1d63b662",
+        "reference_sha256": "2eaa59c5bdf3f857a8c1b3e29186b490e77fbbc67ef33ac58215cc1fc0d17997",
+        "ivf_sha256": "92ed608ec6abfdcdf260e90d1802d10a867d112c3013faeba13c1711655aec25",
+        "oracle_sha256": "26e16c2bd48f2e3723ffb58fc8a153ffe0bb12f9b9d5b0e8705c03118fac539f",
+        "source_sha256": "1669c06a2fad955c6305a755c6332d362744a48830e444c4693388863fc71fcb",
+        "mean_vmaf": 92.5538700875,
+        "p05_vmaf": 91.27724,
+        "key_indices": [
+          0,
+          93,
+          191
+        ],
+        "mbps_at_30fps": 2.582882,
+        "native_bytes": 2582882,
+        "peak_bytes": 37188,
+        "decoded_visible_sha256": "c70fc9c974fe1b7b22723a8ac7a2de25f64483ae1bd97a588e691af18e7b6a12",
+        "min_vmaf": 91.132912,
+        "frames_at_or_below_90": 0,
+        "mean_vmaf_neg": 90.99626042916665
+      },
+      "comparison": {
+        "scene": "J31 exposure 2000/928 to 600/970 and back",
+        "av1": "adaptive AV1 model",
+        "av2": "J31 cam7 FPGA",
+        "rate_change_pct": -62.502700471798555,
+        "vmaf_change": 1.712176316666671,
+        "mean_above_90": true,
+        "neg_change": -0.5036330583333211,
+        "lower_rate_at_equal_or_higher_quality": true
+      },
+      "model_matching_packets": 240,
+      "stock_matching_frames": 240
+    },
+    "color_bars": {
+      "av2": {
+        "codec": "AV02",
+        "source": "J31 cam7 FPGA",
+        "scene": "J31 sensor color bars cut and return",
+        "color": "1920x1080 I420 8-bit BT.709 limited",
+        "frames": 240,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "visible_sha256": "2686f61e78875efebc09418544c46b9e39031ef41cf20e1b420269b78871319d",
+        "reference_sha256": "cbd6e76dac4409e1b336f9c1e72a471ec079641594c94379c2db1d80b3a0fc64",
+        "ivf_sha256": "908bf04244cc3fb09f8925b17edac7cd18c05ca4e41d9d803e3776589bb33113",
+        "decoder_sha256": "e0e031e1773eef08a1a2f51b3faf2274bddc5ec687978ec2f8cb888376318e36",
+        "decoded_visible_sha256": "49a61dbba89be2f309f6df956db7729f30e9cbbeba84872d6263affae90fdca6",
+        "native_bytes": 1000504,
+        "peak_bytes": 98789,
+        "key_indices": [
+          0,
+          63,
+          137
+        ],
+        "mbps_at_30fps": 1.000504,
+        "mean_vmaf": 95.16739422083333,
+        "p05_vmaf": 95.014036,
+        "worst_index": 136,
+        "decode_wall_fps": 42.59817850430795,
+        "sensor_fps": 30.00420763943061,
+        "missing_ids": 0,
+        "first_id": 4805,
+        "last_id": 5044,
+        "interval_mbps": 0.9319131135942313,
+        "first_word_to_first_entropy_ms": {
+          "p50": 0.22889066666666666,
+          "p95": 0.22890133333333335,
+          "peak": 0.22924266666666668
+        },
+        "first_word_to_last_entropy_ms": {
+          "p50": 15.759973333333333,
+          "p95": 15.759978666666667,
+          "peak": 16.088928
+        },
+        "dma_to_packet_ms": {
+          "p50": 6.175675999999999,
+          "p95": 8.640158999999999,
+          "peak": 26.487295999999997
+        },
+        "layout": 3,
+        "qindex": 80,
+        "supplied_image_sha256": "fd300c4669b75f3706136c34995edfbbef980abe6767c71f656b399476db4468",
+        "min_vmaf": 89.533244,
+        "frames_at_or_below_90": 1,
+        "mean_vmaf_neg": 91.6415315875
+      },
+      "av1": {
+        "codec": "AV01",
+        "source": "adaptive AV1 model",
+        "scene": "J31 sensor color bars cut and return",
+        "color": "1920x1080 I420 8-bit BT.709 limited",
+        "frames": 240,
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "visible_sha256": "2686f61e78875efebc09418544c46b9e39031ef41cf20e1b420269b78871319d",
+        "reference_sha256": "cbd6e76dac4409e1b336f9c1e72a471ec079641594c94379c2db1d80b3a0fc64",
+        "ivf_sha256": "6c22ad67f8e7fee3ce9de24b4d3917529441a60ab93dee3a58edd25c3dd87445",
+        "oracle_sha256": "26e16c2bd48f2e3723ffb58fc8a153ffe0bb12f9b9d5b0e8705c03118fac539f",
+        "source_sha256": "1669c06a2fad955c6305a755c6332d362744a48830e444c4693388863fc71fcb",
+        "mean_vmaf": 93.36124083333334,
+        "p05_vmaf": 93.272585,
+        "key_indices": [
+          0,
+          63,
+          137
+        ],
+        "mbps_at_30fps": 2.041211,
+        "native_bytes": 2041211,
+        "peak_bytes": 60916,
+        "decoded_visible_sha256": "c69fc9a141f39dacc1afae48099a5ad5129b6f60e7aabb4c0b33acd3036340e3",
+        "min_vmaf": 92.444224,
+        "frames_at_or_below_90": 0,
+        "mean_vmaf_neg": 91.8338010375
+      },
+      "comparison": {
+        "scene": "J31 sensor color bars cut and return",
+        "av1": "adaptive AV1 model",
+        "av2": "J31 cam7 FPGA",
+        "rate_change_pct": -50.98478305280542,
+        "vmaf_change": 1.8061533874999895,
+        "mean_above_90": true,
+        "neg_change": -0.19226944999999773,
+        "lower_rate_at_equal_or_higher_quality": true
+      },
+      "model_matching_packets": 240,
+      "stock_matching_frames": 240
+    }
+  },
+  "offline_transition_checks": {
+    "exposure_step": {
+      "frame": 190,
+      "key": 93,
+      "trials": [
+        {
+          "ac_deadzone": 3,
+          "packet_bytes": 60479,
+          "vmaf": 88.27059
+        },
+        {
+          "ac_deadzone": 2,
+          "packet_bytes": 63561,
+          "vmaf": 91.302105
+        },
+        {
+          "ac_deadzone": 1,
+          "packet_bytes": 72113,
+          "vmaf": 94.411129
+        }
+      ]
+    },
+    "color_bars": {
+      "frame": 136,
+      "key": 63,
+      "trials": [
+        {
+          "ac_deadzone": 3,
+          "packet_bytes": 98789,
+          "vmaf": 89.533244
+        },
+        {
+          "ac_deadzone": 2,
+          "packet_bytes": 103343,
+          "vmaf": 92.550098
+        },
+        {
+          "ac_deadzone": 1,
+          "packet_bytes": 111535,
+          "vmaf": 95.395895
+        }
+      ]
+    }
+  }
+}

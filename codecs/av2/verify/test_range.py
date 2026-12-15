@@ -67,9 +67,10 @@ def write_tokens(path, partitions):
                 print(int(i + 1 == len(tokens)), int(cdf is None), s, n, prev, cur, file=f)
 
 
-def simulate(work, partitions, expected):
+def simulate(work, partitions, expected, fast=False):
     write_tokens(work / "tokens.txt", partitions)
-    subprocess.run(["iverilog", "-g2012", "-Wall", "-s", "av2_range_tb", "-o", "sim",
+    subprocess.run(["iverilog", "-g2012", "-Wall", "-s", "av2_range_tb",
+                    f"-Pav2_range_tb.FAST={int(fast)}", "-o", "sim",
                     ROOT / "rtl/av2_range.sv", ROOT / "verify/av2_range_tb.sv"],
                    cwd=work, check=True)
     for switches in ([], ["+stalls"]):
@@ -88,7 +89,7 @@ def simulate(work, partitions, expected):
                                      f"rtl={payload[byte:byte+8].hex()} "
                                      f"model={expected[i][byte:byte+8].hex()}")
             actual.append(payload)
-        print(f"last random partition tokens={count} bytes={len(payload)} "
+        print(f"FAST={int(fast)} last random partition tokens={count} bytes={len(payload)} "
               f"first_cycle={first} total_cycles={total} stalls={bool(switches)}",
               flush=True)
     return actual
@@ -123,5 +124,6 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="av2-range-") as td:
         if args.rtl:
             data = simulate(Path(td), vectors, data)
+            data = simulate(Path(td), vectors, data, fast=True)
         if args.avm:
             stock_avm(Path(td), vectors, data, args.src.resolve(), args.build.resolve())

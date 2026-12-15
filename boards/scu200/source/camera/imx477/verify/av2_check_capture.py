@@ -10,9 +10,9 @@ from tempfile import TemporaryDirectory
 CAMERA = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CAMERA/'host'))
 sys.path.insert(0, str(CAMERA.parents[4]/'codecs/av2/model'))
-from av2_benchmark import COLOR, decoder, file_hash, packets, require, timing
+from av2_benchmark import COLOR, capture_layout, decoder, file_hash, packets, require, timing
 from av2_packet import QINDEX
-from cam7 import RAW_BYTES, TICKS, VISIBLE_BYTES
+from cam7 import RAW_BYTES, TICKS, TILE_AC, TILE_DC, VISIBLE_BYTES
 from encoder import Encoder
 
 
@@ -41,7 +41,12 @@ def verify(folder):
     result = timing(rows)
     require(raw.stat().st_size == count*RAW_BYTES, 'Incomplete raw capture')
     avm = decoder()
-    model = Encoder(deadzone=2)
+    layout = capture_layout(manifest)
+    if layout == TILE_AC:
+        from ac_encoder import ACEncoder
+        model = ACEncoder()
+    else:
+        model = Encoder(deadzone=2)
     keys = []
     native_bytes = 0
     with TemporaryDirectory(dir=folder) as tmp:
@@ -67,12 +72,13 @@ def verify(folder):
                 match(recon, rec.read(VISIBLE_BYTES), label, pixels=True)
                 native_bytes += len(actual)
         digest = file_hash(decoded)
-    result.update(frames=count, stock_matching_frames=count, model_matching_packets=count,
+    result.update(layout=layout, frames=count, stock_matching_frames=count, model_matching_packets=count,
                   key_indices=keys, reference_sha256=file_hash(raw), ivf_sha256=file_hash(ivf),
                   decoded_visible_sha256=digest, decoder_sha256=file_hash(avm), native_bytes=native_bytes,
                   supplied_image_sha256=manifest['supplied_image_sha256'])
     if (folder/'quality.json').is_file():
         scores = json.loads((folder/'quality.json').read_text())
+        require(scores.get('layout', TILE_DC) == layout, 'Quality pass differs in layout')
         for key in ('frames', 'key_indices', 'native_bytes', 'reference_sha256', 'ivf_sha256',
                     'decoded_visible_sha256', 'decoder_sha256', 'supplied_image_sha256'):
             require(result[key] == scores[key], f'Quality pass differs in {key}')

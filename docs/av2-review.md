@@ -47,16 +47,24 @@ A padded picture is 3,133,440 bytes. One raw picture needs at least 680
 36 Kib RAM blocks even with perfect packing. All 72 SU45P blocks together
 hold 331,776 bytes before port-width and banking costs.
 
-The design stores 120 × 68 triplets of reconstructed samples. Each
-triplet expands to a 16 × 16 luma block and two 8 × 8 chroma blocks.
-The 24,480-byte reference gives a fixed 128-fold reduction relative to
-the padded raster. Inter blocks either copy that key or add a signed
-quantized DC correction. Inter pictures never replace the key. This
-eliminates a second reference bank and prevents accumulated inter drift.
-The eight-band ring stores partial sums and block means. It allows
-superblock scan order while the camera continues in raster order.
-No FPGA memory contains a complete raw image. Raw DMA is a one-way
-diagnostic copy on SCU200.
+The active circuit keeps one 64-row luma strip with overlap and a
+compressed key. At 8,160 positions it retains 24 bits of sample means and
+70 bits of coefficient tags per position. Rounding the address space to
+8,192 entries gives 96,256 bytes. Adding the 32,768-byte exception RAM
+gives 129,024 bytes or **126 KiB**, about 24.3 times smaller than padded
+I420. These are logical storage requirements before BRAM packing.
+See the [strip banking and forward transform](av2-forward.md) and
+[actual routed utilization](av2-hardware.md).
+
+Key prediction uses sums of decoded bottom and right edges. The inter
+encoder estimates residuals from co-located key means and AC levels.
+The compressed state omits full reconstructed pixels, so the estimate
+can differ from a transform on a clipped pixel-domain residual. The
+decoder always predicts from the decoded key. Inter frames never update
+the reference, limiting propagation of this approximation. The
+[offline oracle](../codecs/av2/model/ac_encoder.py) reconstructs every
+output sample for comparison with stock AVM. No FPGA memory contains a
+complete raw picture. Raw DMA is a one-way diagnostic copy on SCU200.
 
 At 187.5 MHz the nominal budget is 6,250,000 cycles per picture, about
 6,249,107 at the observed startup30 cadence. A 32-bit planar interface
@@ -77,23 +85,19 @@ The host needs the final length and success flag to release a complete
 packet. An early entropy byte is useful for transport buffering but
 cannot by itself be decoded as a complete picture.
 
-## Where quality is lost
+## Which changes helped
 
-A DC-only encoder maps the two million visible luma samples to 8,160
-block values per coded picture. No deadzone or refresh sweep can restore
-edges removed at this step. On the matched chart the restricted AV2
-stream averaged 6.718 VMAF against 93.448 for the adaptive AV1 baseline.
-Motion, high gain and the cut also show a large deficit. Even when the
-rates overlap, the small deadzone sweep does not close that gap.
-There is no overlapping quality interval for estimating a savings
-percentage at equal VMAF. Keep AV1 for image quality.
+The initial DC-only design averaged 6.718 VMAF on the chart. It collapsed
+two million visible luma samples into 8,160 constant blocks. The
+[spatial test](av2-spec.md#spatial-experiment) motivated retaining the
+low frequencies of the 16 × 16 luma DCT and reconstructing boundary
+samples exactly. With up to 35 luma AC terms, the [500-frame chart
+replay](av2-quality-replay.md) reached 95.537 VMAF at 0.827 Mb/s. The
+unboosted 35 / 2 / 0 control reached 93.538 at 0.839 Mb/s.
 
-The next experiment should spend the measured SU45P headroom on
-**luma AC** first. A fixed four-byte extension per block for key
-coefficients would add 32,640 bytes, at least eight more BRAM36s
-before banking. This is a sizing example only. Reconstruct key edges
-exactly for intra prediction, implement the additional scan and
-coefficient contexts, then recheck worst-case tile length, level,
-decoder samples and the same chart before tuning motion search.
-Increasing the retained interval or enabling more inter modes alone
-would leave the chart's spatial information missing.
+The selected setting favors strong edges. The standard metric rewards
+this more than VMAF NEG does. Chroma remains constant within each 8 × 8
+region, and the zero-motion reference makes moving detail expensive.
+The 500-frame motion comparison regressed on both rate and quality.
+Tests on more independent scenes, explicit motion compensation and
+a refresh decision that prices the next key are the highest priorities.

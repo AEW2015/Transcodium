@@ -69,14 +69,18 @@ std::vector<Word> planar(const Picture &src) {
 
 int run(int argc, char **argv) {
     if (argc < 3) throw std::runtime_error("expected INPUT.i420 NEW_OUTDIR");
-    bool burst = false, stalls = false;
+    bool burst = false, stalls = false, force_overflow = false;
     int fault = -1, reset = -1, overflow = -1;
     for (int i = 3; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--burst") burst = true;
         else if (a == "--timed") continue;
         else if (a == "--stalls") stalls = true;
-        else if ((a == "--fault" || a == "--reset" || a == "--overflow") && i+1 < argc) {
+        else if ((a == "--fault" || a == "--reset" || a == "--overflow" || a == "--expect-overflow") && i+1 < argc) {
+            if (a == "--overflow" || a == "--expect-overflow") {
+                if (overflow >= 0) throw std::runtime_error("select one overflow case");
+                force_overflow = a == "--overflow";
+            }
             std::string index = argv[++i];
             if (index.find_first_not_of("0123456789") != std::string::npos)
                 throw std::runtime_error("bad frame index");
@@ -139,7 +143,7 @@ int run(int argc, char **argv) {
 #ifdef AV2_CAMERA
             // Keep a byte offered until the real 1024-word FIFO overflows.
             // Allow that beat and the subsequent abort to transfer afterwards.
-            if (frame == overflow && !bad) d.byte_ready = 0;
+            if (force_overflow && frame == overflow && !bad) d.byte_ready = 0;
             if (start+t >= ticks(base_line+y+1)) ++y;
             const unsigned c = unsigned(start+t-ticks(base_line+y));
             const unsigned step = burst ? 1 : 2;

@@ -52,9 +52,10 @@ def main():
     project = args.project.resolve()
     sys.path.insert(0, str(project/'ports/su45/experiments/control'))
     import run
-    # Additional uniform model point outside the adaptive 48/56/64 set.
-    # Change the C oracle's AC environment setting only.
-    run.PROFILES['ac68'] = (0, 68, 3000, 30)
+    # Extra uniform controls only change the C oracle's AC setting.
+    # Keep the original adaptive policy and the default run list intact.
+    for cutoff in range(97):
+        run.PROFILES.setdefault(f'ac{cutoff}', (0, cutoff, 3000, 30))
     if any(mode not in run.PROFILES for mode in args.modes):
         p.error('Unsupported local AV1 model profile')
     out = args.output.resolve()
@@ -78,7 +79,14 @@ def main():
         work.mkdir()
         rows, ivf_hash = run.evaluate(binary,src,mode,count,work)
         result = run.summarize(rows,mode)
-        result.update(ivf_sha256=ivf_hash, peak_bytes=max(r['bytes'] for r in rows))
+        native = hashlib.sha256()
+        for payload in packets(work/'output.ivf', count):
+            native.update(payload)
+        if mode.startswith('ac') and any(r['cutoff'] != int(mode[2:]) for r in rows):
+            raise ValueError(f'Unexpected uniform AC setting in {mode}')
+        result.update(ivf_sha256=ivf_hash, native_sha256=native.hexdigest(),
+                      decoded_visible_sha256=digest(work/'visible.i420'),
+                      peak_bytes=max(r['bytes'] for r in rows))
         if args.cam6 and mode == 'combined':
             for i,(actual,model) in enumerate(zip(packets(args.cam6,count),
                                                  packets(work/'output.ivf',count),strict=True)):

@@ -8,7 +8,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from cam7 import (FILE, FRAME, RAW_BYTES, TICKS, VISIBLE_BYTES, camera,
+from cam7 import (FILE, FRAME, RAW_BYTES, TICKS, TILE_AC, TILE_DC, VISIBLE_BYTES, camera,
                   crop, ivf_header)
 from check_paired_monitor import check, ffmpeg, require
 from score_fpga_av1 import MODEL, file_hash, find_vmaf
@@ -52,6 +52,15 @@ def timing(rows):
                 dma_to_packet_ms=latency(row['dma_to_packet_ns']*1e-6 for row in rows))
 
 
+def capture_layout(manifest):
+    """Legacy CPR7 manifests predate layout 3 and describe the DC encoder."""
+    layout = manifest.get('layout', TILE_DC)
+    require(layout in (TILE_DC, TILE_AC) and
+            all(row.get('layout', TILE_DC) == layout for row in manifest['frames']),
+            'Unsupported or inconsistent CPR7 layout')
+    return layout
+
+
 def record(folder, scene, *, frames=500, device=None, image=None):
     """Persist only validated consecutive pairs. An interrupted run has no manifest."""
     require(frames >= 2 and scene.strip(), 'Need at least two pictures and a scene label')
@@ -65,14 +74,16 @@ def record(folder, scene, *, frames=500, device=None, image=None):
             raw.write(f.raw)
             stream.write(FRAME.pack(len(f.packet), i))
             stream.write(f.packet)
-            rows.append(dict(sensor_id=f.sensor_id, ticks=f.ticks, key=f.key,
+            rows.append(dict(sensor_id=f.sensor_id, ticks=f.ticks, key=f.key, layout=f.layout,
                              first_cycles=f.first_cycles, last_cycles=f.last_cycles, qindex=f.qindex,
                              dma_to_packet_ns=f.packet_ns-f.completed_ns, packet_bytes=len(f.packet),
                              raw_sha256=sha256(f.raw).hexdigest(), packet_sha256=sha256(f.packet).hexdigest()))
     require(len(rows) == frames, 'Incomplete cam7 capture')
     summary = timing(rows)
-    manifest = dict(format='CPR7', scene=scene, clock_hz=TICKS, color=COLOR, frames=rows,
+    manifest = dict(format='CPR7', layout=rows[0]['layout'], scene=scene, clock_hz=TICKS,
+                    color=COLOR, frames=rows,
                     supplied_image_sha256=image_sha256)
+    summary['layout'] = capture_layout(manifest)
     (folder/'capture.json').write_text(json.dumps(manifest, indent=2)+'\n')
     return summary
 
@@ -154,12 +165,13 @@ def score(folder):
     capture = json.loads((folder/'capture.json').read_text())
     require(capture['format'] == 'CPR7' and capture['clock_hz'] == TICKS and capture['color'] == COLOR,
             'Need a cam7 paired recording')
+    layout = capture_layout(capture)
     rows = capture['frames']
     summary = timing(rows)
     keys = [i for i, f in enumerate(rows) if f['key']]
     result = measure(folder, folder/'reference.i420', folder/'av2.ivf', 'AV02', len(rows),
                      scene=capture['scene'], source='J31 cam7 FPGA', rows=rows, keys=keys)
-    result.update(summary, qindex=rows[0]['qindex'], supplied_image_sha256=capture['supplied_image_sha256'])
+    result.update(summary, layout=layout, qindex=rows[0]['qindex'], supplied_image_sha256=capture['supplied_image_sha256'])
     (folder/'quality.json').write_text(json.dumps(result, indent=2)+'\n')
     return result
 

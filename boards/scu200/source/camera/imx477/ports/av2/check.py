@@ -13,7 +13,7 @@ from budget import digest, parse_hierarchy, route_stats
 PART = {'su45': 'xcsu45p-sbvd529-2-i', 'scu200': 'xcsu200p-sbva1024-2-e'}
 TOP = {'su45': 'su45_camera_top', 'scu200': 'xilinx_pcie4_uscale_ep'}
 CAPACITY = dict(lut=24000, ff=48000, bram36=72, dsp=96, uram=0)
-COMMON = ('/encoder', '/encoder/worker', '/encoder/strips', '/encoder/syntax')
+COMMON = ('/encoder', '/encoder/syntax')
 
 
 def inputs(stage):
@@ -22,10 +22,12 @@ def inputs(stage):
     if target not in PART:
         raise ValueError(f'Unknown target {target}')
     files = [*sorted((stage/'rtl').glob('*.sv')), *sorted((stage/'camera/rtl').glob('*'))]
-    if not {'av2_stream.sv', 'av2_predict.sv', 'av2_range.sv', 'av2_syntax.sv',
+    if not {'av2_ac_forward.sv', 'av2_ac_inverse.sv', 'av2_ac_symbols.sv',
+            'av2_ac_strips.sv', 'av2_ac_predict.sv', 'av2_ac_tables.sv',
+            'av2_stream.sv', 'av2_predict.sv', 'av2_range.sv', 'av2_syntax.sv',
             'av2_means.sv'} <= {p.name for p in files}:
         raise ValueError('Incomplete AV2 sources')
-    if 'av2_stream encoder (' not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
+    if "av2_stream #(.AC(1'b1)) encoder (" not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
         raise ValueError('Unexpected standalone encoder')
     if target == 'scu200':
         for file, tag in (('stream_platform.sv', "32'h376d6163"),
@@ -33,6 +35,10 @@ def inputs(stage):
                           ('stream_pair.sv', "32'h37525043")):
             if tag not in (stage/'platform'/file).read_text():
                 raise ValueError(f'Expected cam7 in {file}')
+        pair = (stage/'platform/stream_pair.sv').read_text()
+        if ("av2_stream #(.AC(1'b1)) encoder (" not in pair or
+                "32'd80, 16'd3, 16'd1088, 16'd1080, 16'd1920" not in pair):
+            raise ValueError('Expected the AC encoder and CPR7 layout 3')
     elif (stage/'platform').exists():
         raise ValueError('Unexpected diagnostic platform')
     return target, {str(path.relative_to(stage)): digest(path) for path in files}
@@ -51,6 +57,10 @@ def routed(stage, target):
     for suffix in (*required, *COMMON):
         if not any(name.endswith(suffix) and used['lut'] for name, used in rows.items()):
             raise ValueError(f'Missing or empty hierarchy {suffix}')
+    for block in ('worker', 'strips', 'inverse', 'writer'):
+        if not any('/encoder/' in name and re.search(r'(?:[./])'+block+r'$', name)
+                   and used['lut'] for name, used in rows.items()):
+            raise ValueError(f'Empty AV2 quality module {block}')
     forbidden = r'lpddr|hyperram' if paired else r'lpddr|hyperram|pcie|/pair$'
     if any(re.search(forbidden, k, re.I) for k in rows):
         raise ValueError(f'Unexpected interface in {top}')

@@ -38,7 +38,7 @@ module stream_pair (
     wire accept_tile = enc_valid && tile_room;
     wire put_raw = accept_raw && raw_words[0];
     wire put_tile = accept_tile && (&tile_bytes[2:0] || enc_last);
-    av2_stream encoder (
+    av2_stream #(.AC(1'b1)) encoder (
         .clk, .reset, .pixel_valid(pixel_valid && raw_room), .pixel_ready(enc_ready),
         .pixel_x, .pixel_y, .pixel_plane, .pixel_data, .source_valid,
         .source_good, .source_ready, .byte_valid(enc_valid), .byte_data(enc_data),
@@ -71,7 +71,7 @@ module stream_pair (
         end
     end
     wire [511:0] footer = {
-        32'd0, 32'd80, 16'd2, 16'd1088, 16'd1080, 16'd1920,
+        32'd0, 32'd80, 16'd3, 16'd1088, 16'd1080, 16'd1920,
         32'd3133440, tile_bytes, 16'd64, 16'd7, 32'h37525043,
         last_cycle, first_cycle, 30'd0, saved_pattern, saved_key, 32'd187500000, ticks, frame_id
     };

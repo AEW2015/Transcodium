@@ -62,13 +62,62 @@ plus two chroma signs, for 522,240 literal bits. The
 [level test](../codecs/av2/verify/test_level.py) separately bounds the
 tile at 109,286 bytes.
 
-Each CDF symbol takes five active clocks and each bypass bit one. The
+In the original DC profile each CDF symbol takes five active clocks and each bypass bit one. The
 digit checks, carry processing, output and return to token input cost at
 most four further clocks per byte in aggregate, including deferred
 runs. That gives **1,729,485 clocks** as a conservative arithmetic engine
 budget, including one spare terminal clock. At 187.5 MHz this is 9.23 ms
 of service. Source waits, syntax stalls, sink stalls and packetization
 need separate accounting. This bound alone cannot establish camera cadence.
+
+## AC luma profile
+
+The [AC symbol engine](../codecs/av2/rtl/av2_ac_symbols.sv) emits a nonzero
+16×16 luma transform block from EOB through the final sign or escape.
+The enclosing syntax logic still owns the skip flags. It tests **all**
+Y coefficients when deciding whether Y has residuals. Only the two
+neighboring DC signs vote on the current DC sign. A zero DC contributes
+no vote even when the block has AC detail.
+
+The Q80 model fixes the reduced transform set to 2. Intra DCT_DCT is
+implicit and inter DCT_DCT uses index 1 for every reachable EOB context.
+There is no secondary transform, parity hiding or trellis quantization.
+The first `N` scan positions include DC, with `N` configurable from 2
+through 64 in the symbol engine. For frequency coordinates `(u,v)` set
+`d = u+v`. The scan index is `d(d+1)/2 + u`. At `N=36` this keeps all
+diagonals through 7. The AC port packs signed eight-bit values starting
+with position 1 in the low byte. Hold the block, key flag and DC sign
+threshold stable from the one-cycle start pulse through acceptance of
+the last token.
+
+[AV2 §5.20.7.27](https://av2.aomedia.org/v1.0.0/index.html#coefficients_syntax)
+codes magnitudes in reverse scan order. The [Python model](../codecs/av2/model/ac_symbols.py)
+looks up five neighbors in a raster map. RTL retains up to 25 clipped
+magnitudes. Relative offsets `d+1`, `d+2`, `2d+3`, `2d+4` and `2d+5`
+supply the five context inputs without a multiport coefficient RAM.
+A second reverse pass emits AC sign literals, the contextual DC sign
+when required, and interleaved high-range bits. The low-frequency
+region covers the first ten positions. The high range starts at
+magnitude 8 there and 6 elsewhere. Rice order adapts to preceding
+high-range excesses within this transform. The reference implementations
+are [AVM encodetxb.c](https://github.com/AOMediaCodec/avm/blob/v1.0.0/av2/encoder/encodetxb.c)
+and [hr_coding.c](https://github.com/AOMediaCodec/avm/blob/v1.0.0/av2/common/hr_coding.c).
+The [table generator](../codecs/av2/verify/gen_ac_tables.py) packs
+63 Q15 distributions plus one binary row. Regenerate the checked-in
+RTL with `python3 -B codecs/av2/verify/gen_ac_tables.py > codecs/av2/rtl/av2_ac_tables.sv`.
+
+With a continuously ready consumer, each base magnitude takes three
+clocks and its optional extension takes one additional clock. The
+engine can fetch the next coefficient while the preceding token waits.
+The separate arithmetic engine uses four active clocks per CDF symbol
+when `FAST=1`. It counts leading zeros during interval subtraction and
+skips a redundant digit check when the accumulator has at most eight
+pending bits and the tile remains open. The default `FAST=0` retains
+the DC timing schedule. In Icarus with the sink ready, the same
+32,768-token pseudorandom partition produced 10,579 bytes in 189,606
+clocks with `FAST=0` and 150,449 with `FAST=1`. These are arithmetic
+engine service times. Dense AC inputs can exceed the DC byte and
+service bounds above.
 
 ## Reproduce the checks
 
@@ -77,6 +126,7 @@ Verilator and the [pinned AVM build](../codecs/av2/tools/build-avm.sh).
 
 ```bash
 python3 -B codecs/av2/verify/test_range.py --rtl --avm
+python3 -B codecs/av2/verify/test_ac_symbols.py --avmdec codecs/av2/tools/build/bin/avmdec
 python3 -B codecs/av2/verify/test_level.py
 python3 -B codecs/av2/verify/test_range_burst.py
 ```
@@ -84,7 +134,7 @@ python3 -B codecs/av2/verify/test_range_burst.py
 The first test uses 73 deterministic arithmetic partitions, 41,113
 tokens and 14,436 output bytes. The Python encoder keeps an arbitrary
 precision interval. A separate Python decoder checks termination.
-Icarus checks bytes with and without stalls, including reset, abort,
+Icarus checks both FAST settings with and without stalls, including reset, abort,
 invalid symbols and an intentionally undersized run counter. The
 [C oracle](../codecs/av2/verify/av2_range_avm.c) decodes the actual
 simulated payloads one symbol at a time with
@@ -93,7 +143,15 @@ and compares against the reference encoder. These checks passed.
 The SHA-256 of the concatenated arithmetic partitions is
 `243670cbbd0af5509824f8f7b8a489e1119249505a574916e5e48dd8259820d7`.
 
-The burst test uses the actual SU45P post-ISP FIFO and planar converter
+The AC test checked 1,143 blocks and 67,225 tokens for `N=2,36,64`
+against the Python oracle in Icarus, including a reset with a held EOB,
+random backpressure, long zero gaps, signed extremes and Rice escapes.
+Separately, the stock AVM decoder matched all 9,331,200 visible samples
+of a key and two inter frames produced by the Python model. That
+synthetic stream varies EOB through 64, including nonzero AC with zero
+DC. It checks entropy and reconstruction independently of camera ingress.
+
+The original DC burst test uses the actual SU45P post-ISP FIFO and planar converter
 RTL. Synthetic YUYV arrives at one pair per clock during each active
 line. The line cadence follows the
 [2,333-line sensor setting](../boards/scu200/source/camera/imx477/host/start_sensor_jtag.tcl)
@@ -142,16 +200,19 @@ clock bridge.
 ```bash
 candidate=$(bash ports/av2/build.sh scu200 stage | sed -n 's/^AV2_STAGE_OK //p')
 python3 -B ports/av2/test_pcie.py "$candidate"
-python3 -B ports/av2/verify_pair.py "$candidate"
+python3 -B ports/av2/verify_pair.py "$candidate" --layout 3
 ```
 
 Icarus verified cam7 requests, stale cam6 rejection, payload widths,
 write fences, prefetch, capacity limits and queue recovery. The second
 test exercised the staged AV2 encoder and paired adapter in Verilator
 with output stalls. It supplied four synthetic pictures, including a
-luma square and a separate chroma patch. Both host parser modes produced
+zero-DC luma step in the AC key, a luma square and a separate chroma patch. Both host parser modes produced
 the model packets. The paired parser also recovered all 3,133,440 input
 bytes per picture. Stock AVM matched the reconstructed visible planes
 with concatenated SHA-256
+`f300ed2ff54a98f3b375d4995cf261275271f7b1e0f74ef97f1dbea57d2bddb6`
+for layout 3. The four AC tiles contained 6,085, 3,721, 2,750 and 4,150
+bytes. The original DC layout 2 retained the hash
 `ab9a58449f9464a82883bb458faf01479867d110ed504ac0ccaa55a566d29541`.
 The interconnect, host DMA and sensor require separate board tests.

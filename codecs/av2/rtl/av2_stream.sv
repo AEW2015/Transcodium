@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // J31 planar input. A successful output is one terminated AV2 tile. The
 // processor supplies uncompressed headers from the key flag and tile length.
-module av2_stream #(parameter int DEADZONE = 2) (
+module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0) (
     input logic clk, reset, pixel_valid,
     output logic pixel_ready,
     input logic [1:0] pixel_plane,
@@ -22,29 +22,49 @@ module av2_stream #(parameter int DEADZONE = 2) (
     wire room, invalid, complete, block_valid, block_ready;
     wire [23:0] means;
     assign pixel_ready = !reset && !source_valid && (discard || room);
-    av2_means strips (
-        .clk, .reset(flush), .pixel_valid(pixel_valid && !discard && !source_valid),
-        .pixel_ready(room), .pixel_x, .pixel_y, .pixel_plane, .pixel_data,
-        .invalid, .complete, .block_valid, .block_ready, .means
-    );
-
+    wire [279:0] yac;
     wire levels_valid, levels_ready, changed;
     wire [32:0] levels;
-    av2_predict #(.DEADZONE(DEADZONE)) worker (
-        .clk, .reset(flush), .key(byte_key), .block_valid, .block_ready, .means,
-        .levels_valid, .levels_ready, .levels, .changed
-    );
+    if (AC) begin : quality
+        wire [15:0] ysum;
+        wire [279:0] ac;
+        av2_ac_strips #(.N(36)) strips (
+            .clk, .reset(flush), .pixel_valid(pixel_valid && !discard && !source_valid),
+            .pixel_ready(room), .pixel_x, .pixel_y, .pixel_plane, .pixel_data,
+            .invalid, .complete, .block_valid, .block_ready, .means, .ysum, .ac
+        );
+        av2_ac_predict #(.DEADZONE(DEADZONE)) worker (
+            .clk, .reset(flush), .key(byte_key), .block_valid, .block_ready, .means,
+            .ysum, .ac, .levels_valid, .levels_ready, .levels, .yac, .changed
+        );
+    end else begin : coarse
+        assign yac = 0;
+        av2_means strips (
+            .clk, .reset(flush), .pixel_valid(pixel_valid && !discard && !source_valid),
+            .pixel_ready(room), .pixel_x, .pixel_y, .pixel_plane, .pixel_data,
+            .invalid, .complete, .block_valid, .block_ready, .means
+        );
+
+        av2_predict #(.DEADZONE(DEADZONE)) worker (
+            .clk, .reset(flush), .key(byte_key), .block_valid, .block_ready, .means,
+            .levels_valid, .levels_ready, .levels, .changed
+        );
+    end
 
     wire tile_valid, tile_last, tile_error, tile_ready;
     wire [7:0] tile_data;
-    av2_syntax syntax (
+    av2_syntax #(.AC(AC)) syntax (
         .clk, .reset(flush), .key(byte_key), .levels_valid, .levels_ready, .levels,
-        .tile_valid, .tile_ready, .tile_data, .tile_last, .tile_error
+        .yac, .tile_valid, .tile_ready, .tile_data, .tile_last, .tile_error
     );
 
     // A pending transfer survives a late fault. Only retire the final byte
     // after the source verdict. An abort beat never contributes a tile byte.
-    wire failed = discard || invalid || tile_error || (source_valid && (!source_good || !complete));
+    logic [18:0] bytes;
+    // Bound native payload even on pathological input. This leaves room
+    // for the held beat and all headers below level 5.1 High at 30 fps.
+    wire too_large = AC && bytes >= 19'd389998;
+    wire failed = discard || invalid || tile_error || too_large || (source_valid && (!source_good || !complete));
     wire room_out = !byte_valid || byte_ready;
     assign tile_ready = room_out && !failed && (!tile_last || source_valid);
     always_ff @(posedge clk) begin
@@ -69,7 +89,6 @@ module av2_stream #(parameter int DEADZONE = 2) (
     end
 
     // Same policy as the adaptive AV1 comparison. Keep only an intact key.
-    logic [18:0] bytes;
     logic [23:0] key_cost;
     logic [8:0] moving;
     logic [6:0] age;

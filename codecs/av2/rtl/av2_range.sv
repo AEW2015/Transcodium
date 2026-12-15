@@ -6,7 +6,8 @@
 // Hold input until accepted. Assert in_last WITH the last token. Abort/reset
 // discards even stalled bytes. After error, discard this tile and assert abort.
 module av2_range #(
-    parameter integer RUN_BITS = 24
+    parameter integer RUN_BITS = 24,
+    parameter bit FAST = 0
 ) (
     input  logic clk, rst,
     /* verilator lint_off SYMRSVDWORD */
@@ -52,6 +53,18 @@ module av2_range #(
         end
     endfunction
 
+    // In the high-throughput profile, compute the leading-zero count
+    // directly after the interval subtraction. Parallel four-bit groups
+    // keep this path independent of the larger low accumulator.
+    function automatic logic [1:0] lz4(input logic [3:0] group_bits);
+        lz4 = group_bits[3] ? 0 : group_bits[2] ? 1 : group_bits[1] ? 2 : 3;
+    endfunction
+    function automatic logic [3:0] fast_normalize(input logic [15:0] x);
+        fast_normalize = |x[15:12] ? {2'd0,lz4(x[15:12])} :
+                         |x[11:8]  ? {2'd1,lz4(x[11:8])} :
+                         |x[7:4]   ? {2'd2,lz4(x[7:4])} : {2'd3,lz4(x[3:0])};
+    endfunction
+
     typedef enum logic [3:0] {
         ACCEPT, SCALE, INTERVAL, NORM, SHIFT, CHECK, CARRY,
         EMIT, FILL, FINAL_BYTE, FAILED
@@ -75,6 +88,7 @@ module av2_range #(
     wire is_first = in_symbol == 0;
     wire [15:0] upper = first_symbol ? width : {prod_prev, 3'b0};
     wire [15:0] lower = last_symbol ? 16'b0 : {prod_cur, 3'b0};
+    wire [15:0] interval_width = upper - lower;
     wire [15:0] displacement = width - upper;
     wire [4:0] new_count = bits_pending + {1'b0, shift_count};
 
@@ -91,6 +105,17 @@ module av2_range #(
     logic digit_last, held_valid, first;
     logic [7:0] held;
     logic [RUN_BITS-1:0] ff_count;
+
+    // At CARRY and later, bits_pending already excludes the digit being
+    // processed. Skip an idle CHECK unless a second digit or tail is due.
+    wire immediate = FAST && !ending && bits_pending <= 8;
+    state_t resume_state, after_byte;
+    always_comb begin
+        if (immediate) resume_state = ACCEPT;
+        else resume_state = CHECK;
+        if (digit_last) after_byte = FINAL_BYTE;
+        else after_byte = resume_state;
+    end
 
     assign error = state == FAILED;
     assign in_ready = state == ACCEPT && !rst && !abort;
@@ -140,8 +165,11 @@ module av2_range #(
                 end
                 INTERVAL: begin
                     raw_low <= low[23:0] + {8'b0, displacement};
-                    raw_width <= upper - lower;
-                    state <= NORM;
+                    raw_width <= interval_width;
+                    if (FAST) begin
+                        shift_count <= fast_normalize(interval_width);
+                        state <= SHIFT;
+                    end else state <= NORM;
                 end
                 NORM: begin
                     shift_count <= normalize(raw_width);
@@ -151,7 +179,8 @@ module av2_range #(
                     low <= {12'b0, raw_low} << shift_count;
                     width <= raw_width << shift_count;
                     bits_pending <= new_count;
-                    state <= (new_count > 8 || ending) ? CHECK : ACCEPT;
+                    if (FAST && raw_width == 0) state <= FAILED;
+                    else state <= (new_count > 8 || ending) ? CHECK : ACCEPT;
                 end
                 CHECK: begin
                     if (bits_pending > 8) begin
@@ -175,12 +204,12 @@ module av2_range #(
                     else if (!held_valid) begin
                         held <= digit[7:0];
                         held_valid <= 1;
-                        state <= digit_last ? FINAL_BYTE : CHECK;
+                        state <= after_byte;
                     end else if (digit == 9'h0ff && !digit_last) begin
                         if (&ff_count) state <= FAILED;
                         else begin
                             ff_count <= ff_count + 1'b1;
-                            state <= CHECK;
+                            state <= resume_state;
                         end
                     end else state <= EMIT;
                 end
@@ -188,11 +217,11 @@ module av2_range #(
                     held <= digit[7:0];
                     first <= 0;
                     if (ff_count != 0) state <= FILL;
-                    else state <= digit_last ? FINAL_BYTE : CHECK;
+                    else state <= after_byte;
                 end
                 FILL: if (out_ready) begin
                     ff_count <= ff_count - 1'b1;
-                    if (ff_count == 1) state <= digit_last ? FINAL_BYTE : CHECK;
+                    if (ff_count == 1) state <= after_byte;
                 end
                 FINAL_BYTE: state <= FINAL_BYTE;
                 default: state <= FAILED;

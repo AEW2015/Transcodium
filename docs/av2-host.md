@@ -1,10 +1,24 @@
 # J31 AV2 streaming and paired benchmarks
 
-[Stream AV2](../boards/scu200/source/camera/imx477/camera-av2-low-latency.ipynb) · [Paired VMAF](../boards/scu200/source/camera/imx477/camera-paired-su45-av2.ipynb) · [Measurement record](../boards/scu200/source/camera/imx477/verify/av2-results.json)
+[Stream AV2](../boards/scu200/source/camera/imx477/camera-av2-low-latency.ipynb) · [Paired VMAF](../boards/scu200/source/camera/imx477/camera-paired-su45-av2.ipynb) · [Archived DC measurements](../boards/scu200/source/camera/imx477/verify/av2-results.json)
 
-## Live J31 results on SCU200 Rev B
+## Select the right comparison
 
-**The FPGA sustained 1080p30 and fell well short of the AV1 quality target.** On the 500-frame take, native AV2 used 74.0% fewer bytes and lost 86.77 mean VMAF points against the adaptive AV1 model on the same input. This is a quality regression. The AC detail missing from each 16 × 16 luma block cannot be recovered by tuning refresh or DC thresholds.
+The current SCU200 cam7 image uses **layout 3**. The FPGA can code up to 35 luma AC coefficients per 16 × 16 block in addition to DC. Chroma uses DC only. The processor reads the layout from the CPR7 footer and adds AV2 headers. Both notebooks also accept the earlier **layout 2** DC-only image. A recording must use one layout throughout.
+
+| Question | Evidence |
+|---|---|
+| How do I stream or score the current image? | [Live diagnostic instructions](#live-scu200-diagnostic) and the [hardware report](av2-hardware.md) |
+| How does luma AC compare with the original AV1 camera bytes? | [AC model replay and VMAF results](av2-quality-replay.md) on the same archived cam6 inputs |
+| How did the earlier DC-only image perform? | [Physical layout 2 measurements](#archived-layout-2-on-scu200-rev-b) and [DC-only replay](#archived-av1-captures-replayed-into-dc-only-av2) |
+
+The [layout 3 RTL defaults](../codecs/av2/rtl/av2_ac_predict.sv) correspond to **25 / 3 / 32** in the [AC replay table](av2-quality-replay.md#operating-points). This setting enhances larger coefficients. The paired notebook reports standard VMAF. The offline replay also reports VMAF NEG to assess how much the enhancement affects the comparison.
+
+The original **2.739 Mb/s, 93.448 VMAF** reference comes from 500 chart frames recorded with the cam6 AV1 FPGA. For a new cam7 recording, replay its exact I420 input through the calibrated AV1 model. The paired notebook checks that the reference hashes match before comparing scores. This keeps a different take of the same scene out of the comparison.
+
+## Archived layout 2 on SCU200 Rev B
+
+**The earlier DC-only FPGA sustained 1080p30 and fell well short of the AV1 quality target.** On the 500-frame take, native AV2 used 74.0% fewer bytes and lost 86.77 mean VMAF points against the adaptive AV1 model on the same input. This is a quality regression. The AC detail missing from each 16 × 16 luma block cannot be recovered by tuning refresh or DC thresholds.
 
 These four recordings used the physical cam7 PCIe diagnostic and IMX477 at J31. The PDI SHA-256 is `1567578b0de2c8e4dc9118d0a55931e94c8b17b038901597ca4841532896a263`. All 1,070 native AV2 packets matched the model byte for byte. The stock AVM v1.0.0 decoder matched every reconstructed visible sample. The adaptive AV1 C model replayed the exact same padded I420 inputs. It first reproduced all 500 native packets from the earlier cam6 chart recording.
 
@@ -24,13 +38,13 @@ These four recordings used the physical cam7 PCIe diagnostic and IMX477 at J31. 
 
 Entropy times start at the first input word accepted by the encoder. The paired host packet interval starts at DMA completion and includes reordering the raw diagnostic pixels. The live streaming path skips that copy. The two clocks have different starting points. See the [hardware report](av2-hardware.md) for bench details.
 
-The separate live-notebook cadence test delivered all 1,800 pictures at 30.004 sensor fps and 0.711 Mb/s, with no missing sensor IDs or preview skips. The local HTTP client received all 1,800 AV2 packets. A second continuous AVM decode produced exactly 1,800 visible frames. Median and p95 DMA-to-packet times were 0.241 and 0.358 ms. DMA-to-Jupyter submission took 29.29 and 34.65 ms, respectively. This excludes screen presentation. The paired notebook also ran from start to finish on the saved 500-picture capture and reproduced the independent score.
+The separate layout 2 live-notebook cadence test delivered all 1,800 pictures at 30.004 sensor fps and 0.711 Mb/s, with no missing sensor IDs or preview skips. The local HTTP client received all 1,800 AV2 packets. A second continuous AVM decode produced exactly 1,800 visible frames. Median and p95 DMA-to-packet times were 0.241 and 0.358 ms. DMA-to-Jupyter submission took 29.29 and 34.65 ms, respectively. This excludes screen presentation. The paired notebook also ran from start to finish on the saved 500-picture capture and reproduced the independent score.
 
-Mean luma fell from 87.85 to 54.00 on the short-exposure take. It is an exposure and gain test. A separate live attempt to restore exposure mid-capture returned an I/O error after 264 pictures. It is excluded from scoring. The cause remains undetermined. A repeat with one JTAG session captured exposure changes at indices 87 and 180. The independent color-bar test switched the IMX477's own pattern generator on and off at indices 64 and 136. It retained the sensor, CSI and ISP path. The FPGA pattern source stayed disabled. Each of these four inter packets crossed 32 KiB and requested an immediate key for the next picture. The controller restored both controls and verified readback. Physical subject motion and independently controlled ambient low light remain untested on the new image. The archived motion and spliced cut results are separate.
+Mean luma fell from 87.85 to 54.00 on the short-exposure take. It is an exposure and gain test. A separate live attempt to restore exposure mid-capture returned an I/O error after 264 pictures. It is excluded from scoring. The cause remains undetermined. A repeat with one JTAG session captured exposure changes at indices 87 and 180. The independent color-bar test switched the IMX477's own pattern generator on and off at indices 64 and 136. It retained the sensor, CSI and ISP path. The FPGA pattern source stayed disabled. Each of these four inter packets crossed 32 KiB and requested an immediate key for the next picture. The controller restored both controls and verified readback. These layout 2 tests did not include physical subject motion or independently controlled ambient low light. The archived motion and spliced cut results are separate.
 
-## Archived AV1 captures replayed into AV2
+## Archived AV1 captures replayed into DC-only AV2
 
-The original 500-frame AV1 baseline is a different take from the new cam7 capture. In this comparison AV2 processes the **original** pixels. The AV2 model saves 73.8% of the bytes and loses 86.73 mean VMAF points on that chart. The motion clip saves 16.6% and loses 82.55 points.
+The original 500-frame AV1 baseline is a different take from the layout 2 cam7 capture. In this comparison AV2 processes the **original** pixels. The AV2 model saves 73.8% of the bytes and loses 86.73 mean VMAF points on that chart. The motion clip saves 16.6% and loses 82.55 points.
 
 These are **offline replays** of existing J31 IMX477 recordings. AV1 uses the archived adaptive cam6 hardware bytes. AV2 uses the restricted [fixed-point model](../codecs/av2/model/encoder.py) at qindex 80 and inter deadzone 2 with [processor headers](../boards/scu200/source/camera/imx477/host/av2_packet.py). **Verilator matched all 1,102 D2 entropy tiles** from the three full recordings and the forced cut byte for byte, including the observed key flags. The stock AVM v1.0.0 decoder matched all reconstructed visible samples. The timing and missing-ID columns describe the prior SCU200 camera captures. This replay supplies no AV2 hardware timing, frame loss, latency or throughput data.
 
@@ -47,7 +61,7 @@ Rate is total native bytes × 8 × 30 divided by the frame count, in decimal Mb/
 
 ### Operating points on 12-frame excerpts
 
-Each entry shows Mb/s and mean VMAF. Every excerpt begins at an archived key. The first key makes short-clip bitrate especially sensitive to length. The changing excerpt begins at offset 266, the other single recordings at offset 0. A deadzone of D suppresses an inter-plane DC residual with absolute rounded mean difference at most D. Only D2 represents the default encoder.
+Each entry shows Mb/s and mean VMAF. Every excerpt begins at an archived key. The first key makes short-clip bitrate especially sensitive to length. The changing excerpt begins at offset 266, the other single recordings at offset 0. A deadzone of D suppresses an inter-plane DC residual with absolute rounded mean difference at most D. D2 was the layout 2 hardware setting.
 
 | Input | Adaptive AV1 | AV2 D0 | AV2 D2 | AV2 D4 |
 |---|---:|---:|---:|---:|
@@ -56,7 +70,7 @@ Each entry shows Mb/s and mean VMAF. Every excerpt begins at an archived key. Th
 | High gain | 2.431 / 91.263 | 2.527 / 15.160 | 1.048 / 15.143 | 1.048 / 15.143 |
 | Forced cut | 5.013 / 95.659 | 4.931 / 12.810 | 3.607 / 12.664 | 4.262 / 12.476 |
 
-Linear interpolation between the two AV2 points bracketing the AV1 rate estimates **17.965 VMAF at 6.180 Mb/s** on motion and **15.159 at 2.431 Mb/s** on high gain. The chart and cut lack a rate bracket. No AV2 point reaches the AV1 quality range. No equal-quality saving can be inferred. The [additional AV1 sweep](av2-av1-sweep.md) explores alternative model settings around the one hardware AV1 operating point. The cut also illustrates a rate increase at D4 when the smaller first inter misses the early refresh threshold and a stale anchor persists.
+Linear interpolation between the two AV2 points bracketing the AV1 rate estimates **17.965 VMAF at 6.180 Mb/s** on motion and **15.159 at 2.431 Mb/s** on high gain. The chart and cut lack a rate bracket. No DC-only AV2 point reaches the AV1 quality range. No equal-quality saving can be inferred. The [additional AV1 sweep](av2-av1-sweep.md) explores alternative model settings around the one hardware AV1 operating point. The cut also illustrates a rate increase at D4 when the smaller first inter misses the early refresh threshold and a stale anchor persists.
 
 ## Reproduce offline
 
@@ -68,7 +82,11 @@ cd boards/scu200/source/camera/imx477
 python3 -B verify/test_av2_host.py -v
 ```
 
-The last test uses simulated CPR7 completions with a neutral key, a square and a return to neutral. It checks AVM through the preview pipe and the paired file decode, then runs VMAF. Confirm this test passed. Python skips it when AVM or VMAF is missing.
+The stock decoder test exercises both layouts with simulated CPR7 completions. It uses a key with an edge inside one block, an inter picture with a square and a return to neutral. It checks AVM through the preview pipe and the paired file decode, then runs VMAF. Confirm this test passed. Python skips it when AVM or VMAF is missing.
+
+For **layout 3**, follow the [AC replay commands](av2-quality-replay.md#reproduce). They include the archived AV1 hardware stream, model variants, stock AVM checks and a second VMAF pass that discounts enhancement gains. The [forward transform check](av2-forward.md#simulated) compares the strip RTL with the fixed-point oracle independently of packetization.
+
+### Reproduce the archived DC-only comparison
 
 The original private recordings are excluded from Git. Point `ARCHIVE` to the local camera build archive, then run the following from the camera directory. Each output needs a fresh path. A 500-picture replay retaining both sets of visible input and output files needs about 8 GB plus temporary scratch.
 
@@ -94,7 +112,7 @@ Stock AVM can retain the chart detail at much higher computational cost. This sm
 | Implementation | Mb/s | Mean VMAF |
 |---|---:|---:|
 | Archived adaptive AV1 hardware | 4.689 | 93.189 |
-| Restricted AV2 D2 model | 2.589 | 6.393 |
+| DC-only AV2 D2 model | 2.589 | 6.393 |
 | Stock AVM software Q70 | 17.773 | 95.905 |
 | Stock AVM software Q90 | 6.296 | 94.340 |
 | Stock AVM software Q110 | 1.712 | 91.251 |
@@ -109,23 +127,32 @@ python3 -B verify/av2_replay.py build/av2-chart3 --scene chart --clip "$chart" 0
 
 ### Independently check RTL
 
-From the same camera directory, replay one of the output folders. Use Verilator with a C++17 compiler. For the three short single-recording excerpts use `--timed --stalls` in the simulation step to exercise post-ISP ingress at sensor timing. Use `--stalls` for the four longer or spliced runs. Each replay needs a new RTL output directory.
+From the camera directory, use Verilator and a C++17 compiler. Both encoder variants accept the same padded I420 source. Each replay needs a new RTL output directory. For **layout 3**, enable AC in the simulator and the reference check. This example uses the chart directory from the AC replay.
+
+```bash
+av2=../../../../../codecs/av2
+run=build/ac-quality/chart
+AV2_AC=1 bash "$av2/verify/stream.sh" "$run/reference.i420" "$run/rtl" --stalls
+python3 -B "$av2/verify/sequence.py" "$run/check" --ac --source "$run/reference.i420" --rtl "$run/rtl"
+```
+
+For **layout 2**, use the DC-only comparison directory. For the three short single-recording excerpts use `--timed --stalls` in the simulation step to exercise post-ISP ingress at sensor timing. Use `--stalls` for the four longer or spliced runs.
 
 ```bash
 av2=../../../../../codecs/av2
 run=build/av2-chart
-bash "$av2/verify/stream.sh" "$run/reference.i420" "$run/rtl" --stalls
+AV2_AC=0 bash "$av2/verify/stream.sh" "$run/reference.i420" "$run/rtl" --stalls
 python3 -B "$av2/verify/sequence.py" "$run/check" --source "$run/reference.i420" --rtl "$run/rtl"
 ```
 
-In addition to the full-recording comparison, all 36 sensor-timed excerpt tiles matched D2. Verilator saw no pixel stalls in those 36 pictures. At 187.5 MHz the first byte occurred after 42,188–42,205 clocks (about 0.225 ms), the last byte by cycle 2,941,603 (15.69 ms) in the testbench period of 6,249,107 cycles. The direct-input simulations drive the encoder faster than sensor cadence. Their shorter cycle counts and input backpressure belong to that stress test. None of these is a display latency measurement. The [measurement record](../boards/scu200/source/camera/imx477/verify/av2-results.json) gives separate cycle counts and a digest of concatenated RTL tiles, each preceded by its 32-bit little-endian length.
+In the archived layout 2 simulation, all 36 sensor-timed excerpt tiles matched D2. Verilator saw no pixel stalls in those 36 pictures. At 187.5 MHz the first byte occurred after 42,188–42,205 clocks (about 0.225 ms), the last byte by cycle 2,941,603 (15.69 ms) in the testbench period of 6,249,107 cycles. The direct-input simulations drive the encoder faster than sensor cadence. Their shorter cycle counts and input backpressure belong to that stress test. None of these is a display latency measurement. The [layout 2 measurement record](../boards/scu200/source/camera/imx477/verify/av2-results.json) gives separate cycle counts and a digest of concatenated RTL tiles, each preceded by its 32-bit little-endian length.
 
 ## Live SCU200 diagnostic
 
-Use the matching cam7 SCU200 image, Linux driver and J31 sensor setup from the [camera guide](../boards/scu200/source/camera/imx477/README.md). The cam6 AV1 image cannot be used. The standalone SU45P path omits the raw diagnostic tap. Open one notebook at a time with the camera directory as the working directory.
+Use the [cam7 SCU200 image](../boards/scu200/source/camera/imx477/ports/av2/README.md), Linux driver and J31 sensor setup from the [camera guide](../boards/scu200/source/camera/imx477/README.md). The host rejects the cam6 AV1 image. The standalone SU45P path omits the raw diagnostic tap. Open one notebook at a time with the camera directory as the working directory.
 
 * The stream notebook sends the packet as soon as its fenced DMA completion is parsed. The optional preview pipes IVF into the pinned decoder. Only the inline preview is JPEG. A local client can consume the native stream with the command below. Frame delivery over HTTP depends on the client. A late or stalled reader waits for a new key when it has fallen outside the eight-packet history.
-* The paired notebook stores the two matched streams under `build/paired-av2/`, validates hashes and chronology, then decodes all pictures once for scoring. Supply the programmed PDI path in the settings cell to record its hash. This labels the supplied file and cannot independently identify the loaded hardware. The preview defaults to the lowest-scoring pair.
+* The paired notebook stores the two matched streams under `build/paired-av2/`, validates hashes and chronology, then decodes all pictures once for scoring. Supply the programmed PDI path in the settings cell to record its hash. This labels the supplied file and cannot independently identify the loaded hardware. The capture summary and score report include `layout`. Expect 3 for luma AC and 2 for the earlier DC-only image. The preview defaults to the lowest-scoring pair.
 * A camera gap, bad status, stale reference, wrong image, malformed record or FPGA test pattern stops acceptance. The parser requires a fresh key after failure. Restart the queue before collecting another uninterrupted run. There is no inferred zero-loss result for a failed capture.
 * FPGA cycle counts start on the first accepted I420 word. Host timings start after the driver returns a completed DMA request. Packet readiness, Jupyter submission and physical screen presentation are different events. These clocks cannot be added to infer end-to-end latency.
 
@@ -140,7 +167,7 @@ For an opt-in repeat of the live notebook test on a prepared, idle cam7 device, 
 python3 -B verify/av2_notebook.py build/paired-av2/live-repeat --frames 1800
 ```
 
-After a paired capture, run the independent model regression against the saved sensor data. This performs a fresh continuous stock decode, checks all native packet bytes against the offline encoder model, locates the first differing plane and sample, and cross-checks the scoring pass when present. It never opens the board.
+After a paired capture, set `recording` to its directory and run the independent model regression against the saved sensor data. It selects the matching AC or DC model from `capture.json`. Legacy manifests without layout fields correspond to layout 2. This performs a fresh continuous stock decode, checks all native packet bytes against the offline encoder model, locates the first differing plane and sample, and cross-checks the scoring pass when present. It never opens the board.
 
 ```bash
 python3 -B verify/av2_check_capture.py "$recording"
@@ -155,9 +182,22 @@ python3 -B verify/av1_sweep.py "$AV1_PROJECT" "$recording/reference.i420" \
   "$recording/adaptive-av1" --modes combined
 ```
 
+After running the scoring notebook, packet verification and AV1 replay
+above on layout 3, use the following check.
+
+```bash
+python3 -B verify/av2_acceptance.py "$recording"
+```
+
+It writes `acceptance.json` with the standard score, minimum per-frame
+score, count at or below 90, supplementary VMAF NEG and the same-input
+AV1 comparison. It exits unsuccessfully when the mean fails to exceed
+90. Passing that minimum alone does not demonstrate an advantage over AV1.
+The supplementary pass uses the same visible input and decoded files.
+
 ### Diagnostic wire format
 
-A four-byte `cam7` request returns interleaved 136-byte records and a 64-byte CPR7 footer. Each record contains a little-endian 64-bit tag, then 128 data bytes. Tag 0 carries the same camera word order as cam6. Tag 1 carries the entropy tile, with zero padding only after its last byte. A full 4 MiB slot allows 814,080 tile bytes. The raw 3,133,440 bytes alone cost 94.0 MB/s at nominal 30 fps.
+A four-byte `cam7` request returns interleaved 136-byte records and a 64-byte CPR7 footer. Each record contains a little-endian 64-bit tag, then 128 data bytes. Tag 0 carries the same camera word order as cam6. Tag 1 carries the entropy tile, with zero padding only after its last byte. A full 4 MiB slot allows 814,080 tile bytes. The [AC stream controller](av2-quality-replay.md#ac-level-check) applies a lower limit and aborts overlong tiles. The raw 3,133,440 bytes alone cost 94.0 MB/s at nominal 30 fps.
 
 | Footer offset | Little-endian fields |
 |---|---|
@@ -166,7 +206,7 @@ A four-byte `cam7` request returns interleaved 136-byte records and a 64-byte CP
 | 24, 28 | 32-bit first and last accepted entropy byte cycle offsets |
 | 32, 36, 38 | ASCII CPR7, 16-bit version 7 and size 64 |
 | 40, 44 | 32-bit tile and raw lengths |
-| 48, 50, 52, 54 | 16-bit width 1920, visible height 1080, coded height 1088, tile layout 2 |
+| 48, 50, 52, 54 | 16-bit width 1920, visible height 1080, coded height 1088, tile layout 3 (AC) or 2 (DC only) |
 | 56, 60 | 32-bit qindex 80 and zero reserved word |
 
-The [host parser](../boards/scu200/source/camera/imx477/host/cam7.py) uses the observed key flag, inter index since key, fixed profile and exact tile length. It never guesses the refresh period. IVF carries the `AV02` codec tag and a 30/1 presentation clock. Sensor timestamps stay in the capture manifest.
+The [host parser](../boards/scu200/source/camera/imx477/host/cam7.py) uses the observed layout, key flag, inter index since key and exact tile length. It rejects unsupported layouts and midstream changes. The packetizer signals level 5.1 High for AC and 4.0 High for DC only. It never guesses the refresh period. IVF carries the `AV02` codec tag and a 30/1 presentation clock. Sensor timestamps stay in the capture manifest.

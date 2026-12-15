@@ -33,9 +33,10 @@ def _obu(kind: int, payload: bytes) -> bytes:
     return bytes(prefix) + payload
 
 
-def _sequence() -> bytes:
+def _sequence(*, ac=False) -> bytes:
+    level = 7 if ac else 4
     bits = (
-        "1" "00000" "0" "00100" "1"  # §5.4.1 id 0, profile 0, video, 4.0 High
+        "1" "00000" "0" f"{level:05b}" "1"  # profile 0, video, High tier
         "1" "010"                     # 4:2:0, bit_depth_idc 1 (8-bit)
         "000" "0" "00" "000" "1"    # no LCR, one layer, monotonic output
         "1010" "1010"                # 11-bit width and height
@@ -88,11 +89,11 @@ def _frame(index: int) -> bytes:
     return _align(bits + "10")  # reduced_tx_set 2, §5.2.4 zero alignment
 
 
-def packet(tile: bytes, index: int) -> bytes:
+def packet(tile: bytes, index: int, *, ac=False) -> bytes:
     """Frame a terminated FPGA tile. Index 0 starts a fresh closed-loop GOP."""
     if not isinstance(index, int) or not 0 <= index < GOP_LIMIT:
         raise ValueError("GOP position must be in 0..119")
     if not tile:
         raise ValueError("empty AV2 tile")
-    seq = _sequence() if index == 0 else b""
+    seq = _sequence(ac=ac) if index == 0 else b""
     return _obu(2, b"") + seq + _obu(7 if index else 4, _frame(index) + tile)

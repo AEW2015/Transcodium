@@ -2,17 +2,18 @@
 // AV2 v1.0.0, single tile, qindex 80, static CDFs, basic partitions.
 // Horizontal, vertical, horizontal, vertical splits produce 16x16 leaves
 // in Morton order. Emit only the two Q15 boundaries the coder consumes.
-module av2_syntax (
+module av2_syntax #(parameter bit AC=0) (
     input logic clk, reset, key, levels_valid,
     output logic levels_ready,
     input logic [32:0] levels,
+    input logic [279:0] yac,
     output logic tile_valid, tile_last, tile_error,
     input logic tile_ready,
     output logic [7:0] tile_data
 );
     typedef enum logic [4:0] {
         WAIT_BLOCK, SPLIT, DIR, LEAF, MODE, IDX, UV_MODE, INTER, SKIP,
-        MV, DRL, ZERO, EOB, TX, BASE, BR, SIGN, LITERAL, DRAIN
+        MV, DRL, ZERO, EOB, TX, BASE, BR, SIGN, LITERAL, DRAIN, AC_RESIDUAL
     } phase_t;
     phase_t state, next_state;
     logic [4:0] sb_x, sb_y;
@@ -23,11 +24,11 @@ module av2_syntax (
     wire [1:0] edges = {y != 0,x != 0};
     wire end_picture = (sb_x == 29 && sb_y == 16 && &sub);
 
-    // Context is {V nonzero, U nonzero, Y sign, Y nonzero}.
-    (* ram_style="distributed" *) logic [3:0] north [0:127];
-    logic [3:0] west [0:3];
-    logic [3:0] a,b,ctx;
-    wire [3:0] current = {|levels[32:22], |levels[21:11], levels[10], |levels[10:0]};
+    // Context is {AC present, V nonzero, U nonzero, Y sign, Y nonzero}.
+    (* ram_style="distributed" *) logic [4:0] north [0:127];
+    logic [4:0] west [0:3];
+    logic [4:0] a,b,ctx;
+    wire [4:0] current = {AC && |yac,|levels[32:22], |levels[21:11], levels[10], |levels[10:0]};
     logic [32:0] block;
     wire [10:0] value = plane == 0 ? block[10:0] :
                         plane == 1 ? block[21:11] : block[32:22];
@@ -41,6 +42,14 @@ module av2_syntax (
     wire [1:0] v_ctx = {1'b0,a[3]} + {1'b0,b[3]};
     wire mixed = (a[1:0] == 0 && b[1:0] == 0) ||
                  (a[0] && b[0] && a[1] != b[1]);
+
+    logic [279:0] block_ac;
+    logic ac_valid, ac_last, ac_literal;
+    logic [3:0] ac_symbol;
+    logic [4:0] ac_nsym;
+    logic [14:0] ac_prev, ac_cur;
+    wire [14:0] dc_sign = mixed ? 15831 : (a[1] || b[1]) ? 13632 : 19041;
+    wire all_zero = mag == 0 && !(plane == 0 && ctx[4]);
 
     // §9, a split flag and direction per internal node. AV2 square splits
     // are unavailable at these sizes. Order the case by depth and top/left.
@@ -119,7 +128,7 @@ module av2_syntax (
                 next_state = ZERO;
             end
             ZERO: begin
-                symbol = {3'b0,mag == 0};
+                symbol = {3'b0,all_zero};
                 case (plane)
                     0: cur = key ? 18946 : 31891;
                     1: cur = key ? (u_ctx == 0 ? 5170 : u_ctx == 1 ? 12844 : 22336)
@@ -128,8 +137,15 @@ module av2_syntax (
                                           : (v_ctx == 0 ? 1439 : v_ctx == 1 ? 6191 : 14610);
                 endcase
                 prev = cur;
-                finish_plane = mag == 0;
-                next_state = EOB;
+                finish_plane = all_zero;
+                next_state = AC && plane == 0 ? AC_RESIDUAL : EOB;
+            end
+            AC_RESIDUAL: begin
+                symbol = ac_symbol;
+                nsym = ac_nsym;
+                prev = ac_prev;
+                cur = ac_cur;
+                finish_plane = ac_valid && ac_last;
             end
             EOB: begin
                 nsym = plane == 0 ? 8 : 7;
@@ -188,6 +204,17 @@ module av2_syntax (
     logic [14:0] tok_lo, tok_hi;
     wire tok_ready;
     wire advance = !tok_valid || tok_ready;
+    if (AC) begin : residual
+        av2_ac_symbols #(.N(36)) writer (
+            .clk, .reset, .key, .dc(block[10:0]), .ac(block_ac), .sign_cdf(dc_sign),
+            .start(advance && state == ZERO && plane == 0 && !all_zero),
+            .ready(advance && state == AC_RESIDUAL), .valid(ac_valid),
+            .last(ac_last), .literal(ac_literal), .symbol(ac_symbol),
+            .nsym(ac_nsym), .prev(ac_prev), .cur(ac_cur)
+        );
+    end else begin : dc_only
+        assign {ac_valid,ac_last,ac_literal,ac_symbol,ac_nsym,ac_prev,ac_cur} = '0;
+    end
     assign levels_ready = state == WAIT_BLOCK && !reset;
     always_ff @(posedge clk) begin
         if (reset) begin
@@ -198,16 +225,18 @@ module av2_syntax (
             tok_valid <= 0;
         end else begin
             if (advance) begin
-                tok_valid <= state != WAIT_BLOCK && state != DRAIN;
+                tok_valid <= state != WAIT_BLOCK && state != DRAIN &&
+                             (state != AC_RESIDUAL || ac_valid);
                 tok_symbol <= symbol;
                 tok_last <= finish_block && end_picture;
                 tok_n <= nsym;
                 tok_lo <= prev;
                 tok_hi <= cur;
-                tok_literal <= state == LITERAL || (state == SIGN && plane != 0);
+                tok_literal <= (state == AC_RESIDUAL && ac_literal) || state == LITERAL || (state == SIGN && plane != 0);
             end
             if (levels_valid && levels_ready) begin
                 block <= levels;
+                block_ac <= yac;
                 a <= y == 0 ? 0 : north[x];
                 b <= x == 0 ? 0 : west[y[1:0]];
                 north[x] <= current;
@@ -240,7 +269,7 @@ module av2_syntax (
         end
     end
 
-    av2_range coder (
+    av2_range #(.FAST(AC)) coder (
         .clk, .rst(reset), .abort(1'b0), .in_valid(tok_valid), .in_ready(tok_ready),
         .in_last(tok_last), .in_literal(tok_literal), .in_symbol(tok_symbol),
         .in_nsyms(tok_n), .in_cdf_prev(tok_lo), .in_cdf_cur(tok_hi),

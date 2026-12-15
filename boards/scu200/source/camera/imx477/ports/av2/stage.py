@@ -73,7 +73,7 @@ def stage(target, out):
     copy(STREAM, cam, 'imx477_stream_camera.sv')
     copy(SU45/'camera/rtl', cam, 'imx477_video.v', 'imx477_pattern.sv',
          'rgb_yuyv.sv', 'imx477_stream_ingress.sv', 'imx477_av1_stream.sv')
-    replace_once(cam/'imx477_av1_stream.sv', 'su65_av1_stream encoder (', 'av2_stream encoder (')
+    replace_once(cam/'imx477_av1_stream.sv', 'su65_av1_stream encoder (', "av2_stream #(.AC(1'b1)) encoder (")
     if target == 'scu200':
         diagnostic(out)
     elif target == 'su45':

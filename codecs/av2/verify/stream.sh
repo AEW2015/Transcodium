@@ -2,7 +2,7 @@
 # Replay padded I420 against the streaming encoder or the full post-ISP ingress.
 set -euo pipefail
 if (( $# < 2 )); then
-    echo "Usage: $0 INPUT.i420 NEW_OUTDIR [--timed | --burst] [--stalls] [--fault N] [--reset N] [--overflow N]" >&2
+    echo "Usage: $0 INPUT.i420 NEW_OUTDIR [--timed | --burst] [--stalls] [--fault N] [--reset N] [--overflow N | --expect-overflow N]" >&2
     exit 2
 fi
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -12,13 +12,13 @@ trap 'rm -rf -- "$work"' EXIT
 top=av2_stream
 extra=()
 for arg in "${@:3}"; do
-    if [[ $arg == --timed || $arg == --burst || $arg == --overflow ]]; then
+    if [[ $arg == --timed || $arg == --burst || $arg == --overflow || $arg == --expect-overflow ]]; then
         top=av2_camera_replay
         # Exercise the real FIFO, chroma averaging and padding. The exposed
         # count is for testbench occupancy measurement only.
         cat >"$work/$top.sv" <<'SV'
 `timescale 1ns/1ps
-module av2_camera_replay (
+module av2_camera_replay #(parameter bit AC=0) (
     input logic clk, reset,
     input logic word_valid, word_sof, word_eol, camera_fault,
     input logic [31:0] word_data,
@@ -36,15 +36,16 @@ module av2_camera_replay (
     logic error;
     imx477_stream_ingress ingress (.*);
     assign fifo_count = ingress.count;
-    av2_stream encoder (.*);
+    av2_stream #(.AC(AC)) encoder (.*);
 endmodule
 SV
-        extra=("$camera/rtl/imx477_av1_source.sv"
+        extra+=("$camera/rtl/imx477_av1_source.sv"
                "$camera/ports/su45/camera/rtl/imx477_stream_ingress.sv"
                "$work/$top.sv" -CFLAGS -DAV2_CAMERA)
         break
     fi
 done
+if [[ ${AV2_AC:-0} == 1 ]]; then extra+=("-GAC=1'b1"); fi
 verilator --cc --exe --build -j "${JOBS:-2}" --top-module "$top" --Mdir "$work/obj" \
     -CFLAGS -std=c++17 -Wno-fatal -I"$here/../rtl" "$here"/../rtl/*.sv \
     "${extra[@]}" "$here/stream.cpp" > "$work/compile.log" 2>&1 || {
@@ -52,4 +53,8 @@ verilator --cc --exe --build -j "${JOBS:-2}" --top-module "$top" --Mdir "$work/o
         exit 1
     }
 grep -E '^%Warning-' "$work/compile.log" >&2 || true
+if [[ -n ${AV2_SIMULATOR:-} ]]; then
+    [[ ! -e $AV2_SIMULATOR ]] || { echo "Simulator already exists"; exit 1; }
+    cp "$work/obj/V$top" "$AV2_SIMULATOR"
+fi
 "$work/obj/V$top" "$@"

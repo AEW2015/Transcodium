@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module av2_range_tb;
+module av2_range_tb #(parameter bit FAST = 0);
     logic clk = 0, rst = 1, abort = 0;
     logic in_valid = 0, in_last = 0, in_literal = 0;
     logic [3:0] in_symbol;
@@ -8,7 +8,7 @@ module av2_range_tb;
     wire in_ready, out_valid, out_first, out_last, error;
     wire [7:0] out_data;
     logic out_ready = 0;
-    av2_range #(.RUN_BITS(6)) dut (.*);
+    av2_range #(.RUN_BITS(6), .FAST(FAST)) dut (.*);
     always #2.666 clk = ~clk;
 
     integer vectors, trace_fd, status;

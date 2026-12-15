@@ -47,7 +47,12 @@ def check(args):
     src = args.source or work/'three.i420'
     if not args.source:
         src.write_bytes(b''.join(vectors(args.stress)))
-    model = Encoder(args.deadzone)
+    if args.ac:
+        from ac_encoder import ACEncoder
+        factory = ACEncoder
+    else:
+        factory = Encoder
+    model = factory(args.deadzone)
     data, details = [], []
     if args.rtl:
         with (args.rtl/'metrics.csv').open() as metrics:
@@ -66,7 +71,7 @@ def check(args):
                 if actual != tile:
                     j = next((k for k,(a,b) in enumerate(zip(actual,tile)) if a != b),min(len(tile),len(actual)))
                     raise ValueError(f'frame {i}, tile offset {j}, RTL {actual[j:j+8].hex()}, model {tile[j:j+8].hex()}')
-                native = packet(actual,idx)
+                native = packet(actual,idx,ac=args.ac)
             else:
                 (work/name).write_bytes(tile)
             data.append(native)
@@ -94,7 +99,7 @@ def check(args):
             if hashlib.sha256(decoded).hexdigest() == frame['decoded_sha256']:
                 continue
             # Replay only on failure to keep long camera comparisons memory bounded.
-            replay = Encoder(args.deadzone)
+            replay = factory(args.deadzone)
             with src.open('rb') as source:
                 for _ in range(i+1):
                     expected = replay.encode(source.read(FRAME))[3]
@@ -114,6 +119,7 @@ if __name__ == '__main__':
     p.add_argument('work',type=Path)
     p.add_argument('--avmdec',type=Path,default=ROOT/'tools/build/bin/avmdec')
     p.add_argument('--source',type=Path)
+    p.add_argument('--ac',action='store_true')
     p.add_argument('--stress',action='store_true')
     p.add_argument('--frames',type=int)
     p.add_argument('--rtl',type=Path)

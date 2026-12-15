@@ -76,7 +76,19 @@ def symbols(levels, key):
             yield 0, ((15721, 21115, 19567)[m],)
             if skip:
                 continue
-        for p, signed in enumerate(block):
+        # AC profile appends the Y scan after the existing three DC slots.
+        if len(block) > 3:
+            import ac_symbols
+            coeffs = (block[0],) + block[3:]
+            present = any(coeffs)
+            yield int(not present), (18946 if key else 31891,)
+            if present:
+                vote = sum((v > 0) - (v < 0) for v in (a[0], b[0]))
+                yield from ac_symbols.symbols(coeffs, key,
+                    13632 if vote < 0 else 19041 if vote > 0 else 15831)
+        for p, signed in enumerate(block[:3]):
+            if not p and len(block) > 3:
+                continue
             ctx = (a[p] != 0) + (b[p] != 0)
             prob = ((18946 if key else 31891), U_ZERO[not key][ctx],
                     V_ZERO[block[1] != 0][ctx])[p]

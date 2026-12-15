@@ -71,9 +71,35 @@ class HostTest(unittest.TestCase):
             self.assertEqual(f.sensor_id, 2**34+i)
             self.assertEqual(f.ticks, 2**42+i*6250000)
 
+    def test_layout_packetizer_and_recovery(self):
+        tile = b'abc'
+        self.assertNotEqual(packet(tile, 0), packet(tile, 0, ac=True))
+        for paired in (True, False):
+            parser = cam7.Parser(paired=paired)
+            for i in range(2):
+                frame = parser.parse(wire(tile,i,int(i == 0),layout=3),0)
+                self.assertEqual(frame.layout,3)
+                self.assertEqual(frame.packet,packet(tile,i,ac=True))
+            with self.assertRaisesRegex(cam7.PairingError, 'layout'):
+                parser.parse(wire(tile,2,1,layout=2),0)
+            with self.assertRaisesRegex(cam7.PairingError, 'keyframe'):
+                parser.parse(wire(tile,3,0,layout=2),0)
+            self.assertEqual(parser.parse(wire(tile,4,1,layout=2),0).layout,2)
+
+    def test_capture_layout(self):
+        self.assertEqual(bench.capture_layout(dict(frames=[{}, {}])),2)
+        for layout in (2,3):
+            rows = [dict(layout=layout) for _ in range(2)]
+            self.assertEqual(bench.capture_layout(dict(layout=layout,frames=rows)), layout)
+            rows[1]['layout'] = 5-layout
+            with self.assertRaisesRegex(ValueError,'layout'):
+                bench.capture_layout(dict(layout=layout,frames=rows))
+        with self.assertRaisesRegex(ValueError,'layout'):
+            bench.capture_layout(dict(layout=4,frames=[dict(layout=4)]))
+
     def test_bad_status_geometry_tags_and_padding(self):
         for item in [wire(flags=i) for i in (2,3,4,8,16)] + [
-                wire(magic=b'CPR6'), wire(layout=1), wire(quant=79), wire(b''), wire()[:-1],
+                wire(magic=b'CPR6'), wire(layout=1), wire(layout=4), wire(quant=79), wire(b''), wire()[:-1],
                 wire(bytes(6360*128+1))]:
             with self.assertRaises(cam7.PairingError):
                 cam7.Parser(paired=False).parse(item, 0)
@@ -142,22 +168,35 @@ class HostTest(unittest.TestCase):
     @unittest.skipUnless((bench.AVM/'avmdec').is_file() and shutil.which('vmaf'),
                          'Need pinned avmdec and vmaf on PATH')
     def test_stock_decoder_and_vmaf(self):
-        from sequence import Encoder, vectors
+        from sequence import Encoder
+        from ac_encoder import ACEncoder
+        for layout, model in ((2, Encoder), (3, ACEncoder)):
+            with self.subTest(layout=layout):
+                self.check_capture(layout, model())
+
+    def check_capture(self, layout, encoder):
+        from sequence import vectors
         from av2_check_capture import verify
-        encoder = Encoder()
         paired = cam7.Parser(paired=True)
         stream = live.Stream()
         frames, expected = [], []
         for i, raw in enumerate(vectors(False)):
+            # A step inside one 16x16 block has zero DC residual. Its
+            # disappearance exercises nonzero AC again on the first inter.
+            if i == 0:
+                raw = bytearray(raw)
+                for y in range(96,112):
+                    raw[y*1920+64:y*1920+80] = bytes([96])*8 + bytes([160])*8
             index, tile, native, recon = encoder.encode(raw)
-            completion = bytearray(wire(tile,i,int(index == 0)))
-            # Synthetic luma square. Translate the second input to source word order.
-            if i == 1:
-                for y in range(416,672):
-                    for x in range(832,1088,4):
+            completion = bytearray(wire(tile,i,int(index == 0),layout=layout))
+            # Translate changed regions into the camera's interleaved word order.
+            if i != 2:
+                x0,y0,side = (832,416,256) if i else (64,96,16)
+                for y in range(y0,y0+side):
+                    for x in range(x0,x0+side,4):
                         off = (y//2)*5760 + (1920 + (x//8)*16 + x%8 if y%2 else x)
                         pos = (off//128)*136 + 8 + off%128 + (136*((len(tile)+127)//128))
-                        completion[pos:pos+4] = bytes([224])*4
+                        completion[pos:pos+4] = raw[1920*y+x:1920*y+x+4]
             f = paired.parse(completion, 0)
             self.assertEqual(f.raw, raw)
             self.assertEqual(f.packet, native)
@@ -170,9 +209,21 @@ class HostTest(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(bench, 'camera', return_value=iter(frames)):
             folder = Path(tmp)/'test'
             self.assertEqual(bench.record(folder, 'synthetic', frames=3)['sensor_fps'], 30)
+            manifest = json.loads((folder/'capture.json').read_text())
+            self.assertEqual(manifest['layout'], layout)
+            self.assertTrue(all(row['layout'] == layout for row in manifest['frames']))
+            if layout == 2:
+                # Existing captures have no layout fields.
+                del manifest['layout']
+                for row in manifest['frames']:
+                    del row['layout']
+                (folder/'capture.json').write_text(json.dumps(manifest))
             result = bench.score(folder)
+            self.assertEqual(result['layout'], layout)
             self.assertEqual(result['key_indices'], [0])
-            self.assertEqual(verify(folder)['model_matching_packets'], 3)
+            checked = verify(folder)
+            self.assertEqual(checked['model_matching_packets'], 3)
+            self.assertEqual(checked['layout'], layout)
             self.assertEqual(result['native_bytes'], sum(len(f.packet) for f in frames))
             self.assertEqual((folder/'decoded.i420').read_bytes(), b''.join(expected))
             with (folder/'av2.ivf').open('r+b') as out:
