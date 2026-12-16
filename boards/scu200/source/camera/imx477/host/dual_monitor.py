@@ -148,7 +148,7 @@ class _Quality:
         return dict(vmaf=means, lag=lag, sampled=bool(self.skipped), score_error=self.error)
 
 
-def _monitor(queue, av1, av2, binary, render, batch, on_score):
+def _monitor(queue, av1, av2, binary, render, batch, on_score, latest_only=False, on_pair=None):
     rates = Rate(), Rate()
     peaks = _Peaks(), _Peaks()
     trend = deque(maxlen=150)
@@ -187,7 +187,8 @@ def _monitor(queue, av1, av2, binary, render, batch, on_score):
             if fps is not None:
                 trend.append(tuple(mbps))
             key_history.append((pair.av1.key, pair.av2.key))
-            quality.observe(pair, pictures, busy=queue.qsize() > 1)
+            catching_up = queue.qsize() > 1
+            quality.observe(pair, pictures, busy=catching_up)
             values = dict(sensor_id=pair.sensor_id, fps=fps, mbps=tuple(mbps),
                           profile=getattr(pair, 'profile', None),
                           peak_30_mbps=tuple(p.peak_30_mbps for p in peaks),
@@ -197,6 +198,12 @@ def _monitor(queue, av1, av2, binary, render, batch, on_score):
                           **quality.values(pair.sensor_id))
             if values['lag'] is not None:
                 lag.append(values['lag'])
+            if on_pair is not None:
+                on_pair(pair, values)
+            # Both decoders, counters and score context still see every pair.
+            # Always show the first picture and the final, scored picture.
+            if latest_only and catching_up and display_job is not None:
+                continue
             if display_job is not None:
                 if not display_job.done():
                     continue  # never build a backlog of stale JPEGs
@@ -226,7 +233,7 @@ def _monitor(queue, av1, av2, binary, render, batch, on_score):
                    for k, name in enumerate(('av1', 'av2'))})
 
 
-def run(source, render, *, batch=6, binary=None, on_score=None):
+def run(source, render, *, batch=6, binary=None, on_score=None, latest_only=False, on_pair=None):
     """Consume paired frames from a cam8 source or an exact-input replay."""
     if not isinstance(batch, int) or not 1 <= batch <= 16:
         raise ValueError('Choose a scoring batch from 1 to 16')
@@ -252,7 +259,8 @@ def run(source, render, *, batch=6, binary=None, on_score=None):
                 if previous is None:
                     if not (frame.av1.key and frame.av2.key):
                         raise ValueError('Both streams must start on a key')
-                    monitor = pool.submit(_monitor, queue, av1, av2, binary, render, batch, on_score)
+                    monitor = pool.submit(_monitor, queue, av1, av2, binary, render, batch,
+                                          on_score, latest_only, on_pair)
                 elif profile != getattr(previous, 'profile', None):
                     raise ValueError('Mixed cam8 profiles')
                 elif frame.sensor_id != previous.sensor_id+1 or frame.ticks <= previous.ticks:
@@ -282,19 +290,21 @@ def run(source, render, *, batch=6, binary=None, on_score=None):
         return stats
 
 
-def watch(*, frames=None, device=None, batch=6):
-    """Update one Jupyter display. No raw files or packet recordings."""
+def watch(*, frames=None, device=None, batch=6, low_latency=False, on_pair=None):
+    """Update one display. An optional recorder sees every pair before preview selection."""
     from IPython.display import Image, display
-    from dual_monitor_view import panel
+    from dual_monitor_view import compact_panel, panel
     from cam8 import camera
     handle = None
+    draw = compact_panel if low_latency else panel
 
     def render(left, right, **values):
         nonlocal handle
-        image = Image(data=panel(left, right, **values), format='jpeg')
+        image = Image(data=draw(left, right, **values), format='jpeg')
         if handle is None:
             handle = display(image, display_id=True)
         else:
             handle.update(image)
 
-    return run(camera(2**32 if frames is None else frames, device=device), render, batch=batch)
+    return run(camera(2**32 if frames is None else frames, device=device), render,
+               batch=batch, latest_only=low_latency, on_pair=on_pair)

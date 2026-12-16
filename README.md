@@ -1,6 +1,6 @@
 # Transcodium
 
-**Compare both encoders on one camera.** [Live AV1 and AV2 notebook](boards/scu200/source/camera/imx477/camera-av1-av2-live.ipynb) · [Build the SCU200 cam8 image](boards/scu200/source/camera/imx477/ports/dual/README.md) · [Bitrate variation](docs/av-bitrate.md)
+**Compare both encoders on one camera.** [Record 20 seconds of paired AV1 and AV2 video](boards/scu200/source/camera/imx477/camera-av1-av2-low-latency.ipynb) · [Live graphs](boards/scu200/source/camera/imx477/camera-av1-av2-live.ipynb) · [Build the SCU200 cam8 image](boards/scu200/source/camera/imx477/ports/dual/README.md) · [Bitrate variation](docs/av-bitrate.md)
 
 The dual SCU200 design feeds each J31 camera word to both hardware
 encoders. The notebook shows synchronized decoded video, Mb/s, VMAF,

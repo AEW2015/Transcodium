@@ -92,3 +92,51 @@ def panel(left, right, *, sensor_id, fps, mbps, vmaf, lag, history, keys, packet
     if not ok:
         raise RuntimeError('Dual preview JPEG encoding failed')
     return jpg.tobytes()
+
+
+def compact_panel(left, right, *, sensor_id, fps, mbps, vmaf, lag, keys, peak_30_mbps,
+                  sampled=False, score_error=None, status='LIVE', profile=None, raw=False, **_):
+    """One synchronized preview. Keep text outside the two uncropped 16:9 views."""
+    canvas = np.empty((478, 1280, 3), np.uint8)
+    header, footer = canvas[:38], canvas[398:]
+    header[:] = (43, 31, 21)
+    footer[:] = (34, 23, 16)
+    cv2.circle(header, (21, 19), 5, _MINT if status == 'LIVE' else _SKY, -1, cv2.LINE_AA)
+    _text(header, status, 37, 25, .56, _INK, 2)
+    _text(header, f'J31   /   #{sensor_id}', 127, 25, .55, _INK)
+    _text(header, '-- fps' if fps is None else f'{fps:.2f} fps', 385, 25, .55, _INK)
+    if mbps[0] and mbps[1] is not None:
+        delta = 100 * (mbps[1] / mbps[0] - 1)
+        _text(header, f'AV2 rate   {delta:+.1f}%', 570, 25, .55, _MINT if delta < 0 else _INK)
+    if score_error:
+        score_state = 'VMAF unavailable'
+    elif lag is None:
+        score_state = 'VMAF warming up'
+    else:
+        mode = 'Sampled' if sampled else 'Paired'
+        score_state = f'{mode} VMAF   /   lag {lag} frame' + ('' if lag == 1 else 's')
+    _text(header, score_state, 921, 25, .52, _MUTED if not score_error else (108, 179, 255))
+
+    for k, (picture, color) in enumerate(((left, _SKY), (right, _MINT))):
+        x = 640*k
+        _picture(canvas[38:398, x:x+640], picture)
+        bar = footer[:, x:x+640]
+        bar[:3] = color
+        _text(bar, ('AV1', 'AV2')[k], 19, 40, .86, color, 2)
+        label = 'dav1d' if k == 0 else _NAMES.get(profile, 'AVM')
+        _text(bar, label, 19, 64, .48, _MUTED)
+        for pos, title, value, places in ((132, 'RATE  Mb/s', mbps[k], 3),
+                                          (305, 'VMAF', vmaf[k], 2),
+                                          (474, 'PEAK  Mb/s', peak_30_mbps[k], 3)):
+            _text(bar, title, pos, 27, .48, _MUTED)
+            below = title == 'VMAF' and value is not None and value <= 90
+            number = '--' if value is None else f'{value:.{places}f}'
+            _text(bar, number, pos, 65, 1.01, (106, 184, 255) if below else _INK, 2)
+        if keys[-1][k]:
+            _text(bar, 'KEY', 84, 39, .43, (106, 184, 255))
+    if raw:
+        return canvas
+    ok, encoded = cv2.imencode('.jpg', canvas, [cv2.IMWRITE_JPEG_QUALITY, 78])
+    if not ok:
+        raise RuntimeError('Paired JPEG encoding failed')
+    return encoded.tobytes()

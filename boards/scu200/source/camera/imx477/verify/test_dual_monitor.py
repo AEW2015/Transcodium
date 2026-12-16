@@ -3,6 +3,7 @@ from concurrent.futures import Future
 from contextlib import nullcontext
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -10,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'host'))
 import dual_monitor as monitor
 import dual_monitor_view as view
+from dual_movie import PairedMovie
 from cam8 import PROFILE_ADAPTIVE, PROFILE_DETAIL
 
 
@@ -38,6 +40,80 @@ def fake(sid):
 
 
 class DualMonitorTests(unittest.TestCase):
+    def test_movie_preserves_pairs_and_existing_files(self):
+        def export(folder, rows):
+            self.assertEqual([r[:2] for r in rows], [(b'A', b'B'), (b'C', b'D')])
+            self.assertEqual(rows[1][2]['keys'], ((False, True),))
+            self.assertNotIn('history', rows[1][2])
+            path = folder/'preview.mp4'
+            path.write_bytes(b'complete')
+            return path
+
+        with TemporaryDirectory() as folder:
+            target = Path(folder)/'take.mp4'
+            with PairedMovie(target) as movie:
+                p = fake(30)
+                p.av1.packet, p.av2.packet = b'A', b'B'
+                meta = dict(sensor_id=30, keys=((True, True),), history=[(1., 2.)])
+                movie.add(p, meta)
+                with self.assertRaises(ValueError):
+                    movie.add(p, meta)
+                with self.assertRaises(ValueError):
+                    movie.finish(2)
+                p = fake(31)
+                p.av1.packet, p.av2.packet = b'C', b'D'
+                meta.update(sensor_id=31, keys=((True, True), (False, True)))
+                movie.add(p, meta)
+                with patch('dual_movie._export', side_effect=export):
+                    self.assertEqual(movie.finish(2), target)
+            with self.assertRaises(FileExistsError), PairedMovie(target):
+                self.fail('Replaced a previous recording')
+            self.assertEqual(target.read_bytes(), b'complete')
+            self.assertEqual(list(Path(folder).iterdir()), [target])
+
+    def test_recording_keeps_all_packets_when_preview_skips_and_user_stops(self):
+        decoded = bytes(monitor.VISIBLE_BYTES)
+        seen, previews = [], []
+        def interrupted():
+            for i in range(5):
+                p = fake(i)
+                p.completed_ns = 0
+                p.profile = PROFILE_DETAIL
+                p.av1.packet, p.av2.packet = bytes(i+1), bytes(2*i+2)
+                yield p
+            raise KeyboardInterrupt
+
+        def record(pair, values):
+            seen.append((pair.sensor_id, values['sensor_id'], values['packet_bytes']))
+
+        with (patch.object(monitor, 'decoder'), patch.object(monitor, 'ffmpeg'),
+              patch.object(monitor, '_dav1d', return_value=nullcontext(lambda *_: decoded)),
+              patch.object(monitor, 'decode', lambda stream, _: ((p, decoded) for p in stream.pictures())),
+              patch.object(monitor, 'score_batch', return_value=[]),
+              patch.object(monitor.Queue, 'qsize', return_value=3)):
+            stats = monitor.run(interrupted(), lambda a,b,**v: previews.append(v['sensor_id']),
+                                binary='unused', latest_only=True, on_pair=record)
+        self.assertEqual(previews, [0, 4])
+        self.assertEqual(seen, [(i, i, (i+1, 2*i+2)) for i in range(5)])
+        self.assertEqual(stats['preview_skipped'], 4)
+        self.assertEqual(stats['av1']['native_bytes'], 15)
+        self.assertEqual(stats['av2']['native_bytes'], 30)
+
+    def test_compact_recording_overlay(self):
+        dark = bytes([16])*2073600 + bytes([128])*1036800
+        light = bytes([235])*2073600 + bytes([128])*1036800
+        with patch.object(view, '_text') as label:
+            img = view.compact_panel(dark, light, profile=PROFILE_ADAPTIVE, status='REPLAY',
+                                     sensor_id=42, fps=30, mbps=(4,2), vmaf=(90,95), lag=4,
+                                     keys=[(False,True)], peak_30_mbps=(None, None), raw=True)
+        self.assertEqual(img.shape, (478,1280,3))
+        self.assertLess(img[38:398,:640].max(), 3)
+        self.assertGreater(img[38:398,640:].min(), 251)
+        words = [c.args[1] for c in label.call_args_list]
+        for text in ('REPLAY', 'AV1', 'AV2', 'adaptive', '4.000', '2.000', '90.00', '95.00', 'KEY'):
+            self.assertIn(text, words)
+        self.assertTrue(any('lag 4 frames' in word for word in words))
+
     def test_max_packet_labels_and_summary(self):
         for profile, name in ((PROFILE_DETAIL, 'detail'), (PROFILE_ADAPTIVE, 'adaptive')):
             with self.subTest(profile=profile):

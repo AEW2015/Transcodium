@@ -1,6 +1,6 @@
 # IMX477 to AV2 · SCU200 Rev B and SU45P
 
-**Compare both encoders on one camera.** [Live AV1 and AV2 notebook](camera-av1-av2-live.ipynb) · [Build the SCU200 cam8 image](ports/dual/README.md) · [Bitrate variation](../../../../../docs/av-bitrate.md)
+**Compare both encoders on one camera.** [Record a paired 20-second MP4](camera-av1-av2-low-latency.ipynb) · [Live graphs](camera-av1-av2-live.ipynb) · [Build the SCU200 cam8 image](ports/dual/README.md) · [Bitrate variation](../../../../../docs/av-bitrate.md)
 
 The dual SCU200 design feeds each J31 camera word to both hardware
 encoders. The notebook shows synchronized decoded video, Mb/s, VMAF,

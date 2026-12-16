@@ -1,6 +1,6 @@
 # Live AV1 and AV2 on the same SCU200
 
-[Open the live notebook](../../camera-av1-av2-live.ipynb) · [Bitrate comparison and graph](../../../../../../../docs/av-bitrate.md) · [Camera setup](../../README.md#start-j31-and-open-a-notebook)
+[Record a 20-second MP4](../../camera-av1-av2-low-latency.ipynb) · [Live graphs](../../camera-av1-av2-live.ipynb) · [Bitrate comparison](../../../../../../../docs/av-bitrate.md) · [Camera setup](../../README.md#start-j31-and-open-a-notebook)
 
 Use **cam8** for simultaneous AV1 and AV2 from the J31 IMX477 on SCU200
 Rev B. The loaded [detail image](../../../../../../../docs/av2-detail.md)
@@ -10,6 +10,41 @@ It keeps detail's quantization and refresh decisions while updating
 entropy probabilities within each tile. The [adaptive review notebook](../../camera-av2-adaptive-review.ipynb)
 lets you compare the two profiles offline without changing the board.
 The [earlier review](../../camera-av2-burst-review.ipynb) covers burst and detail.
+
+### Record a paired video
+
+Open the [low-latency recorder](../../camera-av1-av2-low-latency.ipynb)
+in **Python (SCU200 Camera)**, close other camera clients and run the
+single cell. The default 600 pairs give 20 seconds at 30 fps. Use
+`frames = None` for manual stop. Compressed packets stay in memory until
+export. Interrupt once while capturing to save a shorter run. Let the
+export finish before restarting the kernel.
+
+The live panel can skip outdated previews. The recorder keeps each
+compressed pair and the header readings before that decision. After
+releasing cam8 it decodes both streams into a 1280 × 478 H.264 MP4
+with FFmpeg and libx264. Each movie has its own timestamp in
+`build/recordings/`. Bitrates and VMAF describe the native streams.
+Warm-up dashes, sampling and score lag appear in the movie. The raw
+reference is never saved. The notebook output embeds the finished movie,
+so clear its output before sharing the notebook without the recording.
+
+The [600-pair recording check](detail/recorder.json) used the physical
+J31 camera on a stationary chart, cam8 detail and PCIe at 8 GT/s ×4.
+The sensor delivered 30.004 fps with no missing IDs. Jupyter received
+598 previews. The exported MP4 decoded to all 600 frames at 30 fps.
+Median DMA completion to preview submission was 16.86 ms and p95
+was 21.30 ms, excluding exposure, FPGA work and browser display.
+The scorer checked 288 pairs with a median lag of 13 frames.
+
+Run the same finite test from the IMX477 directory with the camera idle
+and a fresh results directory.
+
+```bash
+python3 -B verify/dual_notebook.py build/check-recording --low-latency --frames 600 --profile detail
+```
+
+### Watch continuously with graphs
 
 Close other camera clients and select **Python (SCU200 Camera)**.
 After upgrading the host code, restart the kernel once to clear cached
