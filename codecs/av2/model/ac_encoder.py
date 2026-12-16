@@ -15,6 +15,9 @@ KEY_PRESSURE_BYTES = 614400
 REDUCED_KEY_LIMIT = 12
 INTER_PRESSURE_BYTES = 704512
 SMALL_KEY_BYTES = 49152
+LIGHT_ANCHOR_BYTES = 40960
+UNCONDITIONAL_ONES = 2
+STEP_THRESHOLD = 16 * 8 * 120
 SMALL_INTER_BYTES = 8192
 MERGE_CREDIT = 5
 MOTION_PRESSURE_BYTES = 17408
@@ -88,12 +91,17 @@ def visible(luma, uv):
 
 class ACEncoder:
     def __init__(self, deadzone=2, *, ac_deadzone=3, limit=25, boost=32, motion=False,
-                 burst=False):
+                 burst=False, detail=False):
+        if detail and not burst:
+            raise ValueError("detail requires the rolling burst profile")
         if burst and not motion:
             raise ValueError("burst requires the Q128 motion profile")
         self.index = 0
         self.motion = motion
         self.burst = burst
+        self.detail = detail
+        self.last_top = None
+        self.previous_inter = 0
         self.recent = deque(maxlen=RECENT_TILES)
         self.deadzone = deadzone
         self.ac_deadzone = ac_deadzone
@@ -103,6 +111,14 @@ class ACEncoder:
     def encode(self, raw):
         from encoder import symbols
         means, ysum, ac = transform(raw)
+        if self.detail:
+            # Match the four 480-pixel regions of the first eight rows.
+            top = np.frombuffer(raw, 'u1', 8*1920).reshape(8,4,480)[:,:,::4].sum((0,2),dtype=np.int32)
+            if self.last_top is not None:
+                step = top - self.last_top
+                if step.min() >= STEP_THRESHOLD or step.max() <= -STEP_THRESHOLD:
+                    self.index = 0
+            self.last_top = top
         idx = self.index
         recent_bytes = sum(self.recent)
         if self.boost:
@@ -111,7 +127,13 @@ class ACEncoder:
             # A 2-bit map stores 0, +1, -1 or an exception in scan order.
             # Every larger retained value consumes one byte of the spill RAM.
             limit = min(REDUCED_KEY_LIMIT, self.limit) if recent_bytes >= KEY_PRESSURE_BYTES else self.limit
-            ac[(np.abs(ac) == 1) & (np.arange(N-1) >= limit)] = 0
+            trim = np.arange(N-1) >= limit
+            if self.detail:
+                # Match the causal scan. A strong coefficient unlocks later
+                # unit levels in this block, never the ones that preceded it.
+                texture = np.maximum.accumulate(np.abs(ac) > 1, axis=1)
+                trim = trim | ((np.arange(N-1) >= UNCONDITIONAL_ONES) & ~texture)
+            ac[(np.abs(ac) == 1) & trim] = 0
             order = np.asarray(ORDER)
             stream = ac[order]
             large = np.abs(stream)>1
@@ -177,10 +199,19 @@ class ACEncoder:
         self.index += 1
         if not idx:
             self.cost = len(tile)
+            self.previous_inter = 0
         else:
             self.stable &= changes <= 408 and 20*self.control_cost <= 11*self.cost
-            self.pressure = self.motion and self.control_cost >= MOTION_PRESSURE_BYTES
-            if (self.control_cost >= (MOTION_REFRESH_BYTES if self.motion else 32768)
+            # Rising cost across two expensive inters after a small key can
+            # signal a newly exposed background. Keep the existing budget
+            # guard and require four inters before an extra refresh.
+            expensive = self.motion and self.control_cost >= MOTION_PRESSURE_BYTES
+            refresh = (self.detail and self.index >= 5 and self.pressure and expensive
+                       and self.control_cost > self.previous_inter and self.cost < LIGHT_ANCHOR_BYTES
+                       and recent_bytes < KEY_PRESSURE_BYTES)
+            self.previous_inter = self.control_cost
+            self.pressure = expensive
+            if (refresh or self.control_cost >= (MOTION_REFRESH_BYTES if self.motion else 32768)
                     or self.index >= (120 if self.stable else 30)):
                 self.index = 0
         return idx, tile, packet(tile,idx,ac=True,motion=self.motion), visible(image,uv)

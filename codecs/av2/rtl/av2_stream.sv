@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // J31 planar input. A successful output is one terminated AV2 tile. The
 // processor supplies uncompressed headers from the key flag and tile length.
-module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0, BURST = 0) (
+module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0, BURST = 0, DETAIL = 0) (
     input logic clk, reset, pixel_valid,
     output logic pixel_ready,
     input logic [1:0] pixel_plane,
@@ -29,6 +29,14 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
     wire thin_key, tight_inter, merged;
     wire pressure = inter_pressure || tight_inter;
     wire recover_detail = BURST && light_pair && !pressure && !byte_key;
+    wire promote;
+    if (DETAIL) begin : detect
+        av2_luma_step step (
+            .clk, .clear(flush), .accept(pixel_valid && pixel_ready && pixel_plane == 0),
+            .x(pixel_x), .y(pixel_y), .sample(pixel_data[7:0]), .promote
+        );
+    end else assign promote = 0;
+
     if (AC) begin : quality
         wire [15:0] ysum;
         wire [279:0] ac;
@@ -37,7 +45,7 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
             .pixel_ready(room), .pixel_x, .pixel_y, .pixel_plane, .pixel_data,
             .invalid, .complete, .block_valid, .block_ready, .means, .ysum, .ac
         );
-        av2_ac_predict #(.DEADZONE(DEADZONE), .MOTION(MOTION)) worker (
+        av2_ac_predict #(.DEADZONE(DEADZONE), .MOTION(MOTION), .PRUNE_KEYS(DETAIL)) worker (
             .clk, .reset(flush), .key(byte_key), .block_valid, .block_ready, .means,
             .ysum, .ac, .pressure, .thin_key, .recover_detail,
             .levels_valid, .levels_ready, .levels, .yac, .changed
@@ -62,7 +70,7 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
     wire [32:0] syn_levels;
     wire [279:0] syn_ac;
     if (BURST) begin : grouped
-        av2_superblock queue (
+        av2_superblock #(.EARLY(DETAIL)) queue (
             .clk, .reset(flush), .key(byte_key),
             .in_valid(levels_valid), .in_ready(levels_ready), .in_data({yac,levels}),
             .out_valid(syn_valid), .out_ready(syn_ready), .out_data({syn_ac,syn_levels}),
@@ -132,16 +140,24 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
     logic [6:0] age;
     logic stable;
     wire [23:0] size = 24'(size_actual) + 24'(saved);
+    // At age 3 the current picture is the fourth inter. The previous
+    // inter's local pressure and the pre-commit rolling history are both
+    // valid here. key_cost is 11 times the key's actual tile size.
+    wire expensive = MOTION && size >= 17408;
+    logic [18:0] previous_inter;
+    wire refresh_light = DETAIL && age >= 3 && inter_pressure && expensive &&
+                         size > 24'(previous_inter) && key_cost < 24'd450560 && !thin_key;
     wire quiet = stable && moving <= 408 && ((size << 4) + (size << 2) <= key_cost);
     always_ff @(posedge clk) begin
         if (reset || terminal) begin
             bytes <= 0;
             moving <= 0;
+            previous_inter <= reset || byte_abort || byte_key ? 0 : size[18:0];
             // A small anchor followed by a small first inter leaves room for
             // one higher-detail update. Never relax a pressured picture.
             light_pair <= BURST && !reset && !byte_abort && !byte_key && age == 0 &&
                           key_cost < 24'd540672 && size_actual < 8192;
-            inter_pressure <= MOTION && !reset && !byte_abort && !byte_key && size >= 17408;
+            inter_pressure <= !reset && !byte_abort && !byte_key && expensive;
             if (reset || byte_abort) begin
                 byte_key <= 1;
                 age <= 0;
@@ -153,11 +169,14 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
                 stable <= 1;
                 key_cost <= (size << 3) + (size << 1) + size;
             end else begin
-                byte_key <= size >= REFRESH_BYTES || age >= 118 || (!quiet && age >= 28);
+                byte_key <= refresh_light || size >= REFRESH_BYTES || age >= 118 || (!quiet && age >= 28);
                 age <= age + 1'b1;
                 stable <= quiet;
             end
         end else begin
+            // The exposure decision is available during the first strip,
+            // before any block or entropy byte can have been produced.
+            if (promote) byte_key <= 1;
             if (byte_valid && byte_ready) bytes <= bytes + 1'b1;
             if (levels_valid && levels_ready && changed && !(&moving)) moving <= moving + 1'b1;
         end

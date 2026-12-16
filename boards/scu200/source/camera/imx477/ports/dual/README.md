@@ -2,14 +2,18 @@
 
 [Open the live notebook](../../camera-av1-av2-live.ipynb) · [Bitrate comparison and graph](../../../../../../../docs/av-bitrate.md) · [Camera setup](../../README.md#start-j31-and-open-a-notebook)
 
-For hand motion use the [burst profile](../../../../../../../docs/av2-burst.md).
+For hand motion use the [detail profile](../../../../../../../docs/av2-detail.md).
 The [offline review notebook](../../camera-av2-burst-review.ipynb)
-compares four recorded hand sweeps and four physical paired captures.
-The notebook also accepts the [previous motion profile](../../../../../../../docs/av2-motion.md)
+compares four recorded hand sweeps and two sets of four paired bench captures.
+The live notebook also accepts [burst](../../../../../../../docs/av2-burst.md),
+the [previous motion profile](../../../../../../../docs/av2-motion.md)
 and the earlier Q80 profile described below. The footer identifies
-which one is loaded. Each panel shows the session peak over complete
-30-frame windows, including startup, using nominal 30 fps. Packet
-size and the rolling sensor-timed bitrate remain visible.
+which one is loaded. The live header shows the detected profile beside
+the J31 frame ID. Each panel shows the session peak over complete
+30-frame windows, including startup, using nominal 30 fps. The current packet
+size and largest packet since startup are shown in decimal kB alongside
+the sensor-timed rolling rate. Restart a kernel that imported older
+camera modules before running the new notebook.
 
 Use **cam8** for simultaneous AV1 and AV2 from the J31 IMX477 on SCU200
 Rev B. In the notebook, select the SCU200 Camera kernel and run the one
@@ -31,6 +35,9 @@ to keep playback responsive. Both streams use exactly the same samples.
 A complete benchmark below scores every picture offline.
 
 ## Final SCU200 cam8 image
+
+This section records the original Q80 image and its latency. For the
+current image, see the [detail hardware measurements](../../../../../../../docs/av2-detail.md#live-scu200-results).
 
 The 32,768-word FIFO build has PDI SHA-256
 `2cbc1fc539e59db6da6778bcdd8efabe5f63b7c899ab9eb12a137de2db1a563b`.
@@ -224,17 +231,17 @@ absolute `SCU200_AV1_FIXED_ASSETS` directory. Install the
 [AV2 decoder and toolchain](../av2/README.md#reproduce-the-first-decoder-proof)
 and [host dependencies](../../../../../../../docs/av2-host.md#live-scu200-diagnostic).
 Use Vivado 2026.2 with the SCU200 device files. Start at repository root.
-These commands build the current burst version. The earlier Q80
-and motion versions are still available as `dual` and `motion`.
+These commands build the current detail version. Earlier versions
+remain available as `dual` (Q80), `motion` and `burst`.
 
 ```bash
 set -euo pipefail
 cd boards/scu200/source/camera/imx477
 mkdir -p build
-bash ports/av2/build.sh burst route | tee build/dual-route.log
+bash ports/av2/build.sh detail route | tee build/dual-route.log
 stage=$(sed -n 's/^AV2_BUILD_PASS //p' build/dual-route.log)
 test "$(cat "$stage/dual.txt")" = cam8
-test "$(cat "$stage/burst.txt")" = profile=80380550
+test "$(cat "$stage/detail.txt")" = profile=80380650
 python3 -B ports/av2/check.py "$stage"
 (cd "$stage" && sha256sum --quiet -c source.sha256 image.sha256)
 codec="$stage/work/vivado-prores.stream/codec"
@@ -254,7 +261,7 @@ the cam8 notebook.
 The public stimulus requires no camera media. Run from the same camera
 directory with Verilator 5, Icarus, NumPy, libdav1d, AVM and libvmaf.
 To skip implementation, obtain a fresh `stage` with
-`stage=$(bash ports/av2/build.sh burst stage | sed -n 's/^AV2_STAGE_OK //p')`.
+`stage=$(bash ports/av2/build.sh detail stage | sed -n 's/^AV2_STAGE_OK //p')`.
 
 ```bash
 set -euo pipefail
@@ -268,7 +275,7 @@ verilator --cc --exe --build --top-module stream_pair -j 4 -Wno-fatal \
     --Mdir "$work/obj_dir" "$stage"/rtl/*.sv "$stage/platform/stream_pair.sv" \
     "$PWD/ports/av2/pair.cpp"
 (cd "$work" && obj_dir/Vstream_pair --dual)
-python3 -B verify/dual_capture.py "$work/check" --sim "$work" --scene stripes --profile burst
+python3 -B verify/dual_capture.py "$work/check" --sim "$work" --scene stripes --profile detail
 python3 -B ports/dual/check_vectors.py "$work/check"
 python3 -B verify/dual_monitor_replay.py "$work/check" --batch 8
 ```
@@ -353,7 +360,7 @@ The two tiles together may use at most 6,360 records within the
 | 32, 36, 38 | Four bytes CPR8, 16-bit version 8 and 16-bit size 64 |
 | 40, 44 | AV1 and AV2 unpadded tile byte counts |
 | 48, 52 | AV2 first and last accepted entropy byte cycle |
-| 56, 60 | 3,133,440 raw bytes and profile `0x80380550` (burst), `0x80380450` (motion) or `0x80380350` (Q80) |
+| 56, 60 | 3,133,440 raw bytes and profile `0x80380650` (detail), `0x80380550` (burst), `0x80380450` (motion) or `0x80380350` (Q80) |
 
 Cycles start at the first accepted camera word. Counts, cycles and
 profile are 32-bit. Flag bits 0 and 2 mark AV1 and AV2 keys. Bit 1 is

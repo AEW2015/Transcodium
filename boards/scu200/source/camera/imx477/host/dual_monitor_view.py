@@ -2,7 +2,10 @@
 import cv2
 import numpy as np
 
-from av2_monitor_view import _CONVERT, _INK, _MINT, _MUTED, _SKY, _text
+from av2_monitor_view import _CONVERT, _FONT, _INK, _MINT, _MUTED, _SKY, _text
+from cam8 import PROFILES_BY_NAME
+
+_NAMES = {word: name for name, word in PROFILES_BY_NAME.items()}
 
 
 def _picture(output, decoded):
@@ -33,7 +36,7 @@ def _trace(canvas, history, keys, k, x, top, color):
 
 
 def panel(left, right, *, sensor_id, fps, mbps, vmaf, lag, history, keys, packet_bytes, sampled=False,
-          peak_30_mbps=(None, None), score_error=None, status='LIVE'):
+          peak_30_mbps=(None, None), peak_packet_bytes=None, score_error=None, status='LIVE', profile=None):
     """JPEG, with both decodes shown uncropped at the same spatial scale."""
     canvas = np.empty((480, 1280, 3), np.uint8)
     _picture(canvas[120:, :640], left)
@@ -45,7 +48,10 @@ def panel(left, right, *, sensor_id, fps, mbps, vmaf, lag, history, keys, packet
     live = _MINT if status == 'LIVE' else _SKY
     cv2.circle(bar, (22, 18), 5, live, -1, cv2.LINE_AA)
     _text(bar, status, 37, 24, .56, live, 2)
-    _text(bar, f'J31   /   Frame {sensor_id}', 144, 24, .52, _INK)
+    name = _NAMES.get(profile)
+    title = f'J31  /  AV2 {name}  /  #{sensor_id}' if name else f'J31   /   Frame {sensor_id}'
+    width = cv2.getTextSize(title, _FONT, .52, 1)[0][0]
+    _text(bar, title, 132, 24, .52 * min(1, 285 / width), _INK)
     rate = '--' if fps is None else f'{fps:.3f}'
     _text(bar, f'Sensor   {rate} fps', 433, 24, .52, _INK)
     if score_error:
@@ -67,11 +73,13 @@ def panel(left, right, *, sensor_id, fps, mbps, vmaf, lag, history, keys, packet
                float(np.ceil(peak)))
     for k, color in enumerate((_SKY, _MINT)):
         x = k*640
-        cv2.line(bar, (x+19, 58), (x+19, 95), color, 3, cv2.LINE_AA)
-        _text(bar, ('AV1', 'AV2')[k], x+34, 76, .86, color, 2)
+        cv2.line(bar, (x+17, 53), (x+17, 104), color, 3, cv2.LINE_AA)
+        _text(bar, ('AV1', 'AV2')[k], x+29, 67, .86, color, 2)
         kind = 'KEY' if keys[-1][k] else 'INT'
         tint = (85, 189, 245) if keys[-1][k] else _MUTED
-        _text(bar, f'{kind} {packet_bytes[k]/1000:.1f} kB', x+33, 100, .40, tint)
+        _text(bar, f'{kind} {packet_bytes[k]/1000:.1f} kB', x+28, 87, .43, tint)
+        if peak_packet_bytes is not None:
+            _text(bar, f'MAX {peak_packet_bytes[k]/1000:.1f} kB', x+28, 106, .43, _INK)
         for offset, title, value in ((121, 'BITRATE Mb/s', mbps[k]),
                                      (224, '30F PEAK Mb/s', peak_30_mbps[k])):
             _text(bar, title, x+offset, 61, .46, _MUTED)

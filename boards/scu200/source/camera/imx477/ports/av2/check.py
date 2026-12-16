@@ -32,13 +32,21 @@ def inputs(stage):
         raise ValueError('Unexpected motion profile')
     encoder = ("av2_stream #(.AC(1'b1),.MOTION(1'b1)) encoder (" if motion else "av2_stream #(.AC(1'b1)) encoder (")
     profile = "32'h80380450" if motion else "32'h80380350"
-    if (stage/'burst.txt').exists():
-        if not motion or (stage/'burst.txt').read_text().strip() != 'profile=80380550':
-            raise ValueError('Unexpected burst profile')
+    burst = (stage/'burst.txt').exists()
+    detail = (stage/'detail.txt').exists()
+    if burst or detail:
+        if not motion or (burst and detail):
+            raise ValueError('Ambiguous AV2 profile')
+        marker, tag = ('detail.txt', '80380650') if detail else ('burst.txt', '80380550')
+        if (stage/marker).read_text().strip() != f'profile={tag}':
+            raise ValueError('Unexpected AV2 profile')
         if not {'av2_budget.sv', 'av2_superblock.sv'} <= {p.name for p in files}:
             raise ValueError('Missing burst RTL')
-        encoder = "av2_stream #(.AC(1'b1),.MOTION(1'b1),.BURST(1'b1)) encoder ("
-        profile = "32'h80380550"
+        if detail and not (stage/'rtl/av2_luma_step.sv').is_file():
+            raise ValueError('Missing detail detector')
+        option = ",.DETAIL(1'b1)" if detail else ""
+        encoder = f"av2_stream #(.AC(1'b1),.MOTION(1'b1),.BURST(1'b1){option}) encoder ("
+        profile = f"32'h{tag}"
     if encoder not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
         raise ValueError('Unexpected standalone encoder')
     if target == 'scu200':

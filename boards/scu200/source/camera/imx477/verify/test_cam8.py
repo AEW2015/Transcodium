@@ -76,6 +76,9 @@ class Cam8Test(unittest.TestCase):
         self.assertEqual(cam8.PROFILE, 0x80380350)
         self.assertEqual(cam8.PROFILE_MOTION, 0x80380450)
         self.assertEqual(cam8.PROFILE_BURST, 0x80380550)
+        self.assertEqual(cam8.PROFILE_DETAIL, 0x80380650)
+        self.assertEqual(cam8.PROFILES_BY_NAME['detail'], cam8.PROFILE_DETAIL)
+        self.assertEqual(cam8.BURST_PROFILES, (cam8.PROFILE_BURST, cam8.PROFILE_DETAIL))
         for motion in (True, False):
             for i in range(120):
                 header = _frame(i, motion=motion)
@@ -85,7 +88,7 @@ class Cam8Test(unittest.TestCase):
                 native = packet(TILE2, i, ac=True, motion=motion)
                 self.assertTrue(native.endswith(header + TILE2))
                 self.assertEqual(native == packet(TILE2, i, ac=True), i == 0 or not motion)
-        for module, profile in product((cam8.np, None), (0x80380450, 0x80380550)):
+        for module, profile in product((cam8.np, None), (0x80380450, 0x80380550, 0x80380650)):
             with self.subTest(profile=profile), patch.object(cam8,'np',module):
                 parser = cam8.Parser()
                 for i, (a,b) in enumerate(((0,0), (1,1), (0,2), (1,0), (2,1))):
@@ -113,9 +116,10 @@ class Cam8Test(unittest.TestCase):
         for profile in (cam8.PROFILE, cam8.PROFILE_MOTION):
             data['profile'] = profile
             self.assertEqual(cam8.recorded_profile(data), profile)
-        data['profile'] = cam8.PROFILE_BURST
-        with self.assertRaisesRegex(ValueError, 'profiles disagree'):
-            cam8.recorded_profile(data)
+        for profile in cam8.BURST_PROFILES:
+            data['profile'] = profile
+            with self.assertRaisesRegex(ValueError, 'profiles disagree'):
+                cam8.recorded_profile(data)
         for profile in cam8.PROFILES:
             data['profile'] = profile
             rows[:] = [dict(profile=profile), dict(profile=profile)]
@@ -132,7 +136,7 @@ class Cam8Test(unittest.TestCase):
             (38,'H',56), (40,'I',0), (40,'I',128), (44,'I',0), (44,'I',385),
             (48,'I',3000001), (52,'I',42481), (56,'I',3110400),
             (60,'I',0x00380350), (60,'I',0x80380250), (60,'I',0x80380351), (60,'I',0x80380480),
-            (60,'I',0x80380580), (60,'I',0x80380650)
+            (60,'I',0x80380580), (60,'I',0x80380680), (60,'I',0x80380750)
         ):
             with self.subTest(offset=offset,value=value), self.assertRaises(cam8.PairingError):
                 cam8.Parser().parse(change(base,offset,fmt,value),0)

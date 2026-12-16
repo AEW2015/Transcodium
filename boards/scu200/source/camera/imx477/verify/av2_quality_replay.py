@@ -13,11 +13,15 @@ from ac_encoder import ACEncoder
 from score_fpga_av1 import file_hash, find_vmaf
 
 
-def point(out, scene, count, setting, *, motion=False, burst=False):
+def point(out, scene, count, setting, *, motion=False, burst=False, detail=False):
     limit, deadzone, boost = setting
     params = dict(limit=limit, ac_deadzone=deadzone, boost=boost)
+    if detail:
+        require(motion and burst, 'Detail requires motion and burst')
+        params['detail'] = True
     encoder = ACEncoder(**params, motion=motion, burst=burst)
-    folder = out / ('burst' if burst else 'motion' if motion else f'l{limit}-d{deadzone}-b{boost}')
+    profile = 'detail' if detail else 'burst' if burst else 'motion'
+    folder = out / (profile if motion else f'l{limit}-d{deadzone}-b{boost}')
     folder.mkdir()
     ref = out/'reference.i420'
     packets, hashes, keys, spill = [], [], [], []

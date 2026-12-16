@@ -1,5 +1,6 @@
 """Deterministic dual monitor checks without a camera, decoder or CLI."""
 from concurrent.futures import Future
+from contextlib import nullcontext
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -8,6 +9,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'host'))
 import dual_monitor as monitor
+import dual_monitor_view as view
+from cam8 import PROFILE_DETAIL
 
 
 class _Pool:
@@ -35,6 +38,37 @@ def fake(sid):
 
 
 class DualMonitorTests(unittest.TestCase):
+    def test_detail_max_packet_labels_and_summary(self):
+        # The AV1 peak occurs on the first key and the AV2 peak on the next
+        # inter. Neither is the final packet or a full 30-picture rate window.
+        frames = []
+        for i, sizes in enumerate(((37188, 5000), (100, 72832), (500, 145))):
+            pair = fake(i)
+            pair.profile, pair.completed_ns = PROFILE_DETAIL, 0
+            pair.ticks = pair.av1.ticks = pair.av2.ticks = i*6250000
+            for item, size in zip((pair.av1, pair.av2), sizes):
+                item.key, item.packet = i == 0, bytes(size)
+            frames.append(pair)
+        decoded = bytes(monitor.VISIBLE_BYTES)
+        panels = []
+        with (patch.object(monitor, 'decoder'), patch.object(monitor, 'ffmpeg'),
+              patch.object(monitor, '_dav1d', return_value=nullcontext(lambda *_: decoded)),
+              patch.object(monitor, 'decode', lambda stream, _: ((p, decoded) for p in stream.pictures())),
+              patch.object(monitor, 'score_batch', return_value=[])):
+            stats = monitor.run(frames, lambda a,b,**v: panels.append(v), binary='unused')
+        final = panels[-1]
+        self.assertEqual(stats['profile'], PROFILE_DETAIL)
+        self.assertTrue(all(v['profile'] == PROFILE_DETAIL for v in panels))
+        self.assertEqual(final['packet_bytes'], (500, 145))
+        self.assertEqual(final['peak_packet_bytes'], (37188, 72832))
+        self.assertEqual(final['peak_30_mbps'], (None, None))
+        self.assertEqual(tuple(stats[k]['peak_packet_bytes'] for k in ('av1','av2')), (37188, 72832))
+        with patch.object(view, '_text') as text:
+            view.panel(decoded, decoded, **final)
+        self.assertTrue(any('AV2 detail' in call.args[1] for call in text.call_args_list))
+        labels = [c.args[1] for c in text.call_args_list if c.args[1].startswith('MAX')]
+        self.assertEqual(labels, ['MAX 37.2 kB', 'MAX 72.8 kB'])
+
     def test_full_windows_include_the_first_key_and_keep_later_peaks(self):
         peaks = monitor._Peaks()
         sizes = [60000] + [1000]*35 + [8000]*30 + [1000]*45

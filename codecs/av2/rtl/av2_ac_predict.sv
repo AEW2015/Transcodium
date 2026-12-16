@@ -8,6 +8,7 @@ module av2_ac_predict #(
     parameter int AC_DEADZONE = 3,
     parameter int KEEP_ONES = 25,
     parameter bit DETAIL = 1,
+    parameter bit PRUNE_KEYS = 0,
     parameter bit MOTION = 0
 ) (
     input logic clk, reset, key, block_valid, pressure, thin_key, recover_detail,
@@ -48,7 +49,7 @@ module av2_ac_predict #(
     logic [5:0] pos;
     logic [7:0] extra, sampled;
     logic [1:0] tag_q;
-    logic have_sample, detail_active;
+    logic have_sample, detail_active, seen_large;
     wire [1:0] code = tags[1:0];
 
     // A small, symmetric adjustment on high-energy coefficients compensates
@@ -57,7 +58,11 @@ module av2_ac_predict #(
     wire [7:0] boost = DETAIL ? (magnitude + 8'd16) >> 5 : 8'd0;
     wire [7:0] enhanced = magnitude + boost;
     wire [7:0] capped = enhanced > 127 ? 8'd127 : enhanced;
-    wire [7:0] chosen = (key && capped == 1 && (thin_key ? pos > 12 : int'(pos) > KEEP_ONES)) ? 0 :
+    // Keep the first two AC positions on quiet blocks. The first
+    // larger level enables unit levels later in this 16x16 block.
+    wire trim = (thin_key ? pos > 12 : int'(pos) > KEEP_ONES) ||
+                (PRUNE_KEYS && pos > 2 && !seen_large);
+    wire [7:0] chosen = (key && capped == 1 && trim) ? 0 :
                         samples[7] ? -capped : capped;
     wire use_extra = capped > 1 && !pointer[15];
     wire [1:0] new_tag = chosen == 0 ? 0 : use_extra ? 3 : chosen[7] ? 2 : 1;
@@ -174,11 +179,13 @@ module av2_ac_predict #(
             DIFFERENCE: state <= MAGNITUDE;
             MAGNITUDE: state <= SCALE;
             SCALE: begin
+                seen_large <= 0;
                 pos <= 1;
                 have_sample <= 0;
                 state <= FETCH;
             end
             FETCH: begin
+                if (capped > 1) seen_large <= 1;
                 samples <= {8'd0,samples[279:8]};
                 tags <= {key ? new_tag : 2'd0,tags[69:2]};
                 pos <= pos + 1'b1;

@@ -7,8 +7,22 @@ encoders. The notebook shows synchronized decoded video, Mb/s, VMAF,
 sensor fps and score lag. Use cam8 for this comparison and cam7 for
 the single AV2 notebooks.
 
-**AV2 burst control.** Build `burst` for the side-by-side SCU200 image
-or `burst45` for standalone SU45P. On three J31 hand sweeps the
+**AV2 detail profile.** Use `detail` for dual cam8 on the SCU200 and
+`detail45` for standalone SU45P. On the four hand sweeps used for
+tuning, the [new encoder](docs/av2-detail.md) reduced the largest
+packet from 72,250 to 65,186 bytes. The number of 30-frame windows
+above 5.5 Mb/s fell from 19 to 1. All 1,800 replayed pictures scored
+above 90 VMAF. The [offline notebook](boards/scu200/source/camera/imx477/camera-av2-burst-review.ipynb)
+shows every packet and quality score. Check for **AV2 detail** in
+the live viewer. **MAX** tracks the largest packet for each codec.
+
+On the [SCU200 bench](docs/av2-detail.md#live-scu200-results), both
+streams decoded at 30.004 fps with no missing IDs in the final
+900-frame live run. All 1,070 independently scored AV2 pictures
+exceeded 90 VMAF across the chart, high-gain and transition tests.
+The VMAF NEG check favored AV1 on these four recordings.
+
+**Earlier AV2 burst control.** On three J31 hand sweeps the
 [burst profile](docs/av2-burst.md) lowered the mean rate from 4.188
 to 3.893 Mb/s and reduced one-second windows above 5.5 Mb/s from
 48 to 12. All 1,500 replayed frames scored above 90 VMAF. On an
@@ -16,9 +30,9 @@ independent 300-frame recording, both versions scored above 90 on
 298 frames. The live notebook shows the current rate and session
 peak over 30 frames alongside VMAF. On the physical SCU200, all
 1,070 pairs arrived at 30.004 fps with no missing IDs. AV2 exceeded
-90 VMAF on 1,069 frames. Explore the [eight recordings offline](boards/scu200/source/camera/imx477/camera-av2-burst-review.ipynb).
+90 VMAF on 1,069 frames. Explore the [recordings offline](boards/scu200/source/camera/imx477/camera-av2-burst-review.ipynb).
 
-**Previous AV2 profile.** The [motion profile](docs/av2-motion.md) reduced
+**Earlier AV2 motion profile.** The [motion profile](docs/av2-motion.md) reduced
 the peak 30-frame bitrate on three recorded IMX477 hand sweeps from
 7.62–7.97 to 5.70–5.83 Mb/s. Mean AV2 VMAF was 95.77–96.50.
 On the SCU200, the live notebook displayed both decodes on all 900

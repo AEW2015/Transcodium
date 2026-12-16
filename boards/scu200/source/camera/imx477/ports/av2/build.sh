@@ -2,14 +2,14 @@
 # The SCU200-only diagnostic is a separate project. Neither build programs hardware.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-if (( $# != 2 )) || [[ ! $1 =~ ^(su45|scu200|dual|motion|motion45|burst|burst45)$ || ! $2 =~ ^(stage|ip|route)$ ]]; then
-    echo "Usage: $0 su45|scu200|dual|motion|motion45|burst|burst45 stage|ip|route" >&2
+if (( $# != 2 )) || [[ ! $1 =~ ^(su45|scu200|dual|motion|motion45|burst|burst45|detail|detail45)$ || ! $2 =~ ^(stage|ip|route)$ ]]; then
+    echo "Usage: $0 su45|scu200|dual|motion|motion45|burst|burst45|detail|detail45 stage|ip|route" >&2
     exit 2
 fi
 target=$1
 flow=$here
 profile=()
-if [[ $target == motion* || $target == burst* ]]; then
+if [[ $target == motion* || $target == burst* || $target == detail* ]]; then
     profile=("--${target%45}")
     if [[ $target != *45 ]]; then target=dual; else target=su45; fi
 fi

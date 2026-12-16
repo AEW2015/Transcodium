@@ -5,6 +5,8 @@ from math import ceil, floor, isclose
 from pathlib import Path
 from statistics import fmean
 
+from dual_capture import recorded_profile
+
 CODECS = ('AV01', 'AV02')
 COLORS = ('#155e99', '#b94313')
 
@@ -18,6 +20,7 @@ def read(folder):
     run = json.loads((folder/'results.json').read_text())
     manifest = json.loads((folder/'capture.json').read_text())
     check(run['format'] == 'CPR8' and run['source'] == 'J31 cam8 FPGA'
+          and run['profile'] == recorded_profile(manifest)
           and run['scene'] == 'chart' and run['count'] == 500
           and run['supplied_image_sha256'] == manifest['supplied_image_sha256'],
           'Expected scored physical cam8 chart')

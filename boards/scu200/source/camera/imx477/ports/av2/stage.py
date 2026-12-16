@@ -58,16 +58,18 @@ def diagnostic(out):
     copy(PAIRED, out, 'ip.tcl', 'route.tcl')
 
 
-def encoder(motion, burst):
+def encoder(motion, burst, detail=False):
     params = ".AC(1'b1)"
-    if motion or burst:
+    if motion or burst or detail:
         params += ",.MOTION(1'b1)"
-    if burst:
+    if burst or detail:
         params += ",.BURST(1'b1)"
+    if detail:
+        params += ",.DETAIL(1'b1)"
     return f"av2_stream #({params}) encoder ("
 
 
-def stage(target, out, *, motion=False, burst=False):
+def stage(target, out, *, motion=False, burst=False, detail=False):
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise ValueError('Expected a new or empty stage directory')
@@ -83,11 +85,13 @@ def stage(target, out, *, motion=False, burst=False):
     copy(SU45/'camera/rtl', cam, 'imx477_video.v', 'imx477_pattern.sv',
          'rgb_yuyv.sv', 'imx477_stream_ingress.sv', 'imx477_av1_stream.sv')
     replace_once(cam/'imx477_av1_stream.sv', 'su65_av1_stream encoder (', "av2_stream #(.AC(1'b1)) encoder (")
-    if burst:
+    if detail:
+        (out/'detail.txt').write_text('profile=80380650\n')
+    elif burst:
         (out/'burst.txt').write_text('profile=80380550\n')
-    if motion or burst:
+    if motion or burst or detail:
         (out/'motion.txt').write_text('inter_qindex=128\n')
-        replace_once(cam/'imx477_av1_stream.sv', "av2_stream #(.AC(1'b1)) encoder (", encoder(motion, burst))
+        replace_once(cam/'imx477_av1_stream.sv', "av2_stream #(.AC(1'b1)) encoder (", encoder(motion, burst, detail))
     if target == 'scu200':
         diagnostic(out)
     elif target == 'su45':
@@ -109,9 +113,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('target', choices=['su45', 'scu200'])
     parser.add_argument('out', type=Path)
+    parser.add_argument('--detail', action='store_true')
     parser.add_argument('--burst', action='store_true')
     parser.add_argument('--motion', action='store_true')
     args = parser.parse_args()
-    if (args.motion or args.burst) and args.target != 'su45':
+    if (args.motion or args.burst or args.detail) and args.target != 'su45':
         parser.error('Use ports/dual for motion on SCU200')
-    stage(args.target, args.out.resolve(), motion=args.motion, burst=args.burst)
+    stage(args.target, args.out.resolve(), motion=args.motion, burst=args.burst, detail=args.detail)

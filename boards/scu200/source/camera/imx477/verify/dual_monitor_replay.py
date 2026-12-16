@@ -141,6 +141,7 @@ def verify(folder, *, batch=6, example=None, frames=None):
                 require(abs(rate-expected) < 1e-8, f'Bad {CODECS[k]} bitrate at {i}')
             require(values['history'][-1] == values['mbps'], 'History is offset')
         require(values['packet_bytes'] == tuple(seq[i] for seq in sizes), 'Wrong packet size label')
+        require(values['peak_packet_bytes'] == tuple(seq[i] for seq in largest), 'Wrong largest packet')
         require(values['peak_30_mbps'] == tuple(seq[i] for seq in peaks), 'Wrong session rate peak')
         expected_keys = tuple(tuple(j in key for key in keys) for j in range(max(0,i-149), i+1))
         require(values['keys'] == expected_keys, 'Key marks are offset from the video')
@@ -156,6 +157,7 @@ def verify(folder, *, batch=6, example=None, frames=None):
     sizes = [[r['packet_bytes'] for r in records] if records is not None else
              [len(p) for p in packets(entry[1], codec, len(rows))]
              for codec, records, entry in zip(CODECS, metadata, entries)]
+    largest = [list(accumulate(seq[:n], max)) for seq in sizes]
     peaks = []
     for seq in sizes:
         prefix = list(accumulate(seq[:n], initial=0))

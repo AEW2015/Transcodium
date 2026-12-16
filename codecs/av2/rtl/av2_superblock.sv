@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
 // Two 16-record banks let prediction run ahead of syntax by one superblock.
-// Only committed banks are readable. The registered output holds the last
-// record independently, so its bank may be reused during backpressure.
-module av2_superblock (
+// EARLY releases a written prefix when splitting is already certain. The
+// registered output holds the last record while its bank is reused.
+module av2_superblock #(parameter bit EARLY = 0) (
     input logic clk, reset, key,
     input logic in_valid,
     output logic in_ready,
@@ -16,7 +16,11 @@ module av2_superblock (
     logic [1:0] committed, empty_sb;
     logic empty_prefix;
     wire empty_record = !(|in_data);
-    wire pop = (!out_valid || out_ready) && committed[rd[4]];
+    // Never read the address currently being written. A partial zero inter
+    // must wait for all 16 records to determine its merge tag.
+    wire prefix_ready = EARLY && (key || !empty_prefix) &&
+                        rd[4] == wr[4] && rd != wr;
+    wire pop = (!out_valid || out_ready) && (committed[rd[4]] || prefix_ready);
     assign in_ready = !reset && !committed[wr[4]];
 
     always_ff @(posedge clk) begin
@@ -41,7 +45,7 @@ module av2_superblock (
             if (!out_valid || out_ready) out_valid <= pop;
             if (pop) begin
                 rd <= rd + 1'b1;
-                merge_sb <= empty_sb[rd[4]];
+                merge_sb <= committed[rd[4]] && empty_sb[rd[4]];
                 if (&rd[3:0]) committed[rd[4]] <= 0;
             end
         end

@@ -11,21 +11,24 @@ from cam7 import TICKS, TILE_AC, _planar_numpy, np
 from capture import Codec, queued_results
 
 # CPR8 fixes 1920x1088 I420 with 1080 visible lines. All profiles use the
-# adaptive AV1 cutoff and key qindex 80. Layouts 4 and 5 share inter Q128.
+# adaptive AV1 cutoff and key qindex 80. Layouts 4 through 6 share inter Q128.
 FOOTER = struct.Struct('<QQIIII4sHHIIIIII')
 PROFILE = (ADAPTIVE_TAG << 16) | (TILE_AC << 8) | QINDEX
 PROFILE_MOTION = (ADAPTIVE_TAG << 16) | (4 << 8) | QINDEX
 PROFILE_BURST = (ADAPTIVE_TAG << 16) | (5 << 8) | QINDEX
-PROFILES_BY_NAME = {'legacy': PROFILE, 'motion': PROFILE_MOTION, 'burst': PROFILE_BURST}
+PROFILE_DETAIL = (ADAPTIVE_TAG << 16) | (6 << 8) | QINDEX
+PROFILES_BY_NAME = {'legacy': PROFILE, 'motion': PROFILE_MOTION,
+                    'burst': PROFILE_BURST, 'detail': PROFILE_DETAIL}
 PROFILES = tuple(PROFILES_BY_NAME.values())
-MOTION_PROFILES = (PROFILE_MOTION, PROFILE_BURST)
+BURST_PROFILES = (PROFILE_BURST, PROFILE_DETAIL)
+MOTION_PROFILES = (PROFILE_MOTION, *BURST_PROFILES)
 AV1_KEY, PATTERN, AV2_KEY = 1, 2, 4
 MIN_RESULT_BYTES = (RAW_RECORDS + 2) * RECORD.size + FOOTER.size
 MAX_AV2_TILE = 389999
 
 
 def recorded_profile(capture):
-    """Check saved footer IDs. Motion and burst share AV2 packet headers."""
+    """Check saved footer IDs. Motion, burst and detail share AV2 packet headers."""
     # The earliest Verilator-only fixtures predate the profile field and
     # used Q80 for all pictures. Never infer an ID for physical captures.
     default = PROFILE if capture.get('source') == 'cam8 Verilator' else None
@@ -33,7 +36,7 @@ def recorded_profile(capture):
     if profile not in PROFILES:
         raise ValueError('Unknown recorded CPR8 profile')
     # Layout 3/4 archives predate the per-picture copy of the footer ID.
-    row_default = None if profile == PROFILE_BURST else profile
+    row_default = None if profile in BURST_PROFILES else profile
     if any(row.get('profile', row_default) != profile for row in capture['rows']['AV02']):
         raise ValueError('Recorded CPR8 footer and capture profiles disagree')
     return profile

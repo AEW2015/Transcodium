@@ -13,7 +13,7 @@ sys.path.insert(0, str(CAMERA.parents[4]/'codecs/av2/model'))
 from av2_benchmark import COLOR, capture_layout, decoder, file_hash, packets, require, timing
 from av2_packet import QINDEX
 from cam7 import RAW_BYTES, TICKS, TILE_AC, TILE_DC, VISIBLE_BYTES
-from cam8 import MOTION_PROFILES, PROFILE_BURST, recorded_profile
+from cam8 import BURST_PROFILES, MOTION_PROFILES, PROFILE_DETAIL, recorded_profile
 from encoder import Encoder
 
 
@@ -54,7 +54,10 @@ def verify(folder):
     avm = decoder()
     if layout == TILE_AC:
         from ac_encoder import ACEncoder
-        model = ACEncoder(motion=profile in MOTION_PROFILES, burst=profile == PROFILE_BURST)
+        options = dict(motion=profile in MOTION_PROFILES, burst=profile in BURST_PROFILES)
+        if profile == PROFILE_DETAIL:
+            options['detail'] = True
+        model = ACEncoder(**options)
     else:
         model = Encoder(deadzone=2)
     keys = []
@@ -90,8 +93,11 @@ def verify(folder):
     if dual:
         data = json.loads((folder/'results.json').read_text())
         require(data['profile'] == profile, 'Quality pass differs in CPR8 profile')
+        require(all(data[k] == manifest[k] for k in ('source','format','clock_hz','scene','count','color'))
+                and data['count'] == count, 'Quality pass used a different capture')
         result['profile'] = profile
         scores = data['AV02']
+        require(scores['timing'] == timing(rows), 'Quality pass differs in AV2 timing')
         for key in ('frames', 'key_indices', 'native_bytes', 'reference_sha256', 'ivf_sha256',
                     'decoded_visible_sha256', 'decoder_sha256'):
             require(result[key] == scores[key], f'Quality pass differs in {key}')

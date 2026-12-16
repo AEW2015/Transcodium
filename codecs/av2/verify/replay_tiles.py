@@ -6,6 +6,7 @@ from hashlib import file_digest
 import json
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryFile
 
 from sequence import FRAME, write_ivf
 from encoder import packet
@@ -112,15 +113,32 @@ def verify(args):
             writer = csv.DictWriter(f,fieldnames=rows[0].keys())
             writer.writeheader()
             writer.writerows(rows)
-    out = work/'decoded.i420'
-    run = subprocess.run([args.avmdec,'--rawvideo','-o',out,stream],capture_output=True,check=True)
-    if b'warning' in run.stderr.lower() or digest(out) != score['decoded_visible_sha256']:
+    if args.hash_only:
+        # A 500-picture visible reconstruction would occupy another 1.56 GB.
+        # Keep decoder diagnostics off the pixel pipe and check its exit status.
+        with TemporaryFile() as log:
+            with subprocess.Popen([args.avmdec, '--rawvideo', '-o', '-', stream],
+                                  stdout=subprocess.PIPE, stderr=log) as job:
+                decoded = file_digest(job.stdout, 'sha256').hexdigest()
+            log.seek(0)
+            diagnostics = log.read()
+            if job.returncode:
+                raise subprocess.CalledProcessError(job.returncode, job.args, stderr=diagnostics)
+    else:
+        out = work/'decoded.i420'
+        run = subprocess.run([args.avmdec,'--rawvideo','-o',out,stream],capture_output=True,check=True)
+        decoded = digest(out)
+        diagnostics = run.stderr
+    if b'warning' in diagnostics.lower() or decoded != score['decoded_visible_sha256']:
         raise ValueError('Continuous AVM decode differs from the verified model')
     report = dict(frames=count,key_indices=keys,timed=args.timed,refreshes_checked=len(keys)-1,
-                  ivf_sha256=digest(stream),decoded_visible_sha256=digest(out),
+                  ivf_sha256=digest(stream),decoded_visible_sha256=decoded,
                   reference_sha256=digest(source),decoder_sha256=digest(args.avmdec),
                   peak_cycles={k:max(int(r[k]) for r in rows)
                                for k in ('first_cycle','last_cycle','pixel_stalls','fifo_peak')})
+    if args.timed:
+        report['min_period_cycles'] = min(int(r['period_cycles']) for r in rows)
+        report['aborts'] = sum(r['status'] != 'ok' for r in rows)
     (work/'verified.json').write_text(json.dumps(report,indent=2)+'\n')
     print('RTL_AC_AVM_PASS',report,flush=True)
 
@@ -131,6 +149,8 @@ if __name__ == '__main__':
     parser.add_argument('point',type=Path)
     parser.add_argument('work',type=Path)
     parser.add_argument('--jobs',type=int,default=2)
+    parser.add_argument('--hash-only', action='store_true',
+                        help='Hash all decoded AVM samples without storing a second I420 file')
     parser.add_argument('--existing', action='store_true',
                         help='Verify a completed continuous simulation in work')
     parser.add_argument('--timed',action='store_true')

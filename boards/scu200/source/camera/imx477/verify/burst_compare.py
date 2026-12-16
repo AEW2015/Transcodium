@@ -1,5 +1,6 @@
-"""Replay previous motion AV2 on the exact input to a cam8 burst capture.
+"""Replay the previous AV2 profile on identical camera inputs.
 
+    python3 verify/burst_compare.py --detail build/detail-chart
     python3 verify/burst_compare.py build/burst-chart build/burst-dim
     python3 verify/burst_compare.py --model build/my-motion-replay-burst
 
@@ -19,26 +20,29 @@ from motion_compare import FPS, inspect_stream, load, summarize, trace
 from av2_benchmark import (MODEL, RAW_BYTES, VISIBLE_BYTES, decoder, file_hash,
                            packets, pct, require, timing)
 from av_bitrate import distribution
-from cam8 import PROFILE_BURST, PROFILE_MOTION, TICKS
+from cam8 import PROFILE_BURST, PROFILE_DETAIL, PROFILE_MOTION, TICKS
 from dual_report import summarize as physical
 
 
-def candidate(folder, model):
+def candidate(folder, model, detail=False):
+    label = 'detail' if detail else 'burst'
+    expected = PROFILE_DETAIL if detail else PROFILE_BURST
     if model:
-        sub = folder/'burst'
+        sub = folder/label
         info = load(sub/'quality.json')
         require(info['source'] == 'AV2 AC software model' and info['motion'] and info['burst']
+                and info.get('detail', False) == detail
                 and (info['limit'], info['ac_deadzone'], info['boost'], info['dc_deadzone']) == (25, 3, 32, 2)
                 and info['inter_qindex'] == 128 and info['stock_matching_frames'] == info['frames'],
-                'Expected motion_replay.py --burst output')
+                f'Expected motion_replay.py --{label} output')
         return info, sub, sub/'stream.ivf'
     report = physical(folder)
     capture = load(folder/'capture.json')
     info, rows = report['AV02'], capture['rows']['AV02']
-    require(report['profile'] == PROFILE_BURST and report['clock_hz'] == TICKS
+    require(report['profile'] == expected and report['clock_hz'] == TICKS
             and all(capture[k] == report[k] for k in ('source','format','scene','count','clock_hz'))
             and info['source'] == report['source'] and info['scene'] == report['scene'],
-            'Expected scored cam8 burst capture')
+            f'Expected scored cam8 {label} capture')
     require(timing(rows) == info['timing'], 'Capture timing mismatch')
     ivf = folder/'AV02.ivf'
     with (folder/'reference.i420').open('rb') as raw:
@@ -66,17 +70,18 @@ def describe(info, folder, ivf):
     return record, series
 
 
-def run(folder, output, model=False):
+def run(folder, output, model=False, detail=False):
     from av2_quality_replay import point
+    old_name, new_name = ('burst', 'detail') if detail else ('motion', 'burst')
     folder = folder.resolve(strict=True)
     ref = folder/'reference.i420'
-    info, logs, ivf = candidate(folder, model)
+    info, logs, ivf = candidate(folder, model, detail)
     n = info['frames']
     require(info['model'] == MODEL and info['decoder_sha256'] == file_hash(decoder()),
             'Need the same stock AVM decoder and VMAF model')
     require(ref.stat().st_size == RAW_BYTES*n and file_hash(ref) == info['reference_sha256'],
             'Raw input changed')
-    burst, samples = describe(info, logs, ivf)
+    current, samples = describe(info, logs, ivf)
     output.mkdir(parents=True, exist_ok=True)
     out = output/folder.name
     require(not out.exists(), f'Choose a new output folder for {out}')
@@ -84,26 +89,33 @@ def run(folder, output, model=False):
     with TemporaryDirectory(dir=output) as tmp:
         work = Path(tmp)
         (work/'reference.i420').symlink_to(ref.resolve(strict=True))
-        replay = point(work, burst['scene'], n, (25,3,32), motion=True)
+        replay = point(work, current['scene'], n, (25,3,32), motion=True, burst=detail)
         for field in ('reference_sha256','visible_sha256','frames','codec','color','scene',
                       'model','vmaf_version','decoder_sha256'):
-            require(burst[field] == replay[field], f'Unmatched input or scoring at {field}')
-        sub = work/'motion'
+            require(current[field] == replay[field], f'Unmatched input or scoring at {field}')
+        sub = work/old_name
         previous, old = describe(replay, sub, sub/'stream.ivf')
         out.mkdir()
         for name in ('stream.ivf','scores.json'):
-            (sub/name).replace(out/f'motion-{name}')
-    trace(out/'frames.csv', dict(motion=old, burst=samples), n)
+            (sub/name).replace(out/f'{old_name}-{name}')
+    trace(out/'frames.csv', {old_name: old, new_name: samples}, n)
     windows = list(zip(old[-1], samples[-1], strict=True))
-    delta = dict(rate_change_pct=100*(burst['native_bytes']/previous['native_bytes']-1),
-                 mean_vmaf_delta=burst['mean_vmaf']-previous['mean_vmaf'],
-                 min_vmaf_delta=burst['min_vmaf']-previous['min_vmaf'],
-                 max_30_mbps_delta=burst['max_30_mbps']-previous['max_30_mbps'] if windows else None,
-                 windows=len(windows), burst_lower=sum(a>b for a,b in windows),
-                 burst_same=sum(a==b for a,b in windows), burst_higher=sum(a<b for a,b in windows))
-    result = dict(input=folder.name, mode='model vs model' if model else 'cam8 FPGA vs motion model',
-                  fps=FPS, frames=n, motion_profile=PROFILE_MOTION, burst_profile=PROFILE_BURST,
-                  motion=previous, burst=burst, burst_vs_motion=delta, replay_and_score_s=monotonic()-start)
+    delta = dict(rate_change_pct=100*(current['native_bytes']/previous['native_bytes']-1),
+                 mean_vmaf_delta=current['mean_vmaf']-previous['mean_vmaf'],
+                 min_vmaf_delta=current['min_vmaf']-previous['min_vmaf'],
+                 max_30_mbps_delta=current['max_30_mbps']-previous['max_30_mbps'] if windows else None,
+                 windows=len(windows), **{f'{new_name}_lower': sum(a>b for a,b in windows),
+                 f'{new_name}_same': sum(a==b for a,b in windows),
+                 f'{new_name}_higher': sum(a<b for a,b in windows)})
+    if detail:
+        delta['peak_packet_bytes_delta'] = current['peak_bytes'] - previous['peak_bytes']
+    result = dict(input=folder.name, mode='model vs model' if model else f'cam8 FPGA vs {old_name} model',
+                  fps=FPS, frames=n, replay_and_score_s=monotonic()-start)
+    result[f'{old_name}_profile'] = PROFILE_BURST if detail else PROFILE_MOTION
+    result[f'{new_name}_profile'] = PROFILE_DETAIL if detail else PROFILE_BURST
+    result[old_name] = previous
+    result[new_name] = current
+    result[f'{new_name}_vs_{old_name}'] = delta
     (out/'results.json').write_text(json.dumps(result, indent=2)+'\n')
     print(folder.name, result['mode'], delta, flush=True)
     return result
@@ -112,11 +124,12 @@ def run(folder, output, model=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('folders', nargs='+', type=Path, help='Scored dual_capture.py directories')
-    parser.add_argument('--model', action='store_true', help='Use motion_replay.py --burst directories')
+    parser.add_argument('--model', action='store_true', help='Use motion_replay.py output directories')
+    parser.add_argument('--detail', action='store_true', help='Compare detail against burst (default compares burst against motion)')
     parser.add_argument('--jobs', type=int, default=1, help='Parallel clips, one by default')
     parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1]/'build/burst-comparisons')
     args = parser.parse_args()
     with ProcessPoolExecutor(max_workers=args.jobs, mp_context=get_context('spawn')) as pool:
-        tasks = [pool.submit(run, p, args.output, args.model) for p in args.folders]
+        tasks = [pool.submit(run, p, args.output, args.model, args.detail) for p in args.folders]
         for task in tasks:
             task.result()

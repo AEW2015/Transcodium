@@ -188,7 +188,9 @@ def _monitor(queue, av1, av2, binary, render, batch, on_score):
             key_history.append((pair.av1.key, pair.av2.key))
             quality.observe(pair, pictures, busy=queue.qsize() > 1)
             values = dict(sensor_id=pair.sensor_id, fps=fps, mbps=tuple(mbps),
+                          profile=getattr(pair, 'profile', None),
                           peak_30_mbps=tuple(p.peak_30_mbps for p in peaks),
+                          peak_packet_bytes=tuple(p.peak_packet_bytes for p in peaks),
                           history=tuple(trend), keys=tuple(key_history),
                           packet_bytes=(len(pair.av1.packet), len(pair.av2.packet)),
                           **quality.values(pair.sensor_id))
