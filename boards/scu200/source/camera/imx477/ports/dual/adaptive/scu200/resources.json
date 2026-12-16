@@ -1,0 +1,369 @@
+{
+  "device": "xcsu200p-sbva1024-2-e",
+  "top": "xilinx_pcie4_uscale_ep",
+  "state": "Routed",
+  "route": {
+    "setup_ns": 0.43,
+    "hold_ns": 0.01,
+    "routing_errors": 0,
+    "routed": true,
+    "timing_met": true,
+    "passed": true
+  },
+  "used": {
+    "lut": 29237,
+    "ff": 32460,
+    "bram36": 167.5,
+    "uram": 0,
+    "dsp": 133
+  },
+  "modules": {
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/imx477_live": {
+      "lut": 3428,
+      "ff": 3735,
+      "bram36": 35.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/user_application": {
+      "lut": 1983,
+      "ff": 3147,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/codec_cdc": {
+      "lut": 231,
+      "ff": 359,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair": {
+      "lut": 20651,
+      "ff": 19583,
+      "bram36": 110.5,
+      "uram": 0,
+      "dsp": 133
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/av1_queue": {
+      "lut": 333,
+      "ff": 195,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/av2_queue": {
+      "lut": 321,
+      "ff": 195,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder": {
+      "lut": 6511,
+      "ff": 5673,
+      "bram36": 59.0,
+      "uram": 0,
+      "dsp": 52
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/detect.step": {
+      "lut": 187,
+      "ff": 167,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/grouped.queue": {
+      "lut": 254,
+      "ff": 330,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/quality.strips": {
+      "lut": 1313,
+      "ff": 1760,
+      "bram36": 30.0,
+      "uram": 0,
+      "dsp": 34
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/quality.strips/transform": {
+      "lut": 519,
+      "ff": 965,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 34
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/quality.worker": {
+      "lut": 1249,
+      "ff": 1778,
+      "bram36": 29.0,
+      "uram": 0,
+      "dsp": 14
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/quality.worker/inverse": {
+      "lut": 544,
+      "ff": 895,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 11
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/rolling.budget": {
+      "lut": 63,
+      "ff": 30,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax": {
+      "lut": 3419,
+      "ff": 1496,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 4
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax/adaptive.cost": {
+      "lut": 202,
+      "ff": 58,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax/adaptive.update": {
+      "lut": 1515,
+      "ff": 599,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax/adaptive.update/init": {
+      "lut": 91,
+      "ff": 0,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax/coder": {
+      "lut": 414,
+      "ff": 151,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax/residual.writer": {
+      "lut": 964,
+      "ff": 247,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder/syntax/residual.writer/tables": {
+      "lut": 247,
+      "ff": 0,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1": {
+      "lut": 13081,
+      "ff": 13187,
+      "bram36": 51.5,
+      "uram": 0,
+      "dsp": 81
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/anchor": {
+      "lut": 1117,
+      "ff": 1069,
+      "bram36": 20.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/anchor/cache": {
+      "lut": 551,
+      "ff": 450,
+      "bram36": 20.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/queue": {
+      "lut": 286,
+      "ff": 92,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/schedule": {
+      "lut": 84,
+      "ff": 61,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/strips": {
+      "lut": 455,
+      "ff": 365,
+      "bram36": 30.5,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/syntax": {
+      "lut": 2949,
+      "ff": 1946,
+      "bram36": 1.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/syntax/coefficients": {
+      "lut": 785,
+      "ff": 176,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/syntax/entropy": {
+      "lut": 955,
+      "ff": 608,
+      "bram36": 1.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/syntax/entropy/lane": {
+      "lut": 911,
+      "ff": 582,
+      "bram36": 1.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/syntax/entropy/lane/writer": {
+      "lut": 651,
+      "ff": 434,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/syntax/entropy/lane/writer/range_encoder": {
+      "lut": 567,
+      "ff": 327,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/syntax/entropy/lane/contexts": {
+      "lut": 260,
+      "ff": 147,
+      "bram36": 1.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker": {
+      "lut": 8026,
+      "ff": 9570,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 79
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/classify": {
+      "lut": 300,
+      "ff": 388,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/forward_dct": {
+      "lut": 1702,
+      "ff": 1093,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 31
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/inverse_dct": {
+      "lut": 2520,
+      "ff": 1116,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 48
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/measure": {
+      "lut": 183,
+      "ff": 182,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/vectors[0].low.quantize": {
+      "lut": 178,
+      "ff": 59,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/vectors[1].low.quantize": {
+      "lut": 143,
+      "ff": 54,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/vectors[2].low.quantize": {
+      "lut": 152,
+      "ff": 54,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/vectors[3].low.quantize": {
+      "lut": 133,
+      "ff": 54,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/vectors[4].low.quantize": {
+      "lut": 135,
+      "ff": 54,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/vectors[5].low.quantize": {
+      "lut": 151,
+      "ff": 54,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/pcie_app_uscale_i/codec_platform/pair/encoder_av1/worker/vectors[6].low.quantize": {
+      "lut": 147,
+      "ff": 54,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "xilinx_pcie4_uscale_ep/scu200_pcie_i": {
+      "lut": 1308,
+      "ff": 4874,
+      "bram36": 22.0,
+      "uram": 0,
+      "dsp": 0
+    }
+  },
+  "sha256": {
+    "source.sha256": "bf4143a3ede5cfe247e81fd9925ed35547e3c620eb7820f6e499bdcfa75a9add",
+    "version.log": "40bf7c22f792b4c7b86e7e3b085a3cf394787c52ddad832acf1d38bbb090604b",
+    "work/vivado-prores.stream/codec/codec_shell.pdi": "37959b7b3f70a279a507339d97c7dc1759a55aeaa14657ad394d977da62224bf",
+    "work/vivado-prores.stream/codec/codec_shell.ltx": "a359c538e9309383a8f60f57c59dee0c40a095dbd43cc5f87da410988eb2088c",
+    "work/vivado-prores.stream/codec/route-launcher.log": "bff1f51540478e44a774122f06d8feeff2559013cadd5bae398ef1bab36618d2",
+    "work/vivado-prores.stream/codec/hierarchy.rpt": "a4223a474391594c43f4a83ffe8dada9ca6e1359b0072fc6adcf9cc6abe7c127",
+    "work/vivado-prores.stream/codec/timing.rpt": "cc7df8514c74b7dfd00b8f4f3adbbdf64536e267b871e06e91666805066fde61",
+    "work/vivado-prores.stream/codec/route_status.rpt": "01c31472b24afd56ea16aa1202029a362b5f2354d8429302185acf2ad4b5506f",
+    "work/vivado-prores.stream/codec/cdc.rpt": "82b7620c2d2513857a36b868e89d0022d630c2c56377c3974d265d3f494d136b",
+    "work/vivado-prores.stream/codec/methodology.rpt": "5c533e5059f3822495092b9014c4554034c1877a912d1d584f0a3991ad59db5e",
+    "work/vivado-prores.stream/codec/io.rpt": "9db6ebbbd5b44315030391b46e50bdda1783feac432c318a8c7e567668a3a2b3",
+    "work/vivado-prores.stream/codec/clocks.rpt": "0eb0b0a801af0fa8593e1183198c61c2e6b24fa418724cd7d469f16e80cbc50a",
+    "work/vivado-prores.stream/codec/bus_skew.rpt": "561989ffe5c2f0bec3b00fa4f299e6e7b01787ce00541375a693f39a13ac49cc",
+    "work/vivado-prores.stream/codec/drc.rpt": "e1035afc51022a9a56e27a770439206c060e57e8e3ca14302cdaf0d3d27c3b67"
+  },
+  "vivado": "vivado v2026.2 (64-bit)",
+  "codec_mhz": 187.5
+}

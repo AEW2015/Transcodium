@@ -66,8 +66,8 @@ def _sequence(*, ac=False) -> bytes:
     return _obu(1, _align(bits))
 
 
-@lru_cache(maxsize=2*GOP_LIMIT)
-def _frame(index: int, *, motion=False) -> bytes:
+@lru_cache(maxsize=4*GOP_LIMIT)
+def _frame(index: int, *, motion=False, adaptive=False) -> bytes:
     qindex = MOTION_INTER_QINDEX if motion and index else QINDEX
     # §5.19 first tile group, §5.18.2 no multi-frame header, sequence id 0.
     bits = "111"
@@ -80,7 +80,7 @@ def _frame(index: int, *, motion=False) -> bytes:
     if index:
         bits += "00" "000"    # half-pel precision, fixed EIGHTTAP (zero MV used)
     bits += (
-        "1"                   # freeze arithmetic CDFs
+        f"{int(not adaptive)}"  # disable_cdf_update
         f"{qindex:08b}"
         "000"                 # no segmentation, matrices or delta Q
         "00"                  # no deblocking
@@ -91,11 +91,12 @@ def _frame(index: int, *, motion=False) -> bytes:
     return _align(bits + "10")  # reduced_tx_set 2, §5.2.4 zero alignment
 
 
-def packet(tile: bytes, index: int, *, ac=False, motion=False) -> bytes:
-    """Frame a terminated tile. The motion profile changes only the inter qindex."""
+def packet(tile: bytes, index: int, *, ac=False, motion=False, adaptive=False) -> bytes:
+    """Signal the FPGA's quantizer and within-tile CDF update policy."""
     if not isinstance(index, int) or not 0 <= index < GOP_LIMIT:
         raise ValueError("GOP position must be in 0..119")
     if not tile:
         raise ValueError("empty AV2 tile")
     seq = _sequence(ac=ac) if index == 0 else b""
-    return _obu(2, b"") + seq + _obu(7 if index else 4, _frame(index, motion=motion) + tile)
+    header = _frame(index, motion=motion, adaptive=adaptive)
+    return _obu(2, b"") + seq + _obu(7 if index else 4, header + tile)

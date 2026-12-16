@@ -14,6 +14,7 @@ from av2_benchmark import MODEL, decoder, ffmpeg, latency
 from av2_live import decode
 from av2_monitor import Rate, metric_binary, score_batch
 from cam7 import RAW_BYTES, TICKS, VISIBLE_BYTES
+from cam8 import PROFILES
 
 
 @contextmanager
@@ -244,11 +245,15 @@ def run(source, render, *, batch=6, binary=None, on_score=None):
                         item.sensor_id != frame.sensor_id or item.ticks != frame.ticks
                         for item in (frame.av1, frame.av2)):
                     raise ValueError('Unmatched cam8 camera, AV1 or AV2 input')
+                # Archived cam7 replays have no cam8 profile.
+                profile = getattr(frame, 'profile', None)
+                if profile is not None and profile not in PROFILES:
+                    raise ValueError('Unknown cam8 profile')
                 if previous is None:
                     if not (frame.av1.key and frame.av2.key):
                         raise ValueError('Both streams must start on a key')
                     monitor = pool.submit(_monitor, queue, av1, av2, binary, render, batch, on_score)
-                elif getattr(frame, 'profile', None) != getattr(previous, 'profile', None):
+                elif profile != getattr(previous, 'profile', None):
                     raise ValueError('Mixed cam8 profiles')
                 elif frame.sensor_id != previous.sensor_id+1 or frame.ticks <= previous.ticks:
                     raise ValueError('Missing or out-of-order cam8 picture')

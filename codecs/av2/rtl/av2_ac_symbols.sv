@@ -15,7 +15,8 @@ module av2_ac_symbols #(
     input logic ready,
     output logic [3:0] symbol,
     output logic [4:0] nsym,
-    output logic [14:0] prev, cur
+    output logic [14:0] prev, cur,
+    output logic [6:0] context_id
 );
     typedef enum logic [3:0] {
         IDLE, BOUNDS, EOB, OFFSET, TX, FETCH, SUM, BASE, BR,
@@ -79,6 +80,12 @@ module av2_ac_symbols #(
     logic [3:0] diag;
     logic [2:0] history [1:25];
     wire [14:0] window [0:10];
+    // The two reduced transform-type contexts share a starting CDF.
+    // Keep them distinct when adapting. Row 64 is resolved by the
+    // caller using the spatial sign vote. Bypass tokens ignore the ID.
+    assign context_id = cdf_row != 63 ? {1'b0,cdf_row} :
+        single == 16384 ? ((tail == 0 || tail == 1 || tail == 16) ? 7'd68 : 7'd67) :
+        single == (q1 ? 18326 : 16391) ? 7'd63 : 7'd64;
     for (genvar d=0; d<=10; d++) begin : g_window
         assign window[d] = {history[d+1],history[d+2],history[2*d+4],
                             history[2*d+3],history[2*d+5]};

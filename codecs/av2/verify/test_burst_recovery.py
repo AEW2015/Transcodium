@@ -2,7 +2,7 @@
 
 All input pixels are generated below. Use --simulator to reuse the camera
 binary saved by AV2_BURST=1 AV2_SIMULATOR=... bash stream.sh ... --timed.
-For --detail, use a camera binary built with AV2_DETAIL=1.
+For --detail, use AV2_DETAIL=1. For --adaptive, use AV2_ADAPTIVE=1.
 """
 import argparse
 import csv
@@ -75,9 +75,9 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def new_model(detail):
+def new_model(detail, adaptive=False):
     if detail:
-        return ACEncoder(motion=True, burst=True, detail=True)
+        return ACEncoder(motion=True, burst=True, detail=True, adaptive=adaptive)
     return ACEncoder(motion=True, burst=True)
 
 
@@ -92,10 +92,11 @@ def check_detail_anchor(model, pressured):
             'Incorrect key scan decisions before or after a late large AC')
 
 
-def check(work, simulator, decoder, detail=False):
+def check(work, simulator, decoder, detail=False, adaptive=False):
     # Three large key/inter pairs, then a partial inversion. The probing key
     # starts between the thresholds and crosses the second on retirement.
-    label = 'DETAIL' if detail else 'BURST'
+    detail = detail or adaptive
+    label = 'ADAPTIVE' if adaptive else 'DETAIL' if detail else 'BURST'
     a, b = checker(), checker(67)
     probe = [detail_texture(False), detail_texture(True)] if detail else [texture(128), texture(132)]
     warm = [a, b]*3 + [a, checker(20)]
@@ -108,7 +109,8 @@ def check(work, simulator, decoder, detail=False):
     flags = ['--timed', '--stalls']
     if simulator is None:
         simulator = work/'sim'
-        env = dict(os.environ, AV2_BURST='1', AV2_DETAIL=str(int(detail)), AV2_SIMULATOR=str(simulator))
+        env = dict(os.environ, AV2_BURST='1', AV2_DETAIL=str(int(detail)),
+                   AV2_ADAPTIVE=str(int(adaptive)), AV2_SIMULATOR=str(simulator))
         subprocess.run(['bash', ROOT/'verify/stream.sh', src, cold, *flags, '--skip-idle'],
                        env=env, check=True)
     else:
@@ -120,15 +122,20 @@ def check(work, simulator, decoder, detail=False):
     with (stress/'metrics.csv').open() as f:
         rows = list(csv.DictReader(f))
     require(len(rows) == len(pictures), 'Missing RTL metrics')
-    # Measure accepted tile bytes, excluding headers and estimated skip credits.
+    # Original tile costs drive both profiles. When entropy adaptation
+    # is enabled, compute them independently using the frozen encoder.
+    costs = [int(r['bytes']) for r in rows]
+    if adaptive:
+        baseline = new_model(True)
+        costs = [len(baseline.encode(raw)[1]) for raw in prefix]
     def recent(i):
-        return sum(int(r['bytes']) for r in rows[max(0,i-29):i])
+        return sum(costs[max(0,i-29):i])
 
     before_key, before_inter = recent(len(warm)), recent(len(warm)+1)
     require(614400 <= before_key < 704512 <= before_inter, 'Missing threshold transition')
     require(recent(fault) >= 704512, 'Budget relaxed before fault')
     encoded, expected = [], sha256()
-    model = new_model(detail)
+    model = new_model(detail, adaptive)
     for i, (row, raw) in enumerate(zip(rows, pictures)):
         path = stress/f'{i:04d}.tile'
         require(int(row['frame']) == i and int(row['byte_stalls']) > 0 and
@@ -137,7 +144,7 @@ def check(work, simulator, decoder, detail=False):
             require(model.index == 0 and row['key'] == '1' and row['status'] == 'abort'
                     and int(row['first_cycle']) >= 0 and int(row['bytes']) == 0
                     and not path.exists(), 'Expected a partial key discarded on fault')
-            model = new_model(detail)
+            model = new_model(detail, adaptive)
             continue
         idx, tile, _, recon = model.encode(raw)
         if detail and i in (len(warm), fault+1):
@@ -147,14 +154,14 @@ def check(work, simulator, decoder, detail=False):
                 and int(row['bytes']) == len(actual) and actual == tile,
                 f'RTL and model differ at {i}')
         expected.update(recon)
-        encoded.append(packet(actual, idx, ac=True, motion=True))
+        encoded.append(packet(actual, idx, ac=True, motion=True, adaptive=adaptive))
     for j in range(2):
         clean = (cold/f'{j:04d}.tile').read_bytes()
         reduced = (stress/f'{len(warm)+j:04d}.tile').read_bytes()
         restored = (stress/f'{fault+1+j:04d}.tile').read_bytes()
         require(len(reduced) < len(clean) and restored == clean,
                 f'Probe {j} did not respond to pressure and return to cold-start bytes')
-        if detail:
+        if detail and not adaptive:
             require(sha256(clean).hexdigest() == DETAIL_COLD[j]
                     and sha256(reduced).hexdigest() == DETAIL_PRESSURED[j],
                     f'Unexpected detail tile bytes at probe {j}')
@@ -173,7 +180,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulator', type=Path, help='Saved camera simulator for the chosen profile')
     parser.add_argument('--detail', action='store_true', help='Exercise causal key coefficient pruning')
+    parser.add_argument('--adaptive', action='store_true', help='Exercise adaptive entropy and frozen costs')
     parser.add_argument('--avmdec', type=Path, default=ROOT/'tools/build/bin/avmdec')
     args = parser.parse_args()
     with TemporaryDirectory(prefix='av2-burst-recovery-') as td:
-        check(Path(td), args.simulator.resolve() if args.simulator else None, args.avmdec, args.detail)
+        check(Path(td), args.simulator.resolve() if args.simulator else None, args.avmdec,
+              args.detail, args.adaptive)

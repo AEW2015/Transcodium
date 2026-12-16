@@ -19,7 +19,7 @@ def pictures(profile):
         index = i % 120
         flags = dict(key=index == 0, first_cycles=10, last_cycles=100, tile_bytes=1)
         av1 = bytes.fromhex('12000a' if index == 0 else '120032') + b'x'
-        av2 = capture.av2_packet(b'x', index, ac=True, motion=profile in cam8.MOTION_PROFILES)
+        av2 = cam8.packet_for_profile(b'x', index, profile)
         yield SimpleNamespace(profile=profile, raw=b'x', sensor_id=i, ticks=6250000*i,
                               completed_ns=0, packet_ns=10,
                               av1=SimpleNamespace(packet=av1, **flags),
@@ -76,8 +76,35 @@ class DualReportTests(unittest.TestCase):
                 self.assertEqual(result['comparison']['windows'], 471)
                 self.assertEqual(len(dual_plot.read(folder)[0][1]), 471)
 
+    def test_relabelled_av2_rejected_even_if_all_profile_ids_match(self):
+        for actual, label in ((cam8.PROFILE_DETAIL, cam8.PROFILE_ADAPTIVE),
+                              (cam8.PROFILE_ADAPTIVE, cam8.PROFILE_DETAIL)):
+            folder = self.fixture(actual)
+            for name in ('capture', 'results', 'verified'):
+                file = folder/f'{name}.json'
+                run = dual_report.load(file)
+                run['profile'] = label
+                if name == 'capture':
+                    for row in run['rows']['AV02']:
+                        row['profile'] = label
+                file.write_text(json.dumps(run))
+            for check in (dual_report.summarize, dual_plot.read,
+                          lambda path: capture.score(path, (None, None))):
+                with self.subTest(label=label, check=check), self.assertRaisesRegex(
+                        ValueError, 'profile disagree at frame 0'):
+                    check(folder)
+
+    def test_mixed_entropy_headers_rejected_at_inter(self):
+        profile = cam8.PROFILE_ADAPTIVE
+        frames = list(pictures(profile))
+        frames[2].av2.packet = cam8.packet_for_profile(b'x', 2, cam8.PROFILE_DETAIL)
+        folder = self.root/'mixed'
+        capture.save(folder, 'chart', 500, frames, 'J31 cam8 FPGA', image=Path(__file__))
+        with self.assertRaisesRegex(ValueError, 'profile disagree at frame 2'):
+            capture.score(folder, (None, None))
+
     def test_stale_results(self):
-        folder = self.fixture(cam8.PROFILE_DETAIL)
+        folder = self.fixture(cam8.PROFILE_ADAPTIVE)
         for file, path, bad in (
             ('results', ('AV02','peak_bytes'), 0),
             ('results', ('AV02','timing','sensor_fps'), 20),
@@ -86,9 +113,9 @@ class DualReportTests(unittest.TestCase):
             ('results', ('AV01','min_vmaf'), 0),
             ('verified', ('decoder_sha256',), 'changed'),
             ('verified', ('supplied_image_sha256',), 'changed'),
-            ('verified', ('profile',), cam8.PROFILE_BURST),
-            ('capture', ('rows','AV02',1,'profile'), cam8.PROFILE_BURST),
-            ('results', ('profile',), cam8.PROFILE_BURST),
+            ('verified', ('profile',), cam8.PROFILE_DETAIL),
+            ('capture', ('rows','AV02',1,'profile'), cam8.PROFILE_DETAIL),
+            ('results', ('profile',), cam8.PROFILE_DETAIL),
         ):
             with self.subTest(file=file, path=path):
                 target = folder/f'{file}.json'

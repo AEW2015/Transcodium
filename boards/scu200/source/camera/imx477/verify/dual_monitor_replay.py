@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'host'))
 from av2_benchmark import MODEL, adaptive_replay, compare, file_hash, packets, require
 from cam7 import RAW_BYTES, TICKS, VISIBLE_BYTES
 from cam8 import recorded_profile
+from dual_capture import check_av2_headers
 from dual_monitor import run
 from dual_monitor_view import panel
 
@@ -34,6 +35,7 @@ def _inputs(folder):
                 'Mismatched cam8 manifest and score report')
         rows = [capture['rows'][codec] for codec in CODECS]
         require(all(len(records) == capture['count'] for records in rows), 'Bad cam8 row count')
+        check_av2_headers(folder, profile, rows[1])
         for i, (a, b) in enumerate(zip(*rows)):
             require(all(a[k] == b[k] for k in ('sensor_id', 'ticks', 'raw_sha256')),
                     f'Unmatched cam8 input at {i}')

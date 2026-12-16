@@ -10,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'host'))
 import dual_monitor as monitor
 import dual_monitor_view as view
-from cam8 import PROFILE_DETAIL
+from cam8 import PROFILE_ADAPTIVE, PROFILE_DETAIL
 
 
 class _Pool:
@@ -38,13 +38,18 @@ def fake(sid):
 
 
 class DualMonitorTests(unittest.TestCase):
-    def test_detail_max_packet_labels_and_summary(self):
+    def test_max_packet_labels_and_summary(self):
+        for profile, name in ((PROFILE_DETAIL, 'detail'), (PROFILE_ADAPTIVE, 'adaptive')):
+            with self.subTest(profile=profile):
+                self.check_panel(profile, name)
+
+    def check_panel(self, profile, name):
         # The AV1 peak occurs on the first key and the AV2 peak on the next
         # inter. Neither is the final packet or a full 30-picture rate window.
         frames = []
         for i, sizes in enumerate(((37188, 5000), (100, 72832), (500, 145))):
             pair = fake(i)
-            pair.profile, pair.completed_ns = PROFILE_DETAIL, 0
+            pair.profile, pair.completed_ns = profile, 0
             pair.ticks = pair.av1.ticks = pair.av2.ticks = i*6250000
             for item, size in zip((pair.av1, pair.av2), sizes):
                 item.key, item.packet = i == 0, bytes(size)
@@ -57,15 +62,15 @@ class DualMonitorTests(unittest.TestCase):
               patch.object(monitor, 'score_batch', return_value=[])):
             stats = monitor.run(frames, lambda a,b,**v: panels.append(v), binary='unused')
         final = panels[-1]
-        self.assertEqual(stats['profile'], PROFILE_DETAIL)
-        self.assertTrue(all(v['profile'] == PROFILE_DETAIL for v in panels))
+        self.assertEqual(stats['profile'], profile)
+        self.assertTrue(all(v['profile'] == profile for v in panels))
         self.assertEqual(final['packet_bytes'], (500, 145))
         self.assertEqual(final['peak_packet_bytes'], (37188, 72832))
         self.assertEqual(final['peak_30_mbps'], (None, None))
         self.assertEqual(tuple(stats[k]['peak_packet_bytes'] for k in ('av1','av2')), (37188, 72832))
         with patch.object(view, '_text') as text:
             view.panel(decoded, decoded, **final)
-        self.assertTrue(any('AV2 detail' in call.args[1] for call in text.call_args_list))
+        self.assertTrue(any(f'AV2 {name}' in call.args[1] for call in text.call_args_list))
         labels = [c.args[1] for c in text.call_args_list if c.args[1].startswith('MAX')]
         self.assertEqual(labels, ['MAX 37.2 kB', 'MAX 72.8 kB'])
 
@@ -116,6 +121,10 @@ class DualMonitorTests(unittest.TestCase):
     def test_reject_misaligned_first_pair(self):
         with (patch.object(monitor, 'decoder'), patch.object(monitor, 'ffmpeg'),
               patch.object(monitor, 'metric_binary')):
+            p = fake(123)
+            p.profile = 0x80380850
+            with self.assertRaisesRegex(ValueError, 'Unknown cam8 profile'):
+                monitor.run([p], None)
             p = fake(123)
             p.av1.sensor_id += 1
             with self.assertRaisesRegex(ValueError, 'Unmatched'):

@@ -5,7 +5,7 @@ from math import ceil, floor, isclose
 from pathlib import Path
 from statistics import fmean
 
-from dual_capture import recorded_profile
+from dual_capture import check_av2_headers, recorded_profile
 
 CODECS = ('AV01', 'AV02')
 COLORS = ('#155e99', '#b94313')
@@ -25,6 +25,7 @@ def read(folder):
           and run['supplied_image_sha256'] == manifest['supplied_image_sha256'],
           'Expected scored physical cam8 chart')
     a, b = (manifest['rows'][c] for c in CODECS)
+    check_av2_headers(folder, run['profile'], b)
     check(len(a) == len(b) == 500 and all(x['sensor_id'] == a[0]['sensor_id'] + i
           and all(x[k] == y[k] for k in ('sensor_id','ticks','raw_sha256','key'))
           for i,(x,y) in enumerate(zip(a,b))), 'Unpaired records or different key schedules')

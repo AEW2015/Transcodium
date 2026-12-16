@@ -7,9 +7,19 @@ encoders. The notebook shows synchronized decoded video, Mb/s, VMAF,
 sensor fps and score lag. Use cam8 for this comparison and cam7 for
 the single AV2 notebooks.
 
+**AV2 adaptive prototype.** On 1,800 recorded J31 hand-motion frames,
+the [adaptive RTL](docs/av2-adaptive.md) cut the mean rate from **3.743 to
+2.152 Mb/s** and the highest 30-frame rate from **5.614 to 3.281 Mb/s**.
+Every decoded pixel matched detail. Mean VMAF was 95.986, with a minimum
+of 90.091. Both Vivado builds routed at 187.5 MHz with unchanged BRAM
+use. These are replay and route results. The last physical bench run
+used detail. [Open the offline comparison](boards/scu200/source/camera/imx477/camera-av2-adaptive-review.ipynb)
+or build `adaptive` for dual cam8 and `adaptive45` for standalone SU45P.
+High-contrast synthetic input still overflows the camera FIFO.
+
 **AV2 detail profile.** Use `detail` for dual cam8 on the SCU200 and
 `detail45` for standalone SU45P. On the four hand sweeps used for
-tuning, the [new encoder](docs/av2-detail.md) reduced the largest
+tuning, the [detail encoder](docs/av2-detail.md) reduced the largest
 packet from 72,250 to 65,186 bytes. The number of 30-frame windows
 above 5.5 Mb/s fell from 19 to 1. All 1,800 replayed pictures scored
 above 90 VMAF. The [offline notebook](boards/scu200/source/camera/imx477/camera-av2-burst-review.ipynb)

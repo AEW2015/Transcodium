@@ -11,20 +11,31 @@ from cam7 import TICKS, TILE_AC, _planar_numpy, np
 from capture import Codec, queued_results
 
 # CPR8 fixes 1920x1088 I420 with 1080 visible lines. All profiles use the
-# adaptive AV1 cutoff and key qindex 80. Layouts 4 through 6 share inter Q128.
+# adaptive AV1 cutoff and key qindex 80. Layouts 4 through 7 share inter Q128.
 FOOTER = struct.Struct('<QQIIII4sHHIIIIII')
 PROFILE = (ADAPTIVE_TAG << 16) | (TILE_AC << 8) | QINDEX
 PROFILE_MOTION = (ADAPTIVE_TAG << 16) | (4 << 8) | QINDEX
 PROFILE_BURST = (ADAPTIVE_TAG << 16) | (5 << 8) | QINDEX
 PROFILE_DETAIL = (ADAPTIVE_TAG << 16) | (6 << 8) | QINDEX
+PROFILE_ADAPTIVE = (ADAPTIVE_TAG << 16) | (7 << 8) | QINDEX
 PROFILES_BY_NAME = {'legacy': PROFILE, 'motion': PROFILE_MOTION,
-                    'burst': PROFILE_BURST, 'detail': PROFILE_DETAIL}
+                    'burst': PROFILE_BURST, 'detail': PROFILE_DETAIL,
+                    'adaptive': PROFILE_ADAPTIVE}
 PROFILES = tuple(PROFILES_BY_NAME.values())
-BURST_PROFILES = (PROFILE_BURST, PROFILE_DETAIL)
+DETAIL_PROFILES = (PROFILE_DETAIL, PROFILE_ADAPTIVE)
+BURST_PROFILES = (PROFILE_BURST, *DETAIL_PROFILES)
 MOTION_PROFILES = (PROFILE_MOTION, *BURST_PROFILES)
 AV1_KEY, PATTERN, AV2_KEY = 1, 2, 4
 MIN_RESULT_BYTES = (RAW_RECORDS + 2) * RECORD.size + FOOTER.size
 MAX_AV2_TILE = 389999
+
+
+def packet_for_profile(tile, index, profile):
+    """Only layout 7 updates AV2 probabilities within the tile."""
+    if profile not in PROFILES:
+        raise PairingError('Unknown CPR8 profile')
+    return av2_packet(tile, index, ac=True, motion=profile in MOTION_PROFILES,
+                      adaptive=profile == PROFILE_ADAPTIVE)
 
 
 def recorded_profile(capture):
@@ -142,7 +153,7 @@ class Parser:
                 raise PairingError('CPR8 encoder exceeded its keyframe interval')
         raw, tile1, tile2 = _records(body, size1, size2)
         packet1 = av1_packet(tile1, size1, key1)
-        packet2 = av2_packet(tile2, index2, ac=True, motion=profile in MOTION_PROFILES)
+        packet2 = packet_for_profile(tile2, index2, profile)
         ready = monotonic_ns()
         av1 = Encoded(sensor_id, ticks, completed_ns, ready, first1, last1,
                       key1, packet1, size1, index1)

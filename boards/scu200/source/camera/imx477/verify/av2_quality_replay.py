@@ -13,21 +13,26 @@ from ac_encoder import ACEncoder
 from score_fpga_av1 import file_hash, find_vmaf
 
 
-def point(out, scene, count, setting, *, motion=False, burst=False, detail=False):
+def point(out, scene, count, setting, *, motion=False, burst=False, detail=False, adaptive=False):
     limit, deadzone, boost = setting
     params = dict(limit=limit, ac_deadzone=deadzone, boost=boost)
     if detail:
         require(motion and burst, 'Detail requires motion and burst')
         params['detail'] = True
+    if adaptive:
+        params['adaptive'] = True
     encoder = ACEncoder(**params, motion=motion, burst=burst)
-    profile = 'detail' if detail else 'burst' if burst else 'motion'
+    profile = 'adaptive' if adaptive else 'detail' if detail else 'burst' if burst else 'motion'
     folder = out / (profile if motion else f'l{limit}-d{deadzone}-b{boost}')
     folder.mkdir()
     ref = out/'reference.i420'
     packets, hashes, keys, spill = [], [], [], []
+    frozen = []
     with ref.open('rb') as src:
         for i in range(count):
             idx, tile, native, recon = encoder.encode(src.read(RAW_BYTES))
+            if adaptive:
+                frozen.append(encoder.frozen_bytes)
             if not idx:
                 keys.append(i)
                 spill.append(encoder.spill)
@@ -51,6 +56,8 @@ def point(out, scene, count, setting, *, motion=False, burst=False, detail=False
         result.update(motion=True, inter_qindex=128)
     if burst:
         result.update(burst=True)
+    if adaptive:
+        result['frozen_tile_bytes'] = frozen
     (folder/'quality.json').write_text(json.dumps(result, indent=2)+'\n')
     print('AC_AVM_PASS', scene, folder.name, count, result['mbps_at_30fps'],
           result['mean_vmaf'], flush=True)

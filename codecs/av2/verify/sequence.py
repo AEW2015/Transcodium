@@ -47,6 +47,8 @@ def check(args):
     src = args.source or work/'three.i420'
     if not args.source:
         src.write_bytes(b''.join(vectors(args.stress)))
+    if args.adaptive:
+        args.detail = True
     if args.detail:
         args.burst = True
     if args.burst:
@@ -56,7 +58,8 @@ def check(args):
     if args.ac:
         from ac_encoder import ACEncoder
         from functools import partial
-        factory = partial(ACEncoder, motion=args.motion, burst=args.burst, detail=args.detail)
+        factory = partial(ACEncoder, motion=args.motion, burst=args.burst, detail=args.detail,
+                          adaptive=args.adaptive)
     else:
         factory = Encoder
     model = factory(args.deadzone)
@@ -78,7 +81,7 @@ def check(args):
                 if actual != tile:
                     j = next((k for k,(a,b) in enumerate(zip(actual,tile)) if a != b),min(len(tile),len(actual)))
                     raise ValueError(f'frame {i}, tile offset {j}, RTL {actual[j:j+8].hex()}, model {tile[j:j+8].hex()}')
-                native = packet(actual,idx,ac=args.ac,motion=args.motion)
+                native = packet(actual,idx,ac=args.ac,motion=args.motion,adaptive=args.adaptive)
             else:
                 (work/name).write_bytes(tile)
             data.append(native)
@@ -127,6 +130,7 @@ if __name__ == '__main__':
     p.add_argument('--avmdec',type=Path,default=ROOT/'tools/build/bin/avmdec')
     p.add_argument('--source',type=Path)
     p.add_argument('--ac',action='store_true')
+    p.add_argument('--adaptive',action='store_true',help='detail with within-tile CDF updates')
     p.add_argument('--detail',action='store_true',help='selective key coefficients and motion control')
     p.add_argument('--burst',action='store_true',help='64x64 skip and rolling rate control')
     p.add_argument('--motion',action='store_true',help='AC key at Q80 and inter at Q128')

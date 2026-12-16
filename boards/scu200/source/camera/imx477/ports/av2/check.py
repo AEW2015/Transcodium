@@ -34,17 +34,30 @@ def inputs(stage):
     profile = "32'h80380450" if motion else "32'h80380350"
     burst = (stage/'burst.txt').exists()
     detail = (stage/'detail.txt').exists()
-    if burst or detail:
-        if not motion or (burst and detail):
+    adaptive = (stage/'adaptive.txt').exists()
+    extras = {'av2_adaptive.sv', 'av2_adaptive_tables.sv'}
+    if extras.intersection(p.name for p in files) != (extras if adaptive else set()):
+        raise ValueError('Unexpected or missing adaptive AV2 RTL')
+    if adaptive and target == 'su45':
+        if not detail or (stage/'adaptive.txt').read_text().strip() != 'packet(tile, index, ac=True, motion=True, adaptive=True)':
+            raise ValueError('Expected standalone detail and adaptive packet flags')
+    cam8_adaptive = adaptive and target == 'scu200'
+    if burst or detail or adaptive:
+        if not motion or sum((burst, detail, cam8_adaptive)) != 1:
             raise ValueError('Ambiguous AV2 profile')
-        marker, tag = ('detail.txt', '80380650') if detail else ('burst.txt', '80380550')
+        if cam8_adaptive:
+            marker, tag = 'adaptive.txt', '80380750'
+        else:
+            marker, tag = ('detail.txt', '80380650') if detail else ('burst.txt', '80380550')
         if (stage/marker).read_text().strip() != f'profile={tag}':
             raise ValueError('Unexpected AV2 profile')
         if not {'av2_budget.sv', 'av2_superblock.sv'} <= {p.name for p in files}:
             raise ValueError('Missing burst RTL')
-        if detail and not (stage/'rtl/av2_luma_step.sv').is_file():
+        if (detail or adaptive) and not (stage/'rtl/av2_luma_step.sv').is_file():
             raise ValueError('Missing detail detector')
-        option = ",.DETAIL(1'b1)" if detail else ""
+        option = ",.DETAIL(1'b1)" if detail or adaptive else ""
+        if adaptive:
+            option += ",.ADAPTIVE(1'b1)"
         encoder = f"av2_stream #(.AC(1'b1),.MOTION(1'b1),.BURST(1'b1){option}) encoder ("
         profile = f"32'h{tag}"
     if encoder not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
@@ -89,6 +102,8 @@ def routed(stage, target):
     if (stage/'dual.txt').exists():
         required += ('/pair/encoder_av1', '/pair/encoder_av1/strips',
                      '/pair/av1_queue', '/pair/av2_queue')
+    if (stage/'adaptive.txt').exists():
+        required += ('/encoder/syntax/adaptive.update', '/encoder/syntax/adaptive.cost')
     for suffix in (*required, *COMMON):
         if not any(name.endswith(suffix) and used['lut'] for name, used in rows.items()):
             raise ValueError(f'Missing or empty hierarchy {suffix}')

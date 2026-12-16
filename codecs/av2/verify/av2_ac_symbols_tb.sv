@@ -8,6 +8,7 @@ module av2_ac_symbols_tb #(parameter integer N = 36, parameter bit MOTION = 0);
     wire [3:0] symbol;
     wire [4:0] nsym;
     wire [14:0] prev, cur;
+    wire [6:0] context_id;
     av2_ac_symbols #(.N(N), .MOTION(MOTION)) dut(.*);
     always #5 clk = ~clk;
 

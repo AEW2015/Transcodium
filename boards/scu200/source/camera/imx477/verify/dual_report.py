@@ -5,7 +5,7 @@ from pathlib import Path
 from statistics import fmean
 import subprocess
 
-from dual_capture import CODECS, compare, file_hash, require
+from dual_capture import CODECS, check_av2_headers, compare, file_hash, require
 from av2_benchmark import find_vmaf, timing
 from av_bitrate import inputs, sizes, statistics
 from cam8 import BURST_PROFILES, recorded_profile
@@ -27,6 +27,7 @@ def summarize(folder, neg=False):
             'Expected matching physical cam8 capture and scores')
     comparison = compare(result['AV01'], result['AV02'])
     rows = manifest['rows']
+    check_av2_headers(folder, profile, rows['AV02'])
     for a,b in zip(rows['AV01'], rows['AV02'], strict=True):
         require(all(a[k] == b[k] for k in ('sensor_id','ticks','raw_sha256')), 'Unpaired capture')
     raw = inputs(folder/'reference.i420', result['count'], rows['AV02'], (result['AV01'], result['AV02']))

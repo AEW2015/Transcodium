@@ -1,7 +1,8 @@
 `timescale 1ns/1ps
 // J31 planar input. A successful output is one terminated AV2 tile. The
 // processor supplies uncompressed headers from the key flag and tile length.
-module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0, BURST = 0, DETAIL = 0) (
+module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0, BURST = 0,
+                    DETAIL = 0, ADAPTIVE = 0) (
     input logic clk, reset, pixel_valid,
     output logic pixel_ready,
     input logic [1:0] pixel_plane,
@@ -80,10 +81,11 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
         assign {syn_ac,syn_levels,syn_valid,levels_ready,merge_sb} =
                {yac,levels,levels_valid,syn_ready,1'b0};
     end
-    av2_syntax #(.AC(AC), .MOTION(MOTION), .BURST(BURST)) syntax (
+    wire [18:0] frozen_length;
+    av2_syntax #(.AC(AC), .MOTION(MOTION), .BURST(BURST), .ADAPTIVE(ADAPTIVE)) syntax (
         .clk, .reset(flush), .key(byte_key), .levels_valid(syn_valid),
         .levels_ready(syn_ready), .levels(syn_levels), .yac(syn_ac), .merge_sb, .merged,
-        .tile_valid, .tile_ready, .tile_data, .tile_last, .tile_error
+        .tile_valid, .tile_ready, .tile_data, .tile_last, .tile_error, .frozen_length
     );
 
     // A pending transfer survives a late fault. Only retire the final byte
@@ -116,9 +118,9 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
         end
     end
 
-    // The budget sees actual bytes. Estimate the former syntax cost for
-    // refresh and activity only, so skip savings don't defer a needed key.
-    wire [18:0] size_actual = bytes + 1'b1;
+    // The original detail tile length drives all feedback, including the
+    // 29-picture budget. The transport bound above uses actual bytes.
+    wire [18:0] size_actual = ADAPTIVE ? frozen_length : bytes + 1'b1;
     logic [11:0] saved;
     if (BURST) begin : rolling
         av2_budget budget (

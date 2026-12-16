@@ -11,8 +11,7 @@ sys.path.insert(0, str(HERE.parent/'host'))
 from av2_benchmark import (COLOR, FILE, FRAME, RAW_BYTES, TICKS, compare, file_hash, measure, packets,
                            require, timing)
 from av_bitrate import statistics
-from av2_packet import packet as av2_packet
-from cam8 import MOTION_PROFILES, PROFILES, PROFILES_BY_NAME, Parser, camera, recorded_profile
+from cam8 import PROFILES, PROFILES_BY_NAME, Parser, camera, packet_for_profile, recorded_profile
 
 CODECS = ('AV01', 'AV02')
 
@@ -84,6 +83,19 @@ def check_ivf(file, codec, reference, offset, count):
     return dict(ivf_sha256=file_hash(reference), offset=offset, packets=count)
 
 
+def check_av2_headers(out, profile, records):
+    """Bind every AV2 quantizer and CDF update bit to its CPR8 footer."""
+    index = None
+    stream = packets(out/'AV02.ivf', 'AV02', len(records))
+    for i, (row, native) in enumerate(zip(records, stream, strict=True)):
+        require(row['key'] or index is not None, 'First AV2 packet must be a key')
+        index = 0 if row['key'] else index+1
+        size = row['tile_bytes']
+        require(0 < size < len(native) and
+                packet_for_profile(native[-size:], index, profile) == native,
+                f'AV2 packet and CPR8 profile disagree at frame {i}')
+
+
 def score(out, expected, offset=0, *, expected_profile=None):
     data = json.loads((out/'capture.json').read_text())
     require((data['format'], data['clock_hz'], data['color']) ==
@@ -96,18 +108,7 @@ def score(out, expected, offset=0, *, expected_profile=None):
     rows = data['rows']
     for a,b in zip(*[rows[k] for k in CODECS], strict=True):
         require(all(a[k] == b[k] for k in ('sensor_id','ticks','raw_sha256')), 'Unpaired capture')
-    # An edited profile cannot silently relabel a Q80 recording as Q128.
-    # Recreate the native headers using the actual key schedule before scoring.
-    motion = profile in MOTION_PROFILES
-    index = None
-    for i, (row, native) in enumerate(zip(rows['AV02'], packets(out/'AV02.ivf', 'AV02', count),
-                                          strict=True)):
-        require(row['key'] or index is not None, 'First AV2 packet must be a key')
-        index = 0 if row['key'] else index+1
-        size = row['tile_bytes']
-        require(0 < size < len(native) and
-                av2_packet(native[-size:], index, ac=True, motion=motion) == native,
-                f'AV2 packet and CPR8 profile disagree at frame {i}')
+    check_av2_headers(out, profile, rows['AV02'])
     windows = {}
     for codec, reference in zip(CODECS, expected, strict=True):
         records = rows[codec]

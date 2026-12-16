@@ -13,6 +13,7 @@ RTL = SOURCE.parents[2] / 'codecs/av2/rtl'
 SU45 = HERE.parent / 'su45'
 PAIRED = SU45 / 'paired'
 STREAM = HERE.parent / 'su65/stream/camera'
+ADAPTIVE_RTL = {'av2_adaptive.sv', 'av2_adaptive_tables.sv'}
 
 
 def replace_once(path, old, new):
@@ -58,7 +59,8 @@ def diagnostic(out):
     copy(PAIRED, out, 'ip.tcl', 'route.tcl')
 
 
-def encoder(motion, burst, detail=False):
+def encoder(motion, burst, detail=False, adaptive=False):
+    detail = detail or adaptive
     params = ".AC(1'b1)"
     if motion or burst or detail:
         params += ",.MOTION(1'b1)"
@@ -66,32 +68,46 @@ def encoder(motion, burst, detail=False):
         params += ",.BURST(1'b1)"
     if detail:
         params += ",.DETAIL(1'b1)"
+    if adaptive:
+        params += ",.ADAPTIVE(1'b1)"
     return f"av2_stream #({params}) encoder ("
 
 
-def stage(target, out, *, motion=False, burst=False, detail=False):
+def stage(target, out, *, motion=False, burst=False, detail=False, adaptive=False):
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise ValueError('Expected a new or empty stage directory')
-    sources = sorted(p.name for p in RTL.glob('*.sv'))
+    sources = {p.name for p in RTL.glob('*.sv')}
+    if adaptive:
+        if not ADAPTIVE_RTL <= sources:
+            raise ValueError(f'Missing adaptive sources {sorted(ADAPTIVE_RTL-sources)}')
+    else:
+        sources -= ADAPTIVE_RTL
     if not {'av2_stream.sv', 'av2_range.sv', 'av2_means.sv', 'av2_predict.sv',
-            'av2_syntax.sv'} <= set(sources):
-        raise ValueError(f'Incomplete encoder source list {sources}')
-    copy(RTL, out/'rtl', *sources)
+            'av2_syntax.sv'} <= sources:
+        raise ValueError(f'Incomplete encoder source list {sorted(sources)}')
+    copy(RTL, out/'rtl', *sorted(sources))
     copy(CAMERA/'host', out/'host', 'av2_packet.py')
     cam = out/'camera/rtl'
     copy(CAMERA/'rtl', cam, 'imx477_av1_source.sv', 'imx477_compact_demosaic.sv')
     copy(STREAM, cam, 'imx477_stream_camera.sv')
     copy(SU45/'camera/rtl', cam, 'imx477_video.v', 'imx477_pattern.sv',
          'rgb_yuyv.sv', 'imx477_stream_ingress.sv', 'imx477_av1_stream.sv')
-    replace_once(cam/'imx477_av1_stream.sv', 'su65_av1_stream encoder (', "av2_stream #(.AC(1'b1)) encoder (")
-    if detail:
+    replace_once(cam/'imx477_av1_stream.sv', 'su65_av1_stream encoder (',
+                 encoder(motion, burst, detail, adaptive))
+    # The pin stream has no CPR8 footer. Keep its detail marker and record
+    # the packetizer flags separately. Only cam8 advertises layout 7.
+    if adaptive and target == 'su45':
+        (out/'adaptive.txt').write_text('packet(tile, index, ac=True, motion=True, adaptive=True)\n')
+        (out/'detail.txt').write_text('profile=80380650\n')
+    elif adaptive:
+        (out/'adaptive.txt').write_text('profile=80380750\n')
+    elif detail:
         (out/'detail.txt').write_text('profile=80380650\n')
     elif burst:
         (out/'burst.txt').write_text('profile=80380550\n')
-    if motion or burst or detail:
+    if motion or burst or detail or adaptive:
         (out/'motion.txt').write_text('inter_qindex=128\n')
-        replace_once(cam/'imx477_av1_stream.sv', "av2_stream #(.AC(1'b1)) encoder (", encoder(motion, burst, detail))
     if target == 'scu200':
         diagnostic(out)
     elif target == 'su45':
@@ -113,10 +129,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('target', choices=['su45', 'scu200'])
     parser.add_argument('out', type=Path)
+    parser.add_argument('--adaptive', action='store_true', help='Detail with within-tile CDF updates')
     parser.add_argument('--detail', action='store_true')
     parser.add_argument('--burst', action='store_true')
     parser.add_argument('--motion', action='store_true')
     args = parser.parse_args()
-    if (args.motion or args.burst or args.detail) and args.target != 'su45':
-        parser.error('Use ports/dual for motion on SCU200')
-    stage(args.target, args.out.resolve(), motion=args.motion, burst=args.burst, detail=args.detail)
+    if (args.motion or args.burst or args.detail or args.adaptive) and args.target != 'su45':
+        parser.error('Use ports/dual for motion and later profiles on SCU200')
+    stage(args.target, args.out.resolve(), motion=args.motion, burst=args.burst,
+          detail=args.detail, adaptive=args.adaptive)

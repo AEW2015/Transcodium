@@ -75,7 +75,19 @@ def inter_mode(x, y, skip, ctx):
     yield 0, ((15721, 21115, 19567)[m],)
 
 
-def symbols(levels, key, qctx=0, *, burst=False):
+def symbols(levels, key, qctx=0, *, burst=False, adaptive=False):
+    """Generate the tile's symbols with the CDF in effect at each read."""
+    tokens = _fixed_symbols(levels, key, qctx, burst=burst)
+    if adaptive:
+        if qctx != int(not key):
+            raise ValueError("adaptive CDFs require Q80 keys and Q128 inters")
+        from av2_adaptive import adapt
+        yield from adapt(tokens, qctx)
+    else:
+        yield from tokens
+
+
+def _fixed_symbols(levels, key, qctx, *, burst):
     """Partition, prediction and residual syntax with frozen coefficient CDFs."""
     if qctx not in (0, 1) or (key and qctx):
         raise ValueError("expected context 0 or inter-only context 1")

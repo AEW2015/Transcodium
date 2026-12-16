@@ -7,7 +7,8 @@
 // discards even stalled bytes. After error, discard this tile and assert abort.
 module av2_range #(
     parameter integer RUN_BITS = 24,
-    parameter bit FAST = 0
+    parameter bit FAST = 0,
+    parameter bit COUNT_ONLY = 0
 ) (
     input  logic clk, rst,
     /* verilator lint_off SYMRSVDWORD */
@@ -23,7 +24,8 @@ module av2_range #(
     input  logic out_ready,
     output logic out_first, out_last,
     output logic [7:0] out_data,
-    output logic error
+    output logic error,
+    output logic [18:0] length
 );
     // Prob_Inc[N-2][i] from the AV2 v1.0.0 prob_inc.h attachment, packed
     // with the increment for i=0 in the least significant nibble.
@@ -126,6 +128,19 @@ module av2_range #(
     assign out_data = state == EMIT ? held + {7'b0, digit[8]} :
                       state == FILL ? {8{!digit[8]}} : digit[7:0];
 
+    // A frozen-CDF cost measurement needs only the normalized width.
+    // One stop bit follows all shifts. No low, carry or output queue is
+    // needed by the counter, which therefore cannot fall behind FAST.
+    if (COUNT_ONLY) begin : measure
+        logic [22:0] bits;
+        always_ff @(posedge clk) begin
+            if (rst || abort) bits <= 0;
+            else if (in_valid && in_ready && in_literal) bits <= bits + 1'b1;
+            else if (state == SHIFT) bits <= bits + 23'(shift_count);
+        end
+        assign length = (bits[22] || &bits[21:3]) ? 19'h7ffff : bits[21:3] + 1'b1;
+    end else assign length = 0;
+
     always_ff @(posedge clk) begin
         if (rst || abort || (state == FINAL_BYTE && out_ready)) begin
             state <= ACCEPT;
@@ -149,7 +164,7 @@ module av2_range #(
                         low <= {11'b0,low[23:0],1'b0} +
                                (in_symbol[0] ? {20'b0,width} : 36'b0);
                         bits_pending <= bits_pending + 1'b1;
-                        state <= bits_pending == 8 || in_last ? CHECK : ACCEPT;
+                        state <= !COUNT_ONLY && (bits_pending == 8 || in_last) ? CHECK : ACCEPT;
                     end else if (in_nsyms < 2 || in_nsyms > 8 ||
                         {1'b0, in_symbol} >= in_nsyms ||
                         (!is_first && in_cdf_prev == 0) ||
@@ -180,7 +195,7 @@ module av2_range #(
                     width <= raw_width << shift_count;
                     bits_pending <= new_count;
                     if (FAST && raw_width == 0) state <= FAILED;
-                    else state <= (new_count > 8 || ending) ? CHECK : ACCEPT;
+                    else state <= !COUNT_ONLY && (new_count > 8 || ending) ? CHECK : ACCEPT;
                 end
                 CHECK: begin
                     if (bits_pending > 8) begin

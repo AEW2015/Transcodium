@@ -2,7 +2,7 @@
 // AV2 v1.0.0, single tile, Q80 keys and optional Q128 inter pictures.
 // Horizontal, vertical, horizontal, vertical splits produce 16x16 leaves
 // in Morton order. BURST can replace sixteen zero inters by one 64x64 skip.
-module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0, parameter bit BURST=0) (
+module av2_syntax #(parameter bit AC=0, MOTION=0, BURST=0, ADAPTIVE=0) (
     input logic clk, reset, key, levels_valid,
     output logic levels_ready,
     input logic [32:0] levels,
@@ -11,7 +11,8 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0, parameter bit BU
     input logic tile_ready,
     output logic [7:0] tile_data,
     input logic merge_sb,
-    output logic merged
+    output logic merged,
+    output logic [18:0] frozen_length
 );
     typedef enum logic [4:0] {
         WAIT_BLOCK, SPLIT, DIR, LEAF, MODE, IDX, UV_MODE, INTER, SKIP,
@@ -71,6 +72,7 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0, parameter bit BU
     logic [3:0] ac_symbol;
     logic [4:0] ac_nsym;
     logic [14:0] ac_prev, ac_cur;
+    wire [6:0] ac_context;
     // Only the coefficient CDFs depend on the frame quantizer. The mode,
     // partition, DRL and transform-type CDFs are shared by both profiles.
     wire q1 = MOTION && !key;
@@ -243,6 +245,7 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0, parameter bit BU
     logic [3:0] tok_symbol;
     logic [4:0] tok_n;
     logic [14:0] tok_lo, tok_hi;
+    logic [6:0] tok_row;
     wire tok_ready;
     wire advance = !tok_valid || tok_ready;
     if (AC) begin : residual
@@ -251,9 +254,10 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0, parameter bit BU
             .start(advance && state == ZERO && plane == 0 && !all_zero),
             .ready(advance && state == AC_RESIDUAL), .valid(ac_valid),
             .last(ac_last), .literal(ac_literal), .symbol(ac_symbol),
-            .nsym(ac_nsym), .prev(ac_prev), .cur(ac_cur)
+            .nsym(ac_nsym), .prev(ac_prev), .cur(ac_cur), .context_id(ac_context)
         );
     end else begin : dc_only
+        assign ac_context = 0;
         assign {ac_valid,ac_last,ac_literal,ac_symbol,ac_nsym,ac_prev,ac_cur} = '0;
     end
     assign levels_ready = (state == WAIT_BLOCK || gather) && !reset;
@@ -328,11 +332,71 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0, parameter bit BU
         end
     end
 
+    wire code_valid, code_ready, code_last, code_literal, code_error;
+    wire [3:0] code_symbol;
+    wire [4:0] code_n;
+    wire [14:0] code_lo, code_hi;
+    if (ADAPTIVE) begin : adaptive
+        // Row numbering follows av2_adaptive.initial_rows. Depth 3 drops
+        // the left partition flag. Its split aliases depth 2, whereas
+        // direction has an independent two-row table.
+        wire [6:0] sign_row = mixed ? 7'd64 : a[1] || b[1] ? 7'd65 : 7'd66;
+        wire [1:0] split_ctx = depth == 3 ? {partition_edges[1],1'b0} : partition_edges;
+        wire [1:0] dir_ctx = depth == 3 ? {1'b0,partition_edges[1]} : partition_edges;
+        always_ff @(posedge clk) if (advance) begin
+            case (state)
+                SPLIT: tok_row <= 7'd69 + {4'b0,depth[1],split_ctx};
+                DIR: tok_row <= 7'd77 + {3'b0,depth,dir_ctx};
+                LEAF: tok_row <= 93;
+                MODE: tok_row <= 94;
+                IDX: tok_row <= 95;
+                UV_MODE: tok_row <= 96;
+                INTER: tok_row <= 97;
+                SKIP: tok_row <= 7'd98 + 7'(skip_ctx);
+                MV: tok_row <= 7'd101 + 7'(adjacent);
+                DRL: tok_row <= 7'd104 + 7'(adjacent);
+                ZERO: tok_row <= plane == 0 ? 7'd107 :
+                                 plane == 1 ? 7'd108 + 7'(u_ctx) :
+                                 (ctx[2] ? 7'd114 : 7'd111) + 7'(v_ctx);
+                AC_RESIDUAL: tok_row <= ac_context == 64 ? sign_row : ac_context;
+                EOB: tok_row <= 117;
+                BASE: tok_row <= 118;
+                default: tok_row <= 0;
+            endcase
+        end
+        wire [14:0] fixed_lo, fixed_hi;
+        av2_adaptive update (
+            .clk, .reset, .q1, .in_valid(tok_valid), .in_ready(tok_ready),
+            .in_last(tok_last), .in_literal(tok_literal), .in_symbol(tok_symbol),
+            .in_nsyms(tok_n), .in_lo(tok_lo), .in_hi(tok_hi), .in_row(tok_row),
+            .out_valid(code_valid), .out_ready(code_ready), .out_last(code_last),
+            .out_literal(code_literal), .out_symbol(code_symbol), .out_nsyms(code_n),
+            .out_lo(code_lo), .out_hi(code_hi), .frozen_lo(fixed_lo), .frozen_hi(fixed_hi)
+        );
+        // Count normalization shifts at the original probabilities. The
+        // counter skips every byte-emission state, so the coder paces both.
+        wire count_ready, count_error;
+        wire accept = code_valid && code_ready;
+        av2_range #(.FAST(1),.COUNT_ONLY(1)) cost (
+            .clk, .rst(reset), .abort(1'b0), .in_valid(accept), .in_ready(count_ready),
+            .in_last(code_last), .in_literal(code_literal), .in_symbol(code_symbol),
+            .in_nsyms(code_n), .in_cdf_prev(fixed_lo), .in_cdf_cur(fixed_hi),
+            .out_valid(), .out_ready(1'b1), .out_first(), .out_last(), .out_data(),
+            .error(count_error), .length(frozen_length)
+        );
+        assign tile_error = code_error || count_error || (accept && !count_ready);
+    end else begin : frozen
+        assign {code_valid,code_last,code_literal,code_symbol,code_n,code_lo,code_hi} =
+               {tok_valid,tok_last,tok_literal,tok_symbol,tok_n,tok_lo,tok_hi};
+        assign frozen_length = 0;
+        assign tok_ready = code_ready;
+        assign tile_error = code_error;
+    end
     av2_range #(.FAST(AC)) coder (
-        .clk, .rst(reset), .abort(1'b0), .in_valid(tok_valid), .in_ready(tok_ready),
-        .in_last(tok_last), .in_literal(tok_literal), .in_symbol(tok_symbol),
-        .in_nsyms(tok_n), .in_cdf_prev(tok_lo), .in_cdf_cur(tok_hi),
+        .clk, .rst(reset), .abort(1'b0), .in_valid(code_valid), .in_ready(code_ready),
+        .in_last(code_last), .in_literal(code_literal), .in_symbol(code_symbol),
+        .in_nsyms(code_n), .in_cdf_prev(code_lo), .in_cdf_cur(code_hi),
         .out_valid(tile_valid), .out_ready(tile_ready), .out_first(), .out_last(tile_last),
-        .out_data(tile_data), .error(tile_error)
+        .out_data(tile_data), .error(code_error), .length()
     );
 endmodule

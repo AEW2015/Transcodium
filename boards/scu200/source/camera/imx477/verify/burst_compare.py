@@ -1,5 +1,6 @@
 """Replay the previous AV2 profile on identical camera inputs.
 
+    python3 verify/burst_compare.py --adaptive build/adaptive-chart
     python3 verify/burst_compare.py --detail build/detail-chart
     python3 verify/burst_compare.py build/burst-chart build/burst-dim
     python3 verify/burst_compare.py --model build/my-motion-replay-burst
@@ -20,18 +21,19 @@ from motion_compare import FPS, inspect_stream, load, summarize, trace
 from av2_benchmark import (MODEL, RAW_BYTES, VISIBLE_BYTES, decoder, file_hash,
                            packets, pct, require, timing)
 from av_bitrate import distribution
-from cam8 import PROFILE_BURST, PROFILE_DETAIL, PROFILE_MOTION, TICKS
+from cam8 import PROFILES_BY_NAME, TICKS
 from dual_report import summarize as physical
 
 
-def candidate(folder, model, detail=False):
-    label = 'detail' if detail else 'burst'
-    expected = PROFILE_DETAIL if detail else PROFILE_BURST
+def candidate(folder, model, detail=False, adaptive=False):
+    label = 'adaptive' if adaptive else 'detail' if detail else 'burst'
+    expected = PROFILES_BY_NAME[label]
     if model:
         sub = folder/label
         info = load(sub/'quality.json')
         require(info['source'] == 'AV2 AC software model' and info['motion'] and info['burst']
-                and info.get('detail', False) == detail
+                and info.get('detail', False) == (detail or adaptive)
+                and info.get('adaptive', False) == adaptive
                 and (info['limit'], info['ac_deadzone'], info['boost'], info['dc_deadzone']) == (25, 3, 32, 2)
                 and info['inter_qindex'] == 128 and info['stock_matching_frames'] == info['frames'],
                 f'Expected motion_replay.py --{label} output')
@@ -70,12 +72,13 @@ def describe(info, folder, ivf):
     return record, series
 
 
-def run(folder, output, model=False, detail=False):
+def run(folder, output, model=False, detail=False, adaptive=False):
     from av2_quality_replay import point
-    old_name, new_name = ('burst', 'detail') if detail else ('motion', 'burst')
+    old_name, new_name = (('detail', 'adaptive') if adaptive else
+                          ('burst', 'detail') if detail else ('motion', 'burst'))
     folder = folder.resolve(strict=True)
     ref = folder/'reference.i420'
-    info, logs, ivf = candidate(folder, model, detail)
+    info, logs, ivf = candidate(folder, model, detail, adaptive)
     n = info['frames']
     require(info['model'] == MODEL and info['decoder_sha256'] == file_hash(decoder()),
             'Need the same stock AVM decoder and VMAF model')
@@ -89,12 +92,17 @@ def run(folder, output, model=False, detail=False):
     with TemporaryDirectory(dir=output) as tmp:
         work = Path(tmp)
         (work/'reference.i420').symlink_to(ref.resolve(strict=True))
-        replay = point(work, current['scene'], n, (25,3,32), motion=True, burst=detail)
+        replay = point(work, current['scene'], n, (25,3,32), motion=True,
+                       burst=detail or adaptive, detail=adaptive)
         for field in ('reference_sha256','visible_sha256','frames','codec','color','scene',
                       'model','vmaf_version','decoder_sha256'):
             require(current[field] == replay[field], f'Unmatched input or scoring at {field}')
         sub = work/old_name
         previous, old = describe(replay, sub, sub/'stream.ivf')
+        if adaptive:
+            require(old[1:3] == samples[1:3] and
+                    current['decoded_visible_sha256'] == previous['decoded_visible_sha256'],
+                    'Adaptive coding changed the key schedule, visible reconstruction or scores')
         out.mkdir()
         for name in ('stream.ivf','scores.json'):
             (sub/name).replace(out/f'{old_name}-{name}')
@@ -107,12 +115,12 @@ def run(folder, output, model=False, detail=False):
                  windows=len(windows), **{f'{new_name}_lower': sum(a>b for a,b in windows),
                  f'{new_name}_same': sum(a==b for a,b in windows),
                  f'{new_name}_higher': sum(a<b for a,b in windows)})
-    if detail:
+    if detail or adaptive:
         delta['peak_packet_bytes_delta'] = current['peak_bytes'] - previous['peak_bytes']
     result = dict(input=folder.name, mode='model vs model' if model else f'cam8 FPGA vs {old_name} model',
                   fps=FPS, frames=n, replay_and_score_s=monotonic()-start)
-    result[f'{old_name}_profile'] = PROFILE_BURST if detail else PROFILE_MOTION
-    result[f'{new_name}_profile'] = PROFILE_DETAIL if detail else PROFILE_BURST
+    result[f'{old_name}_profile'] = PROFILES_BY_NAME[old_name]
+    result[f'{new_name}_profile'] = PROFILES_BY_NAME[new_name]
     result[old_name] = previous
     result[new_name] = current
     result[f'{new_name}_vs_{old_name}'] = delta
@@ -125,11 +133,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('folders', nargs='+', type=Path, help='Scored dual_capture.py directories')
     parser.add_argument('--model', action='store_true', help='Use motion_replay.py output directories')
-    parser.add_argument('--detail', action='store_true', help='Compare detail against burst (default compares burst against motion)')
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument('--detail', action='store_true', help='Compare detail against burst (default compares burst against motion)')
+    profile.add_argument('--adaptive', action='store_true', help='Compare adaptive against detail and verify identical pixels')
     parser.add_argument('--jobs', type=int, default=1, help='Parallel clips, one by default')
     parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1]/'build/burst-comparisons')
     args = parser.parse_args()
     with ProcessPoolExecutor(max_workers=args.jobs, mp_context=get_context('spawn')) as pool:
-        tasks = [pool.submit(run, p, args.output, args.model, args.detail) for p in args.folders]
+        tasks = [pool.submit(run, p, args.output, args.model, args.detail, args.adaptive) for p in args.folders]
         for task in tasks:
             task.result()

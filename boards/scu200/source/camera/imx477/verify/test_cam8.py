@@ -77,25 +77,34 @@ class Cam8Test(unittest.TestCase):
         self.assertEqual(cam8.PROFILE_MOTION, 0x80380450)
         self.assertEqual(cam8.PROFILE_BURST, 0x80380550)
         self.assertEqual(cam8.PROFILE_DETAIL, 0x80380650)
+        self.assertEqual(cam8.PROFILE_ADAPTIVE, 0x80380750)
         self.assertEqual(cam8.PROFILES_BY_NAME['detail'], cam8.PROFILE_DETAIL)
-        self.assertEqual(cam8.BURST_PROFILES, (cam8.PROFILE_BURST, cam8.PROFILE_DETAIL))
+        self.assertEqual(cam8.PROFILES_BY_NAME['adaptive'], cam8.PROFILE_ADAPTIVE)
+        self.assertEqual(cam8.DETAIL_PROFILES, (cam8.PROFILE_DETAIL, cam8.PROFILE_ADAPTIVE))
+        self.assertEqual(cam8.BURST_PROFILES, (cam8.PROFILE_BURST, *cam8.DETAIL_PROFILES))
         for motion in (True, False):
             for i in range(120):
                 header = _frame(i, motion=motion)
                 bits = ''.join(f'{v:08b}' for v in header)
                 start = 27 if i else 15
                 self.assertEqual(int(bits[start:start+8], 2), 128 if motion and i else 80)
+                self.assertEqual(bits[start-1], '1')
+                if motion:
+                    adaptive = _frame(i, motion=True, adaptive=True)
+                    self.assertEqual(''.join(f'{v:08b}' for v in adaptive),
+                                     bits[:start-1]+'0'+bits[start:])
                 native = packet(TILE2, i, ac=True, motion=motion)
                 self.assertTrue(native.endswith(header + TILE2))
                 self.assertEqual(native == packet(TILE2, i, ac=True), i == 0 or not motion)
-        for module, profile in product((cam8.np, None), (0x80380450, 0x80380550, 0x80380650)):
+        for module, profile in product((cam8.np, None), cam8.MOTION_PROFILES):
             with self.subTest(profile=profile), patch.object(cam8,'np',module):
                 parser = cam8.Parser()
                 for i, (a,b) in enumerate(((0,0), (1,1), (0,2), (1,0), (2,1))):
                     flags = int(a==0) | int(b==0)<<2
                     item = parser.parse(change(wire(i, flags), 60, 'I', profile), i)
                     self.assertEqual(item.profile, profile)
-                    self.assertEqual(item.av2.packet, packet(TILE2, b, ac=True, motion=True))
+                    self.assertEqual(item.av2.packet, packet(TILE2, b, ac=True, motion=True,
+                                                           adaptive=profile == 0x80380750))
                     self.assertEqual(item.av1.packet, av1_header(i,129,key=a==0)[12:]+TILE1)
 
     def test_profile_change_rejected_even_on_new_keys(self):
@@ -136,7 +145,7 @@ class Cam8Test(unittest.TestCase):
             (38,'H',56), (40,'I',0), (40,'I',128), (44,'I',0), (44,'I',385),
             (48,'I',3000001), (52,'I',42481), (56,'I',3110400),
             (60,'I',0x00380350), (60,'I',0x80380250), (60,'I',0x80380351), (60,'I',0x80380480),
-            (60,'I',0x80380580), (60,'I',0x80380680), (60,'I',0x80380750)
+            (60,'I',0x80380580), (60,'I',0x80380680), (60,'I',0x80380780), (60,'I',0x80380850)
         ):
             with self.subTest(offset=offset,value=value), self.assertRaises(cam8.PairingError):
                 cam8.Parser().parse(change(base,offset,fmt,value),0)

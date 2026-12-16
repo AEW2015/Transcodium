@@ -20,6 +20,7 @@ UNCONDITIONAL_ONES = 2
 STEP_THRESHOLD = 16 * 8 * 120
 SMALL_INTER_BYTES = 8192
 MERGE_CREDIT = 5
+MAX_FROZEN_LENGTH = (1 << 19) - 1
 MOTION_PRESSURE_BYTES = 17408
 MOTION_REFRESH_BYTES = 22528
 MATRIX = np.asarray(ac_inverse.KERNEL, np.int32)
@@ -91,7 +92,10 @@ def visible(luma, uv):
 
 class ACEncoder:
     def __init__(self, deadzone=2, *, ac_deadzone=3, limit=25, boost=32, motion=False,
-                 burst=False, detail=False):
+                 burst=False, detail=False, adaptive=False):
+        if adaptive and not detail:
+            raise ValueError("adaptive requires the detail profile")
+        self.adaptive = adaptive
         if detail and not burst:
             raise ValueError("detail requires the rolling burst profile")
         if burst and not motion:
@@ -188,17 +192,23 @@ class ACEncoder:
         levels = [tuple(row) for row in blocks.tolist()]
         tile = av2_range.encode(symbols(levels, idx == 0, qctx=int(self.motion and idx != 0),
                                         burst=self.burst))
-        self.control_cost = len(tile)
+        length = len(tile)
+        if self.adaptive:
+            # Keep the exact size for comparison with detail. av2_range's
+            # COUNT_ONLY port saturates before the controller adds skip credit.
+            self.frozen_bytes = length
+            length = min(length, MAX_FROZEN_LENGTH)
+        self.control_cost = length
         if self.burst:
-            # Only raw tile lengths enter the sliding history, across keys.
+            # Only uncompensated lengths enter the sliding history, across keys.
             # Credit the omitted syntax for stable, pressure and refresh tests.
-            self.recent.append(len(tile))
+            self.recent.append(length)
             if idx:
                 active_sb = blocks.reshape(17,4,30,4,-1).any(axis=(1,3,4))
                 self.control_cost += MERGE_CREDIT * int((~active_sb).sum())
         self.index += 1
         if not idx:
-            self.cost = len(tile)
+            self.cost = length
             self.previous_inter = 0
         else:
             self.stable &= changes <= 408 and 20*self.control_cost <= 11*self.cost
@@ -209,9 +219,14 @@ class ACEncoder:
             refresh = (self.detail and self.index >= 5 and self.pressure and expensive
                        and self.control_cost > self.previous_inter and self.cost < LIGHT_ANCHOR_BYTES
                        and recent_bytes < KEY_PRESSURE_BYTES)
-            self.previous_inter = self.control_cost
+            self.previous_inter = self.control_cost & MAX_FROZEN_LENGTH
             self.pressure = expensive
             if (refresh or self.control_cost >= (MOTION_REFRESH_BYTES if self.motion else 32768)
                     or self.index >= (120 if self.stable else 30)):
                 self.index = 0
-        return idx, tile, packet(tile,idx,ac=True,motion=self.motion), visible(image,uv)
+        # The packet carries the actual adaptive tile, never the frozen cost.
+        if self.adaptive:
+            tile = av2_range.encode(symbols(levels, idx == 0, qctx=int(idx != 0),
+                                            burst=True, adaptive=True))
+        native = packet(tile, idx, ac=True, motion=self.motion, adaptive=self.adaptive)
+        return idx, tile, native, visible(image,uv)
