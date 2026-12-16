@@ -13,11 +13,11 @@ from ac_encoder import ACEncoder
 from score_fpga_av1 import file_hash, find_vmaf
 
 
-def point(out, scene, count, setting, *, motion=False):
+def point(out, scene, count, setting, *, motion=False, burst=False):
     limit, deadzone, boost = setting
     params = dict(limit=limit, ac_deadzone=deadzone, boost=boost)
-    encoder = ACEncoder(**params, motion=motion)
-    folder = out / ('motion' if motion else f'l{limit}-d{deadzone}-b{boost}')
+    encoder = ACEncoder(**params, motion=motion, burst=burst)
+    folder = out / ('burst' if burst else 'motion' if motion else f'l{limit}-d{deadzone}-b{boost}')
     folder.mkdir()
     ref = out/'reference.i420'
     packets, hashes, keys, spill = [], [], [], []
@@ -45,6 +45,8 @@ def point(out, scene, count, setting, *, motion=False):
                   stock_matching_frames=count)
     if motion:
         result.update(motion=True, inter_qindex=128)
+    if burst:
+        result.update(burst=True)
     (folder/'quality.json').write_text(json.dumps(result, indent=2)+'\n')
     print('AC_AVM_PASS', scene, folder.name, count, result['mbps_at_30fps'],
           result['mean_vmaf'], flush=True)

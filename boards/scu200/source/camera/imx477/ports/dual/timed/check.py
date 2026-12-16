@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2]/'host'))
 from av2_benchmark import packets, require
 from av2_packet import packet
-from cam8 import Parser, RAW_BYTES, PROFILE, PROFILE_MOTION
+from cam8 import Parser, RAW_BYTES, PROFILE, PROFILE_MOTION, PROFILE_BURST
 
 
 def compare(args, work):
@@ -26,10 +26,11 @@ def compare(args, work):
     av1, av2 = selected(args.av1, 'AV01'), selected(args.av2, 'AV02')
     parser = Parser()
     motion = (args.stage/'motion.txt').exists()
+    burst = (args.stage/'burst.txt').exists()
     with args.source.open('rb') as src:
         for n, i in enumerate(indices):
             pic = parser.parse((work/f'{i}.cpr8').read_bytes(), 0)
-            require(parser.profile == (PROFILE_MOTION if motion else PROFILE), 'Wrong AV2 profile')
+            require(parser.profile == (PROFILE_BURST if burst else PROFILE_MOTION if motion else PROFILE), 'Wrong AV2 profile')
             src.seek(i*RAW_BYTES)
             require(pic.raw == src.read(RAW_BYTES), f'Raw mismatch at {i}')
             require((pic.sensor_id, pic.ticks) == (n+1, i*2333*12000*1875//8400),

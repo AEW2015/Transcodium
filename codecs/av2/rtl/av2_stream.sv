@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // J31 planar input. A successful output is one terminated AV2 tile. The
 // processor supplies uncompressed headers from the key flag and tile length.
-module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0) (
+module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0, BURST = 0) (
     input logic clk, reset, pixel_valid,
     output logic pixel_ready,
     input logic [1:0] pixel_plane,
@@ -25,7 +25,10 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
     wire [279:0] yac;
     wire levels_valid, levels_ready, changed;
     wire [32:0] levels;
-    logic pressure;
+    logic inter_pressure, light_pair;
+    wire thin_key, tight_inter, merged;
+    wire pressure = inter_pressure || tight_inter;
+    wire recover_detail = BURST && light_pair && !pressure && !byte_key;
     if (AC) begin : quality
         wire [15:0] ysum;
         wire [279:0] ac;
@@ -36,7 +39,8 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
         );
         av2_ac_predict #(.DEADZONE(DEADZONE), .MOTION(MOTION)) worker (
             .clk, .reset(flush), .key(byte_key), .block_valid, .block_ready, .means,
-            .ysum, .ac, .pressure, .levels_valid, .levels_ready, .levels, .yac, .changed
+            .ysum, .ac, .pressure, .thin_key, .recover_detail,
+            .levels_valid, .levels_ready, .levels, .yac, .changed
         );
     end else begin : coarse
         assign yac = 0;
@@ -54,9 +58,24 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
 
     wire tile_valid, tile_last, tile_error, tile_ready;
     wire [7:0] tile_data;
-    av2_syntax #(.AC(AC), .MOTION(MOTION)) syntax (
-        .clk, .reset(flush), .key(byte_key), .levels_valid, .levels_ready, .levels,
-        .yac, .tile_valid, .tile_ready, .tile_data, .tile_last, .tile_error
+    wire syn_valid, syn_ready, merge_sb;
+    wire [32:0] syn_levels;
+    wire [279:0] syn_ac;
+    if (BURST) begin : grouped
+        av2_superblock queue (
+            .clk, .reset(flush), .key(byte_key),
+            .in_valid(levels_valid), .in_ready(levels_ready), .in_data({yac,levels}),
+            .out_valid(syn_valid), .out_ready(syn_ready), .out_data({syn_ac,syn_levels}),
+            .merge_sb
+        );
+    end else begin : direct
+        assign {syn_ac,syn_levels,syn_valid,levels_ready,merge_sb} =
+               {yac,levels,levels_valid,syn_ready,1'b0};
+    end
+    av2_syntax #(.AC(AC), .MOTION(MOTION), .BURST(BURST)) syntax (
+        .clk, .reset(flush), .key(byte_key), .levels_valid(syn_valid),
+        .levels_ready(syn_ready), .levels(syn_levels), .yac(syn_ac), .merge_sb, .merged,
+        .tile_valid, .tile_ready, .tile_data, .tile_last, .tile_error
     );
 
     // A pending transfer survives a late fault. Only retire the final byte
@@ -89,20 +108,40 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0
         end
     end
 
-    // Use only a completed inter tile to choose the next residual thresholds.
-    // Clear rate history at random access and on any aborted picture.
+    // The budget sees actual bytes. Estimate the former syntax cost for
+    // refresh and activity only, so skip savings don't defer a needed key.
+    wire [18:0] size_actual = bytes + 1'b1;
+    logic [11:0] saved;
+    if (BURST) begin : rolling
+        av2_budget budget (
+            .clk, .reset(reset || (terminal && byte_abort)), .commit(terminal),
+            .length(size_actual), .thin_key, .tight_inter
+        );
+        always_ff @(posedge clk) begin
+            if (flush) saved <= 0;
+            else if (merged) saved <= saved + 12'd5;
+        end
+    end else begin : no_budget
+        assign saved = 0;
+        assign thin_key = 0;
+        assign tight_inter = 0;
+    end
     localparam logic [23:0] REFRESH_BYTES = MOTION ? 22528 : 32768;
     logic [23:0] key_cost;
     logic [8:0] moving;
     logic [6:0] age;
     logic stable;
-    wire [23:0] size = 24'(bytes) + 1;
+    wire [23:0] size = 24'(size_actual) + 24'(saved);
     wire quiet = stable && moving <= 408 && ((size << 4) + (size << 2) <= key_cost);
     always_ff @(posedge clk) begin
         if (reset || terminal) begin
             bytes <= 0;
             moving <= 0;
-            pressure <= MOTION && !reset && !byte_abort && !byte_key && size >= 17408;
+            // A small anchor followed by a small first inter leaves room for
+            // one higher-detail update. Never relax a pressured picture.
+            light_pair <= BURST && !reset && !byte_abort && !byte_key && age == 0 &&
+                          key_cost < 24'd540672 && size_actual < 8192;
+            inter_pressure <= MOTION && !reset && !byte_abort && !byte_key && size >= 17408;
             if (reset || byte_abort) begin
                 byte_key <= 1;
                 age <= 0;

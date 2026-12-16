@@ -1,4 +1,6 @@
 """Offline oracle for the AC profile. The active camera uses RTL only."""
+from collections import deque
+
 import numpy as np
 
 import ac_inverse
@@ -8,6 +10,15 @@ from encoder import FRAME, positions, packet
 
 N = 36
 SPILL = 32768
+RECENT_TILES = 29
+KEY_PRESSURE_BYTES = 614400
+REDUCED_KEY_LIMIT = 12
+INTER_PRESSURE_BYTES = 704512
+SMALL_KEY_BYTES = 49152
+SMALL_INTER_BYTES = 8192
+MERGE_CREDIT = 5
+MOTION_PRESSURE_BYTES = 17408
+MOTION_REFRESH_BYTES = 22528
 MATRIX = np.asarray(ac_inverse.KERNEL, np.int32)
 V, U = zip(*ac_inverse.SCAN[1:N])
 ORDER = tuple(y*120+x for x,y,_ in positions())
@@ -76,9 +87,14 @@ def visible(luma, uv):
 
 
 class ACEncoder:
-    def __init__(self, deadzone=2, *, ac_deadzone=3, limit=25, boost=32, motion=False):
+    def __init__(self, deadzone=2, *, ac_deadzone=3, limit=25, boost=32, motion=False,
+                 burst=False):
+        if burst and not motion:
+            raise ValueError("burst requires the Q128 motion profile")
         self.index = 0
         self.motion = motion
+        self.burst = burst
+        self.recent = deque(maxlen=RECENT_TILES)
         self.deadzone = deadzone
         self.ac_deadzone = ac_deadzone
         self.limit = limit
@@ -88,12 +104,14 @@ class ACEncoder:
         from encoder import symbols
         means, ysum, ac = transform(raw)
         idx = self.index
+        recent_bytes = sum(self.recent)
         if self.boost:
             ac = (ac+signed_round(ac,self.boost)).clip(-127,127)
         if idx == 0:
             # A 2-bit map stores 0, +1, -1 or an exception in scan order.
             # Every larger retained value consumes one byte of the spill RAM.
-            ac[(np.abs(ac) == 1) & (np.arange(N-1) >= self.limit)] = 0
+            limit = min(REDUCED_KEY_LIMIT, self.limit) if recent_bytes >= KEY_PRESSURE_BYTES else self.limit
+            ac[(np.abs(ac) == 1) & (np.arange(N-1) >= limit)] = 0
             order = np.asarray(ORDER)
             stream = ac[order]
             large = np.abs(stream)>1
@@ -119,10 +137,17 @@ class ACEncoder:
             scale = 4 if self.motion else 1
             if self.motion:
                 # Q128 has exactly four times the dequantization step of Q80.
-                active = np.abs(delta[:,0]) >= (6 if self.pressure else 3)
-                threshold = np.where(active[:,None], 2, 3)
-                uv_limit = 6 if self.pressure else 3
-                delta[np.abs(delta) <= [self.deadzone,uv_limit,uv_limit]] = 0
+                pressure = self.pressure or recent_bytes >= INTER_PRESSURE_BYTES
+                active = np.abs(delta[:,0]) >= (6 if pressure else 3)
+                # On the second inter following two small tiles, preserve
+                # fine DC differences and the first two AC scan positions.
+                protected = (self.burst and idx == 2 and self.recent[-1] < SMALL_INTER_BYTES
+                             and not pressure and self.cost < SMALL_KEY_BYTES)
+                threshold = (np.where(np.arange(N-1) < 2, 1, 2) if protected else
+                             np.where(active[:,None], 2, 3))
+                y_limit = 1 if protected else self.deadzone
+                uv_limit = 6 if pressure else 3
+                delta[np.abs(delta) <= [y_limit,uv_limit,uv_limit]] = 0
                 diff = ac - prev
                 ac = signed_round(diff, 4)
                 ac[np.abs(diff) <= threshold] = 0
@@ -139,13 +164,23 @@ class ACEncoder:
                 image[nz] = (anchor[nz]+reconstruct(ydc[nz]*scale,ac[nz]*scale)).clip(0,255)
         blocks = np.column_stack((ydc,uvdc,ac))
         levels = [tuple(row) for row in blocks.tolist()]
-        tile = av2_range.encode(symbols(levels,idx==0,qctx=int(self.motion and idx!=0)))
+        tile = av2_range.encode(symbols(levels, idx == 0, qctx=int(self.motion and idx != 0),
+                                        burst=self.burst))
+        self.control_cost = len(tile)
+        if self.burst:
+            # Only raw tile lengths enter the sliding history, across keys.
+            # Credit the omitted syntax for stable, pressure and refresh tests.
+            self.recent.append(len(tile))
+            if idx:
+                active_sb = blocks.reshape(17,4,30,4,-1).any(axis=(1,3,4))
+                self.control_cost += MERGE_CREDIT * int((~active_sb).sum())
         self.index += 1
         if not idx:
             self.cost = len(tile)
         else:
-            self.stable &= changes <= 408 and 20*len(tile) <= 11*self.cost
-            self.pressure = self.motion and len(tile) >= 17408
-            if len(tile)>=(22528 if self.motion else 32768) or self.index >= (120 if self.stable else 30):
+            self.stable &= changes <= 408 and 20*self.control_cost <= 11*self.cost
+            self.pressure = self.motion and self.control_cost >= MOTION_PRESSURE_BYTES
+            if (self.control_cost >= (MOTION_REFRESH_BYTES if self.motion else 32768)
+                    or self.index >= (120 if self.stable else 30)):
                 self.index = 0
         return idx, tile, packet(tile,idx,ac=True,motion=self.motion), visible(image,uv)

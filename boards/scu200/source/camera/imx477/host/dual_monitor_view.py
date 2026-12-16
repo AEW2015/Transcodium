@@ -14,7 +14,7 @@ def _picture(output, decoded):
 
 
 def _trace(canvas, history, keys, k, x, top, color):
-    y, w, h = 101, 202, 37
+    y, w, h = 101, 192, 37
     _text(canvas, f'0 - {top:g} Mb/s', x, y-47, .44, _MUTED)
     _text(canvas, '5 s', x+w-25, y-47, .44, _MUTED)
     for row in (y-h, y-h//2, y):
@@ -33,7 +33,7 @@ def _trace(canvas, history, keys, k, x, top, color):
 
 
 def panel(left, right, *, sensor_id, fps, mbps, vmaf, lag, history, keys, packet_bytes, sampled=False,
-          score_error=None, status='LIVE'):
+          peak_30_mbps=(None, None), score_error=None, status='LIVE'):
     """JPEG, with both decodes shown uncropped at the same spatial scale."""
     canvas = np.empty((480, 1280, 3), np.uint8)
     _picture(canvas[120:, :640], left)
@@ -72,11 +72,14 @@ def panel(left, right, *, sensor_id, fps, mbps, vmaf, lag, history, keys, packet
         kind = 'KEY' if keys[-1][k] else 'INT'
         tint = (85, 189, 245) if keys[-1][k] else _MUTED
         _text(bar, f'{kind} {packet_bytes[k]/1000:.1f} kB', x+33, 100, .40, tint)
-        _text(bar, 'BITRATE   Mb/s', x+134, 61, .46, _MUTED)
-        _text(bar, 'VMAF', x+283, 61, .46, _MUTED)
-        _text(bar, '--' if mbps[k] is None else f'{mbps[k]:.3f}', x+134, 97, .86, _INK, 2)
-        _text(bar, '--' if vmaf[k] is None else f'{vmaf[k]:.2f}', x+283, 97, .86, _INK, 2)
-        _trace(bar, history, keys, k, x+414, top, color)
+        for offset, title, value in ((121, 'BITRATE Mb/s', mbps[k]),
+                                     (224, '30F PEAK Mb/s', peak_30_mbps[k])):
+            _text(bar, title, x+offset, 61, .46, _MUTED)
+            number = '--' if value is None else format(value, '.3f' if value < 100 else '.2f')
+            _text(bar, number, x+offset, 97, .86, _INK, 2)
+        _text(bar, 'VMAF', x+327, 61, .46, _MUTED)
+        _text(bar, '--' if vmaf[k] is None else f'{vmaf[k]:.2f}', x+327, 97, .86, _INK, 2)
+        _trace(bar, history, keys, k, x+424, top, color)
     ok, jpg = cv2.imencode('.jpg', canvas, [cv2.IMWRITE_JPEG_QUALITY, 85])
     if not ok:
         raise RuntimeError('Dual preview JPEG encoding failed')

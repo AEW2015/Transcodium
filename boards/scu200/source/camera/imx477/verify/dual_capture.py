@@ -12,7 +12,7 @@ from av2_benchmark import (COLOR, FILE, FRAME, RAW_BYTES, TICKS, compare, file_h
                            require, timing)
 from av_bitrate import statistics
 from av2_packet import packet as av2_packet
-from cam8 import PROFILE_MOTION, PROFILES, Parser, camera
+from cam8 import MOTION_PROFILES, PROFILES, PROFILES_BY_NAME, Parser, camera, recorded_profile
 
 CODECS = ('AV01', 'AV02')
 
@@ -65,6 +65,7 @@ def save(out, scene, count, source, origin, image=None, *, buffer=False):
                     tile_bytes=packet.tile_bytes, packet_bytes=len(packet.packet),
                     raw_sha256=raw_hash, packet_sha256=sha256(packet.packet).hexdigest(),
                     dma_to_packet_ns=(pic.packet_ns-pic.completed_ns if image else None)))
+            rows['AV02'][-1]['profile'] = pic.profile
     require(all(len(r) == count for r in rows.values()), 'Incomplete cam8 run')
     data = dict(format='CPR8', profile=profile, clock_hz=TICKS, color=COLOR,
                 source=origin, scene=scene, count=count, rows=rows,
@@ -83,10 +84,13 @@ def check_ivf(file, codec, reference, offset, count):
     return dict(ivf_sha256=file_hash(reference), offset=offset, packets=count)
 
 
-def score(out, expected, offset=0):
+def score(out, expected, offset=0, *, expected_profile=None):
     data = json.loads((out/'capture.json').read_text())
     require((data['format'], data['clock_hz'], data['color']) ==
-            ('CPR8', TICKS, COLOR) and data['profile'] in PROFILES, 'Unexpected CPR8 format')
+            ('CPR8', TICKS, COLOR), 'Unexpected CPR8 format')
+    profile = recorded_profile(data)
+    require(expected_profile is None or expected_profile == profile,
+            f'Unexpected CPR8 profile {profile:#010x}')
     count = data['count']
     summary = {k: v for k,v in data.items() if k != 'rows'}
     rows = data['rows']
@@ -94,7 +98,7 @@ def score(out, expected, offset=0):
         require(all(a[k] == b[k] for k in ('sensor_id','ticks','raw_sha256')), 'Unpaired capture')
     # An edited profile cannot silently relabel a Q80 recording as Q128.
     # Recreate the native headers using the actual key schedule before scoring.
-    motion = data['profile'] == PROFILE_MOTION
+    motion = profile in MOTION_PROFILES
     index = None
     for i, (row, native) in enumerate(zip(rows['AV02'], packets(out/'AV02.ivf', 'AV02', count),
                                           strict=True)):
@@ -146,6 +150,7 @@ def main():
     mode.add_argument('--rescore', action='store_true')
     parser.add_argument('--frames', type=int, default=500, help='Number of live pictures')
     parser.add_argument('--device')
+    parser.add_argument('--profile', choices=PROFILES_BY_NAME, help='Check the observed CPR8 profile')
     parser.add_argument('--buffer', action='store_true',
                         help='Buffer the finite test in host RAM before writing, about 3.3 MB per frame')
     parser.add_argument('--av1', type=Path, help='Byte-check against AV01 IVF')
@@ -160,7 +165,8 @@ def main():
         require(args.frames >= 3, 'Need at least three camera pictures')
         save(args.output, args.scene, args.frames, camera(args.frames, device=args.device),
              'J31 cam8 FPGA', args.camera, buffer=args.buffer)
-    result = score(args.output, (args.av1, args.av2), args.offset)
+    result = score(args.output, (args.av1, args.av2), args.offset,
+                   expected_profile=PROFILES_BY_NAME.get(args.profile))
     if args.camera:
         print(result['AV02']['timing'])
 

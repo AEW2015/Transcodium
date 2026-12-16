@@ -66,7 +66,16 @@ def high_range(value):
         yield int(bit), None
 
 
-def symbols(levels, key, qctx=0):
+def inter_mode(x, y, skip, ctx):
+    """The same zero-vector mode applies to a skipped 64x64 or a 16x16."""
+    yield 1, (1522,)
+    yield skip, ((25865, 14316, 4598)[ctx],)
+    m = (x > 0) + (y > 0)
+    yield 0, ((10043, 11100), (21561, 21758), (25411, 25714))[m]
+    yield 0, ((15721, 21115, 19567)[m],)
+
+
+def symbols(levels, key, qctx=0, *, burst=False):
     """Partition, prediction and residual syntax with frozen coefficient CDFs."""
     if qctx not in (0, 1) or (key and qctx):
         raise ValueError("expected context 0 or inter-only context 1")
@@ -77,14 +86,35 @@ def symbols(levels, key, qctx=0):
     eob, base = (EOB_Q1, BASE_Q1) if qctx else (EOB, BASE)
     br = (11992, 17977, 23847) if qctx else (7943, 14193, 20775)
     zero = (0, 0, 0)
+    merged = [False] * 510
     left = [zero] * 4
     above = [zero] * 120
     for x, y, i in positions():
+        sb = (y//4)*30 + x//4
+        if burst and not key and i == 0:
+            merged[sb] = not any(any(levels[(y+j)*120+x+k]) for j in range(4) for k in range(4))
+        if merged[sb] and i:
+            continue
+        # A 64x64 neighbor does not set the smaller-partition context flag.
+        edges = int(x > 0 and (x%4 != 0 or not merged[sb-1]))
+        edges += 2*int(y > 0 and (y%4 != 0 or not merged[sb-30]))
+        if merged[sb]:
+            # §5.20.5 probes bottom-left and top-right first, then the
+            # available edge at top-left when only one neighbor exists.
+            ctx = int(y > 0 and not any(above[x+3])) + int(x > 0 and not any(left[3]))
+            if not x and y:
+                ctx += int(not any(above[x]))
+            if not y and x:
+                ctx += int(not any(left[0]))
+            above[x:x+4] = [zero]*4
+            left = [zero]*4
+            yield 0, (SPLIT[0][edges][0],)
+            yield from inter_mode(x, y, 1, ctx)
+            continue
         a = above[x] if y else zero
         b = left[y % 4] if x else zero
         block = levels[y * 120 + x]
         above[x] = left[y % 4] = block
-        edges = (x > 0) + 2 * (y > 0)
         for depth, table in enumerate(SPLIT):
             if i % (16 >> depth) == 0:
                 split, vertical = table[edges]
@@ -96,15 +126,11 @@ def symbols(levels, key, qctx=0):
             yield 0, (15175, 20075, 21728, 24098, 26405, 27655, 28860)
             yield 0, (9363, 20957, 22865, 24753, 26411, 27983, 30428)
         else:
-            yield 1, (1522,)
             # At an edge AV2 takes both probes on the same adjacent block.
             ctx = int(not any(a)) + int(not any(b)) if x and y else (
                 2 * int(not any(a if y else b)) if x or y else 0)
             skip = int(not any(block))
-            yield skip, ((25865, 14316, 4598)[ctx],)
-            m = (x > 0) + (y > 0)
-            yield 0, ((10043, 11100), (21561, 21758), (25411, 25714))[m]
-            yield 0, ((15721, 21115, 19567)[m],)
+            yield from inter_mode(x, y, skip, ctx)
             if skip:
                 continue
         # AC profile appends the Y scan after the existing three DC slots.

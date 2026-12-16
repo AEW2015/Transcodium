@@ -10,7 +10,7 @@ module av2_ac_predict #(
     parameter bit DETAIL = 1,
     parameter bit MOTION = 0
 ) (
-    input logic clk, reset, key, block_valid, pressure,
+    input logic clk, reset, key, block_valid, pressure, thin_key, recover_detail,
     output logic block_ready,
     input logic [23:0] means,
     input logic [15:0] ysum,
@@ -57,7 +57,7 @@ module av2_ac_predict #(
     wire [7:0] boost = DETAIL ? (magnitude + 8'd16) >> 5 : 8'd0;
     wire [7:0] enhanced = magnitude + boost;
     wire [7:0] capped = enhanced > 127 ? 8'd127 : enhanced;
-    wire [7:0] chosen = (key && capped == 1 && int'(pos) > KEEP_ONES) ? 0 :
+    wire [7:0] chosen = (key && capped == 1 && (thin_key ? pos > 12 : int'(pos) > KEEP_ONES)) ? 0 :
                         samples[7] ? -capped : capped;
     wire use_extra = capped > 1 && !pointer[15];
     wire [1:0] new_tag = chosen == 0 ? 0 : use_extra ? 3 : chosen[7] ? 2 : 1;
@@ -71,7 +71,10 @@ module av2_ac_predict #(
     // after rounding. Its magnitude cannot exceed 254.
     wire [8:0] abs_ac = ac_delta[8] ? -ac_delta : ac_delta;
     wire [7:0] coarse = 8'((abs_ac + 9'd2) >> 2);
-    wire [7:0] inter_ac = abs_ac <= (detail_active ? 2 : 3) ? 0 :
+    // FETCH emits the preceding sample (pos=2,3 for scan positions 1,2).
+    // FINAL_AC always holds the last, high-frequency coefficient.
+    wire [8:0] ac_cutoff = recover_detail ? (pos <= 3 ? 1 : 2) : (detail_active ? 2 : 3);
+    wire [7:0] inter_ac = abs_ac <= ac_cutoff ? 0 :
                           ac_delta[8] ? -coarse : coarse;
     wire [7:0] coded = key ? sampled : MOTION ? inter_ac :
         ac_delta > 127 ? 8'd127 : ac_delta < -127 ? 8'h81 :
@@ -114,7 +117,8 @@ module av2_ac_predict #(
         logic negative;
         wire [15:0] absolute = difference[16] ? -difference[15:0] : difference[15:0];
         wire [15:0] limit = MOTION && c != 0 ?
-            (pressure ? 16'(6<<SHIFT) : 16'(3<<SHIFT)) : 16'(DEADZONE<<SHIFT);
+            (pressure ? 16'(6<<SHIFT) : 16'(3<<SHIFT)) :
+            (c == 0 && recover_detail) ? 16'd256 : 16'(DEADZONE<<SHIFT);
         wire [15:0] scaled = MOTION && !key ? absolute >> 2 : absolute;
         wire [32:0] product = rounded * 17'd85599;
         wire [10:0] quantized = {1'b0,product[32:23]};

@@ -10,7 +10,9 @@ def main():
     parser.add_argument('reference', type=Path, help='1920x1088 padded planar I420')
     parser.add_argument('output', type=Path, help='New work directory')
     parser.add_argument('--scene', required=True)
-    parser.add_argument('--legacy', action='store_true', help='Encode the earlier Q80 profile')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--legacy', action='store_true', help='Encode the earlier Q80 profile')
+    mode.add_argument('--burst', action='store_true', help='Merge skipped 64x64 blocks and use rolling tile costs')
     args = parser.parse_args()
     source = args.reference.resolve(strict=True)
     count, extra = divmod(source.stat().st_size, RAW_BYTES)
@@ -18,7 +20,7 @@ def main():
         parser.error('Incomplete I420 input')
     args.output.mkdir(parents=True)
     (args.output/'reference.i420').symlink_to(source)
-    point(args.output, args.scene, count, (25, 3, 32), motion=not args.legacy)
+    point(args.output, args.scene, count, (25, 3, 32), motion=not args.legacy, burst=args.burst)
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ from nbclient import NotebookClient
 
 CAMERA = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CAMERA/'host'))
-from cam8 import PROFILE, PROFILE_MOTION, PROFILES
+from cam8 import PROFILES, PROFILES_BY_NAME
 
 
 def execute(folder, frames, *, profile=None):
@@ -38,6 +38,11 @@ def execute(folder, frames, *, profile=None):
     (folder/'stats.json').write_text(json.dumps(stats, indent=2)+'\n')
     if stats['profile'] not in PROFILES or (profile is not None and stats['profile'] != profile):
         raise ValueError(f"Unexpected cam8 profile {stats['profile']:#010x}")
+    for codec in ('av1', 'av2'):
+        row = stats[codec]
+        peak = row['peak_30_mbps']
+        if peak is None or not 0 < 8*row['peak_packet_bytes']/1e6 <= peak <= 8*row['native_bytes']/1e6:
+            raise ValueError(f'Invalid {codec} peak rate or packet size')
     if (stats['frames'] != frames or stats['score_error'] or stats['missing_ids'] or
             stats['scored_frames']+stats['score_skipped'] != frames or not stats['scored_live'] or
             stats['previews']+stats['preview_skipped'] != frames):
@@ -49,7 +54,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path, help='New local folder for camera output')
     parser.add_argument('--frames', type=int, default=300)
-    profiles = {'legacy': PROFILE, 'motion': PROFILE_MOTION}
-    parser.add_argument('--profile', choices=profiles, help='Check the observed CPR8 profile')
+    parser.add_argument('--profile', choices=PROFILES_BY_NAME, help='Check the observed CPR8 profile')
     args = parser.parse_args()
-    execute(args.folder, args.frames, profile=profiles.get(args.profile))
+    execute(args.folder, args.frames, profile=PROFILES_BY_NAME.get(args.profile))

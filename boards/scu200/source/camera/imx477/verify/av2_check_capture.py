@@ -13,6 +13,7 @@ sys.path.insert(0, str(CAMERA.parents[4]/'codecs/av2/model'))
 from av2_benchmark import COLOR, capture_layout, decoder, file_hash, packets, require, timing
 from av2_packet import QINDEX
 from cam7 import RAW_BYTES, TICKS, TILE_AC, TILE_DC, VISIBLE_BYTES
+from cam8 import MOTION_PROFILES, PROFILE_BURST, recorded_profile
 from encoder import Encoder
 
 
@@ -36,9 +37,9 @@ def verify(folder):
     manifest = json.loads((folder/'capture.json').read_text())
     require(manifest['clock_hz'] == TICKS and manifest['color'] == COLOR, 'Unexpected clock or color')
     dual = manifest['format'] == 'CPR8'
+    profile = recorded_profile(manifest) if dual else None
     if dual:
-        from cam8 import PROFILE, PROFILE_MOTION
-        require(manifest['profile'] in (PROFILE, PROFILE_MOTION) and manifest['source'] == 'J31 cam8 FPGA',
+        require(manifest['source'] == 'J31 cam8 FPGA',
                 'Expected the physical dual-encoder profile')
         ivf = folder/'AV02.ivf'
         rows = manifest['rows']['AV02']
@@ -53,7 +54,7 @@ def verify(folder):
     avm = decoder()
     if layout == TILE_AC:
         from ac_encoder import ACEncoder
-        model = ACEncoder(motion=dual and manifest['profile'] == PROFILE_MOTION)
+        model = ACEncoder(motion=profile in MOTION_PROFILES, burst=profile == PROFILE_BURST)
     else:
         model = Encoder(deadzone=2)
     keys = []
@@ -88,6 +89,8 @@ def verify(folder):
                   supplied_image_sha256=manifest['supplied_image_sha256'])
     if dual:
         data = json.loads((folder/'results.json').read_text())
+        require(data['profile'] == profile, 'Quality pass differs in CPR8 profile')
+        result['profile'] = profile
         scores = data['AV02']
         for key in ('frames', 'key_indices', 'native_bytes', 'reference_sha256', 'ivf_sha256',
                     'decoded_visible_sha256', 'decoder_sha256'):

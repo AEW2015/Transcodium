@@ -3,6 +3,7 @@ import argparse
 from collections import deque
 from contextlib import ExitStack
 from hashlib import sha256
+from itertools import accumulate
 import json
 from pathlib import Path
 from statistics import fmean
@@ -13,6 +14,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'host'))
 from av2_benchmark import MODEL, adaptive_replay, compare, file_hash, packets, require
 from cam7 import RAW_BYTES, TICKS, VISIBLE_BYTES
+from cam8 import recorded_profile
 from dual_monitor import run
 from dual_monitor_view import panel
 
@@ -22,9 +24,12 @@ CODECS = ('AV01', 'AV02')
 
 def _inputs(folder):
     capture = json.loads((folder/'capture.json').read_text())
+    profile = None
     if capture['format'] == 'CPR8':
+        profile = recorded_profile(capture)
         summary = json.loads((folder/'results.json').read_text())
-        require(all(summary[k] == capture[k] for k in
+        require(summary.get('profile') == capture.get('profile') and
+                all(summary[k] == capture[k] for k in
                     ('format', 'source', 'scene', 'count', 'supplied_image_sha256')),
                 'Mismatched cam8 manifest and score report')
         rows = [capture['rows'][codec] for codec in CODECS]
@@ -69,11 +74,11 @@ def _inputs(folder):
             values.append(score)
         require(abs(fmean(values)-result['mean_vmaf']) < 1e-5, f'Changed {codec} score report')
         scores.append(values)
-    return origin, rows, entries, scores
+    return origin, rows, entries, scores, profile
 
 
 def verify(folder, *, batch=6, example=None, frames=None):
-    origin, metadata, entries, scores = _inputs(folder)
+    origin, metadata, entries, scores, profile = _inputs(folder)
     rows = metadata[1]
     n = len(rows) if frames is None else frames
     require(1 < n <= len(rows), 'Choose at least two available frames')
@@ -104,7 +109,7 @@ def verify(folder, *, batch=6, example=None, frames=None):
                 now = monotonic_ns()
                 info = dict(sensor_id=row['sensor_id'], ticks=row['ticks'], completed_ns=now, packet_ns=now)
                 x, y = [SimpleNamespace(**info, key=i in key, packet=p) for key, p in zip(keys, native)]
-                yield SimpleNamespace(**info, av1=x, av2=y, raw=data)
+                yield SimpleNamespace(**info, av1=x, av2=y, raw=data, profile=profile)
 
     def check(sid, x, y):
         nonlocal count, compared
@@ -136,6 +141,7 @@ def verify(folder, *, batch=6, example=None, frames=None):
                 require(abs(rate-expected) < 1e-8, f'Bad {CODECS[k]} bitrate at {i}')
             require(values['history'][-1] == values['mbps'], 'History is offset')
         require(values['packet_bytes'] == tuple(seq[i] for seq in sizes), 'Wrong packet size label')
+        require(values['peak_30_mbps'] == tuple(seq[i] for seq in peaks), 'Wrong session rate peak')
         expected_keys = tuple(tuple(j in key for key in keys) for j in range(max(0,i-149), i+1))
         require(values['keys'] == expected_keys, 'Key marks are offset from the video')
         rendered += 1
@@ -150,12 +156,21 @@ def verify(folder, *, batch=6, example=None, frames=None):
     sizes = [[r['packet_bytes'] for r in records] if records is not None else
              [len(p) for p in packets(entry[1], codec, len(rows))]
              for codec, records, entry in zip(CODECS, metadata, entries)]
+    peaks = []
+    for seq in sizes:
+        prefix = list(accumulate(seq[:n], initial=0))
+        windows = (8*(a-b)/1e6 for a,b in zip(prefix[30:], prefix))
+        peaks.append([None]*min(n,29) + list(accumulate(windows, max)))
     with ExitStack() as stack:
         stock = [stack.enter_context(item[2].open('rb')) for item in entries]
         stats = run(source(), render, batch=batch, on_score=check)
-    require(count == stats['scored_frames'] and count+stats['score_skipped'] == n and
+    require(stats['profile'] == profile and count == stats['scored_frames'] and
+            count+stats['score_skipped'] == n and
             stats['frames'] == n and rendered == stats['previews']+1 and not stats['score_error'],
             'Incomplete comparison')
+    for codec, seq, peak in zip(('av1','av2'), sizes, peaks):
+        require(stats[codec]['peak_30_mbps'] == peak[-1]
+                and stats[codec]['peak_packet_bytes'] == max(seq[:n]), f'Bad final {codec} peaks')
     stats.update(stock_panel_pairs_checked=rendered, score_pairs_checked=compared)
     print('DUAL_REPLAY_PASS', origin, json.dumps(stats, indent=2))
 

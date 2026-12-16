@@ -32,6 +32,13 @@ def inputs(stage):
         raise ValueError('Unexpected motion profile')
     encoder = ("av2_stream #(.AC(1'b1),.MOTION(1'b1)) encoder (" if motion else "av2_stream #(.AC(1'b1)) encoder (")
     profile = "32'h80380450" if motion else "32'h80380350"
+    if (stage/'burst.txt').exists():
+        if not motion or (stage/'burst.txt').read_text().strip() != 'profile=80380550':
+            raise ValueError('Unexpected burst profile')
+        if not {'av2_budget.sv', 'av2_superblock.sv'} <= {p.name for p in files}:
+            raise ValueError('Missing burst RTL')
+        encoder = "av2_stream #(.AC(1'b1),.MOTION(1'b1),.BURST(1'b1)) encoder ("
+        profile = "32'h80380550"
     if encoder not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
         raise ValueError('Unexpected standalone encoder')
     if target == 'scu200':

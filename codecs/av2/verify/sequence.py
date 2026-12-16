@@ -47,12 +47,14 @@ def check(args):
     src = args.source or work/'three.i420'
     if not args.source:
         src.write_bytes(b''.join(vectors(args.stress)))
+    if args.burst:
+        args.motion = True
     if args.motion:
         args.ac = True
     if args.ac:
         from ac_encoder import ACEncoder
         from functools import partial
-        factory = partial(ACEncoder, motion=args.motion)
+        factory = partial(ACEncoder, motion=args.motion, burst=args.burst)
     else:
         factory = Encoder
     model = factory(args.deadzone)
@@ -123,6 +125,7 @@ if __name__ == '__main__':
     p.add_argument('--avmdec',type=Path,default=ROOT/'tools/build/bin/avmdec')
     p.add_argument('--source',type=Path)
     p.add_argument('--ac',action='store_true')
+    p.add_argument('--burst',action='store_true',help='64x64 skip and rolling rate control')
     p.add_argument('--motion',action='store_true',help='AC key at Q80 and inter at Q128')
     p.add_argument('--stress',action='store_true')
     p.add_argument('--frames',type=int)

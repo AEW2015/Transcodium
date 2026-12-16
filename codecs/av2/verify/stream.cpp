@@ -70,11 +70,17 @@ std::vector<Word> planar(const Picture &src) {
 int run(int argc, char **argv) {
     if (argc < 3) throw std::runtime_error("expected INPUT.i420 NEW_OUTDIR");
     bool burst = false, stalls = false, force_overflow = false;
+#ifdef AV2_CAMERA
+    bool skip_idle = false;
+#endif
     int fault = -1, reset = -1, overflow = -1;
     for (int i = 3; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--burst") burst = true;
         else if (a == "--timed") continue;
+#ifdef AV2_CAMERA
+        else if (a == "--skip-idle") skip_idle = true;
+#endif
         else if (a == "--stalls") stalls = true;
         else if ((a == "--fault" || a == "--reset" || a == "--overflow" || a == "--expect-overflow") && i+1 < argc) {
             if (a == "--overflow" || a == "--expect-overflow") {
@@ -236,7 +242,14 @@ int run(int argc, char **argv) {
             }
             check(!(d.source_valid && d.source_ready) || last == t, "early source retirement");
             tick();
-#ifndef AV2_CAMERA
+#ifdef AV2_CAMERA
+            // Optional acceleration only after retirement and a quiet guard.
+            // Maintain true line timestamps at the next SOF. Fault cases and
+            // the default timing test still run through the entire blanking.
+            if (skip_idle && fault < 0 && reset < 0 && overflow < 0 &&
+                last >= 0 && t >= last+64 && y >= VISIBLE && !d.fifo_count &&
+                !d.byte_valid && !d.pixel_valid && !d.source_valid) break;
+#else
             if (last >= 0) break;
 #endif
         }

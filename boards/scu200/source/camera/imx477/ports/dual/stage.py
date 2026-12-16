@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 
 
-def stage(out, *, motion=False):
+def stage(out, *, motion=False, burst=False):
     av2 = run_path(str(HERE.parent / 'av2/stage.py'))
-    av2['stage']('scu200', out, motion=motion)
+    av2['stage']('scu200', out, motion=motion, burst=burst)
     with TemporaryDirectory(dir=out) as scratch:
         core = Path(scratch) / 'av1'
         run_path(str(HERE.parent / 'su45/stage.py'))['stage'](core)
@@ -31,10 +31,10 @@ def stage(out, *, motion=False):
         av2['replace_once'](path, "32'h376d6163", "32'h386d6163")
         path.write_text(path.read_text().replace('CAM7_REQUEST', 'CAM8_REQUEST'))
     shutil.copyfile(HERE / 'stream_pair.sv', platform / 'stream_pair.sv')
-    if motion:
+    if motion or burst:
         pair = platform / 'stream_pair.sv'
-        av2['replace_once'](pair, "av2_stream #(.AC(1'b1)) encoder (", "av2_stream #(.AC(1'b1),.MOTION(1'b1)) encoder (")
-        av2['replace_once'](pair, "32'h80380350", "32'h80380450")
+        av2['replace_once'](pair, "av2_stream #(.AC(1'b1)) encoder (", av2['encoder'](motion, burst))
+        av2['replace_once'](pair, "32'h80380350", "32'h80380550" if burst else "32'h80380450")
     (out / 'dual.txt').write_text('cam8\n')
 
 
@@ -42,6 +42,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('target', choices=['scu200'])
     parser.add_argument('out', type=Path)
+    parser.add_argument('--burst', action='store_true')
     parser.add_argument('--motion', action='store_true')
     args = parser.parse_args()
-    stage(args.out.resolve(), motion=args.motion)
+    stage(args.out.resolve(), motion=args.motion, burst=args.burst)

@@ -7,6 +7,7 @@ import subprocess
 
 from dual_capture import CODECS, compare, file_hash, require
 from av2_benchmark import find_vmaf
+from cam8 import PROFILE_BURST, recorded_profile
 
 
 def load(file):
@@ -16,7 +17,9 @@ def load(file):
 def summarize(folder, neg=False):
     result = load(folder/'results.json')
     manifest = load(folder/'capture.json')
+    profile = recorded_profile(manifest)
     require(result['source'] == 'J31 cam8 FPGA' and result['format'] == 'CPR8'
+            and result['profile'] == profile
             and result['supplied_image_sha256'] == manifest['supplied_image_sha256']
             and result['supplied_image_sha256'], 'Expected a physical cam8 run with image hash')
     require(compare(result['AV01'], result['AV02'])['vmaf_change'] ==
@@ -52,6 +55,9 @@ def summarize(folder, neg=False):
         result['AV01']['matched_model_packets'] = result['count']
     if (folder/'verified.json').is_file():
         verified = load(folder/'verified.json')
+        # Older layout 3/4 verifications included the shared AC layout only.
+        require(verified.get('profile', None if profile == PROFILE_BURST else profile) == profile,
+                'AV2 verification used a different CPR8 profile')
         require(all(verified[k] == result['AV02'][k] for k in
                     ('reference_sha256', 'ivf_sha256', 'decoded_visible_sha256')) and
                 verified['model_matching_packets'] == verified['stock_matching_frames'] == result['count'],

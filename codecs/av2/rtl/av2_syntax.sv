@@ -1,19 +1,22 @@
 `timescale 1ns/1ps
 // AV2 v1.0.0, single tile, Q80 keys and optional Q128 inter pictures.
 // Horizontal, vertical, horizontal, vertical splits produce 16x16 leaves
-// in Morton order. Emit only the two Q15 boundaries the coder consumes.
-module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
+// in Morton order. BURST can replace sixteen zero inters by one 64x64 skip.
+module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0, parameter bit BURST=0) (
     input logic clk, reset, key, levels_valid,
     output logic levels_ready,
     input logic [32:0] levels,
     input logic [279:0] yac,
     output logic tile_valid, tile_last, tile_error,
     input logic tile_ready,
-    output logic [7:0] tile_data
+    output logic [7:0] tile_data,
+    input logic merge_sb,
+    output logic merged
 );
     typedef enum logic [4:0] {
         WAIT_BLOCK, SPLIT, DIR, LEAF, MODE, IDX, UV_MODE, INTER, SKIP,
-        MV, DRL, ZERO, EOB, TX, BASE, BR, SIGN, LITERAL, DRAIN, AC_RESIDUAL
+        MV, DRL, ZERO, EOB, TX, BASE, BR, SIGN, LITERAL, DRAIN, AC_RESIDUAL,
+        GATHER
     } phase_t;
     phase_t state, next_state;
     logic [4:0] sb_x, sb_y;
@@ -22,7 +25,22 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
     wire [6:0] x = {sb_x,sub[2],sub[0]};
     wire [6:0] y = {sb_y,sub[3],sub[1]};
     wire [1:0] edges = {y != 0,x != 0};
-    wire end_picture = (sb_x == 29 && sb_y == 16 && &sub);
+    // The upstream buffer classifies a complete superblock before offering
+    // its first of 16 records. GATHER consumes the other fifteen without
+    // emitting tokens. Reuse the normal single context write per cycle.
+    wire gather = BURST && state == GATHER;
+    wire combine = BURST && !key && merge_sb && sub == 0;
+    assign merged = combine && levels_valid && levels_ready;
+    logic wide;
+    wire end_sb = wide || &sub;
+    wire end_picture = (sb_x == 29 && sb_y == 16 && end_sb);
+
+    // §8.3.2. Only smaller adjacent leaves contribute to the partition
+    // context. At a 64x64 boundary an unsplit neighbor never contributes.
+    // Mode and DRL contexts still use spatial availability (edges).
+    (* ram_style="distributed" *) logic wide_north [0:31];
+    logic wide_west;
+    logic [1:0] partition_edges;
 
     // Context is {AC present, V nonzero, U nonzero, Y sign, Y nonzero}.
     (* ram_style="distributed" *) logic [4:0] north [0:127];
@@ -35,7 +53,12 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
     wire [9:0] mag = value[10] ? -value[9:0] : value[9:0];
     wire skip = ctx == 0;
     wire [1:0] adjacent = {1'b0,edges[0]} + {1'b0,edges[1]};
-    wire [1:0] skip_ctx = edges == 0 ? 0 :
+    // §5.20.5. A large skip probes above-right and left-bottom first.
+    // At frame edges, fall back to the near end of the available side.
+    logic far_a, far_b;
+    wire [1:0] wide_ctx = {1'b0,edges[1] ? far_a : b == 0} +
+                          {1'b0,edges[0] ? far_b : a == 0};
+    wire [1:0] skip_ctx = edges == 0 ? 0 : wide ? wide_ctx :
         edges == 1 ? {b == 0,1'b0} : edges == 2 ? {a == 0,1'b0} :
         {1'b0,a == 0} + {1'b0,b == 0};
     wire [1:0] u_ctx = {1'b0,a[2]} + {1'b0,b[2]};
@@ -63,7 +86,7 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
     // are unavailable at these sizes. Order the case by depth and top/left.
     logic [14:0] split_cdf, dir_cdf;
     always_comb begin
-        case ({depth,edges})
+        case ({depth,partition_edges})
             0:  {split_cdf,dir_cdf} = {15'd20492,15'd19330};
             1:  {split_cdf,dir_cdf} = {15'd8099,15'd26218};
             2:  {split_cdf,dir_cdf} = {15'd6963,15'd15921};
@@ -107,7 +130,12 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
         finish_plane = 0;
         finish_block = 0;
         case (state)
-            SPLIT: begin symbol = 1; prev = split_cdf; next_state = DIR; end
+            SPLIT: begin
+                symbol = {3'b0,!wide};
+                prev = split_cdf;
+                cur = split_cdf;
+                next_state = wide ? INTER : DIR;
+            end
             DIR: begin
                 symbol = {3'b0,depth[0]};
                 prev = dir_cdf;
@@ -228,17 +256,18 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
     end else begin : dc_only
         assign {ac_valid,ac_last,ac_literal,ac_symbol,ac_nsym,ac_prev,ac_cur} = '0;
     end
-    assign levels_ready = state == WAIT_BLOCK && !reset;
+    assign levels_ready = (state == WAIT_BLOCK || gather) && !reset;
     always_ff @(posedge clk) begin
         if (reset) begin
             sb_x <= 0;
             sb_y <= 0;
             sub <= 0;
+            wide <= 0;
             state <= WAIT_BLOCK;
             tok_valid <= 0;
         end else begin
             if (advance) begin
-                tok_valid <= state != WAIT_BLOCK && state != DRAIN &&
+                tok_valid <= state != WAIT_BLOCK && state != DRAIN && !gather &&
                              (state != AC_RESIDUAL || ac_valid);
                 tok_symbol <= symbol;
                 tok_last <= finish_block && end_picture;
@@ -248,16 +277,31 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
                 tok_literal <= (state == AC_RESIDUAL && ac_literal) || state == LITERAL || (state == SIGN && plane != 0);
             end
             if (levels_valid && levels_ready) begin
-                block <= levels;
-                block_ac <= yac;
-                a <= y == 0 ? 0 : north[x];
-                b <= x == 0 ? 0 : west[y[1:0]];
                 north[x] <= current;
                 west[y[1:0]] <= current;
-                ctx <= current;
-                plane <= 0;
-                depth <= sub[1] ? 3 : sub[2] ? 2 : sub[3] ? 1 : 0;
-                state <= sub[0] ? LEAF : SPLIT;
+                if (gather) begin
+                    // First visit to column 3 and row 3 in Morton order,
+                    // before their previous contexts have been overwritten.
+                    if (sub == 5) far_a <= north[x] == 0;
+                    if (sub == 10) far_b <= west[y[1:0]] == 0;
+                    sub <= sub + 1'b1;
+                    if (&sub) state <= SPLIT;
+                end else begin
+                    block <= levels;
+                    block_ac <= yac;
+                    a <= y == 0 ? 0 : north[x];
+                    b <= x == 0 ? 0 : west[y[1:0]];
+                    ctx <= current;
+                    plane <= 0;
+                    depth <= sub[1] ? 3 : sub[2] ? 2 : sub[3] ? 1 : 0;
+                    partition_edges <= edges & {!(BURST && y[1:0] == 0 && wide_north[sb_x]),
+                                                 !(BURST && x[1:0] == 0 && wide_west)};
+                    wide <= combine;
+                    if (combine) begin
+                        state <= GATHER;
+                        sub <= 1;
+                    end else state <= sub[0] ? LEAF : SPLIT;
+                end
             end else if (advance) begin
                 state <= next_state;
                 if (state == DIR) depth <= depth + 1'b1;
@@ -272,8 +316,10 @@ module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
                 end else if (state == LITERAL) remaining <= remaining - 1'b1;
                 if (finish_plane) plane <= plane + 1'b1;
                 if (finish_block) begin
-                    sub <= sub + 1'b1;
-                    if (&sub) begin
+                    sub <= wide ? 0 : sub + 1'b1;
+                    if (end_sb) begin
+                        wide_north[sb_x] <= wide;
+                        wide_west <= wide;
                         sb_x <= sb_x == 29 ? 0 : sb_x + 1'b1;
                         if (sb_x == 29) sb_y <= sb_y + 1'b1;
                     end

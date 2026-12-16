@@ -1,4 +1,4 @@
-"""Replay independent AC key intervals in parallel, then verify one continuous IVF."""
+"""Replay AC tiles and verify one continuous IVF. Rolling budgets span keys."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
@@ -66,20 +66,38 @@ def verify(args):
     if source.stat().st_size != FRAME*count or digest(source) != score['reference_sha256']:
         raise ValueError('Input length or digest mismatch')
     work = args.work
-    work.mkdir(parents=True)
     keys = score['key_indices']
     if keys[0] != 0 or keys != sorted(set(keys)):
         raise ValueError('Invalid key list')
-    rows = []
-    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        results = [pool.submit(replay,args.simulator,source,a,b,work,args.timed,args.point,count)
-                   for a,b in zip(keys,keys[1:]+[count])]
-        for f in results:
-            rows.extend(f.result())
+    if score.get('burst') or args.existing:
+        # The preceding 29 tile lengths affect both kinds of picture, even
+        # the key itself. Run one instance from start to finish for this take.
+        if not args.existing:
+            if work.exists():
+                raise ValueError("Use a new output directory")
+            run = [args.simulator, source, work, '--stalls']
+            if args.timed:
+                run.append('--timed')
+            subprocess.run(run, check=True)
+        with (work/'metrics.csv').open() as f:
+            rows = list(csv.DictReader(f))
+        if len(rows) != count:
+            raise ValueError('Incomplete continuous simulation')
+    else:
+        work.mkdir(parents=True)
+        rows = []
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            results = [pool.submit(replay,args.simulator,source,a,b,work,args.timed,args.point,count)
+                       for a,b in zip(keys,keys[1:]+[count])]
+            for f in results:
+                rows.extend(f.result())
     packets = []
     for i,row in enumerate(rows):
         name = f'{i:04d}.tile'
         buf = (work/name).read_bytes()
+        if (int(row['frame']),row['status'],int(row['key']),int(row['bytes']),
+                bool(int(row['fifo_peak']))) != (i,'ok',int(i in keys),len(buf),args.timed):
+            raise ValueError(f'Bad RTL metadata at {i}: {row}')
         if buf != (args.point/name).read_bytes():
             raise ValueError(f'RTL tile mismatch at {i}')
         if int(row['key']):
@@ -89,10 +107,11 @@ def verify(args):
     write_ivf(stream,packets)
     if digest(stream) != score['ivf_sha256']:
         raise ValueError('RTL stream differs from the scored stream')
-    with (work/'metrics.csv').open('w') as f:
-        writer = csv.DictWriter(f,fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
+    if not (work/'metrics.csv').exists():
+        with (work/'metrics.csv').open('x') as f:
+            writer = csv.DictWriter(f,fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows)
     out = work/'decoded.i420'
     run = subprocess.run([args.avmdec,'--rawvideo','-o',out,stream],capture_output=True,check=True)
     if b'warning' in run.stderr.lower() or digest(out) != score['decoded_visible_sha256']:
@@ -112,6 +131,8 @@ if __name__ == '__main__':
     parser.add_argument('point',type=Path)
     parser.add_argument('work',type=Path)
     parser.add_argument('--jobs',type=int,default=2)
+    parser.add_argument('--existing', action='store_true',
+                        help='Verify a completed continuous simulation in work')
     parser.add_argument('--timed',action='store_true')
     parser.add_argument('--avmdec',type=Path,default=Path(__file__).resolve().parents[1]/'tools/build/bin/avmdec')
     verify(parser.parse_args())

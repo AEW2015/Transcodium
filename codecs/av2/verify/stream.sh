@@ -2,7 +2,7 @@
 # Replay padded I420 against the streaming encoder or the full post-ISP ingress.
 set -euo pipefail
 if (( $# < 2 )); then
-    echo "Usage: $0 INPUT.i420 NEW_OUTDIR [--timed | --burst] [--stalls] [--fault N] [--reset N] [--overflow N | --expect-overflow N]" >&2
+    echo "Usage: $0 INPUT.i420 NEW_OUTDIR [--timed | --burst] [--skip-idle] [--stalls] [--fault N] [--reset N] [--overflow N | --expect-overflow N]" >&2
     exit 2
 fi
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -18,7 +18,7 @@ for arg in "${@:3}"; do
         # count is for testbench occupancy measurement only.
         cat >"$work/$top.sv" <<'SV'
 `timescale 1ns/1ps
-module av2_camera_replay #(parameter bit AC=0, MOTION=0) (
+module av2_camera_replay #(parameter bit AC=0, MOTION=0, BURST=0) (
     input logic clk, reset,
     input logic word_valid, word_sof, word_eol, camera_fault,
     input logic [31:0] word_data,
@@ -36,7 +36,7 @@ module av2_camera_replay #(parameter bit AC=0, MOTION=0) (
     logic error;
     imx477_stream_ingress ingress (.*);
     assign fifo_count = ingress.count;
-    av2_stream #(.AC(AC),.MOTION(MOTION)) encoder (.*);
+    av2_stream #(.AC(AC),.MOTION(MOTION),.BURST(BURST)) encoder (.*);
 endmodule
 SV
         extra+=("$camera/rtl/imx477_av1_source.sv"
@@ -45,6 +45,10 @@ SV
         break
     fi
 done
+if [[ ${AV2_BURST:-0} == 1 ]]; then
+    AV2_MOTION=1
+    extra+=("-GBURST=1'b1")
+fi
 if [[ ${AV2_MOTION:-0} == 1 ]]; then
     AV2_AC=1
     extra+=("-GMOTION=1'b1")

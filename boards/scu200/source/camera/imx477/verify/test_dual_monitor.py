@@ -35,6 +35,15 @@ def fake(sid):
 
 
 class DualMonitorTests(unittest.TestCase):
+    def test_full_windows_include_the_first_key_and_keep_later_peaks(self):
+        peaks = monitor._Peaks()
+        sizes = [60000] + [1000]*35 + [8000]*30 + [1000]*45
+        for end, size in enumerate(sizes, 1):
+            peaks.observe(size)
+            self.assertEqual(peaks.peak_packet_bytes, 60000)
+            windows = [sum(sizes[i:i+30]) for i in range(end-29)]
+            self.assertEqual(peaks.peak_30_mbps, 8*max(windows)/1e6 if windows else None)
+
     def test_score_context(self):
         for n in (1, 2, 6, 7, 12, 13, 43):
             scores, pool = [], _Pool()

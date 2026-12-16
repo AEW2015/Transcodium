@@ -1,0 +1,153 @@
+{
+  "device": "xcsu45p-sbvd529-2-i",
+  "top": "su45_camera_top",
+  "state": "Routed",
+  "route": {
+    "setup_ns": 1.231,
+    "hold_ns": 0.011,
+    "routing_errors": 0,
+    "routed": true,
+    "timing_met": true,
+    "passed": true
+  },
+  "used": {
+    "lut": 8930,
+    "ff": 9146,
+    "bram36": 64.0,
+    "uram": 0,
+    "dsp": 50
+  },
+  "modules": {
+    "su45_camera_top/stream/encoder": {
+      "lut": 4816,
+      "ff": 5037,
+      "bram36": 59.0,
+      "uram": 0,
+      "dsp": 50
+    },
+    "su45_camera_top/stream/encoder/grouped.queue": {
+      "lut": 199,
+      "ff": 330,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/encoder/quality.strips": {
+      "lut": 1395,
+      "ff": 1944,
+      "bram36": 30.0,
+      "uram": 0,
+      "dsp": 34
+    },
+    "su45_camera_top/stream/encoder/quality.strips/transform": {
+      "lut": 523,
+      "ff": 965,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 34
+    },
+    "su45_camera_top/stream/encoder/quality.worker": {
+      "lut": 1283,
+      "ff": 1829,
+      "bram36": 29.0,
+      "uram": 0,
+      "dsp": 14
+    },
+    "su45_camera_top/stream/encoder/quality.worker/inverse": {
+      "lut": 556,
+      "ff": 896,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 11
+    },
+    "su45_camera_top/stream/encoder/rolling.budget": {
+      "lut": 68,
+      "ff": 30,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/encoder/syntax": {
+      "lut": 1749,
+      "ff": 810,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "su45_camera_top/stream/encoder/syntax/coder": {
+      "lut": 471,
+      "ff": 151,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 2
+    },
+    "su45_camera_top/stream/encoder/syntax/residual.writer": {
+      "lut": 890,
+      "ff": 247,
+      "bram36": 0.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/camera": {
+      "lut": 3296,
+      "ff": 3349,
+      "bram36": 5.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/camera/video/receiver": {
+      "lut": 1599,
+      "ff": 2293,
+      "bram36": 2.0,
+      "uram": 0,
+      "dsp": 0
+    },
+    "su45_camera_top/stream/camera/ingress": {
+      "lut": 482,
+      "ff": 215,
+      "bram36": 1.0,
+      "uram": 0,
+      "dsp": 0
+    }
+  },
+  "sha256": {
+    "source.sha256": "4a207bd27e4c1fd81a2525fbb6390220deb25a294609ad6381702109eb5651a8",
+    "version.log": "40bf7c22f792b4c7b86e7e3b085a3cf394787c52ddad832acf1d38bbb090604b",
+    "su45_camera.pdi": "5caea6e75c866d8c27019377022d94c9531ac86fc9f7aba4ee2d9458ef65095e",
+    "su45_camera.ltx": "43a303151ee49099805f8ad36aa19dc0ae20c41d5d0058c0a36ad0115d379a74",
+    "route-launcher.log": "c36d61396331f7a4a6c72141f440d2c7c3ff84f0567d7c48ec995974e68eecbf",
+    "hierarchy.rpt": "d180e861fe929109ebc4fe781b4ed4698e7f6a7acc8a1645c70a8c1d94355abe",
+    "timing.rpt": "2c12ac4fc217154ccbb1aef82bbebbd485253a616c865273918463f964e0a5d1",
+    "route_status.rpt": "f35b1614c9a13ebf7e750d536981d8ecedb3dd00b2f8f7d8368f96d3fe702f86",
+    "cdc.rpt": "eff355739ab36d7621024a6b3a2f10e88cdc0d486b3cd89c3492d375f1e82b08",
+    "methodology.rpt": "e43073b373282e036218844a61df5b42c229ed921b7afd416e28bff6c1d890cc",
+    "io.rpt": "b71e3b145ac98fb7ceee6da9c064fc2d82778e4e6210823a447812b57dfd8be6",
+    "clocks.rpt": "4bb36dad099f5aa921eb4dd1f75516b534905812a8bcacd181cecc1cdc540d8f",
+    "bus_skew.rpt": "2b383ecd4386daaad534c493c960de1bd5afa2be529d5113c3b5f929dec5228d",
+    "drc.rpt": "1c796b9b1523130e06e2e43983d39c4dd91989af2ea51313668a08da06defe06",
+    "outputs_min.rpt": "91678adb9b86b29366e7566390208da150c4e4456b9a597c7d19779e13a61bad",
+    "outputs_max.rpt": "3af55c33d65f95e2034f928b1c99e607a03fa1b78f0eb08febc13a80cb965b55"
+  },
+  "vivado": "vivado v2026.2 (64-bit)",
+  "codec_mhz": 187.5,
+  "capacity": {
+    "lut": 24000,
+    "ff": 48000,
+    "bram36": 72,
+    "dsp": 96,
+    "uram": 0
+  },
+  "margin": {
+    "lut": 15070,
+    "ff": 38854,
+    "bram36": 8.0,
+    "dsp": 46,
+    "uram": 0
+  },
+  "percent": {
+    "lut": 37.21,
+    "ff": 19.05,
+    "bram36": 88.89,
+    "dsp": 52.08
+  }
+}

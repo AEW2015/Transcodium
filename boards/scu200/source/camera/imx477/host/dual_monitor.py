@@ -69,6 +69,20 @@ class _Packets:
             yield pair.av2
 
 
+class _Peaks:
+    """Nominal 30 fps, including the first key even before a sensor interval exists."""
+    def __init__(self):
+        self.window = deque(maxlen=30)
+        self.peak_packet_bytes = 0
+        self.peak_30_mbps = None
+
+    def observe(self, size):
+        self.peak_packet_bytes = max(self.peak_packet_bytes, size)
+        self.window.append(size)
+        if len(self.window) == 30:
+            self.peak_30_mbps = max(self.peak_30_mbps or 0, 8*sum(self.window)/1e6)
+
+
 class _Quality:
     """Score identical batches, retaining adjacent pictures for Motion2."""
     def __init__(self, pool, binary, batch, on_score):
@@ -135,6 +149,7 @@ class _Quality:
 
 def _monitor(queue, av1, av2, binary, render, batch, on_score):
     rates = Rate(), Rate()
+    peaks = _Peaks(), _Peaks()
     trend = deque(maxlen=150)
     key_history = deque(maxlen=150)
     times, lag = deque(maxlen=1800), deque(maxlen=1800)
@@ -165,6 +180,7 @@ def _monitor(queue, av1, av2, binary, render, batch, on_score):
                 size = len(item.packet)
                 total[i] += size
                 keys[i] += int(item.key)
+                peaks[i].observe(size)
                 fps, value = rates[i].observe(pair.ticks, size)
                 mbps.append(value)
             if fps is not None:
@@ -172,6 +188,7 @@ def _monitor(queue, av1, av2, binary, render, batch, on_score):
             key_history.append((pair.av1.key, pair.av2.key))
             quality.observe(pair, pictures, busy=queue.qsize() > 1)
             values = dict(sensor_id=pair.sensor_id, fps=fps, mbps=tuple(mbps),
+                          peak_30_mbps=tuple(p.peak_30_mbps for p in peaks),
                           history=tuple(trend), keys=tuple(key_history),
                           packet_bytes=(len(pair.av1.packet), len(pair.av2.packet)),
                           **quality.values(pair.sensor_id))
@@ -200,6 +217,8 @@ def _monitor(queue, av1, av2, binary, render, batch, on_score):
                 score_lag_frames=latency(lag) if lag else None,
                 **{name: dict(native_bytes=total[k], keys=keys[k],
                               mbps_at_30fps=total[k]*240e-6/count,
+                              peak_30_mbps=peaks[k].peak_30_mbps,
+                              peak_packet_bytes=peaks[k].peak_packet_bytes,
                               mean_vmaf=quality.sums[k]/quality.count if quality.count else None)
                    for k, name in enumerate(('av1', 'av2'))})
 
