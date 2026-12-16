@@ -58,7 +58,7 @@ def diagnostic(out):
     copy(PAIRED, out, 'ip.tcl', 'route.tcl')
 
 
-def stage(target, out):
+def stage(target, out, *, motion=False):
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise ValueError('Expected a new or empty stage directory')
@@ -74,6 +74,9 @@ def stage(target, out):
     copy(SU45/'camera/rtl', cam, 'imx477_video.v', 'imx477_pattern.sv',
          'rgb_yuyv.sv', 'imx477_stream_ingress.sv', 'imx477_av1_stream.sv')
     replace_once(cam/'imx477_av1_stream.sv', 'su65_av1_stream encoder (', "av2_stream #(.AC(1'b1)) encoder (")
+    if motion:
+        (out/'motion.txt').write_text('inter_qindex=128\n')
+        replace_once(cam/'imx477_av1_stream.sv', "av2_stream #(.AC(1'b1)) encoder (", "av2_stream #(.AC(1'b1),.MOTION(1'b1)) encoder (")
     if target == 'scu200':
         diagnostic(out)
     elif target == 'su45':
@@ -95,5 +98,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('target', choices=['su45', 'scu200'])
     parser.add_argument('out', type=Path)
+    parser.add_argument('--motion', action='store_true')
     args = parser.parse_args()
-    stage(args.target, args.out.resolve())
+    if args.motion and args.target != 'su45':
+        parser.error('Use ports/dual for motion on SCU200')
+    stage(args.target, args.out.resolve(), motion=args.motion)

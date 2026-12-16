@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]/'host'))
 sys.path.insert(0, str(HERE.parents[6]/'codecs/av2/model'))
 from ac_encoder import ACEncoder
+from cam8 import PROFILE_MOTION
 from av2_benchmark import RAW_BYTES, VISIBLE_BYTES, packets, require
 
 # Pinned combined AV1 C oracle, including complete native packet headers
@@ -21,7 +22,7 @@ AV1_VISIBLE = 'c0be3d1b309c6bb553d206d29b25eccc1ca0b9d952173b6429425ad1aa82bbb1'
 def check(folder):
     data = json.loads((folder/'capture.json').read_text())
     require(data['source'] == 'cam8 Verilator' and data['count'] == 8, 'Expected simulated vectors')
-    model, native, visible = ACEncoder(), sha256(), sha256()
+    model, native, visible = ACEncoder(motion=data['profile'] == PROFILE_MOTION), sha256(), sha256()
     av1 = packets(folder/'AV01.ivf', 'AV01', 8)
     av2 = packets(folder/'AV02.ivf', 'AV02', 8)
     with ((folder/'reference.i420').open('rb') as raw,

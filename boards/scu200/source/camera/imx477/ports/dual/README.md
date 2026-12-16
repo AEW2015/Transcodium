@@ -2,6 +2,11 @@
 
 [Open the live notebook](../../camera-av1-av2-live.ipynb) · [Bitrate comparison and graph](../../../../../../../docs/av-bitrate.md) · [Camera setup](../../README.md#start-j31-and-open-a-notebook)
 
+For hand motion use the [motion profile and build commands](../../../../../../../docs/av2-motion.md).
+The same notebook supports the earlier Q80 profile described below
+and the revised profile with Q128 inter pictures. The footer identifies
+which one is loaded.
+
 Use **cam8** for simultaneous AV1 and AV2 from the J31 IMX477 on SCU200
 Rev B. In the notebook, select the SCU200 Camera kernel and run the one
 code cell. Interrupt it to stop or set `frames = 300` for ten seconds.

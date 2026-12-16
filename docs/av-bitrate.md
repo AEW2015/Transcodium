@@ -1,5 +1,8 @@
 # How much does the J31 bitrate vary?
 
+For the revised Q128 inter profile see [AV2 hand-motion results](av2-motion.md).
+The comparisons below use the earlier all-Q80 design.
+
 **Both encoders running together on the SCU200** confirmed that AV2's
 bitrate varies more on the static chart. The [cam8 notebook](../boards/scu200/source/camera/imx477/camera-av1-av2-live.ipynb)
 shows both decoded views and live rate histories. See the

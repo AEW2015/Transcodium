@@ -18,7 +18,7 @@ for arg in "${@:3}"; do
         # count is for testbench occupancy measurement only.
         cat >"$work/$top.sv" <<'SV'
 `timescale 1ns/1ps
-module av2_camera_replay #(parameter bit AC=0) (
+module av2_camera_replay #(parameter bit AC=0, MOTION=0) (
     input logic clk, reset,
     input logic word_valid, word_sof, word_eol, camera_fault,
     input logic [31:0] word_data,
@@ -36,7 +36,7 @@ module av2_camera_replay #(parameter bit AC=0) (
     logic error;
     imx477_stream_ingress ingress (.*);
     assign fifo_count = ingress.count;
-    av2_stream #(.AC(AC)) encoder (.*);
+    av2_stream #(.AC(AC),.MOTION(MOTION)) encoder (.*);
 endmodule
 SV
         extra+=("$camera/rtl/imx477_av1_source.sv"
@@ -45,6 +45,10 @@ SV
         break
     fi
 done
+if [[ ${AV2_MOTION:-0} == 1 ]]; then
+    AV2_AC=1
+    extra+=("-GMOTION=1'b1")
+fi
 if [[ ${AV2_AC:-0} == 1 ]]; then extra+=("-GAC=1'b1"); fi
 verilator --cc --exe --build -j "${JOBS:-2}" --top-module "$top" --Mdir "$work/obj" \
     -CFLAGS -std=c++17 -Wno-fatal -I"$here/../rtl" "$here"/../rtl/*.sv \

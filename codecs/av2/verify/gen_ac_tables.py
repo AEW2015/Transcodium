@@ -1,4 +1,4 @@
-"""Print the 16x16 AC engine's reachable frozen CDFs as a six-bit LUT ROM."""
+"""Print the 16x16 AC engine's frozen coefficient CDFs for Q contexts 0 and 1."""
 from pathlib import Path
 import sys
 
@@ -7,14 +7,12 @@ import ac_symbols as ac
 
 
 def render():
-    groups = (("BASE_LF", ac.BASE_LF), ("BASE", ac.BASE),
-              ("LAST_LF", ac.LAST_LF), ("LAST", ac.LAST[1:]),
-              ("BR_LF", ac.BR_LF), ("BR", ac.BR), ("EOB", ac.EOB))
     lines = ["""`timescale 1ns/1ps
 // Generated from AV2 v1.0.0 Q15 CDFs by verify/gen_ac_tables.py.
-// Row 63 is the block-specific binary distribution or a bypass bit.
+// Row bit 6 selects the Q context. The low six bits select the table.
+// Index 63 is the block-specific binary distribution or a bypass bit.
 module av2_ac_tables (
-    input logic [5:0] row,
+    input logic [6:0] row,
     input logic [14:0] binary_cdf,
     input logic [2:0] idx,
     output logic [14:0] prev, cur
@@ -22,16 +20,20 @@ module av2_ac_tables (
     logic [104:0] bounds;
     always_comb begin
         case (row)"""]
-    index = 0
-    for name, entries in groups:
-        lines.append(f"            // {name}")
-        for cdf in entries:
-            parts = [f"15'd{x}" for x in reversed(cdf)]
-            if len(cdf) < 7:
-                parts.insert(0, f"{15*(7-len(cdf))}'d0")
-            lines.append(f"            {index}: bounds = {{" + ", ".join(parts) + "};")
-            index += 1
-    assert index == 63
+    for bank, suffix in enumerate(("", "_Q1")):
+        index = bank * 64
+        for name in ("BASE_LF", "BASE", "LAST_LF", "LAST", "BR_LF", "BR", "EOB"):
+            entries = getattr(ac, name + suffix)
+            if name == "LAST":
+                entries = entries[1:]
+            lines.append(f"            // {name}{suffix}")
+            for cdf in entries:
+                parts = [f"15'd{x}" for x in reversed(cdf)]
+                if len(cdf) < 7:
+                    parts.insert(0, f"{15*(7-len(cdf))}'d0")
+                lines.append(f"            {index}: bounds = {{" + ", ".join(parts) + "};")
+                index += 1
+        assert index == bank * 64 + 63
     lines.append("""            default: bounds = {90'd0,binary_cdf};
         endcase
     end

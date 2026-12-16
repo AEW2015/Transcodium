@@ -11,7 +11,8 @@ sys.path.insert(0, str(HERE.parent/'host'))
 from av2_benchmark import (COLOR, FILE, FRAME, RAW_BYTES, TICKS, compare, file_hash, measure, packets,
                            require, timing)
 from av_bitrate import statistics
-from cam8 import PROFILE, Parser, camera
+from av2_packet import packet as av2_packet
+from cam8 import PROFILE_MOTION, PROFILES, Parser, camera
 
 CODECS = ('AV01', 'AV02')
 
@@ -39,6 +40,7 @@ def save(out, scene, count, source, origin, image=None, *, buffer=False):
         # Optional finite benchmark only. No hashing or disk writes on
         # the two-slot driver path. The notebook never records a take.
         source = list(source)
+    profile = None
     rows = {codec: [] for codec in CODECS}
     with ExitStack() as stack:
         raw = stack.enter_context((out/'reference.i420').open('xb'))
@@ -49,6 +51,9 @@ def save(out, scene, count, source, origin, image=None, *, buffer=False):
                                    1920, 1088, 30, 1, count, 0))
             writers[codec] = stream
         for i, pic in enumerate(source):
+            if profile is None:
+                profile = pic.profile
+            require(pic.profile == profile and profile in PROFILES, 'Mixed or unknown CPR8 profile')
             raw.write(pic.raw)
             raw_hash = sha256(pic.raw).hexdigest()
             for codec, packet in zip(CODECS, (pic.av1, pic.av2), strict=True):
@@ -61,7 +66,7 @@ def save(out, scene, count, source, origin, image=None, *, buffer=False):
                     raw_sha256=raw_hash, packet_sha256=sha256(packet.packet).hexdigest(),
                     dma_to_packet_ns=(pic.packet_ns-pic.completed_ns if image else None)))
     require(all(len(r) == count for r in rows.values()), 'Incomplete cam8 run')
-    data = dict(format='CPR8', profile=PROFILE, clock_hz=TICKS, color=COLOR,
+    data = dict(format='CPR8', profile=profile, clock_hz=TICKS, color=COLOR,
                 source=origin, scene=scene, count=count, rows=rows,
                 supplied_image_sha256=image_digest)
     (out/'capture.json').write_text(json.dumps(data, indent=2)+'\n')
@@ -80,13 +85,25 @@ def check_ivf(file, codec, reference, offset, count):
 
 def score(out, expected, offset=0):
     data = json.loads((out/'capture.json').read_text())
-    require((data['format'], data['profile'], data['clock_hz'], data['color']) ==
-            ('CPR8', PROFILE, TICKS, COLOR), 'Unexpected CPR8 format')
+    require((data['format'], data['clock_hz'], data['color']) ==
+            ('CPR8', TICKS, COLOR) and data['profile'] in PROFILES, 'Unexpected CPR8 format')
     count = data['count']
     summary = {k: v for k,v in data.items() if k != 'rows'}
     rows = data['rows']
     for a,b in zip(*[rows[k] for k in CODECS], strict=True):
         require(all(a[k] == b[k] for k in ('sensor_id','ticks','raw_sha256')), 'Unpaired capture')
+    # An edited profile cannot silently relabel a Q80 recording as Q128.
+    # Recreate the native headers using the actual key schedule before scoring.
+    motion = data['profile'] == PROFILE_MOTION
+    index = None
+    for i, (row, native) in enumerate(zip(rows['AV02'], packets(out/'AV02.ivf', 'AV02', count),
+                                          strict=True)):
+        require(row['key'] or index is not None, 'First AV2 packet must be a key')
+        index = 0 if row['key'] else index+1
+        size = row['tile_bytes']
+        require(0 < size < len(native) and
+                av2_packet(native[-size:], index, ac=True, motion=motion) == native,
+                f'AV2 packet and CPR8 profile disagree at frame {i}')
     windows = {}
     for codec, reference in zip(CODECS, expected, strict=True):
         records = rows[codec]

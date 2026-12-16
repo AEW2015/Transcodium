@@ -23,6 +23,28 @@ EOB = ((321, 2376, 5427, 7836, 12726, 18552, 21084),
 BASE = ((9881, 28329, 30354, 31217), (28950, 31443, 32009, 32257))
 U_ZERO = ((5170, 12844, 22336), (5152, 15362, 24814))
 V_ZERO = ((1439, 6191, 14610), (7648, 16148, 24565))
+DC_SIGN = (15831, 13632, 19041)
+Y_ZERO = (18946, 31891)
+# Q context 1 for motion inter pictures. DC sign order is zero, negative, positive.
+DC_SIGN_Q1 = (16540, 14804, 18312)
+Y_ZERO_Q1 = (31362, 32415)
+EOB_Q1 = (
+    (790, 1184, 2218, 5022, 11432, 20289, 23689),
+    (2998, 3363, 4528, 6371, 9250, 13525, 18730),
+    (9398, 11810, 17045, 22537, 27448, 30795),
+)
+BASE_Q1 = (
+    (27239, 31085, 31883, 32247),
+    (29843, 32183, 32562, 32675),
+)
+U_ZERO_Q1 = (
+    (5031, 16054, 27047),
+    (2774, 14855, 24976),
+)
+V_ZERO_Q1 = (
+    (1341, 7768, 16044),
+    (8426, 16919, 25248),
+)
 FRAME = 1920 * 1088 * 3 // 2
 
 
@@ -44,7 +66,16 @@ def high_range(value):
         yield int(bit), None
 
 
-def symbols(levels, key):
+def symbols(levels, key, qctx=0):
+    """Partition, prediction and residual syntax with frozen coefficient CDFs."""
+    if qctx not in (0, 1) or (key and qctx):
+        raise ValueError("expected context 0 or inter-only context 1")
+    y_zero = (Y_ZERO_Q1 if qctx else Y_ZERO)[not key]
+    u_zero = (U_ZERO_Q1 if qctx else U_ZERO)[not key]
+    v_zero = V_ZERO_Q1 if qctx else V_ZERO
+    dc_sign = DC_SIGN_Q1 if qctx else DC_SIGN
+    eob, base = (EOB_Q1, BASE_Q1) if qctx else (EOB, BASE)
+    br = (11992, 17977, 23847) if qctx else (7943, 14193, 20775)
     zero = (0, 0, 0)
     left = [zero] * 4
     above = [zero] * 120
@@ -81,30 +112,27 @@ def symbols(levels, key):
             import ac_symbols
             coeffs = (block[0],) + block[3:]
             present = any(coeffs)
-            yield int(not present), (18946 if key else 31891,)
+            yield int(not present), (y_zero,)
             if present:
                 vote = sum((v > 0) - (v < 0) for v in (a[0], b[0]))
-                yield from ac_symbols.symbols(coeffs, key,
-                    13632 if vote < 0 else 19041 if vote > 0 else 15831)
+                yield from ac_symbols.symbols(coeffs, key, dc_sign[1 if vote < 0 else 2 if vote > 0 else 0], qctx)
         for p, signed in enumerate(block[:3]):
             if not p and len(block) > 3:
                 continue
             ctx = (a[p] != 0) + (b[p] != 0)
-            prob = ((18946 if key else 31891), U_ZERO[not key][ctx],
-                    V_ZERO[block[1] != 0][ctx])[p]
+            prob = (y_zero, u_zero[ctx], v_zero[block[1] != 0][ctx])[p]
             yield int(signed == 0), (prob,)
             if not signed:
                 continue
             n = abs(signed)
-            yield 0, EOB[2 if p else int(not key)]
+            yield 0, eob[2 if p else int(not key)]
             if not p and not key:
                 yield 1, (16384,)
-            yield min(n, 5) - 1, BASE[p != 0]
+            yield min(n, 5) - 1, base[p != 0]
             if not p and n >= 5:
-                yield min(n - 5, 3), (7943, 14193, 20775)
+                yield min(n - 5, 3), br
             vote = sum((v > 0) - (v < 0) for v in (a[p], b[p]))
-            yield int(signed < 0), None if p else (
-                13632 if vote < 0 else 19041 if vote > 0 else 15831,)
+            yield int(signed < 0), None if p else (dc_sign[1 if vote < 0 else 2 if vote > 0 else 0],)
             threshold = 5 if p else 8
             if n >= threshold:
                 yield from high_range(n - threshold)

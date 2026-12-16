@@ -47,9 +47,12 @@ def check(args):
     src = args.source or work/'three.i420'
     if not args.source:
         src.write_bytes(b''.join(vectors(args.stress)))
+    if args.motion:
+        args.ac = True
     if args.ac:
         from ac_encoder import ACEncoder
-        factory = ACEncoder
+        from functools import partial
+        factory = partial(ACEncoder, motion=args.motion)
     else:
         factory = Encoder
     model = factory(args.deadzone)
@@ -71,7 +74,7 @@ def check(args):
                 if actual != tile:
                     j = next((k for k,(a,b) in enumerate(zip(actual,tile)) if a != b),min(len(tile),len(actual)))
                     raise ValueError(f'frame {i}, tile offset {j}, RTL {actual[j:j+8].hex()}, model {tile[j:j+8].hex()}')
-                native = packet(actual,idx,ac=args.ac)
+                native = packet(actual,idx,ac=args.ac,motion=args.motion)
             else:
                 (work/name).write_bytes(tile)
             data.append(native)
@@ -120,6 +123,7 @@ if __name__ == '__main__':
     p.add_argument('--avmdec',type=Path,default=ROOT/'tools/build/bin/avmdec')
     p.add_argument('--source',type=Path)
     p.add_argument('--ac',action='store_true')
+    p.add_argument('--motion',action='store_true',help='AC key at Q80 and inter at Q128')
     p.add_argument('--stress',action='store_true')
     p.add_argument('--frames',type=int)
     p.add_argument('--rtl',type=Path)

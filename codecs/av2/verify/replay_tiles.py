@@ -84,7 +84,7 @@ def verify(args):
             raise ValueError(f'RTL tile mismatch at {i}')
         if int(row['key']):
             key = i
-        packets.append(packet(buf,i-key,ac=True))
+        packets.append(packet(buf,i-key,ac=True,motion=score.get('motion',False)))
     stream = work/'stream.ivf'
     write_ivf(stream,packets)
     if digest(stream) != score['ivf_sha256']:

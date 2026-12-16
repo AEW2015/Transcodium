@@ -37,8 +37,8 @@ def verify(folder):
     require(manifest['clock_hz'] == TICKS and manifest['color'] == COLOR, 'Unexpected clock or color')
     dual = manifest['format'] == 'CPR8'
     if dual:
-        from cam8 import PROFILE
-        require(manifest['profile'] == PROFILE and manifest['source'] == 'J31 cam8 FPGA',
+        from cam8 import PROFILE, PROFILE_MOTION
+        require(manifest['profile'] in (PROFILE, PROFILE_MOTION) and manifest['source'] == 'J31 cam8 FPGA',
                 'Expected the physical dual-encoder profile')
         ivf = folder/'AV02.ivf'
         rows = manifest['rows']['AV02']
@@ -53,7 +53,7 @@ def verify(folder):
     avm = decoder()
     if layout == TILE_AC:
         from ac_encoder import ACEncoder
-        model = ACEncoder()
+        model = ACEncoder(motion=dual and manifest['profile'] == PROFILE_MOTION)
     else:
         model = Encoder(deadzone=2)
     keys = []

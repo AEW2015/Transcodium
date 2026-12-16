@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module av2_ac_symbols_tb #(parameter integer N = 36);
+module av2_ac_symbols_tb #(parameter integer N = 36, parameter bit MOTION = 0);
     logic clk = 0, reset = 1, start = 0, key, ready = 0;
     logic [10:0] dc;
     logic [(N-1)*8-1:0] ac;
@@ -8,7 +8,7 @@ module av2_ac_symbols_tb #(parameter integer N = 36);
     wire [3:0] symbol;
     wire [4:0] nsym;
     wire [14:0] prev, cur;
-    av2_ac_symbols #(.N(N)) dut(.*);
+    av2_ac_symbols #(.N(N), .MOTION(MOTION)) dut(.*);
     always #5 clk = ~clk;
 
     integer fd, n, i, blocks = 0, total = 0, ticks = 0;

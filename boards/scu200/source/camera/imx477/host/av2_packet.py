@@ -6,6 +6,7 @@ termination bits. No tile syntax, prediction, or coefficient data are added.
 from functools import lru_cache
 
 QINDEX = 80
+MOTION_INTER_QINDEX = 128
 GOP_LIMIT = 120
 WIDTH = 1920
 CODED_HEIGHT = 1088
@@ -65,8 +66,9 @@ def _sequence(*, ac=False) -> bytes:
     return _obu(1, _align(bits))
 
 
-@lru_cache(maxsize=GOP_LIMIT)
-def _frame(index: int) -> bytes:
+@lru_cache(maxsize=2*GOP_LIMIT)
+def _frame(index: int, *, motion=False) -> bytes:
+    qindex = MOTION_INTER_QINDEX if motion and index else QINDEX
     # §5.19 first tile group, §5.18.2 no multi-frame header, sequence id 0.
     bits = "111"
     if index:
@@ -79,7 +81,7 @@ def _frame(index: int) -> bytes:
         bits += "00" "000"    # half-pel precision, fixed EIGHTTAP (zero MV used)
     bits += (
         "1"                   # freeze arithmetic CDFs
-        f"{QINDEX:08b}"
+        f"{qindex:08b}"
         "000"                 # no segmentation, matrices or delta Q
         "00"                  # no deblocking
         "0"                   # TX_MODE_LARGEST
@@ -89,11 +91,11 @@ def _frame(index: int) -> bytes:
     return _align(bits + "10")  # reduced_tx_set 2, §5.2.4 zero alignment
 
 
-def packet(tile: bytes, index: int, *, ac=False) -> bytes:
-    """Frame a terminated FPGA tile. Index 0 starts a fresh closed-loop GOP."""
+def packet(tile: bytes, index: int, *, ac=False, motion=False) -> bytes:
+    """Frame a terminated tile. The motion profile changes only the inter qindex."""
     if not isinstance(index, int) or not 0 <= index < GOP_LIMIT:
         raise ValueError("GOP position must be in 0..119")
     if not tile:
         raise ValueError("empty AV2 tile")
     seq = _sequence(ac=ac) if index == 0 else b""
-    return _obu(2, b"") + seq + _obu(7 if index else 4, _frame(index) + tile)
+    return _obu(2, b"") + seq + _obu(7 if index else 4, _frame(index, motion=motion) + tile)

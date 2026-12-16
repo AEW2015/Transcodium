@@ -76,8 +76,9 @@ def visible(luma, uv):
 
 
 class ACEncoder:
-    def __init__(self, deadzone=2, *, ac_deadzone=3, limit=25, boost=32):
+    def __init__(self, deadzone=2, *, ac_deadzone=3, limit=25, boost=32, motion=False):
         self.index = 0
+        self.motion = motion
         self.deadzone = deadzone
         self.ac_deadzone = ac_deadzone
         self.limit = limit
@@ -110,28 +111,41 @@ class ACEncoder:
             uvdc = signed_round((uv-pred)*64,49)
             self.anchor = means, ac, image
             self.stable = True
+            self.pressure = False
         else:
             ref, prev, anchor = self.anchor
             delta = means-ref
             changes = int((np.abs(delta[:,0])>=6).sum())
-            delta[np.abs(delta)<=self.deadzone] = 0
-            ydc = signed_round(delta[:,0]*128,49)
-            uvdc = signed_round(delta[:,1:]*64,49)
-            uv = ref[:,1:]+delta[:,1:]
-            ac = (ac-prev).clip(-127,127)
-            ac[np.abs(ac)<=self.ac_deadzone] = 0
+            scale = 4 if self.motion else 1
+            if self.motion:
+                # Q128 has exactly four times the dequantization step of Q80.
+                active = np.abs(delta[:,0]) >= (6 if self.pressure else 3)
+                threshold = np.where(active[:,None], 2, 3)
+                uv_limit = 6 if self.pressure else 3
+                delta[np.abs(delta) <= [self.deadzone,uv_limit,uv_limit]] = 0
+                diff = ac - prev
+                ac = signed_round(diff, 4)
+                ac[np.abs(diff) <= threshold] = 0
+            else:
+                delta[np.abs(delta)<=self.deadzone] = 0
+                ac = (ac-prev).clip(-127,127)
+                ac[np.abs(ac)<=self.ac_deadzone] = 0
+            ydc = signed_round(delta[:,0]*(128//scale),49)
+            uvdc = signed_round(delta[:,1:]*(64//scale),49)
+            uv = (ref[:,1:] + ((uvdc*49*scale+32)>>6)).clip(0,255)
             image = anchor.copy()
             nz = np.flatnonzero((ydc != 0) | np.any(ac,axis=1))
             if nz.size:
-                image[nz] = (anchor[nz]+reconstruct(ydc[nz],ac[nz])).clip(0,255)
+                image[nz] = (anchor[nz]+reconstruct(ydc[nz]*scale,ac[nz]*scale)).clip(0,255)
         blocks = np.column_stack((ydc,uvdc,ac))
         levels = [tuple(row) for row in blocks.tolist()]
-        tile = av2_range.encode(symbols(levels,idx==0))
+        tile = av2_range.encode(symbols(levels,idx==0,qctx=int(self.motion and idx!=0)))
         self.index += 1
         if not idx:
             self.cost = len(tile)
         else:
             self.stable &= changes <= 408 and 20*len(tile) <= 11*self.cost
-            if len(tile)>=32768 or self.index >= (120 if self.stable else 30):
+            self.pressure = self.motion and len(tile) >= 17408
+            if len(tile)>=(22528 if self.motion else 32768) or self.index >= (120 if self.stable else 30):
                 self.index = 0
-        return idx, tile, packet(tile,idx,ac=True), visible(image,uv)
+        return idx, tile, packet(tile,idx,ac=True,motion=self.motion), visible(image,uv)

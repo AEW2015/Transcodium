@@ -100,7 +100,7 @@ bytes earlier.
 * Inter frames have primary reference NONE and disable cross-frame CDF
   initialization. Both frame types freeze CDF updates. The
   [table check](../codecs/av2/tools/check_cdfs.py) verifies the increment
-  table and the 60 distinct model rows against 19 [pinned files](../codecs/av2/tools/cdf.sha256)
+  table and 200 distinct rows across both quantizer contexts against 24 [pinned files](../codecs/av2/tools/cdf.sha256)
   from [§9.2 and §9.3](https://av2.aomedia.org/v1.0.0/index.html#default_cdf_tables).
   This checks the row values. Context selection still depends on adjacent
   blocks. See the [entropy regressions](av2-entropy.md).
@@ -120,6 +120,11 @@ Intra bi-prediction is disabled. For inter, §§7.12 and 7.13.3
 give a zero motion vector using the first NEARMV candidate. Spatial
 candidates are zero by induction and the fallback is identity. Temporal
 motion vectors and global motion are disabled.
+
+The [cam8 motion profile](av2-motion.md) uses Q index 80 on keys
+and 128 on inter pictures. They share LUT index 8. Raising the
+exponent from 3 to 5 multiplies the decoded step by four. Inter pictures use
+coefficient context 1 and their own frozen distributions.
 
 For Q index 80, equal AC and DC steps and a chroma base offset of
 `23 - 23 = 0`, [§7.14.2](https://av2.aomedia.org/v1.0.0/index.html#dequantization_functions)

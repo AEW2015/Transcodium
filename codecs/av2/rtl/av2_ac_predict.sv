@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// Q80, 16x16 luma with a diagonal 8-frequency support and 8x8 chroma DC.
+// Q80 anchor, optional Q128 inter residuals. 16x16 luma with a diagonal 8-frequency support and 8x8 chroma DC.
 // Only the most recent key is retained. Each AC has a two-bit tag. Escape
 // bytes are emitted and read in superblock/scan order, no pointer table.
 // A dropped picture forces a new key through av2_stream.
@@ -7,9 +7,10 @@ module av2_ac_predict #(
     parameter int DEADZONE = 2,
     parameter int AC_DEADZONE = 3,
     parameter int KEEP_ONES = 25,
-    parameter bit DETAIL = 1
+    parameter bit DETAIL = 1,
+    parameter bit MOTION = 0
 ) (
-    input logic clk, reset, key, block_valid,
+    input logic clk, reset, key, block_valid, pressure,
     output logic block_ready,
     input logic [23:0] means,
     input logic [15:0] ysum,
@@ -47,7 +48,7 @@ module av2_ac_predict #(
     logic [5:0] pos;
     logic [7:0] extra, sampled;
     logic [1:0] tag_q;
-    logic have_sample;
+    logic have_sample, detail_active;
     wire [1:0] code = tags[1:0];
 
     // A small, symmetric adjustment on high-energy coefficients compensates
@@ -66,7 +67,13 @@ module av2_ac_predict #(
                            tag_q == 2 ? 8'hff : tag_q == 1 ? 8'd1 : 0;
     wire signed [8:0] ac_delta = $signed({sampled[7],sampled}) -
                                   $signed({ref_value[7],ref_value});
-    wire [7:0] coded = key ? sampled :
+    // Q128 step 196 = 4 * 49. Keep the full signed difference until
+    // after rounding. Its magnitude cannot exceed 254.
+    wire [8:0] abs_ac = ac_delta[8] ? -ac_delta : ac_delta;
+    wire [7:0] coarse = 8'((abs_ac + 9'd2) >> 2);
+    wire [7:0] inter_ac = abs_ac <= (detail_active ? 2 : 3) ? 0 :
+                          ac_delta[8] ? -coarse : coarse;
+    wire [7:0] coded = key ? sampled : MOTION ? inter_ac :
         ac_delta > 127 ? 8'd127 : ac_delta < -127 ? 8'h81 :
         (int'(ac_delta) <= AC_DEADZONE && int'(ac_delta) >= -AC_DEADZONE) ? 0 :
         ac_delta[7:0];
@@ -106,15 +113,23 @@ module av2_ac_predict #(
         logic [15:0] rounded;
         logic negative;
         wire [15:0] absolute = difference[16] ? -difference[15:0] : difference[15:0];
+        wire [15:0] limit = MOTION && c != 0 ?
+            (pressure ? 16'(6<<SHIFT) : 16'(3<<SHIFT)) : 16'(DEADZONE<<SHIFT);
+        wire [15:0] scaled = MOTION && !key ? absolute >> 2 : absolute;
         wire [32:0] product = rounded * 17'd85599;
         wire [10:0] quantized = {1'b0,product[32:23]};
         always_ff @(posedge clk) begin
             if (state == DIFFERENCE)
                 difference <= $signed({1'b0,observed}) - $signed(17'(base)<<SHIFT);
             if (state == MAGNITUDE) begin
-                rounded <= !key && int'(absolute) <= (DEADZONE<<SHIFT) ? 0 : absolute+16'd49;
+                rounded <= !key && absolute <= limit ? 0 : scaled+16'd49;
                 negative <= difference[16];
-                if (c==0) changed <= absolute >= 16'd1536;
+                if (c==0) begin
+                    // Preserve textured residuals during slow motion when
+                    // the previous inter stayed under the byte threshold.
+                    changed <= absolute >= 16'd1536;
+                    detail_active <= absolute >= (pressure ? 16'd1536 : 16'd768);
+                end
             end
             if (state == SCALE)
                 levels[11*c+:11] <= negative ? -quantized : quantized;

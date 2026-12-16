@@ -1,10 +1,11 @@
 `timescale 1ns/1ps
-// AV2 v1.0.0 nonzero luma 16x16 DCT_DCT, frozen Q80 coefficient CDFs.
+// AV2 v1.0.0 nonzero luma 16x16 DCT_DCT, frozen coefficient CDFs.
 // Pulse start after txb_skip=0. Keep key, dc, ac and sign_cdf stable until
 // last && valid && ready. N includes DC, 2..64. Scan position 1 is ac[7:0].
 // The caller owns all plane flags and maintains DC sign / skip contexts.
 module av2_ac_symbols #(
-    parameter integer N = 36
+    parameter integer N = 36,
+    parameter bit MOTION = 0
 ) (
     input logic clk, reset, start, key,
     input logic [10:0] dc,
@@ -24,8 +25,9 @@ module av2_ac_symbols #(
     wire push = !valid || ready;
     logic [5:0] cdf_row;
     logic [14:0] single;
+    wire q1 = MOTION && !key;
     av2_ac_tables tables (
-        .row(cdf_row), .binary_cdf(single), .idx(symbol[2:0]), .prev, .cur
+        .row({q1,cdf_row}), .binary_cdf(single), .idx(symbol[2:0]), .prev, .cur
     );
 
     // Two-level priority trees for the first/last nonzero. Knowing both
@@ -180,7 +182,7 @@ module av2_ac_symbols #(
                 OFFSET: if (push) begin
                     valid <= 1;
                     symbol <= {3'b0,tail[offset_bit]};
-                    single <= 16391;
+                    single <= q1 ? 18326 : 16391;
                     literal <= offset_bit != eob_group - 3'd2;
                     offset_bit <= offset_bit - 1'b1;
                     if (offset_bit == 0) state <= key ? FETCH : TX;

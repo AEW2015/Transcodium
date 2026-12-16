@@ -13,7 +13,7 @@ CAMERA = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CAMERA/'host'))
 import cam6
 import cam8
-from av2_packet import packet
+from av2_packet import _frame, packet
 
 av1_header = run_path(str(CAMERA/'ports/su45/host/pack.py'))['frame_header']
 WORD = struct.Struct('<Q128s')
@@ -71,6 +71,37 @@ class Cam8Test(unittest.TestCase):
                     self.assertEqual(pic.av1.packet,av1_header(i,129,key=a==0)[12:]+TILE1)
                     self.assertEqual(pic.av2.packet,packet(TILE2,b,ac=True))
 
+    def test_motion_profile_qindex(self):
+        self.assertEqual(cam8.PROFILE, 0x80380350)
+        self.assertEqual(cam8.PROFILE_MOTION, 0x80380450)
+        for motion in (True, False):
+            for i in range(120):
+                header = _frame(i, motion=motion)
+                bits = ''.join(f'{v:08b}' for v in header)
+                start = 27 if i else 15
+                self.assertEqual(int(bits[start:start+8], 2), 128 if motion and i else 80)
+                native = packet(TILE2, i, ac=True, motion=motion)
+                self.assertTrue(native.endswith(header + TILE2))
+                self.assertEqual(native == packet(TILE2, i, ac=True), i == 0 or not motion)
+        for module in (cam8.np, None):
+            with patch.object(cam8,'np',module):
+                parser = cam8.Parser()
+                for i, (a,b) in enumerate(((0,0), (1,1), (0,2), (1,0), (2,1))):
+                    flags = int(a==0) | int(b==0)<<2
+                    item = parser.parse(change(wire(i, flags), 60, 'I', 0x80380450), i)
+                    self.assertEqual(item.profile, 0x80380450)
+                    self.assertEqual(item.av2.packet, packet(TILE2, b, ac=True, motion=True))
+                    self.assertEqual(item.av1.packet, av1_header(i,129,key=a==0)[12:]+TILE1)
+
+    def test_profile_change_rejected_even_on_new_keys(self):
+        for first, other in ((cam8.PROFILE_MOTION, cam8.PROFILE), (cam8.PROFILE, cam8.PROFILE_MOTION)):
+            parser = cam8.Parser()
+            parser.parse(change(wire(), 60, 'I', first), 0)
+            for flags in (0, 5):
+                with self.assertRaisesRegex(cam8.PairingError, 'profile changed'):
+                    parser.parse(change(wire(1, flags), 60, 'I', other), 1)
+            self.assertEqual(parser.parse(change(wire(2, 5), 60, 'I', first), 2).profile, first)
+
     def test_geometry_profiles_and_flags(self):
         base = wire()
         for offset,fmt,value in (
@@ -78,7 +109,7 @@ class Cam8Test(unittest.TestCase):
             (24,'I',3290001), (28,'I',42011), (32,'4s',b'CPR7'), (36,'H',7),
             (38,'H',56), (40,'I',0), (40,'I',128), (44,'I',0), (44,'I',385),
             (48,'I',3000001), (52,'I',42481), (56,'I',3110400),
-            (60,'I',0x00380350), (60,'I',0x80380250), (60,'I',0x80380351)
+            (60,'I',0x00380350), (60,'I',0x80380250), (60,'I',0x80380351), (60,'I',0x80380480)
         ):
             with self.subTest(offset=offset,value=value), self.assertRaises(cam8.PairingError):
                 cam8.Parser().parse(change(base,offset,fmt,value),0)

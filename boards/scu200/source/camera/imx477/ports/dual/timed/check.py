@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2]/'host'))
 from av2_benchmark import packets, require
 from av2_packet import packet
-from cam8 import Parser, RAW_BYTES
+from cam8 import Parser, RAW_BYTES, PROFILE, PROFILE_MOTION
 
 
 def compare(args, work):
@@ -25,9 +25,11 @@ def compare(args, work):
 
     av1, av2 = selected(args.av1, 'AV01'), selected(args.av2, 'AV02')
     parser = Parser()
+    motion = (args.stage/'motion.txt').exists()
     with args.source.open('rb') as src:
         for n, i in enumerate(indices):
             pic = parser.parse((work/f'{i}.cpr8').read_bytes(), 0)
+            require(parser.profile == (PROFILE_MOTION if motion else PROFILE), 'Wrong AV2 profile')
             src.seek(i*RAW_BYTES)
             require(pic.raw == src.read(RAW_BYTES), f'Raw mismatch at {i}')
             require((pic.sensor_id, pic.ticks) == (n+1, i*2333*12000*1875//8400),
@@ -40,7 +42,7 @@ def compare(args, work):
                 # A sparse replay advances the parser by one picture per
                 # selected frame. Restore the original order hint for IVF.
                 tile = pic.av2.packet[-pic.av2.tile_bytes:]
-                require(packet(tile, i-anchor, ac=True) == av2[i], f'AV2 packet mismatch at {i}')
+                require(packet(tile, i-anchor, ac=True, motion=motion) == av2[i], f'AV2 packet mismatch at {i}')
     print(f'CAM8_TIMED_PASS raw={len(indices)} av1={len(av1)} av2={len(av2)} '
           f'expected_overflow={args.expect_overflow}')
 

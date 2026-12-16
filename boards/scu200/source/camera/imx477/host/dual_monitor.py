@@ -227,6 +227,8 @@ def run(source, render, *, batch=6, binary=None, on_score=None):
                     if not (frame.av1.key and frame.av2.key):
                         raise ValueError('Both streams must start on a key')
                     monitor = pool.submit(_monitor, queue, av1, av2, binary, render, batch, on_score)
+                elif getattr(frame, 'profile', None) != getattr(previous, 'profile', None):
+                    raise ValueError('Mixed cam8 profiles')
                 elif frame.sensor_id != previous.sensor_id+1 or frame.ticks <= previous.ticks:
                     raise ValueError('Missing or out-of-order cam8 picture')
                 previous = frame
@@ -247,6 +249,8 @@ def run(source, render, *, batch=6, binary=None, on_score=None):
             if hasattr(source, 'close'):
                 source.close()
         stats = monitor.result() if monitor is not None else dict(frames=0)
+        if previous is not None and hasattr(previous, 'profile'):
+            stats['profile'] = previous.profile
         if stats['frames'] != count:
             raise RuntimeError('Dual decoder frame count differs from capture')
         return stats

@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
-// AV2 v1.0.0, single tile, qindex 80, static CDFs, basic partitions.
+// AV2 v1.0.0, single tile, Q80 keys and optional Q128 inter pictures.
 // Horizontal, vertical, horizontal, vertical splits produce 16x16 leaves
 // in Morton order. Emit only the two Q15 boundaries the coder consumes.
-module av2_syntax #(parameter bit AC=0) (
+module av2_syntax #(parameter bit AC=0, parameter bit MOTION=0) (
     input logic clk, reset, key, levels_valid,
     output logic levels_ready,
     input logic [32:0] levels,
@@ -48,7 +48,15 @@ module av2_syntax #(parameter bit AC=0) (
     logic [3:0] ac_symbol;
     logic [4:0] ac_nsym;
     logic [14:0] ac_prev, ac_cur;
-    wire [14:0] dc_sign = mixed ? 15831 : (a[1] || b[1]) ? 13632 : 19041;
+    // Only the coefficient CDFs depend on the frame quantizer. The mode,
+    // partition, DRL and transform-type CDFs are shared by both profiles.
+    wire q1 = MOTION && !key;
+    wire [14:0] dc_sign = q1 ? (mixed ? 16540 : (a[1] || b[1]) ? 14804 : 18312) :
+                               (mixed ? 15831 : (a[1] || b[1]) ? 13632 : 19041);
+    wire [14:0] base0, base1, base2, base3;
+    assign {base0,base1,base2,base3} = plane == 0 ?
+        (q1 ? {15'd27239,15'd31085,15'd31883,15'd32247} : {15'd9881,15'd28329,15'd30354,15'd31217}) :
+        (q1 ? {15'd29843,15'd32183,15'd32562,15'd32675} : {15'd28950,15'd31443,15'd32009,15'd32257});
     wire all_zero = mag == 0 && !(plane == 0 && ctx[4]);
 
     // §9, a split flag and direction per internal node. AV2 square splits
@@ -130,11 +138,16 @@ module av2_syntax #(parameter bit AC=0) (
             ZERO: begin
                 symbol = {3'b0,all_zero};
                 case (plane)
-                    0: cur = key ? 18946 : 31891;
+                    0: cur = key ? 18946 : q1 ? 32415 : 31891;
                     1: cur = key ? (u_ctx == 0 ? 5170 : u_ctx == 1 ? 12844 : 22336)
+                                 : q1 ? (u_ctx == 0 ? 2774 : u_ctx == 1 ? 14855 : 24976)
                                  : (u_ctx == 0 ? 5152 : u_ctx == 1 ? 15362 : 24814);
-                    default: cur = ctx[2] ? (v_ctx == 0 ? 7648 : v_ctx == 1 ? 16148 : 24565)
-                                          : (v_ctx == 0 ? 1439 : v_ctx == 1 ? 6191 : 14610);
+                    default: if (q1)
+                        cur = ctx[2] ? (v_ctx == 0 ? 8426 : v_ctx == 1 ? 16919 : 25248)
+                                     : (v_ctx == 0 ? 1341 : v_ctx == 1 ? 7768 : 16044);
+                    else
+                        cur = ctx[2] ? (v_ctx == 0 ? 7648 : v_ctx == 1 ? 16148 : 24565)
+                                     : (v_ctx == 0 ? 1439 : v_ctx == 1 ? 6191 : 14610);
                 endcase
                 prev = cur;
                 finish_plane = all_zero;
@@ -149,7 +162,7 @@ module av2_syntax #(parameter bit AC=0) (
             end
             EOB: begin
                 nsym = plane == 0 ? 8 : 7;
-                cur = plane == 0 ? (key ? 321 : 1954) : 13125;
+                cur = plane == 0 ? (key ? 321 : q1 ? 2998 : 1954) : (q1 ? 9398 : 13125);
                 next_state = !key && plane == 0 ? TX : BASE;
             end
             TX: begin // In the reduced two-element inter set, index 1 is DCT_DCT.
@@ -159,11 +172,11 @@ module av2_syntax #(parameter bit AC=0) (
                 nsym = 5;
                 symbol = mag > 4 ? 4'd4 : mag[3:0] - 1'b1;
                 case (symbol)
-                    0: cur = plane == 0 ? 9881 : 28950;
-                    1: begin prev = plane == 0 ? 9881 : 28950; cur = plane == 0 ? 28329 : 31443; end
-                    2: begin prev = plane == 0 ? 28329 : 31443; cur = plane == 0 ? 30354 : 32009; end
-                    3: begin prev = plane == 0 ? 30354 : 32009; cur = plane == 0 ? 31217 : 32257; end
-                    default: prev = plane == 0 ? 31217 : 32257;
+                    0: cur = base0;
+                    1: begin prev = base0; cur = base1; end
+                    2: begin prev = base1; cur = base2; end
+                    3: begin prev = base2; cur = base3; end
+                    default: prev = base3;
                 endcase
                 next_state = plane == 0 && mag >= 5 ? BR : SIGN;
             end
@@ -171,16 +184,16 @@ module av2_syntax #(parameter bit AC=0) (
                 nsym = 4;
                 symbol = mag >= 8 ? 4'd3 : mag[3:0] - 4'd5;
                 case (symbol)
-                    0: cur = 7943;
-                    1: begin prev = 7943; cur = 14193; end
-                    2: begin prev = 14193; cur = 20775; end
-                    default: prev = 20775;
+                    0: cur = q1 ? 11992 : 7943;
+                    1: begin prev = q1 ? 11992 : 7943; cur = q1 ? 17977 : 14193; end
+                    2: begin prev = q1 ? 17977 : 14193; cur = q1 ? 23847 : 20775; end
+                    default: prev = q1 ? 23847 : 20775;
                 endcase
                 next_state = SIGN;
             end
             SIGN: begin
                 symbol = {3'b0,value[10]};
-                cur = mixed ? 15831 : (a[1] || b[1]) ? 13632 : 19041;
+                cur = dc_sign;
                 prev = cur;
                 finish_plane = !high_range;
                 next_state = LITERAL;
@@ -205,7 +218,7 @@ module av2_syntax #(parameter bit AC=0) (
     wire tok_ready;
     wire advance = !tok_valid || tok_ready;
     if (AC) begin : residual
-        av2_ac_symbols #(.N(36)) writer (
+        av2_ac_symbols #(.N(36), .MOTION(MOTION)) writer (
             .clk, .reset, .key, .dc(block[10:0]), .ac(block_ac), .sign_cdf(dc_sign),
             .start(advance && state == ZERO && plane == 0 && !all_zero),
             .ready(advance && state == AC_RESIDUAL), .valid(ac_valid),

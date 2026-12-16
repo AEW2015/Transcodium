@@ -27,7 +27,12 @@ def inputs(stage):
             'av2_stream.sv', 'av2_predict.sv', 'av2_range.sv', 'av2_syntax.sv',
             'av2_means.sv'} <= {p.name for p in files}:
         raise ValueError('Incomplete AV2 sources')
-    if "av2_stream #(.AC(1'b1)) encoder (" not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
+    motion = (stage/'motion.txt').exists()
+    if motion and (stage/'motion.txt').read_text().strip() != 'inter_qindex=128':
+        raise ValueError('Unexpected motion profile')
+    encoder = ("av2_stream #(.AC(1'b1),.MOTION(1'b1)) encoder (" if motion else "av2_stream #(.AC(1'b1)) encoder (")
+    profile = "32'h80380450" if motion else "32'h80380350"
+    if encoder not in (stage/'camera/rtl/imx477_av1_stream.sv').read_text():
         raise ValueError('Unexpected standalone encoder')
     if target == 'scu200':
         dual = (stage/'dual.txt').exists()
@@ -39,12 +44,12 @@ def inputs(stage):
             if tag not in (stage/'platform'/file).read_text():
                 raise ValueError(f'Expected {tag} in {file}')
         pair = (stage/'platform/stream_pair.sv').read_text()
-        if "av2_stream #(.AC(1'b1)) encoder (" not in pair:
+        if encoder not in pair:
             raise ValueError('Missing AV2 AC core')
         if dual:
             if ((stage/'dual.txt').read_text().strip() != 'cam8' or
                     'su65_av1_stream encoder_av1 (' not in pair or
-                    "32'h80380350" not in pair or "16'd64, 16'd8" not in pair or
+                    profile not in pair or "16'd64, 16'd8" not in pair or
                     not (stage/'rtl/su65_av1_stream.sv').is_file() or
                     'FIFO_WRITE_DEPTH(32768)' not in
                     (stage/'platform/imx477_av1_request.sv').read_text()):
@@ -137,6 +142,11 @@ if __name__ == '__main__':
     target, shared = inputs(args.stage)
     if args.paired:
         other, candidate = inputs(args.paired)
+        if (args.paired/'dual.txt').exists():
+            # The cam8 diagnostic also has an AV1 encoder. Require every
+            # standalone source, every AV2 module and the entire camera RTL.
+            candidate = {name: value for name, value in candidate.items()
+                         if name in shared or name.startswith(('rtl/av2_', 'camera/rtl/'))}
         if target != 'su45' or other != 'scu200' or shared != candidate:
             raise ValueError('Expected paired SU45P/SCU200 stages with identical encoder and camera')
         (args.stage/'shared.json').write_text(json.dumps(shared, indent=2)+'\n')

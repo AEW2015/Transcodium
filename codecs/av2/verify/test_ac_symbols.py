@@ -36,14 +36,15 @@ def vectors(n):
         yield [-666]+[127]*(n-2)+[value+(8 if n<=10 else 6)]
 
 
-def rtl_check(work, n):
+def rtl_check(work, n, *, motion=False):
     stream = work/'vectors.txt'
     total = 0
     with stream.open('w') as out:
         for j, values in enumerate(vectors(n)):
             key = bool(j%2)
-            cdf = (15831, 13632, 19041)[j%3]
-            tokens = list(ac_symbols.symbols(values,key,cdf))
+            qctx = int(motion and not key)
+            cdf = (encoder.DC_SIGN_Q1 if qctx else encoder.DC_SIGN)[j%3]
+            tokens = list(ac_symbols.symbols(values,key,cdf,qctx))
             ac = sum((v & 255) << (8*i) for i,v in enumerate(values[1:]))
             print(int(key),cdf,f'{values[0]&2047:x}',f'{ac:x}',len(tokens),file=out)
             total += len(tokens)
@@ -55,7 +56,8 @@ def rtl_check(work, n):
                           probs[s] if s<len(probs) else 0,file=out)
     sim = work/'sim'
     subprocess.run(['iverilog','-g2012','-s','av2_ac_symbols_tb',
-                    f'-Pav2_ac_symbols_tb.N={n}','-o',sim,
+                    f'-Pav2_ac_symbols_tb.N={n}',f'-Pav2_ac_symbols_tb.MOTION={int(motion)}',
+                    '-o',sim,
                     ROOT/'rtl/av2_ac_symbols.sv',ROOT/'rtl/av2_ac_tables.sv',
                     ROOT/'verify/av2_ac_symbols_tb.sv'],check=True)
     result = subprocess.run(['vvp',sim,f'+input={stream}'],capture_output=True,text=True)
@@ -64,7 +66,7 @@ def rtl_check(work, n):
     row = result.stdout.splitlines()[0].split()
     if row[:3] != ['AC_SYMBOLS_OK',str(j+1),str(total)]:
         raise RuntimeError(result.stdout)
-    print(f'N={n} {j+1} blocks {total} tokens {row[3]} clocks including stalls')
+    print(f'N={n} motion={motion} {j+1} blocks {total} tokens {row[3]} clocks including stalls')
 
 
 def decode_check(work, avmdec):
@@ -128,5 +130,6 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as d:
         for n in args.n:
             rtl_check(Path(d),n)
+            rtl_check(Path(d),n,motion=True)
         if args.avmdec:
             decode_check(Path(d),args.avmdec)

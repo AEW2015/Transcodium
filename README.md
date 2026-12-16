@@ -7,7 +7,16 @@ encoders. The notebook shows synchronized decoded video, Mb/s, VMAF,
 sensor fps and score lag. Use cam8 for this comparison and cam7 for
 the single AV2 notebooks.
 
-On the final SCU200 image, both encoders ran together at 30.004 fps.
+**Hand-motion update.** The [motion profile](docs/av2-motion.md) reduced
+the peak 30-frame bitrate on three recorded IMX477 hand sweeps from
+7.62–7.97 to 5.70–5.83 Mb/s. Mean AV2 VMAF was 95.77–96.50.
+On the SCU200, the live notebook displayed both decodes on all 900
+frames at 30.004 fps. The separate 500-frame chart test measured
+0.828 Mb/s and 95.550 VMAF for AV2. The
+[test recordings and synthetic generator](docs/av2-motion-inputs.md)
+cover motion, occlusion, fast pans and exposure changes.
+
+On the earlier Q80 cam8 image, both encoders ran together at 30.004 fps.
 Across 500 shared chart frames AV1 scored 93.472 VMAF at 2.809 Mb/s
 and AV2 scored 95.351 at 0.829 Mb/s. The [hardware report](boards/scu200/source/camera/imx477/ports/dual/README.md#final-scu200-cam8-image)
 also covers the two sub-90 transition pictures, VMAF NEG and excluded

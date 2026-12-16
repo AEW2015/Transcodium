@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // J31 planar input. A successful output is one terminated AV2 tile. The
 // processor supplies uncompressed headers from the key flag and tile length.
-module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0) (
+module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0) (
     input logic clk, reset, pixel_valid,
     output logic pixel_ready,
     input logic [1:0] pixel_plane,
@@ -25,6 +25,7 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0) (
     wire [279:0] yac;
     wire levels_valid, levels_ready, changed;
     wire [32:0] levels;
+    logic pressure;
     if (AC) begin : quality
         wire [15:0] ysum;
         wire [279:0] ac;
@@ -33,9 +34,9 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0) (
             .pixel_ready(room), .pixel_x, .pixel_y, .pixel_plane, .pixel_data,
             .invalid, .complete, .block_valid, .block_ready, .means, .ysum, .ac
         );
-        av2_ac_predict #(.DEADZONE(DEADZONE)) worker (
+        av2_ac_predict #(.DEADZONE(DEADZONE), .MOTION(MOTION)) worker (
             .clk, .reset(flush), .key(byte_key), .block_valid, .block_ready, .means,
-            .ysum, .ac, .levels_valid, .levels_ready, .levels, .yac, .changed
+            .ysum, .ac, .pressure, .levels_valid, .levels_ready, .levels, .yac, .changed
         );
     end else begin : coarse
         assign yac = 0;
@@ -53,7 +54,7 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0) (
 
     wire tile_valid, tile_last, tile_error, tile_ready;
     wire [7:0] tile_data;
-    av2_syntax #(.AC(AC)) syntax (
+    av2_syntax #(.AC(AC), .MOTION(MOTION)) syntax (
         .clk, .reset(flush), .key(byte_key), .levels_valid, .levels_ready, .levels,
         .yac, .tile_valid, .tile_ready, .tile_data, .tile_last, .tile_error
     );
@@ -88,7 +89,9 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0) (
         end
     end
 
-    // Same policy as the adaptive AV1 comparison. Keep only an intact key.
+    // Use only a completed inter tile to choose the next residual thresholds.
+    // Clear rate history at random access and on any aborted picture.
+    localparam logic [23:0] REFRESH_BYTES = MOTION ? 22528 : 32768;
     logic [23:0] key_cost;
     logic [8:0] moving;
     logic [6:0] age;
@@ -99,6 +102,7 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0) (
         if (reset || terminal) begin
             bytes <= 0;
             moving <= 0;
+            pressure <= MOTION && !reset && !byte_abort && !byte_key && size >= 17408;
             if (reset || byte_abort) begin
                 byte_key <= 1;
                 age <= 0;
@@ -110,7 +114,7 @@ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0) (
                 stable <= 1;
                 key_cost <= (size << 3) + (size << 1) + size;
             end else begin
-                byte_key <= size >= 32768 || age >= 118 || (!quiet && age >= 28);
+                byte_key <= size >= REFRESH_BYTES || age >= 118 || (!quiet && age >= 28);
                 age <= age + 1'b1;
                 stable <= quiet;
             end

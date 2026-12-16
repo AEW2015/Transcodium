@@ -10,10 +10,12 @@ from cam6 import (ADAPTIVE_TAG, MAX_RESULT_BYTES, RAW_BYTES, RAW_RECORDS, RECORD
 from cam7 import TICKS, TILE_AC, _planar_numpy, np
 from capture import Codec, queued_results
 
-# CPR8 fixes 1920x1088 I420 with 1080 visible lines. Its single profile
-# combines AV1 adaptive cutoff 0x8038 (32768-byte refresh), AV2 layout 3 Q80.
+# CPR8 fixes 1920x1088 I420 with 1080 visible lines. Both profiles use the
+# adaptive AV1 cutoff and key qindex 80. Layout 4 selects AV2 inter Q128.
 FOOTER = struct.Struct('<QQIIII4sHHIIIIII')
 PROFILE = (ADAPTIVE_TAG << 16) | (TILE_AC << 8) | QINDEX
+PROFILE_MOTION = (ADAPTIVE_TAG << 16) | (4 << 8) | QINDEX
+PROFILES = (PROFILE, PROFILE_MOTION)
 AV1_KEY, PATTERN, AV2_KEY = 1, 2, 4
 MIN_RESULT_BYTES = (RAW_RECORDS + 2) * RECORD.size + FOOTER.size
 MAX_AV2_TILE = 389999
@@ -42,6 +44,7 @@ class Picture:
     packet_ns: int
     av1: Encoded
     av2: Encoded
+    profile: int = PROFILE
 
 
 def _records(body, size1, size2):
@@ -82,6 +85,7 @@ class Parser:
 
     def __init__(self):
         self.previous = None
+        self.profile = None
 
     def parse(self, payload, completed_ns):
         previous, self.previous = self.previous, None
@@ -91,9 +95,11 @@ class Parser:
         body = view[:-FOOTER.size]
         (sensor_id, ticks, hz, flags, first1, last1, magic, version, footer_size,
          size1, size2, first2, last2, raw_bytes, profile) = FOOTER.unpack_from(view, len(body))
-        if ((magic, version, footer_size, hz, raw_bytes, profile) !=
-                (b'CPR8', 8, FOOTER.size, TICKS, RAW_BYTES, PROFILE)):
+        if ((magic, version, footer_size, hz, raw_bytes) !=
+                (b'CPR8', 8, FOOTER.size, TICKS, RAW_BYTES) or profile not in PROFILES):
             raise PairingError('Invalid CPR8 footer or incompatible encoder profile')
+        if self.profile is not None and self.profile != profile:
+            raise PairingError('CPR8 profile changed during capture')
         if flags & ~(AV1_KEY | AV2_KEY):
             raise PairingError(f'CPR8 pattern, abort, error or unknown status {flags:#x}')
         if not size1 or not 0 < size2 <= MAX_AV2_TILE:
@@ -115,14 +121,15 @@ class Parser:
                 raise PairingError('CPR8 encoder exceeded its keyframe interval')
         raw, tile1, tile2 = _records(body, size1, size2)
         packet1 = av1_packet(tile1, size1, key1)
-        packet2 = av2_packet(tile2, index2, ac=True)
+        packet2 = av2_packet(tile2, index2, ac=True, motion=profile == PROFILE_MOTION)
         ready = monotonic_ns()
         av1 = Encoded(sensor_id, ticks, completed_ns, ready, first1, last1,
                       key1, packet1, size1, index1)
         av2 = Encoded(sensor_id, ticks, completed_ns, ready, first2, last2,
                       key2, packet2, size2, index2)
+        self.profile = profile
         self.previous = sensor_id, ticks, index1, index2
-        return Picture(sensor_id, ticks, raw, completed_ns, ready, av1, av2)
+        return Picture(sensor_id, ticks, raw, completed_ns, ready, av1, av2, profile)
 
 
 class Camera(Codec):
