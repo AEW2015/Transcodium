@@ -1,4 +1,5 @@
 """Compare new LPDDR adapter completions to the independent AXI simulation."""
+from argparse import ArgumentParser
 from contextlib import ExitStack
 import json
 from pathlib import Path
@@ -6,17 +7,18 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from record import CODECS, Recorder, TICKS, require
+from drone_profiles import profile_id
 from cam8 import RAW_BYTES, PairingError, Parser
 from av2_benchmark import packets
 
 
-def check(test, baseline):
+def check(test, baseline, reference=None):
     sizes = [list(map(int, line.split())) for line in (test/'sizes.txt').read_text().splitlines()]
     capture = json.loads((baseline/'capture.json').read_text())
     require(3 <= len(sizes) <= capture['count'], 'Need at least three frames and a matching baseline')
     with ExitStack() as stack:
-        writer = Recorder(test, len(sizes), stack)
-        src = stack.enter_context((baseline/'reference.i420').open('rb'))
+        writer = Recorder(test, len(sizes), stack, profile_id(capture['variant']))
+        src = stack.enter_context((reference or baseline/'reference.i420').open('rb'))
         output = stack.enter_context((test/'sample.bin').open('rb'))
         for index, (num, size, issue, elapsed) in enumerate(sizes):
             data = output.read(size)
@@ -40,4 +42,9 @@ def check(test, baseline):
 
 
 if __name__ == '__main__':
-    check(Path(sys.argv[1]), Path(sys.argv[2]))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('test', type=Path)
+    parser.add_argument('baseline', type=Path)
+    parser.add_argument('--reference', type=Path, help='Padded I420 for the same window')
+    args = parser.parse_args()
+    check(args.test, args.baseline, args.reference)

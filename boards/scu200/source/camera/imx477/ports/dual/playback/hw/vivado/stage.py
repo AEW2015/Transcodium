@@ -5,13 +5,14 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import sys
 
 HERE = Path(__file__).resolve().parent
 PORTS = HERE.parents[3]
 CAMERA = PORTS.parent
 SOURCE = CAMERA.parents[1]
-PROFILE = dict(adaptive=True, av1_key_cutoff=96, av2_key_qindex=128, av2_spill_kib=32,
-               av2_rekey_incomplete=True, av2_key_pruning=False)
+sys.path.insert(0, str(HERE.parent))
+from drone_profiles import TUNED, profile_id
 # Include only the shared PCIe, LPDDR and reset logic. The simulation probe
 # already contains its own versions of several rtl/common AV1 modules.
 TRANSPORT = """
@@ -64,8 +65,7 @@ def integrate(v):
 
 
 def stage(probe, out):
-    if json.loads((probe / 'config.json').read_text()) != PROFILE:
-        raise ValueError('Expected adaptive Q128 drone probe with AV1 cutoff 96')
+    tag = profile_id(json.loads((probe / 'config.json').read_text()))
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError('Use a new or empty staging directory')
     v = out / 'vivado'
@@ -84,7 +84,7 @@ def stage(probe, out):
     for name in ['cam8_yuy8', 'av2_adaptive', 'av2_stream', 'su65_av1_stream', 'generated_dct']:
         if not (rtl / f'{name}.sv').is_file():
             raise ValueError(f'Missing {name}.sv')
-    replace(rtl / 'stream_pair.sv', "32'h80380650", "32'h80380880")
+    replace(rtl / 'stream_pair.sv', "32'h80380650", f"32'h{tag:08x}")
     shutil.copyfile(probe / 'config.json', out / 'config.json')
     v.mkdir()
     for name in ('preset.tcl', 'full_shell.tcl', 'lpddr_interface.tcl', 'verify_full_shell.tcl',
@@ -105,7 +105,11 @@ def stage(probe, out):
     paths = sorted(file for file in out.rglob('*') if file.is_file())
     (out / 'source.sha256').write_text(''.join(
         f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out)}\n' for f in paths))
-    print(f'YUY8_STAGE_OK {out}')
+    if tag == TUNED:
+        # Refuse to stamp the release profile on a locally changed probe.
+        if (out/'source.sha256').read_bytes() != (HERE/'drone2.sha256').read_bytes():
+            raise ValueError('Staged Drone 2 sources differ from the reviewed manifest')
+    print(f'YUY8_STAGE_OK {out} {tag:#x}')
 
 
 if __name__ == '__main__':

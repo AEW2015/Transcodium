@@ -15,6 +15,12 @@ if [[ -f "$out/sim" || -e "$out/probe" ]]; then
     echo "Supply a new build directory" >&2
     exit 2
 fi
+if [[ ${CAM8_DRONE2:-0} != 0 ]]; then
+    if [[ ${CAM8_DRONE2} != 1 || ${CAM8_DRONE:-} != 128 || ${CAM8_DRONE_ADAPTIVE:-0} != 1 || ${CAM8_AV1_CUTOFF:-96} != 96 ]]; then
+        echo "Drone 2 requires CAM8_DRONE2=1 CAM8_DRONE=128 CAM8_DRONE_ADAPTIVE=1 CAM8_AV1_CUTOFF=96" >&2
+        exit 2
+    fi
+fi
 if [[ -n ${CAM8_DRONE:-} ]]; then
     [[ ${CAM8_PROBE_SPILL:-0} == 0 ]]
     mkdir "$out/probe"

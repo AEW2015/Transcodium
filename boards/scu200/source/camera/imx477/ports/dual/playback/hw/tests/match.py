@@ -10,6 +10,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from record import CODECS, Recorder, require, replay
+from drone_profiles import BASELINE, TUNED
 from media import FRAME_BYTES, SOURCE
 from media.full_clips import MANIFEST
 
@@ -23,18 +24,18 @@ def pairs(folder, test):
             yield raw.read(FRAME_BYTES['padded']), packed.read(FRAME_BYTES['yuyv'])
 
 
-def check(study, out, device):
+def check(study, out, device, candidate=None):
     out.mkdir(parents=True, exist_ok=False)
     evidence = {}
     for label, test in MANIFEST['tests'].items():
         if test.get('hardware_only'):
             continue
-        baseline = study/'adapt30/q128'/label
+        baseline = (candidate or study/'adapt30/q128')/label
         fixture = study/'benchmark/inputs'/label
         dest = out/label
         dest.mkdir()
         with ExitStack() as stack:
-            writer = Recorder(dest, 30, stack)
+            writer = Recorder(dest, 30, stack, TUNED if candidate else BASELINE)
             run = replay(pairs(fixture, test), writer, device=device)
             require(run['frames'] == 30, 'Incomplete hardware replay')
         summary = writer.summary()
@@ -54,5 +55,7 @@ if __name__ == '__main__':
     p.add_argument('out', type=Path)
     p.add_argument('--study', type=Path, default=SOURCE.parent)
     p.add_argument('--device', type=Path)
+    p.add_argument('--candidate', type=Path,
+                   help='Use Drone 2 against the candidate directory of a 30-frame simulation')
     args = p.parse_args()
-    check(args.study, args.out, args.device)
+    check(args.study, args.out, args.device, args.candidate)

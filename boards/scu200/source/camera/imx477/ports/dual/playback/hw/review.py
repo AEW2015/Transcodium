@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from statistics import fmean
 
+from drone_profiles import LABELS
+
 HERE = Path(__file__).resolve().parent
 MANIFEST = json.loads((HERE.parent/'clips.json').read_text())
 INFO = json.loads((HERE/'media/full_clips.json').read_text())
@@ -36,13 +38,14 @@ def _trace(title, data, ylabel, start=0, threshold=None):
     return ''.join(render)+'</g></svg>'
 
 
-def panel(folder):
+def panel(folder, expect_profile=None):
     """Only present a complete yuy8 hardware capture with matching score data."""
     folder = Path(folder)
     capture = json.loads((folder/'capture.json').read_text())
     result = json.loads((folder/'results.json').read_text())
     clip, n = capture['scene'], capture['count']
-    if (capture['source'] != 'SCU200 yuy8 LPDDR5 replay' or capture['profile'] != 0x80380880 or
+    if (capture['source'] != 'SCU200 yuy8 LPDDR5 replay' or capture['profile'] not in LABELS or
+            (expect_profile is not None and capture['profile'] != expect_profile) or
             n != INFO[clip]['frames'] or n != capture['verified_frames'] or
             any(capture[k] != result[k] for k in ('source', 'scene', 'count', 'profile', 'transport'))):
         raise ValueError('Expected a complete, verified hardware run')
@@ -51,7 +54,7 @@ def panel(folder):
               f' · <a style="color:#b7cfe8" href="{escape(src["license_url"])}">{escape(src["license"])}</a>')
     html = ['<section style="background:#0b1422;color:#edf5ff;padding:18px;border-radius:8px;'
             'font:14px system-ui,sans-serif;max-width:1120px">',
-            f'<div style="color:#b7cfe8">SCU200 · LPDDR5 &nbsp; / &nbsp; {n:,} frames · {n/30:.2f} s &nbsp; / &nbsp; {credit}</div>',
+            f'<div style="color:#b7cfe8">SCU200 · LPDDR5 · {LABELS[capture["profile"]]} &nbsp; / &nbsp; {n:,} frames · {n/30:.2f} s &nbsp; / &nbsp; {credit}</div>',
             f'<h3 style="color:white">{escape(src["title"])}</h3>',
             '<table style="color:#edf5ff;width:100%;text-align:right;font-size:14px">'
             '<tr><th>Stream</th><th>Mb/s</th><th>Peak 1 s</th><th>Mean VMAF</th>'
@@ -64,7 +67,8 @@ def panel(folder):
         scores = [f['metrics']['vmaf'] for f in quality]
         total = list(accumulate((r['packet_bytes'] for r in rows), initial=0))
         windows = [(b-a)*8e-6 for a,b in zip(total, total[30:])]
-        if (len(rows) != n or len(scores) != n or total[-1] != meta['native_bytes']
+        if (len(rows) != n or any(r['profile'] != capture['profile'] for r in rows)
+                or len(scores) != n or total[-1] != meta['native_bytes']
                 or meta['visible_sha256'] != INFO[clip]['i420']
                 or abs(fmean(scores)-meta['mean_vmaf']) > 1e-5):
             raise ValueError('Incomplete or mismatched rate and quality timelines')

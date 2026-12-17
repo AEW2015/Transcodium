@@ -1,6 +1,6 @@
 # Full-length dual encoding from SCU200 LPDDR5
 
-[Full-flight measurements](RESULTS.md) · [Capture or watch in Jupyter](../../../../camera-drone-lpddr.ipynb) · [Footage and checksums](media/README.md) · [Routed design and startup](ROUTED.md) · [Transport](transport/README.md) · [Simulation comparison](../README.md)
+[Drone 2 tuning and comparison](../DRONE2.md) · [Original full-flight measurements](RESULTS.md) · [Capture or watch in Jupyter](../../../../camera-drone-lpddr.ipynb) · [Footage and checksums](media/README.md) · [Routed design and startup](ROUTED.md) · [Transport](transport/README.md) · [Simulation comparison](../README.md)
 
 The dedicated **yuy8** image takes one packed 1920 × 1080 source frame per PCIe job. The host decodes each public source file and normalizes it to 30 fps from the beginning through EOF. Both hardware encoders see the same planar samples. The image has no J31 ports. Use the separate cam8 image for camera capture.
 
@@ -13,7 +13,7 @@ Host parser ← PCIe DMA ← two LPDDR5 result slots ←────────
 
 All 8,703 normalized frames across the four clips pass through LPDDR5 in a complete run. Keep the host connected. The hardware uses 16 MiB of rolling buffers and cannot replay a whole flight autonomously after disconnecting. A single uncompressed flight would take 5.12–12.86 GB. The AV1 and AV2 reference stores remain on chip.
 
-The 187.5 MHz codec clock allows a new picture every 6,250,000 cycles. If DMA or either encoder takes longer, subsequent starts move later. The [adapter](rtl/cam8_yuy8.sv) checks the byte mask and exact 129,600-beat packet length. It retains the current word under backpressure. Software rejects missing or reordered tags, incorrect frame numbers, timing discontinuities, format changes and byte differences between the original padded frame and returned raw picture. The private CPR8 profile `0x80380880` selects adaptive AV2 Q128, with the AV1 key AC cutoff at 96. A failed AV2 anchor store triggers a new keyframe. Legacy camera clients reject this profile.
+The 187.5 MHz codec clock allows a new picture every 6,250,000 cycles. If DMA or either encoder takes longer, subsequent starts move later. The [adapter](rtl/cam8_yuy8.sv) checks the byte mask and exact 129,600-beat packet length. It retains the current word under backpressure. Software rejects missing or reordered tags, incorrect frame numbers, timing discontinuities, format changes and byte differences between the original padded frame and returned raw picture. The private CPR8 profile `0x80380880` selects adaptive AV2 Q128, with the AV1 key AC cutoff at 96. A failed AV2 anchor store triggers a new keyframe. The tuned design uses a separate replay ID of `0x80380980`. Legacy camera clients reject both profiles. Use `--expect-profile 0x80380980` to check a Drone 2 capture from its first returned frame.
 
 ## Capture on a configured board
 

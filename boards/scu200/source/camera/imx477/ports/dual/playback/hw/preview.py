@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3] / 'host'))
 from av2_benchmark import MODEL, VISIBLE_BYTES, decoder, ffmpeg, file_hash, packets, require
 from av2_monitor_view import _INK, _MINT, _MUTED, _SKY, _text
+from drone_profiles import LABELS
 from dual_monitor_view import _picture
 from dual_movie import _process, _transfer
 
@@ -91,7 +92,9 @@ def render(folder, output=None):
     clip = manifest['tests'].get(scene, {}).get('clip', scene)
     src = manifest[clip]
     title = src['short_title']
-    label = 'SCU200 LPDDR5' if capture['source'] == 'SCU200 yuy8 LPDDR5 replay' else 'RTL SIMULATION'
+    label = 'RTL SIMULATION'
+    if capture['source'] == 'SCU200 yuy8 LPDDR5 replay':
+        label = f"SCU200 / {LABELS[capture['profile']]}"
     author = src['author'].encode('ascii', 'ignore').decode().strip()
     credit = f"{author}  /  {src.get('platform', 'Wikimedia')}  /  {src['license'].removesuffix(' Unported')}"
     attribution = ' | '.join(src[k] for k in ('title', 'author', 'source_url', 'license', 'license_url'))

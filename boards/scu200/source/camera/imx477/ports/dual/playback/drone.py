@@ -61,6 +61,15 @@ def stage(root, q, cutoff):
     path.write_text(s)
     config = dict(adaptive=adaptive,av1_key_cutoff=cutoff, av2_key_qindex=q, av2_spill_kib=32,
                   av2_rekey_incomplete=True, av2_key_pruning=q==80)
+    if os.environ.get('CAM8_DRONE2') == '1':
+        from hw.drone_profiles import BASELINE, PROFILES, TUNED, profile_id
+        from drone2_av1 import apply as tune_av1
+        from drone2_av2 import apply as tune_av2
+        if profile_id(config) != BASELINE:
+            raise ValueError('Stage drone 2 on a clean adaptive Q128 baseline')
+        tune_av1(root)
+        tune_av2(root)
+        config = PROFILES[TUNED]
     (root.parent/'config.json').write_text(json.dumps(config,indent=2)+'\n')
 
 

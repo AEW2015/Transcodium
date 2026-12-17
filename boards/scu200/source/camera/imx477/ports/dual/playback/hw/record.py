@@ -15,24 +15,27 @@ sys.path[:0] = [str(CAMERA/'host'), str(CAMERA.parents[1]/'host')]
 from av2_benchmark import FILE, FRAME, TICKS, file_hash, latency, require
 import av2_packet
 from cam8 import Parser
+from drone_profiles import PROFILES
 from media import FRAME_COUNTS, SOURCE, iter_pairs
 from transport.replay import replay
 
-PROFILE = 0x80380880
 CODECS = ('AV01', 'AV02')
 PERIOD = TICKS // 30
 
 
 class ReplayParser(Parser):
-    profiles = (PROFILE,)
+    profiles = tuple(PROFILES)
 
     def _packet2(self, tile, index, profile):
         return av2_packet.packet(tile, index, ac=True, motion=True, adaptive=True, key_qindex=128)
 
 
 class Recorder:
-    def __init__(self, folder, count, stack):
+    def __init__(self, folder, count, stack, expect_profile=None):
         self.parser = ReplayParser()
+        if expect_profile is not None:
+            require(expect_profile in PROFILES, 'Unsupported replay profile')
+            self.parser.profiles = (expect_profile,)
         self.count = count
         self.ticks = []
         self.wall = []
@@ -82,21 +85,22 @@ class Recorder:
                        for codec, rows in self.rows.items()})
 
 
-def record(clip, folder, *, directory=SOURCE, device=None, image=None, frames=None):
+def record(clip, folder, *, directory=SOURCE, device=None, image=None, frames=None,
+           expect_profile=None):
     count = FRAME_COUNTS[clip] if frames is None else frames
     require(1 <= count <= FRAME_COUNTS[clip], 'Invalid frame count')
     digest = file_hash(image) if image else None
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=False)
     with ExitStack() as stack:
-        writer = Recorder(folder, count, stack)
+        writer = Recorder(folder, count, stack, expect_profile)
         source = iter_pairs(clip, directory=directory)
         stack.callback(source.close)
         frames_in = source if count == FRAME_COUNTS[clip] else islice(source, count)
         stats = replay(frames_in, writer, device=device)
         require(stats['frames'] == count, 'Wrong completion count')
     report = dict(format='CPR8', source='SCU200 yuy8 LPDDR5 replay', scene=clip, count=count,
-                  full_clip=count == FRAME_COUNTS[clip], profile=PROFILE,
+                  full_clip=count == FRAME_COUNTS[clip], profile=writer.parser.profile,
                   clock_hz=TICKS, supplied_image_sha256=digest, transport=stats,
                   **writer.summary())
     (folder/'capture.json').write_text(json.dumps(dict(**report, rows=writer.rows), indent=2)+'\n')
@@ -112,6 +116,8 @@ if __name__ == '__main__':
     p.add_argument('--device', type=Path)
     p.add_argument('--image', type=Path, help='PDI used for this run, for provenance')
     p.add_argument('--frames', type=int, help='test a prefix instead of the full clip')
+    p.add_argument('--expect-profile', type=lambda s: int(s, 0), choices=PROFILES,
+                   help='Require the CPR8 ID of the programmed encoder, e.g. 0x80380980')
     args = p.parse_args()
     record(args.clip, args.out, directory=args.directory, device=args.device,
-           image=args.image, frames=args.frames)
+           image=args.image, frames=args.frames, expect_profile=args.expect_profile)

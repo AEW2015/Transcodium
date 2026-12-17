@@ -9,6 +9,7 @@ from math import ceil
 from pathlib import Path
 from statistics import fmean
 
+from drone_profiles import LABELS
 from review import CODECS, INFO, MANIFEST
 
 
@@ -16,7 +17,7 @@ def metrics(folder):
     capture = json.loads((folder/'capture.json').read_text())
     scores = json.loads((folder/'results.json').read_text())
     scene, n = capture['scene'], capture['count']
-    if (capture['source'] != 'SCU200 yuy8 LPDDR5 replay' or capture['profile'] != 0x80380880
+    if (capture['source'] != 'SCU200 yuy8 LPDDR5 replay' or capture['profile'] not in LABELS
             or n != INFO[scene]['frames'] or capture['verified_frames'] != n
             or not capture['full_clip'] or not scores['full_clip']
             or any(capture[k] != scores[k] for k in ('source', 'scene', 'count', 'profile', 'transport'))):
@@ -33,7 +34,7 @@ def metrics(folder):
                 or scores[key]['reference_sha256'] != INFO[scene]['padded']
                 or scores[key]['visible_sha256'] != INFO[scene]['i420']
                 or stream_hash != scores[key]['ivf_sha256']
-                or any(r['sensor_id'] != i+1 or frames[i]['frameNum'] != i
+                or any(r['profile'] != capture['profile'] or r['sensor_id'] != i+1 or frames[i]['frameNum'] != i
                        or r['raw_sha256'] != capture['rows']['AV01'][i]['raw_sha256']
                        for i, r in enumerate(rows))):
             raise ValueError(f'Unmatched footage or packet/score count in {folder}/{key}')
@@ -50,7 +51,7 @@ def metrics(folder):
             if label == 'full' and (abs(fmean(v)-scores[key]['mean_vmaf']) > 1e-5
                                     or sum(raw_sizes) != scores[key]['native_bytes']):
                 raise ValueError(f'Inconsistent statistics for {folder}/{key}')
-            yield dict(clip=scene, window=label, first=start, frames=count, codec=key,
+            yield dict(profile=hex(capture['profile']), clip=scene, window=label, first=start, frames=count, codec=key,
                 keyframes=sum(r['key'] for r in part),
                 key_bytes=sum(r['packet_bytes'] for r in part if r['key']), native_bytes=total[-1],
                 mbps=total[-1]*240e-6/count, peak_1s_mbps=max(rolling),

@@ -1,5 +1,7 @@
 # SCU200 drone replay
 
+[Drone 2 tuning, simulation and full-flight comparison](DRONE2.md)
+
 [Drone bitrate and VMAF](DRONE.md) · [20-second baseline](RESULTS.md) · [Review notebook](../../../camera-drone-review.ipynb) · [Per-picture data](drone-frames.csv)
 
 **Full clips on the SCU200** · [FPV tricks](hw/RESULTS.md#fpv-freestyle) · [Hardware results](hw/RESULTS.md) · [LPDDR5 hardware and setup](hw/README.md) · [Capture and playback notebook](../../../camera-drone-lpddr.ipynb)
