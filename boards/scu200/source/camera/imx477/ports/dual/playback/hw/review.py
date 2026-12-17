@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from statistics import fmean
 
-from drone_profiles import LABELS
+from drone_profiles import FIXED, LABELS
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = json.loads((HERE.parent/'clips.json').read_text())
@@ -38,7 +38,7 @@ def _trace(title, data, ylabel, start=0, threshold=None):
     return ''.join(render)+'</g></svg>'
 
 
-def panel(folder, expect_profile=None):
+def panel(folder, expect_profile=None, *, expect_scene=None):
     """Only present a complete yuy8 hardware capture with matching score data."""
     folder = Path(folder)
     capture = json.loads((folder/'capture.json').read_text())
@@ -46,9 +46,11 @@ def panel(folder, expect_profile=None):
     clip, n = capture['scene'], capture['count']
     if (capture['source'] != 'SCU200 yuy8 LPDDR5 replay' or capture['profile'] not in LABELS or
             (expect_profile is not None and capture['profile'] != expect_profile) or
+            (expect_scene is not None and clip != expect_scene) or
             n != INFO[clip]['frames'] or n != capture['verified_frames'] or
             any(capture[k] != result[k] for k in ('source', 'scene', 'count', 'profile', 'transport'))):
         raise ValueError('Expected a complete, verified hardware run')
+    names = ('AV1 Event', 'AV2 Pilot') if capture['profile'] == FIXED else ('AV1', 'AV2')
     src = MANIFEST[clip]
     credit = (f'<a style="color:#b7cfe8" href="{escape(src["source_url"])}">{escape(src["author"])}</a>'
               f' · <a style="color:#b7cfe8" href="{escape(src["license_url"])}">{escape(src["license"])}</a>')
@@ -60,7 +62,7 @@ def panel(folder, expect_profile=None):
             '<tr><th>Stream</th><th>Mb/s</th><th>Peak 1 s</th><th>Mean VMAF</th>'
             '<th>5th percentile</th><th>Frames &gt;90</th><th>Keys</th></tr>']
     rates, values = [], []
-    for codec, color in zip(CODECS, COLORS):
+    for codec, name, color in zip(CODECS, names, COLORS):
         meta = result[codec]
         rows = capture['rows'][codec]
         quality = json.loads((folder/codec/'scores.json').read_text())['frames']
@@ -74,7 +76,7 @@ def panel(folder, expect_profile=None):
             raise ValueError('Incomplete or mismatched rate and quality timelines')
         rates.append(windows)
         values.append(scores)
-        html.append(f'<tr><td style="color:{color};font-weight:bold">AV{codec[-1]}</td>'
+        html.append(f'<tr><td style="color:{color};font-weight:bold">{name}</td>'
                     f'<td>{meta["mbps_at_30fps"]:.2f}</td><td>{max(windows):.2f}</td>'
                     f'<td>{meta["mean_vmaf"]:.2f}</td><td>{meta["p05_vmaf"]:.2f}</td>'
                     f'<td>{meta["frames_above_90"]/n:.1%}</td><td>{meta["keyframes"]/n:.1%}</td></tr>')

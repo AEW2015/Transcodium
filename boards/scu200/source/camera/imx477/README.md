@@ -1,5 +1,7 @@
 # IMX477 to AV2 · SCU200 Rev B and SU45P
 
+**Full-length aerial footage.** [Drone 3 hardware replay](ports/dual/playback/DRONE3.md) · [Pilot and Event reference for both codecs](ports/dual/playback/profiles/README.md) · [Watch or capture LPDDR5 flights](camera-drone-lpddr.ipynb) · [Compare Drone 2](ports/dual/playback/DRONE2.md)
+
 **Compare both encoders on one camera.** [Record a paired 20-second MP4](camera-av1-av2-low-latency.ipynb) · [Live graphs](camera-av1-av2-live.ipynb) · [Build the SCU200 cam8 image](ports/dual/README.md) · [Bitrate variation](../../../../../docs/av-bitrate.md)
 
 The dual SCU200 design feeds each J31 camera word to both hardware

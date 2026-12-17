@@ -20,6 +20,7 @@ import media
 from av2_benchmark import (MODEL, TICKS, VISIBLE_BYTES, compare, crop, decoder, ffmpeg,
                            file_hash, find_vmaf, latency, packets, pct, require)
 from av_bitrate import statistics
+from drone_profiles import PROFILES
 
 KEY_HEADER = {"AV01": bytes.fromhex("12000a"), "AV02": bytes.fromhex("01081604")}
 
@@ -144,6 +145,11 @@ def score(folder, directory=media.SOURCE):
     require(scene in media.FRAME_COUNTS and 1 <= count <= media.FRAME_COUNTS[scene],
             "Expected a full drone clip or a prefix beginning at frame zero")
     require(capture.get("clock_hz", TICKS) == TICKS, "Unexpected encoder clock")
+    if capture.get("source") == "SCU200 yuy8 LPDDR5 replay":
+        require(capture.get("profile") in PROFILES and all(
+            row.get("profile") == capture["profile"]
+            for codec in KEY_HEADER for row in capture["rows"][codec]),
+            "Unknown or inconsistent hardware replay profile")
     results = {k: v for k, v in capture.items() if k != "rows"}
     results["full_clip"] = count == media.FRAME_COUNTS[scene]
     for codec in KEY_HEADER:

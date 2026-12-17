@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3] / 'host'))
 from av2_benchmark import MODEL, VISIBLE_BYTES, decoder, ffmpeg, file_hash, packets, require
 from av2_monitor_view import _INK, _MINT, _MUTED, _SKY, _text
-from drone_profiles import LABELS
+from drone_profiles import FIXED, LABELS
 from dual_monitor_view import _picture
 from dual_movie import _process, _transfer
 
@@ -53,7 +53,7 @@ def _timeline(folder, capture, report, codec):
     return samples
 
 
-def _header(bar, label, title, credit, index, count, metrics):
+def _header(bar, label, title, credit, index, count, metrics, names=('AV1', 'AV2')):
     bar[:] = (36, 25, 17)
     bar[:26] = (52, 37, 23)
     _text(bar, label, 17, 19, .51, _SKY, 2)
@@ -61,18 +61,18 @@ def _header(bar, label, title, credit, index, count, metrics):
     _text(bar, f'Frame index  {index} / {count-1}', 490, 19, .51, _INK)
     _text(bar, credit, 793, 19, .49, _MUTED)
     _text(bar, '30 fps', 1202, 19, .49, _INK)
-    for x, name, color, (rate, value) in zip((0, 640), ('AV1', 'AV2'), (_SKY, _MINT), metrics):
+    for x, name, color, (rate, value) in zip((0, 640), names, (_SKY, _MINT), metrics):
         bar[32:57, x+17:x+21] = color
-        _text(bar, name, x+33, 53, .81, color, 2)
-        _text(bar, '1 s rate', x+135, 51, .54, _MUTED)
-        _text(bar, f'{rate:.2f}', x+220, 53, .78, _INK, 2)
-        _text(bar, 'Mb/s', x+329, 51, .55, _MUTED)
-        _text(bar, 'VMAF', x+440, 51, .55, _MUTED)
-        _text(bar, f'{value:.2f}', x+510, 53, .78, _INK, 2)
+        _text(bar, name, x+31, 53, .76, color, 2)
+        _text(bar, '1 s rate', x+179, 51, .51, _MUTED)
+        _text(bar, f'{rate:.2f}', x+256, 53, .78, _INK, 2)
+        _text(bar, 'Mb/s', x+351, 51, .55, _MUTED)
+        _text(bar, 'VMAF v0', x+435, 51, .51, _MUTED)
+        _text(bar, f'{value:.2f}', x+522, 53, .78, _INK, 2)
         bar[-3:, x:x+round(640*(index+1)/count)] = color
 
 
-def render(folder, output=None):
+def render(folder, output=None, *, expect_profile=None):
     """Return the new MP4 path after validating both decodes and the exported frame count."""
     folder = Path(folder)
     output = folder / 'preview.mp4' if output is None else Path(output)
@@ -83,8 +83,14 @@ def render(folder, output=None):
     require(count > 0 and all(capture[k] == report[k] for k in ('source', 'scene', 'count', 'profile'))
             and report['AV01']['reference_sha256'] == report['AV02']['reference_sha256'],
             'Mismatched capture and scoring run')
+    hardware = capture['source'] == 'SCU200 yuy8 LPDDR5 replay'
+    profile = capture['profile'] if hardware else None
+    require(not hardware or profile in LABELS, 'Unsupported hardware profile')
+    require(expect_profile is None or profile == expect_profile, 'Unexpected replay profile')
+    names = ('AV1 EVENT', 'AV2 PILOT') if profile == FIXED else ('AV1', 'AV2')
     timelines = [_timeline(folder, capture, report, key) for key in CODECS]
     for i, (a, b) in enumerate(zip(capture['rows']['AV01'], capture['rows']['AV02'])):
+        require(not hardware or a['profile'] == b['profile'] == profile, f'Mixed profiles at index {i}')
         require(a['sensor_id'] == b['sensor_id'] == i+1 and a['ticks'] == b['ticks']
                 and a['raw_sha256'] == b['raw_sha256'], f'Unpaired capture at index {i}')
 
@@ -93,12 +99,15 @@ def render(folder, output=None):
     src = manifest[clip]
     title = src['short_title']
     label = 'RTL SIMULATION'
-    if capture['source'] == 'SCU200 yuy8 LPDDR5 replay':
-        label = f"SCU200 / {LABELS[capture['profile']]}"
+    if hardware:
+        label = f'SCU200 / {LABELS[profile]}'
     author = src['author'].encode('ascii', 'ignore').decode().strip()
     credit = f"{author}  /  {src.get('platform', 'Wikimedia')}  /  {src['license'].removesuffix(' Unported')}"
     attribution = ' | '.join(src[k] for k in ('title', 'author', 'source_url', 'license', 'license_url'))
     attribution += '\nSilent paired preview scaled and re-encoded at 30 fps, with native bitrate and VMAF overlays.'
+    # Pair the new profile labels with the exact scored recording in watch.py.
+    if profile == FIXED:
+        attribution += '\nSCU200 results ' + file_hash(folder / 'results.json')
     base = [ffmpeg(), '-nostdin', '-v', 'error', '-xerror', '-filter_threads', '1']
     av1 = base + ['-c:v', 'libdav1d', '-threads', '2', '-i', folder / 'AV01.ivf',
                   '-vf', 'crop=1920:1080:0:0', '-fps_mode', 'passthrough', '-pix_fmt', 'yuv420p',
@@ -115,7 +124,7 @@ def render(folder, output=None):
                          '-colorspace', 'bt709', '-c:v', 'libx264', '-threads', '4', '-preset', 'fast',
                          '-b:v', '900k', '-maxrate', '1100k', '-bufsize', '1800k', '-g', '60',
                          '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-metadata',
-                         f'title={label} / {title} / AV1 and AV2', '-metadata', f'comment={attribution}', movie]
+                         f'title={label} / {title} / {names[0]} and {names[1]}', '-metadata', f'comment={attribution}', movie]
         with (_process('AV1', av1) as left, _process('AV2', av2) as right,
               _process('MP4', encode, encode=True) as sink):
             for i, metrics in enumerate(zip(*timelines)):
@@ -123,7 +132,7 @@ def render(folder, output=None):
                     _transfer(stream, frame, i)
                     digest.update(frame)
                     _picture(canvas[HEADER:, x:x+640], frame)
-                _header(canvas[:HEADER], label, title, credit, i, count, metrics)
+                _header(canvas[:HEADER], label, title, credit, i, count, metrics, names)
                 _transfer(sink, canvas, i, write=True)
         for codec, digest in zip(CODECS, hashes):
             require(digest.hexdigest() == report[codec]['decoded_visible_sha256'],
@@ -140,6 +149,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path, help='Run directory after score.py')
     parser.add_argument('output', type=Path, nargs='?', help='New MP4 path (default RUN/preview.mp4)')
+    parser.add_argument('--expect-profile', type=lambda s: int(s, 0), choices=LABELS, metavar='ID',
+                        help='Require this hardware CPR8 ID, e.g. 0x80380a80')
     args = parser.parse_args()
-    movie = render(args.folder, args.output)
+    movie = render(args.folder, args.output, expect_profile=args.expect_profile)
     print(f'{movie}  {movie.stat().st_size/1e6:.2f} MB')

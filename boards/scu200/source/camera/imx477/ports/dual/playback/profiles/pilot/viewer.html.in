@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AV2 Pilot • Quantization comparison</title>
+<style>
+:root{color-scheme:dark;--muted:#b1c4dc;--sky:#98ccff;--mint:#73e4d3;--edge:#314760}
+*{box-sizing:border-box}body{background:#08111e;color:#edf5ff;margin:24px auto 60px;padding:0 18px;max-width:1120px;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+small,p,footer,th,label{color:var(--muted)}small{font:600 13px monospace;letter-spacing:.07em;color:var(--mint)}h1{font-size:clamp(24px,4vw,36px);margin:4px 0}h2{font-size:19px;margin:20px 0 6px}p{margin:5px 0 13px}strong,a{color:var(--sky)}
+select{padding:8px 10px;font:inherit;font-weight:600;border-radius:6px;border:1px solid #47617d;background:#15253a;color:#fff}
+nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}nav{justify-content:space-between;margin:15px 0 12px}
+figure{position:relative;aspect-ratio:16/9;margin:0;background:#131e30;--frac:50%;overflow:hidden;border-radius:7px}
+img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pilot{clip-path:inset(0 calc(100% - var(--frac)) 0 0)}
+#line{position:absolute;left:var(--frac);height:100%;width:2px;background:#fff;box-shadow:0 0 4px #000}
+figcaption{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+b{background:#07101eef;padding:5px 10px;border-radius:5px;font-size:14px;color:var(--sky)}b:last-child{color:var(--mint)}
+input{flex:1;accent-color:var(--mint)}.bar{margin:9px 0}#note{color:var(--mint)}.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:568px;font-size:14px}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--edge)}td:first-child,th:first-child{text-align:left}
+tr.selected{background:#12342f;color:#94f3e1}tr:first-child td{color:var(--sky)}
+footer{font-size:13px;border-top:1px solid var(--edge);padding-top:12px;margin-top:20px}
+</style>
+<small>SCU200   /   AV2 PILOT   /   RTL SIMULATION</small>
+<h1>How much does detail cost?</h1>
+<p>Six drone excerpts, 48 matched pictures. Compare AV2 quantizers, color treatments and luma detail. Move the divider across the fourth decoded picture of each excerpt.</p>
+<nav><label>Scene <select id="scene"><option value="freestyle-peak">FPV freestyle</option><option value="town">Calvillo</option><option value="coast-slow">Coast • slow</option><option value="coast-fast">Coast • fast</option><option value="rockies-fast">Rockies • fast</option><option value="rockies-slow">Rockies • slow</option></select></label>
+<label>Compare Pilot with <select id="mode"><option value="uv152">Color Q152</option><option value="uv136">Color Q136</option><option value="balanced">Q152 + inter detail</option><option value="trim">Trim luma</option><option value="detail">Retain luma</option><option value="restored">Half, then restore</option><option value="small_dc">Suppress small changes</option><option value="half">Half saturation</option><option value="neutral">Neutral gray</option></select></label></nav>
+<figure id="pic"><img id="other" alt="Selected AV2 encode"><img id="pilot" alt="Unchanged Pilot encode"><div id="line"></div><figcaption><b>Original Pilot</b><b id="right"></b></figcaption></figure>
+<div class="bar"><label for="wipe">Divider</label><input type="range" min="0" max="100" id="wipe" value="50"><span id="index"></span></div>
+<p id="note" aria-live="polite"></p>
+<h2>Eight-frame excerpt</h2>
+<div class="scroll"><table><thead><tr><th>AV2 treatment</th><th>Mb/s</th><th>Saved</th><th>UV error ↓</th><th>VMAF v0</th><th>VMAF v1</th></tr></thead><tbody id="stats"></tbody></table></div>
+<h2>All six excerpts</h2><p id="total"></p>
+<p>Rates include native headers at 30 fps. Each excerpt starts with a fresh keyframe. The image shows its fourth decoded picture. UV error is root mean square error across both color planes in 8-bit sample units. Lower is better. VMAF v0 uses brightness only. V1 includes color features but sometimes rates gray above the baseline here. Inspect the image alongside both scores.</p>
+<p>Q136 and Q152 apply AV2 quantizer offsets to both color planes. The base setting is Q128. Extra inter detail restores small brightness changes in the first five transform positions. Trim and Retain change brightness thresholds on both keys and inters.</p>
+<p>Half saturation scales each color component toward neutral before encoding. Restore applies the inverse gain at the display to the very same packets. Suppression discards only small color residuals in muted blocks. Gray keeps the 4:2:0 syntax and forces neutral chroma.</p>
+<footer>Frame excerpt from <a id="credit"></a> by <span id="author"></span> • <a id="license"></a>. Resampled, encoded, decoded and shown with the indicated treatment. No audio.</footer>
+<script>
+const data=/*MEASUREMENTS*/;
+const $=id=>document.getElementById(id), labels={pilot:'Original Pilot',uv136:'Color Q136',uv152:'Color Q152',balanced:'Q152 + inter detail',trim:'Trim luma',detail:'Retain luma',small_dc:'Suppress small changes',half:'Half saturation',neutral:'Neutral gray',restored:'Half, then restore'},fmt=x=>Number(x).toFixed(2);
+const change=x=>fmt(Math.abs(x))+'% '+(x<0?'more':'fewer')+' bits';
+function draw(){
+ const s=$('scene').value,m=$('mode').value,f=data.scenes[s],r=(scene,mode)=>data.rows.find(x=>x.scene===scene&&x.mode===mode),a=r(s,m),b=r(s,'pilot'),g=r('all',m);
+ $('pilot').src=f.images.pilot;$('other').src=f.images[m];$('right').textContent=labels[m];$('index').textContent='Source frame '+f.index;
+ $('note').textContent=change(a.savings_pct)+' in this excerpt. '+a.exact_y+' of 8 frames have identical luma. Color error changes from '+fmt(b.uv_rmse)+' to '+fmt(a.uv_rmse)+'.';
+ $('total').textContent=labels[m]+' uses '+change(g.savings_pct)+' across the 48 pictures. The selected stream averages '+fmt(g.mbps)+' Mb/s. The unchanged Pilot stream averages '+fmt(r('all','pilot').mbps)+' Mb/s.';
+ $('stats').replaceChildren();
+ for(let k of Object.keys(labels)){
+ const x=r(s,k),row=$('stats').insertRow();if(m===k)row.className='selected';
+ for(let v of [labels[k],fmt(x.mbps),k==='pilot'?'—':fmt(x.savings_pct)+'%',fmt(x.uv_rmse),fmt(x.vmaf_v0),fmt(x.vmaf_v1)])row.insertCell().textContent=v;
+ }
+ $('credit').textContent=f.title;$('credit').href=f.source_url;$('author').textContent=f.author;$('license').textContent=f.license;$('license').href=f.license_url;
+}
+$('wipe').oninput=()=>$('pic').style.setProperty('--frac',$('wipe').value+'%');
+$('mode').onchange=$('scene').onchange=draw;draw();
+</script></html>

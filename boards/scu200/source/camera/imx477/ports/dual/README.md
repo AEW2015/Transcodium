@@ -1,6 +1,6 @@
 # Live AV1 and AV2 on the same SCU200
 
-[Record a 20-second MP4](../../camera-av1-av2-low-latency.ipynb) · [Live graphs](../../camera-av1-av2-live.ipynb) · [Bitrate comparison](../../../../../../../docs/av-bitrate.md) · [Camera setup](../../README.md#start-j31-and-open-a-notebook)
+[Drone 3 LPDDR5 replay](playback/DRONE3.md) · [Pilot and Event profiles](playback/profiles/README.md) · [Record a 20-second MP4](../../camera-av1-av2-low-latency.ipynb) · [Live graphs](../../camera-av1-av2-live.ipynb) · [Bitrate comparison](../../../../../../../docs/av-bitrate.md) · [Camera setup](../../README.md#start-j31-and-open-a-notebook)
 
 Use **cam8** for simultaneous AV1 and AV2 from the J31 IMX477 on SCU200
 Rev B. The loaded [detail image](../../../../../../../docs/av2-detail.md)

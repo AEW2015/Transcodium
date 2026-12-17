@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the five independently initialized simulation excerpts on physical yuy8."""
+"""Replay independently initialized simulation excerpts on physical yuy8."""
 import argparse
 from contextlib import ExitStack
 from hashlib import file_digest
@@ -11,8 +11,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from record import CODECS, Recorder, require, replay
 from drone_profiles import BASELINE, TUNED
+from event_pilot import verify_control
 from media import FRAME_BYTES, SOURCE
 from media.full_clips import MANIFEST
+
+WINDOWS = tuple(name for name, test in MANIFEST['tests'].items() if not test.get('hardware_only'))
 
 
 def pairs(folder, test):
@@ -24,21 +27,33 @@ def pairs(folder, test):
             yield raw.read(FRAME_BYTES['padded']), packed.read(FRAME_BYTES['yuyv'])
 
 
-def check(study, out, device, candidate=None):
+def check(study, out, device, candidate=None, event_pilot=False, windows=WINDOWS):
+    require(not event_pilot or candidate is not None, '--event-pilot requires --candidate')
+    require(windows and len(set(windows)) == len(windows), 'Specify each window once')
+    profile = TUNED if candidate else BASELINE
+    controls = candidate or study/'adapt30/q128'
+    if event_pilot:
+        # A configurable AXI build can run many mode schedules with the same hash.
+        # Verify all selected controls before opening a physical endpoint.
+        for label in windows:
+            folder = controls/label
+            capture = json.loads((folder/'capture.json').read_text())
+            require(capture['count'] == 30, f'Need 30 simulated frames for {label}')
+            profile = verify_control(folder, capture)
     out.mkdir(parents=True, exist_ok=False)
     evidence = {}
-    for label, test in MANIFEST['tests'].items():
-        if test.get('hardware_only'):
-            continue
-        baseline = (candidate or study/'adapt30/q128')/label
+    for label in windows:
+        test = MANIFEST['tests'][label]
+        baseline = controls/label
         fixture = study/'benchmark/inputs'/label
         dest = out/label
         dest.mkdir()
         with ExitStack() as stack:
-            writer = Recorder(dest, 30, stack, TUNED if candidate else BASELINE)
+            writer = Recorder(dest, 30, stack, profile)
             run = replay(pairs(fixture, test), writer, device=device)
             require(run['frames'] == 30, 'Incomplete hardware replay')
         summary = writer.summary()
+        summary['profile'] = writer.parser.profile
         for codec in CODECS:
             with (dest/f'{codec}.ivf').open('rb') as actual, (baseline/f'{codec}.ivf').open('rb') as golden:
                 digest = file_digest(actual,'sha256').hexdigest()
@@ -56,6 +71,10 @@ if __name__ == '__main__':
     p.add_argument('--study', type=Path, default=SOURCE.parent)
     p.add_argument('--device', type=Path)
     p.add_argument('--candidate', type=Path,
-                   help='Use Drone 2 against the candidate directory of a 30-frame simulation')
+                   help='Candidate directory of a 30-frame simulation (defaults to Drone 2 mode)')
+    p.add_argument('--event-pilot', action='store_true',
+                   help='Require fixed AV1 Event and AV2 Pilot hardware and matching simulation traces')
+    p.add_argument('--windows', nargs='+', choices=WINDOWS, default=WINDOWS,
+                   help='Replay only the selected 30-frame windows')
     args = p.parse_args()
-    check(args.study, args.out, args.device, args.candidate)
+    check(args.study, args.out, args.device, args.candidate, args.event_pilot, args.windows)

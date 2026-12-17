@@ -1,0 +1,268 @@
+--- a/rtl/cam8_ddr.sv
++++ b/rtl/cam8_ddr.sv
+@@ -6,6 +6,7 @@
+ // AXI reset or let the outstanding read drain before resetting this block.
+ module cam8_ddr (
+     input logic clk, reset, calibrated, request_valid, request_last,
++    input logic request_event, output wire active_event,
+     input logic [8:0] frame_count,
+     output wire request_ready,
+     output wire [7:0] slot,
+--- a/bench/drive.cpp
++++ b/bench/drive.cpp
+@@ -9,6 +9,7 @@
+ #include <iostream>
+ #include <stdexcept>
+ #include <vector>
++#include <string>
+ 
+ constexpr unsigned W=1920, H=1088, V=1080, Y=W*H, BYTES=Y*3/2, WORDS=W*V/2;
+ constexpr unsigned PERIOD=6250000, STRIDE=WORDS*4, PRIME=16384;
+@@ -43,6 +44,12 @@
+                uint32_t(src[2*pos+1])<<16 | uint32_t(src[Y+Y/4+uv])<<24;
+     };
+     Vbench d;
++    const char *spec = std::getenv("CAM8_MODES");
++    const std::string modes = spec ? spec : "E";
++    check((modes.size()==1 || modes.size()==frames) &&
++          modes.find_first_not_of("PE")==std::string::npos,"need P or E per frame");
++    auto event_at=[&](unsigned i){return modes[modes.size()==1 ? 0 : i]=='E';};
++    d.request_event=event_at(0);
+     d.frame_count=frames; d.request_valid=d.calibrated=d.rvalid=d.rlast=d.arready=0;
+     d.request_last=1; d.rresp=0; d.byte_ready=1;
+     d.skip_idle=!std::getenv("CAM8_FULL_CLOCKS");
+@@ -64,6 +71,9 @@
+         input.read(reinterpret_cast<char*>(src.data()),BYTES);
+         if(ram.is_open()) ram.read(reinterpret_cast<char*>(slot.data()),STRIDE);
+         else for(unsigned i=0;i<WORDS;++i) slot[i]=yuyv(i);
++        bool latched=false;
++        const bool expected=event_at(frame);
++        const bool previous=frame ? event_at(frame-1) : false;
+         unsigned peak=0,stall1=0,stall2=0,word=0,n=0,paused=0;
+         int first_request=-1,last_read=-1,last_input=-1;
+         unsigned ar=0,beats=0,pending=0,release=0;
+@@ -71,6 +81,9 @@
+         bool complete=false;
+         Marks planar, enc[2], records[3];
+         for(unsigned t=0;t<PERIOD;++t){
++            // Move a pending request during the previous picture. Even
++            // on the last picture the opposite request must not leak in.
++            if(t==100000) d.request_event=frame+1<frames ? event_at(frame+1) : !expected;
+             d.arready=!pending && (rand32(rng)&7)!=0;
+             if(!d.rvalid && pending && t>=release && (rand32(rng)&3)!=0){
+                 d.rvalid=1; d.rlast=pending==1;
+@@ -102,7 +115,17 @@
+                 if(d.word_ready){++word;last_input=t;} else ++paused;
+             }
+             peak=std::max(peak,unsigned(d.count));stall1+=d.stall_av1;stall2+=d.stall_av2;
+-            if(d.accept_raw) planar.mark(t);
++            check(bool(d.active_event)==(latched ? expected : previous),
++                  "unexpected mode before first word or mid-frame");
++            if(d.accept_raw) {
++                if(!latched) {
++                    check(t<100000,"mode test changed request before first word");
++                    latched=true;
++                    std::cerr<<"profile frame="<<frame<<" mode="<<(expected?"E":"P")
++                             <<" first_word="<<t<<'\n';
++                }
++                planar.mark(t);
++            }
+             if(d.accept1) enc[0].mark(t);
+             if(d.accept2) enc[1].mark(t);
+             if(d.byte_valid && d.byte_ready){
+--- a/bench/bench.sv
++++ b/bench/bench.sv
+@@ -49,6 +49,7 @@
+ 
+ module bench (
+     input logic clk, reset, calibrated, request_valid, request_last, byte_ready, skip_idle,
++    input logic request_event, output wire active_event,
+     input logic [8:0] frame_count,
+     output wire request_ready, fault, underflow, protocol_fault, missed_deadline,
+     output wire [7:0] slot,
+--- a/probe/platform/stream_pair.sv
++++ b/probe/platform/stream_pair.sv
+@@ -2,7 +2,8 @@
+ // SCU200-only diagnostic. One camera transfer advances both encoders and
+ // the reference tap together. The two coded streams retire independently.
+ module stream_pair (
+-    input logic clk, reset, pattern,
++    input logic clk, reset, pattern, request_event,
++    output wire active_event,
+     input logic pixel_valid,
+     input logic [1:0] pixel_plane,
+     input logic [10:0] pixel_x, pixel_y,
+@@ -48,13 +49,19 @@
+     // Hide the held end-of-frame indication from a core that already
+     // retired this source, even if its counterpart takes many more cycles.
+     assign source_ready = (done1 || src1) && (done2 || src2) && !finished;
++    profile_select mode_control (
++        .clk, .reset, .request_event,
++        .first_word(accept_raw && raw_words == 0), .active_event
++    );
+     su65_av1_stream encoder_av1 (
++        .active_event,
+         .clk, .reset, .pixel_valid(accept_raw), .pixel_ready(ready1),
+         .pixel_x, .pixel_y, .pixel_plane, .pixel_data, .source_valid(source_valid && !done1),
+         .source_good, .source_ready(src1), .byte_valid(valid1), .byte_data(data1),
+         .byte_first(), .byte_last(last1), .byte_abort(abort1), .byte_key(key1), .byte_ready(room1)
+     );
+     av2_stream #(.AC(1'b1),.MOTION(1'b1),.BURST(1'b1),.DETAIL(1'b1),.ADAPTIVE(1'b1)) encoder (
++        .active_event,
+         .clk, .reset, .pixel_valid(accept_raw), .pixel_ready(ready2),
+         .pixel_x, .pixel_y, .pixel_plane, .pixel_data, .source_valid(source_valid && !done2),
+         .source_good, .source_ready(src2), .byte_valid(valid2), .byte_data(data2),
+--- a/probe/rtl/su65_av1_stream.sv
++++ b/probe/rtl/su65_av1_stream.sv
+@@ -7,7 +7,7 @@
+     parameter int KEY_PERIOD=120, ANCHOR_WORDS=28*2048
+ ) (
+     output logic byte_key,
+-    input logic clk, reset,
++    input logic clk, reset, active_event,
+     input logic pixel_valid,
+     output logic pixel_ready,
+     input logic [1:0] pixel_plane,
+@@ -105,7 +105,7 @@
+         .bottom_sum, .coeff(levels)
+     );
+ 
+-    su65_anchor_worker worker (.changed(block_changed),
++    su65_anchor_worker worker (.active_event, .changed(block_changed),
+         .clk, .reset(pipe_reset), .start_valid(start), .start_ready(worker_ready),
+         .chroma, .dc_pixel(worker_dc), .inter(!byte_key),
+         .reference_levels, .row_valid, .pixels, .level_valid(coeff_valid),
+--- a/probe/rtl/su65_anchor_worker.sv
++++ b/probe/rtl/su65_anchor_worker.sv
+@@ -2,7 +2,7 @@
+ // Specialization of quality90/worker.sv for key and zero-motion inter input.
+ // stage.py inserts the same Q80 transforms, constants and pipeline control.
+ module su65_anchor_worker (
+-    input logic inter, output logic changed,
++    input logic inter, active_event, output logic changed,
+     input logic [359:0] reference_levels,
+     input logic clk, reset, start_valid, chroma,
+     output logic start_ready,
+@@ -1143,8 +1143,10 @@
+             wire signed [17:0] level, dequant;
+             wire retain = 4'(quantized_row) <= 4'(7-j);
+             wire [4:0] diagonal = 5'(retired) + 5'(j);
+-            wire [8:0] floor_ac = diagonal >= 7 ? 9'd300 :
+-                                  diagonal >= 4 ? 9'd134 : 9'd68;
++            // Encoder decisions only. The reconstruction path uses the
++            // same retained coefficients as the syntax path in either mode.
++            wire [8:0] floor_ac = diagonal >= 7 ? (active_event ? 9'd300 : 9'd384) :
++                                  diagonal >= 4 ? (active_event ? 9'd134 : 9'd192) : 9'd68;
+             quant_lane quantize(clk, retired == 0 && j == 0,
+                 inter && diagonal < 7 ? {2'b0,cutoff} : floor_ac, f_result[j],
+                 round_dc, round_ac, quant_dc, quant_ac, dequant_dc, dequant_ac,
+--- a/probe/rtl/av2_stream.sv
++++ b/probe/rtl/av2_stream.sv
+@@ -3,7 +3,7 @@
+ // processor supplies uncompressed headers from the key flag and tile length.
+ module av2_stream #(parameter int DEADZONE = 2, parameter bit AC = 0, MOTION = 0, BURST = 0,
+                     DETAIL = 0, ADAPTIVE = 0) (
+-    input logic clk, reset, pixel_valid,
++    input logic clk, reset, pixel_valid, active_event,
+     output logic pixel_ready,
+     input logic [1:0] pixel_plane,
+     input logic [10:0] pixel_x, pixel_y,
+@@ -49,7 +49,7 @@
+         );
+         av2_ac_predict #(.DEADZONE(DEADZONE), .MOTION(MOTION), .PRUNE_KEYS(DETAIL)) worker (
+             .clk, .reset(flush), .key(byte_key), .block_valid, .block_ready, .means,
+-            .ysum, .ac, .spill_lost, .pressure, .thin_key, .recover_detail,
++            .ysum, .ac, .active_event, .spill_lost, .pressure, .thin_key, .recover_detail,
+             .levels_valid, .levels_ready, .levels, .yac, .changed
+         );
+     end else begin : coarse
+--- a/probe/rtl/av2_ac_predict.sv
++++ b/probe/rtl/av2_ac_predict.sv
+@@ -11,7 +11,7 @@
+     parameter bit PRUNE_KEYS = 0,
+     parameter bit MOTION = 0
+ ) (
+-    input logic clk, reset, key, block_valid, pressure, thin_key, recover_detail,
++    input logic clk, reset, active_event, key, block_valid, pressure, thin_key, recover_detail,
+     output logic block_ready,
+     input logic [23:0] means,
+     input logic [15:0] ysum,
+@@ -39,13 +39,14 @@
+     logic [27:0] west [0:3];
+     logic [27:0] above, left;
+     (* ram_style="block" *) logic [93:0] anchor [0:8191];
+-    (* ram_style="block" *) logic [7:0] spill [0:32767];
++    (* ram_style="block" *) logic [7:0] spill [0:98303];
+     logic [93:0] stored;
+     logic [23:0] source, pred;
+     logic [15:0] total;
+     logic [279:0] samples;
+     logic [69:0] tags;
+-    logic [15:0] pointer;
++    logic [16:0] pointer;
++    logic expanded;
+     logic [5:0] pos;
+     logic [7:0] extra, sampled;
+     logic [1:0] tag_q;
+@@ -55,7 +56,9 @@
+     // A small, symmetric adjustment on high-energy coefficients compensates
+     // for the omitted high frequencies. It leaves magnitudes 0..15 unchanged.
+     wire [7:0] magnitude = samples[7] ? -samples[7:0] : samples[7:0];
+-    wire [7:0] boost = !DETAIL ? 8'd0 : pos <= 5 ? (magnitude + 8'd16) >> 5 : (magnitude + 8'd4) >> 3;
++    // Keep the low band stable. Pilot omits the upper-band boost.
++    wire [7:0] boost = !DETAIL ? 8'd0 : pos <= 5 ? (magnitude + 8'd16) >> 5 :
++                       active_event ? (magnitude + 8'd4) >> 3 : 8'd0;
+     wire [7:0] enhanced = magnitude + boost;
+     wire [7:0] fine = enhanced > 127 ? 8'd127 : enhanced;
+     // Round the existing Q80 transform once more for key storage and coding.
+@@ -63,11 +66,11 @@
+     wire [7:0] capped = key ? ((fine + (pos <= 5 ? 8'd2 : 8'd1)) >> 2) : fine;
+     // Keep the first two AC positions on quiet blocks. The first
+     // larger level enables unit levels later in this 16x16 block.
+-    wire trim = (thin_key ? pos > 12 : int'(pos) > KEEP_ONES) ||
++    wire trim = (!active_event && pos > 10) || (thin_key ? pos > 12 : int'(pos) > KEEP_ONES) ||
+                 (PRUNE_KEYS && pos > 2 && !seen_large);
+     wire [7:0] chosen = (key && capped == 1 && trim) ? 0 :
+                         samples[7] ? -capped : capped;
+-    wire use_extra = capped > 1 && !pointer[15];
++    wire use_extra = capped > 1 && pointer < 17'd98304;
+     wire [1:0] new_tag = chosen == 0 ? 0 : use_extra ? 3 : chosen[7] ? 2 : 1;
+     wire [7:0] reduced = use_extra ? chosen : chosen == 0 ? 0 :
+                          chosen[7] ? 8'hff : 8'd1;
+@@ -76,12 +79,13 @@
+     wire signed [8:0] ac_delta = $signed({sampled[7],sampled}) -
+                                   ($signed({ref_value[7],ref_value}) <<< 2);
+     // Q128 step 196 = 4 * 49. Keep the full signed difference until
+-    // after rounding. Its magnitude cannot exceed 254.
++    // after rounding. Its magnitude cannot exceed 255.
+     wire [8:0] abs_ac = ac_delta[8] ? -ac_delta : ac_delta;
+     wire [7:0] coarse = 8'((abs_ac + 9'd2) >> 2);
+     // FETCH emits the preceding sample (pos=2,3 for scan positions 1,2).
+     // FINAL_AC always holds the last, high-frequency coefficient.
+-    wire [8:0] ac_cutoff = recover_detail ? (pos <= 3 ? 1 : 2) : (detail_active ? 2 : 3);
++    wire [8:0] ac_cutoff = !active_event ? 9'd3 : expanded ? 9'd2 :
++                           recover_detail ? (pos <= 3 ? 1 : 2) : (detail_active ? 2 : 3);
+     wire [7:0] inter_ac = abs_ac <= ac_cutoff ? 0 :
+                           ac_delta[8] ? -coarse : coarse;
+     wire [7:0] coded = key ? sampled : MOTION ? inter_ac :
+@@ -97,6 +101,9 @@
+             decoded < 0 ? 8'd0 : decoded > 255 ? 8'd255 : decoded[7:0];
+     end
+     always_ff @(posedge clk) begin
++        // Preserve this flag across a normal work-state reset between frames.
++        if (!reset && key && take && ordinal == 0) expanded <= 0;
++        else if (!reset && key && state == FETCH && use_extra && pointer == 17'd32768) expanded <= 1;
+         if (reset) spill_lost <= 0;
+         else if (key && state == FETCH && chosen != reduced) spill_lost <= 1;
+     end
+@@ -109,8 +116,8 @@
+             if (!key) stored <= anchor[ordinal];
+         end
+         if (state == INVERSE && key) anchor[ordinal] <= {tags,reconstructed_uv,source[7:0]};
+-        if (write_extra) spill[pointer[14:0]] <= chosen;
+-        if (state == FETCH && !key) extra <= spill[pointer[14:0]];
++        if (write_extra) spill[pointer] <= chosen;
++        if (state == FETCH && !key && pointer < 17'd98304) extra <= spill[pointer];
+     end
+ 
+     wire [12:0] top_sum = {1'b0,above[11:0]};

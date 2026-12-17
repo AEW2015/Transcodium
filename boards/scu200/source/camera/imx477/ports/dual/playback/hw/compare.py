@@ -2,6 +2,8 @@
 """Compare scored SCU200 yuy8 recordings, baseline first and candidate second.
 
 Pass two directories containing one subdirectory per flight and a new CSV path.
+The default compares Drone 1 with Drone 2. To compare Drone 2 with Drone 3,
+use --baseline-profile 0x80380980 --candidate-profile 0x80380a80.
 All rates include native packet headers at 30 Hz. Each peak spans 30 consecutive
 pictures in one flight. Percent changes are relative to the baseline. The
 above-90 change uses percentage points. First and last byte latencies start at
@@ -20,12 +22,10 @@ from pathlib import Path
 import re
 from statistics import fmean
 
-from drone_profiles import BASELINE, TUNED
-from drone_profiles import BASELINE, TUNED
+from drone_profiles import BASELINE, LABELS, TUNED
 from review import CODECS, INFO, MANIFEST
 from score import TICKS, _inspect, _quality, latency, pct
 
-PROFILES = {'baseline': BASELINE, 'candidate': TUNED}
 SOURCE = 'SCU200 yuy8 LPDDR5 replay'
 PERIOD = TICKS // 30
 
@@ -128,9 +128,9 @@ def metrics(rows):
     return result
 
 
-def comparison(clip, window, codec, runs, images):
+def comparison(clip, window, codec, runs, images, profiles):
     baseline = metrics(runs['baseline'])
-    for profile, tag in PROFILES.items():
+    for profile, tag in profiles.items():
         current = baseline if profile == 'baseline' else metrics(runs[profile])
         row = dict(clip=clip, window=window, codec=codec, profile=profile, profile_id=hex(tag),
                    image_sha256=images[profile], **current,
@@ -142,15 +142,18 @@ def comparison(clip, window, codec, runs, images):
         yield {k: round(v, 6) if isinstance(v, float) else v for k, v in row.items()}
 
 
-def compare(baseline, candidate, clips):
+def compare(baseline, candidate, clips, *, baseline_profile=BASELINE, candidate_profile=TUNED):
+    profiles = {'baseline': baseline_profile, 'candidate': candidate_profile}
+    check(baseline_profile != candidate_profile and all(tag in LABELS for tag in profiles.values()),
+          'Choose two distinct supported hardware profiles')
     check(clips and len(set(clips)) == len(clips), 'Choose distinct clips')
     images, decoders = {}, {}
-    pooled = {codec: {p: [] for p in PROFILES} for codec in CODECS}
+    pooled = {codec: {p: [] for p in profiles} for codec in CODECS}
     output = []
     for clip in clips:
         runs = {}
         for p, root in [('baseline', baseline), ('candidate', candidate)]:
-            runs[p], result = recording(root/clip, clip, PROFILES[p])
+            runs[p], result = recording(root/clip, clip, profiles[p])
             image = result['supplied_image_sha256']
             check(images.setdefault(p, image) == image, f'Mixed FPGA images in {root}')
             for codec in CODECS:
@@ -165,19 +168,20 @@ def compare(baseline, candidate, clips):
         spans = [('full', 0, INFO[clip]['frames'])] + [
             (label, w['start'], w['frames']) for label, w in MANIFEST['tests'].items() if w['clip'] == clip]
         for codec in CODECS:
-            for p in PROFILES:
+            for p in profiles:
                 pooled[codec][p].extend(runs[p][codec])
             for label, start, n in spans:
                 check(0 <= start and 30 <= n and start+n <= INFO[clip]['frames'], f'Bad window {label}')
-                pair = {p: runs[p][codec][start:start+n] for p in PROFILES}
-                output.extend(comparison(clip, label, codec, pair, images))
+                pair = {p: runs[p][codec][start:start+n] for p in profiles}
+                output.extend(comparison(clip, label, codec, pair, images, profiles))
     for codec in CODECS:
-        output.extend(comparison('all', 'full', codec, pooled[codec], images))
+        output.extend(comparison('all', 'full', codec, pooled[codec], images, profiles))
     return output
 
 
-def export(baseline, candidate, output, clips=INFO):
-    rows = compare(baseline, candidate, clips)
+def export(baseline, candidate, output, clips=INFO, *, baseline_profile=BASELINE, candidate_profile=TUNED):
+    rows = compare(baseline, candidate, clips, baseline_profile=baseline_profile,
+                   candidate_profile=candidate_profile)
     with output.open('x', newline='') as dest:
         writer = csv.DictWriter(dest, fieldnames=rows[0].keys(), lineterminator='\n')
         writer.writeheader()
@@ -194,9 +198,14 @@ def export(baseline, candidate, output, clips=INFO):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('baseline', type=Path, help='Original scored yuy8 flights (0x80380880)')
-    parser.add_argument('candidate', type=Path, help='New scored yuy8 flights (0x80380980)')
+    parser.add_argument('baseline', type=Path, help='Original scored yuy8 flights')
+    parser.add_argument('candidate', type=Path, help='New scored yuy8 flights')
     parser.add_argument('output', type=Path, help='New comparison CSV')
     parser.add_argument('--clips', nargs='+', choices=INFO, default=list(INFO))
+    for name, default in (('baseline', BASELINE), ('candidate', TUNED)):
+        parser.add_argument(f'--{name}-profile', type=lambda s: int(s, 0), choices=LABELS,
+                            default=default, metavar='ID',
+                            help=f'Expected {name} CPR8 ID (default {hex(default)})')
     args = parser.parse_args()
-    export(args.baseline, args.candidate, args.output, args.clips)
+    export(args.baseline, args.candidate, args.output, args.clips,
+           baseline_profile=args.baseline_profile, candidate_profile=args.candidate_profile)

@@ -2,6 +2,8 @@
 
 [Notebook](../../../camera-drone-lpddr.ipynb) · [Baseline measurements](hw/RESULTS.md) · [Source clips and licenses](hw/media/README.md) · [LPDDR replay and timing definitions](hw/README.md)
 
+[Pilot and Event profile switching in RTL simulation](profiles/README.md) uses an isolated copy of the Drone 2 sources. The results below describe the original board image.
+
 ## Full flights measured on hardware
 
 On 17 December 2026 the SCU200 Rev B encoded **8,703 paired frames** using the [routed Drone 2 image](hw/DRONE2-ROUTED.md). Both codecs reduced mean bitrate and improved mean VMAF on every flight relative to their own original settings. **Neither reached the target of a mean above 90.** AV2's highest one-second bitrate increased slightly.

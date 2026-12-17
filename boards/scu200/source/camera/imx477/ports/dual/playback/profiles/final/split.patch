@@ -1,0 +1,160 @@
+--- a/probe/platform/stream_pair.sv
++++ b/probe/platform/stream_pair.sv
+@@ -2,8 +2,9 @@
+ // SCU200-only diagnostic. One camera transfer advances both encoders and
+ // the reference tap together. The two coded streams retire independently.
+ module stream_pair (
+-    input logic clk, reset, pattern, request_event,
+-    output wire active_event,
++    input logic clk, reset, pattern,
++    input logic [1:0] request_event,
++    output wire [1:0] active_event,
+     input logic pixel_valid,
+     input logic [1:0] pixel_plane,
+     input logic [10:0] pixel_x, pixel_y,
+@@ -49,19 +50,23 @@
+     // Hide the held end-of-frame indication from a core that already
+     // retired this source, even if its counterpart takes many more cycles.
+     assign source_ready = (done1 || src1) && (done2 || src2) && !finished;
+-    profile_select mode_control (
+-        .clk, .reset, .request_event,
+-        .first_word(accept_raw && raw_words == 0), .active_event
+-    );
++    // Bit 0 selects the AV1 policy. Bit 1 selects the AV2 policy.
++    // Both commit on the same accepted sample and retain independent state.
++    for (genvar codec=0; codec<2; codec++) begin : select_profile
++        profile_select mode_control (
++            .clk, .reset, .request_event(request_event[codec]),
++            .first_word(accept_raw && raw_words == 0), .active_event(active_event[codec])
++        );
++    end
+     su65_av1_stream encoder_av1 (
+-        .active_event,
++        .active_event(active_event[0]),
+         .clk, .reset, .pixel_valid(accept_raw), .pixel_ready(ready1),
+         .pixel_x, .pixel_y, .pixel_plane, .pixel_data, .source_valid(source_valid && !done1),
+         .source_good, .source_ready(src1), .byte_valid(valid1), .byte_data(data1),
+         .byte_first(), .byte_last(last1), .byte_abort(abort1), .byte_key(key1), .byte_ready(room1)
+     );
+     av2_stream #(.AC(1'b1),.MOTION(1'b1),.BURST(1'b1),.DETAIL(1'b1),.ADAPTIVE(1'b1)) encoder (
+-        .active_event,
++        .active_event(active_event[1]),
+         .clk, .reset, .pixel_valid(accept_raw), .pixel_ready(ready2),
+         .pixel_x, .pixel_y, .pixel_plane, .pixel_data, .source_valid(source_valid && !done2),
+         .source_good, .source_ready(src2), .byte_valid(valid2), .byte_data(data2),
+--- a/rtl/cam8_ddr.sv
++++ b/rtl/cam8_ddr.sv
+@@ -6,7 +6,7 @@
+ // AXI reset or let the outstanding read drain before resetting this block.
+ module cam8_ddr (
+     input logic clk, reset, calibrated, request_valid, request_last,
+-    input logic request_event, output wire active_event,
++    input logic [1:0] request_event, output wire [1:0] active_event,
+     input logic [8:0] frame_count,
+     output wire request_ready,
+     output wire [7:0] slot,
+--- a/bench/bench.sv
++++ b/bench/bench.sv
+@@ -49,7 +49,7 @@
+ 
+ module bench (
+     input logic clk, reset, calibrated, request_valid, request_last, byte_ready, skip_idle,
+-    input logic request_event, output wire active_event,
++    input logic [1:0] request_event, output wire [1:0] active_event,
+     input logic [8:0] frame_count,
+     output wire request_ready, fault, underflow, protocol_fault, missed_deadline,
+     output wire [7:0] slot,
+@@ -58,11 +58,15 @@
+     output wire rready, input logic rvalid, rlast,
+     input logic [1:0] rresp, input logic [255:0] rdata,
+     output wire byte_valid, byte_last, byte_key, output wire [67:0] byte_data,
++    output wire [1:0] applied_event,
+     output wire [31:0] count,
+     output wire stall_av1, stall_av2, accept_raw, accept1, accept2,
+     output wire word_valid, word_ready, word_sof, word_eol, output wire [31:0] word_data
+ );
+     cam8_ddr dut (.*);
++    // Read the actual decision inputs, independently of the request wires.
++    assign applied_event[0] = dut.pair.encoder_av1.worker.active_event;
++    assign applied_event[1] = dut.pair.encoder.quality.worker.active_event;
+     assign count = 32'(dut.input_words.count);
+     assign stall_av1 = dut.pixel_valid && !dut.pair.ready1;
+     assign stall_av2 = dut.pixel_valid && !dut.pair.ready2;
+--- a/bench/drive.cpp
++++ b/bench/drive.cpp
+@@ -44,11 +44,19 @@
+                uint32_t(src[2*pos+1])<<16 | uint32_t(src[Y+Y/4+uv])<<24;
+     };
+     Vbench d;
+-    const char *spec = std::getenv("CAM8_MODES");
+-    const std::string modes = spec ? spec : "E";
+-    check((modes.size()==1 || modes.size()==frames) &&
+-          modes.find_first_not_of("PE")==std::string::npos,"need P or E per frame");
+-    auto event_at=[&](unsigned i){return modes[modes.size()==1 ? 0 : i]=='E';};
++    auto schedule=[&](const char *name,const char *fallback) {
++        const char *spec = std::getenv(name);
++        const std::string modes = spec ? spec : fallback;
++        check((modes.size()==1 || modes.size()==frames) &&
++              modes.find_first_not_of("PE")==std::string::npos,"need P or E per frame per encoder");
++        return modes.size()==1 ? std::string(frames,modes.front()) : modes;
++    };
++    check(!std::getenv("CAM8_MODES"),"use the individual CAM8_AV1_MODES and CAM8_AV2_MODES");
++    const auto av1=schedule("CAM8_AV1_MODES","E");
++    const auto av2=schedule("CAM8_AV2_MODES","P");
++    auto event_at=[&](unsigned i){
++        return unsigned(av1[i]=='E') | (unsigned(av2[i]=='E') << 1);
++    };
+     d.request_event=event_at(0);
+     d.frame_count=frames; d.request_valid=d.calibrated=d.rvalid=d.rlast=d.arready=0;
+     d.request_last=1; d.rresp=0; d.byte_ready=1;
+@@ -72,8 +80,8 @@
+         if(ram.is_open()) ram.read(reinterpret_cast<char*>(slot.data()),STRIDE);
+         else for(unsigned i=0;i<WORDS;++i) slot[i]=yuyv(i);
+         bool latched=false;
+-        const bool expected=event_at(frame);
+-        const bool previous=frame ? event_at(frame-1) : false;
++        const unsigned expected=event_at(frame);
++        const unsigned previous=frame ? event_at(frame-1) : 0;
+         unsigned peak=0,stall1=0,stall2=0,word=0,n=0,paused=0;
+         int first_request=-1,last_read=-1,last_input=-1;
+         unsigned ar=0,beats=0,pending=0,release=0;
+@@ -83,7 +91,7 @@
+         for(unsigned t=0;t<PERIOD;++t){
+             // Move a pending request during the previous picture. Even
+             // on the last picture the opposite request must not leak in.
+-            if(t==100000) d.request_event=frame+1<frames ? event_at(frame+1) : !expected;
++            if(t==100000) d.request_event=frame+1<frames ? event_at(frame+1) : (expected^3u);
+             d.arready=!pending && (rand32(rng)&7)!=0;
+             if(!d.rvalid && pending && t>=release && (rand32(rng)&3)!=0){
+                 d.rvalid=1; d.rlast=pending==1;
+@@ -115,14 +123,12 @@
+                 if(d.word_ready){++word;last_input=t;} else ++paused;
+             }
+             peak=std::max(peak,unsigned(d.count));stall1+=d.stall_av1;stall2+=d.stall_av2;
+-            check(bool(d.active_event)==(latched ? expected : previous),
++            check(d.active_event==(latched ? expected : previous) && d.applied_event==d.active_event,
+                   "unexpected mode before first word or mid-frame");
+             if(d.accept_raw) {
+                 if(!latched) {
+                     check(t<100000,"mode test changed request before first word");
+                     latched=true;
+-                    std::cerr<<"profile frame="<<frame<<" mode="<<(expected?"E":"P")
+-                             <<" first_word="<<t<<'\n';
+                 }
+                 planar.mark(t);
+             }
+@@ -135,6 +141,14 @@
+                 complete=d.byte_last;
+             }
+             tick();
++            if(latched) {
++                check(d.applied_event==expected,"profile did not commit at the first accepted word");
++                if(planar.first==int(t)) {
++                    std::cerr<<"profile frame="<<frame<<" requested="<<av1[frame]<<av2[frame]
++                             <<" applied="<<((d.applied_event&1)?"E":"P")
++                             <<((d.applied_event&2)?"E":"P")<<" first_word="<<t<<'\n';
++                }
++            }
+             if(accepted) d.rvalid=d.rlast=0;
+             if(!complete) continue;
+             check(!d.count && !d.fault && !pending && word==WORDS && planar.count==BYTES/4 &&

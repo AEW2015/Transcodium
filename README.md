@@ -1,5 +1,17 @@
 # Transcodium
 
+## SCU200 Rev B · Drone 3
+
+[Hardware results and build instructions](boards/scu200/source/camera/imx477/ports/dual/playback/DRONE3.md) · [Pilot and Event reference](boards/scu200/source/camera/imx477/ports/dual/playback/profiles/README.md) · [LPDDR5 replay notebook](boards/scu200/source/camera/imx477/camera-drone-lpddr.ipynb) · [Routed resources and timing](boards/scu200/source/camera/imx477/ports/dual/playback/hw/DRONE3-ROUTED.md)
+
+Drone 3 feeds the same 1080p30 pictures from LPDDR5 to **AV1 Event** for recording and **AV2 Pilot** for the flight feed. Both encoders keep prediction storage on chip. The complete replay image uses 41,315 LUTs, 43,121 registers, 157.5 BRAM36 equivalents, **zero UltraRAM** and 137 DSPs. Both paths met timing at 187.5 MHz.
+
+The SCU200 returned all 8,703 pairs across four complete flights. AV1 averaged 15.27 Mb/s and 85.41 VMAF. AV2 averaged 11.38 Mb/s and 78.14 VMAF. The [reference tests](boards/scu200/source/camera/imx477/ports/dual/playback/profiles/README.md) cover both profiles on each codec, including switching in simulation. The hardware pairing stays fixed for the entire run.
+
+Use a full Git checkout for the pinned RTL revisions. The separate cam8 build handles live J31 camera input.
+
+## Camera designs
+
 **Compare both encoders on one camera.** [Record 20 seconds of paired AV1 and AV2 video](boards/scu200/source/camera/imx477/camera-av1-av2-low-latency.ipynb) · [Live graphs](boards/scu200/source/camera/imx477/camera-av1-av2-live.ipynb) · [Build the SCU200 cam8 image](boards/scu200/source/camera/imx477/ports/dual/README.md) · [Bitrate variation](docs/av-bitrate.md)
 
 The dual SCU200 design feeds each J31 camera word to both hardware

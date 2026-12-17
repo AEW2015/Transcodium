@@ -145,7 +145,7 @@ if __name__ == '__main__':
     p.add_argument('--prefetch', type=int, default=0,
                    help='Optional host lookahead in pairs, 0 to 32. Each pair uses about 7 MiB.')
     p.add_argument('--expect-profile', type=lambda s: int(s, 0), choices=PROFILES,
-                   help='Require the CPR8 ID of the programmed encoder, e.g. 0x80380980')
+                   metavar='ID', help='Require the programmed CPR8 ID (' + ', '.join(map(hex, PROFILES)) + ')')
     args = p.parse_args()
     record(args.clip, args.out, directory=args.directory, device=args.device,
            image=args.image, frames=args.frames, expect_profile=args.expect_profile, prefetch=args.prefetch)

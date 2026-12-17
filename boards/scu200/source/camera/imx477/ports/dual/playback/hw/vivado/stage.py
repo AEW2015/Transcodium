@@ -12,7 +12,7 @@ PORTS = HERE.parents[3]
 CAMERA = PORTS.parent
 SOURCE = CAMERA.parents[1]
 sys.path.insert(0, str(HERE.parent))
-from drone_profiles import TUNED, profile_id
+from drone_profiles import TUNED, FIXED, profile_id
 # Include only the shared PCIe, LPDDR and reset logic. The simulation probe
 # already contains its own versions of several rtl/common AV1 modules.
 TRANSPORT = """
@@ -64,8 +64,15 @@ def integrate(v):
             'if {$variant in {cam8-yuy8 prores-av1-fixed prores-av1-full}} {report_methodology')
 
 
-def stage(probe, out):
-    tag = profile_id(json.loads((probe / 'config.json').read_text()))
+def stage(probe, out, event_pilot=False):
+    config = json.loads((probe / 'config.json').read_text())
+    if event_pilot:
+        if config.get('profile_select') != 'independent_av1_av2':
+            raise ValueError('Need the independent simulator from profiles/final/stage.sh')
+        config['profile_select'] = 'fixed_av1_event_av2_pilot'
+    tag = profile_id(config)
+    if (tag == FIXED) != event_pilot:
+        raise ValueError('Use --event-pilot on the independent simulation stage')
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError('Use a new or empty staging directory')
     v = out / 'vivado'
@@ -85,7 +92,15 @@ def stage(probe, out):
         if not (rtl / f'{name}.sv').is_file():
             raise ValueError(f'Missing {name}.sv')
     replace(rtl / 'stream_pair.sv', "32'h80380650", f"32'h{tag:08x}")
-    shutil.copyfile(probe / 'config.json', out / 'config.json')
+    if event_pilot:
+        # request_event[0] controls AV1, [1] controls AV2. Both synchronize
+        # before the first accepted planar word. No host ABI flag is needed.
+        shutil.copyfile(probe.parent/'rtl/profile_select.sv', rtl/'profile_select.sv')
+        replace(rtl/'cam8_yuy8.sv', 'stream_pair pair (.pattern(',
+                "stream_pair pair (.request_event(2'b01), .active_event(), .pattern(")
+        (out/'config.json').write_text(json.dumps(config, indent=2)+'\n')
+    else:
+        shutil.copyfile(probe / 'config.json', out / 'config.json')
     v.mkdir()
     for name in ('preset.tcl', 'full_shell.tcl', 'lpddr_interface.tcl', 'verify_full_shell.tcl',
                  'wire_full_shell.py', 'codec_clock_bridge.xdc', 'lpddr_calibration_gate.xdc',
@@ -105,6 +120,8 @@ def stage(probe, out):
     paths = sorted(file for file in out.rglob('*') if file.is_file())
     (out / 'source.sha256').write_text(''.join(
         f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(out)}\n' for f in paths))
+    if tag == FIXED and (out/'source.sha256').read_bytes() != (HERE/'drone3.sha256').read_bytes():
+        raise ValueError('Staged Drone 3 sources differ from the reviewed manifest')
     if tag == TUNED:
         # Refuse to stamp the release profile on a locally changed probe.
         if (out/'source.sha256').read_bytes() != (HERE/'drone2.sha256').read_bytes():
@@ -116,5 +133,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('probe', type=Path, help='adapt/q128/probe from sim/build_all.sh')
     parser.add_argument('out', type=Path)
+    parser.add_argument('--event-pilot', action='store_true',
+                        help='Fix the independent simulator to AV1 Event and AV2 Pilot')
     args = parser.parse_args()
-    stage(args.probe.resolve(strict=True), args.out.resolve())
+    stage(args.probe.resolve(strict=True), args.out.resolve(), args.event_pilot)

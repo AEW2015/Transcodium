@@ -2,11 +2,15 @@
 """Bundle recorded pairs and clickable timelines for an offline browser."""
 import argparse
 from base64 import b64encode
+from hashlib import sha256
 from html import escape
 from itertools import accumulate
 import json
+from os.path import relpath
 from pathlib import Path
+from urllib.parse import quote
 
+from drone_profiles import FIXED, LABELS
 from review import INFO, MANIFEST, panel
 
 CLIPS = {name: src['short_title'] for name, src in MANIFEST.items() if name in INFO}
@@ -23,14 +27,18 @@ font:inherit;font-size:14px;font-weight:600;cursor:pointer;border:1px solid #355
 button:hover,button:focus-visible{border-color:#91ccff}button[aria-pressed=true]{color:#061425;
 background:#54dec5;border-color:#54dec5}video{display:block;width:100%;aspect-ratio:1280/424;
 border-radius:8px;background:#0b1422}.seek{margin:12px 0}.seek small{margin-left:auto}
+.streams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.streams div{padding:8px 12px;border-radius:8px;background:#112238}
+.streams b{display:inline-block;color:#91ccff;margin-right:12px}.streams div+div b{color:#54dec5}
 svg{cursor:crosshair;touch-action:pan-y}th,td{padding:3px}th:first-child,td:first-child{text-align:left}
 h3{margin:8px 0 14px}section{overflow-x:auto}section svg{display:block;min-width:480px}
 summary{cursor:pointer}footer{margin-top:14px;color:#aac1d9;font-size:14px;line-height:1.6}
 </style>
 <header><h1>SCU200 &nbsp;·&nbsp; Drone flights</h1><nav aria-label="Select flight">"""
 SCRIPT = """
-<footer>Both encoders read the same 1080p30 images from SCU200 LPDDR5. The overlays show
-native bitrate and per-frame VMAF from the full-resolution decodes. Videos are scaled H.264 viewing copies.
+<footer>Both encoders read the same 1080p30 images from SCU200 LPDDR5. Overlays show the native
+bitrate over the last 30 frames (available frames during the first second) and per-frame VMAF v0.6.1
+from full-resolution decodes. Videos are scaled H.264 viewing copies.
 The orange line marks 90 VMAF. The peak shortcut selects the last frame of the busiest AV2 second.</footer>
 <script>
 const clips = Array.from(document.querySelectorAll('article'));
@@ -71,9 +79,26 @@ show(0);
 </script></html>"""
 
 
-def article(root, clip):
+def checked_preview(folder):
+    """Reject stale Event/Pilot previews. Older exports predate the score marker."""
+    folder = Path(folder)
+    movie = folder / 'preview.mp4'
+    report = (folder / 'results.json').read_bytes()
+    # preview.py writes the title and comment into the fast-start MP4 header.
+    with movie.open('rb') as stream:
+        header = stream.read(1 << 20)
+    if json.loads(report)['profile'] == FIXED:
+        marker = b'SCU200 results ' + sha256(report).hexdigest().encode('ascii')
+        if marker not in header or b'AV1 EVENT and AV2 PILOT' not in header:
+            raise ValueError(f'Unmatched Event/Pilot preview in {folder}. Regenerate with preview.py')
+    elif b'AV1 EVENT and AV2 PILOT' in header:
+        raise ValueError(f'Unexpected Event/Pilot preview in {folder}')
+    return movie
+
+
+def article(root, clip, *, expect_profile=None, link_from=None):
     folder = root / clip
-    plots = panel(folder)
+    plots = panel(folder, expect_profile=expect_profile)
     data = json.loads((folder / 'capture.json').read_text())
     if data['scene'] != clip:
         raise ValueError(f'Wrong clip in {folder}')
@@ -81,7 +106,8 @@ def article(root, clip):
     totals = list(accumulate(sizes, initial=0))
     rolling = [b-a for a, b in zip(totals, totals[30:])]
     peak = rolling.index(max(rolling)) + 29
-    worst = json.loads((folder / 'results.json').read_text())['AV02']['worst_index']
+    report = json.loads((folder / 'results.json').read_text())
+    worst = report['AV02']['worst_index']
     jumps = [('Start', 0)]
     for name, info in MANIFEST['tests'].items():
         if info['clip'] == clip:
@@ -89,15 +115,25 @@ def article(root, clip):
     jumps += [('AV2 peak rate', peak), ('AV2 lowest VMAF', worst)]
     buttons = ''.join(f'<button data-frame="{i}">{escape(label)} · {i/30:.2f}s</button>'
                       for label, i in jumps)
-    movie = b64encode((folder / 'preview.mp4').read_bytes()).decode('ascii')
-    return (f'<article data-last="{len(sizes)-1}"><video controls playsinline preload="auto" '
-            f'aria-label="{escape(CLIPS[clip])} paired preview" src="data:video/mp4;base64,{movie}"></video>'
+    movie = checked_preview(folder)
+    if link_from is None:
+        src = 'data:video/mp4;base64,' + b64encode(movie.read_bytes()).decode('ascii')
+    else:
+        src = quote(Path(relpath(movie, link_from)).as_posix())
+    names = ('AV1 Event', 'AV2 Pilot') if data['profile'] == FIXED else ('AV1', 'AV2')
+    streams = ''.join(f'<div><b>{name}</b> <small>Mean {report[key]["mbps_at_30fps"]:.2f} Mb/s'
+                      f' · {report[key]["mean_vmaf"]:.2f} VMAF</small></div>'
+                      for name, key in zip(names, ('AV01', 'AV02')))
+    return (f'<article data-last="{len(sizes)-1}"><div class="streams">{streams}</div>'
+            f'<video controls playsinline preload="metadata" '
+            f'aria-label="{escape(CLIPS[clip])} {names[0]} and {names[1]}" src="{src}"></video>'
             f'<div class="seek">{buttons}<small>Click a chart to seek</small></div>{plots}</article>')
 
 
-def export(root, output, clips=CLIPS):
+def export(root, output, clips=CLIPS, *, linked=False, expect_profile=None):
     tabs = ''.join(f'<button>{escape(CLIPS[name])}</button>' for name in clips)
-    articles = ''.join(article(root, clip) for clip in clips)
+    articles = ''.join(article(root, clip, expect_profile=expect_profile,
+                               link_from=output.parent if linked else None) for clip in clips)
     with output.open('x', encoding='utf-8') as f:
         f.write(TOP + tabs + '</nav></header>' + articles + SCRIPT)
 
@@ -108,5 +144,9 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path, help='New HTML file')
     parser.add_argument('--clips', nargs='+', choices=CLIPS, default=list(CLIPS),
                         help='Show selected flights in the requested order')
+    parser.add_argument('--linked', action='store_true',
+                        help='Keep MP4s external and link by relative path instead of embedding')
+    parser.add_argument('--expect-profile', type=lambda s: int(s, 0), choices=LABELS, metavar='ID',
+                        help='Require this hardware CPR8 ID, e.g. 0x80380a80')
     args = parser.parse_args()
-    export(args.root, args.output, args.clips)
+    export(args.root, args.output, args.clips, linked=args.linked, expect_profile=args.expect_profile)

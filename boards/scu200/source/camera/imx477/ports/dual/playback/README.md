@@ -1,6 +1,6 @@
 # SCU200 drone replay
 
-[Drone 2 tuning, simulation and full-flight comparison](DRONE2.md)
+[Pilot and Event profile reference](profiles/README.md) · [Drone 3 full flights with AV1 Event and AV2 Pilot](DRONE3.md) · [Drone 2 tuning, simulation and full-flight comparison](DRONE2.md)
 
 [Drone bitrate and VMAF](DRONE.md) · [20-second baseline](RESULTS.md) · [Review notebook](../../../camera-drone-review.ipynb) · [Per-picture data](drone-frames.csv)
 
