@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCU200 · Drone replay</title>
+<style>
+:root{color-scheme:dark;--one:#81c6ff;--two:#ffb668;--dim:#aec1d4;--line:#293c51;--ink:#f1f6fa}
+*{box-sizing:border-box}body{margin:0;background:#09121e;color:var(--ink);font:16px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,95vw);margin:28px auto}h1{font-size:clamp(25px,4vw,39px);line-height:1.15;letter-spacing:-.03em;margin:8px 0}p{color:var(--dim);margin:10px 0 18px;line-height:1.5}
+header{color:#61ddcd;font-weight:700;letter-spacing:.12em;font-size:13px}
+video{width:min(100%,870px);display:block;margin:10px auto 14px;border-radius:8px;background:#0b1423}video[hidden]{display:none}nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{cursor:pointer;border:1px solid #485f79;color:var(--ink);border-radius:7px;padding:9px 13px;font:inherit;background:#101d2c}
+button[aria-pressed=true]{color:#071522;background:#7ee2d6;border-color:#7ee2d6;font-weight:600}
+.a{color:var(--one)}.b{color:var(--two)}.dim,small{color:var(--dim)}.row{justify-content:space-between}
+.card{padding:14px 19px 6px;border:1px solid var(--line);border-radius:11px;background:#0e1b2b;margin:12px 0}
+b,output{font-size:16px}output{font-weight:600}input{flex:auto;min-width:160px;accent-color:#7ee2d6}
+svg{width:100%;display:block;touch-action:pan-y;cursor:crosshair}svg text{font:13px system-ui;fill:var(--dim)}
+small{display:block;line-height:1.5;margin-top:10px}
+@media(max-width:720px){button{font-size:14px}svg{min-height:120px}svg text{font-size:18px}.card{padding:10px}}
+</style>
+<main>
+<header>SCU200 &nbsp; / &nbsp; @PROFILE@ &nbsp; / &nbsp; RTL SIMULATION</header>
+<h1>Drone footage · AV1 and AV2</h1>
+<p>Five @DURATION@ windows at 1080p30. Each encoder sees the same pixels. Select a flight and click a chart or use the slider to inspect a pair.</p>
+<nav id="flights" aria-label="Select window"></nav>
+<p id="desc"></p>
+<video id="compare" hidden controls muted playsinline preload="metadata" aria-label="AV1 left, AV2 right"></video>
+<div class="row"><strong class="a">━ AV1</strong><strong class="b">━ AV2</strong>
+<label for="cursor">Frame</label><input id="cursor" type="range" min="0" max="@END@" step="1" value="0"><output id="index"></output></div>
+<section id="graphs"></section>
+<small>The rate plot shows native bytes per picture × 8 × 30, in Mb/s. Each card shows the scene mean or p95 next to its title, with individual values at the cursor. K denotes a keyframe and P denotes an inter frame.</small>
+<small>VMAF compares the visible decoded picture against the normalized source. Timing starts at playback request. CPR8 payload begins when the first diagnostic record carries compressed data. Last byte marks the end of entropy output. The model includes read stalls and input pauses. Camera, PCIe, host decoding and display are excluded. Golden lines mark 90 VMAF and the 33.33 ms frame budget.</small>
+<small>Footage by EagleView (Rockies), Holler FPV (Washington coast) and Luisalvaz (Calvillo). The coast conversion from 23.976 fps repeats some frames. Results reflect motion and scene content together.</small>
+</main>
+<script>
+const N=@COUNT@,names=@SCENES@, rows=@TRACE@;
+const el=id=>document.getElementById(id), slider=el('cursor');
+const types=[['Native bitrate','bytes',.00024,0,0,'Mb/s'],['VMAF','vmaf',1,100,90,''],['First CPR8 payload','first_payload_ms',1,16,0,'ms'],['Last byte','last_byte_ms',1,36,1000/30,'ms']];
+const codecs=['av1','av2'], fmt=v=>v.toFixed(2), x=i=>42+944*i/(N-1);
+const keys=Object.keys(names), video=el('compare');
+const movie=@MOVIE@;
+let active, selected;
+function seek(){
+ if(!movie || video.hidden)return;
+ video.pause();
+ video.currentTime=(N/30)*keys.indexOf(selected)+(+slider.value+.5)/30;
+}
+function updateMovie(t){
+ const index=Math.max(0,Math.min(rows.length-1,Math.floor(t*30+.0001)));
+ slider.value=index%N;
+ const name=keys[Math.floor(index/N)];
+ if(name!==selected)select(name);
+ else focusFrame();
+}
+if(movie){
+ video.hidden=false;
+ video.src=movie;
+ video.onerror=()=>{video.hidden=true};
+ if(video.requestVideoFrameCallback){
+  const tick=(now,info)=>{if(!video.paused)updateMovie(info.mediaTime);video.requestVideoFrameCallback(tick)};
+  video.requestVideoFrameCallback(tick);
+ }else video.ontimeupdate=()=>{if(!video.paused)updateMovie(video.currentTime)};
+ video.onseeked=()=>updateMovie(video.currentTime);
+}
+
+function focusFrame(){
+ const i=+slider.value,r=active[i];
+ el('index').textContent=(i+1)+' / '+N+' · '+fmt(i/30)+' s';
+ types.forEach(([name,key,scale,limit,guide,unit],j)=>{
+  const l=el('line'+j);l.setAttribute('x1',x(i));l.setAttribute('x2',x(i));
+  codecs.forEach((c,h)=>{
+   el(c+j).textContent='AV'+(h+1)+'  '+fmt(r[c+'_'+key]*scale)+' '+unit+(j===0?(r[c+'_key']?'  K':'  P'):'');
+   el(c+'dot'+j).setAttribute('cx',x(i));el(c+'dot'+j).setAttribute('cy',el('plot'+j).ys[h][i]);
+  });
+ });
+}
+function select(k){
+ selected=k;
+ active=rows.filter(r=>r.scene===k);
+ for(const item of el('flights').children)item.setAttribute('aria-pressed',item.value===k);
+ el('desc').textContent='Source window '+fmt(active[0].source_frame/30)+'–'+fmt((active[N-1].source_frame+1)/30)+' s   ·   Maximum pair latency '+fmt(Math.max(...active.map(r=>r.pair_ms)))+' ms   ·   AV2 above 90 on '+active.filter(r=>r.av2_vmaf>90).length+' of '+N+' frames';
+ el('graphs').replaceChildren();
+ types.forEach(([title,key,scale,limit,guide,unit],j)=>{
+  let v=codecs.map(c=>active.map(r=>r[c+'_'+key]*scale));
+  const high=limit||Math.max(10,Math.ceil(Math.max(...v.flat())/10)*10);
+  const y=p=>130-115*p/high;
+  const ys=v.map(a=>a.map(y));
+  const metric=a=>fmt(j>=2?[...a].sort((a,b)=>a-b)[Math.ceil(N*.95)-1]:a.reduce((s,b)=>s+b,0)/N);
+  const div=document.createElement('div');div.className='card';
+  let txt='<div class="row"><b>'+title+'</b><span class="dim">'+(j>=2?'p95':'Mean')+' &nbsp; <b class="a">'+metric(v[0])+'</b> / <b class="b">'+metric(v[1])+'</b> '+unit+'</span><output class="a" id="av1'+j+'"></output><output class="b" id="av2'+j+'"></output></div>';
+  txt+='<svg id="plot'+j+'" viewBox="0 0 1000 155" role="img" aria-label="'+title+' across @COUNT@ frames">';
+  for(let h of [0,high/2,high])txt+='<text x="2" y="'+(y(h)+4)+'">'+h+'</text><path stroke="#34475d" d="M42 '+y(h)+'h944"/>';
+  for(let i=0;i<N;i+=N===120?30:6)txt+='<text x="'+x(i)+'" y="149">'+(i/30)+' s</text><path stroke="#24384c" d="M'+x(i)+' 15V130"/>';
+  if(guide)txt+='<path stroke="#dfcd72" stroke-dasharray="5 5" d="M42 '+y(guide)+'h944"/>';
+  ys.forEach((a,h)=>{txt+='<polyline points="'+a.map((t,i)=>x(i)+','+t).join(' ')+'" fill="none" stroke-width="2" stroke="var(--'+(h?'two':'one')+')"/>';});
+  txt+='<line id="line'+j+'" stroke="white" opacity=".7" y1="10" y2="130"/>';
+  codecs.forEach((c,h)=>{txt+='<circle id="'+c+'dot'+j+'" r="4" stroke="white" fill="var(--'+(h?'two':'one')+')"/>';});
+  div.innerHTML=txt+'</svg>';el('graphs').append(div);
+  const svg=el('plot'+j);svg.ys=ys;
+  svg.onpointerdown=svg.onpointermove=e=>{
+   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+   if(movie && e.buttons!==1 && e.type==='pointermove')return;
+   slider.value=Math.round((pt.x-42)*(N-1)/944);focusFrame();
+   if(e.type==='pointerdown' || e.buttons===1)seek();
+  };
+ });
+ focusFrame();
+}
+for(const [key,title] of Object.entries(names)){
+ const item=document.createElement('button');item.textContent=title;item.value=key;item.onclick=()=>{select(key);seek()};el('flights').append(item);
+}
+slider.oninput=()=>{focusFrame();seek()};select(movie?keys[0]:'rockies-fast');
+</script>
+</html>
