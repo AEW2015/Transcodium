@@ -2,7 +2,13 @@
 
 [Drone bitrate and VMAF](DRONE.md) · [20-second baseline](RESULTS.md) · [Review notebook](../../../camera-drone-review.ipynb) · [Per-picture data](drone-frames.csv)
 
-This branch tests the SCU200 cam8 AV1 and AV2 encoders against the same public aerial footage. A SystemVerilog AXI reader supplies both from a simulated DDR image. The encoders keep their references on chip. The camera sources and the cam8 hardware packetizer remain unchanged.
+**Full clips on the SCU200** · [LPDDR5 hardware and setup](hw/README.md) · [Capture and playback notebook](../../../camera-drone-lpddr.ipynb)
+
+The dedicated `yuy8` image feeds the dual AV1 and AV2 encoders from rolling LPDDR5 slots over PCIe. The on-chip encoder references are independent of the playback and diagnostic buffers. The camera image remains separate.
+
+## Earlier RTL simulations
+
+The following study uses a SystemVerilog AXI reader and a simulated DDR image with short clips.
 
 The review notebook defaults to **five one-second drone samples** with the AV1 key AC cutoff at 96 and adaptive AV2 Q128. Choose `profile = 104` for the higher quality variant or `profile = None` to see the **five four-second cam8 detail baselines**. Run the notebook in the camera directory after generating the review folder for video playback. The checked-in frame tables work without the videos. The H.264 MP4s are viewing copies of the paired decodes. The charts and scores describe the native streams.
 
@@ -74,7 +80,7 @@ Timing starts at request acceptance. In timings.csv add first_planar to first_by
 
 Vivado 2026.2 synthesized the baseline reader and dual encoders out of context on xcsu200p-sbva1024-2-e. [synth.tcl](sim/synth.tcl) takes the staged detail directory as its sole argument from an empty work directory. No board route or hardware measurement is claimed. The baseline used well-formed requests. A subsequent guard rejects a missing request_last before the read starts. The six-frame control regression exercises that guard and compares both streams against the baseline.
 
-A physical build still needs a reserved memory window, a host upload path, controller calibration, AXI reset/drain coordination, PCIe integration, routing and board testing. The simulation uses the 1 GiB window starting at 0x80000000. A four-second test occupies 497,664,000 bytes and reads 124.416 MB/s at 30 fps. Do not assume that address window is free on a live board. No board state is changed by these scripts.
+The hardware design uses the queued DMA transport instead of this standalone AXI reader. The simulation uses the 1 GiB window starting at 0x80000000. A four-second test occupies 497,664,000 bytes and reads 124.416 MB/s at 30 fps. Do not assume that address window is free on a live board. No board state is changed by these scripts.
 
 ### Recovery of the recorded run
 

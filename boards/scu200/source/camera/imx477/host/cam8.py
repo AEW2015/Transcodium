@@ -115,6 +115,13 @@ def _records(body, size1, size2):
 class Parser:
     """A discontinuity invalidates both independent reference histories."""
 
+    # Other CPR8 endpoints can restrict the profile set and supply the
+    # corresponding tile headers without changing the camera parser globally.
+    profiles = PROFILES
+
+    def _packet2(self, tile, index, profile):
+        return packet_for_profile(tile, index, profile)
+
     def __init__(self):
         self.previous = None
         self.profile = None
@@ -128,7 +135,7 @@ class Parser:
         (sensor_id, ticks, hz, flags, first1, last1, magic, version, footer_size,
          size1, size2, first2, last2, raw_bytes, profile) = FOOTER.unpack_from(view, len(body))
         if ((magic, version, footer_size, hz, raw_bytes) !=
-                (b'CPR8', 8, FOOTER.size, TICKS, RAW_BYTES) or profile not in PROFILES):
+                (b'CPR8', 8, FOOTER.size, TICKS, RAW_BYTES) or profile not in self.profiles):
             raise PairingError('Invalid CPR8 footer or incompatible encoder profile')
         if self.profile is not None and self.profile != profile:
             raise PairingError('CPR8 profile changed during capture')
@@ -153,7 +160,7 @@ class Parser:
                 raise PairingError('CPR8 encoder exceeded its keyframe interval')
         raw, tile1, tile2 = _records(body, size1, size2)
         packet1 = av1_packet(tile1, size1, key1)
-        packet2 = packet_for_profile(tile2, index2, profile)
+        packet2 = self._packet2(tile2, index2, profile)
         ready = monotonic_ns()
         av1 = Encoded(sensor_id, ticks, completed_ns, ready, first1, last1,
                       key1, packet1, size1, index1)

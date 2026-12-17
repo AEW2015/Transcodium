@@ -67,8 +67,12 @@ def _sequence(*, ac=False) -> bytes:
 
 
 @lru_cache(maxsize=4*GOP_LIMIT)
-def _frame(index: int, *, motion=False, adaptive=False) -> bytes:
-    qindex = MOTION_INTER_QINDEX if motion and index else QINDEX
+def _frame(index: int, *, motion=False, adaptive=False, key_qindex=None) -> bytes:
+    qindex = QINDEX if key_qindex is None else key_qindex
+    if qindex not in (80, 104, 128):
+        raise ValueError("Unsupported AV2 key quantizer")
+    if motion and index:
+        qindex = MOTION_INTER_QINDEX
     # §5.19 first tile group, §5.18.2 no multi-frame header, sequence id 0.
     bits = "111"
     if index:
@@ -91,12 +95,12 @@ def _frame(index: int, *, motion=False, adaptive=False) -> bytes:
     return _align(bits + "10")  # reduced_tx_set 2, §5.2.4 zero alignment
 
 
-def packet(tile: bytes, index: int, *, ac=False, motion=False, adaptive=False) -> bytes:
+def packet(tile: bytes, index: int, *, ac=False, motion=False, adaptive=False, key_qindex=None) -> bytes:
     """Signal the FPGA's quantizer and within-tile CDF update policy."""
     if not isinstance(index, int) or not 0 <= index < GOP_LIMIT:
         raise ValueError("GOP position must be in 0..119")
     if not tile:
         raise ValueError("empty AV2 tile")
     seq = _sequence(ac=ac) if index == 0 else b""
-    header = _frame(index, motion=motion, adaptive=adaptive)
+    header = _frame(index, motion=motion, adaptive=adaptive, key_qindex=key_qindex)
     return _obu(2, b"") + seq + _obu(7 if index else 4, header + tile)
