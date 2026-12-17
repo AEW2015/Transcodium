@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Get the three attributed Commons files listed in clips.json, with digest checks."""
+"""Get the attributed flight videos listed in clips.json, with digest checks."""
 import argparse
 from hashlib import file_digest
 import json

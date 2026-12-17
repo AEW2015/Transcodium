@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle the three recorded pairs and clickable timelines for an offline browser."""
+"""Bundle recorded pairs and clickable timelines for an offline browser."""
 import argparse
 from base64 import b64encode
 from html import escape
@@ -7,9 +7,9 @@ from itertools import accumulate
 import json
 from pathlib import Path
 
-from review import MANIFEST, panel
+from review import INFO, MANIFEST, panel
 
-CLIPS = {'coast': 'Washington coast', 'rockies': 'Rocky Mountains', 'calvillo': 'Calvillo'}
+CLIPS = {name: src['short_title'] for name, src in MANIFEST.items() if name in INFO}
 TOP = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SCU200 • Drone flight comparison</title>
@@ -85,7 +85,7 @@ def article(root, clip):
     jumps = [('Start', 0)]
     for name, info in MANIFEST['tests'].items():
         if info['clip'] == clip:
-            jumps.append((name.split('-')[-1].capitalize(), info['start']))
+            jumps.append((info.get('label', name.split('-')[-1].capitalize()), info['start']))
     jumps += [('AV2 peak rate', peak), ('AV2 lowest VMAF', worst)]
     buttons = ''.join(f'<button data-frame="{i}">{escape(label)} · {i/30:.2f}s</button>'
                       for label, i in jumps)
@@ -95,16 +95,18 @@ def article(root, clip):
             f'<div class="seek">{buttons}<small>Click a chart to seek</small></div>{plots}</article>')
 
 
-def export(root, output):
-    tabs = ''.join(f'<button>{escape(name)}</button>' for name in CLIPS.values())
-    articles = ''.join(article(root, clip) for clip in CLIPS)
+def export(root, output, clips=CLIPS):
+    tabs = ''.join(f'<button>{escape(CLIPS[name])}</button>' for name in clips)
+    articles = ''.join(article(root, clip) for clip in clips)
     with output.open('x', encoding='utf-8') as f:
         f.write(TOP + tabs + '</nav></header>' + articles + SCRIPT)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('root', type=Path, help='Directory with the three scored flights and previews')
+    parser.add_argument('root', type=Path, help='Directory with scored flights and previews')
     parser.add_argument('output', type=Path, help='New HTML file')
+    parser.add_argument('--clips', nargs='+', choices=CLIPS, default=list(CLIPS),
+                        help='Show selected flights in the requested order')
     args = parser.parse_args()
-    export(args.root, args.output)
+    export(args.root, args.output, args.clips)

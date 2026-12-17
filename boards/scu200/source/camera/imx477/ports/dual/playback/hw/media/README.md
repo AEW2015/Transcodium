@@ -10,17 +10,35 @@ python3 hw/media/full_clips.py --benchmark
 (cd hw && python3 -m unittest media.test_full_clips)
 ```
 
-The first command checks existing WebM files and fetches missing ones. For another cache location pass the same path to `fetch.py` and `full_clips.py --directory PATH`. Running without a mode verifies the entire 30 fps conversion, first and last YUYV frames and all five 120-frame RTL input windows. [full_clips.json](full_clips.json) records frame counts and SHA-256 hashes of each concatenated layout. A decoder or scaler change may affect the hashes.
+The first command checks existing WebM and MP4 files and fetches missing ones. For another cache location pass the same path to `fetch.py` and `full_clips.py --directory PATH`. Running without a mode verifies the entire 30 fps conversion, first and last YUYV frames and all ten 120-frame windows. [full_clips.json](full_clips.json) records frame counts and SHA-256 hashes of each concatenated layout. A decoder or scaler change may affect the hashes.
 
 ## Feed the uploader
 
-With `hw` on the Python import path, use `iter_frames("coast")` for packed YUYV alone or `iter_pairs("coast")` for matching `(reference_i420, packed_yuyv)` bytes. `iter_pairs(..., padded=False)` selects the visible 1080-line reference. Use `FRAME_COUNTS[name]` for the number of frames. Clip names are `coast`, `rockies` and `calvillo`. Both functions accept a `directory` keyword.
+With `hw` on the Python import path, use `iter_frames("coast")` for packed YUYV alone or `iter_pairs("coast")` for matching `(reference_i420, packed_yuyv)` bytes. `iter_pairs(..., padded=False)` selects the visible 1080-line reference. Use `FRAME_COUNTS[name]` for the number of frames. Clip names are `freestyle`, `coast`, `rockies` and `calvillo`. Both functions accept a `directory` keyword.
 
 The source resamples timestamps at 30 Hz before scaling, using the same limited-range Lanczos conversion as [prepare.py](../../prepare.py) with no trim or seek. This preserves the entire duration at the chosen cadence. A 59 fps input loses temporal samples while a 23.976 fps input repeats some frames. Each iteration produces independent immutable buffers. Limit outstanding frames to available upload and reference slots and recycle a slot only after its consumer releases it. Exhaust the iterator so FFmpeg exit status, EOF and whole-stream hashes are checked. A partial iteration cannot verify the tail.
 
 For a binary pipe, `python3 hw/media/full_clips.py --stream coast` emits headerless YUYV to stdout and timing to stderr. Check the producer's exit status. `--layout i420` gives 3,110,400 visible bytes, `--layout padded` gives 3,133,440 bytes with neutral 1088-line borders, and the default `--layout yuyv` gives 4,147,200 bytes in Y0 Cb Y1 Cr order with vertically repeated chroma. No decoded clip files are needed.
 
-## Host checks on 2026-12-16
+## FPV freestyle
+
+[Stickbro](https://tube.tchncs.de/accounts/stickbro) published [FREESTYLE BOOT CAMP 101 - Challenge 2](https://tube.tchncs.de/videos/watch/465a43ca-bef4-49a7-9f42-f22326f03d3a) on 20 September 2024. The [PeerTube record](https://tube.tchncs.de/api/v1/videos/465a43ca-bef4-49a7-9f42-f22326f03d3a) enables downloads and specifies [licence 1](https://raw.githubusercontent.com/Chocobozzz/PeerTube/develop/packages/models/src/videos/video-licence.enum.ts), [CC BY](https://creativecommons.org/licenses/by/). The video licence has no version in that record. The separate soundtrack credit specifies 4.0. All test outputs omit audio.
+
+The original 1920 × 1080 MP4 is 25 fps. The test retains titles, edits and overlays and resamples the timestamps to 1,271 frames at 30 fps. The output contains 217 pictures identical to the preceding picture, including repeats from cadence conversion. Preview copies scale and combine the two decodes, add measurements and credit the pilot.
+
+The five four-second sections follow the pilot’s maneuver labels. They were chosen before encoding. Rapid turns change exposure enough to trip the original automatic cut filter. For this clip the windows are manually positioned and the displacement uses the same optical-flow calculation as the earlier study. The last window includes an edit. To recreate the motion series from the playback directory, run the following with an unused luma output path.
+
+```bash
+src=../../../build/ddr-playback/source
+ffmpeg -nostdin -v error -xerror -threads 4 -i "$src/freestyle.mp4" -an \
+    -filter_threads 2 -vf fps=30,scale=320:180:flags=area,format=gray \
+    -threads 1 -f rawvideo "$src/freestyle.luma"
+python3 motion.py "$src/freestyle.luma"
+```
+
+For each selected start in [clips.json](../../clips.json), average 119 consecutive values of `flow_px` in `freestyle.motion.csv`, beginning at that zero-based offset. The five freestyle entries carry `hardware_only` so that the original simulation comparison still checks exactly its five archived fixtures.
+
+## Original three host checks on 2026-12-16
 
 | Clip | Frames | Duration at 30 Hz | Packed bytes | YUYV fps | Paired fps | Largest paired gap after startup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -99,7 +99,7 @@ def iter_pairs(name, *, directory=SOURCE, padded=True):
 
 
 def check(name, directory=SOURCE):
-    """Verify full layouts plus all 120-frame windows shared with RTL tests, in one pass."""
+    """Verify full layouts plus all selected 120-frame windows, in one pass."""
     windows = {key: (test, hashlib.sha256(), hashlib.sha256())
                for key, test in MANIFEST["tests"].items() if test["clip"] == name}
     frames = _layouts(name, directory, ("i420", "padded", "yuyv"))
@@ -110,7 +110,7 @@ def check(name, directory=SOURCE):
                 ddr.update(packed)
     for key, (test, raw, ddr) in windows.items():
         if raw.hexdigest() != test["raw_sha256"] or ddr.hexdigest() != test["ddr_sha256"]:
-            raise RuntimeError(f"{key} differs from the RTL test fixture")
+            raise RuntimeError(f"{key} differs from the reference window")
 
 
 def main():

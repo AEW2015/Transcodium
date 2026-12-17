@@ -15,7 +15,8 @@
     "height": 2160,
     "bytes": 165644286,
     "pixel_format": "yuv420p BT.709 limited",
-    "publisher_url": "https://www.youtube.com/watch?v=RuRq5ZeLp94"
+    "publisher_url": "https://www.youtube.com/watch?v=RuRq5ZeLp94",
+    "short_title": "Washington coast"
   },
   "rockies": {
     "title": "Flying the Rocky Mountains: Stunning FPV Drone Footage",
@@ -33,7 +34,8 @@
     "height": 1080,
     "bytes": 77128275,
     "pixel_format": "yuv420p BT.709 limited",
-    "publisher_url": "https://www.youtube.com/watch?v=Fp9exzKItgY"
+    "publisher_url": "https://www.youtube.com/watch?v=Fp9exzKItgY",
+    "short_title": "Rocky Mountains"
   },
   "calvillo": {
     "title": "Vista aérea de Calvillo en movimiento hacia el sur rumbo al Templo de Guadalupe",
@@ -50,7 +52,29 @@
     "width": 1920,
     "height": 1080,
     "bytes": 20581886,
-    "pixel_format": "yuv420p limited, color matrix, primaries and transfer unspecified"
+    "pixel_format": "yuv420p limited, color matrix, primaries and transfer unspecified",
+    "short_title": "Calvillo"
+  },
+  "freestyle": {
+    "title": "FREESTYLE BOOT CAMP 101 - Challenge 2",
+    "filename": "freestyle.mp4",
+    "author": "Stickbro",
+    "date": "2024-09-20",
+    "fps": "25/1",
+    "source_url": "https://tube.tchncs.de/videos/watch/465a43ca-bef4-49a7-9f42-f22326f03d3a",
+    "download_url": "https://media.tube.tchncs.de/videos/6bee0f31-2e79-414c-a4a1-8e07fa73d7df-1080.mp4",
+    "sha256": "ca21a90d3c0c791834ffa177589fa32c2f3bb8c8413294ab39d5c3bd4ac8dedd",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 27741915,
+    "pixel_format": "yuv420p BT.709 limited",
+    "publisher_url": "https://tube.tchncs.de/accounts/stickbro",
+    "metadata_url": "https://tube.tchncs.de/api/v1/videos/465a43ca-bef4-49a7-9f42-f22326f03d3a",
+    "platform": "PeerTube",
+    "license": "CC BY",
+    "license_url": "https://creativecommons.org/licenses/by/",
+    "source_status": "Stickbro enabled downloads and selected Attribution (licence 1, CC BY) in PeerTube. Video licence version is unspecified. Audio omitted.",
+    "short_title": "FPV freestyle"
   },
   "tests": {
     "town": {
@@ -97,6 +121,61 @@
       "near_duplicate_pairs": 24,
       "raw_sha256": "0c514b0c9c939dadd6c2c3868b9c85fff48ed803cc269f5f4927a46bb1625a4f",
       "ddr_sha256": "36ae05bff908aee46a06892bcc8e93110630ae3142454bbba281814304284c37"
+    },
+    "freestyle-yaw": {
+      "clip": "freestyle",
+      "start": 60,
+      "frames": 120,
+      "flow_px": 61.6677,
+      "near_duplicate_pairs": 20,
+      "label": "Yaw spin",
+      "hardware_only": true,
+      "raw_sha256": "9bc755dfbae0a5b567cffcf3220ca7e1eda51e9e70871aa3785ee57ba4447a45",
+      "ddr_sha256": "3b9f51ec94df869794d3d9f19143e0868ed2db829b18ac45545f18bb9f85f6bd"
+    },
+    "freestyle-inverted": {
+      "clip": "freestyle",
+      "start": 240,
+      "frames": 120,
+      "flow_px": 32.1163,
+      "near_duplicate_pairs": 20,
+      "label": "Inverted yaw",
+      "hardware_only": true,
+      "raw_sha256": "00b701359cba6bd731175f71209ec2b46e3db1db28e6c38d05b3cff0f31628b1",
+      "ddr_sha256": "ce269f72badca1ac7c628296d95377db82cfdf15f1ae3542fb47127b2fc7553f"
+    },
+    "freestyle-roll": {
+      "clip": "freestyle",
+      "start": 420,
+      "frames": 120,
+      "flow_px": 27.8221,
+      "near_duplicate_pairs": 20,
+      "label": "Roll",
+      "hardware_only": true,
+      "raw_sha256": "bb94d5078a461e0698e0587e32fc2a127eddc8f80dc736a7e946e71ab37dfa4f",
+      "ddr_sha256": "b9bbe6e212ed17ed324afbbc36559c79da07a8a3fa8b4c9ed52c1ce73a40887c"
+    },
+    "freestyle-flip": {
+      "clip": "freestyle",
+      "start": 600,
+      "frames": 120,
+      "flow_px": 42.4423,
+      "near_duplicate_pairs": 20,
+      "label": "Flip",
+      "hardware_only": true,
+      "raw_sha256": "e337d31651b5c0af02e1bedf59f98ec0765bd9d64491f3334aeec3c80de9d1fe",
+      "ddr_sha256": "0f006a939594e9432bfd9570fc1ce3b5e1bef1e6ef328391410ebf4781459e04"
+    },
+    "freestyle-vanny": {
+      "clip": "freestyle",
+      "start": 1080,
+      "frames": 120,
+      "flow_px": 67.6646,
+      "near_duplicate_pairs": 20,
+      "label": "Vanny roll",
+      "hardware_only": true,
+      "raw_sha256": "da14b19a1fcb217fefcb14a11a17d0c26e1b64a9d5e1ded6abaa61953ee24ede",
+      "ddr_sha256": "76eec7ac3432d61c4185149a61e23e92839fda8050e4439fd0eefa8f866de0a6"
     }
   }
 }

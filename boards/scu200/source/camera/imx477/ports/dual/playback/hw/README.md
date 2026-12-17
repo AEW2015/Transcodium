@@ -11,7 +11,7 @@ Host YUYV → PCIe DMA → two LPDDR5 input slots → paced raster → I420 ┬�
 Host parser ← PCIe DMA ← two LPDDR5 result slots ←───────────────────────┘
 ```
 
-All 7,432 normalized frames across the three clips pass through LPDDR5 in a complete run. Keep the host connected. The hardware uses 16 MiB of rolling buffers and cannot replay a whole flight autonomously after disconnecting. A single uncompressed flight would take 5.12–12.86 GB. The AV1 and AV2 reference stores remain on chip.
+All 8,703 normalized frames across the four clips pass through LPDDR5 in a complete run. Keep the host connected. The hardware uses 16 MiB of rolling buffers and cannot replay a whole flight autonomously after disconnecting. A single uncompressed flight would take 5.12–12.86 GB. The AV1 and AV2 reference stores remain on chip.
 
 The 187.5 MHz codec clock allows a new picture every 6,250,000 cycles. If DMA or either encoder takes longer, subsequent starts move later. The [adapter](rtl/cam8_yuy8.sv) checks the byte mask and exact 129,600-beat packet length. It retains the current word under backpressure. Software rejects missing or reordered tags, incorrect frame numbers, timing discontinuities, format changes and byte differences between the original padded frame and returned raw picture. The private CPR8 profile `0x80380880` selects adaptive AV2 Q128, with the AV1 key AC cutoff at 96. A failed AV2 anchor store triggers a new keyframe. Legacy camera clients reject this profile.
 
@@ -24,7 +24,7 @@ set -e
 P=ports/dual/playback
 D="$PWD/build/ddr-playback"
 python3 "$P/fetch.py" "$D/source"
-for clip in coast rockies calvillo; do
+for clip in freestyle coast rockies calvillo; do
     out="$D/hardware/flights/$clip"
     python3 "$P/hw/record.py" "$clip" "$out"
     python3 "$P/hw/score.py" "$out"
@@ -32,7 +32,9 @@ for clip in coast rockies calvillo; do
 done
 ```
 
-After all three previews finish, create a self-contained browser comparison with `python3 "$P/hw/watch.py" "$D/hardware/flights" "$D/hardware/flight-review.html"`. Choose a new output filename for each export. Select a flight and click either chart to seek the paired movie. The shortcuts jump to the selected motion windows, the final frame of the busiest AV2 second or the lowest AV2 score. The recorded three-flight folder occupies about 971 MiB. Each browser export adds about 36 MiB.
+After the previews finish, create a self-contained browser comparison with `python3 "$P/hw/watch.py" "$D/hardware/flights" "$D/hardware/flight-review.html"`. Choose a new output filename for each export. Select a flight and click either chart to seek the paired movie. The shortcuts jump to the selected motion windows, the final frame of the busiest AV2 second or the lowest AV2 score. The recorded four-flight folder occupies about 1.1 GiB. Each browser export adds about 42 MiB.
+
+To add only [Stickbro’s freestyle flight](media/README.md#fpv-freestyle) to an earlier run, fetch the updated sources and use only `freestyle` in the loop. Choose `clips = ('freestyle',)` in the notebook for a single flight. Both `watch.py` and `summarize.py` take an optional `--clips` list after the output filename. Use `--clips freestyle coast rockies calvillo` for a browser review that opens on the tricks, or `--clips calvillo rockies coast` to revisit the three-flight baseline.
 
 Use `--frames 3` with `record.py` in a separate directory to check a short prefix. Omit this option for a full run. Pass `--image PATH` to save the supplied PDI digest. The driver format and returned footer are verified independently. Capture leaves `AV01.ivf`, `AV02.ivf` and a `capture.json` with per-picture packet and pixel hashes. There is no saved raw movie. The [continuous scorer](tests/score.md) decodes the two IVF files and rebuilds the source at full resolution, then writes `results.json` and per-frame VMAF reports. The optional paired H.264 viewing copy, `preview.mp4`, uses the two verified decodes.
 
@@ -90,4 +92,4 @@ This compares all nine raw pictures and both sets of native packets under random
 
 To test the hardware against the simulation results from five freshly initialized windows, use `python3 "$P/hw/tests/match.py" "$D/hardware/matches"`. This submits 150 additional pictures to a configured, idle yuy8 endpoint. It checks the source and packed-frame digests, every raw pixel, both IVF files and the queue completions. It does not modify the full-flight recordings.
 
-After scoring all three flights, `python3 "$P/hw/summarize.py" "$D/hardware/flights" "$D/hardware/summary.csv"` produces a table of whole-flight and motion-window measurements. The four-second windows in this CSV retain prior frames from the uninterrupted flight, including prediction and quality metric history. The separate 30-frame simulation matches above start with fresh keyframes.
+After scoring all four flights, `python3 "$P/hw/summarize.py" "$D/hardware/flights" "$D/hardware/summary.csv"` produces a table of whole-flight and motion-window measurements. The four-second windows in this CSV retain prior frames from the uninterrupted flight, including prediction and quality metric history. The separate 30-frame simulation matches above start with fresh keyframes.

@@ -2,7 +2,7 @@
 
 [Drone bitrate and VMAF](DRONE.md) · [20-second baseline](RESULTS.md) · [Review notebook](../../../camera-drone-review.ipynb) · [Per-picture data](drone-frames.csv)
 
-**Full clips on the SCU200** · [Hardware results](hw/RESULTS.md) · [LPDDR5 hardware and setup](hw/README.md) · [Capture and playback notebook](../../../camera-drone-lpddr.ipynb)
+**Full clips on the SCU200** · [FPV tricks](hw/RESULTS.md#fpv-freestyle) · [Hardware results](hw/RESULTS.md) · [LPDDR5 hardware and setup](hw/README.md) · [Capture and playback notebook](../../../camera-drone-lpddr.ipynb)
 
 The dedicated `yuy8` image feeds the dual AV1 and AV2 encoders from rolling LPDDR5 slots over PCIe. The on-chip encoder references are independent of the playback and diagnostic buffers. The camera image remains separate.
 

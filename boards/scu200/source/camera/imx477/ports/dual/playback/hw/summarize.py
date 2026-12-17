@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export full-flight metrics and the five preselected motion windows after scoring."""
+"""Export full-flight metrics and the preselected motion windows after scoring."""
 import argparse
 import csv
 from hashlib import file_digest
@@ -66,8 +66,8 @@ def metrics(folder):
                 enqueue_to_reap_p50_ms=host[ceil(.5*count)-1], enqueue_to_reap_p95_ms=host[ceil(.95*count)-1])
 
 
-def export(base, output):
-    rows = [row for clip in INFO for row in metrics(base/clip)]
+def export(base, output, clips=INFO):
+    rows = [row for clip in clips for row in metrics(base/clip)]
     with output.open('x', newline='') as out:
         writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader()
@@ -77,7 +77,9 @@ def export(base, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('base', type=Path, help='directory containing calvillo, rockies and coast')
+    parser.add_argument('base', type=Path, help='directory containing scored flights')
     parser.add_argument('output', type=Path, help='new CSV file')
+    parser.add_argument('--clips', nargs='+', choices=INFO, default=list(INFO),
+                        help='Include only selected flights')
     args = parser.parse_args()
-    export(args.base, args.output)
+    export(args.base, args.output, args.clips)

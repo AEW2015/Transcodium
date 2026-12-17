@@ -22,7 +22,6 @@ from dual_monitor_view import _picture
 from dual_movie import _process, _transfer
 
 CODECS = ('AV01', 'AV02')
-TITLES = {'coast': 'Washington coast', 'rockies': 'Rocky Mountains', 'calvillo': 'Calvillo'}
 FPS = 30
 HEADER = 64
 
@@ -90,10 +89,11 @@ def render(folder, output=None):
 
     manifest = json.loads((HERE.parent / 'clips.json').read_text())
     clip = manifest['tests'].get(scene, {}).get('clip', scene)
-    src, title = manifest[clip], TITLES[clip]
+    src = manifest[clip]
+    title = src['short_title']
     label = 'SCU200 LPDDR5' if capture['source'] == 'SCU200 yuy8 LPDDR5 replay' else 'RTL SIMULATION'
     author = src['author'].encode('ascii', 'ignore').decode().strip()
-    credit = f"{author}  /  Wikimedia  /  {src['license'].removesuffix(' Unported')}"
+    credit = f"{author}  /  {src.get('platform', 'Wikimedia')}  /  {src['license'].removesuffix(' Unported')}"
     attribution = ' | '.join(src[k] for k in ('title', 'author', 'source_url', 'license', 'license_url'))
     attribution += '\nSilent paired preview scaled and re-encoded at 30 fps, with native bitrate and VMAF overlays.'
     base = [ffmpeg(), '-nostdin', '-v', 'error', '-xerror', '-filter_threads', '1']

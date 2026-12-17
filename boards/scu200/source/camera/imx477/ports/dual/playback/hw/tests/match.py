@@ -27,6 +27,8 @@ def check(study, out, device):
     out.mkdir(parents=True, exist_ok=False)
     evidence = {}
     for label, test in MANIFEST['tests'].items():
+        if test.get('hardware_only'):
+            continue
         baseline = study/'adapt30/q128'/label
         fixture = study/'benchmark/inputs'/label
         dest = out/label
