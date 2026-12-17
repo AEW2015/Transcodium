@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Play a complete clip via two LPDDR5 slots and archive verified AV1/AV2 packets."""
 import argparse
-from contextlib import ExitStack
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor, wait
+from contextlib import ExitStack, closing
 from hashlib import sha256
 from itertools import islice
 import json
@@ -85,23 +87,47 @@ class Recorder:
                        for codec, rows in self.rows.items()})
 
 
+def prefetched(source, depth):
+    """Read ahead on the host before queue reset. No extra LPDDR slots."""
+    require(1 <= depth <= 32, 'Choose 1 to 32 pairs for host prefetch')
+    end = object()
+    with closing(source), ThreadPoolExecutor(max_workers=1) as reader:
+        pending = deque(reader.submit(next, source, end) for _ in range(depth))
+        try:
+            # Pay the initial preparation time before the first timed DMA.
+            wait(pending)
+            while pending:
+                pair = pending.popleft().result()
+                if pair is end:
+                    return
+                pending.append(reader.submit(next, source, end))
+                yield pair
+        finally:
+            for future in pending:
+                future.cancel()
+
+
 def record(clip, folder, *, directory=SOURCE, device=None, image=None, frames=None,
-           expect_profile=None):
+           expect_profile=None, prefetch=0):
     count = FRAME_COUNTS[clip] if frames is None else frames
     require(1 <= count <= FRAME_COUNTS[clip], 'Invalid frame count')
+    require(0 <= prefetch <= 32, 'Choose a host prefetch depth from 0 to 32')
     digest = file_hash(image) if image else None
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=False)
     with ExitStack() as stack:
         writer = Recorder(folder, count, stack, expect_profile)
         source = iter_pairs(clip, directory=directory)
+        if prefetch:
+            source = prefetched(source, min(prefetch, count))
         stack.callback(source.close)
         frames_in = source if count == FRAME_COUNTS[clip] else islice(source, count)
         stats = replay(frames_in, writer, device=device)
         require(stats['frames'] == count, 'Wrong completion count')
     report = dict(format='CPR8', source='SCU200 yuy8 LPDDR5 replay', scene=clip, count=count,
                   full_clip=count == FRAME_COUNTS[clip], profile=writer.parser.profile,
-                  clock_hz=TICKS, supplied_image_sha256=digest, transport=stats,
+                  clock_hz=TICKS, host_prefetch_pairs=min(prefetch, count),
+                  supplied_image_sha256=digest, transport=stats,
                   **writer.summary())
     (folder/'capture.json').write_text(json.dumps(dict(**report, rows=writer.rows), indent=2)+'\n')
     print(json.dumps(report, indent=2), flush=True)
@@ -116,8 +142,10 @@ if __name__ == '__main__':
     p.add_argument('--device', type=Path)
     p.add_argument('--image', type=Path, help='PDI used for this run, for provenance')
     p.add_argument('--frames', type=int, help='test a prefix instead of the full clip')
+    p.add_argument('--prefetch', type=int, default=0,
+                   help='Optional host lookahead in pairs, 0 to 32. Each pair uses about 7 MiB.')
     p.add_argument('--expect-profile', type=lambda s: int(s, 0), choices=PROFILES,
                    help='Require the CPR8 ID of the programmed encoder, e.g. 0x80380980')
     args = p.parse_args()
     record(args.clip, args.out, directory=args.directory, device=args.device,
-           image=args.image, frames=args.frames, expect_profile=args.expect_profile)
+           image=args.image, frames=args.frames, expect_profile=args.expect_profile, prefetch=args.prefetch)

@@ -2,6 +2,59 @@
 
 [Notebook](../../../camera-drone-lpddr.ipynb) · [Baseline measurements](hw/RESULTS.md) · [Source clips and licenses](hw/media/README.md) · [LPDDR replay and timing definitions](hw/README.md)
 
+## Full flights measured on hardware
+
+On 17 December 2026 the SCU200 Rev B encoded **8,703 paired frames** using the [routed Drone 2 image](hw/DRONE2-ROUTED.md). Both codecs reduced mean bitrate and improved mean VMAF on every flight relative to their own original settings. **Neither reached the target of a mean above 90.** AV2's highest one-second bitrate increased slightly.
+
+[Full measurements and ten maneuver windows](hw/drone2-hardware.csv) · [Input, bitstream and decoder hashes](hw/drone2-streams.json) · [Original image results](hw/RESULTS.md)
+
+Each arrow goes from Drone 1 to Drone 2. All numbers use the full normalized 1080p timeline. Aggregate means weight each picture equally. Peaks use 30 successive pictures within the same flight.
+
+| Flight | Frames | AV1 Mb/s | AV1 VMAF | AV2 Mb/s | AV2 VMAF |
+|---|---:|---:|---:|---:|---:|
+| Freestyle | 1,271 | 13.09 → 11.67 | 80.37 → 86.12 | 8.73 → 8.62 | 81.49 → 82.56 |
+| Calvillo | 1,234 | 22.46 → 19.23 | 74.42 → 80.31 | 16.14 → 15.86 | 75.93 → 76.73 |
+| Coast | 3,098 | 10.22 → 8.90 | 85.96 → 87.06 | 6.05 → 5.92 | 84.03 → 84.67 |
+| Rockies | 3,100 | 25.07 → 21.52 | 80.40 → 85.50 | 18.71 → 18.55 | 83.12 → 83.71 |
+| **All** | **8,703** | **17.67 → 15.27** | **81.53 → 85.41** | **12.38 → 12.22** | **82.19 → 82.89** |
+
+| Metric | AV1 | AV2 |
+|---|---:|---:|
+| Change in mean bitrate | −13.58% | −1.28% |
+| Change in mean VMAF | +3.88 | +0.71 |
+| Highest second in Mb/s | 37.39 → 35.38 | 32.67 → 32.88 |
+| Change in highest second | −5.37% | +0.63% |
+| Keyframes | 6,685 → 6,099 | 6,255 → 6,260 |
+| Pictures above 90 | 1,563 → 2,283 | 1,440 → 1,625 |
+
+The fast Rockies window is the hardest case for bitrate. AV2 averaged 30.66 Mb/s at 99.41 VMAF over those four seconds, compared with 24.53 Mb/s at 77.03 VMAF on the slow Rockies window. Both the busiest AV1 and AV2 seconds contained 30 keys. Freestyle peaks fell from 23.41 to 20.95 Mb/s for AV1 and from 18.13 to 17.94 Mb/s for AV2. The high-detail Rockies sequence remains the limiting case for an AV2 rate ceiling.
+
+### Latency and cadence
+
+| Drone 2 interval in milliseconds | Minimum | Median | 95th percentile | Maximum |
+|---|---:|---:|---:|---:|
+| AV1 first entropy byte | 0.2284 | 0.2288 | 0.4586 | 0.4588 |
+| AV2 first entropy byte | 0.2283 | 0.2291 | 0.9796 | 0.9796 |
+| AV1 last entropy byte | 15.90 | 16.35 | 21.15 | 28.99 |
+| AV2 last entropy byte | 15.77 | 16.06 | 20.63 | 28.32 |
+| Host submission through paired return | 38.63 | 58.74 | 63.04 | 107.45 |
+
+Encoder intervals start at the first accepted planar word. Host measurements include the queue, PCIe, LPDDR5 replay and paired readback. The intervals overlap. Source decoding, scoring, camera exposure and display fall outside these measurements. The host uploaded 36.09 GB and received 30.04 GB of diagnostic data.
+
+All frame IDs and returned raw pixels matched, with zero dropped pictures. Freestyle, Calvillo and the coast sustained 30.000 fps. The Rockies averaged 29.979 fps with 12 extended intervals, including one 71.13 ms gap. The pooled frame-start rate was 29.993 fps. All late intervals followed pictures whose final entropy bytes were ready in under 22 ms. That leaves host scheduling and the transport path to investigate.
+
+### Rockies timing repeats
+
+Two [additional full Rockies replays](hw/drone2-rockies-timing.json) reproduced both original Drone 2 IVF files byte for byte and matched all 3,100 raw input hashes. They are excluded from the four-flight aggregate.
+
+| Trial | Frame starts per second | Extended intervals | Longest interval (ms) | Maximum paired latency (ms) |
+|---|---:|---:|---:|---:|
+| Original replay with concurrent scoring | 29.979 | 12 | 71.13 | 107.45 |
+| Twelve extra pairs queued on host with concurrent scoring | 29.976 | 58 | 42.13 | 74.90 |
+| Standard queue after scoring finished | 30.000 | 0 | 33.33 | 65.59 |
+
+The clean repeat demonstrated full-rate operation. Other host jobs varied between runs, so these measurements cannot isolate a single cause for the late starts. For a cadence test, finish capture before running the decoders and VMAF. The optional `record.py --prefetch 12` trial adds about 84 MiB of host source buffering before the first timed DMA. It does not improve the number of late starts here and remains disabled by default. The FPGA uses the same two LPDDR5 input slots throughout.
+
 ## Encoder changes
 
 The opt-in profile uses the same clocks, Q80 AV1 and adaptive Q128 AV2 headers as the first drone design. The replay endpoint identifies itself with CPR8 ID `0x80380980`. The earlier replay image uses `0x80380880`. Camera images have distinct IDs. LPDDR5 supplies the same pixels to both encoders and holds diagnostic results. Neither core accesses LPDDR5 for prediction.
