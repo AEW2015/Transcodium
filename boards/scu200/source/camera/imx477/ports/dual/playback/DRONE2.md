@@ -11,6 +11,25 @@ The opt-in profile uses the same clocks, Q80 AV1 and adaptive Q128 AV2 headers a
 
 The [AV1](drone2_av1.py) and [AV2](drone2_av2.py) staging scripts check the incoming SystemVerilog hashes before applying changes on a private copy. The [Vivado staging step](hw/vivado/stage.py) checks the [full output manifest](hw/vivado/drone2.sha256). There are no new host encoder steps.
 
+## RTL simulation
+
+The [ten one-second excerpts](drone2-rtl.csv) total 300 paired pictures per profile. Each excerpt starts at the selected window's first frame and resets both encoders. The peak is the most expensive one-second excerpt. The decoder and VMAF model are the same for both profiles. Latency starts at the issue of the simulated playback request and ends at the last entropy byte. It includes the front-end conversion and excludes PCIe and host software.
+
+| Core | Mean Mb/s | Peak Mb/s | Mean VMAF | Frames above 90 | Keys | Worst last byte (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| AV1 original | 16.880 | 37.234 | 79.95 | 56 | 211 | 26.30 |
+| AV1 Drone 2 | 15.325 | 34.960 | 85.11 | 83 | 197 | 29.06 |
+| AV2 original | 12.861 | 32.408 | 82.87 | 67 | 210 | 25.74 |
+| AV2 Drone 2 | 12.656 | 32.590 | 83.68 | 70 | 210 | 28.41 |
+
+AV1 saved 9.21% and gained 5.16 VMAF points. It reduced bitrate in all ten windows and lost 0.24 VMAF on the fast coast. AV2 saved 1.59% and gained 0.81 VMAF points. It improved VMAF on all ten windows but used 0.56% more bits on fast Rockies, the most expensive second. Neither aggregate reached 90. Every simulated pair completed in under 29.06 ms at 187.5 MHz. The test measures cycle counts with blanking skipped. The physically staged adapter also matched the first nine slow coast pictures and both packet streams under random stalls, including the final key followed by two inter pictures.
+
+## AV1 reference capacity
+
+The [decoded-pixel test](hw/tests/anchor_pixels.py) checks the opening keyframe in each window, including the eight padded lines. It uses libdav1d output to form independent predictors, then compares the FPGA worker's reconstructed edges and verifies zero residuals when feeding back the same decoded block. All 20,889,600 luma samples matched across 81,600 blocks. This exercises 83,568 nonzero coefficients on the added diagonal.
+
+The [anchor measurements](hw/anchor-occupancy.csv) show why the highest rates persist. The first keyframe required 151 KiB for Vanny rolls, 157 KiB for the town, 183 KiB for slow Rockies and 251 KiB for fast Rockies. Each exceeded 112 KiB and triggered another keyframe. The other six fit within 83–101 KiB and proceeded to an inter frame. These observations explain the second frame in each excerpt. They do not identify every restart across a whole flight.
+
 ## Color and latency tradeoff in simulation
 
 For a separate AV1 control, the simulator restored just the original four chroma ROM entries. These 36 pictures cover the first six frames of each coast and Rockies test plus town and freestyle yaw. PSNR pools the per-plane squared error over the visible samples. Timing starts at playback issue, before the planarizer. These results describe short RTL tests only.
@@ -43,6 +62,8 @@ python3 -B "$P/drone2_bench.py" "$D/adapt/q128" "$O/tune" "$O/compare30" \
 B="$O/board"
 python3 -B "$P/hw/vivado/stage.py" "$O/tune/probe" "$B"
 bash "$P/hw/tests/anchor.sh" "$B" "$O/anchor"
+bash "$P/hw/tests/anchor_pixels.sh" "$B" "$O/pixels"
+python3 -B "$P/hw/tests/anchor_pixels.py" "$O/pixels" "$O/compare30" --inputs "$D/benchmark/inputs"
 bash "$P/hw/tests/build.sh" "$B" "$O/adapter"
 "$O/adapter/test-yuy8" "$D/benchmark/inputs/coast-slow/playback.yuyv" \
     "$O/adapter/sample.bin" 9 > "$O/adapter/sizes.txt"
