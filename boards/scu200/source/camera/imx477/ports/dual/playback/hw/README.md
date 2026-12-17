@@ -1,6 +1,6 @@
 # Full-length dual encoding from SCU200 LPDDR5
 
-[Capture or watch in Jupyter](../../../../camera-drone-lpddr.ipynb) · [Footage and checksums](media/README.md) · [Routed design and startup](ROUTED.md) · [Transport](transport/README.md) · [Simulation comparison](../README.md)
+[Full-flight measurements](RESULTS.md) · [Capture or watch in Jupyter](../../../../camera-drone-lpddr.ipynb) · [Footage and checksums](media/README.md) · [Routed design and startup](ROUTED.md) · [Transport](transport/README.md) · [Simulation comparison](../README.md)
 
 The dedicated **yuy8** image takes one packed 1920 × 1080 source frame per PCIe job. The host decodes each public source file and normalizes it to 30 fps from the beginning through EOF. Both hardware encoders see the same planar samples. The image has no J31 ports. Use the separate cam8 image for camera capture.
 
@@ -31,6 +31,8 @@ for clip in coast rockies calvillo; do
     python3 "$P/hw/preview.py" "$out"
 done
 ```
+
+After all three previews finish, create a self-contained browser comparison with `python3 "$P/hw/watch.py" "$D/hardware/flights" "$D/hardware/flight-review.html"`. Choose a new output filename for each export. Select a flight and click either chart to seek the paired movie. The shortcuts jump to the selected motion windows, the final frame of the busiest AV2 second or the lowest AV2 score. The recorded three-flight folder occupies about 971 MiB. Each browser export adds about 36 MiB.
 
 Use `--frames 3` with `record.py` in a separate directory to check a short prefix. Omit this option for a full run. Pass `--image PATH` to save the supplied PDI digest. The driver format and returned footer are verified independently. Capture leaves `AV01.ivf`, `AV02.ivf` and a `capture.json` with per-picture packet and pixel hashes. There is no saved raw movie. The [continuous scorer](tests/score.md) decodes the two IVF files and rebuilds the source at full resolution, then writes `results.json` and per-frame VMAF reports. The optional paired H.264 viewing copy, `preview.mp4`, uses the two verified decodes.
 

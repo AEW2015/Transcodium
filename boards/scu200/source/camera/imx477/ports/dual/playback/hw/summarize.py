@@ -43,6 +43,7 @@ def metrics(folder):
             raw_sizes = [r['packet_bytes'] for r in part]
             total = list(accumulate(raw_sizes, initial=0))
             rolling = [(b-a)*8e-6 for a,b in zip(total, total[30:])]
+            peak_start = rolling.index(max(rolling))
             host = sorted(r['enqueue_to_reap_ms'] for r in part)
             intervals = [r['ticks']-q['ticks'] for q,r in zip(part,part[1:])]
             clock = capture['clock_hz']
@@ -50,8 +51,11 @@ def metrics(folder):
                                     or sum(raw_sizes) != scores[key]['native_bytes']):
                 raise ValueError(f'Inconsistent statistics for {folder}/{key}')
             yield dict(clip=scene, window=label, first=start, frames=count, codec=key,
-                keyframes=sum(r['key'] for r in part), native_bytes=total[-1],
+                keyframes=sum(r['key'] for r in part),
+                key_bytes=sum(r['packet_bytes'] for r in part if r['key']), native_bytes=total[-1],
                 mbps=total[-1]*240e-6/count, peak_1s_mbps=max(rolling),
+                peak_1s_first=start+peak_start,
+                peak_1s_keys=sum(r['key'] for r in part[peak_start:peak_start+30]),
                 peak_packet_bytes=max(raw_sizes), mean_vmaf=fmean(v),
                 p05_vmaf=sorted(v)[ceil(.05*count)-1], min_vmaf=min(v),
                 frames_above_90=sum(q > 90 for q in v),

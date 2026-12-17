@@ -1,0 +1,355 @@
+{
+  "board": "SCU200 Rev B",
+  "vivado": "2026.2 build 6713330",
+  "capture": "2026-12-16",
+  "link": "Gen3 x4",
+  "source_commit": "f3839f6",
+  "kernel": "7.0.0-48-generic",
+  "smoke_matches": {
+    "AV01": {
+      "ivf_sha256": "a586a657361660e7e452fee2ffddb99cf84022f941602def329dcbce234a7294",
+      "decoded_visible_sha256": "8ae10810e49300c480051ea289a94696c5eb3422c9bf4a0861fefd67f92d95ca",
+      "reference_sha256": "e764c89692153cd1dc5910ff8e4048bd31d72b73b5412cd04a55d20594b41b0f",
+      "native_bytes": 198446
+    },
+    "AV02": {
+      "ivf_sha256": "06314b8f47fb6f4c953386dd488b376d2af007e97f62fd969be38b693208db2e",
+      "decoded_visible_sha256": "2f73c58cd9438eb1822faa075d82d2ca13fa73e2ba567b619eaf8575c3d5e4fa",
+      "reference_sha256": "e764c89692153cd1dc5910ff8e4048bd31d72b73b5412cd04a55d20594b41b0f",
+      "native_bytes": 152772
+    }
+  },
+  "clips": {
+    "calvillo": {
+      "count": 1234,
+      "profile": 2151155840,
+      "clock_hz": 187500000,
+      "full_clip": true,
+      "supplied_image_sha256": "9e8cd7a447d5f8213ea0e46aa7c83e0b7cfcf25876a844d6a25bc6b62e80f8d2",
+      "transport": {
+        "device": "/dev/scu200-codec-0000:07:00.0",
+        "frames": 1234,
+        "elapsed_s": 41.139967712,
+        "fps": 29.995162092459736,
+        "input_bytes": 5117644800,
+        "output_bytes": 4319378456
+      },
+      "verified_frames": 1234,
+      "start_fps": 30.0,
+      "extended_periods": 0,
+      "max_period_ms": 33.333333333333336,
+      "enqueue_to_reap_ms": {
+        "p50": 58.244553,
+        "p95": 61.759477,
+        "peak": 65.12326
+      },
+      "comparison": {
+        "scene": "calvillo",
+        "av1": "SCU200 yuy8 LPDDR5 replay",
+        "av2": "SCU200 yuy8 LPDDR5 replay",
+        "rate_change_pct": -28.10567411717487,
+        "vmaf_change": 1.5107240397082649
+      },
+      "AV01": {
+        "codec": "AV01",
+        "frames": 1234,
+        "ivf_sha256": "e4067718acc2b64304ce900a38f34320802b76a1782207907a847aa1fd513a55",
+        "native_bytes": 115463354,
+        "peak_bytes": 102292,
+        "keyframes": 1234,
+        "mbps_at_30fps": 22.4564059643436,
+        "first_pixel_to_first_tile_byte_ms": {
+          "p50": 0.22876266666666667,
+          "p95": 0.228832,
+          "peak": 0.22885333333333333
+        },
+        "first_pixel_to_last_tile_byte_ms": {
+          "p50": 18.062602666666667,
+          "p95": 19.689813333333333,
+          "peak": 19.77672
+        },
+        "color": "1920x1080 I420 8-bit limited",
+        "decoder_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "decoded_visible_sha256": "aa76ec7471239ff96bd2a390a6cbccd3d239821b94c5e35c6fd598817199d6fb",
+        "reference_sha256": "a9f89b7cd312be86d4ab2603b2a0138f851955ba6f1061dbbf2f0aae81abf5bc",
+        "visible_sha256": "c83f84ea1bb30af6db8363868120fa6d64df47561e3725d5339068550aa07ecb",
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "mean_vmaf": 74.42276585494328,
+        "p05_vmaf": 71.661288,
+        "min_vmaf": 70.034154,
+        "worst_index": 27,
+        "frames_above_90": 0
+      },
+      "AV02": {
+        "codec": "AV02",
+        "frames": 1234,
+        "ivf_sha256": "334533ba2a89e98e9a326bc087fc99a7718fd4eee62718dbffff2913f396a34e",
+        "native_bytes": 83011600,
+        "peak_bytes": 85671,
+        "keyframes": 1234,
+        "mbps_at_30fps": 16.144881685575363,
+        "first_pixel_to_first_tile_byte_ms": {
+          "p50": 0.229088,
+          "p95": 0.229088,
+          "peak": 0.229088
+        },
+        "first_pixel_to_last_tile_byte_ms": {
+          "p50": 17.647674666666667,
+          "p95": 19.196170666666667,
+          "peak": 19.265093333333333
+        },
+        "color": "1920x1080 I420 8-bit limited",
+        "decoder_sha256": "e0e031e1773eef08a1a2f51b3faf2274bddc5ec687978ec2f8cb888376318e36",
+        "decoded_visible_sha256": "9e32083e5938d5617c0d9688eda75049eca2169da68aa9473758c6e6a2d80139",
+        "reference_sha256": "a9f89b7cd312be86d4ab2603b2a0138f851955ba6f1061dbbf2f0aae81abf5bc",
+        "visible_sha256": "c83f84ea1bb30af6db8363868120fa6d64df47561e3725d5339068550aa07ecb",
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "mean_vmaf": 75.93348989465154,
+        "p05_vmaf": 73.536872,
+        "min_vmaf": 71.59671,
+        "worst_index": 28,
+        "frames_above_90": 0
+      }
+    },
+    "coast": {
+      "count": 3098,
+      "profile": 2151155840,
+      "clock_hz": 187500000,
+      "full_clip": true,
+      "supplied_image_sha256": "9e8cd7a447d5f8213ea0e46aa7c83e0b7cfcf25876a844d6a25bc6b62e80f8d2",
+      "transport": {
+        "device": "/dev/scu200-codec-0000:07:00.0",
+        "frames": 3098,
+        "elapsed_s": 103.271328517,
+        "fps": 29.998645746965703,
+        "input_bytes": 12848025600,
+        "output_bytes": 10537791208
+      },
+      "verified_frames": 3098,
+      "start_fps": 30.0,
+      "extended_periods": 0,
+      "max_period_ms": 33.333333333333336,
+      "enqueue_to_reap_ms": {
+        "p50": 58.935731,
+        "p95": 63.087899,
+        "peak": 64.448988
+      },
+      "comparison": {
+        "scene": "coast",
+        "av1": "SCU200 yuy8 LPDDR5 replay",
+        "av2": "SCU200 yuy8 LPDDR5 replay",
+        "rate_change_pct": -40.81100419124375,
+        "vmaf_change": -1.926737867010985
+      },
+      "AV01": {
+        "codec": "AV01",
+        "frames": 3098,
+        "ivf_sha256": "f9febc6b519c7b44ede64212cb4d2445bf30ac95a2d73095d83873331a857c96",
+        "native_bytes": 131972043,
+        "peak_bytes": 94759,
+        "keyframes": 1607,
+        "mbps_at_30fps": 10.223786417043254,
+        "first_pixel_to_first_tile_byte_ms": {
+          "p50": 0.22886933333333334,
+          "p95": 0.45860266666666666,
+          "peak": 0.4587733333333333
+        },
+        "first_pixel_to_last_tile_byte_ms": {
+          "p50": 16.047194666666666,
+          "p95": 16.460650666666666,
+          "peak": 18.852890666666667
+        },
+        "color": "1920x1080 I420 8-bit limited",
+        "decoder_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "decoded_visible_sha256": "d1129ca2e04abea3a02af210cb42e49022a916cecee0e3fb45e181018b797eed",
+        "reference_sha256": "496051796859839ac8f30a28c9f8bfe176b33ed2324adf8ca94b0a1174a107ac",
+        "visible_sha256": "1d507d242e666da281e401b4d390cbc78e41407d9fff504c790f7efd0bc2412c",
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "mean_vmaf": 85.95835649225307,
+        "p05_vmaf": 77.375781,
+        "min_vmaf": 74.201812,
+        "worst_index": 2003,
+        "frames_above_90": 864
+      },
+      "AV02": {
+        "codec": "AV02",
+        "frames": 3098,
+        "ivf_sha256": "a53bf348076997c33a23ddc8b3ac4fc27f6954c5767bbf338ad989b186f11466",
+        "native_bytes": 78112927,
+        "peak_bytes": 67716,
+        "keyframes": 1298,
+        "mbps_at_30fps": 6.051356513879923,
+        "first_pixel_to_first_tile_byte_ms": {
+          "p50": 0.4582773333333333,
+          "p95": 0.9796053333333333,
+          "peak": 0.9796053333333333
+        },
+        "first_pixel_to_last_tile_byte_ms": {
+          "p50": 15.934288,
+          "p95": 16.115216,
+          "peak": 18.350682666666668
+        },
+        "color": "1920x1080 I420 8-bit limited",
+        "decoder_sha256": "e0e031e1773eef08a1a2f51b3faf2274bddc5ec687978ec2f8cb888376318e36",
+        "decoded_visible_sha256": "7626fe09f2e4904e763f0013641b8056bc116ed01c1e1443732f1dc085305c2c",
+        "reference_sha256": "496051796859839ac8f30a28c9f8bfe176b33ed2324adf8ca94b0a1174a107ac",
+        "visible_sha256": "1d507d242e666da281e401b4d390cbc78e41407d9fff504c790f7efd0bc2412c",
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "mean_vmaf": 84.03161862524209,
+        "p05_vmaf": 76.573477,
+        "min_vmaf": 71.511445,
+        "worst_index": 1998,
+        "frames_above_90": 385
+      }
+    },
+    "rockies": {
+      "count": 3100,
+      "profile": 2151155840,
+      "clock_hz": 187500000,
+      "full_clip": true,
+      "supplied_image_sha256": "9e8cd7a447d5f8213ea0e46aa7c83e0b7cfcf25876a844d6a25bc6b62e80f8d2",
+      "transport": {
+        "device": "/dev/scu200-codec-0000:07:00.0",
+        "frames": 3100,
+        "elapsed_s": 103.338544648,
+        "fps": 29.998487113975404,
+        "input_bytes": 12856320000,
+        "output_bytes": 10921992288
+      },
+      "verified_frames": 3100,
+      "start_fps": 30.0,
+      "extended_periods": 0,
+      "max_period_ms": 33.333333333333336,
+      "enqueue_to_reap_ms": {
+        "p50": 58.062346,
+        "p95": 61.983044,
+        "peak": 64.665029
+      },
+      "comparison": {
+        "scene": "rockies",
+        "av1": "SCU200 yuy8 LPDDR5 replay",
+        "av2": "SCU200 yuy8 LPDDR5 replay",
+        "rate_change_pct": -25.36514199969829,
+        "vmaf_change": 2.722334812580641
+      },
+      "AV01": {
+        "codec": "AV01",
+        "frames": 3100,
+        "ivf_sha256": "c21fee65483de9a963bbdf0704f0c59fa8c0b176d50f9b90666a6970ef8e5df5",
+        "native_bytes": 323801357,
+        "peak_bytes": 157107,
+        "keyframes": 2969,
+        "mbps_at_30fps": 25.06849215483871,
+        "first_pixel_to_first_tile_byte_ms": {
+          "p50": 0.22867733333333334,
+          "p95": 0.22912,
+          "peak": 0.4587733333333333
+        },
+        "first_pixel_to_last_tile_byte_ms": {
+          "p50": 17.807456,
+          "p95": 23.389061333333334,
+          "peak": 26.213034666666665
+        },
+        "color": "1920x1080 I420 8-bit limited",
+        "decoder_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "decoded_visible_sha256": "bd9b7d47bd807169bae14cfc98ef8b37c23272acce07f028e465bac449f5c2ed",
+        "reference_sha256": "1c0087ce3588f292a199240c6ef84717cb5386d286bda6f96750a44a8b5443a3",
+        "visible_sha256": "37e6130480e1fd188ad8aa5fce7fbbdc0b6d056d0b463429b6e3f8c1b8f51bd0",
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "mean_vmaf": 80.398375,
+        "p05_vmaf": 69.675922,
+        "min_vmaf": 62.861472,
+        "worst_index": 0,
+        "frames_above_90": 443
+      },
+      "AV02": {
+        "codec": "AV02",
+        "frames": 3100,
+        "ivf_sha256": "db7cdc4d95cd0f7518dd9a339e91b67e00d7e074fff6cf105c14a7bf4f4e3e6c",
+        "native_bytes": 241668683,
+        "peak_bytes": 138305,
+        "keyframes": 2901,
+        "mbps_at_30fps": 18.709833522580645,
+        "first_pixel_to_first_tile_byte_ms": {
+          "p50": 0.22910933333333333,
+          "p95": 0.9314506666666666,
+          "peak": 0.9796053333333333
+        },
+        "first_pixel_to_last_tile_byte_ms": {
+          "p50": 17.421317333333334,
+          "p95": 22.871605333333335,
+          "peak": 25.635786666666668
+        },
+        "color": "1920x1080 I420 8-bit limited",
+        "decoder_sha256": "e0e031e1773eef08a1a2f51b3faf2274bddc5ec687978ec2f8cb888376318e36",
+        "decoded_visible_sha256": "322e8599d5595f1fa4c0bd67d6096deb24e846c9aba6466b0d3be79cdbb6c73b",
+        "reference_sha256": "1c0087ce3588f292a199240c6ef84717cb5386d286bda6f96750a44a8b5443a3",
+        "visible_sha256": "37e6130480e1fd188ad8aa5fce7fbbdc0b6d056d0b463429b6e3f8c1b8f51bd0",
+        "model": "vmaf_v0.6.1",
+        "vmaf_version": "17a67b2",
+        "mean_vmaf": 83.12070981258064,
+        "p05_vmaf": 68.465008,
+        "min_vmaf": 63.051245,
+        "worst_index": 2159,
+        "frames_above_90": 754
+      }
+    }
+  },
+  "matches": {
+    "town": {
+      "AV01": {
+        "ivf_sha256": "36bd36b1bc26f8de1eac810f05fcfa7950b376346ea43593139ddde906a3264f",
+        "schedule": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      },
+      "AV02": {
+        "ivf_sha256": "809014bb7e2399cd12f2390290bb29778b8de7be7a6567ff21c2137dbbf029b3",
+        "schedule": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      }
+    },
+    "rockies-fast": {
+      "AV01": {
+        "ivf_sha256": "7dd20af45d7753913adfc222f67536fc762f4e8cf4fd48140a4bf8ff3f83e5f7",
+        "schedule": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      },
+      "AV02": {
+        "ivf_sha256": "eb72d431852057899ddd15e5bbfcecd779b0bd71697800b01456549b6e114c32",
+        "schedule": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      }
+    },
+    "rockies-slow": {
+      "AV01": {
+        "ivf_sha256": "9544068fb4b2cbfdf1753f2683d9a6d7da044c3f0b70ca1718b45bd530b9db8f",
+        "schedule": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      },
+      "AV02": {
+        "ivf_sha256": "06a370c4616be6f85f7a011ccaa8df1309c09c45d9ef102f30762ffebea741ab",
+        "schedule": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      }
+    },
+    "coast-fast": {
+      "AV01": {
+        "ivf_sha256": "36e9b689a38f7a7553bb0b8094fdf2c90e364727b1c934890ac89845392ac759",
+        "schedule": "KPKPKPKPKPPKPKPKPKPKPKPKPPKPKP"
+      },
+      "AV02": {
+        "ivf_sha256": "44b50a47ddd24d2929c2876da2e8da3cb77cd0312adac36a0c9251165e29c59d",
+        "schedule": "KPKPKPKPKPPKPKPKPKPKPKPKPPKPKP"
+      }
+    },
+    "coast-slow": {
+      "AV01": {
+        "ivf_sha256": "585f66e7c6f57c9577efff3a3c81571bec7da368fb16ef4d8aafe1041d077c2b",
+        "schedule": "KPKPKPKPPKPKPPKPKPPKPKPPKPKPPK"
+      },
+      "AV02": {
+        "ivf_sha256": "de32fad545646b82df21703a93fd94122b474d71cc94149c5647ef9d27a235c8",
+        "schedule": "KPKPKPKPPKPKPPKPKPPKPKPPKPKPPK"
+      }
+    }
+  }
+}
