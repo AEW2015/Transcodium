@@ -1,0 +1,134 @@
+{
+  "candidate_fit": false,
+  "capture": "pcie|link_up_sync",
+  "common_v19_secondary_donor": {
+    "capture_data_pin": "d",
+    "corners": [
+      {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "detail_sha256": "04d09e71878d7ba7e379162b1d7dfb662c7a98880b8d15c82fd03b7894498883",
+        "slack_ns": 0.566
+      },
+      {
+        "check": "hold",
+        "corner": "Slow 900mV 100C Model",
+        "detail_sha256": "98719fba7ed0b6eb442f76f17ab1fcff775f686ede11641a8d0bfd1401713400",
+        "slack_ns": 2.062
+      },
+      {
+        "check": "setup",
+        "corner": "Slow 900mV 0C Model",
+        "detail_sha256": "c20421f44ccb5d9840b64c2e817d691ff4ef812939f2c2a9cf0cb715c1dcabf1",
+        "slack_ns": 0.383
+      },
+      {
+        "check": "hold",
+        "corner": "Slow 900mV 0C Model",
+        "detail_sha256": "5500782a79d425a4a1f80543a5b4a21db4bd5c921ff18f87d2fb4f12994c253c",
+        "slack_ns": 2.093
+      },
+      {
+        "check": "setup",
+        "corner": "Fast 900mV 100C Model",
+        "detail_sha256": "9c2d52f66c77facd2f027ca4c87c6a75646b22a2ee91e3bcd8eb91313ee9d9b0",
+        "slack_ns": 2.195
+      },
+      {
+        "check": "hold",
+        "corner": "Fast 900mV 100C Model",
+        "detail_sha256": "54f9e37a7e44e27a87c8ca7f5c74b9726ed5ed9a64b4b94ecdf38ecb5c7d7d2c",
+        "slack_ns": 1.076
+      },
+      {
+        "check": "setup",
+        "corner": "Fast 900mV 0C Model",
+        "detail_sha256": "4c762112015d62f3a3ea62740beb10fe9b31d4018a660d4ceb30ac049f893b7d",
+        "slack_ns": 2.387
+      },
+      {
+        "check": "hold",
+        "corner": "Fast 900mV 0C Model",
+        "detail_sha256": "e1c06bdfa570f57579f380c1d77dc85676f1095da33312060747c79138539316",
+        "slack_ns": 0.902
+      }
+    ],
+    "evidence_path": "build/hawkeye-integration/quartus-queue/common-v19-audit/original-captures",
+    "minimum_hold_ns": 0.902,
+    "minimum_setup_ns": 0.383,
+    "site": "FF_X11_Y18_N25"
+  },
+  "device": "10AX048E4F29E3SG",
+  "hip_pin": "dl_up",
+  "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+  "native_hip_qip_sha256": "4729473d5b01fe1f405bc6822387c106ec978f3f8f061fd28e14a86ea9255785",
+  "native_p1_p16_donor": {
+    "capture_data_pin": "asdata",
+    "corners": [
+      {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "detail_sha256": "a4b6429a0cd6d3be424fe5227e7a8fd102a50ee816f48f04dea7867b02892049",
+        "slack_ns": 0.322
+      },
+      {
+        "check": "hold",
+        "corner": "Slow 900mV 100C Model",
+        "detail_sha256": "1bcb9bfb02fa70751ec6d3f31b004dded679b3cf047b5cc2b152670fcd0f84f2",
+        "slack_ns": 2.466
+      },
+      {
+        "check": "setup",
+        "corner": "Slow 900mV 0C Model",
+        "detail_sha256": "9f16ca4a019556aedf44a3250c1f505f0f20ea88d912c1a13616aba03cba0fd2",
+        "slack_ns": 0.09
+      },
+      {
+        "check": "hold",
+        "corner": "Slow 900mV 0C Model",
+        "detail_sha256": "500f0d8fb9e4844616acfbeaf0992b2b5515f4c3b79a3e7f8f7a7a6e913dde2b",
+        "slack_ns": 2.633
+      },
+      {
+        "check": "setup",
+        "corner": "Fast 900mV 100C Model",
+        "detail_sha256": "e4307d8e276a91b45d6c4fe0477ecb97c6d67ca6433ca0625653a81312a6b726",
+        "slack_ns": 2.051
+      },
+      {
+        "check": "hold",
+        "corner": "Fast 900mV 100C Model",
+        "detail_sha256": "6816fb81af3e75a4d8b8f057f00353b540125e9517872ff5840659cf81e2a247",
+        "slack_ns": 1.192
+      },
+      {
+        "check": "setup",
+        "corner": "Fast 900mV 0C Model",
+        "detail_sha256": "6a9a2352c0dcdc430407ed219dc5601f7e8b85f946c164c42c7229f969b9b2da",
+        "slack_ns": 2.21
+      },
+      {
+        "check": "hold",
+        "corner": "Fast 900mV 0C Model",
+        "detail_sha256": "d6d2f6de2a86b91731dbc59168f6ed76bbe02306861f2b157a804b9b877cb824",
+        "slack_ns": 1.037
+      }
+    ],
+    "evidence_path": "build/hawkeye-integration/p2-native-lease-address-v6/p1-v3-donor-check/p1-p16-paired",
+    "minimum_hold_ns": 1.037,
+    "minimum_setup_ns": 0.09,
+    "site": "FF_X14_Y21_N32"
+  },
+  "native_sg_writer_sha256": "622c0e39ab44cadfc36f15ca90ae63bebdf54d8171f445b68c41e25d995a1e95",
+  "neither_site_already_assigned_in_v4_qsf": true,
+  "physical_test": false,
+  "same_native_link_rtl_except_v4_preserve_and_dont_replicate": true,
+  "scope": "Matched existing same-device PCIe link-up capture placements for P1 V4",
+  "v4_has_no_reserved_codec_place_region": true,
+  "v4_measured": {
+    "capture_data_pin": "asdata",
+    "setup_ns": -0.04,
+    "site": "FF_X11_Y21_N28",
+    "sta_sha256": "063cd7e03205982920893639eaebb0170180c54f99a77908e691bd1c994311f9"
+  }
+}

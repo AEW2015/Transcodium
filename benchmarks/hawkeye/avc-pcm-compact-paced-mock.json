@@ -1,0 +1,82 @@
+{
+  "scope": "local synthetic 32 fps PCM schedule and exact pre-ACK data verifier",
+  "board_oracle_manifest_sha256": "b508d7495165723ac831bd1c2eea0122db180f0a4819602ac992cec9362bdb10",
+  "nominal": {
+    "qualified": false,
+    "completed_pictures": 19200,
+    "scheduled_fps": 32,
+    "fixture_group_pictures": 6,
+    "measured_first_to_last_fps": 32.0,
+    "deadline_misses": 0,
+    "playout_budget_ns": 50000000,
+    "queue_capacity": 2,
+    "peak_scheduled_backlog": 2,
+    "peak_backlog_by_minute": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "latency_ns": {
+      "median": 48000000,
+      "p99": 48000000,
+      "maximum": 48000000
+    },
+    "stage_p99_ns": {
+      "release_to_uploaded": 10000000,
+      "submit_to_fence": 25500000,
+      "fence_to_host": 10500000
+    },
+    "startup_ns": 48000000,
+    "drain_after_last_release_ns": 48000100,
+    "h2c_payload_bytes": 60476371200,
+    "c2h_payload_bytes": 60476371200
+  },
+  "late": {
+    "qualified": false,
+    "completed_pictures": 19200,
+    "scheduled_fps": 32,
+    "fixture_group_pictures": 6,
+    "measured_first_to_last_fps": 32.0,
+    "deadline_misses": 1,
+    "playout_budget_ns": 50000000,
+    "queue_capacity": 2,
+    "peak_scheduled_backlog": 2,
+    "peak_backlog_by_minute": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "latency_ns": {
+      "median": 48000000,
+      "p99": 48000000,
+      "maximum": 54400000
+    },
+    "stage_p99_ns": {
+      "release_to_uploaded": 10000000,
+      "submit_to_fence": 25500000,
+      "fence_to_host": 10500000
+    },
+    "startup_ns": 48000000,
+    "drain_after_last_release_ns": 48000100,
+    "h2c_payload_bytes": 60476371200,
+    "c2h_payload_bytes": 60476371200
+  },
+  "nominal_archive_bytes": 20666016,
+  "physical_hardware_exercised": false,
+  "source_receipt_sha256": "f5999a49f54b1edd784bbb7518e90f895839de961a98fb96b0906563a7a5b083",
+  "source_validation_sha256": "4e46f6e9869e5ec075e323407d3ec94235a500fc6ba196af72fbd39b0e9f6b85"
+}

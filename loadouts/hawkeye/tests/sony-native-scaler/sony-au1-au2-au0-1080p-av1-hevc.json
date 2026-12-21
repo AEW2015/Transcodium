@@ -1,0 +1,136 @@
+{
+  "scope": "Separate native RTL encoders fed by the original Sony presentation-order scaler capture",
+  "hardware_run": false,
+  "frames": 3,
+  "time_base": [
+    1,
+    30000
+  ],
+  "output_fps": "30000/1001",
+  "presentation_receipt_sha256": "c06438fab81f94ef8948403133589beb9fcc1c80308e45c1316418b286338784",
+  "surfaces": [
+    {
+      "native_au": 1,
+      "slice_type": "B",
+      "idr": false,
+      "nal_ref_idc": 0,
+      "poc_lsb": 30,
+      "signed_poc": -2,
+      "presentation_index": 0,
+      "pts": 0,
+      "dts": 0,
+      "duration": 1001,
+      "vcl_coverage_sha256": "6dfc5231cb5afade3d135667e3fa6fa80263db89b0e9fa4370249332fe85f0f5",
+      "raster": {
+        "origin": "rtl_i420_capture",
+        "sha256": "f72591c48093afab676694cf89625df3af2351f5fb05ce1ecf3db753d99f3c58",
+        "proof_sha256": "7c1cea2e0ed3dc1aa3400df8f470ed3efea4ade83ba5ce6aea64a17332d5fc4c"
+      },
+      "scaled_i420_sha256": "3a5f3dcf002c381a6c19b2889b468bae67a3338ad8f69584fc0547785bc61ec9"
+    },
+    {
+      "native_au": 2,
+      "slice_type": "B",
+      "idr": false,
+      "nal_ref_idc": 0,
+      "poc_lsb": 31,
+      "signed_poc": -1,
+      "presentation_index": 1,
+      "pts": 1001,
+      "dts": 1001,
+      "duration": 1001,
+      "raster": {
+        "origin": "rtl_i420_capture",
+        "sha256": "1b20f0d1045371e14c8421ec59216b7ea4f10f1178a794c7a12b292c0a244f07",
+        "proof_sha256": "254e32edbbd5798a4aba0beda6cb3ba51808ae9d04b5a8619bf253151b01a46e"
+      },
+      "scaled_i420_sha256": "206afdf1b10dbb3a9c01f5b5bc373e4f832975a1e4f26c85158f51b569997e8a"
+    },
+    {
+      "native_au": 0,
+      "slice_type": "I",
+      "idr": true,
+      "nal_ref_idc": 1,
+      "poc_lsb": 0,
+      "signed_poc": 0,
+      "presentation_index": 2,
+      "pts": 2002,
+      "dts": -1001,
+      "duration": 1001,
+      "raster": {
+        "origin": "rtl_i420_capture",
+        "sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+        "proof_sha256": "99598482964633774dfc3c617ca65a5a3b62f058ef050086d5cbf13e35f84f05"
+      },
+      "scaled_i420_sha256": "fc167c88cd36c51463b2ef7b66a58186cfe9f4b8216b0269725e122a6f39417a"
+    }
+  ],
+  "encoder_input_conversion": "I420 to NV12 byte interleave after RTL scaling",
+  "scaled_i420_sha256": "f2fe69956f4450bb07126464ba18f36dd8121867f753a84eac7cea700f0e0522",
+  "av1": {
+    "frames": [
+      {
+        "bytes": 67848,
+        "stripe_cycles": 3167315
+      },
+      {
+        "bytes": 67272,
+        "stripe_cycles": 3153767
+      },
+      {
+        "bytes": 67821,
+        "stripe_cycles": 3166614
+      }
+    ],
+    "obu_sha256": "258874394adf981f7c125042b95852a16df889985f46d207d5ef27fb70214252",
+    "qindex": 118,
+    "luma_frequency_window": 22,
+    "decoder_i420_sha256": {
+      "libdav1d": "182216cf5bc3da693c0f52269b824069a4045e9c22ade0bdf513b0efd91f2efb",
+      "libaom-av1": "182216cf5bc3da693c0f52269b824069a4045e9c22ade0bdf513b0efd91f2efb"
+    },
+    "vmaf": {
+      "mean": 93.89507633333334,
+      "p05": 90.8183738,
+      "minimum": 90.363243,
+      "per_frame_scores": [
+        90.363243,
+        94.914551,
+        96.407435
+      ]
+    },
+    "source_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4"
+  },
+  "hevc": {
+    "frames": [
+      {
+        "bytes": 3149860,
+        "cycles": 836757,
+        "sha256": "8c7f4007ca17a9899401b48c9cf63249569921307f8286bd10bd6ef10d8c3abd"
+      },
+      {
+        "bytes": 3149860,
+        "cycles": 836757,
+        "sha256": "7b1e47d0245105b2581949dabc2d28131c9dedc666e0068a2ebf99d3516c992f"
+      },
+      {
+        "bytes": 3149860,
+        "cycles": 836757,
+        "sha256": "65dbbb1e57f5021cf279f9b8f4b95a02e78e4f7d855cac4eb2750fc4d9dfb860"
+      }
+    ],
+    "stream_sha256": "e414cf37c9c026d84adbca0158bf88cb9cec6775debbb7abbf1075d95a130e0a",
+    "decoder_i420_sha256": {
+      "ffmpeg": "f2fe69956f4450bb07126464ba18f36dd8121867f753a84eac7cea700f0e0522",
+      "libde265": "f2fe69956f4450bb07126464ba18f36dd8121867f753a84eac7cea700f0e0522"
+    },
+    "exact_scaler_samples": 9331200,
+    "source_sha256": {
+      "hevc_pcm_encoder_pack4.sv": "f457b7fc33db7846d8d63dd7558a89df96caeb3cb336cfe399554932b412652c",
+      "avc_escape_pack4.sv": "1786d118c5accf0dd8c3d889a024a8f6ef7e90c731ed105d09c913902652e151",
+      "header.hex": "f2d6bc86607ebb95aea4b68ba74488ae796ad9cc30f2a5b14148a361a5c6b33a",
+      "prefixes.hex": "26221938b11abb28cc074c5517177b82d31cd4dff2a88c128a86ff8364a1b8ba",
+      "hevc_pcm_pack4_tb.cpp": "abc0c39d94665a810a28b540cf8b60b7b9a42ecb1fe07c4d42c327f52cac08f1"
+    }
+  }
+}

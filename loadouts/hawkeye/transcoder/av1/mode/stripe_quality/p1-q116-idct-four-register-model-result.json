@@ -1,0 +1,78 @@
+{
+  "scope": "Independent q116 narrowed four-register inverse DCT fallback",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "control_sources_sha256": {
+    "codec-rtl/p1-stripe/av1_dct_line.sv": "a57babcec5c054c61a3b2177c3eda9436f0d67d7c8cf60bd36122d9f8526d247",
+    "codec-rtl/p1-stripe/av1_dct_square_core.sv": "ba6ad26d53cdfa214a7becc9f387f72446bd358fb8b7b5933705b1bada1b70c7"
+  },
+  "candidate_sources_sha256": {
+    "codec-rtl/p1-stripe/av1_dct_line.sv": "f73d4edc8d5141ac841146df6a4250bf32ab1354ed9697414cf8ee0c9eebe157",
+    "codec-rtl/p1-stripe/av1_dct_square_core.sv": "ba6ad26d53cdfa214a7becc9f387f72446bd358fb8b7b5933705b1bada1b70c7"
+  },
+  "results": {
+    "16": {
+      "tagged_stages": {
+        "size": 16,
+        "groups": 160,
+        "compared_stages": 4480,
+        "compared_lanes": 71680,
+        "stalled_outputs": 1279
+      },
+      "stock_libaom_pixel_check": {
+        "control": {
+          "idct_size": 16,
+          "blocks": 256,
+          "checked_pixels": 65536,
+          "peak_no_stall_cycles": 456,
+          "output_stalls": 4076
+        },
+        "candidate": {
+          "idct_size": 16,
+          "blocks": 256,
+          "checked_pixels": 65536,
+          "peak_no_stall_cycles": 464,
+          "output_stalls": 4004
+        }
+      }
+    },
+    "32": {
+      "tagged_stages": {
+        "size": 32,
+        "groups": 160,
+        "compared_stages": 5760,
+        "compared_lanes": 184320,
+        "stalled_outputs": 1279
+      },
+      "stock_libaom_pixel_check": {
+        "control": {
+          "idct_size": 32,
+          "blocks": 256,
+          "checked_pixels": 262144,
+          "peak_no_stall_cycles": 1296,
+          "output_stalls": 16357
+        },
+        "candidate": {
+          "idct_size": 32,
+          "blocks": 256,
+          "checked_pixels": 262144,
+          "peak_no_stall_cycles": 1312,
+          "output_stalls": 16360
+        }
+      }
+    }
+  },
+  "testbench_sha256": "5e1ab7f7773b9e81d275d7960b6bf9d181274562ff9165f26fc4eda98b827930",
+  "source_control_base_id": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+  "configured_multiplier_width": [
+    17,
+    14
+  ],
+  "stages_issued_per_cycle": 1,
+  "slot_revisit_cycles": 4,
+  "writeback_relative_to_slot_select_cycles": 3,
+  "extra_drain_cycles_per_four_vectors": 1,
+  "verification_receipt_sha256": "11fed8b21c75ae33e7078493054820655737b1d33b8ee3c036f005daae50de98",
+  "source_generator_sha256": "d646f8422dda1164f7096f3e776dc0dc58d55363891b36d7ab7181ff078f4d46",
+  "runner_sha256": "bcafea36403bfcb52c9545ebdf2847a8383b7c96fe91418259aedb45cf5ff195"
+}

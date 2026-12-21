@@ -1,0 +1,116 @@
+{
+  "schema": "hawkeye-sony-au4-vcl4-l0-grid-prediction-v1",
+  "physical": false,
+  "source_au": 4,
+  "vcl_number": 4,
+  "mb_address": 13806,
+  "source_extension_sha256": "cdcd848b70a7e0034a6b54271fcdca6779648037b009ffecbbd2dce8118f2304",
+  "original_cabac_payload_sha256": "4a19bcb268872f3b3871b766126401e6c7978ccc317bdc7c41115021f3a7924c",
+  "source_taps_sha256": {
+    "h264_cabac.c": "a87ad7d47aa2f3f1bead6fe96a688f4bd93b24a258fa8f1117e22f02a029d72d",
+    "h264_mb_template.c": "209b2ea5f6f25314c64979825eeeafbb197b72b690ef0ae14845cf5b3b458780",
+    "h264_slice.c": "182e8363692e83b4815e7a3cad7f270195fb97ba785d70449b763bd801081270",
+    "h264_direct.c": "f5ec22cd9f6685efab765a69d322a40ba9c28ba6e76dd7e4b580975106583580"
+  },
+  "native_subtypes": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "required_packed_sub_types": "0x1111",
+  "required_packed_sub_modes": "0x249",
+  "required_active_list": 0,
+  "sealed_entropy_source_sha256": "5779a9d15e77b670b9d5f25e6df9c3976d43dd4f37f38d09d0f2aad4e4266265",
+  "sealed_admitted_sub_types": "0x2222",
+  "sealed_admitted_sub_modes": "0x492",
+  "sealed_grid_routes_to_list": 1,
+  "native_joined_replay": false,
+  "motion_qpel": [
+    [
+      -6,
+      22
+    ],
+    [
+      -12,
+      16
+    ],
+    [
+      -12,
+      22
+    ],
+    [
+      -12,
+      18
+    ]
+  ],
+  "prediction_plane_sha256": [
+    "1d3bc1b54022d93d0e60c17840d3788480792d36458f69a516d342646639a839",
+    "11e640eaed8c85fed8bbf2d38d3c39b153910de8ba08492a0a6b21313f308693",
+    "9c467a0f2a989fa1928981153861f8500dbc8d35dc2ba8590b8fd80bbe93ade4"
+  ],
+  "reference_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "prediction_samples_per_schedule": 384,
+  "fixture_sha256": "454d1d5a8ae302f8961ac08527cac4855b6f76813d5d728d00343f66a1f477b7",
+  "compiled_sources_sha256": {
+    "avc_uhd_inter_p_group_requests.sv": "14ddfae29916da630cbcfed951ddafb55ddab9ae1ec55fc9363a6437c56626af",
+    "avc_uhd_qpel_luma4.sv": "8e2be0324fc331cb1b4570beb5355562b2c5e04b82797961ec50569e5a587c57",
+    "avc_uhd_qpel_chroma4.sv": "1ebd03d5e4f47c79194e4012f8f13d86b6082240d0356747aa263b4c6696baa0",
+    "avc_uhd_inter_p_packed_predict.sv": "249151f8715c27300b2947240279f087aa2a6c7aab3e79db5cc086185166390a",
+    "avc_uhd_qpel_reference_window.sv": "0f3a4b3d053de75e96d4dd654aee86d3f847083d2716dc64deb7fcb9fc9a75db",
+    "p_packed_prediction_tb.cpp": "e86b66d8ef6ad8554816abf193501dcce5ccb7acded4c1887cc184652e8ce30c",
+    "p_group_fixture.hpp": "749b9d1f18e95ae3a4816de43e6a28a5a5606528cdc98828f48c5018ed506b66"
+  },
+  "replay": {
+    "A": {
+      "groups": 96,
+      "cycles": 192,
+      "aligned_32_byte_beats": [
+        42,
+        9,
+        9
+      ],
+      "peak_credits": 1
+    },
+    "B": {
+      "groups": 96,
+      "cycles": 296,
+      "aligned_32_byte_beats": [
+        42,
+        9,
+        9
+      ],
+      "peak_credits": 4
+    },
+    "F": {
+      "groups": 1,
+      "cycles": 18,
+      "aligned_32_byte_beats": [
+        4,
+        0,
+        0
+      ],
+      "peak_credits": 4
+    },
+    "R": {
+      "groups": 96,
+      "cycles": 296,
+      "aligned_32_byte_beats": [
+        42,
+        9,
+        9
+      ],
+      "peak_credits": 4
+    },
+    "I": {
+      "groups": 96,
+      "cycles": 296,
+      "aligned_32_byte_beats": [
+        42,
+        9,
+        9
+      ],
+      "peak_credits": 4
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "scope": "Exact source-model and unprivileged farm-kernel builds for the Blackmagic HEVC smoke and paced campaign",
+  "base_id": "4b874c0e1efc20993746343efa6ce6ef63a7241b4dd4e49ce5279e9333de6c43",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "profiles": [
+    {
+      "seconds": 3,
+      "release_count": 96,
+      "distinct_source_pictures": 6,
+      "model_fps": 31.959327096019347,
+      "model_worst_latency_ns": 39164100,
+      "model_receipt_sha256": "7910a9693fe5eebf6e8f2a2c790635e9bc487bd52b8a133b2946ffd5140d85d7",
+      "native_fixture_sha256": "d4bdec111333ec01c00bf33194cc4a0d8c8419be4e62a8d8a84249bf56b201ea",
+      "firmware_sha256": "49a3c56070a282cb26bcf92b9f91cdab70bd60bcb4feaef1b3ca90eb437d1335",
+      "farm_build": {
+        "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+        "base_id": "4b874c0e1efc20993746343efa6ce6ef63a7241b4dd4e49ce5279e9333de6c43",
+        "host_source_sha256": "e9f300c3207bc09fb0deaf9f59f9f8ac296bc0f8bd0268055c6a7acbd9f04414",
+        "compiled_sources": {
+          "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+          "hawkeye_native_diag.c": "d6e35c52503442a4b8ddf90e6d8c2df4c98c26246e4c7f08ed01c2bf589db0a0",
+          "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+          "hawkeye_paced_two_slot.h": "f1b34e263cf7028028de4270af87af9ed7ca2913c2b0949afa17a50f9c502d9f",
+          "hawkeye_paced_two_slot_linux.h": "ae215ddd362859450d46456b09823e04a249b30b0f4afd88af1c5e7adb4eb3f1",
+          "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+        },
+        "module_sha256": "b2c63e707a9339c7c722d3252fe3db192e9f43434529286b872b139df75683df",
+        "module_build_id": "4c117dce2f11d44c0641391650e67357754a520a"
+      }
+    },
+    {
+      "seconds": 600,
+      "release_count": 19200,
+      "distinct_source_pictures": 60,
+      "model_fps": 32.004208742220186,
+      "model_worst_latency_ns": 39220548,
+      "model_receipt_sha256": "adde088c23ac1b8a1aa93183c1d3da4a9d95eea479624f7a8bf2532740160117",
+      "native_fixture_sha256": "0cba5d3389638fede3ecd88081c007b05f8ff8f6caf7df4c18bc6aa43c867abc",
+      "firmware_sha256": "0268193c2bd94466358a51d689450683b3d644049b0ff8448428d283027a8a64",
+      "farm_build": {
+        "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+        "base_id": "4b874c0e1efc20993746343efa6ce6ef63a7241b4dd4e49ce5279e9333de6c43",
+        "host_source_sha256": "f97c42e2dad41e857c1219612e369ccd69c680500ea8d8152f0dc3b6a4b701de",
+        "compiled_sources": {
+          "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+          "hawkeye_native_diag.c": "286e0fb566fc5f3326285aa3513124e83da3a0c0c10b0a2884a4d6339e92fea1",
+          "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+          "hawkeye_paced_two_slot.h": "5573fe0ece7d5d9aa811b270fe64ee7f25ce5f0569219eef385bcbaf0750986e",
+          "hawkeye_paced_two_slot_linux.h": "9f37dd09a9db4d6e76298067380a9fe04fa68a07c5568c83fc1156a96addaddd",
+          "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+        },
+        "module_sha256": "b0d66083971f7a44d819ad2dfb0f6542fc245412d0a9b8c39b50c376ed6e1be2",
+        "module_build_id": "cafe6ea9241630a0bd2337158a2ba71b3b789747"
+      }
+    }
+  ]
+}

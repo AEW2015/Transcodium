@@ -1,0 +1,309 @@
+{
+  "scope": "Sealed q116 RTL AV1 camera replay scored against independent stock-decode Lanczos scaling",
+  "source_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "source_time_base": "1/30000",
+  "first_pts": 0,
+  "last_pts": 134134,
+  "frames": 135,
+  "presentation_fps": "30000/1001",
+  "duration_seconds": 4.5045,
+  "reference_filter": "scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt709:out_color_matrix=bt709,format=yuv420p",
+  "reference_i420_sha256": "b7abfdc636c9d2c00277816e0ad2947a71123a2749afef9e7fc6090efa87de24",
+  "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "ffmpeg_version": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "replay_receipt_sha256": "e6e6147bc959278a171650a964bb3239328e471225f1f4dcaec26ef1ff53c72d",
+  "capture_physical_hardware": false,
+  "scoring_script": "compare_camera_end_to_end.py",
+  "reproduction_arguments": [
+    "SOURCE.mov",
+    "CAPTURE.obu",
+    "RESULT.json",
+    "--ffmpeg",
+    "FFMPEG_PATH",
+    "--model-receipt",
+    "SEALED_REPLAY.json",
+    "--software-controls"
+  ],
+  "scoring_script_sha256": "03b5f8f006ddec03dc547fa616fcd768f083c52c9ffcd5641c73f2b488d0a8cc",
+  "vmaf_model": "vmaf_v0.6.1",
+  "libvmaf_version": "86da14d",
+  "p05_method": "nearest rank",
+  "common_decoder_check": [
+    "libdav1d",
+    "libaom-av1"
+  ],
+  "encoder_only_vmaf_for_same_capture": {
+    "mean": 92.5860364,
+    "p05": 91.766755,
+    "minimum": 91.168198
+  },
+  "capture": {
+    "encoded_sha256": "55d3c7666c5f24112c19daebec092aed680726cdc3f2d7693578ab25f31ce90f",
+    "elementary_bytes": 8768031,
+    "elementary_bits_per_second": 15572038.628038628,
+    "decoded_i420_sha256": {
+      "libdav1d": "48cffdef6bdac46c17a3019c91eebd9627c99e28a3c7bf5dc2f026994547cc78",
+      "libaom-av1": "48cffdef6bdac46c17a3019c91eebd9627c99e28a3c7bf5dc2f026994547cc78"
+    },
+    "frames": 135,
+    "frames_by_decoder_type": {
+      "I": 135
+    },
+    "vmaf": {
+      "minimum": 89.345902,
+      "p05": 89.875822,
+      "mean": 90.7653754
+    },
+    "worst_approximate_one_second": {
+      "start_frame": 104,
+      "frames": 30,
+      "duration_seconds": 1.001,
+      "mean_vmaf": 90.10317076666666
+    },
+    "pooled_psnr_db_yuv": {
+      "Y": 39.94798469807806,
+      "U": 44.143682342891346,
+      "V": 44.728606310935575
+    },
+    "keyframes": 135,
+    "first_keyframe_index": 0,
+    "last_keyframe_index": 134,
+    "mean_ssim_all_planes": 0.9577033259259259
+  },
+  "software_control_settings": "libaom 3.15.1 realtime cpu-used 8, single thread, no lookahead, two tile columns",
+  "software_controls": {
+    "low-delay-target": {
+      "encoded_sha256": "f07ee076b251a73e230fcbd2fbe584c7679bd6017f050ad356fd7c44f5e9a6ed",
+      "elementary_bytes": 2845650,
+      "elementary_bits_per_second": 5053879.453879454,
+      "decoded_i420_sha256": {
+        "libdav1d": "7c08ec189a4a0df982b1c24aaa93224d31b25025ba2c510f277a0f5ceb9fc38a",
+        "libaom-av1": "7c08ec189a4a0df982b1c24aaa93224d31b25025ba2c510f277a0f5ceb9fc38a"
+      },
+      "frames": 135,
+      "frames_by_decoder_type": {
+        "I": 1,
+        "P": 134
+      },
+      "vmaf": {
+        "minimum": 89.377473,
+        "p05": 89.902344,
+        "mean": 95.5999746
+      },
+      "worst_approximate_one_second": {
+        "start_frame": 0,
+        "frames": 30,
+        "duration_seconds": 1.001,
+        "mean_vmaf": 92.80150196666666
+      },
+      "pooled_psnr_db_yuv": {
+        "Y": 37.60222322723625,
+        "U": 40.67614362968031,
+        "V": 41.970266249296664
+      },
+      "keyframes": 1,
+      "first_keyframe_index": 0,
+      "last_keyframe_index": 0,
+      "mean_ssim_all_planes": 0.9736911851851852,
+      "configured_gop": 135,
+      "target_bits_per_second": 5056000,
+      "requested_bits_per_second_final_attempt": 5319366
+    },
+    "all-intra-target": {
+      "encoded_sha256": "997e63bb30da8f70118ebb06a2599793bacde3315919b36ef6132d97c9e1c313",
+      "elementary_bytes": 2844154,
+      "elementary_bits_per_second": 5051222.555222555,
+      "decoded_i420_sha256": {
+        "libdav1d": "2046aa59f8e57e468474dbc3828a88d6da03317bf8a94e138e947a07d67d0ed3",
+        "libaom-av1": "2046aa59f8e57e468474dbc3828a88d6da03317bf8a94e138e947a07d67d0ed3"
+      },
+      "frames": 135,
+      "frames_by_decoder_type": {
+        "I": 135
+      },
+      "vmaf": {
+        "minimum": 64.98553,
+        "p05": 72.743439,
+        "mean": 75.08021884444445
+      },
+      "worst_approximate_one_second": {
+        "start_frame": 105,
+        "frames": 30,
+        "duration_seconds": 1.001,
+        "mean_vmaf": 73.2632272
+      },
+      "pooled_psnr_db_yuv": {
+        "Y": 34.6657470552937,
+        "U": 39.38814815746416,
+        "V": 40.034293087766564
+      },
+      "keyframes": 135,
+      "first_keyframe_index": 0,
+      "last_keyframe_index": 134,
+      "mean_ssim_all_planes": 0.9241188296296297,
+      "configured_gop": 1,
+      "target_bits_per_second": 5056000,
+      "requested_bits_per_second_final_attempt": 4398717
+    },
+    "all-intra-capture-rate": {
+      "encoded_sha256": "fe3e742c659c250f5bd5a98b342b82dc05d25112188d0b3cb3a9fae4c2ec5eb9",
+      "elementary_bytes": 8790201,
+      "elementary_bits_per_second": 15611412.587412588,
+      "decoded_i420_sha256": {
+        "libdav1d": "47d72fcb47c10cc49d55d637d5163ab286c6028cf045eec472687495df7db933",
+        "libaom-av1": "47d72fcb47c10cc49d55d637d5163ab286c6028cf045eec472687495df7db933"
+      },
+      "frames": 135,
+      "frames_by_decoder_type": {
+        "I": 135
+      },
+      "vmaf": {
+        "minimum": 86.550753,
+        "p05": 89.854911,
+        "mean": 91.35314786666666
+      },
+      "worst_approximate_one_second": {
+        "start_frame": 105,
+        "frames": 30,
+        "duration_seconds": 1.001,
+        "mean_vmaf": 90.19882116666666
+      },
+      "pooled_psnr_db_yuv": {
+        "Y": 36.68912767494065,
+        "U": 40.57084651682837,
+        "V": 41.337690984664555
+      },
+      "keyframes": 135,
+      "first_keyframe_index": 0,
+      "last_keyframe_index": 134,
+      "mean_ssim_all_planes": 0.961119274074074,
+      "configured_gop": 1,
+      "target_bits_per_second": 15572039,
+      "requested_bits_per_second_final_attempt": 13505242
+    }
+  },
+  "scu200_common_input_prefix": {
+    "source_commit": "a6af712014a671fffd49f00c1b8b8ab4688f54fa",
+    "first_original_packets": 120,
+    "original_packet_bytes": 206649988,
+    "concatenated_packet_sha256": "06c4a2a616c80377e5e76bb909bda70637d0598e09188db44724bed6a2b4a53c",
+    "matches_scu200_published_input_hash": true,
+    "q116_prefix": {
+      "scored_frame_range_inclusive": [
+        0,
+        119
+      ],
+      "encoded_elementary_bytes": 7697072,
+      "encoded_sha256": "a16d9fd90e15aa4353cdd6ddd18426fc315893d02e3e32df5b43fe8fadb90362",
+      "bits_per_second_at_presentation_fps": 15378765.234765235,
+      "dual_decoded_visible_i420_sha256": {
+        "libdav1d": "6f97ce750b73d9dcb85a520fd577c4f4bc2f1cce90fc9408101d45eb19cc11e8",
+        "libaom-av1": "6f97ce750b73d9dcb85a520fd577c4f4bc2f1cce90fc9408101d45eb19cc11e8"
+      },
+      "vmaf": {
+        "minimum": 89.345902,
+        "p05": 89.929679,
+        "mean": 90.85214655
+      }
+    },
+    "scu200_capture_locally_available": false
+  },
+  "software_reference_count_diagnostic": {
+    "scope": "Two same-library direct software encoder runs on the same 135 independently scaled reference frames",
+    "settings": "libaom 3.8.2 direct C API, realtime speed 8, VBR, single thread, zero lookahead, two tile columns",
+    "last_policy": "Enable LAST in SVC reference config, map every inter reference index to slot 0, refresh only slot 0 on inter pictures, disable compound",
+    "encoder_source_sha256": "c1e85b9cc96c12fdbf351004dea506c6154be9c358957c360854537d530c2cdc",
+    "libaom_archive_sha256": "c806350e2853423ed0e0b9c4ae3da752d14346c77a33f1a1346e01d171764e67",
+    "controls": {
+      "last": {
+        "encoded_sha256": "38f60d6be0c996ff4e7689d5db03a15a511d6df1151996ea6a0173ac3c4d6b77",
+        "elementary_bytes": 2923098,
+        "elementary_bits_per_second": 5191427.23942724,
+        "frames": 135,
+        "frames_by_decoder_type": {
+          "I": 1,
+          "P": 134
+        },
+        "vmaf": {
+          "minimum": 92.947293,
+          "p05": 93.523689,
+          "mean": 95.07909647407408
+        },
+        "decoded_i420_sha256": {
+          "libdav1d": "7d4ea0bd410bf491d195fdbd0e1e24e6ae338b37ffc1a6fbff28e8a0a9763d6e",
+          "libaom-av1": "7d4ea0bd410bf491d195fdbd0e1e24e6ae338b37ffc1a6fbff28e8a0a9763d6e"
+        },
+        "keyframe_indices": [
+          0
+        ],
+        "inter_reference_slots": [
+          0
+        ],
+        "inter_reference_index_fields": 938,
+        "inter_refresh_masks": [
+          1
+        ],
+        "inter_refresh_fields": 134,
+        "requested_bits_per_second_final_attempt": 3960000
+      },
+      "default": {
+        "encoded_sha256": "10f7909c5ef8cf276b20d0c8e5e2d3a75e51afaafb07212bc607ba2465b61f02",
+        "elementary_bytes": 2893988,
+        "elementary_bits_per_second": 5139727.827727828,
+        "frames": 135,
+        "frames_by_decoder_type": {
+          "I": 1,
+          "P": 134
+        },
+        "vmaf": {
+          "minimum": 92.912402,
+          "p05": 93.05808,
+          "mean": 95.09591637037038
+        },
+        "decoded_i420_sha256": {
+          "libdav1d": "2e81b2b0552df7da9ef50c4ebb16a08e0767c911e023876135a2286c2e015dd2",
+          "libaom-av1": "2e81b2b0552df7da9ef50c4ebb16a08e0767c911e023876135a2286c2e015dd2"
+        },
+        "keyframe_indices": [
+          0
+        ],
+        "inter_reference_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "inter_reference_index_fields": 938,
+        "inter_refresh_masks": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          65,
+          68,
+          80
+        ],
+        "inter_refresh_fields": 134,
+        "requested_bits_per_second_final_attempt": 5754000
+      }
+    },
+    "encoder_source": "encode_camera_reference_control.c",
+    "additional_reproduction_arguments": [
+      "--libaom-source",
+      "LIBAOM_3_8_2_SOURCE",
+      "--libaom-build",
+      "MATCHING_LIBAOM_BUILD",
+      "--last-request-kbps",
+      "3960",
+      "--default-request-kbps",
+      "5754"
+    ],
+    "rate_difference_fraction_over_default": 0.010058783934141946
+  }
+}

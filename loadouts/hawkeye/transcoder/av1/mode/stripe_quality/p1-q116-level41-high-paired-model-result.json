@@ -1,0 +1,131 @@
+{
+  "scope": "Same-base native six and held-out mixer four models for the HawkEye AV1 q116 Level 4.1 High paired image",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "base_id": "a43436fe93f7a2495dd28f3c653ceb51fb749eb6b28c62fd24ec472b8e86da93",
+  "parent_base_id": "5e2102db44074bbfa99c8930781460f3094ca8d28706ea82fd3525d40d60646c",
+  "paired_preparation_sha256": {
+    "fit-project": "af358410707eb3840a8f2d50800e10509bb0750d8da633dfe2204b62350b5e96",
+    "model-project": "4ec149e404178c4f0af58a5a7592e25441bf28d6e6b817dc4594f6f0e6340c42"
+  },
+  "prefix_proof_sha256": "422be2b0459058920e12b0f11fd43089d65c7fcd9f0a086e0702da9f981a9e32",
+  "sequence_header": {
+    "seq_level_idx": 9,
+    "seq_tier": 1,
+    "timing": "external presentation cadence",
+    "prefix_overlay_id": "b2a1b6572ab2cdc88ba74dbf79dad8fba52e08714ddf6483b013c3ea00c5e405",
+    "prefix_proof_sha256": "422be2b0459058920e12b0f11fd43089d65c7fcd9f0a086e0702da9f981a9e32",
+    "camera_six_capture_sha256": "663a9221733479c023138194d6a5b12d7ae6008840936a2977b9a7c197adfc4c"
+  },
+  "prefix_rtl_sha256": "01ed763c9947387586be6f286d7f0687e8a6c69c4d68f81e8262dd003730b5a7",
+  "direct_file_changes": {
+    "codec-rtl/p1-stripe/av1_camera_packet_prefix.sv": "01ed763c9947387586be6f286d7f0687e8a6c69c4d68f81e8262dd003730b5a7",
+    "hawkeye_prores_av1_fit.sv": "36cb6d29e07ee926a14c14eb041fecb6e6176ff8c4e17bbe3f844690e64f4bda"
+  },
+  "native_six": {
+    "frames": 6,
+    "fps_first_to_last": 31.90115032995998,
+    "worst_release_to_host_ns": 33294864,
+    "misses_50ms": 0,
+    "capture_sha256": "663a9221733479c023138194d6a5b12d7ae6008840936a2977b9a7c197adfc4c",
+    "stock_decoder_i420_sha256": {
+      "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+      "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+    },
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "release_and_completion_times_ns": [
+      [
+        1000652,
+        33811356
+      ],
+      [
+        32250652,
+        65282020
+      ],
+      [
+        63500652,
+        96688076
+      ],
+      [
+        94750652,
+        127972612
+      ],
+      [
+        126000652,
+        159288356
+      ],
+      [
+        157250652,
+        190545516
+      ]
+    ],
+    "receipt_sha256": "4386557a56703a5654c8f05e5cbdfb0d56dc3a2ad8c7cdb7bb55930459200b22",
+    "matched_modeled_stripe_fences": 102,
+    "same_cycles_as_parent": true
+  },
+  "hard_mixer_four": {
+    "frames": 4,
+    "capture_sha256": "721b890b6ecf9532ddd7d29d0119967044eedd376ba0424d5f796aabc69b7783",
+    "maximum_release_cycles": 3886919,
+    "cycles_inside_32_hz": 19331,
+    "modeled_worst_fps": 32.159147129127206,
+    "packets": [
+      {
+        "picture": 0,
+        "bytes": 83708,
+        "control_cycles": 3887313,
+        "candidate_cycles": 3879885,
+        "delta_cycles": -7428
+      },
+      {
+        "picture": 1,
+        "bytes": 84075,
+        "control_cycles": 3893672,
+        "candidate_cycles": 3886245,
+        "delta_cycles": -7427
+      },
+      {
+        "picture": 2,
+        "bytes": 84165,
+        "control_cycles": 3894086,
+        "candidate_cycles": 3886665,
+        "delta_cycles": -7421
+      },
+      {
+        "picture": 3,
+        "bytes": 84153,
+        "control_cycles": 3894339,
+        "candidate_cycles": 3886919,
+        "delta_cycles": -7420
+      }
+    ],
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "receipt_sha256": "60e1a197ab625cf1cb8286a4d6d2b1f65eb169f15ba5665bfc38cdd5829c8c3a",
+    "same_cycles_as_parent": true
+  },
+  "full135_preparation": {
+    "frames": 135,
+    "control_capture_sha256": "55d3c7666c5f24112c19daebec092aed680726cdc3f2d7693578ab25f31ce90f",
+    "capture_sha256": "f5e931f4d3a11bf6caafb2f69986ccf08d6c2c0b93dc1ee0c840b69c32fc1b1b",
+    "replay_complete": false
+  },
+  "farm_host_compile": {
+    "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+    "host_source_sha256": "2367369daad28d32e7a0693a1e5990dc6bc62f088f76b0c356ffeb221888e87c",
+    "module_sha256": "c02bfe337a52d05a380e81fe4a1ffa14484fa8d6b7db7e5de718b4000b8b065e",
+    "module_build_id": "dfa8c9b6fe394d8d5768268db33fe2d0ba404e66",
+    "module_loaded": false,
+    "receipt_sha256": "121686dbb4c0fd09701a85a6b3f2a42a06989c4c0d5cf0388ef36ed550a71962",
+    "firmware_sha256": "cfcbdd4a47f935d24a9cff334962660cf7fe840eccb1da77ede50d0289e87f88"
+  }
+}

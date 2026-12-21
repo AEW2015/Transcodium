@@ -1,0 +1,42 @@
+{
+  "scope": "Isolated 32-byte Annex B marker-index RTL simulation",
+  "physical_hardware": false,
+  "nal_payload_parsed": false,
+  "original_annexb_sha256": "84f369ccd7647e8f5b35a2770f0f9f74db7698ee17c66c043dda27eff5b8bfe8",
+  "serial_admission_receipt_sha256": "c0325ebdb9e13717336e5fdae202368ea710e722b934d3d654fe13befbaf0800",
+  "source_sha256": {
+    "avc_annexb_marker_index.sv": "6d64249d5acf575360e382eb18e7978c1c11e3896f580481b5c3e7dae25cae9f",
+    "annexb_marker_index_tb.cpp": "b62cfdf0546d957b6a16dacc1411f357626f2630c3ee633ae8d932b474cc77d3",
+    "test_annexb_marker_index.py": "c53e38b3546a335604567c858e64fad6c58fd4e93f617fc3840ade88cee480e2"
+  },
+  "replay_sha256": "df97ffa4bf5e7a36c48f738893f9538096200adcdd33bd0e28181cc33210c28e",
+  "observations": {
+    "original-ready": {
+      "bytes": 2227972,
+      "accepted_words": 69625,
+      "prefixes": 17,
+      "long_prefixes": 17,
+      "clocks": 69627,
+      "peak_words": 2,
+      "held_clocks": 0
+    },
+    "original-stalled": {
+      "bytes": 2227972,
+      "accepted_words": 146099,
+      "prefixes": 17,
+      "long_prefixes": 17,
+      "clocks": 198279,
+      "peak_words": 2,
+      "held_clocks": 52178
+    },
+    "boundary-stalled": {
+      "bytes": 168,
+      "accepted_words": 7,
+      "prefixes": 5,
+      "long_prefixes": 3,
+      "clocks": 12,
+      "peak_words": 2,
+      "held_clocks": 3
+    }
+  }
+}

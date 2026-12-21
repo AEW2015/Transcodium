@@ -1,0 +1,767 @@
+{
+  "assembler_report_sha256": "722f4fd595e4a979095da615879a6a67223572c8663fa0bfccfe9af3647a6c32",
+  "base_id": "bfeef5f38c34c5ba727eab4b3a8a356a18f209726496a89308689ef9e3326892",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "b02a1a9099c6e33abf375b868fd9938cf5f6d30a756bfdd5073fe34477d944f4",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -1.753,
+        "tns_ns": -3401.648
+      },
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.987,
+        "tns_ns": -0.987
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.146,
+        "tns_ns": -2.916
+      },
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.009,
+        "tns_ns": -0.016
+      }
+    ]
+  },
+  "preparation_sha256": "213c521831cd6abed7c67a1005b3188bf5ff0f6dd8e231c9f288a8f490cb4f77",
+  "routed_timing_pass": false,
+  "scope": "Exact assembled P1 shared packed q116 routed timing and physical resource evidence",
+  "sof_sha256": "33ee5f748eef902086a81b8df0c12fd2e556b042c3e68f165454e6694c54482d",
+  "sta_report_sha256": "435c178dac1f54f73a1fe7e3936050b872b9fe6ece8ce7905a358b1058d448ff",
+  "sta_summary_sha256": "b0236c8f9ed381792483c9d23bb6c4d4b41f4d7e37765c42017e41cfaef2c7d5",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.015,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.338,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.151,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -1.753,
+      "tns_ns": -3401.648
+    }
+  },
+  "physical_hardware": false,
+  "fitter_report_sha256": "dd2a217f3c4c437ba1ce9b2156fff4738f107c29ab3160a7c1fdc31d78317418",
+  "raw_routed_summary_sha256": "56369f852e265db9349e2689e8b65349adb5528b7ef21343482d31725afc3f26",
+  "raw_named_audit_sha256": "944bb502fc892be0f7cea003d38ebcb56c53806072658d861eca436b081dfc7a",
+  "final_physical_utilization": {
+    "logic_alms": 137090,
+    "logic_alms_available": 183590,
+    "registers": 145200,
+    "m20k_blocks": 764,
+    "m20k_blocks_available": 1431,
+    "block_memory_bits": 6474564,
+    "dsp_blocks": 342,
+    "dsp_blocks_available": 1368,
+    "pins": 247,
+    "hssi_rx_channels": 10,
+    "hssi_tx_channels": 10,
+    "plls": 20
+  },
+  "summary_by_check": {
+    "Setup": {
+      "clock_checks": 23,
+      "negative": 4,
+      "nonnegative": 19,
+      "minimum_nonnegative_slack_ns": 0.273
+    },
+    "Hold": {
+      "clock_checks": 23,
+      "negative": 0,
+      "nonnegative": 23,
+      "minimum_nonnegative_slack_ns": 0.015
+    },
+    "Recovery": {
+      "clock_checks": 30,
+      "negative": 0,
+      "nonnegative": 30,
+      "minimum_nonnegative_slack_ns": 0.338
+    },
+    "Removal": {
+      "clock_checks": 30,
+      "negative": 0,
+      "nonnegative": 30,
+      "minimum_nonnegative_slack_ns": 0.151
+    },
+    "Minimum Pulse Width": {
+      "clock_checks": 135,
+      "negative": 0,
+      "nonnegative": 135,
+      "minimum_nonnegative_slack_ns": 0.124
+    }
+  },
+  "all_setup_clock_checks": [
+    {
+      "clock": "clk_125m",
+      "slack_ns": -1.753,
+      "tns_ns": -3401.648,
+      "corner": "Slow 900mV 0C Model"
+    },
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "slack_ns": -0.987,
+      "tns_ns": -0.987,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": -0.146,
+      "tns_ns": -2.916,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -0.009,
+      "tns_ns": -0.016,
+      "corner": "Slow 900mV 0C Model"
+    },
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_1",
+      "slack_ns": 0.273,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "sfp_gck0_fabric",
+      "slack_ns": 0.471,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "pcie|endpoint|native_hip|pld_clk",
+      "slack_ns": 1.275,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    },
+    {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": 1.38,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "slack_ns": 1.415,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    },
+    {
+      "clock": "b_memory_ref_clock",
+      "slack_ns": 2.612,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    },
+    {
+      "clock": "a_memory_ref_clock",
+      "slack_ns": 2.697,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    },
+    {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk",
+      "slack_ns": 3.125,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    },
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_cal_slave_clk",
+      "slack_ns": 3.427,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 0C Model"
+    },
+    {
+      "clock": "ddr|bank_b_emif|bank_b_emif_vco_clk_3",
+      "slack_ns": 3.945,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "sfp|port_b|phy|loopback_phy|tx_coreclkin",
+      "slack_ns": 4.0,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "sfp|port_c|phy|loopback_phy|tx_coreclkin",
+      "slack_ns": 4.027,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_vco_clk_1",
+      "slack_ns": 4.147,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "slack_ns": 4.169,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "ddr|bank_b_emif|bank_b_emif_vco_clk_2",
+      "slack_ns": 4.19,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "ddr|bank_b_emif|bank_b_emif_vco_clk",
+      "slack_ns": 4.333,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "ddr|bank_b_emif|bank_b_emif_vco_clk_1",
+      "slack_ns": 4.7,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "~ALTERA_CLKUSR~",
+      "slack_ns": 6.652,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    {
+      "clock": "altera_reserved_tck",
+      "slack_ns": 9.47,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  ],
+  "reported_critical_setup_paths": {
+    "bank_a_phy_reset": {
+      "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+      "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+      "launch_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "capture_clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "corner": "Slow 900mV 100C Model",
+      "setup_slack_ns": -0.987,
+      "data_delay_ns": 5.906,
+      "clock_skew_ns": -0.163,
+      "logic_levels": 3,
+      "launch_site": "FF_X31_Y45_N56",
+      "capture_site": "TILECTRL_X78_Y114_N2",
+      "data_delay_breakdown_ns": {
+        "IC": 5.371,
+        "Cell": 0.3,
+        "uTco": 0.235
+      },
+      "slow_launch_and_route_segments": [
+        {
+          "increment_ns": 0.235,
+          "type": "uTco",
+          "site": "FF_X31_Y45_N56",
+          "node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor|q"
+        },
+        {
+          "increment_ns": 1.615,
+          "type": "IC",
+          "site": "MLABCELL_X41_Y66_N30",
+          "node": "ddr|a_memory_ready~0|dataf"
+        },
+        {
+          "increment_ns": 1.5,
+          "type": "IC",
+          "site": "LABCELL_X76_Y84_N0",
+          "node": "ddr|a_native_commands|pop~0|dataf"
+        },
+        {
+          "increment_ns": 2.024,
+          "type": "IC",
+          "site": "TILECTRL_X78_Y114_N2",
+          "node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst|core2ctl_avl0[1]"
+        }
+      ]
+    },
+    "quantizer": {
+      "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|quantizer|mult_0~mac~reg0",
+      "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|quantizer|out_level[0][20]",
+      "launch_clock": "clk_125m",
+      "capture_clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "setup_slack_ns": -1.753,
+      "data_delay_ns": 9.944,
+      "clock_skew_ns": -0.17,
+      "logic_levels": 5,
+      "launch_site": "MPDSP_X118_Y125_N0",
+      "capture_site": "FF_X111_Y91_N32",
+      "data_delay_breakdown_ns": {
+        "IC": 2.386,
+        "Cell": 3.495,
+        "uTco": 4.063
+      },
+      "slow_launch_and_route_segments": [
+        {
+          "increment_ns": 4.063,
+          "type": "uTco",
+          "site": "MPDSP_X118_Y125_N0",
+          "node": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|quantizer|mult_0~mac|resulta[8]"
+        },
+        {
+          "increment_ns": 1.285,
+          "type": "IC",
+          "site": "LABCELL_X112_Y92_N30",
+          "node": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|quantizer|add_3~9|dataf"
+        }
+      ]
+    },
+    "scan": {
+      "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|scan|last_x[0]",
+      "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|scan|last_y[4]",
+      "launch_clock": "clk_125m",
+      "capture_clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "setup_slack_ns": -1.72,
+      "data_delay_ns": 9.62,
+      "clock_skew_ns": -0.067,
+      "logic_levels": 16,
+      "launch_site": "FF_X93_Y80_N7",
+      "capture_site": "FF_X95_Y78_N5",
+      "data_delay_breakdown_ns": {
+        "IC": 4.647,
+        "Cell": 4.719,
+        "uTco": 0.254
+      },
+      "slow_launch_and_route_segments": [
+        {
+          "increment_ns": 0.254,
+          "type": "uTco",
+          "site": "FF_X93_Y80_N7",
+          "node": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|scan|last_x[0]|q"
+        }
+      ]
+    },
+    "pcie_upload": {
+      "launch": "pcie|shared_rx_capture.data_q[68]",
+      "capture": "payload_dma|bulk_upload|upload|capture_low",
+      "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "setup_slack_ns": -0.146,
+      "data_delay_ns": 4.189,
+      "clock_skew_ns": -0.2,
+      "logic_levels": 5,
+      "launch_site": "FF_X31_Y28_N1",
+      "capture_site": "FF_X16_Y52_N17",
+      "data_delay_breakdown_ns": {
+        "IC": 3.492,
+        "Cell": 0.455,
+        "uTco": 0.242
+      },
+      "slow_launch_and_route_segments": [
+        {
+          "increment_ns": 0.242,
+          "type": "uTco",
+          "site": "FF_X31_Y28_N1",
+          "node": "pcie|shared_rx_capture.data_q[68]|q"
+        },
+        {
+          "increment_ns": 1.452,
+          "type": "IC",
+          "site": "MLABCELL_X17_Y37_N54",
+          "node": "payload_dma|bulk_upload|upload|receive_header~4|dataf"
+        },
+        {
+          "increment_ns": 1.038,
+          "type": "IC",
+          "site": "FF_X16_Y52_N17",
+          "node": "payload_dma|bulk_upload|upload|capture_low|asdata"
+        }
+      ]
+    },
+    "pcie_download": {
+      "launch": "payload_dma|bulk_download|download|request_id[7]",
+      "capture": "payload_dma|bulk_download|download|next_source[23]",
+      "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "setup_slack_ns": -0.077,
+      "data_delay_ns": 4.109,
+      "clock_skew_ns": -0.019,
+      "logic_levels": 5,
+      "launch_site": "FF_X19_Y38_N22",
+      "capture_site": "FF_X21_Y58_N44",
+      "data_delay_breakdown_ns": {
+        "IC": 2.714,
+        "Cell": 1.136,
+        "uTco": 0.259
+      },
+      "slow_launch_and_route_segments": [
+        {
+          "increment_ns": 0.259,
+          "type": "uTco",
+          "site": "FF_X19_Y38_N22",
+          "node": "payload_dma|bulk_download|download|request_id[7]|q"
+        },
+        {
+          "increment_ns": 1.088,
+          "type": "IC",
+          "site": "FF_X21_Y58_N44",
+          "node": "payload_dma|bulk_download|download|next_source[23]|ena"
+        }
+      ]
+    },
+    "bank_a_core": {
+      "launch": "codec_region|codec|stage|source|stripe_crossing|ar|queue|memory_rtl_0|auto_generated|ram_block1a20~reg1",
+      "capture": "ddr|a_address_buffer|head[64]",
+      "launch_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "capture_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 0C Model",
+      "setup_slack_ns": -0.009,
+      "data_delay_ns": 5.144,
+      "clock_skew_ns": -0.121,
+      "logic_levels": 4,
+      "launch_site": "EC_X32_Y62_N20",
+      "capture_site": "FF_X35_Y62_N25",
+      "data_delay_breakdown_ns": {
+        "IC": 1.97,
+        "Cell": 0.836,
+        "uTco": 2.338
+      },
+      "slow_launch_and_route_segments": [
+        {
+          "increment_ns": 2.338,
+          "type": "uTco",
+          "site": "EC_X32_Y62_N20",
+          "node": "codec_region|codec|stage|source|stripe_crossing|ar|queue|memory_rtl_0|auto_generated|ram_block1a20|portbdataout[0]"
+        }
+      ]
+    }
+  },
+  "named_timing_pass": false,
+  "named_application_minimum_slack_ns": {
+    "bank-a-readback-compare": 0.16,
+    "bank-a-readback-operands": 0.021,
+    "bank-a-verify-head": 0.019,
+    "bank-a-verify-stage": 0.419,
+    "bank-a-write-control": 0.016,
+    "bank-a-write-id": 0.208,
+    "bar-local": 0.083,
+    "bar-mailbox": 0.089
+  },
+  "direct_hip_failures": [
+    {
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": "-0.038",
+      "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "target": "pcie|link_up_sync"
+    }
+  ],
+  "shared_direct_capture_bindings": {
+    "pcie|shared_rx_capture.data_q[100]": true,
+    "pcie|shared_rx_capture.data_q[103]": true,
+    "pcie|shared_rx_capture.data_q[107]": true,
+    "pcie|shared_rx_capture.data_q[150]": true,
+    "pcie|shared_rx_capture.data_q[152]": true,
+    "pcie|shared_rx_capture.data_q[158]": true,
+    "pcie|shared_rx_capture.data_q[159]": true,
+    "pcie|shared_rx_capture.data_q[186]": true,
+    "pcie|shared_rx_capture.data_q[221]": true,
+    "pcie|shared_rx_capture.data_q[230]": true,
+    "pcie|shared_rx_capture.data_q[248]": true,
+    "pcie|shared_rx_capture.data_q[24]": true,
+    "pcie|shared_rx_capture.data_q[26]": true,
+    "pcie|shared_rx_capture.data_q[27]": true,
+    "pcie|shared_rx_capture.data_q[28]": true,
+    "pcie|shared_rx_capture.data_q[30]": true,
+    "pcie|shared_rx_capture.data_q[31]": true,
+    "pcie|shared_rx_capture.data_q[32]": true,
+    "pcie|shared_rx_capture.data_q[33]": true,
+    "pcie|shared_rx_capture.data_q[36]": true,
+    "pcie|shared_rx_capture.data_q[3]": true,
+    "pcie|shared_rx_capture.data_q[4]": true,
+    "pcie|shared_rx_capture.data_q[55]": true,
+    "pcie|shared_rx_capture.data_q[63]": true,
+    "pcie|shared_rx_capture.data_q[64]": true,
+    "pcie|shared_rx_capture.data_q[65]": true,
+    "pcie|shared_rx_capture.data_q[66]": true,
+    "pcie|shared_rx_capture.data_q[67]": true,
+    "pcie|shared_rx_capture.data_q[68]": true,
+    "pcie|shared_rx_capture.data_q[70]": true,
+    "pcie|shared_rx_capture.data_q[79]": true,
+    "pcie|shared_rx_capture.data_q[7]": true,
+    "pcie|shared_rx_capture.data_q[86]": true,
+    "pcie|shared_rx_capture.data_q[87]": true,
+    "pcie|shared_rx_capture.data_q[88]": true,
+    "pcie|shared_rx_capture.data_q[89]": true,
+    "pcie|shared_rx_capture.data_q[8]": true,
+    "pcie|shared_rx_capture.data_q[92]": true,
+    "pcie|shared_rx_capture.data_q[95]": true,
+    "pcie|shared_rx_capture.data_q[96]": true
+  },
+  "bank_a_phy_audit": {
+    "binding_pass_all_corners": true,
+    "timing_pass": false,
+    "paths_sha256": "07d6f5e746b51e803553b67a9bf1b611fdcba9a6dbd2e5f3d47c6ae6917be84b",
+    "rows": [
+      {
+        "corner": "Slow 900mV 100C Model",
+        "check": "setup",
+        "slack_ns": "-0.987",
+        "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "launch_site": "FF_X31_Y45_N56",
+        "capture_site": "TILECTRL_X78_Y114_N2",
+        "binding_pass": "1",
+        "report": "phy-reset-0-setup.rpt"
+      },
+      {
+        "corner": "Slow 900mV 100C Model",
+        "check": "hold",
+        "slack_ns": "3.433",
+        "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "launch_site": "FF_X31_Y45_N56",
+        "capture_site": "TILECTRL_X78_Y114_N2",
+        "binding_pass": "1",
+        "report": "phy-reset-0-hold.rpt"
+      },
+      {
+        "corner": "Slow 900mV 0C Model",
+        "check": "setup",
+        "slack_ns": "-0.728",
+        "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "launch_site": "FF_X31_Y45_N56",
+        "capture_site": "TILECTRL_X78_Y114_N2",
+        "binding_pass": "1",
+        "report": "phy-reset-1-setup.rpt"
+      },
+      {
+        "corner": "Slow 900mV 0C Model",
+        "check": "hold",
+        "slack_ns": "3.203",
+        "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "launch_site": "FF_X31_Y45_N56",
+        "capture_site": "TILECTRL_X78_Y114_N2",
+        "binding_pass": "1",
+        "report": "phy-reset-1-hold.rpt"
+      },
+      {
+        "corner": "Fast 900mV 100C Model",
+        "check": "setup",
+        "slack_ns": "0.860",
+        "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "launch_site": "FF_X31_Y45_N56",
+        "capture_site": "TILECTRL_X78_Y114_N2",
+        "binding_pass": "1",
+        "report": "phy-reset-2-setup.rpt"
+      },
+      {
+        "corner": "Fast 900mV 100C Model",
+        "check": "hold",
+        "slack_ns": "2.422",
+        "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "launch_site": "FF_X31_Y45_N56",
+        "capture_site": "TILECTRL_X78_Y114_N2",
+        "binding_pass": "1",
+        "report": "phy-reset-2-hold.rpt"
+      },
+      {
+        "corner": "Fast 900mV 0C Model",
+        "check": "setup",
+        "slack_ns": "1.401",
+        "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "launch_site": "FF_X31_Y45_N56",
+        "capture_site": "TILECTRL_X78_Y114_N2",
+        "binding_pass": "1",
+        "report": "phy-reset-3-setup.rpt"
+      },
+      {
+        "corner": "Fast 900mV 0C Model",
+        "check": "hold",
+        "slack_ns": "1.940",
+        "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+        "launch_site": "FF_X31_Y45_N56",
+        "capture_site": "TILECTRL_X78_Y114_N2",
+        "binding_pass": "1",
+        "report": "phy-reset-3-hold.rpt"
+      }
+    ]
+  },
+  "coefficient_audit": {
+    "path_corner_check_rows": 32,
+    "minimum_slack_ns": {
+      "0-stencil-to-token": {
+        "setup": -0.204,
+        "hold": 1.67
+      },
+      "0-token-to-seed": {
+        "setup": 0.424,
+        "hold": 0.507
+      },
+      "1-stencil-to-token": {
+        "setup": 0.049,
+        "hold": 1.796
+      },
+      "1-token-to-seed": {
+        "setup": 2.534,
+        "hold": 0.333
+      }
+    },
+    "paths_sha256": "20edd5808cfcf8ccd08d7737866c87eb9778e4a7fd0d72bf3eeb1bd7643d71e6"
+  },
+  "inverse_dct_audit": {
+    "path_corner_check_rows": 4,
+    "expected_rows": 80,
+    "passed": false,
+    "reason": "The logical tile0 luma select-to-packed-sum setup path did not bind in the first slow 100 C corner.",
+    "paths_sha256": "225e516887a420431d4d686237659ff2af356cacc168123e158582b5c960c022",
+    "log_sha256": "6c9d12af3ac8670a47636b7ffb924af38ee473c79d8b5e5f052e0727de909216",
+    "partial_records": [
+      {
+        "group": "0-issue-to-select",
+        "corner": "Slow 900mV 100C Model",
+        "check": "setup",
+        "launch_count": "7",
+        "capture_count": "2162",
+        "slack_ns": "1.383",
+        "data_delay_ns": "6.919",
+        "logic_levels": "2",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|issue_stage[2]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[29].operand_b[0]",
+        "report": "0-issue-to-select-0-setup.rpt"
+      },
+      {
+        "group": "0-issue-to-select",
+        "corner": "Slow 900mV 100C Model",
+        "check": "hold",
+        "launch_count": "7",
+        "capture_count": "2162",
+        "slack_ns": "0.184",
+        "data_delay_ns": "0.690",
+        "logic_levels": "1",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|issue_stage[2]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[25].operand_b[2]~_Duplicate",
+        "report": "0-issue-to-select-0-hold.rpt"
+      },
+      {
+        "group": "0-state-to-select",
+        "corner": "Slow 900mV 100C Model",
+        "check": "setup",
+        "launch_count": "2569",
+        "capture_count": "2162",
+        "slack_ns": "2.676",
+        "data_delay_ns": "5.674",
+        "logic_levels": "4",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[31].coefficients[1][8]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[16].operand_b[8]",
+        "report": "0-state-to-select-0-setup.rpt"
+      },
+      {
+        "group": "0-state-to-select",
+        "corner": "Slow 900mV 100C Model",
+        "check": "hold",
+        "launch_count": "2569",
+        "capture_count": "2162",
+        "slack_ns": "0.124",
+        "data_delay_ns": "0.633",
+        "logic_levels": "1",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[18].coefficients[3][0]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[13].operand_b[0]",
+        "report": "0-state-to-select-0-hold.rpt"
+      }
+    ]
+  },
+  "forward_dct_audit": {
+    "path_corner_check_rows": 0,
+    "expected_rows": 256,
+    "passed": false,
+    "unresolved_routed_operand": "butterflies[16].operand_weight_a[0]~_Duplicate65DUPLICATE",
+    "reason": "The frozen audit matcher rejected this fitted compound duplication suffix before path reporting.",
+    "log_sha256": "3be1f4fc6d584af31fbdeab38705668f783f96e8631b349eb56c7082e8ee07a4"
+  },
+  "comparison_to_narrow_inverse_fit": {
+    "control_base_id": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+    "control_receipt_sha256": "7eafb5e622e5fd7375a163fd4f16dab9a161334abdcc6011e3b0c8dd6337e76d",
+    "logic_alms_delta": 2338,
+    "registers_delta": 12470,
+    "m20k_blocks_delta": 0,
+    "dsp_blocks_delta": -96,
+    "codec_global_setup_wns_ns": [
+      -2.439,
+      -1.753
+    ],
+    "old_codec_limiting_arc": "Tile1 chroma forward butterfly stage[1] to out_coeff[5][15]. This arc did not appear in the new global worst ten.",
+    "codec_new_limiting_arcs": [
+      "luma quantizer lower-product and correction",
+      "chroma last-nonzero scan recurrence"
+    ],
+    "fdct_all_corner_margin_verified": false,
+    "tile0_coefficient_stencil_setup_ns": [
+      -0.813,
+      -0.204
+    ],
+    "old_named_direct_hip_failures": 55,
+    "new_named_direct_hip_failures": 1,
+    "bank_a_phy_setup_ns": [
+      -0.387,
+      -0.987
+    ],
+    "bank_a_core_setup_ns": [
+      0.235,
+      -0.009
+    ],
+    "pcie_core_setup_ns": [
+      -0.244,
+      -0.146
+    ]
+  },
+  "measured_path_breaks_to_test": {
+    "quantizer": "Register the low quotient times step product before the remainder compare and signed coefficient correction, with the numerator, step, sign and position in the same elastic stage.",
+    "scan": "Pick the highest nonzero lane in each natural-x group before one comparison with a registered scan key. Preserve the EOB, write groups and reverse output walk.",
+    "bank_a_phy_reset": "The fixed donor launch site binds. The data path detours through user a_memory_ready, native command pop and a_amm_write. Put the issue qualification in the local command launch boundary and verify reset assertion, calibration loss and backpressure semantics."
+  },
+  "final_transform_pack_counts": {
+    "forward": {
+      "packed_sum_of_two_18x18_macros": 96,
+      "timequest_register_aliases_resolved": false
+    },
+    "inverse": {
+      "packed_sum_of_two_18x18_macros": 96,
+      "timequest_register_aliases_resolved": false
+    }
+  }
+}

@@ -1,0 +1,61 @@
+--- a/prores_frame_decode_worker.sv
++++ b/prores_frame_decode_worker.sv
+@@ -121,7 +121,7 @@
+         end
+     end
+ 
+-    prores_uhd_parser parser (
++    prores_uhd_parser #(.WORKER_PARITY(WORKER_PARITY)) parser (
+         .clk, .rst(path_rst), .start_valid(start_valid && start_ready), .start_ready(parser_start_ready),
+         .frame_bytes, .mem_req_valid(parser_req_valid), .mem_req_ready(parser_req_ready),
+         .mem_req_offset(parser_req_offset), .mem_req_bytes(parser_req_bytes),
+--- a/prores_uhd_parser.sv
++++ b/prores_uhd_parser.sv
+@@ -4,7 +4,9 @@
+ // A read requests 1..8 bytes with the lowest address in bits [7:0].
+ // The adapter discards an outstanding response at synchronous reset.
+ // Slice outputs are provisional until the terminal successful completion.
+-module prores_uhd_parser (
++module prores_uhd_parser #(
++    parameter int WORKER_PARITY = -1
++) (
+     input  logic clk, rst,
+     input  logic start_valid,
+     output logic start_ready,
+@@ -67,6 +69,7 @@
+     logic [23:0] remaining_stuffing;
+     logic [7:0] next_x;
+     logic reading, read_fire, matrix_bad, stuffing_bad;
++    logic slice_parity;
+ 
+     assign frame_header_bytes = {frame_header[8*8 +: 8], frame_header[8*9 +: 8]};
+     assign picture_header_bytes = picture_header[7:3];
+@@ -220,6 +223,7 @@
+                     table_offset <= table_start;
+                     payload_offset <= payload_start;
+                     slices_left <= count_from_geometry;
++                    slice_parity <= 0;
+                     slice_mb_x <= 0;
+                     slice_mb_y <= 0;
+                     slice_macroblocks <= 4'd1 << slice_log2;
+@@ -236,7 +240,11 @@
+                         {8'd0, mem_rsp_data[7:0], mem_rsp_data[15:8]} > picture_end - payload_offset) begin
+                         done_status <= BAD_TABLE;
+                         state <= COMPLETE;
+-                    end else state <= SLICE_HEADER;
++                    // Both workers walk the bounded size table. Only the
++                    // owner fetches and validates this slice's header.
++                    end else if (WORKER_PARITY >= 0 && slice_parity != 1'(WORKER_PARITY))
++                        state <= EMIT_SLICE;
++                    else state <= SLICE_HEADER;
+                 end
+                 SLICE_HEADER: if (read_fire) begin
+                     slice_header <= mem_rsp_data[47:0];
+@@ -258,6 +266,7 @@
+                     end else state <= EMIT_SLICE;
+                 end
+                 EMIT_SLICE: if (slice_ready) begin
++                    slice_parity <= !slice_parity;
+                     if (next_x == MB_COLS) begin
+                         slice_mb_x <= 0;
+                         slice_mb_y <= slice_mb_y + 1'b1;

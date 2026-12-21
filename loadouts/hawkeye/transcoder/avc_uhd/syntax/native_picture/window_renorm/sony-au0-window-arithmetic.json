@@ -1,0 +1,104 @@
+{
+  "schema": "hawkeye-avc-cabac-bounded-window-arithmetic-v1",
+  "physical": false,
+  "window_bits": 9,
+  "fifo_bits": 24,
+  "max_refill_bits": 8,
+  "arithmetic_commands_per_schedule": 40198,
+  "initializations_per_schedule": 1176,
+  "input_vector_sha256": "73a0575499227de2d2a1784a622f62188aaf47d9bcff3a80902baecde1975692",
+  "results": {
+    "staged": [
+      {
+        "wide_takes": 4383,
+        "seven_bit_takes": 9,
+        "init_takes": 1176,
+        "seed": 0,
+        "cycles": 55786,
+        "input_bits": 34754,
+        "input_stalls": 0,
+        "response_stalls": 0,
+        "simultaneous": 39043,
+        "directed_partial_initialization": 1,
+        "directed_partial_renormalization": 1
+      },
+      {
+        "wide_takes": 4383,
+        "seven_bit_takes": 9,
+        "init_takes": 1176,
+        "seed": 11965,
+        "cycles": 90174,
+        "input_bits": 34754,
+        "input_stalls": 19670,
+        "response_stalls": 13595,
+        "simultaneous": 34102,
+        "directed_partial_initialization": 1,
+        "directed_partial_renormalization": 1
+      },
+      {
+        "wide_takes": 4383,
+        "seven_bit_takes": 9,
+        "init_takes": 1176,
+        "seed": 49257,
+        "cycles": 77734,
+        "input_bits": 34754,
+        "input_stalls": 6012,
+        "response_stalls": 13528,
+        "simultaneous": 34133,
+        "directed_partial_initialization": 1,
+        "directed_partial_renormalization": 1
+      }
+    ],
+    "fused": [
+      {
+        "wide_takes": 4383,
+        "seven_bit_takes": 9,
+        "init_takes": 1176,
+        "seed": 0,
+        "cycles": 46015,
+        "input_bits": 34754,
+        "input_stalls": 0,
+        "response_stalls": 0,
+        "simultaneous": 39043,
+        "directed_partial_initialization": 1,
+        "directed_partial_renormalization": 1
+      },
+      {
+        "wide_takes": 4383,
+        "seven_bit_takes": 9,
+        "init_takes": 1176,
+        "seed": 11965,
+        "cycles": 82038,
+        "input_bits": 34754,
+        "input_stalls": 19688,
+        "response_stalls": 13314,
+        "simultaneous": 32946,
+        "directed_partial_initialization": 1,
+        "directed_partial_renormalization": 1
+      },
+      {
+        "wide_takes": 4383,
+        "seven_bit_takes": 9,
+        "init_takes": 1176,
+        "seed": 49257,
+        "cycles": 69260,
+        "input_bits": 34754,
+        "input_stalls": 5951,
+        "response_stalls": 13259,
+        "simultaneous": 32872,
+        "directed_partial_initialization": 1,
+        "directed_partial_renormalization": 1
+      }
+    ]
+  },
+  "sources_sha256": {
+    "avc_cabac_bin_decoder_window.sv": "3837a105f321cc711ba23bbbc376e6daa100f14b7fa59f73a1a45d9851e014bc",
+    "avc_cabac_window_reservoir.sv": "1354a6752f4653f69a8b5042b8c8aa70e0658340adf2498938305bc50573202d",
+    "avc_cabac_window_tb.sv": "edccd2de31ce843501f6e72104d19826262636fcf73e082a5e4180dbbebc9505",
+    "avc_cabac_bin_decoder_tb.cpp": "d035736c79b86b3c70d984a63795bd8b97bbc132ebeea910925f67eb815e06ae",
+    "avc_cabac_window_tb.cpp": "68164f6734c5f0467b083a168529503f81e43723efc47615995336e857f26086",
+    "test_cabac.py": "7e415f74a203061aa97a69de1c691c3b99173ceda09e11e34b61c02a718c0941",
+    "window_eos_cases.inc": "feea666ecffaf045e57b178a6a58cad5bde6f72d523f4817b84ea7aa7e40bd54",
+    "stage_window_test.py": "a2819496cdc8a5ae03b443d029e831b9d454e1e926888f6e2b61f511f15c48aa"
+  }
+}

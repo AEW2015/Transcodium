@@ -1,0 +1,71 @@
+{
+  "scope": "q116 optional narrow forward multiplier data for the 8-bit pixel residual wrapper",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "width_proof_sha256": "5f4b4c05527bb7c84b6e4d1048e2aee639ad147c6ad7d1c03bfadf94f2567323",
+  "forward_leaf_sha256": "744bc0e63f7cc701ecba9a8f2ca07bc15b1988ce2fa6362ec148c2d5bde130ef",
+  "libaom_sha256": "c806350e2853423ed0e0b9c4ae3da752d14346c77a33f1a1346e01d171764e67",
+  "candidate_sources_sha256": {
+    "codec-rtl/p1-stripe/av1_dct_line.sv": "35cc37a36f257db8219af294dccc20280bf0f7783dba1caa0fe1b796f69b4169",
+    "codec-rtl/p1-stripe/av1_dct_square_core.sv": "a1d99e950c47688fd752d171f3ce824642ebdf3626de2093bb260d191afbf853",
+    "codec-rtl/p1-stripe/av1_fdct_square.sv": "14ef4bf32f11e2f9ca9a792c732aeefef52a5f122544bd79b434dae099273fc8"
+  },
+  "line_testbench_sha256": {
+    "generic": "1f2c20bbbb124a2bc914460a7bbeb95fc02b75a62ddcfb0ae7261be73c9e0bac",
+    "pixel-residual": "5ed669d3bf3b0375d62b1a19893d7d7d43ba2a708552603051fabbde0223bc8c"
+  },
+  "results": {
+    "16": {
+      "exact_tagged_line": {
+        "generic": {
+          "size": 16,
+          "groups": 160,
+          "compared_stages": 4480,
+          "compared_lanes": 71680,
+          "stalled_outputs": 1279
+        },
+        "pixel-residual": {
+          "size": 16,
+          "groups": 160,
+          "compared_stages": 4480,
+          "compared_lanes": 71680,
+          "stalled_outputs": 1279
+        }
+      },
+      "pixel_square_libaom": {
+        "size": 16,
+        "blocks": 260,
+        "coefficients": 66560,
+        "peak_no_stall_cycles": 464,
+        "input_stalls": 2073,
+        "output_stalls": 4112
+      }
+    },
+    "32": {
+      "exact_tagged_line": {
+        "generic": {
+          "size": 32,
+          "groups": 160,
+          "compared_stages": 5760,
+          "compared_lanes": 184320,
+          "stalled_outputs": 1279
+        },
+        "pixel-residual": {
+          "size": 32,
+          "groups": 160,
+          "compared_stages": 5760,
+          "compared_lanes": 184320,
+          "stalled_outputs": 1279
+        }
+      },
+      "pixel_square_libaom": {
+        "size": 32,
+        "blocks": 260,
+        "coefficients": 266240,
+        "peak_no_stall_cycles": 1312,
+        "input_stalls": 8326,
+        "output_stalls": 16778
+      }
+    }
+  }
+}

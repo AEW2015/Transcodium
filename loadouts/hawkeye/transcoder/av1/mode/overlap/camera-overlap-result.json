@@ -1,0 +1,427 @@
+{
+  "scope": "Verilator cycle comparison from live Blackmagic q120 NV12 through exact tiles",
+  "physical_hardware": false,
+  "frames_per_run": 1,
+  "tiles_per_run": 2,
+  "compared_visible_samples_per_run": 3110400,
+  "scaler_nv12_prefix_sha256": "6ea0426fe597eafb096437cf8c3ce6ce049a816762da51cedbf00416f8b9ba1f",
+  "camera_receipt_sha256": "dfa65af6b4c6eceeefc0122a61566dc0985f4a57f67104acc34b96bbf03392d4",
+  "serial": {
+    "ready": {
+      "tiles": [
+        {
+          "frame": 0,
+          "tile": 0,
+          "matched_tile_bytes": 28423,
+          "encode_cycles": 4782943,
+          "drain_cycles": 28423,
+          "plane_stage_cycle_sums": [
+            {
+              "border_to_last_input": 263160,
+              "last_input_to_last_quantized": 1080180,
+              "quantized_to_last_reconstruction": 1077120,
+              "quantized_to_summary": 1190541,
+              "symbol_wait": 889628,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 67320,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 408000,
+              "quantized_to_summary": 42880,
+              "symbol_wait": 27220,
+              "start_after_y": 2976882
+            },
+            {
+              "border_to_last_input": 67320,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 408000,
+              "quantized_to_summary": 57332,
+              "symbol_wait": 37397,
+              "start_after_y": 3865529
+            }
+          ]
+        },
+        {
+          "frame": 0,
+          "tile": 1,
+          "matched_tile_bytes": 28396,
+          "encode_cycles": 4671854,
+          "drain_cycles": 28396,
+          "plane_stage_cycle_sums": [
+            {
+              "border_to_last_input": 263160,
+              "last_input_to_last_quantized": 1080180,
+              "quantized_to_last_reconstruction": 1077120,
+              "quantized_to_summary": 1142522,
+              "symbol_wait": 852970,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 67320,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 408000,
+              "quantized_to_summary": 62725,
+              "symbol_wait": 41807,
+              "start_after_y": 2866438
+            },
+            {
+              "border_to_last_input": 67320,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 408000,
+              "quantized_to_summary": 61765,
+              "symbol_wait": 40381,
+              "start_after_y": 3756927
+            }
+          ]
+        }
+      ],
+      "worst_tile_cycles": 4811366
+    },
+    "stall": {
+      "tiles": [
+        {
+          "frame": 0,
+          "tile": 0,
+          "matched_tile_bytes": 28423,
+          "encode_cycles": 4881587,
+          "drain_cycles": 71059,
+          "plane_stage_cycle_sums": [
+            {
+              "border_to_last_input": 295771,
+              "last_input_to_last_quantized": 1080180,
+              "quantized_to_last_reconstruction": 1194726,
+              "quantized_to_summary": 1257535,
+              "symbol_wait": 889628,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 74997,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 416306,
+              "quantized_to_summary": 96680,
+              "symbol_wait": 27220,
+              "start_after_y": 3043009
+            },
+            {
+              "border_to_last_input": 75297,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 416876,
+              "quantized_to_summary": 109157,
+              "symbol_wait": 37397,
+              "start_after_y": 3947770
+            }
+          ]
+        },
+        {
+          "frame": 0,
+          "tile": 1,
+          "matched_tile_bytes": 28396,
+          "encode_cycles": 4771503,
+          "drain_cycles": 70990,
+          "plane_stage_cycle_sums": [
+            {
+              "border_to_last_input": 295775,
+              "last_input_to_last_quantized": 1080180,
+              "quantized_to_last_reconstruction": 1180122,
+              "quantized_to_summary": 1197387,
+              "symbol_wait": 852970,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 74995,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 416443,
+              "quantized_to_summary": 113525,
+              "symbol_wait": 41807,
+              "start_after_y": 2934033
+            },
+            {
+              "border_to_last_input": 75323,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 416020,
+              "quantized_to_summary": 111901,
+              "symbol_wait": 40381,
+              "start_after_y": 3840494
+            }
+          ]
+        }
+      ],
+      "worst_tile_cycles": 4952646
+    }
+  },
+  "overlap": {
+    "ready": {
+      "tiles": [
+        {
+          "frame": 0,
+          "tile": 0,
+          "matched_tile_bytes": 28423,
+          "encode_cycles": 3080045,
+          "drain_cycles": 28423,
+          "plane_stage_cycle_sums": [
+            {
+              "border_to_last_input": 263160,
+              "last_input_to_last_quantized": 1080180,
+              "quantized_to_last_reconstruction": 1077120,
+              "quantized_to_summary": 1190541,
+              "symbol_wait": 889628,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 67320,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 408000,
+              "quantized_to_summary": 2099261,
+              "symbol_wait": 2083601,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 67320,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 408000,
+              "quantized_to_summary": 2158467,
+              "symbol_wait": 2138532,
+              "start_after_y": 0
+            }
+          ]
+        },
+        {
+          "frame": 0,
+          "tile": 1,
+          "matched_tile_bytes": 28396,
+          "encode_cycles": 2969259,
+          "drain_cycles": 28396,
+          "plane_stage_cycle_sums": [
+            {
+              "border_to_last_input": 263160,
+              "last_input_to_last_quantized": 1080180,
+              "quantized_to_last_reconstruction": 1077120,
+              "quantized_to_summary": 1142522,
+              "symbol_wait": 852970,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 67320,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 408000,
+              "quantized_to_summary": 2071004,
+              "symbol_wait": 2050086,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 67320,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 408000,
+              "quantized_to_summary": 2134434,
+              "symbol_wait": 2113050,
+              "start_after_y": 0
+            }
+          ]
+        }
+      ],
+      "worst_tile_cycles": 3108468
+    },
+    "stall": {
+      "tiles": [
+        {
+          "frame": 0,
+          "tile": 0,
+          "matched_tile_bytes": 28423,
+          "encode_cycles": 3145713,
+          "drain_cycles": 71059,
+          "plane_stage_cycle_sums": [
+            {
+              "border_to_last_input": 295670,
+              "last_input_to_last_quantized": 1080180,
+              "quantized_to_last_reconstruction": 1194956,
+              "quantized_to_summary": 1257532,
+              "symbol_wait": 889628,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 74993,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 669499,
+              "quantized_to_summary": 2190875,
+              "symbol_wait": 2175020,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 75038,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 677443,
+              "quantized_to_summary": 2250017,
+              "symbol_wait": 2229856,
+              "start_after_y": 0
+            }
+          ]
+        },
+        {
+          "frame": 0,
+          "tile": 1,
+          "matched_tile_bytes": 28396,
+          "encode_cycles": 3038197,
+          "drain_cycles": 70990,
+          "plane_stage_cycle_sums": [
+            {
+              "border_to_last_input": 295649,
+              "last_input_to_last_quantized": 1080180,
+              "quantized_to_last_reconstruction": 1180349,
+              "quantized_to_summary": 1197378,
+              "symbol_wait": 852970,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 75003,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 665954,
+              "quantized_to_summary": 2150461,
+              "symbol_wait": 2129330,
+              "start_after_y": 0
+            },
+            {
+              "border_to_last_input": 75024,
+              "last_input_to_last_quantized": 411060,
+              "quantized_to_last_reconstruction": 674140,
+              "quantized_to_summary": 2213857,
+              "symbol_wait": 2192246,
+              "start_after_y": 0
+            }
+          ]
+        }
+      ],
+      "worst_tile_cycles": 3216772
+    }
+  },
+  "source_sha256": {
+    "av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+    "av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+    "av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+    "av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+    "av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+    "av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+    "av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+    "av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+    "av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+    "av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+    "av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+    "av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+    "av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904",
+    "av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+    "av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+    "av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+    "av1_dc_entropy_block.sv": "59b0f989e584bfa1e0272677badd77e3a25e6b0f5bd668d0e664ced9bbfefd5c",
+    "av1_coeff_neighbors.sv": "02208765f0b02d64a412c69d5fd283d435f8984926935e2f850d817c65846d75",
+    "av1_coeff_cdf.sv": "7af5696c5645221813f35b822a5ebe6a2efb448bc79241c3d5e04aa190adb00e",
+    "av1_coeff_cdf_defaults.svh": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+    "av1_dc_mode_intervals.sv": "aa6c037c1fba77757467d365f9c5010a18c38e5413e41352c76525113eb795d9",
+    "av1_dc_camera_tile_writer.sv": "916c2deae0faa855833ed466b85a9c162dcaa5d8ba8c64beb0ba6e038c7dc6a4",
+    "av1_dc_live_camera_tile.sv": "2c033fe5321e84d23463a27783740d1e7744d27b9f3de187bf6d4a532582365a",
+    "av1_tile_range_writer.sv": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61",
+    "av1_camera_overlap_plane.sv": "d922f315a90480af81fe7b4cc415b744a9b766d3017765cb0ce49821dae53835",
+    "av1_camera_overlap_tile.sv": "82ca12fd267596c9ea9061063b156dcd0b3cba794813b26b7ec39cad0849a840",
+    "av1_camera_overlap_tb.sv": "6ddb528f37b4d619d5127d38be855351c26720dc500f01cfcdf4216dc6a65865",
+    "av1_camera_overlap_tb.cpp": "ff3ab6c50de5a6a683de9c2779cc0fee0847f5d18624810590781ae6446da521",
+    "test_av1_camera_overlap.py": "842e3435bd2a86ae40177e949ecf660ecfed68bf7ef8c1c2670b1ae660508137"
+  },
+  "overlap_six_camera_frames_with_stalls": {
+    "frames": 6,
+    "compared_visible_samples": 18662400,
+    "matched_tile_bytes": 343364,
+    "matched_transform_blocks": 36720,
+    "scaler_nv12_prefix_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+    "worst_tile_cycles": 3255184,
+    "worst_serial_two_tile_cycles": 6369452,
+    "two_independent_tiles_estimated_fps_at_125_mhz": 38.40028704982576,
+    "allowed_tile_cycles_at_125_mhz_and_32_fps": 3906250,
+    "tile_cycle_margin_to_32_fps_at_125_mhz": 651066,
+    "profiling_log_sha256": "4fbafbe6cba9d8edda7df5457714c99090d84907fe7a5972c6e7d855340c3e50",
+    "tiles": [
+      {
+        "frame": 0,
+        "tile": 0,
+        "matched_tile_bytes": 28423,
+        "encode_cycles": 3145713,
+        "drain_cycles": 71059
+      },
+      {
+        "frame": 0,
+        "tile": 1,
+        "matched_tile_bytes": 28396,
+        "encode_cycles": 3038197,
+        "drain_cycles": 70990
+      },
+      {
+        "frame": 1,
+        "tile": 0,
+        "matched_tile_bytes": 28299,
+        "encode_cycles": 3141010,
+        "drain_cycles": 70749
+      },
+      {
+        "frame": 1,
+        "tile": 1,
+        "matched_tile_bytes": 28412,
+        "encode_cycles": 3042323,
+        "drain_cycles": 71030
+      },
+      {
+        "frame": 2,
+        "tile": 0,
+        "matched_tile_bytes": 28630,
+        "encode_cycles": 3152200,
+        "drain_cycles": 71575
+      },
+      {
+        "frame": 2,
+        "tile": 1,
+        "matched_tile_bytes": 28613,
+        "encode_cycles": 3056070,
+        "drain_cycles": 71532
+      },
+      {
+        "frame": 3,
+        "tile": 0,
+        "matched_tile_bytes": 28770,
+        "encode_cycles": 3161404,
+        "drain_cycles": 71925
+      },
+      {
+        "frame": 3,
+        "tile": 1,
+        "matched_tile_bytes": 28500,
+        "encode_cycles": 3043539,
+        "drain_cycles": 71250
+      },
+      {
+        "frame": 4,
+        "tile": 0,
+        "matched_tile_bytes": 29087,
+        "encode_cycles": 3182465,
+        "drain_cycles": 72719
+      },
+      {
+        "frame": 4,
+        "tile": 1,
+        "matched_tile_bytes": 28576,
+        "encode_cycles": 3041493,
+        "drain_cycles": 71440
+      },
+      {
+        "frame": 5,
+        "tile": 0,
+        "matched_tile_bytes": 29122,
+        "encode_cycles": 3176066,
+        "drain_cycles": 72805
+      },
+      {
+        "frame": 5,
+        "tile": 1,
+        "matched_tile_bytes": 28536,
+        "encode_cycles": 3049241,
+        "drain_cycles": 71340
+      }
+    ]
+  }
+}

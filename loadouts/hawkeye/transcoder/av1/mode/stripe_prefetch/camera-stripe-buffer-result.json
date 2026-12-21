@@ -1,0 +1,24 @@
+{
+  "scope": "Exact two-swath fill and final partial stripe with ordered Bank A read overlap",
+  "physical_hardware": false,
+  "clock_hz_for_service_model": 125000000,
+  "memory_model": "One 256-bit response lane, 38\u201342-cycle ordered returns, periodic AR stalls",
+  "resident_capacity_bytes": 368640,
+  "full_stripe_native_lines": 5760,
+  "final_stripe_native_lines": 5040,
+  "invalid_descriptor_issued_native_reads": 0,
+  "full_stripe_fill_cycles": 15879,
+  "final_stripe_fill_cycles": 13898,
+  "matched_64_bit_words": 46080,
+  "consumer_words_during_other_fill": 23038,
+  "peak_native_outstanding": 16,
+  "ar_stall_cycles": 4860,
+  "local_read_stall_cycles": 7680,
+  "native_reads_during_fault_case": 20,
+  "source_sha256": {
+    "av1_camera_stripe_reader.sv": "98dadab79b8aa48291ea8541bd89df34fd2fb0b040f65191966dfa40c8034eb3",
+    "av1_camera_stripe_buffer.sv": "cd828b7037832d60e489de704328babc78d6f4800232258891ad474424a2800d",
+    "av1_camera_stripe_buffer_tb.cpp": "a4d73cd6bb091ee329facab654a632a10363ebf006abbf44ce1f9ed519fc116d",
+    "test_av1_camera_stripe_buffer.py": "b56250b86817cdfe6e9b9910372c9a69e00efe74de4656c2ec3142107e99ce63"
+  }
+}

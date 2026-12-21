@@ -1,0 +1,127 @@
+{
+  "scope": "software evaluation of an 8-tap luma scaler retaining exact FPGA box chroma",
+  "physical_hardware": false,
+  "frames": 300,
+  "fps": "30000/1001",
+  "phase": "2x half-pixel centered, offsets -3 through +4 in both source axes",
+  "weights_q8": [
+    -2,
+    -11,
+    30,
+    111,
+    111,
+    30,
+    -11,
+    -2
+  ],
+  "border": "clamp indices to source extent",
+  "round_and_clip": "add 128 and clamp shifted result to 0..255 per pass",
+  "full_fpga_box_match_on_original_decode": true,
+  "chromas_equal": true,
+  "reference_graph": "scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt470bg:out_color_matrix=bt470bg,format=yuv420p",
+  "vmaf_model": "vmaf_v0.6.1",
+  "libvmaf_version": "86da14d",
+  "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "source_sha256": "cb2422946ceda9fbf67c841489a87b7e417a909cca5a3136c30d03a134ed8eb9",
+  "box_nv12_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+  "software_filter_sha256": "4d5b9b1b349e7e79462e53ac5c8e2a315be02234562b1fd5e21f0fd862acb636",
+  "filtered_sha256": {
+    "nv12": "bdf235bcdc513e9a78b7134b494dafa45785be590e789d8a27952d95df57c924",
+    "luma": "685e7b8abbfe04b8b14657c53b643ae20f94f545cb7f5c75612dfd442591cb3e",
+    "chroma": "e5bbc59b5a279a748aeb1696864b3c70f5646ad75b49a3403c29b447bac7018e"
+  },
+  "vmaf_log_sha256": "aba7a667651d34df302210bf4933aa2abef98da2c38e208b9e3465ab97b22822",
+  "baseline_vmaf": {
+    "minimum": 93.144884,
+    "p05": 93.201882,
+    "mean": 94.42462175
+  },
+  "candidate_vmaf": {
+    "minimum": 94.609406,
+    "p05": 94.656701,
+    "mean": 94.87757954
+  },
+  "elapsed_seconds": 9.572809379002138,
+  "frame_vmaf_delta": {
+    "improved": 137,
+    "decreased": 163,
+    "minimum": -0.6858229999999992,
+    "maximum": 1.9196079999999967
+  },
+  "box_quality_receipt_sha256": "9270e907601b849d5c84bc8c12ceb48556042167977a4a66d3c786e4616dcec0",
+  "q116_four_picture_rtl": {
+    "scope": "first four mixer frames, fixed q116 standalone RTL encoder with identical memory jitter",
+    "frames": 4,
+    "qindex": 116,
+    "base_id": "621c67ccfed57c78f8ec9c936545ea3fccb948be17cf22ba3fddd64aa17b93dd",
+    "reference_i420_sha256": "f8ddac5ae29950651a74cf3dc006675f4c9da424ee3355faa74209d5ca405719",
+    "model_binary_sha256": "ee3a57289c536e9b45ecdac59d8c1f8c05338d74e8be006558f52c1df1b62124",
+    "cdf_seed_rom_sha256": "03aa6783c51c558a428fbf00786b705b086a2890a28bf84115ceee792070e5f0",
+    "luma_q8_input_nv12_sha256": "2f8bd12e0c2d1ce9bd91a96821859704952a4e057cd2e1bf16d71a2abf532c12",
+    "candidate_trace_sha256": "d2f4253cc98f3a2971ae35a29daa7ff169b46099147fb6e326bb3e569eb668f0",
+    "box_release_cycles": [
+      3887717,
+      3894075,
+      3894489,
+      3894741
+    ],
+    "luma_q8_release_cycles": [
+      3875309,
+      3882879,
+      3882960,
+      3883330
+    ],
+    "variants": {
+      "box": {
+        "elementary_bytes": 336101,
+        "elementary_sha256": "c8c56f8a075b7362c1d34ceb56f1ea707df68537a8c0fc80230ab037a3b5a4ca",
+        "stock_decoded_i420_sha256": {
+          "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+          "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+        },
+        "vmaf": {
+          "minimum": 88.369923,
+          "p05": 88.369923,
+          "mean": 88.40942525
+        },
+        "frame_vmaf": [
+          88.438956,
+          88.410992,
+          88.369923,
+          88.41783
+        ]
+      },
+      "luma_q8": {
+        "elementary_bytes": 334741,
+        "elementary_sha256": "5e498571c629d59ebec5a9e835c3f19d4404310ad9d670b527c738ca70b4a7cd",
+        "stock_decoded_i420_sha256": {
+          "libdav1d": "4baddd91af7f912a40dd240f443c0f98d18b769de8377a2b391f864bae38e34e",
+          "libaom-av1": "4baddd91af7f912a40dd240f443c0f98d18b769de8377a2b391f864bae38e34e"
+        },
+        "vmaf": {
+          "minimum": 89.986314,
+          "p05": 89.986314,
+          "mean": 90.00214575
+        },
+        "frame_vmaf": [
+          89.986314,
+          90.00671,
+          89.989813,
+          90.025746
+        ]
+      }
+    }
+  },
+  "fpga_resource_estimate": {
+    "input_luma_pixels_per_beat": 8,
+    "output_luma_pixels_per_beat": 4,
+    "luma_row_banks": 8,
+    "row_bank_dimensions": [
+      480,
+      32
+    ],
+    "luma_history_bytes": 15360,
+    "estimated_luma_history_m20ks": 8,
+    "signed_accumulator_bits": 18
+  }
+}

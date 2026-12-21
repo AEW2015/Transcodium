@@ -1,0 +1,82 @@
+{
+  "scope": "source-only physical readiness and two bounded 24 Hz RTL replays",
+  "candidate_base_id": "f64edee32e7722a1c7a178ce111414680b6c6f9dd28bcdc5d54c365a31f7ee03",
+  "preparation_sha256": "a78e991afcb4f0e4bb8144ef0f2138fd1afeefc26b08c9b4f7a54de25ead9e84",
+  "native_transport_sha256": "125e351cfbd31bc92762c4665e18b8baeb74e12f12e9e82610d89609d6298070",
+  "fixture_sha256": "61d26369162fa4f5f4e002444a71019227c981e32cf8b71165543723cad84e37",
+  "native_firmware_sha256": "e414bbc67c6dc3335ca96128f6ee328db615811db9865805c66ed51d988aaa80",
+  "trials": {
+    "zero_advance": {
+      "replay_sha256": "82c6e276468448e00ad4fe1c459d3e0c8aa38c2b6e5786a7fddc2fd9097ad4e3",
+      "encoded_sha256": "804675e51bd06db1937845a96be1e8780ef8074dc7541bcdf4a275967269945e",
+      "stock_decoders_sha256": {
+        "libdav1d": "16c596dec70b31969db9c4ed4d0a3c596a24b08aaa442733bb188ebe85b5cfce",
+        "libaom-av1": "16c596dec70b31969db9c4ed4d0a3c596a24b08aaa442733bb188ebe85b5cfce"
+      },
+      "pictures": 12,
+      "planned_arrival_hz": 24,
+      "first_to_last_fps": 24.001942080049496,
+      "max_due_unfetched": 2,
+      "availability_lead_ms": 0,
+      "worst_ms": {
+        "h2d_ms": 7.473576,
+        "decode_to_first_raw_read_ms": 30.778064,
+        "raw_read_to_output_fence_ms": 9.184664,
+        "issue_to_fence_ms": 39.961928,
+        "c2h_fetch_ms": 0.010464,
+        "arrival_to_fetch_ms": 47.446,
+        "arrival_to_release_ms": 47.446
+      },
+      "max_fetch_gap_ms": 41.865336,
+      "uploads_started_in_previous_raw_tail": 11,
+      "uploads_fenced_before_previous_output_fence": 0,
+      "start_after_previous_raw_read_ms_range": [
+        3.415,
+        3.734232
+      ],
+      "h2d_finish_ahead_of_previous_output_fence_ms_range": [
+        -1.989376,
+        -1.663648
+      ],
+      "release_to_fetch_budget_ms": 50,
+      "release_to_fetch_budget_misses": 0,
+      "release_to_fetch_over_one_period": 12
+    },
+    "file_backed_advance": {
+      "replay_sha256": "f2e8a91f4459add7b9902ab133fc911da95534775291593fd2810ff63127fb13",
+      "encoded_sha256": "804675e51bd06db1937845a96be1e8780ef8074dc7541bcdf4a275967269945e",
+      "stock_decoders_sha256": {
+        "libdav1d": "16c596dec70b31969db9c4ed4d0a3c596a24b08aaa442733bb188ebe85b5cfce",
+        "libaom-av1": "16c596dec70b31969db9c4ed4d0a3c596a24b08aaa442733bb188ebe85b5cfce"
+      },
+      "pictures": 12,
+      "planned_arrival_hz": 24,
+      "first_to_last_fps": 24.00126293772805,
+      "max_due_unfetched": 1,
+      "availability_lead_ms": 10,
+      "worst_ms": {
+        "h2d_ms": 7.473456,
+        "decode_to_first_raw_read_ms": 30.778208,
+        "raw_read_to_output_fence_ms": 9.184664,
+        "issue_to_fence_ms": 39.962056,
+        "c2h_fetch_ms": 0.010456,
+        "arrival_to_fetch_ms": 39.97252,
+        "arrival_to_release_ms": 39.97252
+      },
+      "max_fetch_gap_ms": 41.830256,
+      "uploads_started_in_previous_raw_tail": 11,
+      "uploads_fenced_before_previous_output_fence": 11,
+      "start_after_previous_raw_read_ms_range": [
+        0.88844,
+        1.131112
+      ],
+      "h2d_finish_ahead_of_previous_output_fence_ms_range": [
+        0.613872,
+        0.862896
+      ],
+      "release_to_fetch_budget_ms": 50,
+      "release_to_fetch_budget_misses": 0,
+      "release_to_fetch_over_one_period": 0
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "scope": "Licensed standalone Arria 10 Analysis & Synthesis of one q120 shared-chroma tile with synchronous predictor borders",
+  "device": "10AX048E4F29E3SG",
+  "top": "av1_camera_buffered_autoborders",
+  "quartus_version": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "physical_hardware": false,
+  "fitter_run": false,
+  "routed_timing_measured": false,
+  "clock_target_mhz": 125,
+  "synthesis_threads_setting": 2,
+  "elapsed_seconds": 195,
+  "errors": 0,
+  "warnings": 5,
+  "mapped_resources": {
+    "estimated_alms": 50793,
+    "combinational_aluts": 74639,
+    "dedicated_registers": 60314,
+    "block_memory_bits": 381752,
+    "mlab_memory_bits": 0,
+    "mapped_dsp_blocks": 210,
+    "estimated_dsp_blocks_post_merging": 206
+  },
+  "mapped_border_stores": {
+    "Y": {
+      "combinational_aluts": 506,
+      "dedicated_registers": 1035,
+      "block_memory_bits": 7680,
+      "mapped_dsp_blocks": 0
+    },
+    "Cb": {
+      "combinational_aluts": 186,
+      "dedicated_registers": 523,
+      "block_memory_bits": 3840,
+      "mapped_dsp_blocks": 0
+    },
+    "Cr": {
+      "combinational_aluts": 184,
+      "dedicated_registers": 523,
+      "block_memory_bits": 3840,
+      "mapped_dsp_blocks": 0
+    }
+  },
+  "delta_from_external_border_probe": {
+    "estimated_alms": -2470,
+    "combinational_aluts": 977,
+    "dedicated_registers": 2081,
+    "block_memory_bits": 15360,
+    "mlab_memory_bits": 0,
+    "mapped_dsp_blocks": 0,
+    "estimated_dsp_blocks_post_merging": 0
+  },
+  "dual_tile_arithmetic_only": {
+    "estimated_alms": 101586,
+    "combinational_aluts": 149278,
+    "dedicated_registers": 120628,
+    "block_memory_bits": 763504,
+    "mlab_memory_bits": 0,
+    "mapped_dsp_blocks": 420,
+    "estimated_dsp_blocks_post_merging": 412
+  },
+  "p1_composition_alm_screen": {
+    "baseline_fit_receipt": "benchmarks/hawkeye/blackmagic-lt-p1-aw-hip-fit.json",
+    "baseline_fit_receipt_sha256": "3e79a1cee621fc107e8ecc587cfea490153657bd51cb99d93dd8bf209f057d7a",
+    "baseline_full_p1_fitted_alms": 69382,
+    "removed_legacy_encoder_fitted_alms": 1587,
+    "legacy_encoder_fitted_entity": "codec_region|encoder",
+    "dual_buffered_tile_estimated_alms": 101586,
+    "projected_alms": 169381,
+    "device_alms": 183590,
+    "headroom_alms_before_integration": 14209,
+    "scope": "Adds both combined tile estimates and subtracts the legacy encoder from the fitted baseline. Source readers, frame and sequence packaging, integrated packing and routed timing remain to be measured."
+  },
+  "camera_verification_receipt_sha256": "4ac17c7fa4fcb29995f38079efa039b23d3a041b6b90949d5d4f080420cbd617",
+  "buffered_synthesis_receipt_sha256": "d8ad2ed223f35cce15c3a4de12cb98af9546dcb9356e88be09ea8030b9c30e7a",
+  "synthesis_input_manifest_sha256": "ce6c10b6c3b142a77866d34e378bc6ac5cc0d24d3124141b838e2ea9657481a8",
+  "verification_checked_manifest_sha256": "fe724cc438e445e0aec27687270bd09976b752340c35d31fdb0684c9618dd338",
+  "synthesis_report_sha256": "3ac39afa72e62d4d90bfeb05088fbb3775a13e6d00abb53d371081e2008e89c2",
+  "synthesis_summary_sha256": "284e644bf5fc8832450305adee2bd17d0a6f88e619f5f76ffdd47e9cea40a8e7",
+  "qsf_sha256": "2c8a3324151e168b1e39ab80ee7feea8872eb7114b93fbe4f65235d606b31b74",
+  "sdc_sha256": "6fafa80fb5a3ef489c38a1b91d8c922c635636e07ad79c2764b98e7814b14cd0",
+  "sources_sha256": {
+    "transcoder/av1/intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+    "transcoder/av1/quality/av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+    "transcoder/av1/quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+    "transcoder/av1/quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+    "transcoder/av1/quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+    "transcoder/av1/quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+    "transcoder/av1/quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+    "transcoder/av1/quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+    "transcoder/av1/quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+    "transcoder/av1/quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+    "transcoder/av1/quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+    "transcoder/av1/scan/av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+    "transcoder/av1/scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904",
+    "transcoder/av1/scan/av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+    "transcoder/av1/scan/av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+    "transcoder/av1/entropy/av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+    "transcoder/av1/entropy/av1_dc_entropy_block.sv": "59b0f989e584bfa1e0272677badd77e3a25e6b0f5bd668d0e664ced9bbfefd5c",
+    "transcoder/av1/entropy/neighbors/av1_coeff_neighbors.sv": "02208765f0b02d64a412c69d5fd283d435f8984926935e2f850d817c65846d75",
+    "transcoder/av1/entropy/av1_coeff_cdf.sv": "7af5696c5645221813f35b822a5ebe6a2efb448bc79241c3d5e04aa190adb00e",
+    "transcoder/av1/entropy/av1_coeff_cdf_defaults.svh": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+    "transcoder/av1/mode/av1_dc_mode_intervals.sv": "aa6c037c1fba77757467d365f9c5010a18c38e5413e41352c76525113eb795d9",
+    "transcoder/av1/mode/av1_dc_camera_tile_writer.sv": "916c2deae0faa855833ed466b85a9c162dcaa5d8ba8c64beb0ba6e038c7dc6a4",
+    "transcoder/av1/mode/overlap/av1_camera_overlap_plane.sv": "d922f315a90480af81fe7b4cc415b744a9b766d3017765cb0ce49821dae53835",
+    "quartus/prores-hevc-1080p/pcm-rtl/av1_tile_range_writer.sv": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61",
+    "transcoder/av1/mode/buffered/av1_camera_symbol_fifo.sv": "f10edd58c55c4c7048895b0b18597967111c9987449047e2e84a3615653e1481",
+    "transcoder/av1/mode/buffered/av1_camera_shared_chroma.sv": "541eb49311b0b4b70f76d0582e044b148e55ec30e266de395e42e3c48d91be94",
+    "transcoder/av1/mode/buffered/av1_camera_buffered_tile.sv": "be89d875394257e4c6aba8be1d55f625717a9cebead33d7cfcff29e6876cb24a",
+    "transcoder/av1/mode/borders/av1_camera_border_store.sv": "3a19725d780fa74f0d022d1d71a0365073564c4ddaa7a9eed49a3f7642b62acf",
+    "transcoder/av1/mode/buffered_borders/av1_camera_buffered_autoborders.sv": "14273627720909c8f5e3d5bdf3f78d93734a9010b257e371043083ee9edee7ba"
+  }
+}

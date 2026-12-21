@@ -1,0 +1,53 @@
+{
+  "scope": "Two-worker common PR base routing and assembly. Live partial reconfiguration and full timing sign-off are open.",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "base_id": "7f0e9d14d89ea6d0ec52a20a3e3c6e2e0b5720a2d7bb5099fae4e803f2f187c6",
+  "candidate_receipt_sha256": "8ffc690952e669f18f839a584798d9abbc1cb9d02da111d6e8e87b67a04285c1",
+  "log_sha256": "904604a459ac116156e44b3fed816f861f97744a75544ec9ae8bb66ead1d5c7e",
+  "artifacts_sha256": {
+    "hawkeye_prores_av1_fit.sof": "adbaa25c18065a73e71a5eaf8fb08e3de4e2b765fb1304dd59bea59c819f8b31",
+    "hawkeye_prores_av1_fit.fit.summary": "2e651d0685955bfdd1f828211eaecc8fa6f44ad6035b4ce3e003147a104a1036",
+    "hawkeye_prores_av1_fit.sta.summary": "53e3408b0fb984abbe04735c1c14c5b73864a74fb04c5191b2e77c4585b83cf1",
+    "hawkeye_prores_av1_fit.codec_partition.pmsf": "ee619820e0f292398363ab4fd0bc7372f5e46cea1268ec92d380ee4cafa032f3",
+    "hawkeye_prores_av1_fit.static.msf": "f251dae56d4f0712d40a2a7b6aaa7fe6900faaf6cab4eaae55c68831969401f1"
+  },
+  "worst_timing": {
+    "setup": {
+      "slack_ns": -1.24,
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_usr_clk",
+      "tns_ns": -297.723
+    },
+    "hold": {
+      "slack_ns": 0.015,
+      "clock": "clk_125m",
+      "tns_ns": 0.0
+    },
+    "recovery": {
+      "slack_ns": -1.082,
+      "clock": "clk_125m",
+      "tns_ns": -2.123
+    },
+    "removal": {
+      "slack_ns": 0.15,
+      "clock": "~ALTERA_CLKUSR~",
+      "tns_ns": 0.0
+    },
+    "minimum_pulse_width": {
+      "slack_ns": 0.124,
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "tns_ns": 0.0
+    }
+  },
+  "reported_worst_paths": {
+    "setup": [
+      "Bank B EMIF readback priority tag RAM output",
+      "Bank B readback mismatch group register"
+    ],
+    "recovery": [
+      "125 MHz static PR controller state bit",
+      "PR Avalon bridge source-domain reset synchronizer"
+    ]
+  },
+  "vendor_constraint_issue": "Altera PCIe SDC line 111 targets reset_status_1sync. The generated HIP configuration sets enable_skp_det=0, so that optional register collection is absent."
+}

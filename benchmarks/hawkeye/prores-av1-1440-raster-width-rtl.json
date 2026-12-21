@@ -1,0 +1,257 @@
+{
+  "scope": "bounded dual-clock model of exact board-source codec, preloaded ProRes input",
+  "models": {
+    "4": {
+      "result_sha256": "b67f94e742d8cc084d46ff214d6e18a28220e44958dcb4699f2d9bf425a9cb5a",
+      "worst_phases_ms": {
+        "decode_to_first_surface_read_cycles": 30.77812,
+        "surface_read_to_last_pixel_cycles": 13.824352,
+        "encode_after_input_cycles": 0.863008,
+        "encode_output_to_fence_cycles": 0.02608,
+        "elapsed_codec_cycles": 45.49156
+      },
+      "build_receipt_sha256": "9f077c60724af3a88397a9664aa6c9fdfad235358e3b404dd1a81a3700a1d7ef",
+      "frames_over_gate": 6
+    },
+    "8": {
+      "result_sha256": "959ffaa4afd611f472cba947150278dade97cef63e26e2549a64c1c5f59a5b50",
+      "worst_phases_ms": {
+        "decode_to_first_surface_read_cycles": 30.778024,
+        "surface_read_to_last_pixel_cycles": 8.294752,
+        "encode_after_input_cycles": 0.863008,
+        "encode_output_to_fence_cycles": 0.02608,
+        "elapsed_codec_cycles": 39.961864
+      },
+      "build_receipt_sha256": "8264ac79a83fe3862b82c82849a4d8c3fdd3abf8fe3f841331100a6de0947549",
+      "frames_over_gate": 0
+    }
+  },
+  "clock_mhz": {
+    "codec": 125,
+    "memory": 200
+  },
+  "memory_delay_ns": {
+    "read": 300,
+    "write_response": 80
+  },
+  "input_packets": 6,
+  "distinct_stock_decoder_visible_pictures": 6,
+  "per_picture_i420_sha256": [
+    "7b93e50b3eea07d77def091368a6dffd88631647ec774564be0193beb51bf16c",
+    "f739df454588cbe4f8f4b68f39416a5975611d22de33773fe2401cf62217a7b4",
+    "f77009cf3978727ddc5b940a7bef35ba64f1a6c4ba81cf670a8b105b7ddc38bc",
+    "c48870f83b31fc6f12eac396fe2cfe40f6319d49e71afa98bd0d7e80c4264e8a",
+    "f337c32546f729e639a513b7f58d3ad8e96e340b0de45ed78e7e6b32ed99d4ce",
+    "59074ecb30ae0b1141ec90bc0758b6ef1f1f3e7f0796968e34ec5c684fc43597"
+  ],
+  "capture_sha256": "c96c7419f873522d27a8f9cc94af2ece9d68ee460fea52fb9fd491ea89b365af",
+  "decoded_sha256": {
+    "libdav1d": "a84fac8fac48e0703ecc61a59b357a2801ecb2548230d39c346de5ec7ceca061",
+    "libaom-av1": "a84fac8fac48e0703ecc61a59b357a2801ecb2548230d39c346de5ec7ceca061"
+  },
+  "frames": [
+    {
+      "picture": "prores_0",
+      "control_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3832992,
+        "surface_read_to_last_pixel_cycles": 1728044,
+        "encode_after_input_cycles": 103444,
+        "encode_output_to_fence_cycles": 3277,
+        "elapsed_codec_cycles": 5667757
+      },
+      "candidate_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3832992,
+        "surface_read_to_last_pixel_cycles": 1036844,
+        "encode_after_input_cycles": 103444,
+        "encode_output_to_fence_cycles": 3277,
+        "elapsed_codec_cycles": 4976557
+      },
+      "cycle_deltas": {
+        "decode_to_first_surface_read_cycles": 0,
+        "surface_read_to_last_pixel_cycles": -691200,
+        "encode_after_input_cycles": 0,
+        "encode_output_to_fence_cycles": 0,
+        "elapsed_codec_cycles": -691200
+      },
+      "control_submit_to_fence_ms": 45.342056,
+      "candidate_submit_to_fence_ms": 39.812456
+    },
+    {
+      "picture": "prores_1",
+      "control_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3821765,
+        "surface_read_to_last_pixel_cycles": 1728044,
+        "encode_after_input_cycles": 107980,
+        "encode_output_to_fence_cycles": 3259,
+        "elapsed_codec_cycles": 5661048
+      },
+      "candidate_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3821755,
+        "surface_read_to_last_pixel_cycles": 1036844,
+        "encode_after_input_cycles": 107980,
+        "encode_output_to_fence_cycles": 3258,
+        "elapsed_codec_cycles": 4969837
+      },
+      "cycle_deltas": {
+        "decode_to_first_surface_read_cycles": -10,
+        "surface_read_to_last_pixel_cycles": -691200,
+        "encode_after_input_cycles": 0,
+        "encode_output_to_fence_cycles": -1,
+        "elapsed_codec_cycles": -691211
+      },
+      "control_submit_to_fence_ms": 45.288384,
+      "candidate_submit_to_fence_ms": 39.758696
+    },
+    {
+      "picture": "prores_2",
+      "control_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3816984,
+        "surface_read_to_last_pixel_cycles": 1728044,
+        "encode_after_input_cycles": 107839,
+        "encode_output_to_fence_cycles": 3259,
+        "elapsed_codec_cycles": 5656126
+      },
+      "candidate_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3816975,
+        "surface_read_to_last_pixel_cycles": 1036844,
+        "encode_after_input_cycles": 107839,
+        "encode_output_to_fence_cycles": 3259,
+        "elapsed_codec_cycles": 4964917
+      },
+      "cycle_deltas": {
+        "decode_to_first_surface_read_cycles": -9,
+        "surface_read_to_last_pixel_cycles": -691200,
+        "encode_after_input_cycles": 0,
+        "encode_output_to_fence_cycles": 0,
+        "elapsed_codec_cycles": -691209
+      },
+      "control_submit_to_fence_ms": 45.249008,
+      "candidate_submit_to_fence_ms": 39.719336
+    },
+    {
+      "picture": "prores_3",
+      "control_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3831129,
+        "surface_read_to_last_pixel_cycles": 1728044,
+        "encode_after_input_cycles": 103521,
+        "encode_output_to_fence_cycles": 3278,
+        "elapsed_codec_cycles": 5665972
+      },
+      "candidate_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3831120,
+        "surface_read_to_last_pixel_cycles": 1036844,
+        "encode_after_input_cycles": 103521,
+        "encode_output_to_fence_cycles": 3279,
+        "elapsed_codec_cycles": 4974764
+      },
+      "cycle_deltas": {
+        "decode_to_first_surface_read_cycles": -9,
+        "surface_read_to_last_pixel_cycles": -691200,
+        "encode_after_input_cycles": 0,
+        "encode_output_to_fence_cycles": 1,
+        "elapsed_codec_cycles": -691208
+      },
+      "control_submit_to_fence_ms": 45.327776,
+      "candidate_submit_to_fence_ms": 39.798112
+    },
+    {
+      "picture": "prores_4",
+      "control_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3847265,
+        "surface_read_to_last_pixel_cycles": 1728044,
+        "encode_after_input_cycles": 107876,
+        "encode_output_to_fence_cycles": 3260,
+        "elapsed_codec_cycles": 5686445
+      },
+      "candidate_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3847253,
+        "surface_read_to_last_pixel_cycles": 1036844,
+        "encode_after_input_cycles": 107876,
+        "encode_output_to_fence_cycles": 3260,
+        "elapsed_codec_cycles": 4995233
+      },
+      "cycle_deltas": {
+        "decode_to_first_surface_read_cycles": -12,
+        "surface_read_to_last_pixel_cycles": -691200,
+        "encode_after_input_cycles": 0,
+        "encode_output_to_fence_cycles": 0,
+        "elapsed_codec_cycles": -691212
+      },
+      "control_submit_to_fence_ms": 45.49156,
+      "candidate_submit_to_fence_ms": 39.961864
+    },
+    {
+      "picture": "prores_5",
+      "control_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3825597,
+        "surface_read_to_last_pixel_cycles": 1728044,
+        "encode_after_input_cycles": 107895,
+        "encode_output_to_fence_cycles": 3262,
+        "elapsed_codec_cycles": 5664798
+      },
+      "candidate_phases_cycles": {
+        "decode_to_first_surface_read_cycles": 3825586,
+        "surface_read_to_last_pixel_cycles": 1036844,
+        "encode_after_input_cycles": 107895,
+        "encode_output_to_fence_cycles": 3263,
+        "elapsed_codec_cycles": 4973588
+      },
+      "cycle_deltas": {
+        "decode_to_first_surface_read_cycles": -11,
+        "surface_read_to_last_pixel_cycles": -691200,
+        "encode_after_input_cycles": 0,
+        "encode_output_to_fence_cycles": 1,
+        "elapsed_codec_cycles": -691210
+      },
+      "control_submit_to_fence_ms": 45.318384,
+      "candidate_submit_to_fence_ms": 39.788704
+    }
+  ],
+  "candidate_source_sha256": {
+    "av1_dc_gop1440.sv": {
+      "parent_sha256": "320863c8bb847c331c91d08a14679a2b3179dfd2227773ae0b88ff3d492dfaca",
+      "candidate_sha256": "17b17916745b30e42cd58baf722aa1a5786decadce651b59d6b049cf544b346d"
+    },
+    "prores_geometry_persona_lane.sv": {
+      "parent_sha256": "70018ff50b399bcd42d75c1fe37adcec1abb07b298127adb3a09be21a448c49f",
+      "candidate_sha256": "95ee4fedeb9b01ad7b4b0199d53b13cf481ef834a1ca27cb92b42b3cdda6aacf"
+    },
+    "surface_av1_1440.sv": {
+      "parent_sha256": "05310170969cae6eb71294d762028ff4f258e935d4b782e0b9f912e44bb97f27",
+      "candidate_sha256": "5b782690c50c1079b540eb0774f258094debc83df60ecbfcd4d0629b4ccce236"
+    }
+  },
+  "derived_helper_sha256": {
+    "replay.py": "63f92ca6321d39d29d92c6b79279e877fba800054f3f911e28597e7fb87b582d",
+    "summarize.py": "5d2f59fa9917bcf082638c285a04403382277aaeaba7129f9ae5dbf414761bcc"
+  },
+  "eight_byte_fault_reset_retries": [
+    {
+      "name": "prores_0",
+      "sequence": 9,
+      "keyframe": 1,
+      "bytes": 3158,
+      "read_beats": 427695,
+      "write_beats": 388899,
+      "decode_to_first_surface_read_cycles": 3833003,
+      "surface_read_to_last_pixel_cycles": 1036844,
+      "encode_after_input_cycles": 103444,
+      "encode_output_to_fence_cycles": 3277,
+      "elapsed_codec_cycles": 4976568
+    },
+    {
+      "name": "prores_0",
+      "sequence": 11,
+      "keyframe": 1,
+      "bytes": 3158,
+      "read_beats": 427695,
+      "write_beats": 388899,
+      "decode_to_first_surface_read_cycles": 3833024,
+      "surface_read_to_last_pixel_cycles": 1036844,
+      "encode_after_input_cycles": 103444,
+      "encode_output_to_fence_cycles": 3278,
+      "elapsed_codec_cycles": 4976590
+    }
+  ],
+  "original_comparison_sha256": "cdfc5021d727b84b3facca778758d4eb9f7cf82ca180e6641427547e38e8f95d"
+}

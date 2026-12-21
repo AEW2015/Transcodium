@@ -1,0 +1,22 @@
+{
+  "scope": "P1 q116 native command parity and private capture",
+  "base_id": "f0cb5e4ca5af5ce5651fdca47740c75eab3eccba2d66e1b032362c63995c4203",
+  "parent_base_id": "621c67ccfed57c78f8ec9c936545ea3fccb948be17cf22ba3fddd64aa17b93dd",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "preparation_sha256": {
+    "fit-project": "a10e5b51e4e709333f88697723cf2c28426fbb09104bdd5e02edcb3520eeea8c",
+    "model-project": "efd375b5547ec1c1ec464c7135275757b6b88bc90436a74af622af87e8c0d941"
+  },
+  "directed_test_sha256": "bd2661d15af4076255be3daf75287bc502fe317d1835da3343d912609845ac75",
+  "reference_path": {
+    "sta_report_sha256": "54ed2ff9b633ec0357b45b81d7cc072ae5669ece2b3259754ed5e067177db215",
+    "setup_slack_ns": -0.24,
+    "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+    "capture": "ddr|a_native_commands|head[200]"
+  },
+  "changed_rtl_sha256": {
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "05bb03fd6829bf5dfc72d846a4594230ad1dcdf786e93c7e7443c989b6877596",
+    "prepared/emif/hawkeye_codec_emif.sv": "97c47749b9440ce964ca45df105304c1696ff67f692956c06dd24fe4bf3a9d24"
+  }
+}

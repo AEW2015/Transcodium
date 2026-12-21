@@ -1,0 +1,218 @@
+{
+  "schema": "hawkeye-sony-original-vcl7-complete-source-v1",
+  "source_au": 4,
+  "source_vcl": 7,
+  "native_span": [
+    24240,
+    28319
+  ],
+  "prefix_oracle_sha256": "cf8925aff632fc32c24fdbc6c7b4c197ada648feb31a0b108fc57edc3dc26c76",
+  "original_cabac_payload_sha256": "374aaf0de823e50f6de23d35829eec625c316f8d609a4bee6931aa88b0828197",
+  "whole_slice_cabac_and_reference_trace_sha256": "93b78a20223b5539f743420b9dbced1baacf4ed22e9213e304ec5748badb3370",
+  "ffmpeg_source_taps_sha256": {
+    "h264_cabac.c": "56e501a4c721517cbc6db81c967b4e97af15921e51f66848b89137872c6d518e",
+    "h264_mb_template.c": "6c6114bdebdf872841bd164cb6b8e58c81f8e7115055fc5b666764315d7f4e46",
+    "h264_slice.c": "e0353c2f699ff153e82b7b163088f0ef0971b0dd1c38f76572f0540d950502c8",
+    "h264_direct.c": "74bb648f2b97b361477a344b7f27e2e39b074d989552758b96f38f12bf806b64"
+  },
+  "private_records_sha256": "1e40fb8d2b3982579d56599479fc0f127d8deb9db8b2bec6a4c88d7dd7d5907a",
+  "joined_stock_macroblock_order_i420_sha256": "7ff4bd8a53c5249076bc274268a8ed69935402ac28ceab1803320c99dba586eb",
+  "joined_stock_macroblock_order_i420_bytes": 10874880,
+  "stock_full_au4_sha256": "a58881fa02ea2613f1aa0db4a497864df3b1aa1a0aeace2d397f3a3ce7b21ff7",
+  "stock_ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "native_L1_macroblocks": [
+    27572,
+    27573,
+    27574,
+    27812,
+    27813,
+    27814,
+    27815
+  ],
+  "native_intra": {
+    "27575": {
+      "fixture_sha256": "1638fe9e8e23aef3e2b2121f911466f983f508af8b12dd3bef2d27c015a1109d",
+      "address": 27575,
+      "luma_modes": [
+        6,
+        2,
+        6,
+        6
+      ],
+      "chroma_mode": 3,
+      "expected_context_at_first_chroma_bin": 64,
+      "source_luma_mode_edges": [
+        8738,
+        8738
+      ],
+      "top_chroma_mode_nonzero": false,
+      "causal_edge_samples_sha256": "e0324d28f4042743c9fdcb4316747513572ec26ac5d61573869805fdaaa6a5ad",
+      "au4_intra_scaling_list_sha256": [
+        "27c999cbcbbe59a6de7dffea10de68d1873b0acc6a09fde169c6fb46c645df7f",
+        "4d0b8ddc7c106f10727212c9328928783128e5e1b9c7ec2f3aa97d8dfc865666",
+        "4d0b8ddc7c106f10727212c9328928783128e5e1b9c7ec2f3aa97d8dfc865666"
+      ],
+      "stock_plane_sha256": {
+        "Y": "f27a5d5fa6a7a14faf895592ced1899dc7b1905c40a401fd948e7f7d45aaaee9",
+        "Cb": "dfb910e3fbb1061461f732dc7ee4804bb38c28d63d560c44454d0982e74dfedc",
+        "Cr": "8fcd7b6bca3fcd78a744a9797773f8b1b55ee52a59d601fa95392f0964bce6e1"
+      },
+      "cabac": {
+        "skip": [
+          69977,
+          304,
+          208,
+          0,
+          26,
+          18,
+          0
+        ],
+        "type": [
+          69995,
+          484,
+          93,
+          0,
+          0,
+          0
+        ],
+        "mvd": [
+          70010,
+          334,
+          164,
+          0,
+          -4,
+          1,
+          0,
+          0
+        ],
+        "cbp": [
+          70017,
+          402,
+          29,
+          29
+        ],
+        "tx": [
+          70017,
+          402,
+          29,
+          1
+        ],
+        "qp": [
+          70019,
+          450,
+          118,
+          23,
+          -1
+        ],
+        "residual": [
+          70088,
+          335,
+          169,
+          23
+        ],
+        "terminate": [
+          70088,
+          333,
+          169,
+          0
+        ]
+      }
+    },
+    "28059": {
+      "fixture_sha256": "b0376aa41b839da60944ba5e149dceda0c32f07d183fb94ffd8ac558660850af",
+      "address": 28059,
+      "luma_modes": [
+        6,
+        2,
+        6,
+        6
+      ],
+      "chroma_mode": 0,
+      "expected_context_at_first_chroma_bin": 64,
+      "source_luma_mode_edges": [
+        8738,
+        8738
+      ],
+      "top_chroma_mode_nonzero": false,
+      "causal_edge_samples_sha256": "4ac49006353ec3d00e828599ff5e57479d81c078dfef25f6a3cabaac782a09e7",
+      "au4_intra_scaling_list_sha256": [
+        "27c999cbcbbe59a6de7dffea10de68d1873b0acc6a09fde169c6fb46c645df7f",
+        "4d0b8ddc7c106f10727212c9328928783128e5e1b9c7ec2f3aa97d8dfc865666",
+        "4d0b8ddc7c106f10727212c9328928783128e5e1b9c7ec2f3aa97d8dfc865666"
+      ],
+      "stock_plane_sha256": {
+        "Y": "9fd74acdc4c0497aaab9ad3ab8d562cd9765511709a238099deca80c1429312a",
+        "Cb": "68dc50d484ce3afeeeca4396f0ca28644c357c092d8eef036b230549e3873d70",
+        "Cr": "da2838bd22d8b957f912485331897349a2eb585397f9e2372979ec759e992ed6"
+      },
+      "cabac": {
+        "skip": [
+          82153,
+          344,
+          215,
+          0,
+          26,
+          26,
+          0
+        ],
+        "type": [
+          82167,
+          374,
+          88,
+          0,
+          0,
+          0
+        ],
+        "mvd": [
+          82181,
+          320,
+          239,
+          0,
+          -8,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          82185,
+          333,
+          170,
+          31
+        ],
+        "tx": [
+          82185,
+          333,
+          170,
+          1
+        ],
+        "qp": [
+          82193,
+          464,
+          50,
+          23,
+          -4
+        ],
+        "residual": [
+          82258,
+          292,
+          37,
+          23
+        ],
+        "terminate": [
+          82258,
+          290,
+          37,
+          0
+        ]
+      }
+    }
+  },
+  "native_positive_termination": [
+    28319,
+    88857,
+    462,
+    463,
+    1,
+    11108
+  ]
+}

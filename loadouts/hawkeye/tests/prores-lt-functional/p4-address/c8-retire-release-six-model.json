@@ -1,0 +1,114 @@
+{
+  "scope": "Exact six original Blackmagic packets through the P4 descriptor retirement and localized Bank A release RTL",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "paired_staging": {
+    "scope": "P4 paired C2H descriptor retirement and Bank A private release staging",
+    "base_id": "4e0730f48bfba6b393c51631c328295a65421f4b8c31551a5922d3bc46b28a34",
+    "parent_base_id": "4dd19d0100b8fe6b3bcf72e70483c765ce8a2088098ad886d521b4868cd68cf2",
+    "physical_hardware": false,
+    "routed_timing_measured": false,
+    "preparation_sha256": {
+      "fit-project": "3b96e76b1fec518810074464bf46f249aa02493ff3dc0753937734fbd117324c",
+      "model-project": "dd10c169832922269a77eb33203d1661de35e3200b4d24cb83b5412a88a26db3"
+    }
+  },
+  "control_model_receipt_sha256": "22bc9eb4b6927f0b7bb4f930e09fad6115c5981cddcc05155a0f111238103937",
+  "candidate_model_receipt_sha256": "7227ecd9e273453d56c54542895886fd0ea4b1fa0f0007e9e25e50e29905e968",
+  "model_equal_to_parent_fields": [
+    "capture_sha256",
+    "stock_decoder_i420_sha256",
+    "original_packet_sha256",
+    "submitted_packet_sha256",
+    "release_and_completion_times_ns",
+    "fps_first_to_last",
+    "worst_release_to_host_ns",
+    "misses_50ms",
+    "modeled_transport_counts"
+  ],
+  "elaborated_registers": [
+    "payload_dma__DOT__bulk_download__DOT__clear_descriptor",
+    "ddr__DOT__a_native_reset_n"
+  ],
+  "model_elaboration_header_sha256": "6742d1b985fc7d7c005266f99015df4e96bf115e159cd0199b60a172c5e9365c",
+  "model": {
+    "scope": "native board-top RTL simulation with modeled PCIe and DDR, only original UHD ProRes LT packets submitted",
+    "physical_hardware": false,
+    "route": "p4",
+    "base_id": "4e0730f48bfba6b393c51631c328295a65421f4b8c31551a5922d3bc46b28a34",
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "release_hz": 32,
+    "stock_decoder_i420_sha256": {
+      "ffmpeg": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "libde265": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053"
+    },
+    "model_testbench_sha256": "3f15dc227734e7bd7ce9156d74fdfda0261cdec3cdde5de0352c150546310ec7",
+    "capture_sha256": "d50df2959e8569144a336a6b9e8c99da740b3e9d7ce2fec9162694e8ebd62320",
+    "fps_first_to_last": 31.782346355874306,
+    "worst_release_to_host_ns": 38240100,
+    "misses_50ms": 0,
+    "release_and_completion_times_ns": [
+      [
+        1000608,
+        37874076
+      ],
+      [
+        32250608,
+        69327180
+      ],
+      [
+        63500608,
+        101220612
+      ],
+      [
+        94750608,
+        132796468
+      ],
+      [
+        126000608,
+        164240708
+      ],
+      [
+        157250608,
+        195194116
+      ]
+    ],
+    "original_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "result_read_burst_beats": 16,
+    "candidate_preparation_sha256": "dd10c169832922269a77eb33203d1661de35e3200b4d24cb83b5412a88a26db3",
+    "elaborated_reader": {
+      "source": "codec-rtl/nv12_coding_unit_reader_window_avc4.sv",
+      "source_sha256": "16b44643743ad1600d90a75bc38eab5837bc315c1ff695f4d835ba8fb9ed92c2",
+      "instance": "codec_region|codec|stage|source|reader|reader",
+      "address_registers": [
+        "araddr",
+        "y_band_address",
+        "uv_band_address",
+        "uv_column_address"
+      ]
+    },
+    "modeled_transport_counts": {
+      "h2c_full": 40360,
+      "h2c_split": 40360,
+      "c2h_reads": 36918,
+      "c2h_full": 36912,
+      "c2h_beats": 590604
+    }
+  }
+}

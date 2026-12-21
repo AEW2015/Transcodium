@@ -1,0 +1,71 @@
+{
+  "assembler_report_sha256": "66495539ea8ff428326fa395cec65ae1b318c415f94125a6473f344408bbb492",
+  "base_id": "cb064258e0e320ce2f7f392881608811dc2966348c21040116970ad8b5dc3396",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "3be43f11d21fdf32907996ce91da6a136497de129d293c16caec4cfa7d30d26c",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -11.12,
+        "tns_ns": -235127.602
+      },
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.495,
+        "tns_ns": -153.216
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.201,
+        "tns_ns": -18.18
+      }
+    ]
+  },
+  "preparation_sha256": "143d71d3e210815760ebcd5f7bfa92daf86921f0fd24a806c243497908e328ef",
+  "routed_timing_pass": false,
+  "scope": "native Arria 10 routed image and timing summary",
+  "sof_sha256": "0c0834005f42221ffafd5c5b9c21cee3af0d095c79f1167ac2580102009b47fb",
+  "sta_report_sha256": "ccb36ca91914c776bb3889933c7894a1427a9b8354d01fda59880bfcadb50e88",
+  "sta_summary_sha256": "1c0eacec2b17ea5cfa3ccd8d42222f62f2572819b284e0bb23a54cc5acae9100",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.015,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.398,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.157,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -11.12,
+      "tns_ns": -235127.602
+    }
+  }
+}

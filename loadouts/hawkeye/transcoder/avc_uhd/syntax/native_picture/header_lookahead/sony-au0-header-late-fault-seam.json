@@ -1,0 +1,23 @@
+{
+  "schema": "hawkeye-sony-au0-header-late-fault-seam-v1",
+  "physical": false,
+  "scope": "Exact source-extracted result, flush and owner reset controls with driven reconstruction and chroma credits",
+  "paired_native_receipt_sha256": "f77937fbb5dd1eedb4a8ad0a7c06ef7ffa6ade8f262e49aad466d8c4664e0362",
+  "guarded_row_source_sha256": "8d46dba33c9dba35d2545843cb56cfddfb9605071fc6421295dc1368efdb641f",
+  "extractor_sha256": "823884835dbbf4485ea66d5d54180ef68d93d969dbc02a8827f455141ae70ed4",
+  "extracted_rtl_sha256": "3ab0586700ffc4a9507fbc7565bde2ae5142acef80a3b1cfd7be153f67c2b1d8",
+  "testbench_sha256": "99449d4a843657bd8d4979494c7f37ae54bb840505efb373859bc37ac572a863",
+  "checks_passed": [
+    "one actual pixel retirement increments the tagged raster owner exactly once",
+    "error in DRAIN masks a prior positive arithmetic result",
+    "sticky fault persists after the originating output-bus pulse drops",
+    "private owner reset waits for entropy done",
+    "error status waits for reconstruction and chroma drain",
+    "error result holds across three stalled cycles",
+    "new epoch recovers with the original first macroblock cursor",
+    "coincident reconstruction fault masks clean DONE immediately"
+  ],
+  "build_workers": 1,
+  "build_peak_rss_kib": 258676,
+  "build_elapsed_seconds": 3.56
+}

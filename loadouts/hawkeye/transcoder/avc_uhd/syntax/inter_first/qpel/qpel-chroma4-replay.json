@@ -1,0 +1,185 @@
+{
+  "scope": "Packed four-sample H.264 4:2:0 chroma arithmetic with independently supplied reference windows",
+  "hardware_run": false,
+  "source_access_unit": 3,
+  "original_macroblocks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    231,
+    239,
+    240,
+    277,
+    3840,
+    8674,
+    12000,
+    16088,
+    24240,
+    32399
+  ],
+  "original_macroblock_types": [
+    "P_L0_16x16",
+    "P_L0_L0_16x8",
+    "P_L0_L0_8x16",
+    "P_Skip"
+  ],
+  "native_eighth_pixel_phases": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      7,
+      3
+    ]
+  ],
+  "directed_eighth_pixel_phases": 64,
+  "native_edge_clamped_chroma_windows": 48,
+  "native_reference_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "stock_vectors_sha256": "467dcd40f9964509bdc340e5a17c6e2525ba7e435ae7322b7506ca91224adb4a",
+  "stock_oracle": {
+    "ffmpeg_archive_sha256": "b2751fccb6cc4c77708113cd78b561059b6fa904b24162fa0be2d60273d27b8e",
+    "native_prefix_sha256": "420ae30811d9c27cecaac8b723421c7d9b8fa0f69289eb7b138732d34184bf34",
+    "augmented_source_sha256": {
+      "h264_cabac.c": "6ff02ef036272f1a5343e372a84804874e53ed654ea62041031a0e9c6d535302",
+      "h264_mb_template.c": "4839739322a98e7f5ced2320fbf12fe5399fb1f94e12ba31094d360b239170a0",
+      "h264_slice.c": "a93b9c23f5922ecf17efd55737329b0b213190d2baa4917cae7bbc89470a9aee"
+    }
+  },
+  "checks": {
+    "directed": {
+      "groups_per_schedule": 65536,
+      "exact_samples_per_schedule": 262144,
+      "unstalled_cycles": 65538,
+      "stalled_cycles": 98107
+    },
+    "original_sony_cb_cr": {
+      "groups_per_schedule": 1088,
+      "exact_samples_per_schedule": 4352,
+      "unstalled_cycles": 1090,
+      "stalled_cycles": 1632
+    }
+  },
+  "source_sha256": {
+    "avc_uhd_qpel_chroma4.sv": "1ebd03d5e4f47c79194e4012f8f13d86b6082240d0356747aa263b4c6696baa0",
+    "qpel_chroma4_tb.cpp": "bac13fcc5d5633c2539f65712670359b9ae14dae443aa67fe6223d26033d1c75",
+    "replay_chroma4.py": "20e2359cbfe68622c77895e030ace1373091d30207a924f334e05880f4168b43"
+  }
+}

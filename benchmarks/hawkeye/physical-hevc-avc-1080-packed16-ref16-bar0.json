@@ -1,0 +1,55 @@
+{
+  "scope": "Physical 1080p HEVC to AVC BAR0 replay with a packed decoder and 16 reference reads",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3 build 114",
+  "hardware_run": true,
+  "base_id": "83326cffd373654254a3af96398728321e7bb0b0019a7bd1bc1fc0fff8602125",
+  "source_seal_sha256": "c8e5c6ba6ad52e0143a281f92486e8f4f89f307c86e6c8ff88c77ff335f88185",
+  "preparation_sha256": "f466cdb60f2b856a1b707d3c521f5d4c6682bc661369d77d30cfa1271cbe4c6d",
+  "sof_sha256": "12bd185999386292d301b1c82a2e665417aa46f0bdbd7bfafe854ab6aad523e6",
+  "fit_summary_sha256": "3ed0df3c7f5dfbee1f1e48ae2dd6d7ff4b53864ddd740bbf5513030322ccbf0d",
+  "sta_summary_sha256": "6e439d5469f8850080447260fe3f7b0c21e184e4e351477bb13a656068790ef3",
+  "minimum_slack_ns": {
+    "Setup": -5.898,
+    "Hold": -1.072,
+    "Recovery": -4.691,
+    "Removal": 0.164,
+    "Minimum Pulse Width": 0.124
+  },
+  "routed_timing_pass": false,
+  "transport": "BAR0 PIO",
+  "output_size": [
+    1920,
+    1080
+  ],
+  "persona_id": 8,
+  "generation": 1,
+  "startup_control": "0x00000092",
+  "fixture_manifest_sha256": "6f5b1ba6a67a9331cecddd8aa7b3d42845963eb9af534d98bd157d5a37b5e871",
+  "requested_outputs": 24,
+  "exact_outputs": 0,
+  "first_access_unit": {
+    "pts": 0,
+    "random_access": true,
+    "keyframe": true,
+    "input_bytes": 1945,
+    "input_sha256": "09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055",
+    "output_bytes": 3149811,
+    "output_sha256": "6c71b17c3c085697afecd69d5e5c2d6a18110e3f2b4a710e3cffe9ed78e29e05"
+  },
+  "bus_master_enabled": false,
+  "failure": {
+    "phase": "compressed access unit upload",
+    "csr": "0x72",
+    "result": "write rejected"
+  },
+  "restore": {
+    "clocks": true,
+    "sram_sha256": "09e36359a15b78931f86d10afa7df67ea8441f85c68e274f9e423f3d15454c67",
+    "gen3_x8_samples": 30,
+    "farm_preflight_equal": true,
+    "sfp_good_samples_per_link": 50
+  },
+  "campaign_log_sha256": "2503c88b6a39ff861942e6e4344253c7f8042342856046ce5ba0a896686df68c",
+  "farm_smoke_log_sha256": "77174e0c1aabae7f978e363ab34bdc616651029704041133c3ccd84d0a1168e2"
+}

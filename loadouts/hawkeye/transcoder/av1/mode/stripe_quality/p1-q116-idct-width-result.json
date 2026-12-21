@@ -1,0 +1,1078 @@
+{
+  "scope": "Proof-gated q116 inverse DCT 17x14 multiply experiment",
+  "routed": false,
+  "physical": false,
+  "multiplier_bits": [
+    17,
+    14
+  ],
+  "proof": {
+    "schema": "q116-idct-signed-width-proof-v1",
+    "paired_sources_sha256": {
+      "av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+      "av1_dct_square_core.sv": "ba6ad26d53cdfa214a7becc9f387f72446bd358fb8b7b5933705b1bada1b70c7",
+      "av1_dct_line.sv": "ea6972f6aee0c36bf3c9af8bb95ff4e6e311b0efd3691cf10543b5ddc48a5108"
+    },
+    "inverse_line_sha256": "742ba88269d6c3c004f0c9300bdb704bce9e2d0a3311962a90bbc4abda46a65f",
+    "envelopes": {
+      "multiplier_inputs": [
+        -46336,
+        46335
+      ],
+      "weights": [
+        -4091,
+        4096
+      ],
+      "rotation_inputs": [
+        -32768,
+        32767
+      ],
+      "products": [
+        -189792256,
+        189788160
+      ],
+      "sums": [
+        -372371456,
+        372371456
+      ],
+      "preclip_add_sub": [
+        -90911,
+        90911
+      ],
+      "writeback": [
+        -46336,
+        46335
+      ]
+    },
+    "signed_bits": {
+      "multiplier_inputs": 17,
+      "weights": 14,
+      "rotation_inputs": 16,
+      "products": 29,
+      "sums": 30,
+      "preclip_add_sub": 18,
+      "writeback": 17
+    },
+    "sizes": {
+      "16": {
+        "row_input": [
+          -32768,
+          32767
+        ],
+        "row": [
+          {
+            "stage": 1,
+            "multiplier_inputs": [
+              -32768,
+              32767
+            ],
+            "weights": [
+              4096,
+              4096
+            ],
+            "rotation_inputs": null,
+            "products": [
+              -134217728,
+              134213632
+            ],
+            "sums": [
+              -268435456,
+              268427264
+            ],
+            "preclip_add_sub": null,
+            "writeback": [
+              -32768,
+              32767
+            ]
+          },
+          {
+            "stage": 2,
+            "multiplier_inputs": [
+              -32768,
+              32767
+            ],
+            "weights": [
+              -4076,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -134217728,
+              134213632
+            ],
+            "sums": [
+              -268435456,
+              268427264
+            ],
+            "preclip_add_sub": null,
+            "writeback": [
+              -46112,
+              46111
+            ]
+          },
+          {
+            "stage": 3,
+            "multiplier_inputs": [
+              -46112,
+              46111
+            ],
+            "weights": [
+              -4017,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -188874752,
+              188870656
+            ],
+            "sums": [
+              -349044736,
+              349040640
+            ],
+            "preclip_add_sub": [
+              -85216,
+              85215
+            ],
+            "writeback": [
+              -45456,
+              45455
+            ]
+          },
+          {
+            "stage": 4,
+            "multiplier_inputs": [
+              -45456,
+              45455
+            ],
+            "weights": [
+              -3784,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -186187776,
+              186183680
+            ],
+            "sums": [
+              -343998464,
+              343994368
+            ],
+            "preclip_add_sub": [
+              -83984,
+              83983
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 5,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              -2896,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -365133824,
+              365129728
+            ],
+            "preclip_add_sub": [
+              -89144,
+              89143
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 6,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              -2896,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -324009984,
+              324001792
+            ],
+            "preclip_add_sub": [
+              -79104,
+              79103
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 7,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              4096,
+              4096
+            ],
+            "rotation_inputs": null,
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -324009984,
+              324001792
+            ],
+            "preclip_add_sub": [
+              -79104,
+              79103
+            ],
+            "writeback": [
+              -32768,
+              32767
+            ]
+          }
+        ],
+        "column_input": [
+          -8192,
+          8192
+        ],
+        "column": [
+          {
+            "stage": 1,
+            "multiplier_inputs": [
+              -8192,
+              8192
+            ],
+            "weights": [
+              4096,
+              4096
+            ],
+            "rotation_inputs": null,
+            "products": [
+              -33554432,
+              33554432
+            ],
+            "sums": [
+              -67108864,
+              67108864
+            ],
+            "preclip_add_sub": null,
+            "writeback": [
+              -8192,
+              8192
+            ]
+          },
+          {
+            "stage": 2,
+            "multiplier_inputs": [
+              -8192,
+              8192
+            ],
+            "weights": [
+              -4076,
+              4096
+            ],
+            "rotation_inputs": [
+              -8192,
+              8192
+            ],
+            "products": [
+              -33554432,
+              33554432
+            ],
+            "sums": [
+              -67108864,
+              67108864
+            ],
+            "preclip_add_sub": null,
+            "writeback": [
+              -11528,
+              11528
+            ]
+          },
+          {
+            "stage": 3,
+            "multiplier_inputs": [
+              -11528,
+              11528
+            ],
+            "weights": [
+              -4017,
+              4096
+            ],
+            "rotation_inputs": [
+              -8192,
+              8192
+            ],
+            "products": [
+              -47218688,
+              47218688
+            ],
+            "sums": [
+              -87261184,
+              87261184
+            ],
+            "preclip_add_sub": [
+              -21304,
+              21304
+            ],
+            "writeback": [
+              -21304,
+              21304
+            ]
+          },
+          {
+            "stage": 4,
+            "multiplier_inputs": [
+              -21304,
+              21304
+            ],
+            "weights": [
+              -3784,
+              4096
+            ],
+            "rotation_inputs": [
+              -21304,
+              21304
+            ],
+            "products": [
+              -87261184,
+              87261184
+            ],
+            "sums": [
+              -120815616,
+              120815616
+            ],
+            "preclip_add_sub": [
+              -20996,
+              20996
+            ],
+            "writeback": [
+              -27831,
+              27831
+            ]
+          },
+          {
+            "stage": 5,
+            "multiplier_inputs": [
+              -27831,
+              27831
+            ],
+            "weights": [
+              -2896,
+              4096
+            ],
+            "rotation_inputs": [
+              -20996,
+              20996
+            ],
+            "products": [
+              -113995776,
+              113995776
+            ],
+            "sums": [
+              -223596544,
+              223596544
+            ],
+            "preclip_add_sub": [
+              -54589,
+              54589
+            ],
+            "writeback": [
+              -32768,
+              32767
+            ]
+          },
+          {
+            "stage": 6,
+            "multiplier_inputs": [
+              -32768,
+              32767
+            ],
+            "weights": [
+              -2896,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -134217728,
+              134213632
+            ],
+            "sums": [
+              -225501184,
+              225497088
+            ],
+            "preclip_add_sub": [
+              -51976,
+              51976
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 7,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              4096,
+              4096
+            ],
+            "rotation_inputs": null,
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -324009984,
+              324001792
+            ],
+            "preclip_add_sub": [
+              -79104,
+              79103
+            ],
+            "writeback": [
+              -32768,
+              32767
+            ]
+          }
+        ],
+        "column_output_scaled": [
+          -2048,
+          2048
+        ]
+      },
+      "32": {
+        "row_input": [
+          -32768,
+          32767
+        ],
+        "row": [
+          {
+            "stage": 1,
+            "multiplier_inputs": [
+              -32768,
+              32767
+            ],
+            "weights": [
+              4096,
+              4096
+            ],
+            "rotation_inputs": null,
+            "products": [
+              -134217728,
+              134213632
+            ],
+            "sums": [
+              -268435456,
+              268427264
+            ],
+            "preclip_add_sub": null,
+            "writeback": [
+              -32768,
+              32767
+            ]
+          },
+          {
+            "stage": 2,
+            "multiplier_inputs": [
+              -32768,
+              32767
+            ],
+            "weights": [
+              -4091,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -134217728,
+              134213632
+            ],
+            "sums": [
+              -268435456,
+              268427264
+            ],
+            "preclip_add_sub": null,
+            "writeback": [
+              -46288,
+              46287
+            ]
+          },
+          {
+            "stage": 3,
+            "multiplier_inputs": [
+              -46288,
+              46287
+            ],
+            "weights": [
+              -4076,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -189595648,
+              189591552
+            ],
+            "sums": [
+              -350322688,
+              350318592
+            ],
+            "preclip_add_sub": [
+              -85528,
+              85527
+            ],
+            "writeback": [
+              -46112,
+              46111
+            ]
+          },
+          {
+            "stage": 4,
+            "multiplier_inputs": [
+              -46112,
+              46111
+            ],
+            "weights": [
+              -4017,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -188874752,
+              188870656
+            ],
+            "sums": [
+              -349044736,
+              349040640
+            ],
+            "preclip_add_sub": [
+              -85216,
+              85215
+            ],
+            "writeback": [
+              -45456,
+              45456
+            ]
+          },
+          {
+            "stage": 5,
+            "multiplier_inputs": [
+              -45456,
+              45456
+            ],
+            "weights": [
+              -3784,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -186187776,
+              186187776
+            ],
+            "sums": [
+              -372371456,
+              372371456
+            ],
+            "preclip_add_sub": [
+              -90911,
+              90911
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 6,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              -3784,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -365133824,
+              365129728
+            ],
+            "preclip_add_sub": [
+              -89144,
+              89143
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 7,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              -2896,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -350679040,
+              350683136
+            ],
+            "preclip_add_sub": [
+              -85616,
+              85616
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 8,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              -2896,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -324009984,
+              324001792
+            ],
+            "preclip_add_sub": [
+              -79104,
+              79103
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 9,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              4096,
+              4096
+            ],
+            "rotation_inputs": null,
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -324009984,
+              324001792
+            ],
+            "preclip_add_sub": [
+              -79104,
+              79103
+            ],
+            "writeback": [
+              -32768,
+              32767
+            ]
+          }
+        ],
+        "column_input": [
+          -8192,
+          8192
+        ],
+        "column": [
+          {
+            "stage": 1,
+            "multiplier_inputs": [
+              -8192,
+              8192
+            ],
+            "weights": [
+              4096,
+              4096
+            ],
+            "rotation_inputs": null,
+            "products": [
+              -33554432,
+              33554432
+            ],
+            "sums": [
+              -67108864,
+              67108864
+            ],
+            "preclip_add_sub": null,
+            "writeback": [
+              -8192,
+              8192
+            ]
+          },
+          {
+            "stage": 2,
+            "multiplier_inputs": [
+              -8192,
+              8192
+            ],
+            "weights": [
+              -4091,
+              4096
+            ],
+            "rotation_inputs": [
+              -8192,
+              8192
+            ],
+            "products": [
+              -33554432,
+              33554432
+            ],
+            "sums": [
+              -67108864,
+              67108864
+            ],
+            "preclip_add_sub": null,
+            "writeback": [
+              -11572,
+              11572
+            ]
+          },
+          {
+            "stage": 3,
+            "multiplier_inputs": [
+              -11572,
+              11572
+            ],
+            "weights": [
+              -4076,
+              4096
+            ],
+            "rotation_inputs": [
+              -8192,
+              8192
+            ],
+            "products": [
+              -47398912,
+              47398912
+            ],
+            "sums": [
+              -87580672,
+              87580672
+            ],
+            "preclip_add_sub": [
+              -21382,
+              21382
+            ],
+            "writeback": [
+              -21382,
+              21382
+            ]
+          },
+          {
+            "stage": 4,
+            "multiplier_inputs": [
+              -21382,
+              21382
+            ],
+            "weights": [
+              -4017,
+              4096
+            ],
+            "rotation_inputs": [
+              -21382,
+              21382
+            ],
+            "products": [
+              -87580672,
+              87580672
+            ],
+            "sums": [
+              -121135104,
+              121135104
+            ],
+            "preclip_add_sub": [
+              -21304,
+              21304
+            ],
+            "writeback": [
+              -29373,
+              29373
+            ]
+          },
+          {
+            "stage": 5,
+            "multiplier_inputs": [
+              -29373,
+              29373
+            ],
+            "weights": [
+              -3784,
+              4096
+            ],
+            "rotation_inputs": [
+              -21304,
+              21304
+            ],
+            "products": [
+              -120311808,
+              120311808
+            ],
+            "sums": [
+              -238305280,
+              238305280
+            ],
+            "preclip_add_sub": [
+              -58180,
+              58180
+            ],
+            "writeback": [
+              -32768,
+              32767
+            ]
+          },
+          {
+            "stage": 6,
+            "multiplier_inputs": [
+              -32768,
+              32767
+            ],
+            "weights": [
+              -3784,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -134217728,
+              134213632
+            ],
+            "sums": [
+              -223596544,
+              223596544
+            ],
+            "preclip_add_sub": [
+              -54589,
+              54589
+            ],
+            "writeback": [
+              -42808,
+              42808
+            ]
+          },
+          {
+            "stage": 7,
+            "multiplier_inputs": [
+              -42808,
+              42808
+            ],
+            "weights": [
+              -2896,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -175341568,
+              175341568
+            ],
+            "sums": [
+              -350679040,
+              350683136
+            ],
+            "preclip_add_sub": [
+              -85616,
+              85616
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 8,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              -2896,
+              4096
+            ],
+            "rotation_inputs": [
+              -32768,
+              32767
+            ],
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -324009984,
+              324001792
+            ],
+            "preclip_add_sub": [
+              -79104,
+              79103
+            ],
+            "writeback": [
+              -46336,
+              46335
+            ]
+          },
+          {
+            "stage": 9,
+            "multiplier_inputs": [
+              -46336,
+              46335
+            ],
+            "weights": [
+              4096,
+              4096
+            ],
+            "rotation_inputs": null,
+            "products": [
+              -189792256,
+              189788160
+            ],
+            "sums": [
+              -324009984,
+              324001792
+            ],
+            "preclip_add_sub": [
+              -79104,
+              79103
+            ],
+            "writeback": [
+              -32768,
+              32767
+            ]
+          }
+        ],
+        "column_output_scaled": [
+          -2048,
+          2048
+        ]
+      }
+    }
+  },
+  "overrides_sha256": {
+    "codec-rtl/p1-stripe/av1_dct_line.sv": "a57babcec5c054c61a3b2177c3eda9436f0d67d7c8cf60bd36122d9f8526d247"
+  },
+  "testbench_sha256": "a0d76c42042e5573c5435ede2631d860aaee3cb55a20c291f3ed2e084bccc9cd",
+  "libaom_sha256": "c806350e2853423ed0e0b9c4ae3da752d14346c77a33f1a1346e01d171764e67",
+  "results": {
+    "16": {
+      "full_range_wide_and_sequential_rtl_miter": {
+        "size": 16,
+        "groups": 160,
+        "compared_stages": 4480,
+        "compared_lanes": 71680,
+        "stalled_outputs": 1279
+      },
+      "stock_libaom_pixels": {
+        "idct_size": 16,
+        "blocks": 256,
+        "checked_pixels": 65536,
+        "peak_no_stall_cycles": 456,
+        "output_stalls": 4076
+      }
+    },
+    "32": {
+      "full_range_wide_and_sequential_rtl_miter": {
+        "size": 32,
+        "groups": 160,
+        "compared_stages": 5760,
+        "compared_lanes": 184320,
+        "stalled_outputs": 1279
+      },
+      "stock_libaom_pixels": {
+        "idct_size": 32,
+        "blocks": 256,
+        "checked_pixels": 262144,
+        "peak_no_stall_cycles": 1296,
+        "output_stalls": 16357
+      }
+    }
+  }
+}

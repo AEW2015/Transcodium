@@ -1,0 +1,393 @@
+{
+  "scope": "Matched four/eight-byte AV1 raster link, four-worker host-slot RTL simulation",
+  "clock_mhz": {
+    "codec": 125,
+    "ddr": 200
+  },
+  "paced_fps": 40,
+  "original_stage_sha256": "cf25bb6e604affdd2121fbee2392f676da4e281b2e58b025c2198073b4f1c266",
+  "patch_sha256": "473b15ebace7351ebf0e0cc0c8c8643e86fa03e90870adf94bbc5f4c8232bbc9",
+  "fixtures": {
+    "held-out": {
+      "pixel4": {
+        "sha256": "b35e4d170913de80d5ba8199d6a861cac3d63e8b4432161c63fbd43b4fae08aa",
+        "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+        "decoders_sha256": {
+          "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+          "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+        },
+        "max_fetch_gap_ms": 25.866752,
+        "delivered_fps": 39.980814326667435,
+        "misses_25ms": 6,
+        "misses_50ms": 0,
+        "stale_tag_rejections": 6,
+        "phases": {
+          "decode_scale": {
+            "cycles": [
+              2228978,
+              2234102,
+              2233233,
+              2234603,
+              2236492,
+              2234581
+            ],
+            "min_ms": 17.831824,
+            "max_ms": 17.891936,
+            "mean_ms": 17.86931866666667
+          },
+          "surface_to_av1_last_pixel": {
+            "cycles": [
+              852920,
+              852920,
+              853088,
+              852920,
+              853046,
+              852920
+            ],
+            "min_ms": 6.82336,
+            "max_ms": 6.824704,
+            "mean_ms": 6.823752
+          },
+          "av1_tail": {
+            "cycles": [
+              65831,
+              67804,
+              67865,
+              65539,
+              67830,
+              67726
+            ],
+            "min_ms": 0.524312,
+            "max_ms": 0.54292,
+            "mean_ms": 0.5367933333333333
+          },
+          "last_byte_to_fenced": {
+            "cycles": [
+              21,
+              21,
+              22,
+              22,
+              21,
+              21
+            ],
+            "min_ms": 0.000168,
+            "max_ms": 0.000176,
+            "mean_ms": 0.00017066666666666665
+          },
+          "issued_to_fenced": {
+            "cycles": [
+              3147751,
+              3154848,
+              3154209,
+              3153085,
+              3157390,
+              3155249
+            ],
+            "min_ms": 25.182008,
+            "max_ms": 25.25912,
+            "mean_ms": 25.23004266666667
+          },
+          "arrival_to_fetch": {
+            "cycles": [
+              3147754,
+              3177604,
+              3282871,
+              3153088,
+              3261432,
+              3155252
+            ],
+            "min_ms": 25.182032,
+            "max_ms": 26.262968,
+            "mean_ms": 25.570668
+          }
+        }
+      },
+      "pixel8": {
+        "sha256": "951b5a2ae152c6095e0693ae4c688cd54ee18ea0a554ce92999f78c6c793695a",
+        "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+        "decoders_sha256": {
+          "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+          "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+        },
+        "max_fetch_gap_ms": 25.056848,
+        "delivered_fps": 39.98080409649076,
+        "misses_25ms": 0,
+        "misses_50ms": 0,
+        "stale_tag_rejections": 6,
+        "phases": {
+          "decode_scale": {
+            "cycles": [
+              2228978,
+              2234106,
+              2233127,
+              2234603,
+              2236440,
+              2234581
+            ],
+            "min_ms": 17.831824,
+            "max_ms": 17.89152,
+            "mean_ms": 17.86911333333333
+          },
+          "surface_to_av1_last_pixel": {
+            "cycles": [
+              663655,
+              663659,
+              663656,
+              663659,
+              663655,
+              663659
+            ],
+            "min_ms": 5.30924,
+            "max_ms": 5.309272,
+            "mean_ms": 5.309257333333333
+          },
+          "av1_tail": {
+            "cycles": [
+              65831,
+              67804,
+              67865,
+              65539,
+              67830,
+              67726
+            ],
+            "min_ms": 0.524312,
+            "max_ms": 0.54292,
+            "mean_ms": 0.5367933333333333
+          },
+          "last_byte_to_fenced": {
+            "cycles": [
+              21,
+              22,
+              22,
+              21,
+              21,
+              21
+            ],
+            "min_ms": 0.000168,
+            "max_ms": 0.000176,
+            "mean_ms": 0.00017066666666666665
+          },
+          "issued_to_fenced": {
+            "cycles": [
+              2958486,
+              2965592,
+              2964671,
+              2963823,
+              2967947,
+              2965988
+            ],
+            "min_ms": 23.667888,
+            "max_ms": 23.743576,
+            "mean_ms": 23.71534266666667
+          },
+          "arrival_to_fetch": {
+            "cycles": [
+              2958489,
+              2965595,
+              2964674,
+              2963826,
+              2967950,
+              2965991
+            ],
+            "min_ms": 23.667912,
+            "max_ms": 23.7436,
+            "mean_ms": 23.715366666666668
+          }
+        }
+      }
+    },
+    "high-detail": {
+      "pixel4": {
+        "sha256": "05b5d7bdfc9794398537f47831bf466e322e69d5ac8039ee754c690687376f63",
+        "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+        "decoders_sha256": {
+          "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+          "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+        },
+        "max_fetch_gap_ms": 30.073616,
+        "delivered_fps": 38.659721277636365,
+        "misses_25ms": 6,
+        "misses_50ms": 0,
+        "stale_tag_rejections": 6,
+        "phases": {
+          "decode_scale": {
+            "cycles": [
+              2549725,
+              2561604,
+              2553795,
+              2548144,
+              2557462,
+              2552918
+            ],
+            "min_ms": 20.385152,
+            "max_ms": 20.492832,
+            "mean_ms": 20.431530666666667
+          },
+          "surface_to_av1_last_pixel": {
+            "cycles": [
+              852920,
+              852919,
+              854071,
+              852921,
+              854133,
+              852919
+            ],
+            "min_ms": 6.823352,
+            "max_ms": 6.833064,
+            "mean_ms": 6.826510666666667
+          },
+          "av1_tail": {
+            "cycles": [
+              141594,
+              142774,
+              143717,
+              141384,
+              144753,
+              144230
+            ],
+            "min_ms": 1.131072,
+            "max_ms": 1.158024,
+            "mean_ms": 1.1446026666666667
+          },
+          "last_byte_to_fenced": {
+            "cycles": [
+              21,
+              21,
+              22,
+              22,
+              21,
+              21
+            ],
+            "min_ms": 0.000168,
+            "max_ms": 0.000176,
+            "mean_ms": 0.00017066666666666665
+          },
+          "issued_to_fenced": {
+            "cycles": [
+              3544261,
+              3557319,
+              3551606,
+              3542472,
+              3556370,
+              3550089
+            ],
+            "min_ms": 28.339776,
+            "max_ms": 28.458552,
+            "mean_ms": 28.40282266666667
+          },
+          "arrival_to_fetch": {
+            "cycles": [
+              3544264,
+              3976585,
+              4605915,
+              4025577,
+              4659779,
+              4085961
+            ],
+            "min_ms": 28.354112,
+            "max_ms": 37.278232,
+            "mean_ms": 33.19744133333333
+          }
+        }
+      },
+      "pixel8": {
+        "sha256": "5315620c1133a7661c569c59ba81f24a254e623c12b7c7a09095e11316729905",
+        "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+        "decoders_sha256": {
+          "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+          "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+        },
+        "max_fetch_gap_ms": 28.547392,
+        "delivered_fps": 39.99387485807774,
+        "misses_25ms": 6,
+        "misses_50ms": 0,
+        "stale_tag_rejections": 6,
+        "phases": {
+          "decode_scale": {
+            "cycles": [
+              2549725,
+              2561586,
+              2551444,
+              2543799,
+              2556148,
+              2549482
+            ],
+            "min_ms": 20.350392,
+            "max_ms": 20.492688,
+            "mean_ms": 20.416245333333332
+          },
+          "surface_to_av1_last_pixel": {
+            "cycles": [
+              663658,
+              663658,
+              664877,
+              663656,
+              664669,
+              663658
+            ],
+            "min_ms": 5.309248,
+            "max_ms": 5.319016,
+            "mean_ms": 5.312234666666667
+          },
+          "av1_tail": {
+            "cycles": [
+              141594,
+              142774,
+              143717,
+              141384,
+              144753,
+              144230
+            ],
+            "min_ms": 1.131072,
+            "max_ms": 1.158024,
+            "mean_ms": 1.1446026666666667
+          },
+          "last_byte_to_fenced": {
+            "cycles": [
+              21,
+              22,
+              21,
+              21,
+              21,
+              21
+            ],
+            "min_ms": 0.000168,
+            "max_ms": 0.000176,
+            "mean_ms": 0.00016933333333333335
+          },
+          "issued_to_fenced": {
+            "cycles": [
+              3354999,
+              3368041,
+              3360060,
+              3348861,
+              3365592,
+              3357392
+            ],
+            "min_ms": 26.790888,
+            "max_ms": 26.944328,
+            "mean_ms": 26.87326
+          },
+          "arrival_to_fetch": {
+            "cycles": [
+              3355002,
+              3598045,
+              4035829,
+              3451075,
+              3894499,
+              3357395
+            ],
+            "min_ms": 26.840016,
+            "max_ms": 32.286632,
+            "mean_ms": 28.92246
+          }
+        }
+      }
+    }
+  },
+  "output_lease_hold_ms": 5,
+  "source_receipt_sha256": "c74a216b2cc79ddae4079a8f67de40f7a94935c014e9b341c01158fad27c4928",
+  "pictures_per_run": 6,
+  "modeled_egress": "An immediate exact-byte check, with a subsequent 5 ms output lease.",
+  "modeled_h2c_offer_mb_per_second": 1600
+}

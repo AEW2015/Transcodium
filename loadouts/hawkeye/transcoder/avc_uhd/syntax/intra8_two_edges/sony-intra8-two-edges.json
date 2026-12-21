@@ -1,0 +1,70 @@
+{
+  "scope": "Actual second-row Sony Intra8 pixels with external source edges and causal RTL internal edges",
+  "physical_hardware": false,
+  "continuous_cabac_rtl": false,
+  "source_row_y": 1,
+  "pinned_source_ffmpeg_picture_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "pinned_source_annexb_sha256": "84f369ccd7647e8f5b35a2770f0f9f74db7698ee17c66c043dda27eff5b8bfe8",
+  "source_trace_headers_sha256": "1e74f189025dbf41f092711726f63e476c2cf5206d742e1e030fba52c4661764",
+  "stock_probe_entropy_sha256": "1fd9049ed0a0f96dd745a91569febe72bc36a7930ad784f33a22b32cb3905450",
+  "ffmpeg_probe_sources_sha256": {
+    "h264_cabac.c": "0dd01c44bd88ffebf374f9152c5c4e531673ced3e775abd2b4b956a07870b328",
+    "h264_slice.c": "cc1fe14ef8880a76ee45556f9b5b0ebda392c4b0ee89b985ccd023c4dfc87dce"
+  },
+  "compiled_sources_sha256": {
+    "avc_uhd_intra8_two_edges.sv": "168bd244f66623e7df424daa4a533d43ba4be3d68ef0fa8610bf67a98c145f83",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_intra8_two_edges_tb.cpp": "37b4c621bf35487f6661708a52a17945ca1f290306a35ccfeab5eea855ee2ce0",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f"
+  },
+  "source_mb_addresses": [
+    253,
+    264,
+    265,
+    266,
+    267,
+    274,
+    280,
+    281,
+    282,
+    285,
+    286,
+    287,
+    288,
+    302,
+    469,
+    474
+  ],
+  "source_luma_mode_counts": {
+    "0": 5,
+    "1": 5,
+    "2": 14,
+    "3": 2,
+    "4": 1,
+    "6": 34,
+    "7": 1,
+    "8": 2
+  },
+  "matched_luma_sha256": "25f818937a52f73d848ac96cb37350b7df490c697891c1e46ba6b7304c38f21f",
+  "nonzero_source_coefficients": 1026,
+  "top_left_corner_sensitive_tl_blocks": 12,
+  "external_top_right_sensitive_tr_blocks": 2,
+  "missing_top_right_sensitive_br_blocks": 1,
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "macroblocks": 16,
+      "blocks": 64,
+      "stock_luma_pixels": 4096
+    },
+    {
+      "gap_cycles": 3,
+      "macroblocks": 16,
+      "blocks": 64,
+      "stock_luma_pixels": 4096
+    }
+  ]
+}

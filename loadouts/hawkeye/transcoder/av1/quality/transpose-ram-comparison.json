@@ -1,0 +1,63 @@
+{
+  "scope": "P1 q118 transpose memory RTL compared with libaom 3.8.2 at both sizes under stalls",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "control_core_sha256": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+  "candidate_core_sha256": "42cb7c8178f47b6774e3953a7bcc919733e4978065d893aa0ff90a87adbd28e4",
+  "generator_sha256": "43225b85bd82cfc542e40b6a9940bddd5441fa5998acba527753cfc5b077d095",
+  "test_sha256": "2c30609a9257bc7e51569755158a45b51fbd7843c140091fa6e9acfc2e387216",
+  "profile_base_id": "cb064258e0e320ce2f7f392881608811dc2966348c21040116970ad8b5dc3396",
+  "profile_preparation_sha256": {
+    "fit-project": "143d71d3e210815760ebcd5f7bfa92daf86921f0fd24a806c243497908e328ef",
+    "model-project": "61eabbc1c8d2dd446ff617e0cd40f47967f2a0a5508bd8fb69c0cd583ec28ecd"
+  },
+  "matching_control_and_candidate_transcript_sha256": "7ab6dd962381151b76e591823edcc5401276457addd29cb1c2b3ebb3a3a5f1df",
+  "forward": [
+    {
+      "size": 32,
+      "blocks": 260,
+      "coefficients": 266240,
+      "peak_no_stall_cycles": 1312,
+      "input_stalls": 8326,
+      "output_stalls": 16778
+    },
+    {
+      "size": 16,
+      "blocks": 260,
+      "coefficients": 66560,
+      "peak_no_stall_cycles": 464,
+      "input_stalls": 2073,
+      "output_stalls": 4112
+    }
+  ],
+  "inverse": [
+    {
+      "idct_size": 32,
+      "blocks": 256,
+      "checked_pixels": 262144,
+      "peak_no_stall_cycles": 1312,
+      "output_stalls": 16360
+    },
+    {
+      "idct_size": 16,
+      "blocks": 256,
+      "checked_pixels": 65536,
+      "peak_no_stall_cycles": 464,
+      "output_stalls": 4004
+    }
+  ],
+  "quantization": [
+    {
+      "quant_scale": 1,
+      "coefficients": 32768,
+      "held_cycles": 4012,
+      "input_output_overlaps": 6967
+    },
+    {
+      "quant_scale": 0,
+      "coefficients": 32768,
+      "held_cycles": 4012,
+      "input_output_overlaps": 6967
+    }
+  ]
+}

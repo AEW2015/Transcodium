@@ -1,0 +1,577 @@
+{
+  "pictures_per_fixture": 6,
+  "offered_fps": 40,
+  "results": {
+    "w8": {
+      "scope": "eight local lines and eight native credits",
+      "host_prefetch_ms": [
+        2,
+        16
+      ],
+      "fixtures": {
+        "held-out": {
+          "receipt_sha256": "6217d191b2076b57cf35f91f7c0ef432aa101481446de9c6556662133ffaa49f",
+          "max_issue_to_fence_ms": 23.743576,
+          "max_arrival_to_fetch_ms": 23.7436,
+          "max_output_gap_ms": 25.056848,
+          "arrival_to_fetch_over_25_ms": 0,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.98080409649076,
+          "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+            "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.0,
+            "upload_to_fence_ms": 0.622248,
+            "decode_scale_to_hd_handoff_ms": 17.89152,
+            "raster_to_last_av1_pixel_ms": 5.309272,
+            "av1_last_pixel_to_last_byte_ms": 0.54292,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 4038199,
+            "hd_stalled_edges": 0,
+            "hd_ar_stalled_edges": 141655,
+            "hd_peak_pending": 8
+          }
+        },
+        "high-detail": {
+          "receipt_sha256": "c6cc203a3560c37024f96db2a3843f2a2eb76a6eec2383e2784a27679d1a554d",
+          "max_issue_to_fence_ms": 26.944328,
+          "max_arrival_to_fetch_ms": 32.286632,
+          "max_output_gap_ms": 28.547392,
+          "arrival_to_fetch_over_25_ms": 6,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.99387485807774,
+          "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+            "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 5.406128,
+            "upload_to_fence_ms": 1.654272,
+            "decode_scale_to_hd_handoff_ms": 20.492688,
+            "raster_to_last_av1_pixel_ms": 5.319016,
+            "av1_last_pixel_to_last_byte_ms": 1.158024,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            6.468912,
+            0.0,
+            6.15596
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=2 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 4041782,
+            "hd_stalled_edges": 0,
+            "hd_ar_stalled_edges": 161953,
+            "hd_peak_pending": 8
+          }
+        }
+      }
+    },
+    "w16": {
+      "scope": "16 local lines and 16 native credits",
+      "host_prefetch_ms": [
+        2,
+        16
+      ],
+      "fixtures": {
+        "held-out": {
+          "receipt_sha256": "a456e3d5f181ee5b993de757124a0f215216ae3d22042de21e21f0536fe00020",
+          "max_issue_to_fence_ms": 21.823968,
+          "max_arrival_to_fetch_ms": 21.823992,
+          "max_output_gap_ms": 25.056776,
+          "arrival_to_fetch_over_25_ms": 0,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.98082711439564,
+          "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+            "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.0,
+            "upload_to_fence_ms": 0.622248,
+            "decode_scale_to_hd_handoff_ms": 17.89152,
+            "raster_to_last_av1_pixel_ms": 3.389656,
+            "av1_last_pixel_to_last_byte_ms": 0.54292,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 802711,
+            "hd_stalled_edges": 931892,
+            "hd_ar_stalled_edges": 108807,
+            "hd_peak_pending": 16
+          }
+        },
+        "high-detail": {
+          "receipt_sha256": "49b6ee4c1b506901d23667f459c7001abc7ca1d06ac8fe27b4d9cd4a0868eb1c",
+          "max_issue_to_fence_ms": 25.024928,
+          "max_arrival_to_fetch_ms": 26.61696,
+          "max_output_gap_ms": 26.61976,
+          "arrival_to_fetch_over_25_ms": 3,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.99886851200753,
+          "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+            "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 1.646728,
+            "upload_to_fence_ms": 1.654272,
+            "decode_scale_to_hd_handoff_ms": 20.492936,
+            "raster_to_last_av1_pixel_ms": 3.389792,
+            "av1_last_pixel_to_last_byte_ms": 1.158024,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            1.616928,
+            0.0,
+            1.5998
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=3 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 802794,
+            "hd_stalled_edges": 931889,
+            "hd_ar_stalled_edges": 112969,
+            "hd_peak_pending": 16
+          }
+        }
+      }
+    },
+    "w16-continuous": {
+      "scope": "16 local lines and 16 native credits, opportunistic address issue",
+      "host_prefetch_ms": [
+        2,
+        16
+      ],
+      "fixtures": {
+        "held-out": {
+          "receipt_sha256": "b7164c3ee02f41362ee97ebc25d43d6b9272c3bc7115516185d5c65a857c9371",
+          "max_issue_to_fence_ms": 21.823952,
+          "max_arrival_to_fetch_ms": 21.823976,
+          "max_output_gap_ms": 25.056816,
+          "arrival_to_fetch_over_25_ms": 0,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.980814326667435,
+          "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+            "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.0,
+            "upload_to_fence_ms": 0.622248,
+            "decode_scale_to_hd_handoff_ms": 17.89152,
+            "raster_to_last_av1_pixel_ms": 3.389632,
+            "av1_last_pixel_to_last_byte_ms": 0.54292,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 802689,
+            "hd_stalled_edges": 931892,
+            "hd_ar_stalled_edges": 86527,
+            "hd_peak_pending": 16
+          }
+        },
+        "high-detail": {
+          "receipt_sha256": "e8da1bee7dcb30d1ed449dfb9dd3d06fa3cc44266b1b92afb118287b774e8969",
+          "max_issue_to_fence_ms": 25.024928,
+          "max_arrival_to_fetch_ms": 26.616888,
+          "max_output_gap_ms": 26.61976,
+          "arrival_to_fetch_over_25_ms": 3,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.998871071862865,
+          "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+            "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 1.646728,
+            "upload_to_fence_ms": 1.654272,
+            "decode_scale_to_hd_handoff_ms": 20.492936,
+            "raster_to_last_av1_pixel_ms": 3.389776,
+            "av1_last_pixel_to_last_byte_ms": 1.158024,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            1.616856,
+            0.0,
+            1.599784
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=3 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 802763,
+            "hd_stalled_edges": 931889,
+            "hd_ar_stalled_edges": 92239,
+            "hd_peak_pending": 16
+          }
+        }
+      }
+    },
+    "w16-free-prefetch": {
+      "scope": "16 local lines and 16 native credits, independent slot prefetch",
+      "host_prefetch_ms": [
+        2,
+        16
+      ],
+      "fixtures": {
+        "held-out": {
+          "receipt_sha256": "333a536226d076768434ea1c6ac3660e1b569eb55173fc5a76486ebd1dfbf101",
+          "max_issue_to_fence_ms": 21.823968,
+          "max_arrival_to_fetch_ms": 21.823992,
+          "max_output_gap_ms": 25.056776,
+          "arrival_to_fetch_over_25_ms": 0,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.98082711439564,
+          "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+            "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.0,
+            "upload_to_fence_ms": 0.622248,
+            "decode_scale_to_hd_handoff_ms": 17.89152,
+            "raster_to_last_av1_pixel_ms": 3.389656,
+            "av1_last_pixel_to_last_byte_ms": 0.54292,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 802711,
+            "hd_stalled_edges": 931892,
+            "hd_ar_stalled_edges": 108807,
+            "hd_peak_pending": 16
+          }
+        },
+        "high-detail": {
+          "receipt_sha256": "84e076a6c6d43f0e9d007ed691fb1a05a7a81eed22fb2d6ea1589a94ad107efd",
+          "max_issue_to_fence_ms": 25.024928,
+          "max_arrival_to_fetch_ms": 25.024952,
+          "max_output_gap_ms": 25.104568,
+          "arrival_to_fetch_over_25_ms": 1,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.99713556513937,
+          "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+            "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.0,
+            "upload_to_fence_ms": 1.654272,
+            "decode_scale_to_hd_handoff_ms": 20.492936,
+            "raster_to_last_av1_pixel_ms": 3.389656,
+            "av1_last_pixel_to_last_byte_ms": 1.158024,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.02492,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=5 upload_while_output_leased=0 admission_while_output_leased=4 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 802709,
+            "hd_stalled_edges": 931891,
+            "hd_ar_stalled_edges": 110828,
+            "hd_peak_pending": 16
+          }
+        }
+      }
+    },
+    "w32-credit16": {
+      "scope": "32 local lines and 16 native credits",
+      "host_prefetch_ms": [
+        2,
+        16
+      ],
+      "fixtures": {
+        "held-out": {
+          "receipt_sha256": "ff4a681324bdbf773221716f10c9da54a40314543b979748c9bb421bde051437",
+          "max_issue_to_fence_ms": 21.765568,
+          "max_arrival_to_fetch_ms": 21.765592,
+          "max_output_gap_ms": 25.0568,
+          "arrival_to_fetch_over_25_ms": 0,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.98081688421242,
+          "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+            "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.0,
+            "upload_to_fence_ms": 0.622248,
+            "decode_scale_to_hd_handoff_ms": 17.89152,
+            "raster_to_last_av1_pixel_ms": 3.331232,
+            "av1_last_pixel_to_last_byte_ms": 0.54292,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 732616,
+            "hd_stalled_edges": 931960,
+            "hd_ar_stalled_edges": 73264,
+            "hd_peak_pending": 16
+          }
+        },
+        "high-detail": {
+          "receipt_sha256": "86602e8c660bbab0b15b4f5f570129437110ef988edaaee1cd7c41e92257fe41",
+          "max_issue_to_fence_ms": 24.966536,
+          "max_arrival_to_fetch_ms": 26.519392,
+          "max_output_gap_ms": 26.564176,
+          "arrival_to_fetch_over_25_ms": 2,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.99713556513937,
+          "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+            "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 1.588328,
+            "upload_to_fence_ms": 1.654272,
+            "decode_scale_to_hd_handoff_ms": 20.492936,
+            "raster_to_last_av1_pixel_ms": 3.33328,
+            "av1_last_pixel_to_last_byte_ms": 1.158024,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            1.51936,
+            0.0,
+            1.485824
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=3 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 733383,
+            "hd_stalled_edges": 931959,
+            "hd_ar_stalled_edges": 73916,
+            "hd_peak_pending": 16
+          }
+        }
+      }
+    },
+    "w32-credit16-free-prefetch": {
+      "scope": "32 local lines and 16 native credits, independent slot prefetch",
+      "host_prefetch_ms": [
+        2,
+        16
+      ],
+      "fixtures": {
+        "held-out": {
+          "receipt_sha256": "05ae001d1f4b16388f33d2fe5af083bd17aed5d01cce661aa0ec2473d5d4cb15",
+          "max_issue_to_fence_ms": 21.765568,
+          "max_arrival_to_fetch_ms": 21.765592,
+          "max_output_gap_ms": 25.0568,
+          "arrival_to_fetch_over_25_ms": 0,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.98081688421242,
+          "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+            "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.0,
+            "upload_to_fence_ms": 0.622248,
+            "decode_scale_to_hd_handoff_ms": 17.89152,
+            "raster_to_last_av1_pixel_ms": 3.331232,
+            "av1_last_pixel_to_last_byte_ms": 0.54292,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=3 upload_while_output_leased=2 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 732616,
+            "hd_stalled_edges": 931960,
+            "hd_ar_stalled_edges": 73264,
+            "hd_peak_pending": 16
+          }
+        },
+        "high-detail": {
+          "receipt_sha256": "a74318836d0c5b1a43ec38e2231c463de9dd1a1bead6ff514fbb8d6480c819f7",
+          "max_issue_to_fence_ms": 24.966536,
+          "max_arrival_to_fetch_ms": 24.96656,
+          "max_output_gap_ms": 25.104584,
+          "arrival_to_fetch_over_25_ms": 0,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.99713556513937,
+          "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+            "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.0,
+            "upload_to_fence_ms": 1.654272,
+            "decode_scale_to_hd_handoff_ms": 20.492936,
+            "raster_to_last_av1_pixel_ms": 3.331232,
+            "av1_last_pixel_to_last_byte_ms": 1.158024,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=5 upload_while_output_leased=0 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 732614,
+            "hd_stalled_edges": 931959,
+            "hd_ar_stalled_edges": 73281,
+            "hd_peak_pending": 16
+          }
+        }
+      }
+    },
+    "w32-credit16-arrival-upload": {
+      "scope": "32 local lines and 16 native credits, independent slot upload at each arrival",
+      "host_prefetch_ms": [
+        0,
+        0
+      ],
+      "fixtures": {
+        "held-out": {
+          "receipt_sha256": "cc0b482251f14e7223e457de6212c3b4f667ac58ae6ab3b14dba4439e57fc216",
+          "max_issue_to_fence_ms": 21.765528,
+          "max_arrival_to_fetch_ms": 22.37316,
+          "max_output_gap_ms": 25.06096,
+          "arrival_to_fetch_over_25_ms": 0,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.97965579243484,
+          "capture_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+            "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 0.608648,
+            "upload_to_fence_ms": 0.608648,
+            "decode_scale_to_hd_handoff_ms": 17.89148,
+            "raster_to_last_av1_pixel_ms": 3.331232,
+            "av1_last_pixel_to_last_byte_ms": 0.54292,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=0 upload_while_output_leased=5 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 732611,
+            "hd_stalled_edges": 931960,
+            "hd_ar_stalled_edges": 73301,
+            "hd_peak_pending": 16
+          }
+        },
+        "high-detail": {
+          "receipt_sha256": "b1bd27d81c227e68028cc1b78129e418de8c9e0028260847e829583432b7fa28",
+          "max_issue_to_fence_ms": 24.96632,
+          "max_arrival_to_fetch_ms": 26.589472,
+          "max_output_gap_ms": 25.105096,
+          "arrival_to_fetch_over_25_ms": 6,
+          "arrival_to_fetch_over_50_ms": 0,
+          "fps_between_first_and_last_output": 39.977904052518554,
+          "capture_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+          "stock_reconstruction_sha256": {
+            "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+            "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+          },
+          "max_phase_ms": {
+            "arrival_to_admit_ms": 1.623192,
+            "upload_to_fence_ms": 1.623192,
+            "decode_scale_to_hd_handoff_ms": 20.492728,
+            "raster_to_last_av1_pixel_ms": 3.331232,
+            "av1_last_pixel_to_last_byte_ms": 1.158024,
+            "av1_last_byte_to_output_fence_ms": 0.000176
+          },
+          "next_decode_before_prior_fence_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "in_flight_and_fenced_publications": "HOST_SLOT_PASS pictures=6 upload_while_codec_active=5 upload_while_output_leased=0 admission_while_output_leased=5 stale_releases=6",
+          "stall_edges": {
+            "hd_starved_edges": 732611,
+            "hd_stalled_edges": 931960,
+            "hd_ar_stalled_edges": 73287,
+            "hd_peak_pending": 16
+          }
+        }
+      }
+    }
+  },
+  "scope": "Joined ProRes-to-AV1 1080p RTL with modeled input movement and immediate checked output fetch",
+  "source_comparison_sha256": "e17cecde6d69fad3eaec6ce49930f03f94dc56c55ad23a4e9dcffe71d89365da",
+  "candidate_preparation_sha256": "4ad967092c49c72ac71826d3433258708cf4da07ac1c6210d1bfffd5327e8475",
+  "candidate_base_id": "eb57f8da39599d8577f2d7f105614ae020e5e86794a3a3857acb8d6e9fa57d32"
+}

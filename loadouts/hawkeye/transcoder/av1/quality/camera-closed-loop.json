@@ -1,0 +1,219 @@
+{
+  "scope": "Closed-loop AV1 spatial reconstruction RTL diagnostic on original Blackmagic ProRes LT P1 decoder and 1080p scaler simulation output",
+  "physical_hardware": false,
+  "encoded_bitstream": false,
+  "border_storage": "Verilator testbench, using only previously delivered RTL reconstructed pixels inside each tile",
+  "input_clipping": "Repeat bottom source row for residual transform padding; repeat final visible reconstructed left-border row for DC prediction",
+  "reference_layout": "NV12 deinterleaved to I420 at native scaler output geometry",
+  "source_clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "geometry": [
+    1920,
+    1080
+  ],
+  "tile_geometry": [
+    960,
+    1080
+  ],
+  "tiles": 2,
+  "playback_fps": "30000/1001",
+  "metric_ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "libvmaf_version": "86da14d",
+  "vmaf_model": "vmaf_v0.6.1",
+  "independent_reference": "libaom 3.8.2 C predictors and transform/step functions, separate reference reconstructed borders",
+  "qindex": 100,
+  "luma_keep": 20,
+  "chroma_keep": 10,
+  "longer_replay_first_six_reconstructions_identical": true,
+  "diagnostics": [
+    {
+      "frames": 6,
+      "unique_source_frames": 6,
+      "probe_jobs": 1,
+      "input_scaler_nv12_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+      "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "visible_reconstruction_sha256": "454f5b25f79b9359506e83147be9dc25cc87699b38bf57ba6f8c799013c563b3",
+      "predictor_and_coefficient_count_checks": 36720,
+      "libaom_padded_reconstruction_pixels_matched": 18800640,
+      "checks_by_plane": {
+        "Y": {
+          "predictions": 12240,
+          "cross_tile_left_masks": 204,
+          "extended_bottom_left": 348
+        },
+        "UV": {
+          "predictions": 24480,
+          "cross_tile_left_masks": 408,
+          "extended_bottom_left": 696
+        }
+      },
+      "nonzero_coefficients": {
+        "Y": 715376,
+        "UV": 87171
+      },
+      "nonzero_per_frame": 133757.83333333334,
+      "coefficient_fraction_zero": 0.9573127829690904,
+      "vmaf": {
+        "minimum": 92.503603,
+        "p05": 92.503603,
+        "mean": 93.4244005
+      },
+      "psnr_db": {
+        "Y": 40.74942767785278,
+        "U": 45.14828186343628,
+        "V": 45.8699731453844
+      },
+      "ssim": {
+        "Y": {
+          "minimum": 0.95806,
+          "p05": 0.95806,
+          "mean": 0.9586188333333333
+        },
+        "U": {
+          "minimum": 0.972926,
+          "p05": 0.972926,
+          "mean": 0.9731241666666667
+        },
+        "V": {
+          "minimum": 0.978451,
+          "p05": 0.978451,
+          "mean": 0.9785429999999999
+        },
+        "All": {
+          "minimum": 0.963991,
+          "p05": 0.963991,
+          "mean": 0.964357
+        }
+      },
+      "per_picture_vmaf": [
+        92.503603,
+        93.786038,
+        93.627464,
+        93.656879,
+        93.420021,
+        93.552398
+      ]
+    },
+    {
+      "frames": 60,
+      "unique_source_frames": 60,
+      "probe_jobs": 4,
+      "input_scaler_nv12_sha256": "3bcc1e7bf6c62f99edbdeabf78af06f687afb2c6910e361b66b12651226f4cfd",
+      "reference_i420_sha256": "969646914ae9814e9c6df3c5d08cc855bd9979f7a8c93765b8f91fe615a70725",
+      "visible_reconstruction_sha256": "79c9f123e40d357a5c9cb7015d924f2d0ad3af34cd154d975b9b7355f7329ee2",
+      "predictor_and_coefficient_count_checks": 367200,
+      "libaom_padded_reconstruction_pixels_matched": 188006400,
+      "checks_by_plane": {
+        "Y": {
+          "predictions": 122400,
+          "cross_tile_left_masks": 2040,
+          "extended_bottom_left": 3480
+        },
+        "UV": {
+          "predictions": 244800,
+          "cross_tile_left_masks": 4080,
+          "extended_bottom_left": 6960
+        }
+      },
+      "nonzero_coefficients": {
+        "Y": 7007802,
+        "UV": 881874
+      },
+      "nonzero_per_frame": 131494.6,
+      "coefficient_fraction_zero": 0.9580350668913399,
+      "vmaf": {
+        "minimum": 92.503603,
+        "p05": 93.009956,
+        "mean": 93.55602966666666
+      },
+      "psnr_db": {
+        "Y": 40.895583052204564,
+        "U": 45.186056763833484,
+        "V": 45.88496414189889
+      },
+      "ssim": {
+        "Y": {
+          "minimum": 0.957993,
+          "p05": 0.95806,
+          "mean": 0.95947665
+        },
+        "U": {
+          "minimum": 0.972832,
+          "p05": 0.972926,
+          "mean": 0.9733738
+        },
+        "V": {
+          "minimum": 0.978451,
+          "p05": 0.978508,
+          "mean": 0.9787134833333333
+        },
+        "All": {
+          "minimum": 0.963956,
+          "p05": 0.963996,
+          "mean": 0.964999
+        }
+      },
+      "per_picture_vmaf": [
+        92.503603,
+        93.786038,
+        93.627464,
+        93.656879,
+        93.420021,
+        93.494554,
+        93.609007,
+        93.30067,
+        93.494206,
+        93.605741,
+        93.957641,
+        93.450803,
+        93.387782,
+        93.710437,
+        93.713946,
+        94.08192,
+        94.667544,
+        94.953502,
+        95.093657,
+        95.522751,
+        94.957168,
+        93.053019,
+        93.173767,
+        93.92214,
+        93.837859,
+        93.042945,
+        93.161317,
+        93.526071,
+        94.25635,
+        94.166703,
+        93.918173,
+        93.554381,
+        93.098741,
+        93.21314,
+        93.353991,
+        93.291604,
+        93.339542,
+        93.39548,
+        93.468549,
+        93.288531,
+        93.178561,
+        93.088399,
+        93.086146,
+        93.148093,
+        93.244513,
+        93.889161,
+        93.830342,
+        93.667731,
+        93.321909,
+        93.027595,
+        92.955007,
+        93.332801,
+        93.544042,
+        93.300594,
+        93.251468,
+        93.218113,
+        93.024229,
+        93.108696,
+        93.009956,
+        93.076787
+      ]
+    }
+  ]
+}

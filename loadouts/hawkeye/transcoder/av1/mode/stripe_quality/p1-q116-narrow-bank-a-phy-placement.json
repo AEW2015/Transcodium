@@ -1,0 +1,28 @@
+{
+  "scope": "fit-only P1 Bank A EMIF reset placement overlay",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "control_routed_receipt_sha256": "158502bba69df9e1df684195fe1b58826cdf8d163835585eb7f265e6cb485f3a",
+  "parent_base_id": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+  "donor_base_id": "b665d2247c546cd326ca5896abb8e6f8b5d22c6f84eedae39fbcf4430a4a4832",
+  "emif_asset": {
+    "filename": "ed_bank_a_bank_b_emif.qip",
+    "sha256": "19b1462e2494a0070e902b5b5daa7e22cc424eb5de80c590c71641b6a0f9d28b"
+  },
+  "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+  "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+  "control": {
+    "setup_slack_ns": -0.387,
+    "launch_site": "FF_X31_Y69_N46",
+    "capture_site": "TILECTRL_X78_Y114_N2",
+    "sta_report_sha256": "ab394fa8bb9e21678760840ab8bb843623e8b060a9ecba532a54c0de2b3d98a7"
+  },
+  "donor": {
+    "setup_slack_ns": 0.366,
+    "launch_site": "FF_X31_Y45_N56",
+    "capture_site": "TILECTRL_X78_Y114_N2",
+    "sta_report_sha256": "441144966993851cd1c1b291fac1540b8eedb5a307f1016c8b74c2adcb8c6b6b"
+  },
+  "location_assignment": "set_location_assignment FF_X31_Y45_N56 -to {ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor}",
+  "fit_qsf_sha256": "7224d5ee04a2e3d5de9335808c8bd1b108ea2f0eced5a5d364776d85a58e5c2a"
+}

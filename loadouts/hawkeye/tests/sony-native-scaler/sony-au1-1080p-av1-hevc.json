@@ -1,0 +1,61 @@
+{
+  "scope": "One original Sony picture through separate native decoder, scaler and encoder RTL simulations",
+  "hardware_run": false,
+  "frames": 1,
+  "input": {
+    "access_unit": 1,
+    "width": 3840,
+    "height": 2160,
+    "i420_sha256": "f72591c48093afab676694cf89625df3af2351f5fb05ce1ecf3db753d99f3c58",
+    "decoder_receipt_sha256": "7c1cea2e0ed3dc1aa3400df8f470ed3efea4ade83ba5ce6aea64a17332d5fc4c",
+    "presentation": {
+      "presentation_index": 0,
+      "pts": 0,
+      "dts": 0,
+      "duration": 1001,
+      "time_base": [
+        1,
+        30000
+      ],
+      "receipt_sha256": "30926a74aa23790d73b84857901ccdd16efa8e57cb29ba5ea4e38f346b791999"
+    }
+  },
+  "scaler": {
+    "width": 1920,
+    "height": 1080,
+    "nv12_sha256": "03f295e10edc0b4d92cd75c17b5a51de5eb8798cd7b8e98897696111eda3ef0d",
+    "rtl_sha256": "402d80d0ebbe4b8d2f00baae657832b65c952aefd06ddca9836e1b48efd53587",
+    "visible_samples_matched": 3110400
+  },
+  "av1": {
+    "bytes": 67848,
+    "sha256": "42af75148d9f08b0d048b0b10af5fb92848de8a01429462c20fcffe00f6568e0",
+    "qindex": 118,
+    "luma_frequency_window": 22,
+    "stripe_cycles": 3167315,
+    "i420_sha256": {
+      "libdav1d": "84037dee33646b63464b8eda2fd6b786f3440f15c8cfe28ba9b076dd3d4249fe",
+      "libaom-av1": "84037dee33646b63464b8eda2fd6b786f3440f15c8cfe28ba9b076dd3d4249fe"
+    },
+    "one_picture_vmaf": 90.363243,
+    "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4"
+  },
+  "hevc": {
+    "bytes": 3149860,
+    "sha256": "8c7f4007ca17a9899401b48c9cf63249569921307f8286bd10bd6ef10d8c3abd",
+    "input_words": 783360,
+    "cycles": 836757,
+    "i420_sha256": {
+      "ffmpeg": "3a5f3dcf002c381a6c19b2889b468bae67a3338ad8f69584fc0547785bc61ec9",
+      "libde265": "3a5f3dcf002c381a6c19b2889b468bae67a3338ad8f69584fc0547785bc61ec9"
+    },
+    "lossless_visible_samples_matched": 3110400,
+    "source_sha256": {
+      "hevc_pcm_encoder_pack4.sv": "f457b7fc33db7846d8d63dd7558a89df96caeb3cb336cfe399554932b412652c",
+      "avc_escape_pack4.sv": "1786d118c5accf0dd8c3d889a024a8f6ef7e90c731ed105d09c913902652e151",
+      "header.hex": "f2d6bc86607ebb95aea4b68ba74488ae796ad9cc30f2a5b14148a361a5c6b33a",
+      "prefixes.hex": "26221938b11abb28cc074c5517177b82d31cd4dff2a88c128a86ff8364a1b8ba",
+      "hevc_pcm_pack4_tb.cpp": "abc0c39d94665a810a28b540cf8b60b7b9a42ecb1fe07c4d42c327f52cac08f1"
+    }
+  }
+}

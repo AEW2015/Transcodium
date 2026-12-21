@@ -1,0 +1,744 @@
+{
+  "scope": "original Sony B first row including B-skip, four L1 8x8 partitions and chroma-only residual",
+  "native_au": 1,
+  "physical_hardware": false,
+  "macroblocks": 240,
+  "single_slice_start_per_schedule": true,
+  "checkpoint_seeded": false,
+  "earlier_grid_receipt_sha256": "38350598f6101d2b138d88fd680c8a82f550e6af4387f0c578d5e95106cc2632",
+  "cabac_window_bytes": 1426,
+  "row_inventory_sha256": "500d5a1b6fa68bee0f80d2d9fc545b4fbe161d55e6b89a2299b4c65c9e1d7040",
+  "cabac_window_sha256": "3d059fcb29e2b3f19766e40608896d3535442fef94e4960460b024460756573c",
+  "restored_repeated_mvd_contexts": {
+    "29": 1,
+    "31": 4,
+    "45": 3,
+    "46": 4,
+    "47": 4,
+    "51": 4,
+    "102": 2,
+    "103": 3,
+    "139": 2,
+    "146": 1,
+    "148": 4,
+    "150": 4,
+    "151": 4,
+    "155": 3
+  },
+  "compiled_sources_sha256": {
+    "pb_b_first_row_replay_top.sv": "f358c46c984c5042d21f7ab65ae30a9bb404051205de12d29d2f99286a80d780",
+    "sony_b_first_row_tb.sv": "d06b4c71e683ee0f422d013042bba56b3729df04ed2a1c985f97a388db04020c",
+    "sony_b_first_row_tb.cpp": "22778854b1d12e02610bffd8e0f109461896922b972ff8ff6212292cb7377511",
+    "avc_cabac_b_first_row_tail.sv": "72eb8e1ce05cc56cbc2f18806863ccb491d846fd945db13214cb326a778785d4",
+    "avc_uhd_inter_p_grid_predict.sv": "4d6039cd65ec80b79dbc7fc497a64acb8429aba3b26ee9bb125afa3d81966c99",
+    "avc_cabac_b_l1_grid_motion.sv": "67f78b89034d706ef71303a6186e939a1d9ed23fbdc5a9815c6c0d922ed61eaa",
+    "avc_uhd_b_spatial_direct_l1.sv": "c6d9f2afbf200e625da3f7a465742903d7684db4847c53fdcd97b2d5df52aaa7",
+    "avc_uhd_toprow_inter_state.sv": "a49043fcef16b025aa6effbf007b0f94e939742e08dd540d36f263c465ca6dfc",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_cabac_inter_cbp_qp.sv": "07a4f5d0577704329ca54bfcfaef0973d54a85453ea1002ec9912049af3313de",
+    "avc_uhd_inter_transform8_reconstruct.sv": "13300144451daf4da34978037b3cc138293e6ad10c8f643e44a28c7754e21855",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "source_checkpoints": [
+    {
+      "mb_x": 30,
+      "partition": "16x8",
+      "direct": false,
+      "coded_block_pattern": 0,
+      "transform_8x8": false,
+      "mvd_qpel": [
+        [
+          1,
+          1
+        ],
+        [
+          -3,
+          3
+        ]
+      ],
+      "mv_qpel": [
+        [
+          97,
+          -4
+        ],
+        [
+          93,
+          -2
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          97,
+          -4
+        ],
+        [
+          93,
+          -2
+        ]
+      ],
+      "mvd_context_commits": 12,
+      "terminate": [
+        1743,
+        288,
+        187,
+        0
+      ]
+    },
+    {
+      "mb_x": 32,
+      "partition": "8x8",
+      "direct": false,
+      "coded_block_pattern": 31,
+      "transform_8x8": true,
+      "mvd_qpel": [
+        [
+          -58,
+          -25
+        ],
+        [
+          42,
+          -4
+        ],
+        [
+          -38,
+          -5
+        ],
+        [
+          2,
+          -2
+        ]
+      ],
+      "mv_qpel": [
+        [
+          6,
+          -32
+        ],
+        [
+          48,
+          -36
+        ],
+        [
+          10,
+          -37
+        ],
+        [
+          12,
+          -38
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          48,
+          -36
+        ],
+        [
+          12,
+          -38
+        ]
+      ],
+      "mvd_context_commits": 53,
+      "terminate": [
+        2095,
+        323,
+        226,
+        0
+      ]
+    },
+    {
+      "mb_x": 167,
+      "partition": "16x16",
+      "direct": true,
+      "coded_block_pattern": 0,
+      "transform_8x8": false,
+      "mvd_qpel": [
+        [
+          0,
+          0
+        ]
+      ],
+      "mv_qpel": [
+        [
+          15,
+          -25
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          15,
+          -25
+        ],
+        [
+          15,
+          -25
+        ]
+      ],
+      "mvd_context_commits": 0,
+      "terminate": [
+        8430,
+        286,
+        268,
+        0
+      ],
+      "skipped": true,
+      "skip": [
+        8430,
+        288,
+        268,
+        1,
+        25,
+        38,
+        0
+      ],
+      "qp": 21,
+      "type_subtype_mvd_residual_context_commits": 0
+    },
+    {
+      "mb_x": 168,
+      "partition": "16x16",
+      "direct": true,
+      "coded_block_pattern": 27,
+      "transform_8x8": true,
+      "mvd_qpel": [
+        [
+          0,
+          0
+        ]
+      ],
+      "mv_qpel": [
+        [
+          15,
+          -25
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          15,
+          -25
+        ],
+        [
+          15,
+          -25
+        ]
+      ],
+      "mvd_context_commits": 0,
+      "terminate": [
+        8461,
+        453,
+        59,
+        0
+      ],
+      "skip": [
+        8433,
+        424,
+        285,
+        0,
+        24,
+        15,
+        1
+      ]
+    },
+    {
+      "mb_x": 200,
+      "partition": "16x16",
+      "direct": false,
+      "coded_block_pattern": 16,
+      "transform_8x8": false,
+      "mvd_qpel": [
+        [
+          6,
+          2
+        ]
+      ],
+      "mv_qpel": [
+        [
+          16,
+          -16
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          16,
+          -16
+        ],
+        [
+          16,
+          -16
+        ]
+      ],
+      "mvd_context_commits": 10,
+      "terminate": [
+        9830,
+        508,
+        438,
+        0
+      ]
+    },
+    {
+      "mb_x": 216,
+      "partition": "16x16",
+      "direct": false,
+      "coded_block_pattern": 0,
+      "transform_8x8": false,
+      "mvd_qpel": [
+        [
+          -5,
+          1
+        ]
+      ],
+      "mv_qpel": [
+        [
+          11,
+          -25
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          11,
+          -25
+        ],
+        [
+          11,
+          -25
+        ]
+      ],
+      "mvd_context_commits": 8,
+      "terminate": [
+        10345,
+        462,
+        12,
+        0
+      ]
+    },
+    {
+      "mb_x": 232,
+      "partition": "8x16",
+      "direct": false,
+      "coded_block_pattern": 16,
+      "transform_8x8": false,
+      "mvd_qpel": [
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          0
+        ]
+      ],
+      "mv_qpel": [
+        [
+          48,
+          -2
+        ],
+        [
+          46,
+          -2
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          46,
+          -2
+        ],
+        [
+          46,
+          -2
+        ]
+      ],
+      "mvd_context_commits": 8,
+      "terminate": [
+        10988,
+        298,
+        204,
+        0
+      ]
+    },
+    {
+      "mb_x": 235,
+      "partition": "16x16",
+      "direct": true,
+      "coded_block_pattern": 16,
+      "transform_8x8": false,
+      "mvd_qpel": [
+        [
+          0,
+          0
+        ]
+      ],
+      "mv_qpel": [
+        [
+          46,
+          -2
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          46,
+          -2
+        ],
+        [
+          46,
+          -2
+        ]
+      ],
+      "mvd_context_commits": 0,
+      "terminate": [
+        11077,
+        504,
+        118,
+        0
+      ]
+    },
+    {
+      "mb_x": 239,
+      "partition": "16x16",
+      "direct": false,
+      "coded_block_pattern": 31,
+      "transform_8x8": true,
+      "mvd_qpel": [
+        [
+          8,
+          8
+        ]
+      ],
+      "mv_qpel": [
+        [
+          8,
+          -18
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          8,
+          -18
+        ],
+        [
+          8,
+          -18
+        ]
+      ],
+      "mvd_context_commits": 18,
+      "terminate": [
+        11405,
+        508,
+        495,
+        0
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "macroblocks": 240,
+      "prediction_samples": 92160,
+      "reconstruction_samples": 92160,
+      "reference_fetches": 994048,
+      "clamped_fetches": 349628,
+      "mvd_context_commits": 2400,
+      "tail_context_commits": 8769,
+      "verilator_log_sha256": "2308370d3bac05536a8bdc462fb8e5d95e767859db56ee93a336264a64e8d208",
+      "checkpoints": [
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 6784,
+          "clamped_fetches": 144,
+          "mvd_context_commits": 12,
+          "tail_context_commits": 5,
+          "mb_x": 30,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 4032,
+          "clamped_fetches": 1328,
+          "mvd_context_commits": 53,
+          "tail_context_commits": 87,
+          "mb_x": 32,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 3584,
+          "clamped_fetches": 1424,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 0,
+          "mb_x": 167,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 3584,
+          "clamped_fetches": 1424,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 25,
+          "mb_x": 168,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 384,
+          "clamped_fetches": 96,
+          "mvd_context_commits": 10,
+          "tail_context_commits": 12,
+          "mb_x": 200,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 3584,
+          "clamped_fetches": 1424,
+          "mvd_context_commits": 8,
+          "tail_context_commits": 5,
+          "mb_x": 216,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 5888,
+          "clamped_fetches": 368,
+          "mvd_context_commits": 8,
+          "tail_context_commits": 15,
+          "mb_x": 232,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 608,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 15,
+          "mb_x": 235,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2048,
+          "clamped_fetches": 796,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 102,
+          "mb_x": 239,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "gap_cycles": 3,
+      "macroblocks": 240,
+      "prediction_samples": 92160,
+      "reconstruction_samples": 92160,
+      "reference_fetches": 994048,
+      "clamped_fetches": 349628,
+      "mvd_context_commits": 2400,
+      "tail_context_commits": 8769,
+      "verilator_log_sha256": "9b1606998fdb8d7c1ec2e10ec50fdd37cbb021f7661ccb78f0435c4100d43b46",
+      "checkpoints": [
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 6784,
+          "clamped_fetches": 144,
+          "mvd_context_commits": 12,
+          "tail_context_commits": 5,
+          "mb_x": 30,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 4032,
+          "clamped_fetches": 1328,
+          "mvd_context_commits": 53,
+          "tail_context_commits": 87,
+          "mb_x": 32,
+          "stalls": [
+            3,
+            28,
+            3,
+            16
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 3584,
+          "clamped_fetches": 1424,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 0,
+          "mb_x": 167,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 3584,
+          "clamped_fetches": 1424,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 25,
+          "mb_x": 168,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 384,
+          "clamped_fetches": 96,
+          "mvd_context_commits": 10,
+          "tail_context_commits": 12,
+          "mb_x": 200,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 3584,
+          "clamped_fetches": 1424,
+          "mvd_context_commits": 8,
+          "tail_context_commits": 5,
+          "mb_x": 216,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 5888,
+          "clamped_fetches": 368,
+          "mvd_context_commits": 8,
+          "tail_context_commits": 15,
+          "mb_x": 232,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 608,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 15,
+          "mb_x": 235,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2048,
+          "clamped_fetches": 796,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 102,
+          "mb_x": 239,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+`timescale 1ns/1ps
+module bank_a_return_tb;
+    logic a_memory_clk = 0, a_memory_reset_n = 0;
+    always #2.5 a_memory_clk = !a_memory_clk;
+    logic a_bridge_rvalid = 0;
+    wire a_bridge_rready, a_rvalid, a_idle, a_read_buffer_empty;
+    logic a_rready = 0;
+    wire a_command_empty = 1, a_address_buffer_empty = 1, a_bridge_idle = 1;
+    logic [265:0] stimulus = 0;
+    wire a_bridge_rlast, a_rlast;
+    wire [1:0] a_bridge_rresp, a_rresp;
+    wire [6:0] a_bridge_rid, a_rid;
+    wire [255:0] a_bridge_rdata, a_rdata;
+    assign {a_bridge_rlast, a_bridge_rresp, a_bridge_rid, a_bridge_rdata} = stimulus;
+    wire [265:0] result = {a_rlast, a_rresp, a_rid, a_rdata};
+    // Replace this token with the exact return instances from the design.
+    RETURN_STAGES
+    function automatic logic [265:0] word(input int id);
+        return {1'(id % 7 == 6), 2'(id >> 2), 7'(id), {8{32'h763e8ade ^ (32'h924a571b * id)}}};
+    endfunction
+
+    int sent = 0, received = 0, blocked = 0, cycle = 0, completion_cycle = 0;
+    logic was_stalled = 0;
+    logic [265:0] stalled_result;
+    always @(posedge a_memory_clk) begin
+        if (a_memory_reset_n) begin
+            if (a_bridge_rvalid && a_bridge_rready) sent <= sent + 1;
+            if (a_rvalid && a_rready) begin
+                if (result !== word(received)) $fatal(1, "Bank A result %d mismatched", received);
+                received <= received + 1;
+                completion_cycle <= cycle;
+            end
+            if (was_stalled && (!a_rvalid || result !== stalled_result))
+                $fatal(1, "Bank A output changed during backpressure");
+            if (a_idle && sent != received) $fatal(1, "Bank A declared idle with live data");
+            was_stalled <= a_rvalid && !a_rready;
+            stalled_result <= result;
+            if (a_bridge_rvalid && !a_bridge_rready) blocked <= blocked + 1;
+        end
+        cycle <= cycle + 1;
+    end
+
+    initial begin
+        repeat (3) @(negedge a_memory_clk);
+        a_memory_reset_n = 1;
+        while (received < 128 && cycle < 1000) begin
+            a_bridge_rvalid = sent < 128;
+            stimulus = word(sent);
+            a_rready = (cycle % 17 > 5);
+            @(negedge a_memory_clk);
+        end
+        if (sent != 128 || received != 128 || blocked == 0 || !a_idle) $fatal(1, "Incomplete test");
+        $display("BANK_A_RETURN_PASS sent=%0d received=%0d blocked=%0d completed_cycle=%0d",
+                 sent, received, blocked, completion_cycle);
+        a_bridge_rvalid = 1;
+        stimulus = word(128);
+        a_rready = 0;
+        repeat (4) @(negedge a_memory_clk);
+        if (!a_rvalid || a_idle) $fatal(1, "Return did not buffer the pending word");
+        a_memory_reset_n = 0;
+        a_bridge_rvalid = 0;
+        @(negedge a_memory_clk);
+        if (a_rvalid || !a_idle || a_bridge_rready) $fatal(1, "A reset left a live response");
+        $display("BANK_A_RETURN_RESET_PASS");
+        $finish;
+    end
+endmodule

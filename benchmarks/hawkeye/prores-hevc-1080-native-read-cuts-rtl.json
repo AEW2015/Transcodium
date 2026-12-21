@@ -1,0 +1,241 @@
+{
+  "scope": "Production native board RTL with 125/250/200 MHz clocks and modeled DDR and PCIe endpoints",
+  "persona_id": 4,
+  "base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+  "preparation_sha256": "34584a637efffb6a2d3fbed2c820204cd56d354f8d91fe7e0ca90489ccadce14",
+  "fixture_manifest_sha256": "c6914e2659f690fdef34cb2367cec725c83cb031e2b57cf0933aad5adb413726",
+  "exact_pictures": 12,
+  "fixture": "mixed-held-out-and-high-detail",
+  "maximum_h2c_request_bytes": 256,
+  "maximum_c2h_read_burst_beats": 8,
+  "capture_sha256": "19b82812c0b5799207b0e294fcec469d1da9555fb06d8097179a0b849d503c73",
+  "stock_decoded_i420_sha256": {
+    "ffmpeg": "3d7e0b9cb46ecafaacd40b05994dd74353c5f87834c3734bb0af390476b1ee60",
+    "libde265": "3d7e0b9cb46ecafaacd40b05994dd74353c5f87834c3734bb0af390476b1ee60"
+  },
+  "first_to_last_host_completion_fps": 31.078262931687807,
+  "worst_release_to_host_ns": 47988372,
+  "misses_50ms": 0,
+  "peak_due_at_release": 2,
+  "summary": {
+    "frames": 12,
+    "drained_ns": 391689568,
+    "native_duplex": 1,
+    "codec_and_dma": 1,
+    "writer_credit_peak": 12,
+    "owner_credit_peak": 8,
+    "writer_pairs": 1181208,
+    "writer_responses": 1181208
+  },
+  "observations": [
+    {
+      "sequence": 0,
+      "scheduled_release_ns": 1000608,
+      "upload_started_ns": 1004864,
+      "uploaded_ns": 3687656,
+      "submitted_ns": 3690516,
+      "fenced_ns": 31304068,
+      "host_complete_ns": 37744052
+    },
+    {
+      "sequence": 1,
+      "scheduled_release_ns": 32250608,
+      "upload_started_ns": 32254276,
+      "uploaded_ns": 34940440,
+      "submitted_ns": 34943332,
+      "fenced_ns": 62588292,
+      "host_complete_ns": 69028276
+    },
+    {
+      "sequence": 2,
+      "scheduled_release_ns": 63500608,
+      "upload_started_ns": 63508512,
+      "uploaded_ns": 66194648,
+      "submitted_ns": 66197556,
+      "fenced_ns": 93852228,
+      "host_complete_ns": 100292228
+    },
+    {
+      "sequence": 3,
+      "scheduled_release_ns": 94750608,
+      "upload_started_ns": 94752464,
+      "uploaded_ns": 97438600,
+      "submitted_ns": 97441508,
+      "fenced_ns": 125116180,
+      "host_complete_ns": 131556196
+    },
+    {
+      "sequence": 4,
+      "scheduled_release_ns": 126000608,
+      "upload_started_ns": 126006400,
+      "uploaded_ns": 128692564,
+      "submitted_ns": 128695472,
+      "fenced_ns": 156370004,
+      "host_complete_ns": 162809972
+    },
+    {
+      "sequence": 5,
+      "scheduled_release_ns": 157250608,
+      "upload_started_ns": 157260224,
+      "uploaded_ns": 159946388,
+      "submitted_ns": 159949244,
+      "fenced_ns": 187603492,
+      "host_complete_ns": 194057104
+    },
+    {
+      "sequence": 6,
+      "scheduled_release_ns": 188500608,
+      "upload_started_ns": 188503724,
+      "uploaded_ns": 195621960,
+      "submitted_ns": 195624820,
+      "fenced_ns": 228380308,
+      "host_complete_ns": 234811108
+    },
+    {
+      "sequence": 7,
+      "scheduled_release_ns": 219750608,
+      "upload_started_ns": 219757536,
+      "uploaded_ns": 228345428,
+      "submitted_ns": 228348292,
+      "fenced_ns": 261206372,
+      "host_complete_ns": 267637172
+    },
+    {
+      "sequence": 8,
+      "scheduled_release_ns": 251000608,
+      "upload_started_ns": 251001072,
+      "uploaded_ns": 259589028,
+      "submitted_ns": 259591892,
+      "fenced_ns": 292439556,
+      "host_complete_ns": 298870356
+    },
+    {
+      "sequence": 9,
+      "scheduled_release_ns": 282250608,
+      "upload_started_ns": 282254816,
+      "uploaded_ns": 290842504,
+      "submitted_ns": 290845364,
+      "fenced_ns": 323713252,
+      "host_complete_ns": 330144052
+    },
+    {
+      "sequence": 10,
+      "scheduled_release_ns": 313500608,
+      "upload_started_ns": 313508288,
+      "uploaded_ns": 322095912,
+      "submitted_ns": 322098772,
+      "fenced_ns": 355058180,
+      "host_complete_ns": 361488980
+    },
+    {
+      "sequence": 11,
+      "scheduled_release_ns": 344750608,
+      "upload_started_ns": 344751552,
+      "uploaded_ns": 353339400,
+      "submitted_ns": 353342260,
+      "fenced_ns": 385288388,
+      "host_complete_ns": 391689188
+    }
+  ],
+  "modeled_read_delay_ns": 300,
+  "model_sha256": {
+    "board_tb.sv": "be6cff6afd2c1dbded680e1ab88eca7f392efc9fc9869538de91eed722cafdf6",
+    "bank_a_model.sv": "e46e8cfd02b1367d8746a49213965732336446bb7b4a23c20296dbf54602500f",
+    "fixed_avc_fixture.svh": "7b4a87b673d701500b67a2d360a181c51b2ef7879065308ba06ab7b5300ba1d3",
+    "ip_model.sv": "49860dc3b3665b8df3b386932856bb71aa65c7d692e03b84a6b0fc61b38285c6"
+  },
+  "trace_sha256": "b60ca730cee6ead52619ee7644f92aa0de65be502de1493ebd3cd68f1e3902dd",
+  "groups": {
+    "held_out": {
+      "worst_release_to_host_ns": 36809364,
+      "first_to_last_fps": 31.987092159137166
+    },
+    "high_detail": {
+      "worst_release_to_host_ns": 47988372,
+      "first_to_last_fps": 31.871884204600157
+    }
+  },
+  "native_transport": {
+    "h2c_full": 83626,
+    "h2c_split": 83626,
+    "c2h_reads": 147660,
+    "c2h_eight": 147648,
+    "c2h_beats": 1181208
+  },
+  "parent_receipt_sha256": "9bed805ff3cd4d71675cf4719c2a1ac3fb2cc9b2df92d9cf057ab606990803af",
+  "completion_delta_ns": [
+    80576,
+    69840,
+    79440,
+    78896,
+    68160,
+    47924,
+    219552,
+    158496,
+    56640,
+    167936,
+    248992,
+    227696
+  ],
+  "build_command_sha256": "f41d4f9eb66e5507dd5b97b76c425aa911bcacd3d682ae1839650f6badd60111",
+  "binary_sha256": "3e72c3278d26c8d56e5f6c682a6ee7b7d206b7fcb9958e773569640b64859121",
+  "raw_model_receipt_sha256": "01a1e6edaa4389ebb4712ed7bf63be1c5a1fc07c414fb4f91486a5e61165565e",
+  "fault_receipt_sha256": "d3b92b98c6ef0dcf228a51f64f8c478042dc505cd8da719834822eb8109f36a2",
+  "fault_comparison_sha256": "a16988b7c9ef5ddb108fb76dc399b3bc47cd7d5f16e8fe60fe169700ea47098b",
+  "matched_fault": {
+    "scope": "Matched native P4 high-detail one-frame failure and same-parity exact retry",
+    "control_receipt_sha256": "49c5701050b27a0b41c6f1be85eb0d6265edd66a69cfaa6e255b798774e89904",
+    "candidate_receipt_sha256": "d3b92b98c6ef0dcf228a51f64f8c478042dc505cd8da719834822eb8109f36a2",
+    "control_base_id": "8652768a2edcd6a37870c9fdb029d4d5e25703f3d4ec3af7b6ca30d4bc6e2767",
+    "candidate_base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+    "ref_frame": 6,
+    "input_sha256": "a69971a63a4c0aef97fee985469b3161d67ea21eb048eaf81bab645ec7fd15c5",
+    "retry_hevc_sha256": "cdc8217fe87c588e99f4bd7fbd87e652fd46badb6726f45a40d6ed45bab72af6",
+    "retry_i420_sha256": "f2f4c8767b23848c1b48388aae70e221abc5fc91b93c0d7fbeb1697883f06d3f",
+    "native_transport": {
+      "h2c_full": 20276,
+      "h2c_split": 20276,
+      "c2h_reads": 12305,
+      "c2h_eight": 12304,
+      "c2h_beats": 98434
+    },
+    "control_rejected": {
+      "status": 162,
+      "bytes": 0,
+      "writer_pairs": 42,
+      "writer_bad_debt": 9,
+      "ns": 38336176
+    },
+    "candidate_rejected": {
+      "status": 162,
+      "bytes": 0,
+      "writer_pairs": 42,
+      "writer_bad_debt": 9,
+      "ns": 38537616
+    },
+    "control_drained": {
+      "rejected_pairs": 42,
+      "writer_pairs": 98476,
+      "writer_responses": 98476,
+      "owner_pairs": 98476,
+      "owner_responses": 98476,
+      "writer_credit_peak": 10,
+      "owner_credit_peak": 6,
+      "writer_bad_debt": 9,
+      "payload_posts": 98434,
+      "drained_ns": 83504820
+    },
+    "candidate_drained": {
+      "rejected_pairs": 42,
+      "writer_pairs": 98476,
+      "writer_responses": 98476,
+      "owner_pairs": 98476,
+      "owner_responses": 98476,
+      "writer_credit_peak": 10,
+      "owner_credit_peak": 6,
+      "writer_bad_debt": 9,
+      "payload_posts": 98434,
+      "drained_ns": 83917588
+    }
+  }
+}

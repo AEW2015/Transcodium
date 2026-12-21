@@ -1,0 +1,628 @@
+{
+  "scope": "Original Blackmagic ProRes LT picture quality diagnostics with matched FPGA scaler references",
+  "full_encoder_qualification": false,
+  "physical_hardware": false,
+  "source_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+  "playback_fps": "30000/1001",
+  "geometry": [
+    1920,
+    1080
+  ],
+  "pictures": 6,
+  "vmaf_model": "vmaf_v0.6.1",
+  "quality_ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "hawkeye_64x64_dc_rtl": {
+    "vmaf": {
+      "minimum": 0.0,
+      "p05": 0.0,
+      "mean": 0.0
+    },
+    "luma_psnr_db": 23.416652594669316,
+    "ssim": 0.8145765,
+    "elementary_bytes": 15139,
+    "elementary_bits_per_second": 604955.044955045,
+    "maximum_elementary_packet_bytes": null,
+    "decoded_sha256": "c2687b545495b15ba8d0fbbdf4a0f3b3a8395ae3c198dd1dcd98de317bea2ca7",
+    "identical_independent_decodes": true,
+    "capture_sha256": "e11b1e32b2e572716aa447851a1cb17c599d8ce277cb949fd1093a8de3d083f6"
+  },
+  "scu200_32x32_dc_rtl": {
+    "vmaf": {
+      "minimum": 0.0,
+      "p05": 0.0,
+      "mean": 0.0
+    },
+    "luma_psnr_db": 25.97165355996687,
+    "ssim": 0.8174618333333333,
+    "elementary_bytes": 42803,
+    "elementary_bits_per_second": 1710409.5904095904,
+    "maximum_elementary_packet_bytes": null,
+    "decoded_sha256": "325cdb27626c5b8423585fd0ec7aea693cffce204b20cf3f9becc396e1ff3316",
+    "identical_independent_decodes": true,
+    "capture_sha256": "4f79c3d00b1a46fbf52de924d3327da481c5260b92d88d752cb9157bc52ee940",
+    "writer_frame_cycles": [
+      1967774,
+      1966023,
+      1968245,
+      1967960,
+      1968507,
+      1968944
+    ]
+  },
+  "hybrid_lossless_simulation": {
+    "vmaf": {
+      "minimum": 97.427255,
+      "p05": 97.427255,
+      "mean": 98.50031833333334
+    },
+    "luma_psnr_db": "inf",
+    "ssim": 1.0,
+    "elementary_bytes": 6082490,
+    "elementary_bits_per_second": 243056543.45654345,
+    "maximum_elementary_packet_bytes": 1059689,
+    "decoded_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+    "identical_independent_decodes": true,
+    "capture_sha256": "bfa8542347b5c6ed82f58d249dfe09b305ddac3fed9d41f60fe741ae326dcada",
+    "two_gops_of_pictures": 3,
+    "modeled_tile_storage_bytes": 2097152,
+    "rtl_blocks": [
+      "forward/inverse 4\u00d74 WHT",
+      "tile arithmetic range writer"
+    ],
+    "software_blocks": [
+      "prediction",
+      "mode decisions",
+      "quantization",
+      "reference buffering",
+      "CDF and tile syntax",
+      "frame/OBU headers"
+    ],
+    "reference_encoder_tool_sha256": "8461ea22777e5749392eb54d961f6c4dd7b8dddb9dc147d419c7928ecec8abe6",
+    "host_wht_bridge_tool_sha256": "8c0590a404855df5265bf97599b4be5912ee11118e6396e4e8f35310ef23d026",
+    "range_writer_rtl_sha256": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61",
+    "frame_tile_stats": [
+      {
+        "picture_index": 0,
+        "arithmetic_symbols": 6772329,
+        "tile_bytes": 1057431,
+        "range_writer_cycles_with_stalls_and_drain": 33337972
+      },
+      {
+        "picture_index": 1,
+        "arithmetic_symbols": 6288052,
+        "tile_bytes": 984859,
+        "range_writer_cycles_with_stalls_and_drain": 30739526
+      },
+      {
+        "picture_index": 2,
+        "arithmetic_symbols": 6249227,
+        "tile_bytes": 981380,
+        "range_writer_cycles_with_stalls_and_drain": 30594242
+      },
+      {
+        "picture_index": 3,
+        "arithmetic_symbols": 6784296,
+        "tile_bytes": 1059665,
+        "range_writer_cycles_with_stalls_and_drain": 33400882
+      },
+      {
+        "picture_index": 4,
+        "arithmetic_symbols": 6288565,
+        "tile_bytes": 991634,
+        "range_writer_cycles_with_stalls_and_drain": 30805333
+      },
+      {
+        "picture_index": 5,
+        "arithmetic_symbols": 6361083,
+        "tile_bytes": 1007405,
+        "range_writer_cycles_with_stalls_and_drain": 31192919
+      }
+    ]
+  },
+  "software_libaom_diagnostic": {
+    "encoder_tool_sha256": "ae3219bf5cfccab6203b025516e34ea62c5c43a1f9f3caecf253d97fa774b803",
+    "cpu_used": 6,
+    "lookahead": 0,
+    "passes": 1,
+    "operating_points": [
+      {
+        "gop": 1,
+        "crf": 28,
+        "vmaf": {
+          "minimum": 89.836273,
+          "p05": 89.836273,
+          "mean": 90.8715075
+        },
+        "luma_psnr_db": 40.96789008097663,
+        "ssim": 0.96343,
+        "elementary_bytes": 283983,
+        "elementary_bits_per_second": 11347972.027972028,
+        "maximum_elementary_packet_bytes": 47692,
+        "decoded_sha256": "163b76f5e618fd9cfec4d1c227e5022700ece43478c57ccfab4f647d5b3f44bd",
+        "identical_independent_decodes": true,
+        "capture_sha256": "7d1bed83dd334be4d7d0daf56a9baada21eecc6d5c8dad73c0bb177b0973a99e"
+      },
+      {
+        "gop": 1,
+        "crf": 32,
+        "vmaf": {
+          "minimum": 86.78673,
+          "p05": 86.78673,
+          "mean": 87.728258
+        },
+        "luma_psnr_db": 39.901273733888786,
+        "ssim": 0.9558851666666667,
+        "elementary_bytes": 208309,
+        "elementary_bits_per_second": 8324035.964035964,
+        "maximum_elementary_packet_bytes": 34857,
+        "decoded_sha256": "c477be4282eac7e12d936fef0a17641f3af68049eb64a3bdd98a56a96aa60b52",
+        "identical_independent_decodes": true,
+        "capture_sha256": "5dba1243cc5b92d090d3c2a9c3477e9758c99ad3dc7c4ee60b0cead5cf348ad2"
+      },
+      {
+        "gop": 1,
+        "crf": 34,
+        "vmaf": {
+          "minimum": 84.857174,
+          "p05": 84.857174,
+          "mean": 85.92808316666667
+        },
+        "luma_psnr_db": 39.38964335367676,
+        "ssim": 0.9518408333333334,
+        "elementary_bytes": 179794,
+        "elementary_bits_per_second": 7184575.424575425,
+        "maximum_elementary_packet_bytes": 30118,
+        "decoded_sha256": "9eb5bf5fbed11a6a7139f9826e2b5cc4f811db02642cf56f6b8b01b52559b59e",
+        "identical_independent_decodes": true,
+        "capture_sha256": "94dad2372da8700450ed7590c6d7c2db1c715a7589db6967847e5d64be101a7e"
+      },
+      {
+        "gop": 1,
+        "crf": 36,
+        "vmaf": {
+          "minimum": 82.902417,
+          "p05": 82.902417,
+          "mean": 83.84981466666667
+        },
+        "luma_psnr_db": 38.849666245728486,
+        "ssim": 0.9471838333333333,
+        "elementary_bytes": 151779,
+        "elementary_bits_per_second": 6065094.905094905,
+        "maximum_elementary_packet_bytes": 25437,
+        "decoded_sha256": "e658311e164eb6e325384265a4f7cc1cfc95489b2b6e4cd2a78fbb1c4719e395",
+        "identical_independent_decodes": true,
+        "capture_sha256": "6460c945ea5e6cf9c5e7b24a33562f70ff3dacf04ac4d04bbf0940a28ef0cd4a"
+      },
+      {
+        "gop": 1,
+        "crf": 40,
+        "vmaf": {
+          "minimum": 77.839993,
+          "p05": 77.839993,
+          "mean": 78.5598135
+        },
+        "luma_psnr_db": 37.78650286604255,
+        "ssim": 0.936808,
+        "elementary_bytes": 108935,
+        "elementary_bits_per_second": 4353046.953046953,
+        "maximum_elementary_packet_bytes": 18259,
+        "decoded_sha256": "a2c4a180d53bfd81c5f97877f4c4d021868c4d03713886b6488bc74e5e60cc4b",
+        "identical_independent_decodes": true,
+        "capture_sha256": "ca03ef5444965274dd0bc84b8c06216211caa23333d85d8bb8f53061cc19774a"
+      },
+      {
+        "gop": 1,
+        "crf": 48,
+        "vmaf": {
+          "minimum": 64.634577,
+          "p05": 64.634577,
+          "mean": 65.24824
+        },
+        "luma_psnr_db": 35.76990794131731,
+        "ssim": 0.9125921666666666,
+        "elementary_bytes": 55643,
+        "elementary_bits_per_second": 2223496.5034965035,
+        "maximum_elementary_packet_bytes": 9296,
+        "decoded_sha256": "a59ae7924351ad1a1a531654f5bcf55b84af1733c48465f4cd5c88dd34478337",
+        "identical_independent_decodes": true,
+        "capture_sha256": "73975c589b24dc5708ece837a2866ced931f78008736204e1b4321f4f457336f"
+      },
+      {
+        "gop": 1,
+        "crf": 56,
+        "vmaf": {
+          "minimum": 48.606957,
+          "p05": 48.606957,
+          "mean": 49.40139066666667
+        },
+        "luma_psnr_db": 33.88660269960534,
+        "ssim": 0.8879213333333333,
+        "elementary_bytes": 28233,
+        "elementary_bits_per_second": 1128191.8081918082,
+        "maximum_elementary_packet_bytes": 4735,
+        "decoded_sha256": "9b2716678c8eff148065270bce4d5a7d131ed79554538030b3640b386e10bc4e",
+        "identical_independent_decodes": true,
+        "capture_sha256": "1e03a9476a75b2b2f13f3b799e67ab0bf29bd6d49655a900b9bcf11e66893e58"
+      },
+      {
+        "gop": 3,
+        "crf": 20,
+        "vmaf": {
+          "minimum": 96.53027,
+          "p05": 96.53027,
+          "mean": 96.93875433333334
+        },
+        "luma_psnr_db": 46.40408663283205,
+        "ssim": 0.9847613333333334,
+        "elementary_bytes": 847363,
+        "elementary_bits_per_second": 33860659.34065934,
+        "maximum_elementary_packet_bytes": null,
+        "decoded_sha256": "81d4c33da165252d5aaf1afba6a59d27737943397cde75a219ed1dc2a25afa21",
+        "identical_independent_decodes": true,
+        "capture_sha256": "43101f06ea9fe5313aab1f40eab094fe464eb08f0d1626284cd72f74d976ba73"
+      },
+      {
+        "gop": 3,
+        "crf": 28,
+        "vmaf": {
+          "minimum": 95.845666,
+          "p05": 95.845666,
+          "mean": 96.25617566666666
+        },
+        "luma_psnr_db": 45.08431119716407,
+        "ssim": 0.9811046666666666,
+        "elementary_bytes": 410966,
+        "elementary_bits_per_second": 16422217.782217782,
+        "maximum_elementary_packet_bytes": null,
+        "decoded_sha256": "bb28b1b1a27f966b376de4953facde1cbf8c404c9175028ad2846617afeca721",
+        "identical_independent_decodes": true,
+        "capture_sha256": "241748d55dbc495ff3b1ab527ed1ce668737da8312e4003d3298ab1bcb49bda4"
+      },
+      {
+        "gop": 3,
+        "crf": 36,
+        "vmaf": {
+          "minimum": 94.654335,
+          "p05": 94.654335,
+          "mean": 95.55345116666666
+        },
+        "luma_psnr_db": 44.130343894953576,
+        "ssim": 0.9783083333333333,
+        "elementary_bytes": 283760,
+        "elementary_bits_per_second": 11339060.93906094,
+        "maximum_elementary_packet_bytes": null,
+        "decoded_sha256": "d7ff9beef66fbf5b45b746d0ee2a741407423c61de009e5126b43781f5ad8de2",
+        "identical_independent_decodes": true,
+        "capture_sha256": "6d28d0333bbf3ec5f9d5658d9f4689440f868b4b6436c2e863f3bc10f1f02c26"
+      }
+    ],
+    "all_key_60_picture_comparison": {
+      "crf": 28,
+      "pictures": 60,
+      "duration_seconds": "1001/500",
+      "reference_i420_sha256": "969646914ae9814e9c6df3c5d08cc855bd9979f7a8c93765b8f91fe615a70725",
+      "vmaf": {
+        "minimum": 89.836273,
+        "p05": 90.522057,
+        "mean": 91.01517071666666
+      },
+      "luma_psnr_db": 41.08170240858235,
+      "elementary_bytes": 2772131,
+      "elementary_bits_per_second": 11077446.553446554,
+      "maximum_elementary_packet_bytes": 47692,
+      "decoded_sha256": "7a202e6d71c0259988d9fb3dca0c98f2268bd705345d9a9daec805fbcd0296a8",
+      "identical_independent_decodes": true,
+      "capture_sha256": "5409788de36c01947735906a47c422f425a006043c074a74255117c929e712d9"
+    },
+    "fixed_partition_two_tile_comparison": {
+      "libaom_version": "3.8.2",
+      "encoder_tool_sha256": "8461ea22777e5749392eb54d961f6c4dd7b8dddb9dc147d419c7928ecec8abe6",
+      "gop": 1,
+      "superblock_size": 64,
+      "fixed_partition_size": 32,
+      "tile_columns": 2,
+      "transform_size_search": false,
+      "intra_dct_only": true,
+      "palette": false,
+      "intra_block_copy": false,
+      "operating_points": [
+        {
+          "cq": 20,
+          "pictures": 6,
+          "duration_seconds": "1001/5000",
+          "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+          "vmaf": {
+            "minimum": 93.474397,
+            "p05": 93.474397,
+            "mean": 94.50971766666666
+          },
+          "luma_psnr_db": 42.79636103909731,
+          "elementary_bytes": 529166,
+          "elementary_bits_per_second": 21145494.505494505,
+          "maximum_elementary_packet_bytes": 89644,
+          "decoded_sha256": "e1b01969ef186f606aa587e36dc683c7732584c721292b6d6904075ec6fa4779",
+          "identical_independent_decodes": true,
+          "capture_sha256": "fc96f08eb468c59d87e05ddb2799d49c345b15af5fb5f3ea9a7adab9c6eca631"
+        },
+        {
+          "cq": 24,
+          "pictures": 6,
+          "duration_seconds": "1001/5000",
+          "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+          "vmaf": {
+            "minimum": 92.423046,
+            "p05": 92.423046,
+            "mean": 93.385736
+          },
+          "luma_psnr_db": 41.94288221472085,
+          "elementary_bytes": 430852,
+          "elementary_bits_per_second": 17216863.13686314,
+          "maximum_elementary_packet_bytes": 72644,
+          "decoded_sha256": "0084fea427674d51086f8347f8efcecbfea559315cfcfb3644e6780bfcd3234e",
+          "identical_independent_decodes": true,
+          "capture_sha256": "d6b9708656f4c054d1ff2200ff697ef74c138425b13f21251002ac536b6aa770"
+        },
+        {
+          "cq": 28,
+          "pictures": 6,
+          "duration_seconds": "1001/5000",
+          "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+          "vmaf": {
+            "minimum": 90.102594,
+            "p05": 90.102594,
+            "mean": 90.995355
+          },
+          "luma_psnr_db": 40.73955881398558,
+          "elementary_bytes": 315669,
+          "elementary_bits_per_second": 12614145.854145855,
+          "maximum_elementary_packet_bytes": 53169,
+          "decoded_sha256": "4d7b656602298a40a5f664768dcf483413abf9d1b8e0250d69e3a4aa0d994803",
+          "identical_independent_decodes": true,
+          "capture_sha256": "fa8abb3d4dc399d1003b0115fb110e568f4c4dddb57233c335b5bf67f08353b2"
+        },
+        {
+          "cq": 32,
+          "pictures": 6,
+          "duration_seconds": "1001/5000",
+          "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+          "vmaf": {
+            "minimum": 87.273661,
+            "p05": 87.273661,
+            "mean": 88.19446766666667
+          },
+          "luma_psnr_db": 39.63782877610034,
+          "elementary_bytes": 232308,
+          "elementary_bits_per_second": 9283036.963036964,
+          "maximum_elementary_packet_bytes": 38996,
+          "decoded_sha256": "217c7feaadbe77da69990c712a66ebc9262e15ee8540d807b1979a9758abacc9",
+          "identical_independent_decodes": true,
+          "capture_sha256": "2cd37eb022f075cecd22b46dddc822cf7f3ad36bd04d3c1c8ea5a0acb82e29fd"
+        }
+      ]
+    }
+  },
+  "quality_gate": {
+    "minimum_mean_vmaf": 90,
+    "minimum_p05_vmaf": 85,
+    "minimum_held_out_seconds": 10
+  },
+  "short_clip_gate_check": {
+    "capture_sha256": "fa8abb3d4dc399d1003b0115fb110e568f4c4dddb57233c335b5bf67f08353b2",
+    "duration_seconds": "1001/5000",
+    "identical_independent_decodes": true,
+    "minimum_duration": false,
+    "mean_vmaf": true,
+    "p05_vmaf": true,
+    "elementary_bitrate": true,
+    "packet_size": true,
+    "gop": true
+  },
+  "rtl_transform_quantization_reconstruction": {
+    "pictures": 6,
+    "qindex": 100,
+    "luma_square_frequencies": 20,
+    "chroma_square_frequencies": 10,
+    "predictor_sample": 128,
+    "visible_reconstructed_i420_sha256": "8d2f4d0517e399108f3f785468a72e27a45b1b71ae3ca63964e8349a21aa9843",
+    "padded_pixels_compared_to_libaom": 18800640,
+    "vmaf": {
+      "minimum": 92.438562,
+      "p05": 92.438562,
+      "mean": 93.41465633333334
+    },
+    "psnr_db_yuv": {
+      "Y": 40.74942767785278,
+      "U": 45.10993857143529,
+      "V": 45.844977946828436
+    },
+    "ssim": 0.9643593333333333,
+    "encoded_stream_generated": false
+  },
+  "trace_driven_lossy_hawkeye_range_writer": {
+    "cq_level": 28,
+    "gop_frames": 1,
+    "tiles_per_picture": 2,
+    "tile_storage_capacity_bytes": 32768,
+    "rtl_blocks": [
+      "tile arithmetic range writer"
+    ],
+    "software_blocks": [
+      "prediction and modes",
+      "transforms and quantization",
+      "entropy symbols and CDFs",
+      "frame and OBU headers"
+    ],
+    "diagnostic_limits": {
+      "elementary_bits_per_second": 16000000,
+      "packet_bytes": 65536,
+      "gop_frames": 1
+    },
+    "runs": [
+      {
+        "pictures": 6,
+        "duration_seconds": "1001/5000",
+        "vmaf": {
+          "minimum": 90.07979,
+          "p05": 90.07979,
+          "mean": 91.04729666666667
+        },
+        "psnr_db_yuv": {
+          "Y": 40.736215139901695,
+          "U": 45.188258696185734,
+          "V": 46.249969272379786
+        },
+        "ssim": 0.9626723333333334,
+        "elementary_bits_per_second": 12584855.144855145,
+        "max_packet_bytes": 53019,
+        "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+        "output_i420_sha256": "bd7a3283c9e55c2e19d21de89fec1d03791e64eb27c121a3e63f246e32826815",
+        "capture_sha256": "7496ea7111473451d361277b88e5b9728f48a3d21a03eae78c93f382a4d082b9",
+        "checks": {
+          "identical_independent_decodes": true,
+          "minimum_duration": false,
+          "mean_vmaf": true,
+          "p05_vmaf": true,
+          "elementary_bitrate": true,
+          "packet_size": true,
+          "gop": true
+        },
+        "matched_software_bitstream": true,
+        "tiles": 12,
+        "total_arithmetic_symbols": 3013255,
+        "maximum_tile_bytes": 27852,
+        "maximum_serial_writer_cycles_per_picture": 2486554,
+        "maximum_single_tile_writer_cycles": 1365009,
+        "per_picture_vmaf": [
+          90.07979,
+          91.184388,
+          91.403266,
+          91.304333,
+          91.225379,
+          91.086624
+        ]
+      },
+      {
+        "pictures": 60,
+        "duration_seconds": "1001/500",
+        "vmaf": {
+          "minimum": 90.07979,
+          "p05": 90.705549,
+          "mean": 91.18937151666667
+        },
+        "psnr_db_yuv": {
+          "Y": 40.84708627621371,
+          "U": 45.23405324361257,
+          "V": 46.262283296925105
+        },
+        "ssim": 0.96321365,
+        "elementary_bits_per_second": 12313762.237762237,
+        "max_packet_bytes": 53019,
+        "reference_i420_sha256": "969646914ae9814e9c6df3c5d08cc855bd9979f7a8c93765b8f91fe615a70725",
+        "output_i420_sha256": "996e9b921531da634312cf334841b17e04d02b690f8d2180685fc2929a1bfcf8",
+        "capture_sha256": "b6dbcf5388f32f0473a3be1c877a46e6a944b5fe16ff13a1b2f94924fbb08077",
+        "checks": {
+          "identical_independent_decodes": true,
+          "minimum_duration": false,
+          "mean_vmaf": true,
+          "p05_vmaf": true,
+          "elementary_bitrate": true,
+          "packet_size": true,
+          "gop": true
+        },
+        "matched_software_bitstream": true,
+        "tiles": 120,
+        "total_arithmetic_symbols": 29197087,
+        "maximum_tile_bytes": 27852,
+        "maximum_serial_writer_cycles_per_picture": 2486554,
+        "maximum_single_tile_writer_cycles": 1365009,
+        "per_picture_vmaf": [
+          90.07979,
+          91.184388,
+          91.403266,
+          91.304333,
+          91.225379,
+          91.029617,
+          91.102966,
+          91.261549,
+          91.234303,
+          90.957434,
+          91.467131,
+          90.896507,
+          90.901801,
+          91.379062,
+          91.157732,
+          91.585266,
+          92.061814,
+          92.263819,
+          92.75448,
+          92.781894,
+          92.418166,
+          90.705549,
+          90.562482,
+          91.408511,
+          91.258756,
+          90.74651,
+          90.752907,
+          91.105661,
+          91.693946,
+          91.770823,
+          91.295165,
+          90.96066,
+          90.785344,
+          90.928267,
+          90.791816,
+          90.994615,
+          91.202702,
+          91.197334,
+          91.298246,
+          90.965979,
+          90.776788,
+          90.803135,
+          90.824517,
+          90.830629,
+          90.785474,
+          91.292396,
+          91.493198,
+          91.64522,
+          90.970349,
+          90.897616,
+          90.823541,
+          90.985352,
+          91.444773,
+          91.187755,
+          91.145572,
+          90.826381,
+          90.983854,
+          90.868109,
+          90.91514,
+          90.986522
+        ]
+      }
+    ],
+    "writer_rtl_sha256": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61",
+    "reference_encoder_sha256": "8461ea22777e5749392eb54d961f6c4dd7b8dddb9dc147d419c7928ecec8abe6",
+    "fresh_trace_encoder_check": {
+      "reference_encoder_sha256": "3aa04b509f3140ffe92ae98d7d0cbee390f64cfcb6c711205ceed7d11767bef0",
+      "six_picture_capture_and_cycles_identical": true
+    }
+  },
+  "rtl_closed_loop_reconstruction": {
+    "frames": 60,
+    "unique_source_frames": 60,
+    "visible_reconstruction_sha256": "79c9f123e40d357a5c9cb7015d924f2d0ad3af34cd154d975b9b7355f7329ee2",
+    "libaom_padded_reconstruction_pixels_matched": 188006400,
+    "nonzero_per_frame": 131494.6,
+    "vmaf": {
+      "minimum": 92.503603,
+      "p05": 93.009956,
+      "mean": 93.55602966666666
+    },
+    "psnr_db": {
+      "Y": 40.895583052204564,
+      "U": 45.186056763833484,
+      "V": 45.88496414189889
+    },
+    "encoded_stream_generated": false
+  }
+}

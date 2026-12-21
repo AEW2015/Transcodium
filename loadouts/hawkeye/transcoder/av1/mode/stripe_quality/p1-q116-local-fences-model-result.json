@@ -1,0 +1,48 @@
+{
+  "scope": "Level 4.1 High q116 replay with local scaler and receive timing cuts",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "base_id": "e0494d26ad3ecaa6b4178439f083b6f4e28f60469b742ceab256f0ea8179e218",
+  "parent_base_id": "a43436fe93f7a2495dd28f3c653ceb51fb749eb6b28c62fd24ec472b8e86da93",
+  "preparation_sha256": {
+    "fit-project": "56f95d2a82068618286ba32af00e788dd07808cc85e5a102d4f30555d628e614",
+    "model-project": "37f17c36638e791ba8f267a2bee778d324f361b5a586496b965ba58d446cb732"
+  },
+  "local_fence_receipts_sha256": {
+    "p1-q116-fence-row-slots-model-result.json": "77b1bb90a81caf30441acac61d0fe7dbf1d12f12f6c5bd744eda8eee115c6bb8",
+    "p1-q116-h2c-reject-directed.json": "0a2a124cb74353e9b4ec03168a9b42186aeb4b91085aa2e36efae3e444ad9872",
+    "read-window-storage-directed.json": "408cd8631a9c1d2e83eb6b014634b15a0f32e1230d092ea9e546761d0ef79ee2",
+    "p1-q116-level41-high-routed-result.json": "3b33ba7287fde98b5b92bc2f37374c920591501bd3f2aefb5e281d6219fe16f3"
+  },
+  "hip_status_optimized_targets": [
+    "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|currentspeed_r[0]",
+    "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|ltssmstate_r[0]",
+    "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|ltssmstate_r[1]",
+    "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|ltssmstate_r[2]",
+    "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|ltssmstate_r[3]",
+    "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|ltssmstate_r[4]"
+  ],
+  "camera_result_sha256": "f3c4983423d4515992730bd007a032805976123758f9e010dc7fc5454593ac1f",
+  "mixer_result_sha256": "d8d3c47ac9b36224840a8f837dbc7e7730ef157c4947f54bfb96e6207bc3d2d3",
+  "camera": {
+    "frames": 6,
+    "capture_sha256": "663a9221733479c023138194d6a5b12d7ae6008840936a2977b9a7c197adfc4c",
+    "stock_decoder_i420_sha256": {
+      "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+      "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+    },
+    "fps_first_to_last": 31.90115032995998,
+    "worst_release_to_host_ns": 33294864,
+    "misses_50ms": 0
+  },
+  "mixer": {
+    "frames": 4,
+    "capture_sha256": "721b890b6ecf9532ddd7d29d0119967044eedd376ba0424d5f796aabc69b7783",
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "maximum_release_cycles": 3886919,
+    "cycles_inside_32_hz": 19331
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "scope": "Arria 10 native P2 HEVC to AV1 watchdog/address-page routed successor",
+  "base_id": "a58c631a1ae796fcb71817a9810048381208cc23a7212a57845490ce3dd88f03",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "source_seal_sha256": "99432638b6f9552771afd1ebde950dd0192d1b920b2540ee192fa0de093ce375",
+  "preparation_sha256": "6578ed66004fe13c8c2b93afc0f970e15d73198927706f8b9515f6fe3a614884",
+  "assembled_sof_sha256": "9fe0f63a23b29992a6c15a6f653938e9e5cb966f690a27076eadffe55f119865",
+  "image_sha256": "9fe0f63a23b29992a6c15a6f653938e9e5cb966f690a27076eadffe55f119865",
+  "sta_summary_sha256": "f788663525c5073d663fe1789a6784b10904d602535bfbcbceb82d28ac130605",
+  "sta_report_sha256": "bf7cd226a8b0afaedb350ef4d155e07a46c8197659b06df8340b204355f3728c",
+  "compile_log_sha256": "ddd3d19e7965f14b50485ce862b49777a3eebe6fa63071148c2a6cbfaf7a7029",
+  "routed_negative_details_sha256": "63068e5965a2ef44be192c27bd5f88a095290585288691d6fff83bde695a454a",
+  "direct_sources_verified": 81,
+  "implicit_sources_verified": 3,
+  "worst_by_check": {
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "slack_ns": -0.465,
+      "total_negative_slack_ns": -0.465,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Hold": {
+      "clock": "altera_reserved_tck",
+      "slack_ns": 0.009,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": 0.741,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Removal": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": 0.151,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "slack_ns": 0.124,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "negative_routed_paths": [
+    {
+      "kind": "Setup",
+      "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.465,
+      "total_negative_slack_ns": -0.465,
+      "detail_line": 3591,
+      "slack": -0.465,
+      "From Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+      "To Node": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+      "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "Latch Clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "SDC Exception": "No SDC Exception on Path",
+      "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+    },
+    {
+      "kind": "Setup",
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.394,
+      "total_negative_slack_ns": -20.612,
+      "detail_line": 135126,
+      "slack": -0.394,
+      "From Node": "pcie|bus_master",
+      "To Node": "payload_dma|bulk_upload|upload|state.COMPLETE~DUPLICATE",
+      "Launch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "SDC Exception": "No SDC Exception on Path",
+      "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+    },
+    {
+      "kind": "Setup",
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.176,
+      "total_negative_slack_ns": -14.635,
+      "detail_line": 136255,
+      "slack": -0.176,
+      "From Node": "ddr|a_bridge|count[4]",
+      "To Node": "codec_region|codec|core|encode|bridge|w|queue|memory_rtl_0|auto_generated|ram_block1a244~reg1",
+      "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "SDC Exception": "No SDC Exception on Path",
+      "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+    }
+  ],
+  "codec_setup_ns": 0.389,
+  "known_path_changes": {
+    "previous_bank_a_core_path": "codec AW address carry and arbiter saved-address-allowed",
+    "current_bank_a_core_path": "write batch count/full through WREADY into codec W FIFO RAM read pointer",
+    "previous_pcie_path": "H2C watchdog synchronous clear",
+    "current_pcie_path": "online/bus-master gate to H2C COMPLETE and REQUEST state decode",
+    "bank_a_phy_path": "same vendor reset_sync_pri_sdc_anchor to tile_ctrl hmc_reg1"
+  },
+  "unconstrained_clocks": 0,
+  "c2h_return_cdc_bits_bound": 266,
+  "model_result_sha256": "a475ea12fab1166d438efa93fa3149312ea1b830d9f0b369682c91242df4860c",
+  "matched_model_frames": 24,
+  "matched_model_events": 72,
+  "routed_timing_pass": false,
+  "hardware_run": false
+}

@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Install one root-reviewed HawkEye duplex image and its fixed profiles."""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import stat
+import subprocess
+import tempfile
+
+
+INSTALL = Path("/root/hawkeye-paced-duplex")
+FIRMWARE = Path("hawkeye-payload/paced-a96e949ecb908fab")
+POLICY = Path("/etc/sudoers.d/hawkeye-paced-duplex")
+MODULE = "hawkeye_native_diag.ko"
+FIXTURE = "prores-av1-6.hwp"
+FILES = @@DIGESTS@@
+BUILD = @@PERMIT@@
+COMMAND = f"/usr/bin/python3 -IB {INSTALL}/farm_duplex_capture.py"
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C"}
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def stage_read(path, expected):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= 8 * 1024 * 1024,
+                f"unexpected staged artifact {path}")
+        data = stream.read(info.st_size + 1)
+    require(sha256(data).hexdigest() == expected, f"staged digest mismatch for {path}")
+    return data
+
+
+def directory(path, mode):
+    path.mkdir(mode=mode, exist_ok=True)
+    info = path.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == info.st_gid == 0 and not info.st_mode & 0o022,
+            f"expected trusted directory {path}")
+
+
+def copy_pinned(path, data, mode):
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, mode)
+    except FileExistsError:
+        info = path.lstat()
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == info.st_gid == 0 and
+                stat.S_IMODE(info.st_mode) == mode and path.read_bytes() == data,
+                f"unexpected existing installed file {path}")
+    else:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+
+
+def grant(operator):
+    require(not os.path.lexists(POLICY), f"existing administrator policy {POLICY}")
+    directory(POLICY.parent, 0o755)
+    expiry = (datetime.now(timezone.utc) + timedelta(hours=2)).strftime("%Y%m%d%H%M%SZ")
+    text = f"{operator} ALL=(root) NOTAFTER={expiry} NOPASSWD: {COMMAND} --seconds 3, {COMMAND} --seconds 600\n"
+    subprocess.run(["/usr/sbin/visudo", "-c", "-q"], check=True, env=ENV)
+    with tempfile.TemporaryDirectory(prefix=".hawkeye-paced-duplex.", dir=POLICY.parent) as scratch:
+        entry = Path(scratch) / "policy"
+        entry.write_text(text)
+        entry.chmod(0o440)
+        subprocess.run(["/usr/sbin/visudo", "-cf", str(entry)], check=True, env=ENV)
+        os.link(entry, POLICY)
+        try:
+            subprocess.run(["/usr/sbin/visudo", "-c", "-q"], check=True, env=ENV)
+        except BaseException:
+            POLICY.unlink()
+            raise
+    print(f"Fixed grant for {operator} expires at {expiry} UTC")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("profile_stage", type=Path, help="directory with the generated fixed-profile code and permit")
+    parser.add_argument("asset_stage", type=Path, help="directory with the exact farm-built .ko and packaged firmware")
+    parser.add_argument("--grant-operator", help="local account receiving the two expiring exact commands")
+    args = parser.parse_args()
+    require(os.geteuid() == os.getegid() == 0 and os.uname().release == BUILD["kernel_release"],
+            "run as root on the kernel matching the reviewed farm module")
+    data = {name: stage_read((args.asset_stage if name in (MODULE, FIXTURE) else args.profile_stage) / name,
+                             expected) for name, expected in FILES.items()}
+    require(json.loads(data["build.json"]) == BUILD, "staged build permit changed")
+    if args.grant_operator:
+        require(re.fullmatch(r"[a-z_][a-z0-9_-]*", args.grant_operator), "expected a local account name")
+        try:
+            pwd.getpwnam(args.grant_operator)
+        except KeyError as error:
+            raise RuntimeError("the requested local account does not exist") from error
+        require(not os.path.lexists(POLICY), f"existing administrator policy {POLICY}")
+    os.umask(0o022)
+    directory(INSTALL, 0o700)
+    require(stat.S_IMODE(INSTALL.stat().st_mode) == 0o700, "expected private root installation")
+    firmware_base = Path("/lib/firmware").resolve(strict=True)
+    directory(firmware_base / FIRMWARE.parent, 0o755)
+    directory(firmware_base / FIRMWARE, 0o755)
+    with tempfile.TemporaryDirectory(prefix="hawkeye-duplex-review-", dir=INSTALL) as scratch:
+        candidate = Path(scratch) / MODULE
+        candidate.write_bytes(data[MODULE])
+        notes = subprocess.run(["/usr/bin/readelf", "-n", str(candidate)], text=True, capture_output=True,
+                               check=True, timeout=10, env=ENV).stdout
+        require(re.findall(r"^\s*Build ID: ([a-f0-9]+)\s*$", notes, re.MULTILINE) == [BUILD["module_build_id"]],
+                "GNU Build ID differs from the fixed farm module")
+    for name, payload in data.items():
+        path = firmware_base / FIRMWARE / name if name == FIXTURE else INSTALL / name
+        copy_pinned(path, payload, 0o644 if name == FIXTURE else 0o600)
+    if args.grant_operator:
+        grant(args.grant_operator)
+    for seconds in (3, 600):
+        print(f"{COMMAND} --seconds {seconds}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as error:
+        raise SystemExit(str(error)) from error

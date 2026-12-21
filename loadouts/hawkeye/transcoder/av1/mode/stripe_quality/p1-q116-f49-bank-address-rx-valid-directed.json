@@ -1,0 +1,26 @@
+{
+  "scope": "Native Bank A read-address translation and PCIe valid source overlay",
+  "parent_base_id": "f49cd40b0740a10f9d8fc1098ea36bfd285bbd63bd48e1b6bbd9835cedd8b559",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "control_sta_sha256": "58b7514b15286a9bef089d7fff605fed66111d30ab1a7c6a006a78579dd5be2c",
+  "control_source_sha256": {
+    "codec-rtl/prores_two_slot_lane.sv": "e3844af08f0b78ce1a3657ae9158c15b2e238a20088efd4259812f1c81853103",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "e1a013e300d69311262aaecd77b7108d166b2500a071a529b914c7aa44ebb871"
+  },
+  "candidate_source_sha256": {
+    "codec-rtl/prores_two_slot_lane.sv": "603acec4a02c09a57711336c2e847ce4215a1de468ab4247aabcf5b5488acd56",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "b55c709e4a2a55600d896ffdbc7a8c78f58d873cd6e7a1b4080b16c84f26dd07"
+  },
+  "measured_f49_setup_ns": {
+    "ddr|a_address_buffer|head[57]": -0.057,
+    "payload_dma|rx_sample_valid": -0.091
+  },
+  "intended_valid_capture": "payload_dma|rx_valid_q",
+  "expected_same_input_to_output_cycles": true,
+  "address_cases": 13312,
+  "transition_pairs": 256,
+  "test_driver_sha256": "a0940ad596e747fb7af69ad9fb2fdefa72dcba73bc89228d96e95bfea070eed0",
+  "testbench_sha256": "92c218a95296bd7fd8c8efba2a98907b8507ffc11ec50be4782d3dfcda771b73",
+  "replay_sha256": "c59947098034427f2066ddba8ce24bbb388d028b2f0b827a2a32046ef156f9e3"
+}

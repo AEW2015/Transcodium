@@ -1,0 +1,119 @@
+{
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "time_base": [
+    1,
+    30000
+  ],
+  "unsigned_board_timestamp_offset_ticks": 1001,
+  "decode_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "presentation_order": [
+    1,
+    2,
+    0,
+    4,
+    5,
+    3
+  ],
+  "presentation_order_with_raster": [
+    1,
+    0,
+    3
+  ],
+  "pictures_in_presentation_order": [
+    {
+      "native_au": 1,
+      "slice_type": "B",
+      "idr": false,
+      "nal_ref_idc": 0,
+      "poc_lsb": 30,
+      "signed_poc": -2,
+      "presentation_index": 0,
+      "pts": 0,
+      "dts": 0,
+      "duration": 1001,
+      "vcl_coverage_sha256": "6dfc5231cb5afade3d135667e3fa6fa80263db89b0e9fa4370249332fe85f0f5",
+      "raster": {
+        "origin": "rtl_i420_capture",
+        "sha256": "f72591c48093afab676694cf89625df3af2351f5fb05ce1ecf3db753d99f3c58",
+        "proof_sha256": "7c1cea2e0ed3dc1aa3400df8f470ed3efea4ade83ba5ce6aea64a17332d5fc4c"
+      }
+    },
+    {
+      "native_au": 2,
+      "slice_type": "B",
+      "idr": false,
+      "nal_ref_idc": 0,
+      "poc_lsb": 31,
+      "signed_poc": -1,
+      "presentation_index": 1,
+      "pts": 1001,
+      "dts": 1001,
+      "duration": 1001
+    },
+    {
+      "native_au": 0,
+      "slice_type": "I",
+      "idr": true,
+      "nal_ref_idc": 1,
+      "poc_lsb": 0,
+      "signed_poc": 0,
+      "presentation_index": 2,
+      "pts": 2002,
+      "dts": -1001,
+      "duration": 1001,
+      "raster": {
+        "origin": "stock_l1_reference_matching_prior_rtl_capture",
+        "sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+        "proof_sha256": "fd9a26bb9f7cd2c892c484f63c61871ec695027c3add90f026a301c1ffcc4a24"
+      }
+    },
+    {
+      "native_au": 4,
+      "slice_type": "B",
+      "idr": false,
+      "nal_ref_idc": 0,
+      "poc_lsb": 1,
+      "signed_poc": 1,
+      "presentation_index": 3,
+      "pts": 3003,
+      "dts": 3003,
+      "duration": 1001
+    },
+    {
+      "native_au": 5,
+      "slice_type": "B",
+      "idr": false,
+      "nal_ref_idc": 0,
+      "poc_lsb": 2,
+      "signed_poc": 2,
+      "presentation_index": 4,
+      "pts": 4004,
+      "dts": 4004,
+      "duration": 1001
+    },
+    {
+      "native_au": 3,
+      "slice_type": "P",
+      "idr": false,
+      "nal_ref_idc": 1,
+      "poc_lsb": 3,
+      "signed_poc": 3,
+      "presentation_index": 5,
+      "pts": 5005,
+      "dts": 2002,
+      "duration": 1001,
+      "raster": {
+        "origin": "rtl_i420_capture",
+        "sha256": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2",
+        "proof_sha256": "5cd94b3eba863316403434234252cd73c197477ea701060eb4b7fa4ddd6d41d8"
+      }
+    }
+  ]
+}

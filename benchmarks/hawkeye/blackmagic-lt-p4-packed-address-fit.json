@@ -1,0 +1,203 @@
+{
+  "assembler_report_sha256": "559d173efda0f76dfa67b638801f997a3519a9f97285e8fb83b2d7831920fdc3",
+  "base_id": "7a7e4f4b4a17d5bff4c375f989cbaf43cfcd45b74514bf9707d176216141be2b",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "6f50bdc77bda3b378a4b82effcad2ea59f53226f5fc5aefda5a3f28d714a23c1",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -1.19,
+        "tns_ns": -4314.808
+      },
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.511,
+        "tns_ns": -61.319
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.336,
+        "tns_ns": -10.58
+      }
+    ]
+  },
+  "preparation_sha256": "082fe1ee52814747cba6dbc81650a537fa8b3b19f07e4eebda47ba51fe7745f1",
+  "routed_timing_pass": false,
+  "scope": "Blackmagic ProRes LT P4 active packed NV12 read address and Arria 10 routed timing",
+  "sof_sha256": "3d0dd52d3017d29bde7de26b5cf0318a13f1435e73585855b9871a8739575200",
+  "sta_report_sha256": "410c06cde256d589eaffee84882b7dfea86d089e2b7328e6a8db46f73a562a63",
+  "sta_summary_sha256": "1c83b794b77c47999ad227cde35e09cfa17e945947845b0144cbbbd1a5e10f7e",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.015,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.912,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.165,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -1.19,
+      "tns_ns": -4314.808
+    }
+  },
+  "physical_hardware": false,
+  "quartus_release": "26.3.0 Build 114",
+  "source_camera_case": "original Blackmagic UHD ProRes 422 LT to 1080p HEVC I_PCM, native PCIe",
+  "predecessor_base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+  "board_top_model_sha256": "b9e2aa848b00ea9568e4898447f9a0eecd86c75a24ebeae3315076f161f75aa1",
+  "resources": {
+    "alm": 71178,
+    "registers": 112346,
+    "m20k": 217,
+    "dsp": 128
+  },
+  "codec_125mhz_setup_slack_ns": -0.511,
+  "limiting_setup_paths": [
+    {
+      "slack_ns": -1.19,
+      "launch_register": "payload_dma|bulk_download|crossing[0].read_cdc|addresses|memory_rtl_0|auto_generated|ram_block1a7~reg1",
+      "capture_register": "codec_region|codec|stage|source|reader|reader|state.PREFETCH",
+      "launch_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "capture_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "period_ns": 5.0,
+      "data_delay_ns": 6.365,
+      "corner": "Slow 900mV 100C Model",
+      "failing_setup_endpoints": 12095
+    },
+    {
+      "slack_ns": -0.511,
+      "launch_register": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]",
+      "capture_register": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[3].worker|plane|transform|vertical|mult_22~DATAOUTA0~reg0",
+      "launch_clock": "clk_125m",
+      "capture_clock": "clk_125m",
+      "period_ns": 8.0,
+      "data_delay_ns": 8.233,
+      "corner": "Slow 900mV 100C Model",
+      "failing_setup_endpoints": 751
+    },
+    {
+      "slack_ns": -0.336,
+      "launch_register": "payload_dma|bulk_upload|upload|padded_left[14]~DUPLICATE",
+      "capture_register": "payload_dma|bulk_upload|upload|state.COMPLETE",
+      "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "period_ns": 4.0,
+      "data_delay_ns": 4.558,
+      "corner": "Slow 900mV 100C Model",
+      "failing_setup_endpoints": 140
+    }
+  ],
+  "named_timing_pass": false,
+  "routed_timing_audit_sha256": "a8405be83b82db543149e24a7331cc81d1dbf1379936c8a74bd77a36f9375218",
+  "named_audit_sha256": "6e4d73aebbf3f35aad6e692c8fcc03d73567230df75674d350bf33b2893820cb",
+  "minimum_named_slack_ns": {
+    "bank-a-read-address": -0.685,
+    "bank-a-read-return": -0.568,
+    "codec-egress": 0.022,
+    "native-c2h-bank-a": -0.581,
+    "native-c2h-core": 0.022,
+    "native-h2c-packet-halves": -0.259
+  },
+  "named_path_worst": {
+    "bank-a-read-address": {
+      "source": "payload_dma|bulk_download|crossing[0].read_cdc|addresses|memory_rtl_0|auto_generated|ram_block1a7~reg1",
+      "target": "ddr|a_address_buffer|head[46]",
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "endpoint_count": 69,
+      "slack_ns": -0.685,
+      "detail_sha256": "6b759b5ae932f1ad2433012cf636a6d30bab44ca88ed0ac06fb520864f22001c"
+    },
+    "bank-a-read-return": {
+      "source": "ddr|a_read_buffer|head[256]",
+      "target": "payload_dma|banks[0].arbitration|base_read_return|head[91]",
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "endpoint_count": 560,
+      "slack_ns": -0.568,
+      "detail_sha256": "97c3082a51d5226329e87b29d8906e566ddadd8031a104017dfb154affe52dff"
+    },
+    "codec-egress": {
+      "source": "codec_region|codec|stage|writer|pending_b[1]",
+      "target": "codec_region|codec|stage|writer|pending_b[1]",
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "endpoint_count": 5,
+      "slack_ns": 0.022,
+      "detail_sha256": "54d7179cf510317d18a71a7c11aa2b797a7d44fa77342823c3dcd2e461a5edf9"
+    },
+    "native-c2h-bank-a": {
+      "source": "ddr|a_read_buffer|head[256]",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|mem_remaining[3]~DUPLICATE",
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "endpoint_count": 8,
+      "slack_ns": -0.581,
+      "detail_sha256": "9c380beb96dca74e2b483fd52c6e0075390bb88a4c7b784d4e98f03854d6c715"
+    },
+    "native-c2h-core": {
+      "source": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[2]",
+      "target": "payload_dma|bulk_download|crossing[0].read_cdc|core_remaining[2]",
+      "check": "hold",
+      "corner": "Fast 900mV 0C Model",
+      "endpoint_count": 7,
+      "slack_ns": 0.022,
+      "detail_sha256": "4fb8cfa4c25ae830ae029790a22be015f62dff8332c30ae103b2581b229cd74b"
+    },
+    "native-h2c-packet-halves": {
+      "source": "payload_dma|bulk_upload|upload|padded_left[14]~DUPLICATE",
+      "target": "payload_dma|bulk_upload|upload|packet_halves[4]",
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "endpoint_count": 8,
+      "slack_ns": -0.259,
+      "detail_sha256": "2c7e5f54787e1962e657d6a88f1dfefd26c73877dc2229d1cc4923e32aa70d89"
+    }
+  },
+  "source_clock_constraints_sha256": "d554b670f6db72ce1e7c075a0f6d5bc7eb281b3eeba4918ac5b799a2e4e698a0",
+  "fit_qsf_sha256": "e68a43f57f8eb0dda12dd43dde64da535f777427f274f35ffe03bd8ef3aa08c1",
+  "source_reader_sha256": "1bda37e04cbd103e97b560bf77ef56152515b01e023a93eab8602431a57cf82d",
+  "quartus_seed": 3,
+  "generated_ip_timing_warnings": [
+    "332049: Bank B EMIF command-ready multicycle selector matched no node.",
+    "332049: PCIe HIP reset false-path destination selector matched no node."
+  ],
+  "active_synthesis": {
+    "base_id": "7a7e4f4b4a17d5bff4c375f989cbaf43cfcd45b74514bf9707d176216141be2b",
+    "source": "codec-rtl/nv12_coding_unit_reader_window_avc4.sv",
+    "source_sha256": "1bda37e04cbd103e97b560bf77ef56152515b01e023a93eab8602431a57cf82d",
+    "instance": "codec_region|codec|stage|source|reader|reader",
+    "syn_report_sha256": "27bbc229a69626cdd5cf037d2aa486d21977dc2ae5dbe3fa81ece40a3cbe681c"
+  },
+  "packed_comparison_sha256": "2caff43772ad7dd5e29164c7f017495d5266370cbb3dd8e38d28761271cedf0f",
+  "board_top_model_fps": 31.992748000220576,
+  "board_top_model_worst_latency_ns": 38578148
+}

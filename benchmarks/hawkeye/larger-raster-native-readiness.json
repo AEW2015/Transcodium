@@ -1,0 +1,252 @@
+{
+  "fresh_p11_public_replay": {
+    "archived_public_rescore_sha256": "559b7c2c776ce491b5f6527720ccbdebf0982c512e6f868b51d95ee643888624",
+    "archived_receipt_sha256": "e24ff230d012b8a7f58d16c1e9e298c80217d98b5cdea1fdcff9cc4e5ec75b12",
+    "base_id": "b7a9f1e57013f34121b0796f88bf620163b9cc3135e1d92930d137bee8b632ed",
+    "byte_exact_capture": true,
+    "capture_sha256": "6b502ca224c1bd69990bda0a9d9288f876babd17ebafc6478e6706bf6d6fd2b0",
+    "elapsed_model_fps": 15.000190698076526,
+    "events_sha256": "0ef2f4980485a756d2ca13c16078912e0a47bb18b336ffebf58b04dde7162e96",
+    "fresh_receipt_sha256": "fa1003204dc718994b29c86df85e57fcd34d3afb4a71e284adb46f1e0dc72776",
+    "independent_decoder_sha256": {
+      "libaom-av1": "4058b7668260f6b972e922cd1af0a0bad25409c4dacccbc6b5846ba9f6d38bd4",
+      "libdav1d": "4058b7668260f6b972e922cd1af0a0bad25409c4dacccbc6b5846ba9f6d38bd4"
+    },
+    "model_hashes_match": true,
+    "native_traffic": {
+      "payload_posts": 7481,
+      "read_tlps": 304,
+      "transactions": 594390
+    },
+    "negative_completion_quarantine": true,
+    "validated_event_count": 72,
+    "worst_release_to_ack_ns": 41986328
+  },
+  "prior_farm_audit_sha256": "c587fbc16021b54e252964409d9814e424a132ab3f7364452004dc67a83aa800",
+  "qualification": {
+    "1440p": {
+      "fixed_native_host": {
+        "current_installer_base_id": "08f0d3ba922b34dc1fb0f0ea61b5506cce447dcf08f2ed6c4fa5c9d186ca100e",
+        "expected_completions": 192,
+        "firmware": {
+          "asset_status": "verified_with_module",
+          "filename": "prores-av1-1440-native-6.hwp",
+          "group_capture_sha256": "c96c7419f873522d27a8f9cc94af2ece9d68ee460fea52fb9fd491ea89b365af",
+          "group_pictures": 6,
+          "manifest_sha256": "61d26369162fa4f5f4e002444a71019227c981e32cf8b71165543723cad84e37",
+          "sha256": "e414bbc67c6dc3335ca96128f6ee328db615811db9865805c66ed51d988aaa80",
+          "size_bytes": 5455690
+        },
+        "fixed_duration_s": [
+          8
+        ],
+        "fps": 24,
+        "installer_requires_candidate_rebind": false,
+        "module": {
+          "build_id": "8bcdac94e02a32a40fa529e98f1758dda093d53c",
+          "matches_reviewed_binary": true,
+          "matches_reviewed_sources": true,
+          "sha256": "be09f5d344cb514ddad76f9826cae8355a0cea6b81fe8628aea43ef0164431ba",
+          "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+        },
+        "profile": "native-1440"
+      },
+      "host_inclusive_board_gate": "pending",
+      "model": {
+        "capture_sha256": "804675e51bd06db1937845a96be1e8780ef8074dc7541bcdf4a275967269945e",
+        "decoder_hashes": {
+          "libaom-av1": "16c596dec70b31969db9c4ed4d0a3c596a24b08aaa442733bb188ebe85b5cfce",
+          "libdav1d": "16c596dec70b31969db9c4ed4d0a3c596a24b08aaa442733bb188ebe85b5cfce"
+        },
+        "distinct_source_pictures": 6,
+        "first_to_last_fps": 24.001944174934128,
+        "maximum_latency_ms": {
+          "release_to_fetch_ms": 47.446,
+          "release_to_lease_release_ms": 47.446
+        },
+        "over_50ms": 0,
+        "over_one_release_period": 12,
+        "peak_due": 2,
+        "pictures": 12,
+        "receipt_sha256": "dc85932f82d07159bb90a4f21c4990c16455c8cc3f3fdc6eaf26470746722e5e",
+        "scope": "bit-exact P8 codec, two-slot quiet-tail H2D and actual native Bank A arbiter RTL; host traffic and DDR modeled"
+      },
+      "persona": 1,
+      "raster": [
+        2560,
+        1440
+      ],
+      "source": {
+        "base_id": "08f0d3ba922b34dc1fb0f0ea61b5506cce447dcf08f2ed6c4fa5c9d186ca100e",
+        "direct_inputs_verified": 78,
+        "preparation_sha256": "a9e3d59a81ec1083b34d4b11da9512a325da2d653eabdf7056ea54cb3a59eccd",
+        "project": "build/hawkeye-shell/prores-av1-1440-native-v5-duplex-row-retime",
+        "routed_placement_and_timing": "pending"
+      },
+      "standalone_physical_reference": {
+        "exact_pictures": 6,
+        "receipt": "physical-prores-av1-1440-bar0.json",
+        "restoration_verified": true,
+        "serial_fps": 1.7217,
+        "sha256": "8d63a39832bbaeb88ca20f0b1aa8eaaf152072f6824ee5aa7a2d8d9b507bc9b6",
+        "sof_sha256": "2b89d3098363e0abb8f2925cae103405ed9924fed5ed433e7ab29ee806ec2d38"
+      }
+    },
+    "hevc-uhd": {
+      "fixed_native_host": {
+        "current_installer_base_id": "50a92fcfa2ad7a5d718ebeb5195d16f99ea66e6e31337f8228fdd5fe2aae758f",
+        "expected_completions": 120,
+        "firmware": {
+          "asset_status": "verified_with_module",
+          "filename": "hevc-av1-uhd-native-24.hwp",
+          "group_capture_sha256": "6b502ca224c1bd69990bda0a9d9288f876babd17ebafc6478e6706bf6d6fd2b0",
+          "group_pictures": 24,
+          "manifest_sha256": "79c1fb809e00107c3ab160765c20bfe6a5645864c54fac2dc8b5b55ae7682cb9",
+          "sha256": "b7456a068a14c07a7e6cc0a04d5c60bbc24774b06d07611f97082d6c8aaba84a",
+          "size_bytes": 277517
+        },
+        "fixed_duration_s": [
+          8
+        ],
+        "fps": 15,
+        "installer_requires_candidate_rebind": true,
+        "module": {
+          "build_id": "00376dee9a23a0ec1defdf17228cc7980f8e4ee6",
+          "matches_reviewed_binary": true,
+          "matches_reviewed_sources": true,
+          "sha256": "2e2aa4afadaadd2a78ae979e6296f67e3b4f8cad7bb943e2f056f1902ac4cf2e",
+          "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+        },
+        "profile": "hevc-uhd-module"
+      },
+      "host_inclusive_board_gate": "pending",
+      "model": {
+        "capture_sha256": "6b502ca224c1bd69990bda0a9d9288f876babd17ebafc6478e6706bf6d6fd2b0",
+        "decoder_hashes": {
+          "libaom-av1": "4058b7668260f6b972e922cd1af0a0bad25409c4dacccbc6b5846ba9f6d38bd4",
+          "libdav1d": "4058b7668260f6b972e922cd1af0a0bad25409c4dacccbc6b5846ba9f6d38bd4"
+        },
+        "distinct_source_pictures": 8,
+        "first_to_last_fps": 15.000190698076526,
+        "maximum_latency_ms": {
+          "release_to_c2h_ack_ms": 41.986328
+        },
+        "over_50ms": 0,
+        "over_one_release_period": 0,
+        "peak_due": 1,
+        "pictures": 24,
+        "receipt_sha256": "e24ff230d012b8a7f58d16c1e9e298c80217d98b5cdea1fdcff9cc4e5ec75b12",
+        "scope": "Full board-top RTL with PCIe TLP and DDR BFMs"
+      },
+      "persona": 11,
+      "raster": [
+        3840,
+        2160
+      ],
+      "source": {
+        "base_id": "b7a9f1e57013f34121b0796f88bf620163b9cc3135e1d92930d137bee8b632ed",
+        "direct_inputs_verified": 80,
+        "isolated_fit_stage": "build/hawkeye-shell/hevc-av1-uhd-native-single-v5-p8-decode16-p2-timing-v1-fit-ready-v1",
+        "preparation_sha256": "f447f6f8f21b166f984b35b33d1d57af31f3a20758246a896d67a1096b1779f1",
+        "project": "build/hawkeye-shell/hevc-av1-uhd-native-single-v5-p8-decode16-p2-timing-v1",
+        "readiness_receipt_sha256": "e62b7658979db97a1ed450f430dfa9d110c2c148291b7892357c70c88ac66883",
+        "routed_placement_and_timing": "pending"
+      },
+      "standalone_physical_reference": {
+        "exact_pictures": 24,
+        "receipt": "physical-hevc-av1-uhd-p8-jtag.json",
+        "restoration_verified": true,
+        "serial_fps": 0.0715,
+        "sha256": "9dcfdc7c53dfc9814e11e6fa96631da38ab067743bd85f70272bb96a6e83f16c",
+        "sof_sha256": "bf39c0205dc2e78f1e68ea2c18f2e6b41f0d3f03754c255a2efcd42eb7f41986"
+      }
+    },
+    "uhd": {
+      "fixed_native_host": {
+        "current_installer_base_id": "52e43efa1fc0a7b61eceb7236fd65e8bf2ec7fddeaba21b2c2d1403d1a9960cf",
+        "expected_completions": 120,
+        "firmware": {
+          "asset_status": "verified_local_archive_only",
+          "filename": "prores-av1-uhd-single-6.hwp",
+          "group_capture_sha256": "00c8a79a78d0688b8694c9e8ec4c3395e104d708ff0b5bf5eb92483d7a905e96",
+          "group_pictures": 6,
+          "manifest_sha256": "e0d7ddf77b6de8b14c3c9e3b147e6f5a68c8ecb6e57522f790b9e274df2affa2",
+          "sha256": "293d25e15f02f29a09780f0a8bc3cc839a483a884662dad2f9814a5f3bbd2e71",
+          "size_bytes": 5474628
+        },
+        "fixed_duration_s": [
+          8
+        ],
+        "fps": 15,
+        "installer_requires_candidate_rebind": true,
+        "module": {
+          "build_id": "b9b69f847552f64bce55b332b137597907a3d146",
+          "matches_reviewed_binary": true,
+          "matches_reviewed_sources": true,
+          "sha256": "3547690bf1c3f8775f31bd36ad0de99211aec2642b6d8dd6ee61a711b17488e5",
+          "vermagic": "5.14.0-687.65.1.el9_8.x86_64 SMP preempt mod_unload modversions"
+        },
+        "profile": "uhd-eos-module"
+      },
+      "host_inclusive_board_gate": "pending",
+      "model": {
+        "capture_sha256": "00c8a79a78d0688b8694c9e8ec4c3395e104d708ff0b5bf5eb92483d7a905e96",
+        "decoder_hashes": {
+          "libaom-av1": "1b4ae4bf1225efdc169c3fd38671daa80a6c32dd493be526ffc0c7486e6cb38e",
+          "libdav1d": "1b4ae4bf1225efdc169c3fd38671daa80a6c32dd493be526ffc0c7486e6cb38e"
+        },
+        "distinct_source_pictures": 6,
+        "first_to_last_fps": 14.99969064638011,
+        "maximum_latency_ms": {
+          "release_to_fetch_ms": 52.576304,
+          "release_to_lease_release_ms": 54.176304
+        },
+        "over_50ms": 6,
+        "over_one_release_period": 0,
+        "peak_due": 1,
+        "pictures": 6,
+        "receipt_sha256": "10ae97092ec347bd2926486897900952679e7ff5b21c8e9965df28ed0cf855ad",
+        "scope": "bit-exact P8 codec, fixed native slot and actual native Bank A arbiter RTL; host traffic and DDR modeled"
+      },
+      "persona": 1,
+      "raster": [
+        3840,
+        2160
+      ],
+      "source": {
+        "base_id": "aa8a181283c98c11449d7d9d91093b513d8c563c9e0c5a9a28a494c1126363ef",
+        "direct_inputs_verified": 77,
+        "preparation_sha256": "4937f2110b54e8c26a130d1b1c8340ad87b4d12267d1ee00f81a75204bb46833",
+        "previous_failed_fit": {
+          "base_id": "52e43efa1fc0a7b61eceb7236fd65e8bf2ec7fddeaba21b2c2d1403d1a9960cf",
+          "minimum_slack_ns": {
+            "Hold": 0.014,
+            "Minimum Pulse Width": 0.124,
+            "Recovery": 0.795,
+            "Removal": 0.146,
+            "Setup": -0.996
+          },
+          "receipt_sha256": "693b044ff8342e739610440aad32693ea4e7ed055f0a49969897aae7e3e42b24"
+        },
+        "project": "build/hawkeye-shell/prores-uhd-av1-native-single-v5-eos-row-retime-owner-range-scale-v1",
+        "routed_placement_and_timing": "pending",
+        "rtl_equivalent_placement_trial": {
+          "base_id": "71d784fe872b864d28430c834943965d6951a22a0569309fe897b7b6c22d57ac",
+          "direct_inputs_verified": 77,
+          "preparation_sha256": "6813937e85efca7c2d3ef799e621f604546ec6a7ae2c57eca95024c6d2d4ccb1",
+          "project": "build/hawkeye-shell/prores-uhd-av1-native-single-v5-eos-row-retime-owner-range-scale-v1-pcie-ready-placement-v1",
+          "routed_placement_and_timing": "pending"
+        }
+      },
+      "standalone_physical_reference": {
+        "exact_pictures": 6,
+        "receipt": "physical-prores-av1-uhd-p8-bar0.json",
+        "restoration_verified": true,
+        "serial_fps": 1.6857,
+        "sha256": "6ccf39e7ff55a3413b1fba9a0f4e2f66734cb941752e38b75d224bafdbecd8c3",
+        "sof_sha256": "bfb5bf7241701f065db701ba2d37a3343ca72af8e516d2a40e285fafe37db12d"
+      }
+    }
+  },
+  "scope": "Native larger-raster source, fixture, fixed host and archived performance workstream"
+}

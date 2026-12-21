@@ -1,0 +1,39 @@
+{
+  "scope": "P4 independent AW and W handshakes and parked duplicate write retirement",
+  "hardware_run": false,
+  "predecessor_base_id": "4b874c0e1efc20993746343efa6ce6ef63a7241b4dd4e49ce5279e9333de6c43",
+  "control_sha256": "7b76e6f62fceaf9acd87af6a5039f15aaaa91adf2d337ce43ba9ea7e35271334",
+  "candidate_sha256": "dea65308033544bc4a77766a910863c69fa9f89cc27768dcdde58a6582295338",
+  "p1_donor_sha256": "94eeebdcc6fbaaccac4e388f0f21fa5a70e142eaf186ea193625118aa8cf7ee4",
+  "directed_testbench_sha256": "7a8846c7cd126d5ea099800fae9c212aa4cc4901a48cc7a344793828871f2205",
+  "profiles": [
+    {
+      "memory_width": 256,
+      "interleaved": false,
+      "exact_reads": 1,
+      "exact_writes": 19,
+      "last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "memory_width": 256,
+      "interleaved": true,
+      "exact_reads": 2,
+      "exact_writes": 20,
+      "last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "memory_width": 512,
+      "interleaved": false,
+      "exact_reads": 1,
+      "exact_writes": 19,
+      "last_native_r_to_first_b_cycles": 4
+    },
+    {
+      "memory_width": 512,
+      "interleaved": true,
+      "exact_reads": 2,
+      "exact_writes": 20,
+      "last_native_r_to_first_b_cycles": 4
+    }
+  ]
+}

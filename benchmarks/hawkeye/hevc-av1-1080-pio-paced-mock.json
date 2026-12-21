@@ -1,0 +1,88 @@
+{
+  "scope": "offline, real CLOCK_MONOTONIC timings in 3 s C mailbox mock, synthetic clock in 600 s mock",
+  "source_receipt_sha256": "657e1cada25a9529ee845e0cf84cf4492bf1dce64d194942ef65fdbe3fdcc763",
+  "short_decoder_hashes_per_24": {
+    "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+    "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+  },
+  "mock_pci_restore_success_and_failure": true,
+  "runs": {
+    "3": {
+      "clock": "real mock clock",
+      "score": {
+        "qualified": false,
+        "completed_pictures": 96,
+        "scheduled_fps": 32,
+        "fixture_group_pictures": 24,
+        "measured_first_to_last_fps": 31.99041157253233,
+        "deadline_misses": 0,
+        "playout_budget_ns": 50000000,
+        "queue_capacity": 1,
+        "peak_scheduled_backlog": 1,
+        "peak_backlog_by_minute": [
+          1
+        ],
+        "latency_ns": {
+          "median": 2560756,
+          "p99": 6371923,
+          "maximum": 6371923
+        },
+        "stage_p99_ns": {
+          "release_to_uploaded": 6295344,
+          "submit_to_fence": 210,
+          "fence_to_host": 75179
+        },
+        "startup_ns": 1679277,
+        "drain_after_last_release_ns": 7375023,
+        "h2c_payload_bytes": 152996,
+        "c2h_payload_bytes": 165280,
+        "trace_sha256": "1e595051486f9f4fea8fe1201dd7986fd2f51a45e72be0a03a945e848a6e2228",
+        "fixture_manifest_sha256": "1414878a0c88f211363d11a1a0c234c511a9653189f6a264aaec3a7c31d15881"
+      },
+      "capture_sha256": "b67564b0d25cc463c6eb763db89cd5c7da429711c47896270793418ec3c6cd05"
+    },
+    "600": {
+      "clock": "virtual",
+      "score": {
+        "qualified": false,
+        "completed_pictures": 19200,
+        "scheduled_fps": 32,
+        "fixture_group_pictures": 24,
+        "measured_first_to_last_fps": 32.000004998127764,
+        "deadline_misses": 0,
+        "playout_budget_ns": 50000000,
+        "queue_capacity": 1,
+        "peak_scheduled_backlog": 1,
+        "peak_backlog_by_minute": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "latency_ns": {
+          "median": 9463730,
+          "p99": 12003120,
+          "maximum": 12003120
+        },
+        "stage_p99_ns": {
+          "release_to_uploaded": 2171420,
+          "submit_to_fence": 9250000,
+          "fence_to_host": 692240
+        },
+        "startup_ns": 9557440,
+        "drain_after_last_release_ns": 9466730,
+        "h2c_payload_bytes": 30599200,
+        "c2h_payload_bytes": 33056000,
+        "trace_sha256": "eae1872dc3d11e2589888ab0586257ed79989dfb3075931f7b0fefb56a7dd055",
+        "fixture_manifest_sha256": "1414878a0c88f211363d11a1a0c234c511a9653189f6a264aaec3a7c31d15881"
+      },
+      "capture_sha256": "13c43de6c1ad0c6a3b39e87114f03bad64a9569a1deeeec54b3236d51535ee75"
+    }
+  }
+}

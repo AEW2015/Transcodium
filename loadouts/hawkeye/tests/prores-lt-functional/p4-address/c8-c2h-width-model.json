@@ -1,0 +1,132 @@
+{
+  "scope": "isolated C8 result-download burst width comparison with modeled PCIe TX and DDR",
+  "physical_hardware": false,
+  "base_id": "4b9d313da3d267bc7d478f5eecd112ec8b3a011ef1e5b8a0f9206945ef74898e",
+  "codec_oracle_packet_sha256": "b63d9e6585a79cdc86e040422f11e02566099745234b2fa0874a0f1b1ab19f8d",
+  "testbench_sha256": "83be9317bb93dc1c98e014184bba66bc9925544d367d65e9b2c2be520c287ea3",
+  "core_clock_mhz": 250,
+  "ddr_clock_mhz": 200,
+  "width_sweep": {
+    "4": {
+      "sources": {
+        "prepared/native_dma/hawkeye_dma_c2h.sv": "eda13c6e328a221118853176a4ca2a9378337a39a8c2b4be8fdd2c5c63ad9ac9",
+        "prepared/native_dma/hawkeye_c2h_burst_read_cdc.sv": "054c7192a89ec83b0df9e15f31117cb89934bd332bf552a9623177e4de81ef27"
+      },
+      "measurements": [
+        {
+          "beats": 4,
+          "latency": 8,
+          "bytes": 3149860,
+          "cycles": 892070,
+          "reads": 24609,
+          "returned": 98434,
+          "wait": 547550,
+          "max_burst": 4,
+          "effective_payload_bytes_per_second": 882739022.7224321
+        },
+        {
+          "beats": 4,
+          "latency": 24,
+          "bytes": 3149860,
+          "cycles": 1384249,
+          "reads": 24609,
+          "returned": 98434,
+          "wait": 1039729,
+          "max_burst": 4,
+          "effective_payload_bytes_per_second": 568875252.9349849
+        }
+      ],
+      "test_transcript_sha256": "4751408f10af4e883ada52b6640f263ffe8d1ae7975f31c6daf21a04ca1bbe78",
+      "coverage": "C2H_WIDTH_PASS beats=4 tails=9 malformed=1 owner_loss=1"
+    },
+    "8": {
+      "sources": {
+        "prepared/native_dma/hawkeye_dma_c2h.sv": "9d3c0f98881fb8de6ca9ed04a2a5b1fef4f4a9a5bd296c2410f394522c9e0007",
+        "prepared/native_dma/hawkeye_c2h_burst_read_cdc.sv": "049bce18bd136df24ec0cbb023847c9009a8bf0665800c7f7e60cf9e139296a6"
+      },
+      "measurements": [
+        {
+          "beats": 8,
+          "latency": 8,
+          "bytes": 3149860,
+          "cycles": 615230,
+          "reads": 12305,
+          "returned": 98434,
+          "wait": 295318,
+          "max_burst": 8,
+          "effective_payload_bytes_per_second": 1279952212.9935145
+        },
+        {
+          "beats": 8,
+          "latency": 24,
+          "bytes": 3149860,
+          "cycles": 861329,
+          "reads": 12305,
+          "returned": 98434,
+          "wait": 541417,
+          "max_burst": 8,
+          "effective_payload_bytes_per_second": 914244150.6091168
+        }
+      ],
+      "test_transcript_sha256": "db0cc4049fd098310314a8bac96eeca4600b3a8c60f750cd1d830ff1c34b35f6",
+      "coverage": "C2H_WIDTH_PASS beats=8 tails=9 malformed=1 owner_loss=1"
+    },
+    "16": {
+      "sources": {
+        "prepared/native_dma/hawkeye_dma_c2h.sv": "378bb639d31f6914ca4cdf00bce4358d80e890ddc82ed9e7eca17bea8a5eb494",
+        "prepared/native_dma/hawkeye_c2h_burst_read_cdc.sv": "a87fc937a1c38abb31c0e202b91229a113ab190689039881eefc3c48d9da6fb8"
+      },
+      "measurements": [
+        {
+          "beats": 16,
+          "latency": 8,
+          "bytes": 3149860,
+          "cycles": 461431,
+          "reads": 6153,
+          "returned": 98434,
+          "wait": 153823,
+          "max_burst": 16,
+          "effective_payload_bytes_per_second": 1706571513.4007034
+        },
+        {
+          "beats": 16,
+          "latency": 24,
+          "bytes": 3149860,
+          "cycles": 584490,
+          "reads": 6153,
+          "returned": 98434,
+          "wait": 276882,
+          "max_burst": 16,
+          "effective_payload_bytes_per_second": 1347268558.9146094
+        }
+      ],
+      "test_transcript_sha256": "9e1424e6c97da1058f70ed2a7815b1c3095ac8e8422ee14220370b4c26a9268b",
+      "coverage": "C2H_WIDTH_PASS beats=16 tails=9 malformed=1 owner_loss=1"
+    }
+  },
+  "full_c8_board_top_model_phases": {
+    "h2c": {
+      "median_ns": 6065692,
+      "maximum_ns": 6961956,
+      "payload_bytes": 232480944,
+      "effective_payload_bytes_per_second": 274736870.31824774
+    },
+    "codec_and_output_write_fence": {
+      "median_ns": 26741032,
+      "maximum_ns": 27571332
+    },
+    "result_read_and_c2h_ack": {
+      "median_ns": 6523536,
+      "maximum_ns": 6524884,
+      "payload_bytes": 425231100,
+      "effective_payload_bytes_per_second": 482910445.1068419
+    },
+    "native_transport": {
+      "h2c_full": 908079,
+      "h2c_split": 908079,
+      "c2h_reads": 1661175,
+      "c2h_eight": 1661040,
+      "c2h_beats": 13288590
+    }
+  }
+}

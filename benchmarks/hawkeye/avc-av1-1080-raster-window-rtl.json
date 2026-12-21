@@ -1,0 +1,53 @@
+{
+  "scope": "same pinned seven distinct 1080p serialized AVC\u2192AV1 AUs, modeled 125MHz codec / 200MHz DDR, no board or fit",
+  "cue": "HD begins only after AVC surface write fence; host preload/download outside benchmark",
+  "variants": {
+    "pixel4-baseline": {
+      "receipt_sha256": "b55f1291f467f61414bd305277a587694a424b81464a9a0204ff43c68c63cb6e",
+      "max_decode_to_first_hd_read_ms": 25.213456,
+      "max_hd_read_to_last_pixel_ms": 8.028,
+      "max_encoder_tail_to_last_byte_ms": 1.158024,
+      "max_output_fence_after_last_byte_ms": 0.000176,
+      "mean_submit_to_fence_ms": 34.24944571428571,
+      "max_submit_to_fence_ms": 34.399608,
+      "under_31_25_ms": 0,
+      "max_hd_pending": 8
+    },
+    "pixel8-window8": {
+      "receipt_sha256": "7ec8e3f8a42c7a62d36a72cdb3f4006d194dd74005e8404971876f03929594ce",
+      "max_decode_to_first_hd_read_ms": 25.213456,
+      "max_hd_read_to_last_pixel_ms": 5.30924,
+      "max_encoder_tail_to_last_byte_ms": 1.158024,
+      "max_output_fence_after_last_byte_ms": 0.000184,
+      "mean_submit_to_fence_ms": 31.530675428571428,
+      "max_submit_to_fence_ms": 31.680864,
+      "under_31_25_ms": 1,
+      "max_hd_pending": 8
+    },
+    "pixel8-window16": {
+      "receipt_sha256": "6325b4c73687cca9fecda69082410784b028cf5cbf39c22a314fa8ac07f2d30a",
+      "max_decode_to_first_hd_read_ms": 25.213456,
+      "max_hd_read_to_last_pixel_ms": 3.389616,
+      "max_encoder_tail_to_last_byte_ms": 1.158024,
+      "max_output_fence_after_last_byte_ms": 0.000184,
+      "mean_submit_to_fence_ms": 29.611053714285713,
+      "max_submit_to_fence_ms": 29.761216,
+      "under_31_25_ms": 7,
+      "max_hd_pending": 16
+    }
+  },
+  "capture_sha256": "851527eba2413ee8cfc87a652e7cbe084d1fa5c79def02fc197f65c17160c226",
+  "stock_decoders": {
+    "libdav1d": "3dc87f9ab35f59629483992c379c48df5f3370a9185c15acd69f188c129135e2",
+    "libaom-av1": "3dc87f9ab35f59629483992c379c48df5f3370a9185c15acd69f188c129135e2"
+  },
+  "parser_faults": [
+    "unsupported-stock-0-I sequence=3 status=160 provisional_write_beats=0",
+    "truncated-after-provisional-write sequence=4 status=163 provisional_write_beats=97200"
+  ],
+  "physical_stage_base_id": "a223637598cd2e3f8c66fd769902aa46f69a2c700228369f237d643de35d0bfa",
+  "physical_preparation_sha256": "faf2eaaaa61709a7b59a9b9a5fc7509a01a925cf0f54384c12997fab03374e2b",
+  "standalone_reader_fault_log_sha256": "e4cba83755d3db9aaa7c6c891cf80dfd0faaada2f9aa28761da4117cb7f444a8",
+  "persona_reader_fault_log_sha256": "105c9bc43d879b75abdbd9deb5af25b47caa6495d1f91469613e0dbae62bfee6",
+  "source_receipt_sha256": "e9a404172e68f2c5d2c71bf898ae7a81e0bf0662cbe8d84872a6dd9e76f30032"
+}

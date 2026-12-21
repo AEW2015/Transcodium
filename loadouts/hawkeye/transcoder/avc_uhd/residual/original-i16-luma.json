@@ -1,0 +1,55 @@
+{
+  "scope": "All sixteen luma blocks of the original Sony Intra16 slice-start macroblocks",
+  "physical_hardware": false,
+  "arithmetic_seeded_at_post_dc": true,
+  "source_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "post_dc_oracle_sha256": "6f2c1f1168c38df78077d2b7fec93cb39aa2c74a24fb1e5a2a2adea01e8d98fd",
+  "pps_checkpoints_sha256": "f9ac703065640703e36ad5eecda0f192c3d3a64544daed15a0b9353923d39a21",
+  "ffmpeg_sha256": "ae3219bf5cfccab6203b025516e34ea62c5c43a1f9f3caecf253d97fa774b803",
+  "compiled_sources_sha256": {
+    "avc_cabac_bin_decoder.sv": "eb8f4d15650c618a07c7591801d5d1d5f1c3280db0cca9edd6158d380ba7d253",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "original_cabac_seed_backend.sv": "9a7097023586cee9a2d36f30e113082acebaa124dedfcf5cb17f5fc67c095d36",
+    "original_i16_luma_tb.sv": "1b9141eb4bcaac3145b21cdbb55fd0a7e638873df4fd6b3425753eff8690c7d9",
+    "original_i16_luma_tb.cpp": "90f4894bc7bdd3934700a03d0782d441b2c7bc920c40cc9e843d869a7e5f6ebd",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
+    "avc_cabac_i16_luma_ac.sv": "0f7030a8508d0efa2b3039779f77765c40803a7d1d8bc4b24588cc84405c80e6",
+    "avc_uhd_i16_luma_reconstruct.sv": "9d9f5844aea2a6d341953489a653221c0dc1de5768e979d15a2a19c3924bcbe6"
+  },
+  "coded_4x4": 2247,
+  "signed_ac_levels": 8185,
+  "ac_source_bits_consumed": 39918,
+  "cabac_cbf_context_counts": {
+    "89": 1,
+    "90": 31,
+    "91": 25,
+    "92": 2231
+  },
+  "stock_i_pictures": 29,
+  "stock_predeblock_luma_sha256": "258b968b12f7f11af46f6494c919bbdf71e4ea33471139695e8f88f439d81103",
+  "observations": [
+    {
+      "stalls": 0,
+      "matched_luma_macroblocks": 143,
+      "matched_luma_4x4": 2288,
+      "matched_luma_pixels": 36608,
+      "minimum_model_cycles_per_macroblock": 659,
+      "maximum_model_cycles_per_macroblock": 3875
+    },
+    {
+      "stalls": 3,
+      "matched_luma_macroblocks": 143,
+      "matched_luma_4x4": 2288,
+      "matched_luma_pixels": 36608,
+      "minimum_model_cycles_per_macroblock": 733,
+      "maximum_model_cycles_per_macroblock": 4201
+    }
+  ]
+}

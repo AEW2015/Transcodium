@@ -1,0 +1,361 @@
+{
+  "scope": "Blackmagic original UHD ProRes LT through HawkEye board-top RTL with modeled PCIe and DDR",
+  "physical_hardware": false,
+  "source_profile": "ProRes 422 LT (apcs) 10-bit 4:2:2",
+  "source_geometry": [
+    3840,
+    2160
+  ],
+  "output_geometry": [
+    1920,
+    1080
+  ],
+  "source_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "sample": "first six distinct source pictures, scored once at 30000/1001 fps",
+  "quality_reference": "joined hardware-design scaler NV12 capture with planar relayout",
+  "routes": {
+    "av1": {
+      "route_base_id": "9415647db451a29198114993ef3ace045db24ff429e7e00c9d2ac1a9aa758dab",
+      "model_capture_sha256": "e11b1e32b2e572716aa447851a1cb17c599d8ce277cb949fd1093a8de3d083f6",
+      "modeled_board_receipt_sha256": "afcadec916783a31fb9778bbd71be0a882c242383143ed15a630bb5ede8b1edd",
+      "quality": {
+        "geometry": [
+          1920,
+          1080
+        ],
+        "frames": 6,
+        "playback_fps": "30000/1001",
+        "elementary_bytes": 15139,
+        "elementary_bits_per_second": 604955.044955045,
+        "pixel_format": "yuv420p",
+        "decoded_sha256": "c2687b545495b15ba8d0fbbdf4a0f3b3a8395ae3c198dd1dcd98de317bea2ca7",
+        "reference_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+        "ffmpeg_version": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "libvmaf_version": "86da14d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "vmaf_geometry": [
+          1920,
+          1080
+        ],
+        "vmaf_1440p_scaler": null,
+        "pooled_psnr_db_yuv": {
+          "Y": 23.416652594669316,
+          "U": 34.918324061165094,
+          "V": 35.73
+        },
+        "psnr_db_yuv_percentiles": {
+          "Y": {
+            "minimum": 23.4,
+            "p05": 23.4
+          },
+          "U": {
+            "minimum": 34.91,
+            "p05": 34.91
+          },
+          "V": {
+            "minimum": 35.73,
+            "p05": 35.73
+          }
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 0.755063,
+            "p05": 0.755063,
+            "mean": 0.755864
+          },
+          "U": {
+            "minimum": 0.928492,
+            "p05": 0.928492,
+            "mean": 0.928926
+          },
+          "V": {
+            "minimum": 0.934833,
+            "p05": 0.934833,
+            "mean": 0.935077
+          },
+          "All": {
+            "minimum": 0.81399,
+            "p05": 0.81399,
+            "mean": 0.8145765
+          }
+        },
+        "vmaf": {
+          "minimum": 0.0,
+          "p05": 0.0,
+          "mean": 0.0
+        },
+        "frame_metrics": [
+          {
+            "frame": 0,
+            "psnr_db": {
+              "Y": 23.4,
+              "U": 34.91,
+              "V": 35.73
+            },
+            "ssim": {
+              "Y": 0.756306,
+              "U": 0.929316,
+              "V": 0.935442,
+              "All": 0.814997
+            },
+            "vmaf": 0.0
+          },
+          {
+            "frame": 1,
+            "psnr_db": {
+              "Y": 23.41,
+              "U": 34.91,
+              "V": 35.73
+            },
+            "ssim": {
+              "Y": 0.756682,
+              "U": 0.929151,
+              "V": 0.935292,
+              "All": 0.815195
+            },
+            "vmaf": 0.0
+          },
+          {
+            "frame": 2,
+            "psnr_db": {
+              "Y": 23.41,
+              "U": 34.91,
+              "V": 35.73
+            },
+            "ssim": {
+              "Y": 0.755799,
+              "U": 0.928811,
+              "V": 0.935053,
+              "All": 0.81451
+            },
+            "vmaf": 0.0
+          },
+          {
+            "frame": 3,
+            "psnr_db": {
+              "Y": 23.42,
+              "U": 34.93,
+              "V": 35.73
+            },
+            "ssim": {
+              "Y": 0.756162,
+              "U": 0.92893,
+              "V": 0.934982,
+              "All": 0.81476
+            },
+            "vmaf": 0.0
+          },
+          {
+            "frame": 4,
+            "psnr_db": {
+              "Y": 23.43,
+              "U": 34.92,
+              "V": 35.73
+            },
+            "ssim": {
+              "Y": 0.755172,
+              "U": 0.928492,
+              "V": 0.93486,
+              "All": 0.814007
+            },
+            "vmaf": 0.0
+          },
+          {
+            "frame": 5,
+            "psnr_db": {
+              "Y": 23.43,
+              "U": 34.93,
+              "V": 35.73
+            },
+            "ssim": {
+              "Y": 0.755063,
+              "U": 0.928856,
+              "V": 0.934833,
+              "All": 0.81399
+            },
+            "vmaf": 0.0
+          }
+        ],
+        "independent_decoded_sha256": "c2687b545495b15ba8d0fbbdf4a0f3b3a8395ae3c198dd1dcd98de317bea2ca7",
+        "checks": {
+          "identical_independent_decodes": true
+        }
+      },
+      "scored_elementary_sha256": "e11b1e32b2e572716aa447851a1cb17c599d8ce277cb949fd1093a8de3d083f6",
+      "model_submissions": 6
+    },
+    "hevc_i_pcm": {
+      "route_base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+      "model_capture_sha256": "cf6282edcc19e71fbf769102d86a8ccc3f2ec24a21e7b6912898cc8afa0db16e",
+      "modeled_board_receipt_sha256": "e46665906c0e824b77c1805364d115d4aeedf9fad4373c3d1f3c073734d73c4b",
+      "quality": {
+        "geometry": [
+          1920,
+          1080
+        ],
+        "frames": 6,
+        "playback_fps": "30000/1001",
+        "elementary_bytes": 18899160,
+        "elementary_bits_per_second": 755211188.8111888,
+        "pixel_format": "yuv420p",
+        "decoded_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+        "reference_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+        "ffmpeg_version": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+        "libvmaf_version": "86da14d",
+        "vmaf_model": "vmaf_v0.6.1",
+        "vmaf_geometry": [
+          1920,
+          1080
+        ],
+        "vmaf_1440p_scaler": null,
+        "pooled_psnr_db_yuv": {
+          "Y": "inf",
+          "U": "inf",
+          "V": "inf"
+        },
+        "psnr_db_yuv_percentiles": {
+          "Y": {
+            "minimum": "inf",
+            "p05": "inf"
+          },
+          "U": {
+            "minimum": "inf",
+            "p05": "inf"
+          },
+          "V": {
+            "minimum": "inf",
+            "p05": "inf"
+          }
+        },
+        "ssim": {
+          "Y": {
+            "minimum": 1.0,
+            "p05": 1.0,
+            "mean": 1.0
+          },
+          "U": {
+            "minimum": 1.0,
+            "p05": 1.0,
+            "mean": 1.0
+          },
+          "V": {
+            "minimum": 1.0,
+            "p05": 1.0,
+            "mean": 1.0
+          },
+          "All": {
+            "minimum": 1.0,
+            "p05": 1.0,
+            "mean": 1.0
+          }
+        },
+        "vmaf": {
+          "minimum": 97.427255,
+          "p05": 97.427255,
+          "mean": 98.50031833333334
+        },
+        "frame_metrics": [
+          {
+            "frame": 0,
+            "psnr_db": {
+              "Y": "inf",
+              "U": "inf",
+              "V": "inf"
+            },
+            "ssim": {
+              "Y": 1.0,
+              "U": 1.0,
+              "V": 1.0,
+              "All": 1.0
+            },
+            "vmaf": 97.427255
+          },
+          {
+            "frame": 1,
+            "psnr_db": {
+              "Y": "inf",
+              "U": "inf",
+              "V": "inf"
+            },
+            "ssim": {
+              "Y": 1.0,
+              "U": 1.0,
+              "V": 1.0,
+              "All": 1.0
+            },
+            "vmaf": 98.921197
+          },
+          {
+            "frame": 2,
+            "psnr_db": {
+              "Y": "inf",
+              "U": "inf",
+              "V": "inf"
+            },
+            "ssim": {
+              "Y": 1.0,
+              "U": 1.0,
+              "V": 1.0,
+              "All": 1.0
+            },
+            "vmaf": 98.75201
+          },
+          {
+            "frame": 3,
+            "psnr_db": {
+              "Y": "inf",
+              "U": "inf",
+              "V": "inf"
+            },
+            "ssim": {
+              "Y": 1.0,
+              "U": 1.0,
+              "V": 1.0,
+              "All": 1.0
+            },
+            "vmaf": 98.75199
+          },
+          {
+            "frame": 4,
+            "psnr_db": {
+              "Y": "inf",
+              "U": "inf",
+              "V": "inf"
+            },
+            "ssim": {
+              "Y": 1.0,
+              "U": 1.0,
+              "V": 1.0,
+              "All": 1.0
+            },
+            "vmaf": 98.574732
+          },
+          {
+            "frame": 5,
+            "psnr_db": {
+              "Y": "inf",
+              "U": "inf",
+              "V": "inf"
+            },
+            "ssim": {
+              "Y": 1.0,
+              "U": 1.0,
+              "V": 1.0,
+              "All": 1.0
+            },
+            "vmaf": 98.574726
+          }
+        ],
+        "independent_decoded_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+        "checks": {
+          "identical_independent_decodes": true,
+          "identical_samples": true
+        }
+      },
+      "scored_elementary_sha256": "d50df2959e8569144a336a6b9e8c99da740b3e9d7ce2fec9162694e8ebd62320",
+      "model_submissions": 12
+    }
+  }
+}

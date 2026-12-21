@@ -1,0 +1,127 @@
+{
+  "assembler_report_sha256": "acb9d9be5b01623c77802dddc9a41fdbb600dca37aba4f8cf27b68177809948f",
+  "base_id": "97bf3b594416d17f3c5f396fb6d06c639f8ae117b8b54bd4b46d685f55f2747e",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "edaf42699894ca1d6d7cf8dd52ec2ebf8e06d809649219f6383cc690384485a9",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.858,
+        "tns_ns": -311.22
+      },
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.384,
+        "tns_ns": -0.947
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.317,
+        "tns_ns": -11.665
+      }
+    ]
+  },
+  "preparation_sha256": "a86bb37dc4f75ca4e65f37eb123259cc5e6716de0d9cd8c048379f41e569ceb8",
+  "routed_timing_pass": false,
+  "scope": "Blackmagic P4 exact read-token, PCIe capture and codec worker-payload Arria 10 routed fit",
+  "sof_sha256": "1ce8d607b5a9ce1b90c73c90ccd10e63402400d28b6f69c7c36f1c290acec39e",
+  "sta_report_sha256": "2e51b36cad0437ee841d956a45992678d5a51f0cd276076629b2c559f10d9bf2",
+  "sta_summary_sha256": "881122606c3e53092b5d805c7d6ab1bd7549340c48c956d88029e1ba03360fd0",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.015,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.584,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "a_memory_ref_clock",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.17,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.858,
+      "tns_ns": -311.22
+    }
+  },
+  "physical_hardware": false,
+  "quartus_release": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "bound_audit_sha256": "ef38704c97b415fa88a5b7d5ed76f5d79a226eb9560245e40d61790a960a9f83",
+  "named_timing_pass": false,
+  "named_groups_minimum_slack_ns": {
+    "bank-a-read-address": 0.057,
+    "bank-a-read-return": -0.089,
+    "codec-egress": 0.023,
+    "native-c2h-bank-a": 0.025,
+    "native-c2h-core": 0.02,
+    "native-h2c-packet-halves": 0.036
+  },
+  "limiting_setup_paths": [
+    {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.858,
+      "tns_ns": -311.22,
+      "launch_register": "ddr|a_bridge|verify_fifo_rtl_0|auto_generated|ram_block1a0~reg0",
+      "capture_register": "ddr|a_bridge|mismatch_groups[3]",
+      "launch_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk"
+    },
+    {
+      "clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.384,
+      "tns_ns": -0.947,
+      "launch_register": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|entropy|reservoir[50]~DUPLICATE",
+      "capture_register": "codec_region|codec|stage|source|source|packet|decoder|decode|parallel.workers[0].worker|plane|entropy|level_table.exp_length_bias[2]",
+      "launch_clock": "clk_125m"
+    },
+    {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.317,
+      "tns_ns": -11.665,
+      "launch_register": "pcie|requester_id[6]",
+      "capture_register": "pcie|application|completion_data[20]",
+      "launch_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT"
+    }
+  ],
+  "limiting_named_setup_path": {
+    "group": "bank-a-read-return",
+    "corner": "Slow 900mV 100C Model",
+    "launch_register": "payload_dma|banks[0].arbitration|read_expect_last[0]~DUPLICATE",
+    "capture_register": "payload_dma|banks[0].arbitration|base_read_return|spare[262]",
+    "slack_ns": -0.089,
+    "report_sha256": "de3c78e90907abe2cec72b9058d9aa573c643ef1f8c142687001e9c57a693d98"
+  },
+  "resources": {
+    "alm": 71700,
+    "registers": 113241,
+    "m20k": 217,
+    "dsp": 128
+  },
+  "model_receipt_sha256": "4d10272b67b2d388d5e5f16d6a47cff35fcc1f13faa9cb62ab2d6faeb55a5a3e"
+}

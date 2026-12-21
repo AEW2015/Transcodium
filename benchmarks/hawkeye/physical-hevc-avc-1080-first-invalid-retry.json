@@ -1,0 +1,192 @@
+{
+  "clock_profile_restored": true,
+  "farm_preflight_restored": true,
+  "host_upload": {
+    "cursor_bytes": 1948,
+    "fixture_bytes": 1945,
+    "sampled_invalid_or_overwrite_flag_seen": false,
+    "watched_words_early_then_final": [
+      {
+        "cursor": 4,
+        "flags": "0x40000001",
+        "words": 1
+      },
+      {
+        "cursor": 8,
+        "flags": "0x00000002",
+        "words": 2
+      },
+      {
+        "cursor": 12,
+        "flags": "0x00000003",
+        "words": 3
+      },
+      {
+        "cursor": 16,
+        "flags": "0x00000004",
+        "words": 4
+      },
+      {
+        "cursor": 20,
+        "flags": "0x00000005",
+        "words": 5
+      },
+      {
+        "cursor": 24,
+        "flags": "0x00000006",
+        "words": 6
+      },
+      {
+        "cursor": 28,
+        "flags": "0x00000007",
+        "words": 7
+      },
+      {
+        "cursor": 32,
+        "flags": "0x00000008",
+        "words": 8
+      },
+      {
+        "cursor": 36,
+        "flags": "0x00000009",
+        "words": 9
+      },
+      {
+        "cursor": 40,
+        "flags": "0x0000000a",
+        "words": 10
+      },
+      {
+        "cursor": 44,
+        "flags": "0x0000000b",
+        "words": 11
+      },
+      {
+        "cursor": 48,
+        "flags": "0x0000000c",
+        "words": 12
+      },
+      {
+        "cursor": 52,
+        "flags": "0x0000000d",
+        "words": 13
+      },
+      {
+        "cursor": 56,
+        "flags": "0x0000000e",
+        "words": 14
+      },
+      {
+        "cursor": 60,
+        "flags": "0x0000000f",
+        "words": 15
+      },
+      {
+        "cursor": 64,
+        "flags": "0x00000010",
+        "words": 16
+      },
+      {
+        "cursor": 1948,
+        "flags": "0x400001e7",
+        "words": 487
+      }
+    ],
+    "words_acknowledged": 487
+  },
+  "image_base_id": "b54c3235cb542eeea7b038c1ca6f6ef6c361f7be1ae989105016b250630ac747",
+  "image_sha256": "e33d5b38baeee16a2d09856a68df8bae137fd7b8cad7cbabdf4737839aedb74e",
+  "instance_21_stored_snapshot": {
+    "constant_registers": {
+      "0x00": {
+        "expected": "0x48454c31",
+        "observed": "0x48054431"
+      },
+      "0x2a": {
+        "expected": "0x00000799",
+        "observed": "0x40000799"
+      }
+    },
+    "first_invalid_words": {
+      "0x2c": "0x50384631",
+      "0x2d": "0x40000000",
+      "0x2e": "0x00000000",
+      "0x2f": "0x00000000",
+      "0x30": "0x00000000",
+      "0x31": "0x00000000"
+    },
+    "first_mismatched_word": {
+      "address": "0x10",
+      "expected": "0x01000000",
+      "observed": "0x21000800",
+      "xor": "0x20000800"
+    },
+    "prefix_tail_mismatch_bits": 28,
+    "prefix_tail_mismatch_words": 14,
+    "qualified": false,
+    "xor_column_counts": {
+      "11": 7,
+      "22": 8,
+      "29": 9,
+      "30": 4
+    }
+  },
+  "instance_22_codec_scratch_snapshot": {
+    "first_mismatched_word": {
+      "address": "0x11",
+      "expected": "0x00100146",
+      "observed": "0x00000100",
+      "xor": "0x00100046"
+    },
+    "first_sample_mismatch_byte": {
+      "expected": "0x46",
+      "observed": "0x00",
+      "offset": 4
+    },
+    "input_bytes": 1945,
+    "prefix_tail_mismatch_bits": 54,
+    "prefix_tail_mismatch_words": 19,
+    "qualified": true,
+    "read_trace_status": "0x16",
+    "scratch_read_lines": 61,
+    "xor_column_counts": {
+      "0": 3,
+      "1": 2,
+      "10": 3,
+      "11": 3,
+      "13": 4,
+      "14": 1,
+      "15": 2,
+      "16": 5,
+      "17": 2,
+      "2": 3,
+      "20": 1,
+      "22": 1,
+      "25": 1,
+      "26": 2,
+      "3": 1,
+      "30": 2,
+      "4": 3,
+      "5": 1,
+      "6": 2,
+      "7": 4,
+      "8": 2,
+      "9": 6
+    }
+  },
+  "instance_23_descriptor": {
+    "generation": 1,
+    "input_bytes": 1945,
+    "output_bytes": 0,
+    "sequence_id": 0,
+    "status": "0x96",
+    "stream_epoch": 0
+  },
+  "interpretation": "The stored readout changed hardcoded values. Its sampled metadata cannot establish the state of DDR. The codec scratch sample and tagged failure reproduce ingress failure, without identifying the physical origin of the byte changes.",
+  "native_sram_link_restored": true,
+  "previous_launch_failed_before_upload": "Fresh JTAG session required explicit mailbox identification",
+  "scope": "single synthetic HEVC-to-AVC P8 physical JTAG diagnostic replay",
+  "synthetic_fixture_sha256": "09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055",
+  "tool_result": "failed after tagged frame completed with status 0x96",
+  "transcript_sha256": "d6440056d5addf0d6d69e043e0bca33e425de96cc4fde03cda6c37afa0ca766f"
+}

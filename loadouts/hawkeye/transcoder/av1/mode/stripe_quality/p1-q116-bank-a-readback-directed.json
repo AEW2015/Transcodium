@@ -1,0 +1,86 @@
+{
+  "base_id": "e0494d26ad3ecaa6b4178439f083b6f4e28f60469b742ceab256f0ea8179e218",
+  "scope": "e049 Bank A verification head-tag and masked byte comparison retiming",
+  "control_named_paths": {
+    "bank-a-readback-operands": {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "0f9af8ed3183f4f9829abc172e1b9cad99828529677c15424ae2324bee3c7fc9",
+      "endpoint_count": "544",
+      "group": "bank-a-readback-operands",
+      "report": "bank-a-readback-operands-0-setup.rpt",
+      "slack_ns": "-0.203",
+      "source": "ddr|a_bridge|verify_head[0]",
+      "target": "ddr|a_bridge|verify_expected[17]"
+    },
+    "bank-a-readback-compare": {
+      "check": "setup",
+      "corner": "Slow 900mV 100C Model",
+      "detail_sha256": "dbb4061e59d6c97caa5b5804cedf5b74ee6648654ca4c2b66a1259fa80859b4f",
+      "endpoint_count": "4",
+      "group": "bank-a-readback-compare",
+      "report": "bank-a-readback-compare-0-setup.rpt",
+      "slack_ns": "-0.112",
+      "source": "ddr|a_bridge|verify_expected[137]",
+      "target": "ddr|a_bridge|mismatch_groups[2]"
+    }
+  },
+  "named_audit_sha256": "ae16e414515bc86cbf8486be6886fcd1fb8e92498c4f114ef8dfc010d1a797e9",
+  "control_batch_sha256": "713831d47fe62860fd2ae03229eb7500397f633422669478ca0a95a455b3a1b2",
+  "support_sha256": {
+    "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+    "prepared/emif/hawkeye_emif_read_window.sv": "b183fc81ec750a91ad7eb077df531670d80f489426f91f182a4462e2f8921451",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba"
+  },
+  "candidate_sha256": "4898d004b2cbcf3a1810b9dfd36bcb3925bd9cf5cbab898a804ecf0cf35d944a",
+  "base_scoreboard_sha256": "17376941ac3169ffcfda9ca6ee5ee3a1cf23614a11a2c2805fa3b9a85af23d82",
+  "derived_testbench_sha256": "667a4a5699b1dd078b9c54f65efe29e751ee79b495505a45db978ec0015b94cc",
+  "trace_sha256": "0e0373753a5ed96c4a68809d462e4e327709c0c5b440eed07f6f91427130112a",
+  "tag_schedule_check": {
+    "legal_issue_retire_transitions": 77914,
+    "same_edge_final_pop_refills": 5454
+  },
+  "profiles": [
+    {
+      "native_width": 256,
+      "interleaved": true,
+      "identical_inactive_trace": false,
+      "control_last_native_read_to_first_b": 6,
+      "candidate_last_native_read_to_first_b": 7,
+      "additional_drain_cycles": 1,
+      "consecutive_readbacks": 8,
+      "alternating_faults": 4,
+      "masked_write_and_live_reset": true,
+      "ordered_write_responses": 22,
+      "ordered_read_responses": 2
+    },
+    {
+      "native_width": 512,
+      "interleaved": true,
+      "identical_inactive_trace": true,
+      "control_last_native_read_to_first_b": 6,
+      "candidate_last_native_read_to_first_b": 6,
+      "additional_drain_cycles": 0,
+      "consecutive_readbacks": 8,
+      "alternating_faults": 4,
+      "masked_write_and_live_reset": true,
+      "ordered_write_responses": 22,
+      "ordered_read_responses": 2
+    },
+    {
+      "native_width": 256,
+      "interleaved": false,
+      "identical_inactive_trace": true,
+      "control_last_native_read_to_first_b": 5,
+      "candidate_last_native_read_to_first_b": 5,
+      "additional_drain_cycles": 0,
+      "consecutive_readbacks": 8,
+      "alternating_faults": 4,
+      "masked_write_and_live_reset": true,
+      "ordered_write_responses": 21,
+      "ordered_read_responses": 1
+    }
+  ],
+  "hardware_run": false,
+  "candidate_routed_timing_measured": false
+}

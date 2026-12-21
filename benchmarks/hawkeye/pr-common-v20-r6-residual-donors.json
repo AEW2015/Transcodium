@@ -1,0 +1,51 @@
+{
+  "scope": "Existing Common R3 same-port capture sites checked against the four Common R6 QSF revisions",
+  "current_base_id": "ce5946e4b35f2ad1637753b89e162895977a0af8a8f5abddbf7ca1271cdb4ae1",
+  "current_direct_hip_audit_sha256": "18fc3b7713fd1e02937d1e49210c86c7927d5118dabe9a86cab99bbbfbd8cf88",
+  "historical_report_sha256": "e402595c279a8a8b378282e06097f331acf19f1170f32ee55430a87bab3c4790",
+  "corner": "Slow 900mV 0C Model",
+  "physical_hardware": false,
+  "current_r6_setup_sites_and_slack_ns": {
+    "rx_sample[151]": [
+      "FF_X11_Y14_N17",
+      -0.115
+    ],
+    "rx_sample[90]": [
+      "FF_X5_Y15_N19",
+      -0.034
+    ],
+    "rx_sample[85]": [
+      "FF_X7_Y19_N14",
+      -0.025
+    ],
+    "rx_sample[88]": [
+      "FF_X6_Y19_N50",
+      -0.013
+    ]
+  },
+  "candidate_sites": [
+    {
+      "capture": "pcie|application|rx_sample[85]",
+      "site": "FF_X10_Y21_N17",
+      "historical_setup_slack_ns": 0.059,
+      "report_slack_line": 134117,
+      "report_site_line": 134176,
+      "unassigned_in_all_r6_revisions": true,
+      "outside_codec_region": true
+    },
+    {
+      "capture": "pcie|application|rx_sample[88]",
+      "site": "FF_X11_Y21_N44",
+      "historical_setup_slack_ns": 0.1,
+      "report_slack_line": 134375,
+      "report_site_line": 134434,
+      "unassigned_in_all_r6_revisions": true,
+      "outside_codec_region": true
+    }
+  ],
+  "remaining": {
+    "rx_sample[151]": "Two measured positive archived sites are inside the reserved codec region.",
+    "rx_sample[90]": "The reviewed archives have no measured alternate site for this capture.",
+    "r7": "Measure newly fitted direct setup and hold and downstream paths at operating corners."
+  }
+}

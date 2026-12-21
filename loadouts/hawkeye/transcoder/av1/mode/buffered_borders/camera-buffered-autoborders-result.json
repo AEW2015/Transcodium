@@ -1,0 +1,450 @@
+{
+  "scope": "Internal synchronous predictor borders and two-lane shared chroma live Blackmagic q120 tile",
+  "physical_hardware": false,
+  "fifo_capacity": 512,
+  "frames": 6,
+  "matched_transform_borders": 36720,
+  "matched_clipped_bottom_borders": 1080,
+  "matched_visible_samples": 18662400,
+  "matched_tile_bytes": 343364,
+  "source_nv12_prefix_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+  "camera_receipt_sha256": "dfa65af6b4c6eceeefc0122a61566dc0985f4a57f67104acc34b96bbf03392d4",
+  "buffered_reference_receipt_sha256": "0ed3159a49a44ed58a7cc10b3494bbd4cec3880238368460b740ee7a4a2192e4",
+  "matched_tile_cycle_delta_min": 485,
+  "matched_tile_cycle_delta_max": 540,
+  "stall_comparison": {
+    "tiles": [
+      {
+        "frame": 0,
+        "tile": 0,
+        "matched_tile_bytes": 28423,
+        "encode_cycles": 3144972,
+        "drain_cycles": 71059,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295290,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1194805,
+            "quantized_to_summary": 1257507,
+            "symbol_wait": 889628,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75364,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415993,
+            "quantized_to_summary": 73329,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74969,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415735,
+            "quantized_to_summary": 76802,
+            "symbol_wait": 0,
+            "start_after_y": 906644
+          }
+        ]
+      },
+      {
+        "frame": 0,
+        "tile": 1,
+        "matched_tile_bytes": 28396,
+        "encode_cycles": 3037024,
+        "drain_cycles": 70990,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295279,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1180244,
+            "quantized_to_summary": 1197361,
+            "symbol_wait": 852970,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75381,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415961,
+            "quantized_to_summary": 77677,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74944,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415735,
+            "quantized_to_summary": 77845,
+            "symbol_wait": 0,
+            "start_after_y": 906633
+          }
+        ]
+      },
+      {
+        "frame": 1,
+        "tile": 0,
+        "matched_tile_bytes": 28299,
+        "encode_cycles": 3140283,
+        "drain_cycles": 70749,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295262,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1195416,
+            "quantized_to_summary": 1250718,
+            "symbol_wait": 884528,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75368,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 416000,
+            "quantized_to_summary": 73554,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74957,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415726,
+            "quantized_to_summary": 76718,
+            "symbol_wait": 0,
+            "start_after_y": 906658
+          }
+        ]
+      },
+      {
+        "frame": 1,
+        "tile": 1,
+        "matched_tile_bytes": 28412,
+        "encode_cycles": 3041072,
+        "drain_cycles": 71030,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295281,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1181639,
+            "quantized_to_summary": 1201420,
+            "symbol_wait": 856399,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75376,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415959,
+            "quantized_to_summary": 77729,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74951,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415731,
+            "quantized_to_summary": 77821,
+            "symbol_wait": 0,
+            "start_after_y": 906624
+          }
+        ]
+      },
+      {
+        "frame": 2,
+        "tile": 0,
+        "matched_tile_bytes": 28630,
+        "encode_cycles": 3151428,
+        "drain_cycles": 71575,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295264,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1198334,
+            "quantized_to_summary": 1261474,
+            "symbol_wait": 892988,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75382,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415994,
+            "quantized_to_summary": 73469,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74954,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415712,
+            "quantized_to_summary": 76752,
+            "symbol_wait": 0,
+            "start_after_y": 906665
+          }
+        ]
+      },
+      {
+        "frame": 2,
+        "tile": 1,
+        "matched_tile_bytes": 28613,
+        "encode_cycles": 3054897,
+        "drain_cycles": 71532,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295283,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1184199,
+            "quantized_to_summary": 1216637,
+            "symbol_wait": 867296,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75388,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415987,
+            "quantized_to_summary": 77723,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74962,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415725,
+            "quantized_to_summary": 77456,
+            "symbol_wait": 0,
+            "start_after_y": 906669
+          }
+        ]
+      },
+      {
+        "frame": 3,
+        "tile": 0,
+        "matched_tile_bytes": 28770,
+        "encode_cycles": 3160554,
+        "drain_cycles": 71925,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295251,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1202141,
+            "quantized_to_summary": 1272118,
+            "symbol_wait": 902315,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75396,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 416005,
+            "quantized_to_summary": 73662,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74940,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415720,
+            "quantized_to_summary": 76549,
+            "symbol_wait": 0,
+            "start_after_y": 906692
+          }
+        ]
+      },
+      {
+        "frame": 3,
+        "tile": 1,
+        "matched_tile_bytes": 28500,
+        "encode_cycles": 3042357,
+        "drain_cycles": 71250,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295263,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1183121,
+            "quantized_to_summary": 1202806,
+            "symbol_wait": 855625,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75380,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415990,
+            "quantized_to_summary": 77775,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74931,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415735,
+            "quantized_to_summary": 77630,
+            "symbol_wait": 0,
+            "start_after_y": 906661
+          }
+        ]
+      },
+      {
+        "frame": 4,
+        "tile": 0,
+        "matched_tile_bytes": 29087,
+        "encode_cycles": 3181497,
+        "drain_cycles": 72719,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295261,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1201145,
+            "quantized_to_summary": 1291507,
+            "symbol_wait": 916361,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75369,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415991,
+            "quantized_to_summary": 73658,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74942,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415777,
+            "quantized_to_summary": 76926,
+            "symbol_wait": 0,
+            "start_after_y": 906653
+          }
+        ]
+      },
+      {
+        "frame": 4,
+        "tile": 1,
+        "matched_tile_bytes": 28576,
+        "encode_cycles": 3040378,
+        "drain_cycles": 71440,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295277,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1181745,
+            "quantized_to_summary": 1203311,
+            "symbol_wait": 855767,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75389,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 416000,
+            "quantized_to_summary": 77635,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74948,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415706,
+            "quantized_to_summary": 77656,
+            "symbol_wait": 0,
+            "start_after_y": 906679
+          }
+        ]
+      },
+      {
+        "frame": 5,
+        "tile": 0,
+        "matched_tile_bytes": 29122,
+        "encode_cycles": 3175213,
+        "drain_cycles": 72805,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295254,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1202814,
+            "quantized_to_summary": 1286270,
+            "symbol_wait": 912554,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75379,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415961,
+            "quantized_to_summary": 73535,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74951,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415743,
+            "quantized_to_summary": 76883,
+            "symbol_wait": 0,
+            "start_after_y": 906629
+          }
+        ]
+      },
+      {
+        "frame": 5,
+        "tile": 1,
+        "matched_tile_bytes": 28536,
+        "encode_cycles": 3048124,
+        "drain_cycles": 71340,
+        "plane_stage_cycle_sums": [
+          {
+            "border_to_last_input": 295271,
+            "last_input_to_last_quantized": 1080180,
+            "quantized_to_last_reconstruction": 1184373,
+            "quantized_to_summary": 1210727,
+            "symbol_wait": 860953,
+            "start_after_y": 0
+          },
+          {
+            "border_to_last_input": 75383,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415982,
+            "quantized_to_summary": 77780,
+            "symbol_wait": 0,
+            "start_after_y": 1020
+          },
+          {
+            "border_to_last_input": 74947,
+            "last_input_to_last_quantized": 411060,
+            "quantized_to_last_reconstruction": 415728,
+            "quantized_to_summary": 77778,
+            "symbol_wait": 0,
+            "start_after_y": 906654
+          }
+        ]
+      }
+    ],
+    "worst_tile_cycles": 3254216
+  },
+  "source_sha256": {
+    "av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+    "av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+    "av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+    "av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+    "av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+    "av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+    "av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+    "av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+    "av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+    "av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+    "av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+    "av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+    "av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904",
+    "av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+    "av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+    "av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+    "av1_dc_entropy_block.sv": "59b0f989e584bfa1e0272677badd77e3a25e6b0f5bd668d0e664ced9bbfefd5c",
+    "av1_coeff_neighbors.sv": "02208765f0b02d64a412c69d5fd283d435f8984926935e2f850d817c65846d75",
+    "av1_coeff_cdf.sv": "7af5696c5645221813f35b822a5ebe6a2efb448bc79241c3d5e04aa190adb00e",
+    "av1_coeff_cdf_defaults.svh": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+    "av1_dc_mode_intervals.sv": "aa6c037c1fba77757467d365f9c5010a18c38e5413e41352c76525113eb795d9",
+    "av1_dc_camera_tile_writer.sv": "916c2deae0faa855833ed466b85a9c162dcaa5d8ba8c64beb0ba6e038c7dc6a4",
+    "av1_camera_overlap_plane.sv": "d922f315a90480af81fe7b4cc415b744a9b766d3017765cb0ce49821dae53835",
+    "av1_tile_range_writer.sv": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61",
+    "av1_camera_symbol_fifo.sv": "f10edd58c55c4c7048895b0b18597967111c9987449047e2e84a3615653e1481",
+    "av1_camera_shared_chroma.sv": "541eb49311b0b4b70f76d0582e044b148e55ec30e266de395e42e3c48d91be94",
+    "av1_camera_buffered_tile.sv": "be89d875394257e4c6aba8be1d55f625717a9cebead33d7cfcff29e6876cb24a",
+    "av1_camera_border_store.sv": "3a19725d780fa74f0d022d1d71a0365073564c4ddaa7a9eed49a3f7642b62acf",
+    "av1_camera_buffered_autoborders.sv": "14273627720909c8f5e3d5bdf3f78d93734a9010b257e371043083ee9edee7ba",
+    "av1_camera_overlap_tb.cpp": "ff3ab6c50de5a6a683de9c2779cc0fee0847f5d18624810590781ae6446da521",
+    "av1_camera_overlap_tb.sv": "23cd507d93fffba7cbd10d896a1bee9144609403d468c6f956444f599f78085a",
+    "test_av1_camera_buffered_autoborders.py": "ba274af8483e0760fcb33069c7945969343391a911bf5923e02edf81814a016e"
+  }
+}

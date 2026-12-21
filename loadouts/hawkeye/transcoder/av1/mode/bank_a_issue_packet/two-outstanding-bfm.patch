@@ -1,0 +1,65 @@
+--- av1_camera_bank_a_packet_tb.cpp
++++ av1_camera_bank_a_packet_tb.cpp
+@@ -5,0 +6 @@
++#include <deque>
+@@ -21,0 +23,5 @@
++struct PendingRead {
++    unsigned accepted = 0, available = 0;
++    std::array<uint32_t, 8> data{};
++};
++
+@@ -23 +29,2 @@
+-    bool pending = false, stalled = false;
++    std::deque<PendingRead> pending;
++    bool stalled = false;
+@@ -25 +32 @@
+-    unsigned accepted = 0, available = 0, count = 0, ar_stalls = 0, r_stalls = 0;
++    unsigned count = 0, ar_stalls = 0, r_stalls = 0, two_pending_cycles = 0;
+@@ -27 +33,0 @@
+-    std::array<uint32_t, 8> data{};
+@@ -98,3 +104,6 @@
+-            dut.arready = !bank.pending && cycle % 5 != 0;
+-            dut.rvalid = bank.pending && cycle >= bank.available;
+-            for (unsigned word = 0; word < 8; ++word) dut.rdata[word] = bank.data[word];
++            dut.arready = bank.pending.size() < 2 && cycle % 5 != 0;
++            dut.rvalid = !bank.pending.empty() && cycle >= bank.pending.front().available;
++            if (!bank.pending.empty()) {
++                for (unsigned word = 0; word < 8; ++word) dut.rdata[word] = bank.pending.front().data[word];
++            }
++            bank.two_pending_cycles += bank.pending.size() == 2;
+@@ -108 +117 @@
+-                require(!bank.pending && !(dut.araddr & 31) && dut.arid == 2 && dut.arlen == 0,
++                require(!(dut.araddr & 31) && dut.arid == 2 && dut.arlen == 0,
+@@ -111,0 +121,2 @@
++                    require(bank.pending.size() < 2, "accepted a third outstanding native request");
++                    PendingRead read;
+@@ -113 +123,0 @@
+-                        bank.data[word] = 0;
+@@ -115 +125 @@
+-                            bank.data[word] |= uint32_t(pixels[offset + 4 * word + byte]) << (8 * byte);
++                            read.data[word] |= uint32_t(pixels[offset + 4 * word + byte]) << (8 * byte);
+@@ -117,3 +127,3 @@
+-                    bank.pending = true;
+-                    bank.accepted = cycle;
+-                    bank.available = cycle + minimum_delay + (bank.count * 17 + index * 3) % (jitter + 1);
++                    read.accepted = cycle;
++                    read.available = cycle + minimum_delay + (bank.count * 17 + index * 3) % (jitter + 1);
++                    bank.pending.push_back(read);
+@@ -129,2 +139,3 @@
+-                require(bank.pending && cycle >= bank.available, "native line response preceded its scheduled return");
+-                const unsigned latency = cycle - bank.accepted;
++                require(!bank.pending.empty() && cycle >= bank.pending.front().available,
++                        "native line response preceded its scheduled return");
++                const unsigned latency = cycle - bank.pending.front().accepted;
+@@ -134 +145 @@
+-                bank.pending = false;
++                bank.pending.pop_front();
+@@ -168 +179 @@
+-                require(!release_cycle && packet_last_cycle && cycle > packet_last_cycle && !bank.pending &&
++                require(!release_cycle && packet_last_cycle && cycle > packet_last_cycle && bank.pending.empty() &&
+@@ -177 +188 @@
+-                require(release_cycle && cycle > release_cycle && !bank.pending,
++                require(release_cycle && cycle > release_cycle && bank.pending.empty(),
+@@ -188 +199 @@
+-                              << output_stalls << ' ' << y << ' ' << uv << std::endl;
++                              << output_stalls << ' ' << y << ' ' << uv << ' ' << bank.two_pending_cycles << std::endl;

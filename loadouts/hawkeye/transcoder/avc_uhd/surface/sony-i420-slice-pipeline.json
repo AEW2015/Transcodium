@@ -1,0 +1,99 @@
+{
+  "scope": "Eight native slice writers, modeled shared Bank A and fenced Sony presentation scaler",
+  "hardware_run": false,
+  "presentation_reference_sha256": "c06438fab81f94ef8948403133589beb9fcc1c80308e45c1316418b286338784",
+  "pictures": [
+    {
+      "native_au": 1,
+      "slice_type": "B",
+      "idr": false,
+      "nal_ref_idc": 0,
+      "poc_lsb": 30,
+      "signed_poc": -2,
+      "presentation_index": 0,
+      "pts": 0,
+      "dts": 0,
+      "duration": 1001,
+      "vcl_coverage_sha256": "6dfc5231cb5afade3d135667e3fa6fa80263db89b0e9fa4370249332fe85f0f5",
+      "raster": {
+        "origin": "rtl_i420_capture",
+        "sha256": "f72591c48093afab676694cf89625df3af2351f5fb05ce1ecf3db753d99f3c58",
+        "proof_sha256": "7c1cea2e0ed3dc1aa3400df8f470ed3efea4ade83ba5ce6aea64a17332d5fc4c"
+      },
+      "scaled_i420_sha256": "3a5f3dcf002c381a6c19b2889b468bae67a3338ad8f69584fc0547785bc61ec9"
+    },
+    {
+      "native_au": 2,
+      "slice_type": "B",
+      "idr": false,
+      "nal_ref_idc": 0,
+      "poc_lsb": 31,
+      "signed_poc": -1,
+      "presentation_index": 1,
+      "pts": 1001,
+      "dts": 1001,
+      "duration": 1001,
+      "raster": {
+        "origin": "rtl_i420_capture",
+        "sha256": "1b20f0d1045371e14c8421ec59216b7ea4f10f1178a794c7a12b292c0a244f07",
+        "proof_sha256": "254e32edbbd5798a4aba0beda6cb3ba51808ae9d04b5a8619bf253151b01a46e"
+      },
+      "scaled_i420_sha256": "206afdf1b10dbb3a9c01f5b5bc373e4f832975a1e4f26c85158f51b569997e8a"
+    },
+    {
+      "native_au": 0,
+      "slice_type": "I",
+      "idr": true,
+      "nal_ref_idc": 1,
+      "poc_lsb": 0,
+      "signed_poc": 0,
+      "presentation_index": 2,
+      "pts": 2002,
+      "dts": -1001,
+      "duration": 1001,
+      "raster": {
+        "origin": "rtl_i420_capture",
+        "sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+        "proof_sha256": "99598482964633774dfc3c617ca65a5a3b62f058ef050086d5cbf13e35f84f05"
+      },
+      "scaled_i420_sha256": "fc167c88cd36c51463b2ef7b66a58186cfe9f4b8216b0269725e122a6f39417a"
+    }
+  ],
+  "out_of_window_start_blocked": true,
+  "live_slot_reuse_blocked": true,
+  "failed_middle_surface_not_read": true,
+  "observations": {
+    "middle-bid-error": {
+      "retire_cycles": [
+        4661801,
+        4661802,
+        6800704
+      ],
+      "middle_surface_writes": 339843,
+      "write_beats_while_reads_pending": 221637,
+      "peak_pending_read_bursts": 4
+    },
+    "same-instance-retry": {
+      "retire_cycles": [
+        4649635,
+        6788536,
+        8927439
+      ],
+      "middle_surface_writes": 388800,
+      "write_beats_while_reads_pending": 253575,
+      "peak_pending_read_bursts": 4
+    }
+  },
+  "source_sha256": {
+    "avc_uhd_i420_slice_pipeline.sv": "d9718da4792f32406433f45fd23c102d63a8a85cbee76542abb2198471cf43af",
+    "avc_uhd_i420_slice_writers.sv": "260d163f7f3ed49d283b219364eb9f6c25cc6850ab4f5f349aa8caa52f858515",
+    "avc_uhd_i420_store.sv": "4a37017ebbaad4ec094b90540fa520bc84b23031a7a9d6b83d9f84e865a13e66",
+    "i420_slice_pipeline_tb.cpp": "e816be451620cfe93ebbc44793199e2d8a4367645a77e5317cb8943950a48d5a",
+    "avc_uhd_display_order.sv": "42eb7c5088a66f3e09ac2b97e70513e6a0bdf5b1d08a46581c8e3156e9f29a39",
+    "avc_uhd_i420_present.sv": "97093a6516ac51214982be4735def2abd3ee681d9ebfcc2c4a5f4ba2d574c46f",
+    "avc_uhd_i420_scale.sv": "46d8846f9223578050a34ddea2911934bf37b7c4d144f2ddafe38c3cb552fae3",
+    "linear_surface_stream_ahead.sv": "f617445d82f1db3e920215b91d9e033b423628858acb033d782e61c0cb3c4ad7",
+    "planar_box2_packed.sv": "402d80d0ebbe4b8d2f00baae657832b65c952aefd06ddca9836e1b48efd53587",
+    "replay_i420_slice_pipeline.py": "ea9dc7aaa3c83686a0c7fe731135c4bad6a046a53eee33e9764701cdef415012"
+  }
+}

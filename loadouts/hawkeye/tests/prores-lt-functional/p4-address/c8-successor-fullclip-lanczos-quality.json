@@ -1,0 +1,79 @@
+{
+  "scope": "Full Blackmagic P4 HEVC RTL replay against independent Lanczos",
+  "physical_hardware": false,
+  "base_id": "3fbc067a59c481de0526fb6c29cafb1ac5a75278991b06cc7f070cadfa64a25b",
+  "source_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "capture_sha256": "e46b76bfe520691621029b3d5886121609be2db58a942176a9d619864439b515",
+  "model_receipt_sha256": "1cce6ad61532212745d1183eaaa9184afd75a42ce386932e7609a2de1c6b64a6",
+  "stock_decoder_i420_sha256": {
+    "ffmpeg": "d0ed96980735b4d3ee58f91b342ad078e5f99e98a1d226233a67b8b48510ce50",
+    "libde265": "d0ed96980735b4d3ee58f91b342ad078e5f99e98a1d226233a67b8b48510ce50"
+  },
+  "reference_filter": "scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt709:out_color_matrix=bt709,format=yuv420p",
+  "geometry": [
+    1920,
+    1080
+  ],
+  "frames": 135,
+  "playback_fps": "30000/1001",
+  "elementary_bytes": 425231100,
+  "elementary_bits_per_second": 755211188.8111888,
+  "pixel_format": "yuv420p",
+  "decoded_sha256": "d0ed96980735b4d3ee58f91b342ad078e5f99e98a1d226233a67b8b48510ce50",
+  "reference_sha256": "b7abfdc636c9d2c00277816e0ad2947a71123a2749afef9e7fc6090efa87de24",
+  "ffmpeg_version": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "libvmaf_version": "86da14d",
+  "vmaf_model": "vmaf_v0.6.1",
+  "vmaf_geometry": [
+    1920,
+    1080
+  ],
+  "vmaf_1440p_scaler": null,
+  "pooled_psnr_db_yuv": {
+    "Y": 50.243295231124165,
+    "U": 52.62374602818646,
+    "V": 52.68433089579708
+  },
+  "psnr_db_yuv_percentiles": {
+    "Y": {
+      "minimum": 49.63,
+      "p05": 49.68
+    },
+    "U": {
+      "minimum": 52.53,
+      "p05": 52.55
+    },
+    "V": {
+      "minimum": 52.6,
+      "p05": 52.61
+    }
+  },
+  "ssim": {
+    "Y": {
+      "minimum": 0.99492,
+      "p05": 0.994955,
+      "mean": 0.9951413185185185
+    },
+    "U": {
+      "minimum": 0.995148,
+      "p05": 0.995166,
+      "mean": 0.9952407925925926
+    },
+    "V": {
+      "minimum": 0.995207,
+      "p05": 0.995219,
+      "mean": 0.9952950148148149
+    },
+    "All": {
+      "minimum": 0.995006,
+      "p05": 0.995036,
+      "mean": 0.9951835111111111
+    }
+  },
+  "vmaf": {
+    "minimum": 94.588081,
+    "p05": 95.213806,
+    "mean": 96.03284964444444
+  }
+}

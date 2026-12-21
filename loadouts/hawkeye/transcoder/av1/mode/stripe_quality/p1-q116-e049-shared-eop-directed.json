@@ -1,0 +1,77 @@
+{
+  "scope": "e049 BAR and payload receive cycle equivalence with shared EOP",
+  "parent_base_id": "e0494d26ad3ecaa6b4178439f083b6f4e28f60469b742ceab256f0ea8179e218",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "variants": [
+    "exact e049 data capture",
+    "shared EOP enabled",
+    "candidate EOP default"
+  ],
+  "control_source_sha256": {
+    "hawkeye_pcie_native_mailbox.sv": "18fd954ea0cd7e49f357524d6d1bd5cda2b5192cc36541c52a449a7bdfc69d76",
+    "hawkeye_native_dma_mailbox.sv": "5dc36360026fb6b5cc525a502a416aedc2307d15753ebad2ebb12df64ded6970",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "3f98add59cf9766674dc0523065adfff1329300b546be778bac8303732e76050",
+    "hawkeye_payload_fit.svh": "51dc9662752d26ef02b5154e55cfee77312b895b7032e4bcf7053217e1cf5fdf",
+    "hawkeye_prores_av1_fit.sv": "77f33d5663d75435902ebd87263512d18168a971bf252a416aea62a2e5466410",
+    "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+    "rtl/support/hawkeye_frame_pkg.sv": "e625a8dcf3eb08c041099c30276039fba4decc0f96b0867a68d258e0f4d2c8de",
+    "rtl/support/hawkeye_transaction_cdc.sv": "14a7df4b801a4f263d630e40408b4e839083617fac602dafd78aeefa4d6a15a4",
+    "rtl/support/native_sg_writer.sv": "622c0e39ab44cadfc36f15ca90ae63bebdf54d8171f445b68c41e25d995a1e95",
+    "codec-rtl/native_stream_async_fifo.sv": "f5c13940d178fc9e2124dd35efb27c91480c8931fdd96efd1bc736e45fe56910",
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "05bb03fd6829bf5dfc72d846a4594230ad1dcdf786e93c7e7443c989b6877596",
+    "prepared/native_dma/hawkeye_dma_bank_arbiter.sv": "c5e957c7b8553247772fd9bb335ca9e3590d7908ccece948f1b2e25912facd7c",
+    "prepared/native_dma/hawkeye_dma_c2h.sv": "0554fc0b36d1e9f2c1a73dac3c3b9c1ed11044802410dd31a33ceac1ea151f02",
+    "prepared/native_dma/hawkeye_dma_c2h_top.sv": "983725a1813eec5ec944af2ff333c02053cd5ae88b6863de1928eab0875f8b3a",
+    "prepared/native_dma/hawkeye_dma_h2c.sv": "c4b3699fdb11984adf7dc584656853bd8f850630dec68d2dfb252d27b51eacca",
+    "prepared/native_dma/hawkeye_dma_h2c_bar.sv": "ae5a0530ae9f7c0b016fdbfdde970c0f2a5ba429df491bd65da33e85da6522b2",
+    "prepared/native_dma/hawkeye_dma_h2c_top.sv": "0d543a57dc620fee606ce4a4e5005cd2c2ac80f58391fb65028b39c826144ace",
+    "prepared/native_dma/hawkeye_dma_native_tx.sv": "f40c458e348238a8fa1c4a9393ed139d0b07872fdc73a41e94501baa7c8c07a4",
+    "prepared/native_dma/hawkeye_dma_slot_cdc_channel.sv": "5dec184f2c3f284cc488e01b010ff417a810c9bdddaa3d5d6430887cfff55a22",
+    "prepared/native_dma/hawkeye_dma_slot_control.sv": "47ee191fb7046e8762d301dceca136afb0f72def08c8f23aa57f9c4911544b35",
+    "prepared/native_dma/hawkeye_dma_slot_reservation.sv": "0ace2edafce85af6ed32c9c9b9a207f8e3b9865396447b8aa089f67752499df9",
+    "prepared/native_dma/hawkeye_dma_write_cdc.sv": "5f7730af815f29635e4fb77509fa5b207f6e754348e5ce11d69013bc73a52ad5"
+  },
+  "candidate_source_sha256": {
+    "hawkeye_pcie_native_mailbox.sv": "5b950ed6a9d74ab7613557e694ed798bb5752c74fc8f229b01c7b9b09c559a4d",
+    "hawkeye_native_dma_mailbox.sv": "3546cfe8159e6481b6adce552f0b8c46b1a25eeb9b5e95de09c882a9a8397d44",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "e1a013e300d69311262aaecd77b7108d166b2500a071a529b914c7aa44ebb871",
+    "hawkeye_payload_fit.svh": "12d6802df325ddd5d77d210ed03f8a257c8ba7aaafa49fc631aa9e212581bafc",
+    "hawkeye_prores_av1_fit.sv": "abb491ebe0c7bc77508001a8c7686adfcd920f9c6be16104f41ad10843767434"
+  },
+  "hip_model_sha256": "519198fcb525b52c6741e3accf97a3ec0c0c7bd0852cf746c17f1545ba58df6c",
+  "testbench_sha256": "21f487c5802d8e485cb735ca45486fac96c48df21e6dca5b10bafd12199476f5",
+  "test_driver_sha256": "6979410e88b7f2d98f6378e00d3d161b735f0fcdca6f1716fa164d50b968f24a",
+  "transcript_sha256": "8e8abaea808c1460a30995502992bc15a651dc57935fdc9d2e51bf0ba0ec92fe",
+  "checks": {
+    "cycles": 370,
+    "back_to_back": 180,
+    "source_bubbles": 138,
+    "error_packets": 72,
+    "split_beats": 96,
+    "beats_during_reset": 8,
+    "beats_without_link": 20,
+    "bar_writes": 41,
+    "tx_completions": 2,
+    "tx_stalls": 7
+  },
+  "control_route": {
+    "control_sta_sha256": "2718f5fa64321ab5d3483f6b37c28739b01b682bb67c71e241cefa72b88f7fc1",
+    "control_direct_hip_setup_ns_at_slow_0c": {
+      "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|currentspeed_r[1]": -0.338,
+      "pcie|application|bar0_q": -0.17,
+      "payload_dma|rx_sample_eop": -0.032,
+      "payload_dma|rx_sample_eop~DUPLICATE": -0.03
+    },
+    "source_port": "rx_st_eop[0]",
+    "intended_capture_target": "pcie|shared_rx_capture.eop_q",
+    "retired_logical_eop_captures": [
+      "pcie|application|rx_eop_q",
+      "payload_dma|rx_sample_eop"
+    ],
+    "remaining_control_qualifier": "pcie|application|bar0_q",
+    "remaining_control_periphery_status": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|currentspeed_r[1]"
+  },
+  "source_stage_sha256": "99a908082f0e2c5c3698d76fc81ab5f7221dd49631db56658b2b07a1d7a278ae",
+  "raw_miter_receipt_sha256": "8a9e2bdf19e1a12677f04d9e4eaec439ac8f207a09bc65e78c179c12a7f164f7"
+}

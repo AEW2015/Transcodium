@@ -1,0 +1,42 @@
+{
+  "scope": "Sony first I16 luma AC block map and signed levels through RTL CABAC from verified post-DC seeds",
+  "physical_hardware": false,
+  "arithmetic_seeded_at_post_dc": true,
+  "post_qp_seams_sha256": "65b7e7c968730906b310539f80bf658185c85de34680a96ec3905eed638ec733",
+  "post_dc_seed_oracle_sha256": "6f2c1f1168c38df78077d2b7fec93cb39aa2c74a24fb1e5a2a2adea01e8d98fd",
+  "prepared_annexb_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "extended_source_windows": 2,
+  "normalized_levels_sha256": "5e9ed74f4481d22c9dd979a5e3db6fb14978b9c5f685ecf1e78954dde6404c9d",
+  "reference_arithmetic_sha256": "7e415f74a203061aa97a69de1c691c3b99173ceda09e11e34b61c02a718c0941",
+  "compiled_sources_sha256": {
+    "avc_cabac_bin_decoder.sv": "eb8f4d15650c618a07c7591801d5d1d5f1c3280db0cca9edd6158d380ba7d253",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "original_i16_dc_tb.sv": "ac8b30179eef80cf4ac1fd17cbb1c12f9e64c35f23769d73c6d05ca459c5581a",
+    "original_i16_dc_tb.cpp": "c8694d23989be3a5728658c5c7feeb0cfead3db9fc65ee506ad990477ba7799f",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "observations": [
+    {
+      "first_i16_luma_ac_blocks": 143,
+      "coded_blocks": 139,
+      "distinct_significance_maps": 107,
+      "signed_coefficients": 502,
+      "map_source_bits": 1653,
+      "source_bits_consumed": 2642,
+      "source_and_result_stalls": 0
+    },
+    {
+      "first_i16_luma_ac_blocks": 143,
+      "coded_blocks": 139,
+      "distinct_significance_maps": 107,
+      "signed_coefficients": 502,
+      "map_source_bits": 1653,
+      "source_bits_consumed": 2642,
+      "source_and_result_stalls": 3
+    }
+  ]
+}

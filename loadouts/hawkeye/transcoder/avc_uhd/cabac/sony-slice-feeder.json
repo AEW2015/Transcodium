@@ -1,0 +1,70 @@
+{
+  "scope": "RTL simulation of the CABAC slice feeder using the original Sony header and continuation bytes",
+  "source_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "physical_hardware": false,
+  "checked_cabac_bytes": 301095,
+  "slices": [
+    {
+      "slice": "I",
+      "access_unit": 0,
+      "nal": 9,
+      "cabac_start_byte": 5,
+      "prefix_bytes": 16,
+      "slice_qp_y": 17,
+      "cabac_init_idc": 0,
+      "cabac_payload_bytes": 264251,
+      "cabac_payload_crc32": "bd06389a",
+      "initial_bits_consumed": 9,
+      "cod_range": 510,
+      "cod_offset": 503
+    },
+    {
+      "slice": "B",
+      "access_unit": 1,
+      "nal": 2,
+      "cabac_start_byte": 5,
+      "prefix_bytes": 16,
+      "slice_qp_y": 23,
+      "cabac_init_idc": 0,
+      "cabac_payload_bytes": 13674,
+      "cabac_payload_crc32": "b60bd00f",
+      "initial_bits_consumed": 9,
+      "cod_range": 510,
+      "cod_offset": 451
+    },
+    {
+      "slice": "P",
+      "access_unit": 3,
+      "nal": 2,
+      "cabac_start_byte": 5,
+      "prefix_bytes": 16,
+      "slice_qp_y": 21,
+      "cabac_init_idc": 0,
+      "cabac_payload_bytes": 23170,
+      "cabac_payload_crc32": "0e62cd62",
+      "initial_bits_consumed": 9,
+      "cod_range": 510,
+      "cod_offset": 161
+    }
+  ],
+  "first_macroblock_skip": {
+    "scope": "Joined feeder, arithmetic, context ROM and initializer, and skip syntax RTL compared with stock FFmpeg macroblock maps",
+    "fixture_sha256": "d415b73a6f59424fb6fee059582e3f252ad7c5d94cd0e2e1309ac434cd03d59c",
+    "stock_pictures_pts_matched": 435,
+    "first_macroblock_addresses": [
+      0,
+      3840,
+      7920,
+      12000,
+      16080,
+      20160,
+      24240,
+      28320
+    ],
+    "checked_p_slices": 928,
+    "checked_b_slices": 2320,
+    "coded": 3248,
+    "skipped": 0,
+    "synthetic_cases_checked_both_skip_values": true
+  }
+}

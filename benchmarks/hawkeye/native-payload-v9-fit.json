@@ -1,0 +1,39 @@
+{
+  "scope": "Native PCIe payload diagnostic with registered H2C completion data, Bank A read skid, and registered codec packet reader. Routed setup remains open.",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "base_id": "f7cf20800a6bd9cd636d6149228835d1a762308ba098fefb3c901ef7d8d94ba5",
+  "image_sha256": "847447a4639186f433e16e59e3f85de99cd3eb7d4ec41a6c1bc58e4201c662b5",
+  "fit_summary_sha256": "f70bbffa803145e8c2b36d78efa6cb0ed18193b8d0e61ba894853a693a2bcd28",
+  "sta_summary_sha256": "2a8f83af624abca5998f9baec69d59ac2eadf5f48f56f1c05d74f706d9e83a2f",
+  "quartus_log_sha256": "81983d8ff60e0d6ef18ec08e0b5980c68fa94335101e0aee898acc1928909107",
+  "setup": {
+    "pcie_core": {
+      "worst_slack_ns": -1.234,
+      "total_negative_slack_ns": -332.84
+    },
+    "bank_a": {
+      "worst_slack_ns": -1.206,
+      "total_negative_slack_ns": -403.082
+    },
+    "bank_b": {
+      "worst_slack_ns": -0.021,
+      "total_negative_slack_ns": -0.021
+    },
+    "codec": {
+      "worst_slack_ns": -0.278,
+      "total_negative_slack_ns": -0.863
+    }
+  },
+  "worst_hold_slack_ns": 0.014,
+  "worst_recovery_slack_ns": 0.65,
+  "pcie_worst_path": {
+    "from": "H2C next source address bit 0",
+    "to": "H2C expected completion lower address bits 4\u20136"
+  },
+  "bank_a_worst_path": {
+    "from": "Codec asynchronous AR queue read data M20K output",
+    "to": "Bank A read request span check"
+  },
+  "physical_dma_tested": false
+}

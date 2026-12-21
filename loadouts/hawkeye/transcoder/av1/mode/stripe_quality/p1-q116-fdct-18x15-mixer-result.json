@@ -1,0 +1,79 @@
+{
+  "scope": "Proof-gated q116 18\u00d715 pixel FDCT, exact four-picture mixer comparison",
+  "base_id": "e3056da05241655857c985fbc4d55cbac1f31cc3a5fbed4598bb3f17fa58f234",
+  "source_parent": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+  "control_base_id": "10e5d2de12ab9346c7611fec82e28de4c9623cb3fd5b9707facd426fcb2adcf1",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "multiplier": {
+    "data_bits": 18,
+    "weight_bits": 15,
+    "parameter": "PROVEN_8BIT_RESIDUAL",
+    "value": 1,
+    "interval_proof_sha256": "5f4b4c05527bb7c84b6e4d1048e2aee639ad147c6ad7d1c03bfadf94f2567323",
+    "directed_replay_sha256": "9d979d0709010fca2ae675918b43d26c1a1d4a298297f967b50a2327594e821e"
+  },
+  "proved_source_sha256": {
+    "codec-rtl/p1-stripe/av1_dct_line.sv": "35cc37a36f257db8219af294dccc20280bf0f7783dba1caa0fe1b796f69b4169",
+    "codec-rtl/p1-stripe/av1_dct_square_core.sv": "a1d99e950c47688fd752d171f3ce824642ebdf3626de2093bb260d191afbf853",
+    "codec-rtl/p1-stripe/av1_fdct_square.sv": "14ef4bf32f11e2f9ca9a792c732aeefef52a5f122544bd79b434dae099273fc8"
+  },
+  "canonical_mixer_runner_sha256": "5a7e00dc897166da8567b954b06be89cb911a3977d6cd7badd0369389adb4e43",
+  "wrapper_source_override": "codec-rtl/p1-stripe/av1_fdct_square.sv",
+  "raw_mixer_result_sha256": "2ca95518fa738df4cc86d54b2158273202ecae0990e6cea0cc7894135e99e0ab",
+  "wide_forward_mixer_receipt_sha256": "7c1aa56e52d6cfb5473dfb777b73df7f62c75e70b3b8ab7c96c2e6cc8108069d",
+  "mixer": {
+    "scope": "q116 exact mixer packet timing comparison at original input phase",
+    "physical_hardware": false,
+    "candidate_base_id": "e3056da05241655857c985fbc4d55cbac1f31cc3a5fbed4598bb3f17fa58f234",
+    "reference_receipt_sha256": "57d5e32f10e531956e6afa93bb8409371e0fcc4ec9f6277ab16e71d8777e7560",
+    "frames": 4,
+    "harness_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "source_overrides_sha256": {
+      "codec-rtl/p1-stripe/av1_dc_camera_tile_writer.sv": "4fa6d8c11eb463db4d702973eac0def584314a0eedaf4c2ed0367ed8f119ef2c",
+      "codec-rtl/p1-stripe/av1_coeff_cdf.sv": "6ff8417f3c991b09d993e83b74a0dc914c94c4263f2b793211a63a721e3fd625",
+      "codec-rtl/p1-stripe/av1_dct_line.sv": "35cc37a36f257db8219af294dccc20280bf0f7783dba1caa0fe1b796f69b4169",
+      "codec-rtl/p1-stripe/av1_dct_square_core.sv": "a1d99e950c47688fd752d171f3ce824642ebdf3626de2093bb260d191afbf853",
+      "codec-rtl/p1-stripe/av1_fdct_square.sv": "14ef4bf32f11e2f9ca9a792c732aeefef52a5f122544bd79b434dae099273fc8"
+    },
+    "capture_sha256": "c8c56f8a075b7362c1d34ceb56f1ea707df68537a8c0fc80230ab037a3b5a4ca",
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "maximum_release_cycles": 3884878,
+    "cycles_inside_32_hz": 21372,
+    "modeled_worst_fps": 32.176042593872964,
+    "peak_tile_bytes": 58990,
+    "packets": [
+      {
+        "picture": 0,
+        "bytes": 83708,
+        "control_cycles": 3887313,
+        "candidate_cycles": 3877845,
+        "delta_cycles": -9468
+      },
+      {
+        "picture": 1,
+        "bytes": 84075,
+        "control_cycles": 3893672,
+        "candidate_cycles": 3884205,
+        "delta_cycles": -9467
+      },
+      {
+        "picture": 2,
+        "bytes": 84165,
+        "control_cycles": 3894086,
+        "candidate_cycles": 3884625,
+        "delta_cycles": -9461
+      },
+      {
+        "picture": 3,
+        "bytes": 84153,
+        "control_cycles": 3894339,
+        "candidate_cycles": 3884878,
+        "delta_cycles": -9461
+      }
+    ]
+  }
+}

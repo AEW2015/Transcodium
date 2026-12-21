@@ -1,0 +1,69 @@
+{
+  "physical_baseline": {
+    "submit_to_fence": {
+      "minimum_ms": 37.390802,
+      "mean_ms": 38.582461458333334,
+      "maximum_ms": 40.166171
+    },
+    "serial": {
+      "minimum_ms": 38.900365,
+      "mean_ms": 40.66542154166667,
+      "maximum_ms": 53.908893
+    },
+    "physical_log_sha256": "0b004dae0e6ce62a894b10bd5eaa254ddd39b4ff9afe6c5f342e1830e20e0972",
+    "serial_fps": 24.59091685488563
+  },
+  "native_model": {
+    "baseline": {
+      "receipt_sha256": "f005fed465a9272a515f5512ea35360ed674ee53a107f00ddbf66c95db5b0bf3",
+      "submit_to_fence": {
+        "minimum_ms": 55.549576,
+        "mean_ms": 56.208702333333335,
+        "maximum_ms": 59.128952
+      },
+      "pictures_strictly_under_31_25": 0,
+      "peak_surface_credits": 4,
+      "peak_native_batch": 4,
+      "mean_write_wait_cycles": 5312136.375,
+      "mean_reference_wait_cycles": 32.708333333333336
+    },
+    "credit8": {
+      "receipt_sha256": "9e36f5c99bd750a4150c46f8b920befc34ac963395c1f63a3f21f55db1781875",
+      "submit_to_fence": {
+        "minimum_ms": 34.727768,
+        "mean_ms": 35.368589,
+        "maximum_ms": 38.252264
+      },
+      "pictures_strictly_under_31_25": 0,
+      "peak_surface_credits": 8,
+      "peak_native_batch": 8,
+      "mean_write_wait_cycles": 1701106.0833333333,
+      "mean_reference_wait_cycles": 1006032
+    },
+    "credit16-batch16": {
+      "receipt_sha256": "9c9e6b27f8cb5ead8646a4d8145cfe8ba871314c8cb2f9007e1b4d04918ff4ee",
+      "submit_to_fence": {
+        "minimum_ms": 26.55064,
+        "mean_ms": 28.325703666666666,
+        "maximum_ms": 29.742168
+      },
+      "pictures_strictly_under_31_25": 24,
+      "peak_surface_credits": 16,
+      "peak_native_batch": 16,
+      "mean_write_wait_cycles": 1022463.5,
+      "mean_reference_wait_cycles": 804310.875
+    }
+  },
+  "native_note": "125MHz codec / 200MHz DDR, 300ns read / 80ns write visible, AXI-to-EMIF bridge included",
+  "candidate_mean_reduction_percent": 49.60619532063324,
+  "output_sha256": "ca44531f839376ecd9d8151d2418985123646816e4512abe5e9a4ebfa6aca0d7",
+  "stock_decoders": {
+    "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+    "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+  },
+  "candidate_base_id": "b25ae38f3f09823f068829487da7fe12506995ebb9ce115cfab0866ac9cff15f",
+  "candidate_preparation_sha256": "f686cab52e92ff2cf493202572c077727dbe296026a9b60b16698b0166887317",
+  "candidate_surface_fault_log_sha256": "42fba954d4fb5ceb5cc468c6f92090c2c6f224b25f8901bda26bd046c0f42f33",
+  "candidate_native_batch_fault_log_sha256": "683452c45fd43006219909c10ac8d0fa6ba88f40c4b3ff883b58e412778452f6",
+  "source_receipt_sha256": "365d45425cc144934f1dacae41d30b5cd2aed6d5c9b7e28bfa0064385a5b6149"
+}

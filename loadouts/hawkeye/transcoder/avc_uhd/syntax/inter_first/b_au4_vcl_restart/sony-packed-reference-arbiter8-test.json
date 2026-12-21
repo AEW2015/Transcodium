@@ -1,0 +1,39 @@
+{
+  "schema": "hawkeye-avc-uhd-packed-reference-arbiter8-directed-v1",
+  "scope": "eight-client ordered DDR arbiter compared with the independent four-client scoreboard expanded to eight lanes",
+  "physical_hardware": false,
+  "model_only": true,
+  "ordered_global_tags": 32,
+  "credits_per_lane": 4,
+  "control_rtl_sha256": "341e0985f4a52bba3c18a4cc038e4022e4455d4b392ed25bb9feec7b7d23404c",
+  "control_testbench_sha256": "d5ec5fb89142084cac02e2afc656a956ed10f03fa54ff5245593592e8d564e70",
+  "control_receipt_sha256": "7864671629191e2d3d5730faf6565fca3f5bbd8190512660f0992ff5e079a0bd",
+  "rtl_sha256": "172d8b74aa44c856c76bc331afc140223d7493403db02f11ff2f09b86abc9f17",
+  "testbench_sha256": "28538edea25e9d19f7d142e3e93a06ba8086d249301c87ce36262c441166a618",
+  "cases_sha256": "2a60da5c54228147ff5fd5aa8ee664a6975c14eb4f18271660413081f0f9b083",
+  "stdout_sha256": "c6a362cb61fd061e12bfe17cdcff562db15467a2cafba095216611bacf844957",
+  "exact": {
+    "commands": 1943,
+    "responses": 1943,
+    "peak": 32,
+    "paired": 1052,
+    "paired_full": 393,
+    "stalled_commands": 1752,
+    "stalled_returns": 1750,
+    "symmetric_fairness": 64,
+    "asymmetric_fairness": 64
+  },
+  "barrier": {
+    "held_command": 1,
+    "final_response_stall": 1,
+    "held_publication": 4,
+    "subset": 1
+  },
+  "faults": {
+    "stray": 1,
+    "bad_high_lane": 1,
+    "accepted_held_after_fault": 1,
+    "drained": 1,
+    "reset": 1
+  }
+}

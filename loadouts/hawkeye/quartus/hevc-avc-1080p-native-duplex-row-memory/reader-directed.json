@@ -1,0 +1,188 @@
+{
+  "scope": "Directed baseline/candidate reader test with independent synthetic I420 sample oracle",
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "testbench_sha256": "3276d78fb61d75e0e596ac89b3bc7953267b8dedbe3f20d9884d2cadd2234574",
+  "identical_cycle_trace": true,
+  "baseline": {
+    "source_sha256": "d15583d00eea28ced947a954f78e5ee64673c55665fe7f20459a9d72e4d6a958",
+    "binary_sha256": "c507ebc46154bcc6ece36d3d1c074ab8b441a06a861be7ec9c8cd8ca567e05ea",
+    "cases": {
+      "clean": {
+        "counts": {
+          "cycles": 1656330,
+          "issued": 391680,
+          "samples": 783360,
+          "max_consecutive": 192,
+          "last": 1,
+          "last_stall": 41,
+          "canceled_final_return": 0,
+          "pending_at_fault": 0,
+          "fault_sample_stall": 0,
+          "status": 0
+        },
+        "sample_words_sha256": "3543b0ae8d1626d99f5a76e11b720b3c32c0b1aee9a34bfd6ab63ba8acfc77c5",
+        "ar_addresses_sha256": "79c7727bab2cfff1943a9a9188d40ab0488b3b14ce644f1d55eb8d95d1f6661c",
+        "cycle_event_trace_sha256": "20b11561e655b313d437763a09d5b1b4b38a6665ea370a75889959a4dd33f74c"
+      },
+      "rresp": {
+        "counts": {
+          "cycles": 637,
+          "issued": 120,
+          "samples": 192,
+          "max_consecutive": 126,
+          "last": 0,
+          "last_stall": 0,
+          "canceled_final_return": 0,
+          "pending_at_fault": 24,
+          "fault_sample_stall": 39,
+          "status": 2
+        },
+        "sample_words_sha256": "ea1704c1f8a9849f8e104d5d21d17d8d41edc26badde8f83f7439afa417fa4bb",
+        "ar_addresses_sha256": "751b8b9238f09455139e59e533a65cefc2e3ce15d354e483981aaedc4d8c1851",
+        "cycle_event_trace_sha256": "8554a8072cff9bd0fc256b47b8a081d1996965d8bbae964ea5c0fc01a24ab0a5"
+      },
+      "rlast": {
+        "counts": {
+          "cycles": 637,
+          "issued": 120,
+          "samples": 192,
+          "max_consecutive": 126,
+          "last": 0,
+          "last_stall": 0,
+          "canceled_final_return": 0,
+          "pending_at_fault": 24,
+          "fault_sample_stall": 39,
+          "status": 2
+        },
+        "sample_words_sha256": "ea1704c1f8a9849f8e104d5d21d17d8d41edc26badde8f83f7439afa417fa4bb",
+        "ar_addresses_sha256": "751b8b9238f09455139e59e533a65cefc2e3ce15d354e483981aaedc4d8c1851",
+        "cycle_event_trace_sha256": "e8356438829b99dbe9d9dba646fb5dd33ad667e14e8197d3fb06c0c0cab622dd"
+      },
+      "descriptor": {
+        "counts": {
+          "cycles": 9,
+          "issued": 0,
+          "samples": 0,
+          "max_consecutive": 0,
+          "last": 0,
+          "last_stall": 0,
+          "canceled_final_return": 0,
+          "pending_at_fault": 0,
+          "fault_sample_stall": 0,
+          "status": 1
+        },
+        "sample_words_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ar_addresses_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "cycle_event_trace_sha256": "1066c8de7cc58eae57e66802d0f5a0720c1ab9c3c0e6d9c740fbf161cbcf0714"
+      },
+      "reset-cancel": {
+        "counts": {
+          "cycles": 1656330,
+          "issued": 391680,
+          "samples": 783360,
+          "max_consecutive": 192,
+          "last": 1,
+          "last_stall": 41,
+          "canceled_final_return": 1,
+          "pending_at_fault": 0,
+          "fault_sample_stall": 0,
+          "status": 0
+        },
+        "sample_words_sha256": "3543b0ae8d1626d99f5a76e11b720b3c32c0b1aee9a34bfd6ab63ba8acfc77c5",
+        "ar_addresses_sha256": "79c7727bab2cfff1943a9a9188d40ab0488b3b14ce644f1d55eb8d95d1f6661c",
+        "cycle_event_trace_sha256": "20b11561e655b313d437763a09d5b1b4b38a6665ea370a75889959a4dd33f74c"
+      }
+    }
+  },
+  "row_memory": {
+    "source_sha256": "c5c6eb04ffe723d48bcee6fa3f79dabd131ba20877c6799c151acb29018fa0de",
+    "binary_sha256": "aa0882e24653be124c8652c3e8b5ef7eefaa9535b7400ba83fca9b0d3c4796c8",
+    "cases": {
+      "clean": {
+        "counts": {
+          "cycles": 1656330,
+          "issued": 391680,
+          "samples": 783360,
+          "max_consecutive": 192,
+          "last": 1,
+          "last_stall": 41,
+          "canceled_final_return": 0,
+          "pending_at_fault": 0,
+          "fault_sample_stall": 0,
+          "status": 0
+        },
+        "sample_words_sha256": "3543b0ae8d1626d99f5a76e11b720b3c32c0b1aee9a34bfd6ab63ba8acfc77c5",
+        "ar_addresses_sha256": "79c7727bab2cfff1943a9a9188d40ab0488b3b14ce644f1d55eb8d95d1f6661c",
+        "cycle_event_trace_sha256": "20b11561e655b313d437763a09d5b1b4b38a6665ea370a75889959a4dd33f74c"
+      },
+      "rresp": {
+        "counts": {
+          "cycles": 637,
+          "issued": 120,
+          "samples": 192,
+          "max_consecutive": 126,
+          "last": 0,
+          "last_stall": 0,
+          "canceled_final_return": 0,
+          "pending_at_fault": 24,
+          "fault_sample_stall": 39,
+          "status": 2
+        },
+        "sample_words_sha256": "ea1704c1f8a9849f8e104d5d21d17d8d41edc26badde8f83f7439afa417fa4bb",
+        "ar_addresses_sha256": "751b8b9238f09455139e59e533a65cefc2e3ce15d354e483981aaedc4d8c1851",
+        "cycle_event_trace_sha256": "8554a8072cff9bd0fc256b47b8a081d1996965d8bbae964ea5c0fc01a24ab0a5"
+      },
+      "rlast": {
+        "counts": {
+          "cycles": 637,
+          "issued": 120,
+          "samples": 192,
+          "max_consecutive": 126,
+          "last": 0,
+          "last_stall": 0,
+          "canceled_final_return": 0,
+          "pending_at_fault": 24,
+          "fault_sample_stall": 39,
+          "status": 2
+        },
+        "sample_words_sha256": "ea1704c1f8a9849f8e104d5d21d17d8d41edc26badde8f83f7439afa417fa4bb",
+        "ar_addresses_sha256": "751b8b9238f09455139e59e533a65cefc2e3ce15d354e483981aaedc4d8c1851",
+        "cycle_event_trace_sha256": "e8356438829b99dbe9d9dba646fb5dd33ad667e14e8197d3fb06c0c0cab622dd"
+      },
+      "descriptor": {
+        "counts": {
+          "cycles": 9,
+          "issued": 0,
+          "samples": 0,
+          "max_consecutive": 0,
+          "last": 0,
+          "last_stall": 0,
+          "canceled_final_return": 0,
+          "pending_at_fault": 0,
+          "fault_sample_stall": 0,
+          "status": 1
+        },
+        "sample_words_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ar_addresses_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "cycle_event_trace_sha256": "1066c8de7cc58eae57e66802d0f5a0720c1ab9c3c0e6d9c740fbf161cbcf0714"
+      },
+      "reset-cancel": {
+        "counts": {
+          "cycles": 1656330,
+          "issued": 391680,
+          "samples": 783360,
+          "max_consecutive": 192,
+          "last": 1,
+          "last_stall": 41,
+          "canceled_final_return": 1,
+          "pending_at_fault": 0,
+          "fault_sample_stall": 0,
+          "status": 0
+        },
+        "sample_words_sha256": "3543b0ae8d1626d99f5a76e11b720b3c32c0b1aee9a34bfd6ab63ba8acfc77c5",
+        "ar_addresses_sha256": "79c7727bab2cfff1943a9a9188d40ab0488b3b14ce644f1d55eb8d95d1f6661c",
+        "cycle_event_trace_sha256": "20b11561e655b313d437763a09d5b1b4b38a6665ea370a75889959a4dd33f74c"
+      }
+    }
+  }
+}

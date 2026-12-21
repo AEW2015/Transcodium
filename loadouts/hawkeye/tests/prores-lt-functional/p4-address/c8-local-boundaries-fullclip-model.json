@@ -1,0 +1,59 @@
+{
+  "scope": "Original Blackmagic full clip through combined P4 timing-cut RTL model",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "model": {
+    "route": "p4",
+    "base_id": "2725128040a22ac530e324c321c5aa2a64b5ee64129cb25038cdd52b87462b00",
+    "frames": 135,
+    "distinct_source_pictures": 135,
+    "fps_first_to_last": 31.987069508828235,
+    "worst_release_to_host_ns": 39364084,
+    "misses_50ms": 0,
+    "capture_sha256": "e46b76bfe520691621029b3d5886121609be2db58a942176a9d619864439b515",
+    "stock_decoder_i420_sha256": {
+      "ffmpeg": "d0ed96980735b4d3ee58f91b342ad078e5f99e98a1d226233a67b8b48510ce50",
+      "libde265": "d0ed96980735b4d3ee58f91b342ad078e5f99e98a1d226233a67b8b48510ce50"
+    },
+    "source_clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+    "source_fps": "30000/1001",
+    "source_time_base": "1/30000",
+    "source_timestamps_verified_on_completion": true,
+    "candidate_preparation_sha256": "2e6afcb47422dd051643a391e705ceb16f16973925d5598a284616abcfd6be76",
+    "quality": {
+      "vmaf": {
+        "minimum": 97.427255,
+        "p05": 98.129254,
+        "mean": 98.80153097777777
+      },
+      "vmaf_model": "vmaf_v0.6.1",
+      "libvmaf_version": "86da14d",
+      "elementary_bits_per_second": 755211188.8111888,
+      "frames": 135
+    },
+    "modeled_transport_counts": {
+      "h2c_full": 908079,
+      "h2c_split": 908079,
+      "c2h_reads": 830655,
+      "c2h_full": 830520,
+      "c2h_beats": 13288590
+    }
+  },
+  "full_model_receipt_sha256": "380e932495f1a7633ddb573c0555ba86e86a57b7c08766c05c9cda70fcd12d9c",
+  "model_byte_extent": 425231100,
+  "control_base_id": "f93ca78aa1bf6a8dd782b3ceceb81dd1d6242d26dce885f5582e856554675872",
+  "control_model_receipt_sha256": "cb35af40063c57d28182d6a4eb801f19e1f186f06c0fd7c8d8f1cfab2a0df7b3",
+  "full_bitstream_and_both_decoder_hashes_match_control": true,
+  "independent_reference_quality": {
+    "scored_capture_is_byte_identical": true,
+    "reference_i420_sha256": "b7abfdc636c9d2c00277816e0ad2947a71123a2749afef9e7fc6090efa87de24",
+    "source_receipt_sha256": "3de4b92ec6dcc5a059ef1ebf97ba8b34c62a9482f6925a8010a9dad184a5e46f",
+    "vmaf": {
+      "minimum": 94.588081,
+      "p05": 95.213806,
+      "mean": 96.03284964444444
+    },
+    "vmaf_model": "vmaf_v0.6.1",
+    "elementary_bits_per_second": 755211188.8111888
+  }
+}

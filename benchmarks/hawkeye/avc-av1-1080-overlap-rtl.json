@@ -1,0 +1,48 @@
+{
+  "scope": "matched source-only 1080p AVC PCM to AV1 over modeled DDR",
+  "variants": [
+    {
+      "variant": "One band, one read credit",
+      "receipt_sha256": "5066141a3129589de0ee5f2945d4c510c0a49e8cd0fd0834bfdab5c4d0e91697",
+      "max_first_hd_read_ms": 31.889536,
+      "max_fence_ms": 41.07572,
+      "reciprocal_worst_fence_fps": 24.34528232250098
+    },
+    {
+      "variant": "Two bands, one read credit",
+      "receipt_sha256": "9b23ca69f7c929580bb72d10695da6ca2345ce3ec108fb3ee638a53fafc47cdb",
+      "max_first_hd_read_ms": 30.085792,
+      "max_fence_ms": 39.271944,
+      "reciprocal_worst_fence_fps": 25.46347081774205
+    },
+    {
+      "variant": "One band, two read credits",
+      "receipt_sha256": "880ad9d27bab6229d5a2bf7a286c8b8899e18f470ba73e208914855e772286f6",
+      "max_first_hd_read_ms": 27.139312,
+      "max_fence_ms": 36.325464,
+      "reciprocal_worst_fence_fps": 27.528898185581333
+    },
+    {
+      "variant": "Two bands, two read credits",
+      "receipt_sha256": "257a11156cf76bc2f818ebf55894df130dabd3b8bf929d66eed1ac68a28ee85e",
+      "max_first_hd_read_ms": 25.213456,
+      "max_fence_ms": 34.399608,
+      "reciprocal_worst_fence_fps": 29.07009870577595
+    }
+  ],
+  "capture_sha256": "851527eba2413ee8cfc87a652e7cbe084d1fa5c79def02fc197f65c17160c226",
+  "decoders": {
+    "libdav1d": "3dc87f9ab35f59629483992c379c48df5f3370a9185c15acd69f188c129135e2",
+    "libaom-av1": "3dc87f9ab35f59629483992c379c48df5f3370a9185c15acd69f188c129135e2"
+  },
+  "distinct_surfaces": 7,
+  "expected_faults": [
+    "unsupported-stock-0-I sequence=3 status=160 provisional_write_beats=0",
+    "truncated-after-provisional-write sequence=4 status=163 provisional_write_beats=97200"
+  ],
+  "board_preparation": {
+    "sha256": "f48f36d11a4896f67ba08bb7ac90b39436e7531a25937a3bf88590c1922eec86",
+    "base_id": "88610f7051424c18a2fb7f0ca8f6ad2fa84b985eebb983dd521c6d98127ffd05"
+  },
+  "source_receipt_sha256": "91832a3b9237857a16179c1782e16732ff0a274567763e34103f2586ac51113c"
+}

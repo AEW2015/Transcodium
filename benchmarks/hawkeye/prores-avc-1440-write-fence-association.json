@@ -1,0 +1,49 @@
+{
+  "scope": "Association of an unchanged installed ProRes-to-AVC 1440p BAR0 fixture to a different routed image with a registered native EMIF write fence. Exact hardware replay and restoration are checked separately.",
+  "schema": "hawkeye-bar0-fixed-fixture-image-association-v1",
+  "repair": {
+    "project": "prores-avc-pcm-1440-flat-v1-emif-write-fence",
+    "base_id": "1d437229021deaf0e002a6e3495878eea0e83102bdebe20e121841a6acdada97",
+    "persona_id": 3,
+    "preparation_sha256": "f773910458e9f432995549a2e0fe4439cc857b863141213e778f27516ca7ffc5",
+    "image_sha256": "c89daad12e0e30ae448c11c8ffd947a8618a59d6403e7ec24b3c17cfd62464c4",
+    "fit_summary_sha256": "7a86d2079d991a210baa76c95d6c4481447d8e329a5a62b3fcfab2fc173fdb93",
+    "sta_summary_sha256": "44bd883346a657334aab8da9502b6ca5d628b81cb159078a2369c6e0f4f365f5",
+    "changes": {
+      "prepared/emif/hawkeye_emif_batch.sv": {
+        "before": "875112c1b20a00fe8354d1dd4d96c00c171ecb562f4914bc94ffbaae885b14a6",
+        "after": "9bf9d0add882723c22e187ffe2d1078a343327ed4463146f0113f65661de411c"
+      },
+      "hawkeye_prores_av1_fit.sv": {
+        "before": "a80e6487446c89bff4283f422ffce4572afa672de5ae64103b34809b081886c9",
+        "after": "456fd431615fa81e553f5d75b9fbb73b70161852705eed882de7a31786cf1ccf"
+      }
+    },
+    "published_fit_receipt_sha256": "f2a3e955ce1d0d1a1c3b9649c616394b9d2c0f5c9cc19710f0e97207549dfb79"
+  },
+  "installed_fixture": {
+    "profile": "prores-avc",
+    "original_base_id": "ad0c87ffa993c20f2cde73899657f6f974f06cec0950daa85ca55deaea294a4d",
+    "original_preparation_sha256": "5c20c5bb90bba50f3fbc10e88f86839688df832f209322e9f8540a29e407faac",
+    "original_image_sha256": "d3ef13f51b9f3bb9a7ddf0ff53984c3e515bdd094c76b6722679dc9de2321758",
+    "manifest_sha256": "3300f6c9b1bbc5d152e559dcd48cc65485ff7e2aa9be5fb7729ec7f13baf371d",
+    "source_pins_sha256": "2830928408704d7a23b23346fb97c9ee87beb95fd7866f72b7e22665f9ed8516",
+    "capture_sha256": "621a7bf256645ae9a4a877bdcbc31fbaf4f7dfe1ed04fd770d8145c29a60a784",
+    "oracle_receipt_sha256": "21ca31e515a7e050e0ffae9d6cbdc750f491fac8535da5ae614eea2f3bd8ce9a",
+    "i420_sha256": {
+      "ffmpeg": "aa8139a8fa93468a0bf0aa113fef64ee6a535f55bca37b67be7c3e9546de747b"
+    },
+    "pictures": 6,
+    "output_size": [
+      2560,
+      1440
+    ]
+  },
+  "original_failed_attempt": {
+    "campaign": "physical-prores-avc-1440p-wave2-20261207T033458Z",
+    "route": "prores-avc-1440p",
+    "farm_log_sha256": "27e78fb4970c4e7cd3b962d92b8e0e9c101675e026474beaaeb0dad3f3e80db3",
+    "transport_result_sha256": "af8f13e2ca3317bce5b20c0bb2b42579fab033065e4d268e740a1c3eb7aef4b1",
+    "fenced_status": "0xb2"
+  }
+}

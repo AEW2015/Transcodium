@@ -1,0 +1,207 @@
+{
+  "scope": "Directed q116 prefix RTL, stock decoders and external-cadence Annex A and E checks",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "overlay_id": "b2a1b6572ab2cdc88ba74dbf79dad8fba52e08714ddf6483b013c3ea00c5e405",
+  "parent_base_id": "5e2102db44074bbfa99c8930781460f3094ca8d28706ea82fd3525d40d60646c",
+  "seq_level_idx": 9,
+  "seq_tier": 1,
+  "sequence_timing": "external presentation cadence",
+  "direct_files_sha256": {
+    "codec-rtl/p1-stripe/av1_camera_packet_prefix.sv": "01ed763c9947387586be6f286d7f0687e8a6c69c4d68f81e8262dd003730b5a7"
+  },
+  "control_six_model_receipt_sha256": "a7af49ccd10c824363beb3b87e58afd5bb75fc824e1685f7043a5f0bb2c37233",
+  "control_six_capture_sha256": "d0e9e276d84382a2fa7760cb017db14cd48dc8d3c9aabb8ff8873adff5b34d94",
+  "control_model_preparation_sha256": "f67898f2bd80ea75ff063494edda56cfc5fbff880895698b38fb11bf513c9124",
+  "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "source_prefix_hex": "12000a0b00000042abbfc373ffe001",
+  "candidate_prefix_hex": "12000a0b0000004eabbfc373ffe001",
+  "prefix_bytes": 15,
+  "harness_sha256": "f88926d2aa5d2d0ad01f2923c1bd87355ecfd660857fbb797d4c7198e652eb13",
+  "clips": {
+    "camera": {
+      "original_sha256": "55d3c7666c5f24112c19daebec092aed680726cdc3f2d7693578ab25f31ce90f",
+      "candidate_sha256": "f5e931f4d3a11bf6caafb2f69986ccf08d6c2c0b93dc1ee0c840b69c32fc1b1b",
+      "frame_obus_sha256": "f4bae8b4386a6ff42e83d36b7cfb6efaa910ac82e5c3bbf469dd67e52dd1b6b0",
+      "reference_receipt_sha256": "e6e6147bc959278a171650a964bb3239328e471225f1f4dcaec26ef1ff53c72d",
+      "frames": 135,
+      "peak_packet_bytes": 72251,
+      "stalled_output_cycles": 3610490,
+      "stock_decoder_i420_sha256": {
+        "libaom-av1": "48cffdef6bdac46c17a3019c91eebd9627c99e28a3c7bf5dc2f026994547cc78",
+        "libdav1d": "48cffdef6bdac46c17a3019c91eebd9627c99e28a3c7bf5dc2f026994547cc78"
+      },
+      "cadence_models": {
+        "30000/1001": {
+          "average_mbps": 15.572038628038628,
+          "peak_mbps_over_frame_window": 16.928391608391607,
+          "window_frames": 30,
+          "level_4_0_main": {
+            "access_points_checked": 135,
+            "pass": false,
+            "access_points_failed": 82,
+            "minimum_arrival_margin_ms": -663.7743282828283,
+            "peak_smoothing_buffer_bits": 9333334,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          },
+          "level_4_1_high": {
+            "access_points_checked": 135,
+            "pass": true,
+            "access_points_failed": 0,
+            "minimum_arrival_margin_ms": 766.2176177777778,
+            "peak_smoothing_buffer_bits": 20234664,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          }
+        },
+        "32": {
+          "average_mbps": 16.62678471111111,
+          "peak_mbps_over_frame_window": 18.045744,
+          "window_frames": 32,
+          "level_4_0_main": {
+            "access_points_checked": 135,
+            "pass": false,
+            "access_points_failed": 89,
+            "minimum_arrival_margin_ms": -926.240994949495,
+            "peak_smoothing_buffer_bits": 9333334,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          },
+          "level_4_1_high": {
+            "access_points_checked": 135,
+            "pass": true,
+            "access_points_failed": 0,
+            "minimum_arrival_margin_ms": 766.2176177777778,
+            "peak_smoothing_buffer_bits": 21317624,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          }
+        },
+        "40": {
+          "average_mbps": 20.78348088888889,
+          "peak_mbps_over_frame_window": 22.390112,
+          "window_frames": 40,
+          "level_4_0_main": {
+            "access_points_checked": 135,
+            "pass": false,
+            "access_points_failed": 135,
+            "minimum_arrival_margin_ms": -1498.6841767676767,
+            "peak_smoothing_buffer_bits": 9333334,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          },
+          "level_4_1_high": {
+            "access_points_checked": 135,
+            "pass": true,
+            "access_points_failed": 0,
+            "minimum_arrival_margin_ms": 766.2176177777778,
+            "peak_smoothing_buffer_bits": 24989480,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          }
+        }
+      }
+    },
+    "mixer": {
+      "original_sha256": "76651890dc0fb8e7eb89101c840cdb63114ca2bf4615f9972a66b742b0c385d1",
+      "candidate_sha256": "b65667175ed10a1f34fe23c3c1c140a5368378d893a23ba13df878a55af14d6f",
+      "frame_obus_sha256": "79dd30f16df7a23a8b31970e5c221451378f09648ac5cc0370b93e88da71e098",
+      "reference_receipt_sha256": "9270e907601b849d5c84bc8c12ceb48556042167977a4a66d3c786e4616dcec0",
+      "frames": 300,
+      "peak_packet_bytes": 84460,
+      "stalled_output_cycles": 10290199,
+      "stock_decoder_i420_sha256": {
+        "libaom-av1": "333054e2952e5fda4486d01997e733b48fec81e344303065b4c7ae24002441f2",
+        "libdav1d": "333054e2952e5fda4486d01997e733b48fec81e344303065b4c7ae24002441f2"
+      },
+      "cadence_models": {
+        "30000/1001": {
+          "average_mbps": 19.971908891108892,
+          "peak_mbps_over_frame_window": 20.19514085914086,
+          "window_frames": 30,
+          "level_4_0_main": {
+            "access_points_checked": 300,
+            "pass": false,
+            "access_points_failed": 268,
+            "minimum_arrival_margin_ms": -5972.820994949495,
+            "peak_smoothing_buffer_bits": 9333334,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          },
+          "level_4_1_high": {
+            "access_points_checked": 300,
+            "pass": true,
+            "access_points_failed": 0,
+            "minimum_arrival_margin_ms": 762.6138714141414,
+            "peak_smoothing_buffer_bits": 24253904,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          }
+        },
+        "32": {
+          "average_mbps": 21.324672853333333,
+          "peak_mbps_over_frame_window": 21.562056,
+          "window_frames": 32,
+          "level_4_0_main": {
+            "access_points_checked": 300,
+            "pass": false,
+            "access_points_failed": 270,
+            "minimum_arrival_margin_ms": -6584.537661616162,
+            "peak_smoothing_buffer_bits": 9333334,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          },
+          "level_4_1_high": {
+            "access_points_checked": 300,
+            "pass": true,
+            "access_points_failed": 0,
+            "minimum_arrival_margin_ms": 762.6138714141414,
+            "peak_smoothing_buffer_bits": 25599352,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          }
+        },
+        "40": {
+          "average_mbps": 26.655841066666667,
+          "peak_mbps_over_frame_window": 26.94472,
+          "window_frames": 40,
+          "level_4_0_main": {
+            "access_points_checked": 300,
+            "pass": false,
+            "access_points_failed": 300,
+            "minimum_arrival_margin_ms": -7918.699593434343,
+            "peak_smoothing_buffer_bits": 9333334,
+            "maximum_late_pictures_per_access_point": 153,
+            "peak_frame_pool_slots": 10
+          },
+          "level_4_1_high": {
+            "access_points_checked": 300,
+            "pass": true,
+            "access_points_failed": 0,
+            "minimum_arrival_margin_ms": 762.6138714141414,
+            "peak_smoothing_buffer_bits": 30305544,
+            "maximum_late_pictures_per_access_point": 0,
+            "peak_frame_pool_slots": 10
+          }
+        }
+      }
+    }
+  },
+  "synthetic_packet_cap": {
+    "32": {
+      "frames": 1200,
+      "packet_bytes": 131072,
+      "sustained_mbps": 33.554432,
+      "minimum_arrival_margin_ms": 680.2586714141414,
+      "pass": true
+    },
+    "40": {
+      "frames": 1200,
+      "packet_bytes": 131072,
+      "sustained_mbps": 41.94304,
+      "minimum_arrival_margin_ms": 680.2586714141414,
+      "pass": true
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "scope": "RTL spatial AV1 reconstruction diagnostic on the first six original Blackmagic ProRes LT RTL scaler outputs",
+  "physical_hardware": false,
+  "encoded_bitstream_for_reconstruction": false,
+  "frames": 6,
+  "geometry": [
+    1920,
+    1080
+  ],
+  "reference_i420_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+  "quality_model": "vmaf_v0.6.1",
+  "metric_ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "libvmaf_version": "86da14d",
+  "existing_scu200_32x32_dc_rtl_stream": {
+    "elementary_sha256": "4f79c3d00b1a46fbf52de924d3327da481c5260b92d88d752cb9157bc52ee940",
+    "elementary_bits_per_second": 1710409.5904095904,
+    "stock_decoders_identical": true,
+    "vmaf": {
+      "minimum": 0.0,
+      "p05": 0.0,
+      "mean": 0.0
+    },
+    "psnr_db": {
+      "Y": 25.97165355996687,
+      "U": 37.25998849591102,
+      "V": 37.809957812544226
+    }
+  },
+  "checked_camera_forward_coefficients": 18800640,
+  "standalone_inverse_checked_pixels": 327680,
+  "standalone_quantizer_checked_coefficients": 65536,
+  "peak_no_stall_cycles_per_transform": {
+    "32x32": 1312,
+    "16x16": 464
+  },
+  "joined_forward_quantizer_inverse_rtl": {
+    "qindex": 100,
+    "luma_keep": 20,
+    "chroma_keep": 10,
+    "predictor": 128,
+    "padded_pixels_matched_to_libaom": 18800640,
+    "nonzero_coefficients": {
+      "Y": 715943,
+      "UV": 95668
+    },
+    "visible_reconstruction_sha256": "8d2f4d0517e399108f3f785468a72e27a45b1b71ae3ca63964e8349a21aa9843",
+    "vmaf": {
+      "minimum": 92.438562,
+      "p05": 92.438562,
+      "mean": 93.41465633333334
+    },
+    "psnr_db": {
+      "Y": 40.74942767785278,
+      "U": 45.10993857143529,
+      "V": 45.844977946828436
+    },
+    "per_picture_vmaf": [
+      92.438562,
+      93.790492,
+      93.579386,
+      93.699142,
+      93.397817,
+      93.582539
+    ]
+  },
+  "cached_coefficient_sweep": {
+    "scope": "Software quantization and inverse-DCT diagnostic of verified RTL forward coefficients",
+    "encoded_bitstream": false,
+    "frames": 6,
+    "reference_sha256": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+    "checked_rtl_coefficients_sha256": {
+      "luma": "828aa10c1b3cd1521b773dfc507bca4b9a4c412e320badbf93b1087891aa018c",
+      "chroma": "d3143a8d9a0525520b8a3ee87c03767c98e7e749aa9cbf4ff64666797560133f"
+    },
+    "luma_keep": 20,
+    "chroma_keep": 10,
+    "cases": [
+      {
+        "qindex": 64,
+        "nonzero_coefficients": {
+          "Y": 1055157,
+          "UV": 162957
+        },
+        "nonzero_per_frame": 203019.0,
+        "fraction_zero": 0.9352089077818627,
+        "vmaf": {
+          "minimum": 93.815989,
+          "p05": 93.815989,
+          "mean": 94.735924
+        },
+        "psnr_db": {
+          "Y": 41.92427503459779,
+          "U": 46.066610342459384,
+          "V": 46.946641064084474
+        },
+        "reconstruction_sha256": "1c28bc30a1a50f9a8436c7d0a74267d401902fac38d6de9a6fc67901c2da620a"
+      },
+      {
+        "qindex": 96,
+        "nonzero_coefficients": {
+          "Y": 766318,
+          "UV": 103631
+        },
+        "nonzero_per_frame": 144991.5,
+        "fraction_zero": 0.9537276922487745,
+        "vmaf": {
+          "minimum": 92.682291,
+          "p05": 92.682291,
+          "mean": 93.7826565
+        },
+        "psnr_db": {
+          "Y": 40.96270862889081,
+          "U": 45.26661034245939,
+          "V": 45.99332694380729
+        },
+        "reconstruction_sha256": "7f37b9877b0e3cf57d502b9d56e5102396289644f1ee550903ad8af4cab0db84"
+      },
+      {
+        "qindex": 100,
+        "nonzero_coefficients": {
+          "Y": 715943,
+          "UV": 95668
+        },
+        "nonzero_per_frame": 135268.5,
+        "fraction_zero": 0.9568306717218137,
+        "vmaf": {
+          "minimum": 92.438562,
+          "p05": 92.438562,
+          "mean": 93.41465633333334
+        },
+        "psnr_db": {
+          "Y": 40.74942767785278,
+          "U": 45.10993857143529,
+          "V": 45.844977946828436
+        },
+        "reconstruction_sha256": "8d2f4d0517e399108f3f785468a72e27a45b1b71ae3ca63964e8349a21aa9843"
+      },
+      {
+        "qindex": 128,
+        "nonzero_coefficients": {
+          "Y": 450863,
+          "UV": 63924
+        },
+        "nonzero_per_frame": 85797.83333333333,
+        "fraction_zero": 0.972618644897195,
+        "vmaf": {
+          "minimum": 89.268371,
+          "p05": 89.268371,
+          "mean": 89.99442433333333
+        },
+        "psnr_db": {
+          "Y": 39.284590092909674,
+          "U": 44.21160750844807,
+          "V": 44.67332693497419
+        },
+        "reconstruction_sha256": "f0234cabfe44abacd62592840d40c860042d7a136e82b27089115834956d7823"
+      },
+      {
+        "qindex": 160,
+        "nonzero_coefficients": {
+          "Y": 237824,
+          "UV": 42784
+        },
+        "nonzero_per_frame": 46768.0,
+        "fraction_zero": 0.9850745506535947,
+        "vmaf": {
+          "minimum": 80.92465,
+          "p05": 80.92465,
+          "mean": 81.66315266666666
+        },
+        "psnr_db": {
+          "Y": 37.309785226497716,
+          "U": 42.84163822119284,
+          "V": 42.96999616235817
+        },
+        "reconstruction_sha256": "cc8dc6a491ddf1ca18f2968e54ed382ed8a252220aa6f23c30d31d79e3912e6b"
+      }
+    ]
+  },
+  "earlier_rtl_forward_quantizer_with_software_inverse": {
+    "qindex": 24,
+    "luma_keep": 24,
+    "chroma_keep": 12,
+    "nonzero_coefficients": {
+      "Y": 2411583,
+      "UV": 616399
+    },
+    "vmaf": {
+      "minimum": 95.782803,
+      "p05": 95.782803,
+      "mean": 96.8477675
+    },
+    "psnr_db": {
+      "Y": 45.032250362333826,
+      "U": 48.74664489876271,
+      "V": 49.25999232471975
+    },
+    "visible_reconstruction_sha256": "bea07889d11ba66eb6c0a3a7ee93b96c1470e46be0c3a1ef0db23c7a9663fcfc"
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "scope": "Three-diagonal q116 coefficient context at the narrow transform boundary",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "base_id": "d909b3eac4dde1373aaaacc278b4d355becc689f11df14fbc5a7a306b7fd2df6",
+  "preparation_sha256": {
+    "fit-project": "a58341bb45765176b9df18174b05501b13abcd1bc7424d4d3ed0b81c8aac9009",
+    "model-project": "b13ba88c35b24548495a5ff5c4c5465ff913bad9bb0ea66f5ef38b9231a86b49"
+  },
+  "source_identity": {
+    "scope": "P1 q116 narrow IDCT with diagonal coefficient context storage",
+    "parent": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+    "codec_profile": {
+      "qindex": 116,
+      "luma_frequency_window": 23,
+      "chroma_frequency_window": 10,
+      "range_writer_sha256": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595"
+    },
+    "oracle_receipt_sha256": "3d3bc37a5f6f0bea4a06251f8afe8b6c2393257d985ec5cbbaf677b130491ec5",
+    "c2h_caps": 8388611,
+    "packet_capacity_bytes": 131072,
+    "tile_capacity_bytes": 65534,
+    "rtl_changes_sha256": {
+      "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv": "cf889a827807b488fe8dd863dc07ceb2dbc181a069c015a65d3598cb27940c8a",
+      "codec-rtl/p1-stripe/av1_camera_overlap_plane.sv": "3617fdef35c1b94c5a04abb3de013fb609b59edab1631911f84aad6df2cd332e",
+      "codec-rtl/p1-stripe/av1_camera_shared_chroma.sv": "3350e2bbaa9414ff269898da9ec3bd8e336df4b6d8f71596808053e9ccc01833",
+      "codec-rtl/p1-stripe/av1_dc_camera_tile_writer.sv": "4fa6d8c11eb463db4d702973eac0def584314a0eedaf4c2ed0367ed8f119ef2c",
+      "codec-rtl/p1-stripe/av1_coeff_cdf.sv": "6ff8417f3c991b09d993e83b74a0dc914c94c4263f2b793211a63a721e3fd625",
+      "prepared/native_dma/hawkeye_dma_h2c.sv": "9156bfc9c90692f49a434fc271f393608cd9dfe75de0311827c5035e40d36bc9",
+      "prepared/emif/hawkeye_codec_emif.sv": "97c47749b9440ce964ca45df105304c1696ff67f692956c06dd24fe4bf3a9d24",
+      "codec-rtl/surface_axi_clock_bridge.sv": "64379d35938b48c1ec73b9e838549fe1bc4ed41d63fc39356629600de3b3d49f",
+      "prepared/emif/hawkeye_emif_batch.sv": "713831d47fe62860fd2ae03229eb7500397f633422669478ca0a95a455b3a1b2",
+      "prepared/emif/hawkeye_pr_read_buffer.sv": "05bb03fd6829bf5dfc72d846a4594230ad1dcdf786e93c7e7443c989b6877596",
+      "codec-rtl/p1-stripe/av1_dct_line.sv": "a57babcec5c054c61a3b2177c3eda9436f0d67d7c8cf60bd36122d9f8526d247",
+      "codec-rtl/p1-stripe/av1_dct_square_core.sv": "ba6ad26d53cdfa214a7becc9f387f72446bd358fb8b7b5933705b1bada1b70c7",
+      "codec-rtl/p1-stripe/av1_coeff_events.sv": "6411869a171dc94ef8518c45d3b08ef003731adcbf15a2ebeea9a35bb993bd17"
+    },
+    "linux_source_sha256": {
+      "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+      "hawkeye_native_diag.c": "234e999ed40d140b0241f5c201d890ff401af31d0365b21300cfbbe3f050dab2",
+      "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+      "hawkeye_paced_two_slot.h": "7a0a56c616eb39aa68974f7704935282cf10f64e7a552fbfb05403a0e94d2949",
+      "hawkeye_paced_two_slot_linux.h": "8d69df2d64ec2a834bb90c31dda6161212cb9c45705f65d345fa966010ca2e68",
+      "hawkeye_payload_abi.h": "0940086bafafd2bd404172cc6274f2b13d4ea4f3c276e97e02841d4b80d39869"
+    },
+    "firmware": {
+      "name": "prores-lt-av1-q116-wide-6.hwp",
+      "bytes": 10713943,
+      "sha256": "470470b42fbff39c09b8f3d9700d590e5ffa8bca7b0c6e566dd20b5a110336d1"
+    },
+    "coefficient_pipeline": "coefficient-token-register-and-small-seed-rom",
+    "auxiliary_files_sha256": {
+      "p1_av1_coeff_cdf_small_seeds.hex": "03aa6783c51c558a428fbf00786b705b086a2890a28bf84115ceee792070e5f0"
+    },
+    "coefficient_oracle_parent": "5be6f5d467b32194724d604789c928a55daec6e1d53dfdf1e9d3f3b7226ebd94",
+    "inverse_transform": "interleaved-four-vector-inverse-dct",
+    "transport_test_receipts_sha256": {
+      "response": "4f33fbcd4c7fbebe6fc1b63412a5ffe4113ef6f3e10d932ee961bd5f2b657041",
+      "readback": "8370ece796ce200963454e7861ddc69cda860d4e13df8f237307999203f8e552",
+      "command_capture": "bd2661d15af4076255be3daf75287bc502fe317d1835da3343d912609845ac75"
+    },
+    "hip_fit_evidence": {
+      "failing_tsv_sha256": "1d112a3b1e3c80ec45376f2576d6bb9444298e46d53ecda1750f617f6c1904d0",
+      "named_audit_sha256": "25732c5d45b3c52b393252afb273b769c3736480ce61b87b399bb4d3fc21319a",
+      "worst_measured_setup_ns": -0.278,
+      "capture_targets": [
+        "payload_dma|rx_sample_tlp[158]",
+        "payload_dma|rx_sample_tlp[41]",
+        "payload_dma|rx_sample_tlp[45]",
+        "payload_dma|rx_sample_tlp[57]",
+        "pcie|application|rx_sample[105]",
+        "pcie|application|rx_sample[106]",
+        "pcie|application|rx_sample[132]",
+        "pcie|application|rx_sample[133]",
+        "pcie|application|rx_sample[134]",
+        "pcie|application|rx_sample[135]",
+        "pcie|application|rx_sample[136]",
+        "pcie|application|rx_sample[137]",
+        "pcie|application|rx_sample[138]",
+        "pcie|application|rx_sample[139]",
+        "pcie|application|rx_sample[141]",
+        "pcie|application|rx_sample[142]",
+        "pcie|application|rx_sample[143]",
+        "pcie|application|rx_sample[144]",
+        "pcie|application|rx_sample[145]",
+        "pcie|application|rx_sample[146]",
+        "pcie|application|rx_sample[148]",
+        "pcie|application|rx_sample[153]",
+        "pcie|application|rx_sample[154]",
+        "pcie|application|rx_sample[155]",
+        "pcie|application|rx_sample[156]",
+        "pcie|application|rx_sample[157]",
+        "pcie|application|rx_sample[28]"
+      ],
+      "new_assignments": 26,
+      "released_failing_fixed_sites": {
+        "pcie|application|rx_sample[105]": "FF_X11_Y19_N7"
+      },
+      "remaining_generated_hip_targets": [
+        "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|currentspeed_r[0]",
+        "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|currentspeed_r[1]",
+        "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|ltssmstate_r[0]"
+      ],
+      "fit_qsf_sha256": "6c965e4282970b4a2dacdd1a785073fe60a83301e1cfc0a1efccff6b9d0ae715"
+    },
+    "fit_qsf_sha256": "6c965e4282970b4a2dacdd1a785073fe60a83301e1cfc0a1efccff6b9d0ae715",
+    "idct_multiplier_width": {
+      "control_base_id": "73e27871c0b65f2404840700ad81ce7d5975ca933048f4f672998e256a1877c8",
+      "data_bits": 17,
+      "weight_bits": 14,
+      "width_proof_sha256": "8862b3e4d2e30fd672e785a03371b110b2f4af266a0db0b8fc8a8e18c692eae5"
+    },
+    "coefficient_context_diagonals": "three-reverse-scan-diagonals",
+    "context_differential_sha256": "2ce7ea9830c3ed2f74c42575266ede914d7ce6b4b3d4ca1e539f8e0a1bdbd3bb"
+  },
+  "mixer": {
+    "scope": "q116 exact mixer packet timing comparison at original input phase",
+    "physical_hardware": false,
+    "candidate_base_id": "d909b3eac4dde1373aaaacc278b4d355becc689f11df14fbc5a7a306b7fd2df6",
+    "reference_receipt_sha256": "57d5e32f10e531956e6afa93bb8409371e0fcc4ec9f6277ab16e71d8777e7560",
+    "frames": 4,
+    "harness_sha256": "69d4df5dadff3750580f411ccafaccafa468412a8b6e4f824acb9b34244c8343",
+    "capture_sha256": "c8c56f8a075b7362c1d34ceb56f1ea707df68537a8c0fc80230ab037a3b5a4ca",
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "maximum_release_cycles": 3884878,
+    "cycles_inside_32_hz": 21372,
+    "modeled_worst_fps": 32.176042593872964,
+    "peak_tile_bytes": 58990,
+    "packets": [
+      {
+        "picture": 0,
+        "bytes": 83708,
+        "control_cycles": 3887313,
+        "candidate_cycles": 3877845,
+        "delta_cycles": -9468
+      },
+      {
+        "picture": 1,
+        "bytes": 84075,
+        "control_cycles": 3893672,
+        "candidate_cycles": 3884205,
+        "delta_cycles": -9467
+      },
+      {
+        "picture": 2,
+        "bytes": 84165,
+        "control_cycles": 3894086,
+        "candidate_cycles": 3884625,
+        "delta_cycles": -9461
+      },
+      {
+        "picture": 3,
+        "bytes": 84153,
+        "control_cycles": 3894339,
+        "candidate_cycles": 3884878,
+        "delta_cycles": -9461
+      }
+    ]
+  },
+  "source_receipts_sha256": {
+    "profile": "56447456ea155fdeaf4e65091f293e3fb2967c042a930fedad1999616f151abc",
+    "mixer": "17663b43a99afe23ea63261156c5311388431582250f3ac6e7a4f2dcc7899ea1"
+  }
+}

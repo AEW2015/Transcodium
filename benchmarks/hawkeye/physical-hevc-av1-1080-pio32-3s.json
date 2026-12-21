@@ -1,0 +1,78 @@
+{
+  "qualified": false,
+  "completed_pictures": 96,
+  "scheduled_fps": 32,
+  "fixture_group_pictures": 24,
+  "measured_first_to_last_fps": 32.011217949217446,
+  "deadline_misses": 0,
+  "playout_budget_ns": 50000000,
+  "queue_capacity": 1,
+  "peak_scheduled_backlog": 2,
+  "peak_backlog_by_minute": [
+    2
+  ],
+  "latency_ns": {
+    "median": 24083698,
+    "p99": 40045321,
+    "maximum": 40045321
+  },
+  "stage_p99_ns": {
+    "release_to_uploaded": 12313625,
+    "submit_to_fence": 25113475,
+    "fence_to_host": 3302306
+  },
+  "startup_ns": 25108785,
+  "drain_after_last_release_ns": 25536265,
+  "h2c_payload_bytes": 152996,
+  "c2h_payload_bytes": 165280,
+  "image_sha256": "c343e6174286afb99e6647bd3574db274c6fc10639c2b5db6a03b66b3a951342",
+  "base_build_id": "b25ae38f3f09823f068829487da7fe12506995ebb9ce115cfab0866ac9cff15f",
+  "baseline_receipt_sha256": "84f764bcb20daacf909a7232d2b1752169792a303670e1d1e987b0cbc7d3ddc1",
+  "trace_sha256": "e88dbae72c46b4b3668136c15810ad14cff82265eed64c75b9560b4e2fe8847d",
+  "capture_sha256": "b67564b0d25cc463c6eb763db89cd5c7da429711c47896270793418ec3c6cd05",
+  "fixture_manifest_sha256": "1414878a0c88f211363d11a1a0c234c511a9653189f6a264aaec3a7c31d15881",
+  "scope": "Physical HawkEye paced single-stream PCIe PIO diagnostic",
+  "output_size": [
+    1920,
+    1080
+  ],
+  "seconds": 3,
+  "distinct_source_pictures": 8,
+  "stock_decoded_i420_sha256_per_group": {
+    "libdav1d": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8",
+    "libaom-av1": "79735481219afe264acdb9e7c3446082077fb2568d9e1bb6a0b0934e081827e8"
+  },
+  "independently_decoded_pictures": 96,
+  "channel": "HawkEye Gen3 \u00d78 PCIe BAR0",
+  "bus_master": false,
+  "routed_timing_pass": false,
+  "worst_routed_slack_ns": {
+    "Setup": {
+      "slack_ns": -2.452,
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk"
+    },
+    "Hold": {
+      "slack_ns": -1.045,
+      "clock": "clk_125m"
+    },
+    "Recovery": {
+      "slack_ns": -2.988,
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk"
+    },
+    "Removal": {
+      "slack_ns": 0.149,
+      "clock": "clk_125m"
+    },
+    "Minimum Pulse Width": {
+      "slack_ns": 0.124,
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G"
+    }
+  },
+  "timequest_summary_sha256": "0d9cdbed3baa98374dede1f0d5f951ca87da12c315c484d2180b78f71d11fe00",
+  "restored": true,
+  "baseline_native_sof_sha256": "09e36359a15b78931f86d10afa7df67ea8441f85c68e274f9e423f3d15454c67",
+  "farm_snapshot_sha256": "83dd36d378be71e05886afa422748aabf7615ab3451c5a69071685fb32fce216",
+  "transcript_sha256": "acbed75b4d10bc3b2f7f23ed22efd9a6736eaae3f298620dc8b68c394d079074",
+  "root_pacing_log_sha256": "46bb1f3e64b4046200cb1237c1fc8b6c7e75be798072394c569e832ec509aa4c",
+  "ffmpeg_sha256": "ae3219bf5cfccab6203b025516e34ea62c5c43a1f9f3caecf253d97fa774b803"
+}

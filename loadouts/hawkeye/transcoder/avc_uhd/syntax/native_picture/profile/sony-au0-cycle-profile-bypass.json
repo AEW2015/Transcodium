@@ -1,0 +1,1090 @@
+{
+  "schema": "hawkeye-sony-au0-native-rtl-profile-v1",
+  "candidate": "bypass",
+  "native_au": 0,
+  "sealed_native_receipt_sha256": "fd9a26bb9f7cd2c892c484f63c61871ec695027c3add90f026a301c1ffcc4a24",
+  "fresh_native_proof_sha256": "da943afa7560f353a44081c0ab944331e98a61d9e5077da1727c0e65f43a9739",
+  "native_vectors_sha256": "bd7ab22c0cbf9302a97d8ea7e82923d9785d53f64083b219850aa9e6abe544ae",
+  "compiled_rtl_sha256": {
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_i_row_cross_entropy.sv": "f3957d2379459cba709559ee2f49ce12587bf42fc2100f1322a84a6044f47d7b",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "b5e8120677a394462ae5699aa77952829b23d815dee81ee63ddd0ace46e8b566",
+    "avc_cabac_i_mb_type.sv": "35d8576050508c9a4a43feaf2e12c25e95786b8d6aa25c9248b6f22024912ba6",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_cabac_i16_macroblock420.sv": "e6ca06f96851f4b8314aebc344438234c44768c7585a6514986bc010e2d4bd4d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_luma_dc.sv": "b06917349fcd30d9eaa39dd21ab1323697af494aff2d1461eed8f8b8b7a4b73c",
+    "avc_cabac_i16_luma_ac.sv": "0f7030a8508d0efa2b3039779f77765c40803a7d1d8bc4b24588cc84405c80e6",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_i16_luma_reconstruct.sv": "9d9f5844aea2a6d341953489a653221c0dc1de5768e979d15a2a19c3924bcbe6",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_intra8_two_edges.sv": "168bd244f66623e7df424daa4a533d43ba4be3d68ef0fa8610bf67a98c145f83",
+    "avc_uhd_i_live_i8_reconstruct.sv": "ba89113d9a4b6917532ea57bb6911fc6f7f408f6dac1c8ae457e3332904f43ed",
+    "sony_native_row_pixels_tb.sv": "d4e94e18649b4a54b0a6c7ea4af47025c6430326be1ca29afe90ecf4aa62c56c",
+    "sony_native_row_pixels_tb.cpp": "11414659a50adeb5979a5a66c11751e1d1387f897a63f120bdcae64247a9b290",
+    "au0_cycle_profile.sv": "3ad876666304e19f7c02264557006bd3ac5e33a6c50b4d400909857e442e8b59",
+    "avc_uhd_prediction_blocks.sv": "5523698326e86600d6362eb20b0f9133b79c4dd8973b3413d77dbbdba71cb0b9",
+    "avc_i_row_neighbors.sv": "02abd900cc99bb6c126e7f7d01010ee2ffa1ffd57714f7c60a67591c26560543",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_intra16_predict.sv": "9fd0639635c2e4926da3cde28167602fc8d0f2bc56517d74bc0eec3fe59986a5",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d"
+  },
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "reconstructed_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+      "source_asserted_terminate_bins": 8,
+      "source_zero_terminate_bins": 32392,
+      "matched_macroblocks": 32400,
+      "matched_i420_samples": 12441600,
+      "slices": [
+        {
+          "first_mb": 0,
+          "last_mb": 3839,
+          "macroblocks": 3840,
+          "cycles_through_last_pixels": 13697838
+        },
+        {
+          "first_mb": 3840,
+          "last_mb": 7919,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14614270
+        },
+        {
+          "first_mb": 7920,
+          "last_mb": 11999,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14612932
+        },
+        {
+          "first_mb": 12000,
+          "last_mb": 16079,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14614611
+        },
+        {
+          "first_mb": 16080,
+          "last_mb": 20159,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14528108
+        },
+        {
+          "first_mb": 20160,
+          "last_mb": 24239,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14527170
+        },
+        {
+          "first_mb": 24240,
+          "last_mb": 28319,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14535684
+        },
+        {
+          "first_mb": 28320,
+          "last_mb": 32399,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14479108
+        }
+      ],
+      "cycles_saved_by_vcl": [
+        507177,
+        541227,
+        543775,
+        546251,
+        535494,
+        527625,
+        519638,
+        509690
+      ],
+      "complete_model_cycles": 115609721,
+      "profile_by_vcl": [
+        {
+          "first_mb": 0,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 126678,
+            "pred": 65878,
+            "qp": 50534,
+            "header": 3840,
+            "residual": 13354898,
+            "terminate_cmd": 3840,
+            "terminate_rsp": 3950,
+            "next_type": 88189,
+            "drain": 2,
+            "done": 18
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 22,
+            "initialize": 9,
+            "await_command": 12091158,
+            "decode_bypass": 0,
+            "renormalize": 1606649
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4009199,
+            "context": 2248980,
+            "command": 2756327,
+            "response": 4340392
+          },
+          "reconstruction_phase_cycles": {
+            "header": 258460,
+            "luma": 11020299,
+            "chroma": 2419079,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2289396,
+            "bypass": 507347,
+            "terminate": 7348,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2248980,
+            "bypass": 507347,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 507347,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 80190,
+            "coefficient_input_pause_cycles": 0,
+            "pixel_sink_pause_cycles": 0
+          }
+        },
+        {
+          "first_mb": 3840,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 133658,
+            "pred": 72607,
+            "qp": 59250,
+            "header": 4080,
+            "residual": 14242665,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4164,
+            "next_type": 93735,
+            "drain": 2,
+            "done": 18
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 22,
+            "initialize": 9,
+            "await_command": 12897687,
+            "decode_bypass": 0,
+            "renormalize": 1716552
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4238292,
+            "context": 2410048,
+            "command": 2951505,
+            "response": 4642820
+          },
+          "reconstruction_phase_cycles": {
+            "header": 281845,
+            "luma": 11572547,
+            "chroma": 2759878,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2454196,
+            "bypass": 541457,
+            "terminate": 7771,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2410048,
+            "bypass": 541457,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 541457,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 49276,
+            "coefficient_input_pause_cycles": 0,
+            "pixel_sink_pause_cycles": 0
+          }
+        },
+        {
+          "first_mb": 7920,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 125772,
+            "pred": 96505,
+            "qp": 73859,
+            "header": 4080,
+            "residual": 14210706,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4218,
+            "next_type": 93681,
+            "drain": 2,
+            "done": 18
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 22,
+            "initialize": 9,
+            "await_command": 12900873,
+            "decode_bypass": 0,
+            "renormalize": 1712028
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4237622,
+            "context": 2400996,
+            "command": 2944995,
+            "response": 4627093
+          },
+          "reconstruction_phase_cycles": {
+            "header": 312466,
+            "luma": 11605304,
+            "chroma": 2695162,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2450476,
+            "bypass": 543999,
+            "terminate": 7432,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2400996,
+            "bypass": 543999,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 543999,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 83679,
+            "coefficient_input_pause_cycles": 0,
+            "pixel_sink_pause_cycles": 0
+          }
+        },
+        {
+          "first_mb": 12000,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 122318,
+            "pred": 109700,
+            "qp": 85881,
+            "header": 4080,
+            "residual": 14190622,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4203,
+            "next_type": 93696,
+            "drain": 2,
+            "done": 18
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 22,
+            "initialize": 9,
+            "await_command": 12909039,
+            "decode_bypass": 0,
+            "renormalize": 1705541
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4219396,
+            "context": 2401945,
+            "command": 2948528,
+            "response": 4620753
+          },
+          "reconstruction_phase_cycles": {
+            "header": 334229,
+            "luma": 11469902,
+            "chroma": 2810480,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2455165,
+            "bypass": 546583,
+            "terminate": 7263,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2401945,
+            "bypass": 546583,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 546583,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 104169,
+            "coefficient_input_pause_cycles": 0,
+            "pixel_sink_pause_cycles": 0
+          }
+        },
+        {
+          "first_mb": 16080,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 123580,
+            "pred": 105412,
+            "qp": 79514,
+            "header": 4080,
+            "residual": 14113512,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4279,
+            "next_type": 93620,
+            "drain": 2,
+            "done": 18
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 22,
+            "initialize": 9,
+            "await_command": 12826842,
+            "decode_bypass": 0,
+            "renormalize": 1701235
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4196062,
+            "context": 2392116,
+            "command": 2928039,
+            "response": 4597295
+          },
+          "reconstruction_phase_cycles": {
+            "header": 324836,
+            "luma": 11510201,
+            "chroma": 2693071,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2443716,
+            "bypass": 535923,
+            "terminate": 7323,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2392116,
+            "bypass": 535923,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 535923,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 101812,
+            "coefficient_input_pause_cycles": 0,
+            "pixel_sink_pause_cycles": 0
+          }
+        },
+        {
+          "first_mb": 20160,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 118055,
+            "pred": 127860,
+            "qp": 87803,
+            "header": 4080,
+            "residual": 14087362,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4286,
+            "next_type": 93613,
+            "drain": 2,
+            "done": 18
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 22,
+            "initialize": 9,
+            "await_command": 12822561,
+            "decode_bypass": 0,
+            "renormalize": 1704578
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4150802,
+            "context": 2403924,
+            "command": 2931894,
+            "response": 4600742
+          },
+          "reconstruction_phase_cycles": {
+            "header": 350048,
+            "luma": 11102268,
+            "chroma": 3074854,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2459920,
+            "bypass": 527970,
+            "terminate": 7067,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2403924,
+            "bypass": 527970,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 527970,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 57539,
+            "coefficient_input_pause_cycles": 0,
+            "pixel_sink_pause_cycles": 0
+          }
+        },
+        {
+          "first_mb": 24240,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 107444,
+            "pred": 167976,
+            "qp": 110947,
+            "header": 4080,
+            "residual": 14043227,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4328,
+            "next_type": 93571,
+            "drain": 2,
+            "done": 18
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 22,
+            "initialize": 9,
+            "await_command": 12819701,
+            "decode_bypass": 0,
+            "renormalize": 1715952
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4084658,
+            "context": 2415532,
+            "command": 2935452,
+            "response": 4607585
+          },
+          "reconstruction_phase_cycles": {
+            "header": 402697,
+            "luma": 10782831,
+            "chroma": 3350156,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2480646,
+            "bypass": 519920,
+            "terminate": 6573,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2415532,
+            "bypass": 519920,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 519920,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 26613,
+            "coefficient_input_pause_cycles": 0,
+            "pixel_sink_pause_cycles": 0
+          }
+        },
+        {
+          "first_mb": 28320,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 107505,
+            "pred": 163849,
+            "qp": 110087,
+            "header": 4080,
+            "residual": 13991577,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4366,
+            "next_type": 93533,
+            "drain": 2,
+            "done": 18
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 22,
+            "initialize": 9,
+            "await_command": 12755030,
+            "decode_bypass": 0,
+            "renormalize": 1724047
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4066378,
+            "context": 2408172,
+            "command": 2918078,
+            "response": 4598949
+          },
+          "reconstruction_phase_cycles": {
+            "header": 397771,
+            "luma": 10669679,
+            "chroma": 3411658,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2472433,
+            "bypass": 509906,
+            "terminate": 6583,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2408172,
+            "bypass": 509906,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 509906,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 20795,
+            "coefficient_input_pause_cycles": 0,
+            "pixel_sink_pause_cycles": 0
+          }
+        }
+      ]
+    },
+    {
+      "gap_cycles": 3,
+      "reconstructed_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+      "source_asserted_terminate_bins": 8,
+      "source_zero_terminate_bins": 32392,
+      "matched_macroblocks": 32400,
+      "matched_i420_samples": 12441600,
+      "slices": [
+        {
+          "first_mb": 0,
+          "last_mb": 3839,
+          "macroblocks": 3840,
+          "cycles_through_last_pixels": 13875569
+        },
+        {
+          "first_mb": 3840,
+          "last_mb": 7919,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14795369
+        },
+        {
+          "first_mb": 7920,
+          "last_mb": 11999,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14794421
+        },
+        {
+          "first_mb": 12000,
+          "last_mb": 16079,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14797025
+        },
+        {
+          "first_mb": 16080,
+          "last_mb": 20159,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14711865
+        },
+        {
+          "first_mb": 20160,
+          "last_mb": 24239,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14696821
+        },
+        {
+          "first_mb": 24240,
+          "last_mb": 28319,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14688481
+        },
+        {
+          "first_mb": 28320,
+          "last_mb": 32399,
+          "macroblocks": 4080,
+          "cycles_through_last_pixels": 14631093
+        }
+      ],
+      "cycles_saved_by_vcl": [
+        506672,
+        540732,
+        542832,
+        545368,
+        533036,
+        526104,
+        520176,
+        510228
+      ],
+      "complete_model_cycles": 116990644,
+      "profile_by_vcl": [
+        {
+          "first_mb": 0,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 126678,
+            "pred": 65878,
+            "qp": 50534,
+            "header": 3840,
+            "residual": 13521109,
+            "terminate_cmd": 3840,
+            "terminate_rsp": 3950,
+            "next_type": 99706,
+            "drain": 2,
+            "done": 23
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 27,
+            "initialize": 9,
+            "await_command": 12268886,
+            "decode_bypass": 0,
+            "renormalize": 1606649
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4175410,
+            "context": 2248980,
+            "command": 2756327,
+            "response": 4340392
+          },
+          "reconstruction_phase_cycles": {
+            "header": 258462,
+            "luma": 11123957,
+            "chroma": 2493152,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2289396,
+            "bypass": 507347,
+            "terminate": 7348,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2248980,
+            "bypass": 507347,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 507347,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 95847,
+            "coefficient_input_pause_cycles": 150554,
+            "pixel_sink_pause_cycles": 261872
+          }
+        },
+        {
+          "first_mb": 3840,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 133658,
+            "pred": 72607,
+            "qp": 59250,
+            "header": 4080,
+            "residual": 14411524,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4164,
+            "next_type": 105972,
+            "drain": 2,
+            "done": 23
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 27,
+            "initialize": 9,
+            "await_command": 13078783,
+            "decode_bypass": 0,
+            "renormalize": 1716552
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4407151,
+            "context": 2410048,
+            "command": 2951505,
+            "response": 4642820
+          },
+          "reconstruction_phase_cycles": {
+            "header": 281847,
+            "luma": 11680844,
+            "chroma": 2832680,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2454196,
+            "bypass": 541457,
+            "terminate": 7771,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2410048,
+            "bypass": 541457,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 541457,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 59617,
+            "coefficient_input_pause_cycles": 158518,
+            "pixel_sink_pause_cycles": 276644
+          }
+        },
+        {
+          "first_mb": 7920,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 125772,
+            "pred": 96505,
+            "qp": 73859,
+            "header": 4080,
+            "residual": 14379955,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4218,
+            "next_type": 105918,
+            "drain": 2,
+            "done": 23
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 27,
+            "initialize": 9,
+            "await_command": 13082359,
+            "decode_bypass": 0,
+            "renormalize": 1712028
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4406871,
+            "context": 2400996,
+            "command": 2944995,
+            "response": 4627093
+          },
+          "reconstruction_phase_cycles": {
+            "header": 312468,
+            "luma": 11706435,
+            "chroma": 2775520,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2450476,
+            "bypass": 543999,
+            "terminate": 7432,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2400996,
+            "bypass": 543999,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 543999,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 100259,
+            "coefficient_input_pause_cycles": 152669,
+            "pixel_sink_pause_cycles": 261728
+          }
+        },
+        {
+          "first_mb": 12000,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 122318,
+            "pred": 109700,
+            "qp": 85881,
+            "header": 4080,
+            "residual": 14360796,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4203,
+            "next_type": 105933,
+            "drain": 2,
+            "done": 23
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 27,
+            "initialize": 9,
+            "await_command": 13091450,
+            "decode_bypass": 0,
+            "renormalize": 1705541
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4389570,
+            "context": 2401945,
+            "command": 2948528,
+            "response": 4620753
+          },
+          "reconstruction_phase_cycles": {
+            "header": 334231,
+            "luma": 11567116,
+            "chroma": 2895680,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2455165,
+            "bypass": 546583,
+            "terminate": 7263,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2401945,
+            "bypass": 546583,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 546583,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 124475,
+            "coefficient_input_pause_cycles": 149868,
+            "pixel_sink_pause_cycles": 254292
+          }
+        },
+        {
+          "first_mb": 16080,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 123580,
+            "pred": 105412,
+            "qp": 79514,
+            "header": 4080,
+            "residual": 14285029,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4279,
+            "next_type": 105857,
+            "drain": 2,
+            "done": 23
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 27,
+            "initialize": 9,
+            "await_command": 13010596,
+            "decode_bypass": 0,
+            "renormalize": 1701235
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4367579,
+            "context": 2392116,
+            "command": 2928039,
+            "response": 4597295
+          },
+          "reconstruction_phase_cycles": {
+            "header": 324838,
+            "luma": 11609257,
+            "chroma": 2777772,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2443716,
+            "bypass": 535923,
+            "terminate": 7323,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2392116,
+            "bypass": 535923,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 535923,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 121840,
+            "coefficient_input_pause_cycles": 151489,
+            "pixel_sink_pause_cycles": 256932
+          }
+        },
+        {
+          "first_mb": 20160,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 118055,
+            "pred": 127860,
+            "qp": 87803,
+            "header": 4080,
+            "residual": 14244773,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4286,
+            "next_type": 105850,
+            "drain": 2,
+            "done": 23
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 27,
+            "initialize": 9,
+            "await_command": 12992209,
+            "decode_bypass": 0,
+            "renormalize": 1704578
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4308213,
+            "context": 2403924,
+            "command": 2931894,
+            "response": 4600742
+          },
+          "reconstruction_phase_cycles": {
+            "header": 350050,
+            "luma": 11195793,
+            "chroma": 3150980,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2459920,
+            "bypass": 527970,
+            "terminate": 7067,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2403924,
+            "bypass": 527970,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 527970,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 69224,
+            "coefficient_input_pause_cycles": 145726,
+            "pixel_sink_pause_cycles": 245668
+          }
+        },
+        {
+          "first_mb": 24240,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 107444,
+            "pred": 167976,
+            "qp": 110947,
+            "header": 4080,
+            "residual": 14183784,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4328,
+            "next_type": 105808,
+            "drain": 2,
+            "done": 23
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 27,
+            "initialize": 9,
+            "await_command": 12972495,
+            "decode_bypass": 0,
+            "renormalize": 1715952
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4225215,
+            "context": 2415532,
+            "command": 2935452,
+            "response": 4607585
+          },
+          "reconstruction_phase_cycles": {
+            "header": 402699,
+            "luma": 10865528,
+            "chroma": 3420256,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2480646,
+            "bypass": 519920,
+            "terminate": 6573,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2415532,
+            "bypass": 519920,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 519920,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 32493,
+            "coefficient_input_pause_cycles": 134677,
+            "pixel_sink_pause_cycles": 223932
+          }
+        },
+        {
+          "first_mb": 28320,
+          "entropy_phase_cycles": {
+            "idle": 0,
+            "init": 11,
+            "type": 107505,
+            "pred": 163849,
+            "qp": 110087,
+            "header": 4080,
+            "residual": 14131322,
+            "terminate_cmd": 4080,
+            "terminate_rsp": 4366,
+            "next_type": 105770,
+            "drain": 2,
+            "done": 23
+          },
+          "arithmetic_phase_cycles": {
+            "await_start": 27,
+            "initialize": 9,
+            "await_command": 12907012,
+            "decode_bypass": 0,
+            "renormalize": 1724047
+          },
+          "residual_bridge_phase_cycles": {
+            "idle": 4206123,
+            "context": 2408172,
+            "command": 2918078,
+            "response": 4598949
+          },
+          "reconstruction_phase_cycles": {
+            "header": 397773,
+            "luma": 10752482,
+            "chroma": 3480840,
+            "discard": 0
+          },
+          "arithmetic_commands": {
+            "decision": 2472433,
+            "bypass": 509906,
+            "terminate": 6583,
+            "invalid": 0
+          },
+          "residual_arithmetic_commands": {
+            "decision": 2408172,
+            "bypass": 509906,
+            "terminate": 0,
+            "invalid": 0
+          },
+          "waits": {
+            "bypass_commands_with_available_bit": 509906,
+            "source_bit_wait_cycles": 0,
+            "header_sink_wait_cycles": 0,
+            "coefficient_sink_wait_cycles": 25542,
+            "coefficient_input_pause_cycles": 134998,
+            "pixel_sink_pause_cycles": 224372
+          }
+        }
+      ]
+    }
+  ],
+  "profiling_sources_sha256": {
+    "profile_sony_au0.py": "079e8c216d5af2dd99f7f7d8b4cbddbef85d1ef8456f532890d9705e143efbda",
+    "au0_cycle_profile.sv": "3ad876666304e19f7c02264557006bd3ac5e33a6c50b4d400909857e442e8b59",
+    "stage_fast_bypass.py": "1af6374349a609ba8a1747bd8503e0c34dd361d0f62153b92110d5141b4e0f28"
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "scope": "original Sony B row including zero residual and B_L1_8x8",
+  "native_au": 1,
+  "physical_hardware": false,
+  "single_slice_start_per_schedule": true,
+  "checkpoint_seeded": false,
+  "earlier_rect_receipt_sha256": "f047f5e6ba444872475e46334b66e94b8cf72d14ae47003be9491a9114d3c996",
+  "cabac_window_bytes": 1054,
+  "row_inventory_sha256": "500d5a1b6fa68bee0f80d2d9fc545b4fbe161d55e6b89a2299b4c65c9e1d7040",
+  "cabac_window_sha256": "1c4ede2384049f710b9235d8d35a610ccf45094d620c5cf94d58ddf9a114036a",
+  "restored_repeated_mvd_contexts": {
+    "29": 1,
+    "31": 4,
+    "45": 3,
+    "46": 4,
+    "47": 4,
+    "51": 4,
+    "102": 2,
+    "103": 3,
+    "139": 2,
+    "146": 1,
+    "148": 4,
+    "150": 4,
+    "151": 4,
+    "155": 3
+  },
+  "compiled_sources_sha256": {
+    "pb_b_grid_replay_top.sv": "51265d546475674c53e97e87fe4691017a2b4ef409568e54b4208194457a75ea",
+    "sony_b_grid_tb.sv": "eee35e5fb0e403b3f096b74f7d2b46cad9697ec800dc2d68e7f6795e8c0ae845",
+    "sony_b_grid_tb.cpp": "0c4229694f6628a6c80749e652e4061f0ca092e360a71c3a0ab9a21ac4a40f7a",
+    "avc_uhd_inter_p_grid_predict.sv": "4d6039cd65ec80b79dbc7fc497a64acb8429aba3b26ee9bb125afa3d81966c99",
+    "avc_cabac_b_l1_grid_motion.sv": "67f78b89034d706ef71303a6186e939a1d9ed23fbdc5a9815c6c0d922ed61eaa",
+    "avc_uhd_b_spatial_direct_l1.sv": "c6d9f2afbf200e625da3f7a465742903d7684db4847c53fdcd97b2d5df52aaa7",
+    "avc_cabac_toprow_inter_tail.sv": "4e017ffc7bac2ac103ff7b533316b312b6d20a39d9282e059b7f1b7bf2bcb137",
+    "avc_uhd_toprow_inter_state.sv": "a49043fcef16b025aa6effbf007b0f94e939742e08dd540d36f263c465ca6dfc",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_cabac_inter_cbp_qp.sv": "07a4f5d0577704329ca54bfcfaef0973d54a85453ea1002ec9912049af3313de",
+    "avc_uhd_inter_transform8_reconstruct.sv": "13300144451daf4da34978037b3cc138293e6ad10c8f643e44a28c7754e21855",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "macroblocks": 167,
+  "full_receipt_sha256": "49f13453d38c22fcf1e9c81c0b4d3ae29306f1bd409dcd2edd1c05c666e89aff",
+  "source_checkpoints": [
+    {
+      "mb_x": 30,
+      "partition": "16x8",
+      "direct": false,
+      "coded_block_pattern": 0,
+      "transform_8x8": false,
+      "mvd_qpel": [
+        [
+          1,
+          1
+        ],
+        [
+          -3,
+          3
+        ]
+      ],
+      "mv_qpel": [
+        [
+          97,
+          -4
+        ],
+        [
+          93,
+          -2
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          97,
+          -4
+        ],
+        [
+          93,
+          -2
+        ]
+      ],
+      "mvd_context_commits": 12,
+      "terminate": [
+        1743,
+        288,
+        187,
+        0
+      ]
+    },
+    {
+      "mb_x": 32,
+      "partition": "8x8",
+      "direct": false,
+      "coded_block_pattern": 31,
+      "transform_8x8": true,
+      "mvd_qpel": [
+        [
+          -58,
+          -25
+        ],
+        [
+          42,
+          -4
+        ],
+        [
+          -38,
+          -5
+        ],
+        [
+          2,
+          -2
+        ]
+      ],
+      "mv_qpel": [
+        [
+          6,
+          -32
+        ],
+        [
+          48,
+          -36
+        ],
+        [
+          10,
+          -37
+        ],
+        [
+          12,
+          -38
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          48,
+          -36
+        ],
+        [
+          12,
+          -38
+        ]
+      ],
+      "mvd_context_commits": 53,
+      "terminate": [
+        2095,
+        323,
+        226,
+        0
+      ]
+    },
+    {
+      "mb_x": 33,
+      "partition": "16x8",
+      "direct": false,
+      "coded_block_pattern": 31,
+      "transform_8x8": true,
+      "mvd_qpel": [
+        [
+          -8,
+          0
+        ],
+        [
+          2,
+          -4
+        ]
+      ],
+      "mv_qpel": [
+        [
+          40,
+          -36
+        ],
+        [
+          14,
+          -42
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          40,
+          -36
+        ],
+        [
+          14,
+          -42
+        ]
+      ],
+      "mvd_context_commits": 18,
+      "terminate": [
+        2216,
+        486,
+        38,
+        0
+      ]
+    },
+    {
+      "mb_x": 166,
+      "partition": "16x16",
+      "direct": true,
+      "coded_block_pattern": 11,
+      "transform_8x8": true,
+      "mvd_qpel": [
+        [
+          0,
+          0
+        ]
+      ],
+      "mv_qpel": [
+        [
+          15,
+          -25
+        ]
+      ],
+      "right_edge_mv_qpel": [
+        [
+          15,
+          -25
+        ],
+        [
+          15,
+          -25
+        ]
+      ],
+      "mvd_context_commits": 0,
+      "terminate": [
+        8425,
+        480,
+        479,
+        0
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "macroblocks": 167,
+      "prediction_samples": 64128,
+      "reconstruction_samples": 64128,
+      "reference_fetches": 643456,
+      "clamped_fetches": 233640,
+      "mvd_context_commits": 1699,
+      "tail_context_commits": 6502,
+      "checkpoints": [
+        {
+          "mb_x": 30,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 6784,
+          "clamped_fetches": 144,
+          "mvd_context_commits": 12,
+          "tail_context_commits": 5,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 32,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 4032,
+          "clamped_fetches": 1328,
+          "mvd_context_commits": 53,
+          "tail_context_commits": 87,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 33,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 5248,
+          "clamped_fetches": 1920,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 89,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 166,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 3584,
+          "clamped_fetches": 1424,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 35,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "gap_cycles": 3,
+      "macroblocks": 167,
+      "prediction_samples": 64128,
+      "reconstruction_samples": 64128,
+      "reference_fetches": 643456,
+      "clamped_fetches": 233640,
+      "mvd_context_commits": 1699,
+      "tail_context_commits": 6502,
+      "checkpoints": [
+        {
+          "mb_x": 30,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 6784,
+          "clamped_fetches": 144,
+          "mvd_context_commits": 12,
+          "tail_context_commits": 5,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 32,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 4032,
+          "clamped_fetches": 1328,
+          "mvd_context_commits": 53,
+          "tail_context_commits": 87,
+          "stalls": [
+            3,
+            28,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 33,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 5248,
+          "clamped_fetches": 1920,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 89,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 166,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 3584,
+          "clamped_fetches": 1424,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 35,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        }
+      ]
+    }
+  ]
+}

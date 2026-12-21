@@ -1,0 +1,15 @@
+{
+  "scope": "P4 captured issued size on full and split completions for up to 256-byte PCIe H2C reads",
+  "base_id": "7a7e4f4b4a17d5bff4c375f989cbaf43cfcd45b74514bf9707d176216141be2b",
+  "physical_hardware": false,
+  "control_sha256": "3613651aeadc004aa737938ca6c941e6b1a1c43906c0e2a78ea373f6b87b8b64",
+  "candidate_sha256": "2722e84f850e3cf89f2fd00b8abb6e6e316383729250a20cdd57fd14c0eb24fa",
+  "hevc_donor_sha256": "e75add6e9687592ba9470f55c93b98354895e0b8c84f9ea5ba36056cc8ed336c",
+  "bench_source_sha256": "479171bcf7c94f233ca5f92874e1888d2755b2674238b8256060972cb93fd577",
+  "p4_bench_sha256": "0991cc413289c9e2d9ab5fdf61d4718adf97a8b3894c120df8ae8af6023ccbed",
+  "control_and_candidate": [
+    "H2C exact 197 bytes using 2 PCIe reads and 7 fenced DDR writes",
+    "H2C_MODEL bytes=4096 cycles=5965 period_ns=4 pcie_delay_ns=600 emif_read_delay_ns=300",
+    "HAWKEYE_H2C_PASS bounds, ownership, split completion, fenced writes, masked tail, stale tag quarantine, timeout"
+  ]
+}

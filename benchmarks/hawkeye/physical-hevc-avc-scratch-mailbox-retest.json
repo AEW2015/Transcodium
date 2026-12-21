@@ -1,0 +1,223 @@
+{
+  "scope": "First HEVC access unit on the physical scratch R mailbox variant, with a bounded JTAG diagnostic",
+  "persona_id": 8,
+  "output_size": [
+    1920,
+    1080
+  ],
+  "base_build_id": "83bc05b5ae8eb8dd55487190706d81d727d806795ffe82cc86ee748a7c132ea1",
+  "image_sha256": "3a62b30e4034a6771dd4f944f6bc5769895367f5e6ef3f877c9fea370d6d4fa6",
+  "preparation_sha256": "5b96307b6860fe13007be4dc532eca7279aff18d91053e3591617477b87dc25b",
+  "sta_summary_sha256": "a50897e6d5cb4961e4dcf28494f427b39ee82be7617dabd6e05e1a2d5b0216ae",
+  "sta_report_sha256": "434bd08da01606e966692b99059ed069065f224cb92912ee4cca4c6a597b8130",
+  "campaign_log_sha256": "f3fefdf0af6161562857c95de73dac7f19fb934fe1ceaa2cd3147b991c3f3627",
+  "fixture_sha256": "09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055",
+  "packet_bytes": 1945,
+  "attempted_access_units": 1,
+  "encoded_outputs": 0,
+  "fenced_status": "0x96",
+  "worst_by_check": {
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -4.767,
+      "total_negative_slack_ns": -96997.417,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Hold": {
+      "clock": "clk_125m",
+      "slack_ns": -1.068,
+      "total_negative_slack_ns": -396.018,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Recovery": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -3.778,
+      "total_negative_slack_ns": -63.104,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Removal": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": 0.165,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "slack_ns": 0.124,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "scratch_mailbox_constraints": {
+    "set_max_skew": {
+      "actual_ns": 5.429,
+      "constraint_ns": 6.4,
+      "margin_ns": 0.971
+    },
+    "set_net_delay": {
+      "actual_ns": 4.798,
+      "constraint_ns": 6.4,
+      "margin_ns": 1.602
+    }
+  },
+  "physical_capture": {
+    "input_len": 1945,
+    "input_sha256": "09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055",
+    "native_ddr": {
+      "sealed": true,
+      "active": false,
+      "request_count": 61,
+      "response_count": 61,
+      "first_ar": "0x102000000",
+      "first_bad_r_metadata": null,
+      "first_prefix_difference": null,
+      "prefix_hex": "000000014601100000000140010c01ffff016000000300900000030000030096ba024000000001420101016000000300900000030000030096a001e02002207c",
+      "last_line_hex": "00000300000300000300001f5ff74f3d26753fc320ffd38f8000000080110016",
+      "fold_words": [
+        "d77b71d1",
+        "251e2720",
+        "ab03b64d",
+        "910e7800",
+        "1b33d730",
+        "8b8d6fe0",
+        "deff8898",
+        "ab33cac8"
+      ],
+      "exact_length_and_fold": false
+    },
+    "codec_ddr": {
+      "sealed": true,
+      "active": false,
+      "request_count": 61,
+      "response_count": 61,
+      "first_ar": "0x102000000",
+      "first_bad_r_metadata": null,
+      "first_prefix_difference": null,
+      "prefix_hex": "000000014601100000000140010c01ffff016000000300900000030000030096ba024000000001420101016000000300900000030000030096a001e02002207c",
+      "last_line_hex": "00000300000300000200001f5ecf4f0d26553fc320ffd38f8000000080110016",
+      "fold_words": [
+        "d52d73e1",
+        "26140540",
+        "afbc32c7",
+        "85fa5b04",
+        "1b33f530",
+        "0b8d6fe0",
+        "deff8898",
+        "ab33cac8"
+      ],
+      "exact_length_and_fold": false
+    },
+    "serializer": {
+      "sealed": true,
+      "active": false,
+      "accept_count": 1945,
+      "accepted_last": true,
+      "fold": "6ea17dae",
+      "descriptor_bytes": 1945,
+      "status": "0x16",
+      "first_invalid_header_pos": null,
+      "observed_header": null,
+      "expected_at_header_pos": null,
+      "first_prefix_difference": null,
+      "prefix_hex": "000000014601100000000140010c01ffff016000000300900000030000030096ba024000000001420101016000000300900000030000030096a001e02002207c",
+      "exact_length_and_fold": false
+    },
+    "annex_b": {
+      "sealed": true,
+      "active": false,
+      "accept_count": 1945,
+      "accepted_last": true,
+      "fold": "6ea17dae",
+      "descriptor_bytes": null,
+      "status": "0x06",
+      "first_invalid_header_pos": 390,
+      "observed_header": "0000",
+      "expected_at_header_pos": "0000",
+      "first_prefix_difference": null,
+      "prefix_hex": "000000014601100000000140010c01ffff016000000300900000030000030096ba024000000001420101016000000300900000030000030096a001e02002207c",
+      "exact_length_and_fold": false
+    }
+  },
+  "tail_byte_differences": {
+    "native_ddr": [
+      {
+        "offset": 1932,
+        "expected": "df",
+        "observed": "5f"
+      },
+      {
+        "offset": 1933,
+        "expected": "ff",
+        "observed": "f7"
+      },
+      {
+        "offset": 1934,
+        "expected": "cf",
+        "observed": "4f"
+      }
+    ],
+    "codec_ddr": [
+      {
+        "offset": 1928,
+        "expected": "03",
+        "observed": "02"
+      },
+      {
+        "offset": 1932,
+        "expected": "df",
+        "observed": "5e"
+      },
+      {
+        "offset": 1933,
+        "expected": "ff",
+        "observed": "cf"
+      },
+      {
+        "offset": 1934,
+        "expected": "cf",
+        "observed": "4f"
+      },
+      {
+        "offset": 1935,
+        "expected": "3d",
+        "observed": "0d"
+      },
+      {
+        "offset": 1937,
+        "expected": "75",
+        "observed": "55"
+      }
+    ]
+  },
+  "native_to_codec_tail_differences": [
+    {
+      "offset": 1928,
+      "expected": "03",
+      "observed": "02"
+    },
+    {
+      "offset": 1932,
+      "expected": "5f",
+      "observed": "5e"
+    },
+    {
+      "offset": 1933,
+      "expected": "f7",
+      "observed": "cf"
+    },
+    {
+      "offset": 1935,
+      "expected": "3d",
+      "observed": "0d"
+    },
+    {
+      "offset": 1937,
+      "expected": "75",
+      "observed": "55"
+    }
+  ],
+  "dual_sfp_good_samples": 50,
+  "native_gen3_x8_good_samples_after_restore": 30,
+  "farm_snapshot_sha256": "83dd36d378be71e05886afa422748aabf7615ab3451c5a69071685fb32fce216",
+  "restoration_verified": true
+}

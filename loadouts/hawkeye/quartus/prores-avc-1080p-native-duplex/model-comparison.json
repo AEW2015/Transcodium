@@ -1,0 +1,87 @@
+{
+  "base_id": "b3c0d9cdf5da315ca679a1f1507bffd35d7b9e78138b4706a860329336d3ca5d",
+  "boundary": "native board RTL with modeled endpoints",
+  "source_seal_sha256": "0a75e05646c270848289a5e888999f08817fdd28b58aba3d21f3a082996b78a1",
+  "proofs_sha256": {
+    "build/hawkeye-codec/p3-bank-a-reader-writer-v10/native-rx-error-mixed12/result.json": "c89df58190fcab6881909fbfb77d8f3ac89b26705daf28fcc5f828748d6733d2",
+    "build/hawkeye-codec/p3-bank-a-reader-writer-v10/native-rx-error-fault/result.json": "ff641f3eb7978d6990a60fc4bc0ccbd2ceea2acfa956ca8f3da647f6bbebf1d7",
+    "build/hawkeye-codec/p3-bank-a-reader-writer-v10/native-rx-error-six/result.json": "409663302eb682ac296100f4a08c773d00e7a77af961965a4c43d10c3935f180",
+    "build/hawkeye-codec/prores-avc-pcm-native-v5-read-cuts-dc-w16/native-mixed12/result.json": "57a9792771e0b123278c85adfd04e3a08b92c9f7e9a22848661cfbe2ce3ff2fc",
+    "build/hawkeye-codec/p3-bank-a-reader-writer-v10/qualified-placement.json": "701f7e9a1abda14c3740a1fcc3a53d887df35db29beb167303e15c1abf43ab85"
+  },
+  "twelve_case_matched_comparison_parent_candidate": {
+    "first_to_last_ack_fps": [
+      31.078591678251634,
+      31.072110753567156
+    ],
+    "worst_release_to_ack_ns": [
+      48055636,
+      48028020
+    ],
+    "worst_ack_gap_ns": [
+      40763364,
+      40763780
+    ],
+    "at_or_above_50ms": [
+      0,
+      0
+    ]
+  },
+  "held_out": {
+    "exact_pictures": 6,
+    "first_to_last_ack_fps": 31.987092159137166,
+    "worst_release_to_ack_ns": 36809364,
+    "worst_ack_gap_ns": 31284224,
+    "above_50ms": 0,
+    "at_or_above_50ms": 0,
+    "maximum_phase_ns": {
+      "upload_ns": 2686164,
+      "decode_scale_ns": 18543424,
+      "pcm_read_to_codec_fence_ns": 9105618,
+      "issue_to_codec_fence_ns": 27649000,
+      "host_fence_to_ack_ns": 6453612
+    }
+  },
+  "high_detail": {
+    "exact_pictures": 6,
+    "first_to_last_ack_fps": 31.85963734659075,
+    "worst_release_to_ack_ns": 48028020,
+    "worst_ack_gap_ns": 32876912,
+    "above_50ms": 0,
+    "at_or_above_50ms": 0,
+    "maximum_phase_ns": {
+      "upload_ns": 8659752,
+      "decode_scale_ns": 22826879,
+      "pcm_read_to_codec_fence_ns": 10093795,
+      "issue_to_codec_fence_ns": 32909416,
+      "host_fence_to_ack_ns": 6433760
+    }
+  },
+  "completion_delta_ns": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    416,
+    -28912,
+    -28464,
+    -28144,
+    -27616,
+    73824
+  ],
+  "simultaneous_codec_c2h": true,
+  "h2c_reads_256": 83626,
+  "native_c2h_bursts": 147648,
+  "encoded_sha256": "b47e4ad96102a7f9098a2418a5ff87558a00f5db500ee1f0a73b1b971b14ebcd",
+  "decoded_sha256": "3d7e0b9cb46ecafaacd40b05994dd74353c5f87834c3734bb0af390476b1ee60",
+  "error_status": 162,
+  "error_outstanding_responses": 9,
+  "same_slot_recovered_encoded_sha256": "c470cce4763642cf11429fca2e0422b71972efa414eaea2c3d0c5a61ff24b9fe",
+  "same_slot_recovered_decoded_sha256": "f2f4c8767b23848c1b48388aae70e221abc5fc91b93c0d7fbeb1697883f06d3f",
+  "model_scope": "Native 32 Hz mixed ProRes to AVC RTL replay with checked C2H transport",
+  "hardware_run": false,
+  "routed_timing_verified": false,
+  "source_result_sha256": "cd462d37cad70dec6c5dd55c12cb3e36cd6a3c746d99a64b59bf3caaf8fa3983"
+}

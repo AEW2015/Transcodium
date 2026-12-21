@@ -1,0 +1,40 @@
+{
+  "scope": "Coefficient-only tile CDF endpoints and range bytes compared against stock libaom",
+  "physical_hardware": false,
+  "frame_headers": false,
+  "has_camera_coefficients": true,
+  "libaom_archive_sha256": "c806350e2853423ed0e0b9c4ae3da752d14346c77a33f1a1346e01d171764e67",
+  "vectors_sha256": "c4d92cad027c66d2a89eb76ae3b3e596845a4cb325fd3759e7bfabcb4ddef1c3",
+  "rtl_sha256": {
+    "av1_coeff_cdf.sv": "3903a5c1a01beb207002ddf192594d53a0aa1ace4ce8112d73a8b32c61fd7253",
+    "av1_coeff_cdf_control.sv": "b93758a1b78f94ca4019b36148c464a53c9ba36fe964cb38a5c53c417b8fa04e",
+    "av1_coeff_cdf_rom.sv": "7e7af927889c720d9fb668ba7d26cdaee22085559bce05911ac1d8f1ff294022",
+    "av1_coeff_tile_writer.sv": "ddc18c73b647942a56b2a1deb2d7df4835ffdbec264555847377035a68de9520",
+    "av1_tile_range_writer.sv": "726c9d9a103422d7c1a0d6222b5c7eece336e51b060b17d6bdfa806c38a63874",
+    "av1_coeff_cdf_defaults.svh": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+    "p1_av1_coeff_cdf_small_seeds.hex": "03aa6783c51c558a428fbf00786b705b086a2890a28bf84115ceee792070e5f0"
+  },
+  "runs": [
+    {
+      "stalls": false,
+      "tiles": 12,
+      "events": 83258,
+      "bytes": 17254,
+      "cycles": 428255
+    },
+    {
+      "stalls": true,
+      "tiles": 12,
+      "events": 83258,
+      "bytes": 17254,
+      "cycles": 436893
+    }
+  ],
+  "small_seed_rom": {
+    "cycle_equivalent": true,
+    "rows": 1088,
+    "word_bits": 48,
+    "control_sha256": "7af5696c5645221813f35b822a5ebe6a2efb448bc79241c3d5e04aa190adb00e",
+    "candidate_sha256": "6ff8417f3c991b09d993e83b74a0dc914c94c4263f2b793211a63a721e3fd625"
+  }
+}

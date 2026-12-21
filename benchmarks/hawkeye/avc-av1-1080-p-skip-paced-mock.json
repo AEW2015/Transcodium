@@ -1,0 +1,156 @@
+{
+  "host_source_sha256": "28dc1385cadb429b1a943cb85c026cfb1c760c27e99e3a5cd0d4a88c70e1bc17",
+  "firmware_sha256": "0182b2ec03b9c226b41203d1f68ca8f28f15dff3ea72e20c7458d49e30f4c726",
+  "model_test_source_sha256": "65acef65defec726c9592e22ed5fcbcc33e8c1cbed59e50a96617320aba81ae0",
+  "verifier_sha256": "f03de637ec07401142005a03845628cbdf3d81cd2dfd40b493fe02ac3141759f",
+  "tests": {
+    "3": {
+      "sha256": "a71ee69ca9cb53b7ca488975acb309a34cced5e1bf2fb916c90270567210bb54",
+      "compact_capture_sha256": "1b1c01b813f523f09bcd994a5d9f55f5737a329791c55675ce7096bf86582fdd"
+    },
+    "600": {
+      "sha256": "3ade9c9a5f249d08c7d101c086f1c096cd7422218bd020f174f74b299ab9aeca",
+      "compact_capture_sha256": "095b240ca96e916676bfb250876ca47aab090726aafa9bcb112b6e156ca3f1de"
+    }
+  },
+  "scope": "Fixed 32 Hz mixed AVC I_PCM and P-skip host scheduling mock",
+  "mock_receipt_sha256": "b9278faa0758f140a1f7b0dae9fb4d41e44536e4c7f457620f5c96f246089c73",
+  "mock_captures": {
+    "3": {
+      "qualified": false,
+      "completed_pictures": 96,
+      "scheduled_fps": 32,
+      "fixture_group_pictures": 12,
+      "distinct_input_access_units": 7,
+      "distinct_output_access_units": 12,
+      "measured_first_to_last_fps": 32.287524552538244,
+      "deadline_misses": 0,
+      "playout_budget_ns": 50000000,
+      "queue_capacity": 2,
+      "peak_scheduled_backlog": 2,
+      "peak_backlog_by_minute": [
+        2
+      ],
+      "backlog_at_minute_end": [],
+      "latency_ns": {
+        "median": 9196580,
+        "p99": 35646580,
+        "maximum": 35646580
+      },
+      "stage_p99_ns": {
+        "release_to_uploaded": 13800480,
+        "submit_to_fence": 21800000,
+        "fence_to_host": 46100
+      },
+      "startup_ns": 35633680,
+      "drain_after_last_release_ns": 9196580,
+      "h2c_payload_bytes": 151191784,
+      "c2h_payload_bytes": 363480,
+      "persona": 5,
+      "seconds": 3,
+      "transport": "mock",
+      "routed_timing_pass": false,
+      "fixture_manifest_sha256": "e38dc23133c4a99bd0f08ef13cb43ecbfb791b667051f65f78063c44c268aa15",
+      "compact_capture_sha256": "1b1c01b813f523f09bcd994a5d9f55f5737a329791c55675ce7096bf86582fdd",
+      "compact_capture_bytes": 54351,
+      "retained_first_group_sha256": "7ca53eb7bd6374655aeba4dcc4ec0383117bea92b3894bc829e9a2958a72e4ec",
+      "retained_first_group_bytes": 45435,
+      "input_random_access_frames": 48,
+      "output_keyframes": 32,
+      "keyframes_with_p_skip_input": 16,
+      "p_skip_submissions_after_predecessor_fence": 48,
+      "c_mock_trace_sha256": "f5c0ca416efae67655a024ff34d8b586021ec53134e7cdd4c4e7067a3a83f2f1",
+      "negative_journals": {
+        "predecessor": {
+          "reason": "P-skip submitted before preceding IDR fence at sequence 3",
+          "capture_sha256": "f0a1f0fe6c5e2ec8ed8678abc3196e0009ebfc10f3c577e75803a4be71e4a2e8"
+        },
+        "bad-tail": {
+          "reason": "retained output differs at picture 11",
+          "capture_sha256": "56b6225500c0611c2114f778928412bef9cfee7f2347a471e5070bf17811ba5b"
+        }
+      }
+    },
+    "600": {
+      "qualified": false,
+      "completed_pictures": 19200,
+      "scheduled_fps": 32,
+      "fixture_group_pictures": 12,
+      "distinct_input_access_units": 7,
+      "distinct_output_access_units": 12,
+      "measured_first_to_last_fps": 32.00141011424233,
+      "deadline_misses": 0,
+      "playout_budget_ns": 50000000,
+      "queue_capacity": 2,
+      "peak_scheduled_backlog": 2,
+      "peak_backlog_by_minute": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "backlog_at_minute_end": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "latency_ns": {
+        "median": 9196580,
+        "p99": 35646580,
+        "maximum": 35646580
+      },
+      "stage_p99_ns": {
+        "release_to_uploaded": 13800480,
+        "submit_to_fence": 21800000,
+        "fence_to_host": 46100
+      },
+      "startup_ns": 35633680,
+      "drain_after_last_release_ns": 9196580,
+      "h2c_payload_bytes": 30238356800,
+      "c2h_payload_bytes": 72696000,
+      "persona": 5,
+      "seconds": 600,
+      "transport": "mock",
+      "routed_timing_pass": false,
+      "fixture_manifest_sha256": "e38dc23133c4a99bd0f08ef13cb43ecbfb791b667051f65f78063c44c268aa15",
+      "compact_capture_sha256": "095b240ca96e916676bfb250876ca47aab090726aafa9bcb112b6e156ca3f1de",
+      "compact_capture_bytes": 1811919,
+      "retained_first_group_sha256": "7ca53eb7bd6374655aeba4dcc4ec0383117bea92b3894bc829e9a2958a72e4ec",
+      "retained_first_group_bytes": 45435,
+      "input_random_access_frames": 9600,
+      "output_keyframes": 6400,
+      "keyframes_with_p_skip_input": 3200,
+      "p_skip_submissions_after_predecessor_fence": 9600,
+      "c_mock_trace_sha256": "553a05846dd2427bc07b245f4fced1b161e7fa2d1b0693ae8af6798cf068d05c",
+      "negative_journals": {
+        "predecessor": {
+          "reason": "P-skip submitted before preceding IDR fence at sequence 3",
+          "capture_sha256": "71af4c9efc3bd1ad550c35c1df26d7134037d935bd0420a0e586fbf4c9d87ec0"
+        },
+        "bad-tail": {
+          "reason": "retained output differs at picture 11",
+          "capture_sha256": "2d7718c0f97120c8c727ccc54d347016b38322d9eeeff69d4a47122d3beeb16a"
+        }
+      }
+    }
+  },
+  "farm_compile": {
+    "kernel": "5.14.0-687.65.1.el9_8.x86_64",
+    "module_sha256": "f8de9c6d0c97780f209054e80da722afab2274001057d9855f95459042efba3d",
+    "gnu_module_build_id": "f7f2db0bd0056c84d4dc62cb599f5bf1ad6de53f",
+    "module_loaded": false
+  }
+}

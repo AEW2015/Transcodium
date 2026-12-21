@@ -1,0 +1,415 @@
+{
+  "scope": "Three consecutive original Sony AU3 P macroblocks including both 8x16 quarter-pel partitions",
+  "physical_hardware": false,
+  "checkpoint_seeded": false,
+  "single_slice_start_per_schedule": true,
+  "sealed_split_motion_receipt_sha256": "9a20f9d0e58adde31a9dbc3fda9fbb9319675d847917a66f6fa34022b025c84c",
+  "cabac_window_byte_count": 34,
+  "cabac_window_sha256": "79776991d93239129675e8f4b012a1ac521fd1dfc2b2b7a4ef355ca9f16ea3d6",
+  "compiled_sources_sha256": {
+    "sony_p_qpel_tb.sv": "f1b282751aabfb42452826f610eee006c80db51390b39337db5b1287507c14f2",
+    "sony_p_qpel_tb.cpp": "6fa2ded4d795c20ac24abafbdec488141707e87d302c7a7622ec6261bfb0ebe3",
+    "avc_uhd_inter_partition_qpel_predict.sv": "fe2dc4f2d88259e2f84d69fa65687317cc994511f1ecd7ffea2b5e00c79a08a7",
+    "pb_p_split_replay_top.sv": "dfa80d7d07d5ff1ebc6279a0da5bb580f4e0dfcf3ff499e442de44996a2b97e0",
+    "avc_cabac_p_toprow_part_motion.sv": "234a61c0aff434462d6669805e29ac37c3460bd7f135fe22038286dde629b1bd",
+    "avc_cabac_toprow_inter_tail.sv": "4e017ffc7bac2ac103ff7b533316b312b6d20a39d9282e059b7f1b7bf2bcb137",
+    "avc_uhd_toprow_inter_state.sv": "a49043fcef16b025aa6effbf007b0f94e939742e08dd540d36f263c465ca6dfc",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_cabac_inter_cbp_qp.sv": "07a4f5d0577704329ca54bfcfaef0973d54a85453ea1002ec9912049af3313de",
+    "avc_uhd_inter_transform8_reconstruct.sv": "13300144451daf4da34978037b3cc138293e6ad10c8f643e44a28c7754e21855",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "quarter_luma_partitions": [
+    {
+      "partition": 0,
+      "ref_list": 0,
+      "ref_index": 0,
+      "reference_au": 0,
+      "neighbor_absolute_mvd_sum": [
+        22,
+        26
+      ],
+      "predictor_qpel": [
+        -22,
+        26
+      ],
+      "mvd_qpel": [
+        -21,
+        -8
+      ],
+      "resulting_mv_qpel": [
+        -43,
+        18
+      ],
+      "fractional_luma_phase_qpel": [
+        1,
+        2
+      ]
+    },
+    {
+      "partition": 1,
+      "ref_list": 0,
+      "ref_index": 0,
+      "reference_au": 0,
+      "neighbor_absolute_mvd_sum": [
+        21,
+        8
+      ],
+      "predictor_qpel": [
+        -43,
+        18
+      ],
+      "mvd_qpel": [
+        6,
+        -9
+      ],
+      "resulting_mv_qpel": [
+        -37,
+        9
+      ],
+      "fractional_luma_phase_qpel": [
+        3,
+        1
+      ]
+    }
+  ],
+  "stock_source_checkpoints": [
+    {
+      "skip": [
+        9,
+        270,
+        161,
+        0,
+        11,
+        1,
+        0
+      ],
+      "type": [
+        11,
+        320,
+        199,
+        0,
+        1,
+        1
+      ],
+      "mvd": [
+        13,
+        398,
+        187,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cbp": [
+        14,
+        378,
+        374,
+        15
+      ],
+      "tx": [
+        16,
+        464,
+        449,
+        1
+      ],
+      "qp": [
+        25,
+        492,
+        318,
+        18,
+        -3
+      ],
+      "residual": [
+        89,
+        444,
+        210,
+        18
+      ],
+      "terminate": [
+        89,
+        442,
+        210,
+        0
+      ]
+    },
+    {
+      "skip": [
+        89,
+        401,
+        210,
+        0,
+        12,
+        32,
+        0
+      ],
+      "type": [
+        91,
+        464,
+        130,
+        0,
+        1,
+        1
+      ],
+      "mvd": [
+        113,
+        387,
+        0,
+        0,
+        -22,
+        26,
+        22,
+        26
+      ],
+      "cbp": [
+        114,
+        406,
+        0,
+        15
+      ],
+      "tx": [
+        115,
+        418,
+        1,
+        1
+      ],
+      "qp": [
+        116,
+        420,
+        2,
+        18,
+        0
+      ],
+      "residual": [
+        174,
+        266,
+        189,
+        18
+      ],
+      "terminate": [
+        174,
+        264,
+        189,
+        0
+      ]
+    },
+    {
+      "skip": [
+        175,
+        474,
+        378,
+        0,
+        12,
+        33,
+        0
+      ],
+      "type": [
+        178,
+        416,
+        183,
+        0,
+        0,
+        2
+      ],
+      "mvd": [
+        211,
+        257,
+        222,
+        0,
+        -43,
+        18,
+        21,
+        8
+      ],
+      "cbp": [
+        220,
+        400,
+        124,
+        29
+      ],
+      "tx": [
+        221,
+        426,
+        248,
+        1
+      ],
+      "qp": [
+        221,
+        345,
+        248,
+        18,
+        0
+      ],
+      "residual": [
+        268,
+        480,
+        209,
+        18
+      ],
+      "terminate": [
+        268,
+        478,
+        209,
+        0
+      ]
+    }
+  ],
+  "mb2_stock_prediction_plane_sha256": [
+    "b78add04a2a2cbf93b4a990ae5c3ba0b0fe5c7a287805241d064a77661d56693",
+    "73ae63ceda61b05a8bc0b975b06f321feaa3189041fce67a970143e45e1873ec",
+    "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+  ],
+  "mb2_stock_reconstruction_plane_sha256": [
+    "ff81ed33abb83bb7d0b7c0ad16105c93bc5fc7d25d0778119d114148e12948d5",
+    "f78005f93d81095dfbbebbc4c143b2c274db6fa869a3bf4ae1be8ae75d923912",
+    "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+  ],
+  "observations": [
+    {
+      "configured_gap_cycles": 0,
+      "macroblocks": [
+        {
+          "macroblock_x": 0,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "reference_fetch_coordinates_matched": 384,
+          "residual_blocks_matched": 14,
+          "mvd_context_commits": 2,
+          "header_and_residual_context_commits": 79,
+          "stall_cycles": {
+            "header": 0,
+            "residual_block": 0,
+            "terminate": 0,
+            "reconstruction": 0
+          }
+        },
+        {
+          "macroblock_x": 1,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "reference_fetch_coordinates_matched": 9728,
+          "residual_blocks_matched": 14,
+          "mvd_context_commits": 18,
+          "header_and_residual_context_commits": 92,
+          "stall_cycles": {
+            "header": 0,
+            "residual_block": 0,
+            "terminate": 0,
+            "reconstruction": 0
+          }
+        },
+        {
+          "macroblock_x": 2,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "reference_fetch_coordinates_matched": 7424,
+          "residual_blocks_matched": 14,
+          "mvd_context_commits": 34,
+          "header_and_residual_context_commits": 62,
+          "stall_cycles": {
+            "header": 0,
+            "residual_block": 0,
+            "terminate": 0,
+            "reconstruction": 0
+          }
+        }
+      ]
+    },
+    {
+      "configured_gap_cycles": 3,
+      "macroblocks": [
+        {
+          "macroblock_x": 0,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "reference_fetch_coordinates_matched": 384,
+          "residual_blocks_matched": 14,
+          "mvd_context_commits": 2,
+          "header_and_residual_context_commits": 79,
+          "stall_cycles": {
+            "header": 3,
+            "residual_block": 29,
+            "terminate": 3,
+            "reconstruction": 16
+          }
+        },
+        {
+          "macroblock_x": 1,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "reference_fetch_coordinates_matched": 9728,
+          "residual_blocks_matched": 14,
+          "mvd_context_commits": 18,
+          "header_and_residual_context_commits": 92,
+          "stall_cycles": {
+            "header": 3,
+            "residual_block": 29,
+            "terminate": 3,
+            "reconstruction": 16
+          }
+        },
+        {
+          "macroblock_x": 2,
+          "prediction_pixels_matched": 384,
+          "reconstructed_pixels_matched": 384,
+          "reference_fetch_coordinates_matched": 7424,
+          "residual_blocks_matched": 14,
+          "mvd_context_commits": 34,
+          "header_and_residual_context_commits": 62,
+          "stall_cycles": {
+            "header": 3,
+            "residual_block": 29,
+            "terminate": 3,
+            "reconstruction": 16
+          }
+        }
+      ]
+    }
+  ],
+  "directed_prediction": {
+    "luma_phase_pairs_tested": 16,
+    "tested_frame_corners": [
+      "top-left",
+      "bottom-right"
+    ],
+    "standalone_driver_sha256": "113e9c7b0ed5cda9fcba7d306250c8efde07376af4b089b20fae282e128f85a8",
+    "observations": [
+      {
+        "configured_gap_cycles": 0,
+        "macroblocks_matched": 32,
+        "prediction_pixels_matched": 12288,
+        "reference_fetches": 166400,
+        "frame_edge_fetches": 109077,
+        "request_stall_cycles": 0,
+        "output_stall_cycles": 0
+      },
+      {
+        "configured_gap_cycles": 3,
+        "macroblocks_matched": 32,
+        "prediction_pixels_matched": 12288,
+        "reference_fetches": 166400,
+        "frame_edge_fetches": 109077,
+        "request_stall_cycles": 229376,
+        "output_stall_cycles": 16640
+      }
+    ]
+  }
+}

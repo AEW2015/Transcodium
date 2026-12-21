@@ -1,0 +1,100 @@
+{
+  "scope": "P4 local H2C descriptor and Bank A read-window joined original-camera RTL replay",
+  "base_id": "b5f7c2f97ad4a46f48b51b2da25a878339e503154902d431889b79a15dc5d879",
+  "control_base_id": "4e0730f48bfba6b393c51631c328295a65421f4b8c31551a5922d3bc46b28a34",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "paired_staging_sha256": "33b2a210670f52d9a703ac4711962eb3749d386f7edcac4e413189edb42a1106",
+  "paired_preparation_sha256": {
+    "fit-project": "9c41f6d50be72a7b1c18eb6221fccfbde6783ae317c20a243049dc8a50e84fc6",
+    "model-project": "e912fa36d26dcbcbc80901405bfa962635432a9dbfc0870fe4176888b9398bc9"
+  },
+  "model_receipt_sha256": "6b430e4ac1b57b348725ff58035382aeb6d7e083f6d1d827426e15a6d7001c97",
+  "control_model_receipt_sha256": "7227ecd9e273453d56c54542895886fd0ea4b1fa0f0007e9e25e50e29905e968",
+  "model_replay_trace_sha256": "72ab40eb52e94b4ff951bb30847996898ae054567e901fba07e28e8075d39ebc",
+  "model_elaboration_header_sha256": {
+    "Vhawkeye_pio_replay_tb___024root.h": "336de6c409bbb61901b7898f01bd763e0b393eb455e6b71a636673e267d0ba45"
+  },
+  "elaborated_registers": [
+    "ddr__DOT__a_bridge__DOT__pipelined_read__DOT__read_path__DOT__word_data",
+    "payload_dma__DOT__bulk_upload__DOT__upload_bar__DOT__clear_host_descriptor",
+    "payload_dma__DOT__bulk_upload__DOT__upload_bar__DOT__descriptor_data",
+    "payload_dma__DOT__bulk_upload__DOT__upload_bar__DOT__descriptor_write"
+  ],
+  "model_matches_control_fields": [
+    "frames",
+    "distinct_source_pictures",
+    "release_hz",
+    "capture_sha256",
+    "stock_decoder_i420_sha256",
+    "original_packet_sha256",
+    "submitted_packet_sha256",
+    "release_and_completion_times_ns",
+    "fps_first_to_last",
+    "worst_release_to_host_ns",
+    "misses_50ms",
+    "modeled_transport_counts"
+  ],
+  "model": {
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "release_hz": 32,
+    "capture_sha256": "d50df2959e8569144a336a6b9e8c99da740b3e9d7ce2fec9162694e8ebd62320",
+    "stock_decoder_i420_sha256": {
+      "ffmpeg": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "libde265": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053"
+    },
+    "original_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "release_and_completion_times_ns": [
+      [
+        1000608,
+        37874076
+      ],
+      [
+        32250608,
+        69327180
+      ],
+      [
+        63500608,
+        101220612
+      ],
+      [
+        94750608,
+        132796468
+      ],
+      [
+        126000608,
+        164240708
+      ],
+      [
+        157250608,
+        195194116
+      ]
+    ],
+    "fps_first_to_last": 31.782346355874306,
+    "worst_release_to_host_ns": 38240100,
+    "misses_50ms": 0,
+    "modeled_transport_counts": {
+      "h2c_full": 40360,
+      "h2c_split": 40360,
+      "c2h_reads": 36918,
+      "c2h_full": 36912,
+      "c2h_beats": 590604
+    }
+  }
+}

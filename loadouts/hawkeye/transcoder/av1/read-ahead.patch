@@ -1,0 +1,62 @@
+--- a/prores_hd_axi_reader.sv
++++ b/prores_hd_axi_reader.sv
+@@ -1,6 +1,6 @@
+ // Read a leased pitched HD NV12 surface as the Y/Cb/Cr raster expected by AV1.
+-// Cb and Cr are separate passes over UV. Keep up to four aligned lines
+-// requested or buffered so memory response latency can overlap pixel delivery.
++// Cb and Cr are separate passes over UV. Prefetch across tightly packed rows
++// with up to eight aligned lines requested or buffered.
+ module prores_hd_axi_reader (
+     input logic clk, rst,
+     input logic cmd_valid,
+@@ -28,23 +28,26 @@
+ );
+     localparam logic [32:0] HD0=33'h102800000, HD1=33'h102c00000, UV_OFFSET=33'd2073600;
+     localparam logic [32:0] PITCH=33'd1920;
++    localparam logic [32:0] UV_BYTES=33'd1036800;
++    localparam int LINE_DEPTH=8;
++    localparam int LINE_INDEX_BITS=$clog2(LINE_DEPTH);
+     localparam logic [7:0] BAD_LEASE=8'hea, BAD_READ=8'heb;
+     typedef enum logic [1:0] {IDLE, ACTIVE, DRAIN, REPORT} state_t;
+     state_t state;
+     logic [32:0] address, row_base, uv_base;
+     logic [10:0] column, row;
+     logic [1:0] plane;
+-    logic [255:0] line_data [4];
+-    logic [1:0] line_head, line_tail;
+-    logic [2:0] outstanding, buffered;
+-    logic [3:0] reserved;
++    logic [255:0] line_data [LINE_DEPTH];
++    logic [LINE_INDEX_BITS-1:0] line_head, line_tail;
++    logic [LINE_INDEX_BITS:0] outstanding, buffered;
++    logic [LINE_INDEX_BITS+1:0] reserved;
+     logic [27:0] request_line;
+     logic offer, malformed, issue, reply, store_line, retire_line;
+     logic end_row, end_plane, pixel_fire, fault, end_line;
+-    logic [32:0] next_row, next_row_sample, row_last_address;
++    logic [32:0] next_row, next_row_sample, plane_last_line;
+     logic [4:0] second_sample;
+ 
+-    assign row_last_address = row_base + (plane == 1 ? 33'd1918 : 33'd1919);
++    assign plane_last_line = (plane == 0 ? uv_base : uv_base + UV_BYTES) - 33'd32;
+     assign reserved = {1'b0,outstanding} + {1'b0,buffered};
+     assign cmd_ready = !rst && state == IDLE;
+     assign arvalid = !rst && offer;
+@@ -129,7 +132,8 @@
+                     end
+                 end
+                 ACTIVE: if (!malformed) begin
+-                    if (!offer && !fault && reserved < 4 && request_line <= row_last_address[32:5]) begin
++                    if (!offer && !fault && reserved < (LINE_INDEX_BITS+2)'(LINE_DEPTH) &&
++                            request_line <= plane_last_line[32:5]) begin
+                         offer <= 1;
+                     end
+                     if (pixel_fire) begin
+@@ -147,7 +151,6 @@
+                             row <= row + 1'b1;
+                             row_base <= next_row;
+                             address <= next_row_sample;
+-                            request_line <= next_row_sample[32:5];
+                         end else begin
+                             column <= column + 11'd2;
+                             address <= address + (plane == 0 ? 33'd2 : 33'd4);

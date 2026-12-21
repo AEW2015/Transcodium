@@ -1,0 +1,157 @@
+{
+  "schema": "hawkeye-sony-au3-native-bank-a-reference-cache-rtl-v1",
+  "result": "PASS",
+  "scope": "one instance, each original Sony AU3 slice stream in order, independent wire stalls",
+  "cache_data": {
+    "lanes_modeled": 8,
+    "lines_per_lane": 64,
+    "data_bits_per_line": 256,
+    "logical_data_bits_per_lane": 16384,
+    "logical_data_bits_all_lanes": 131072
+  },
+  "source_native_access_unit": 3,
+  "reference_native_access_unit": 0,
+  "reference_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "reference_native_rtl_proof_sha256": "99598482964633774dfc3c617ca65a5a3b62f058ef050086d5cbf13e35f84f05",
+  "native_ordered_trace_sha256": "1aea3b7645acc0e5c3cb342d15b344fd22a6f129bc2a47a4669a413efe63e051",
+  "native_stock_matched_i420_sha256": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2",
+  "directed_checks": [
+    "retain same generation across idle",
+    "drain before generation transition",
+    "refetch new pixels after generation transition",
+    "avoid caching failed read",
+    "reject unaligned reference address",
+    "hold request and response while stalled"
+  ],
+  "observations": [
+    {
+      "schedule": "ready",
+      "logical_aligned_reference_beats": 1708745,
+      "physical_bank_a_beats": 1104786,
+      "local_cache_beats": 603959,
+      "exact_return_beats": 1708745,
+      "exact_reference_bytes": 54679840,
+      "peak_allocated_read_credits": 4,
+      "bank_ar_stall_cycles": 0,
+      "lane_response_stall_cycles": 0,
+      "serial_wire_replay_cycles": 11181356,
+      "vcls": [
+        {
+          "vcl": 0,
+          "logical": 205708,
+          "bank": 133872,
+          "cycles": 1362565
+        },
+        {
+          "vcl": 1,
+          "logical": 215523,
+          "bank": 139605,
+          "cycles": 1406012
+        },
+        {
+          "vcl": 2,
+          "logical": 215636,
+          "bank": 139190,
+          "cycles": 1426398
+        },
+        {
+          "vcl": 3,
+          "logical": 215265,
+          "bank": 138598,
+          "cycles": 1414700
+        },
+        {
+          "vcl": 4,
+          "logical": 214271,
+          "bank": 139014,
+          "cycles": 1420725
+        },
+        {
+          "vcl": 5,
+          "logical": 216110,
+          "bank": 140089,
+          "cycles": 1426756
+        },
+        {
+          "vcl": 6,
+          "logical": 213794,
+          "bank": 138284,
+          "cycles": 1376708
+        },
+        {
+          "vcl": 7,
+          "logical": 212438,
+          "bank": 136134,
+          "cycles": 1347492
+        }
+      ]
+    },
+    {
+      "schedule": "backpressured",
+      "logical_aligned_reference_beats": 1708745,
+      "physical_bank_a_beats": 1104791,
+      "local_cache_beats": 603954,
+      "exact_return_beats": 1708745,
+      "exact_reference_bytes": 54679840,
+      "peak_allocated_read_credits": 4,
+      "bank_ar_stall_cycles": 445126,
+      "lane_response_stall_cycles": 1273185,
+      "serial_wire_replay_cycles": 12655541,
+      "vcls": [
+        {
+          "vcl": 0,
+          "logical": 205708,
+          "bank": 133872,
+          "cycles": 1540759
+        },
+        {
+          "vcl": 1,
+          "logical": 215523,
+          "bank": 139607,
+          "cycles": 1591139
+        },
+        {
+          "vcl": 2,
+          "logical": 215636,
+          "bank": 139189,
+          "cycles": 1614266
+        },
+        {
+          "vcl": 3,
+          "logical": 215265,
+          "bank": 138598,
+          "cycles": 1601669
+        },
+        {
+          "vcl": 4,
+          "logical": 214271,
+          "bank": 139016,
+          "cycles": 1606835
+        },
+        {
+          "vcl": 5,
+          "logical": 216110,
+          "bank": 140091,
+          "cycles": 1613340
+        },
+        {
+          "vcl": 6,
+          "logical": 213794,
+          "bank": 138284,
+          "cycles": 1559909
+        },
+        {
+          "vcl": 7,
+          "logical": 212438,
+          "bank": 136134,
+          "cycles": 1527624
+        }
+      ]
+    }
+  ],
+  "sources_sha256": {
+    "avc_bank_a_reference_cache.sv": "3d361805261741db8c8e38e022ab5f99ba88fa8f4f18ca2632916646d289dd49",
+    "reference_cache_tb.cpp": "ccf4d11af2cd91f292273ac78825299636e393190a7bdf7bf591ed9caa8db7e2",
+    "test_reference_cache.py": "205843407a10ee0a751a2ba0a2755b98e3bef79baa39f86dc5b6959bf427837d"
+  }
+}

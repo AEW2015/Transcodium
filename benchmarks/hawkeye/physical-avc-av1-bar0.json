@@ -1,0 +1,164 @@
+{
+  "scope": "Single-stream unpaced BAR0 PIO hardware diagnostic",
+  "persona_id": 5,
+  "codec": {
+    "input": "h264",
+    "output": "obu"
+  },
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "base_build_id": "431f7c6a1f4695078b426a04c1d21af50ee9f7d576761ef24367aa0a81c7bb06",
+  "image_sha256": "fff6b5065175407355c2bc733b034dd565b0c9e491e9e3394e29311d77785370",
+  "project_receipt_sha256": "bf780767f3f95d5c9eed7340e01c6a16883d3c00a62dbaff472ce1cf06ee65fe",
+  "manifest_sha256": "7b609e9877bbf842e8f620f4ffa5fe1551058d139f2eadcb7272675e0588e3e0",
+  "farm_smoke_log_sha256": "d374fc1fa9b61afb23f3a1a228f4414e58c5cd09150a5eea1765ef3c74ae77e9",
+  "jtag_campaign_log_sha256": "d466dc4496f4f6aa265d65479bcd1d2f2d2e840394e015fc25519912698bec44",
+  "rtl_oracle_receipt_sha256": "e0b1c9910d6d73a516c99b3d3b15ff1182c2187b34fd2dc9df171914cb8b9602",
+  "pictures_exact": 7,
+  "capture_bytes": 27225,
+  "matched_oracle_capture_sha256": "851527eba2413ee8cfc87a652e7cbe084d1fa5c79def02fc197f65c17160c226",
+  "matched_oracle_i420_sha256": {
+    "libdav1d": "3dc87f9ab35f59629483992c379c48df5f3370a9185c15acd69f188c129135e2",
+    "libaom-av1": "3dc87f9ab35f59629483992c379c48df5f3370a9185c15acd69f188c129135e2"
+  },
+  "worst_slack": {
+    "setup": {
+      "slack_ns": -2.509,
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk"
+    },
+    "hold": {
+      "slack_ns": -1.044,
+      "clock": "clk_125m"
+    }
+  },
+  "restoration_verified": true,
+  "summary": {
+    "upload_and_stage_ns": {
+      "minimum": 1852397494,
+      "mean": 1879292364,
+      "maximum": 1890696983
+    },
+    "submit_to_fenced_status_ns": {
+      "minimum": 38143991,
+      "mean": 38966575,
+      "maximum": 39117021
+    },
+    "fetch_and_release_ns": {
+      "minimum": 249791,
+      "mean": 2286178,
+      "maximum": 2643078
+    },
+    "serial_stages_rate_fps": 0.5207,
+    "codec_service_reciprocal_fps": 25.663,
+    "h2c_payload_mb_per_second": 1.6761,
+    "c2h_payload_mb_per_second": 1.7012
+  },
+  "frames": [
+    {
+      "sequence": 0,
+      "pts": 0,
+      "random_access": true,
+      "keyframe": true,
+      "input_bytes": 3149816,
+      "input_sha256": "8e1845a426eed89e03c02ec2c1acf5ea598b322407704e9f7648670dcd028194",
+      "output_bytes": 365,
+      "output_sha256": "819f6e9f62c48b089a096e61ed73f736007654044c24f32e338c57b6acd1916c",
+      "upload_and_stage_ns": 1852397494,
+      "submit_to_fenced_status_ns": 38143991,
+      "fetch_and_release_ns": 249791
+    },
+    {
+      "sequence": 1,
+      "pts": 3000,
+      "random_access": true,
+      "keyframe": false,
+      "input_bytes": 3149811,
+      "input_sha256": "c470cce4763642cf11429fca2e0422b71972efa414eaea2c3d0c5a61ff24b9fe",
+      "output_bytes": 4478,
+      "output_sha256": "ae3e381fe430ccfddddaa76d354593eedad73e1a3e61aa7f2eadfb6c25f79b53",
+      "upload_and_stage_ns": 1885379931,
+      "submit_to_fenced_status_ns": 39114218,
+      "fetch_and_release_ns": 2631935
+    },
+    {
+      "sequence": 2,
+      "pts": 6000,
+      "random_access": true,
+      "keyframe": false,
+      "input_bytes": 3149811,
+      "input_sha256": "df727e1830ac3aa54175720442a3a3867db8a21e534b6379d36349e44650b47e",
+      "output_bytes": 4434,
+      "output_sha256": "295ce9e7a74fbb78f7b3375747004177f00b04e83a1e945076a7e36671a4b454",
+      "upload_and_stage_ns": 1881177568,
+      "submit_to_fenced_status_ns": 39098200,
+      "fetch_and_release_ns": 2619295
+    },
+    {
+      "sequence": 3,
+      "pts": 9000,
+      "random_access": true,
+      "keyframe": true,
+      "input_bytes": 3149811,
+      "input_sha256": "86687efbe856175b49cae2b70fe2bd9b9e500e0c57af66fdbdde62e3ed2a1a87",
+      "output_bytes": 4478,
+      "output_sha256": "cc58b0e3b3d4c6949d36907408be9edcb65b9a2e66ebc8279fab3611cbf458ee",
+      "upload_and_stage_ns": 1880075335,
+      "submit_to_fenced_status_ns": 39086478,
+      "fetch_and_release_ns": 2617150
+    },
+    {
+      "sequence": 4,
+      "pts": 12000,
+      "random_access": true,
+      "keyframe": false,
+      "input_bytes": 3149811,
+      "input_sha256": "581c4e994612f13bb41612e3120cb1fc0a96f10e09eb2a35b62349c5a17d1b96",
+      "output_bytes": 4467,
+      "output_sha256": "bf27bd7e7fd23bd4abc9c6ad7a5a8f532ed8186e365bfaed4936a4d001ea0cd2",
+      "upload_and_stage_ns": 1880669754,
+      "submit_to_fenced_status_ns": 39109847,
+      "fetch_and_release_ns": 2624224
+    },
+    {
+      "sequence": 5,
+      "pts": 15000,
+      "random_access": true,
+      "keyframe": false,
+      "input_bytes": 3149811,
+      "input_sha256": "39132d25fec8c12e016e66a995104fe601f87044ab6235d42e9ea2390bdd3ac1",
+      "output_bytes": 4499,
+      "output_sha256": "35b657219c6360df57b3a3b310ef7232b333d89ccaf76bda402c03af14b3fefb",
+      "upload_and_stage_ns": 1884649481,
+      "submit_to_fenced_status_ns": 39117021,
+      "fetch_and_release_ns": 2643078
+    },
+    {
+      "sequence": 6,
+      "pts": 18000,
+      "random_access": true,
+      "keyframe": true,
+      "input_bytes": 3149811,
+      "input_sha256": "e30e6cefb93b055f90ea1abd0f7e9616e5aa532afef6be497047f82c4f7e3b80",
+      "output_bytes": 4504,
+      "output_sha256": "8b0c572621e1b59c30f06530b55f493fdaa831ea93000d8f1fbac4135f0f43a5",
+      "upload_and_stage_ns": 1890696983,
+      "submit_to_fenced_status_ns": 39096269,
+      "fetch_and_release_ns": 2617776
+    }
+  ],
+  "output_size": [
+    1920,
+    1080
+  ],
+  "distinct_source_pictures": 7,
+  "input_profile": "Native 1080p AVC Constrained Baseline I_PCM IDRs",
+  "source_i420_ffmpeg_sha256_by_picture": [
+    "4db535df4776cab53dcbcf20dc44037dafeaeee77ad18b6622c7805d0c1bc3d3",
+    "f2f4c8767b23848c1b48388aae70e221abc5fc91b93c0d7fbeb1697883f06d3f",
+    "ab4fa473ce10361280e9bebf95eade3b72c7d92900c4665c96e3e43fd54f9c0e",
+    "7a7daefda2456eacd84002966d470fd7e0e23863b0d88fbcd517fba15fc11dad",
+    "49ff27ca6ae7986fc48048b5e4b619e3139a34d44df3dcc27e7f6992531585a1",
+    "8271d56346e89246cdf3cee4d8f0048d71de4e2ff569dc91af0e749cd03202e7",
+    "7bb1a320018af2bef6e1532c04e47504b54b42cd240085650c2f2c4921cd53ae"
+  ]
+}

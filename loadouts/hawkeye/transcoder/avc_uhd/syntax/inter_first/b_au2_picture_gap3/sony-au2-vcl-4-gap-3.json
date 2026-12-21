@@ -1,0 +1,50 @@
+{
+  "native_au": 2,
+  "slice_number": 4,
+  "first_mb": 12000,
+  "last_mb": 16079,
+  "gap_cycles": 3,
+  "macroblocks": 4080,
+  "stock_matched_i420_samples": 1566720,
+  "inter": {
+    "prediction_samples": 1566336,
+    "reconstruction_samples": 1566336,
+    "reference_fetches": 25288448,
+    "clamped_fetches": 17440,
+    "mvd_context_commits": 22908,
+    "tail_context_commits": 81995
+  },
+  "native_terminate_and_bytes": [
+    16079,
+    106494,
+    355,
+    356,
+    1,
+    13312
+  ],
+  "native_intra": [
+    {
+      "address": 13459,
+      "samples": 384,
+      "residual_slots": 14,
+      "causal_input_samples": 75,
+      "committed_edge_samples": 64,
+      "west_edge_readback_samples": 32
+    }
+  ],
+  "prior_intra_mode_history": [],
+  "intra_top_edges_reused": [
+    [
+      13699,
+      13459,
+      32
+    ]
+  ],
+  "native_inter4_mb_count": 177,
+  "native_inter4_residual_slots": 4602,
+  "vectors_sha256": {
+    "private-native-inter.txt": "7a251775d236aaef649dc2b1c17d8443514dce431e5e3faefadeede192af8bc2",
+    "private-intra-13459.txt": "1391686757d621b3065302087eb4b04553568c9cea3b7dd2412b8079b45eca01"
+  },
+  "verilator_log_sha256": "7905b327dc820fcef9517f3f41cd152214d119ed546232179fd192edd8f4c982"
+}

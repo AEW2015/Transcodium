@@ -1,0 +1,81 @@
+{
+  "scope": "Source-only Common PR V14 candidate with native PCIe RX placement and same-cycle SG start decode",
+  "device": "10AX048E4F29E3SG",
+  "base_id": "c81e51db9401235ad5ed1b8efae34c5692a498f760d4e865423575ce754ca2e9",
+  "base_source_seal_sha256": "4e684f4f251ba561f440e16934a6c41e5b3bdb2c8dee1581d3f5a66bd6dff0f2",
+  "predecessor_base_id": "5a4bdc21d166e7e6eabab304caf6448bb1f6122a53ed8854923362b0e146abba",
+  "predecessor_fit_receipt_sha256": "9f0fe456d219f506f26fcc19bc373b4c7642e388831431b9b114c3b891c25fc6",
+  "predecessor_path_review_sha256": "a4fc7e5cdba84923a7dae4237c3e6c397ed36837315ed5c2d7f0cf48f59cdcd1",
+  "seed": 3,
+  "changed_project_files": [
+    "hawkeye_native_dma_mailbox.sv",
+    "hawkeye_prores_av1_fit.qsf",
+    "hawkeye_prores_av1_fit.sv",
+    "hevc_av1_impl.qsf",
+    "prepared/pcie/native_sg_writer.sv",
+    "prores_av1_impl.qsf"
+  ],
+  "relocated_input_source": "native_sg_writer.sv",
+  "timing_constraints_unchanged": true,
+  "changed_hdl_pins": {
+    "hawkeye_native_dma_mailbox.sv": "45198c3b248e691449083fb410a0fe7846382d25f52269207c0492108d6571aa",
+    "prepared/pcie/native_sg_writer.sv": "3516027da8585a0b8189d129643dcd472c5d7f20e8f83ae87cbc605ccdfa3fcd"
+  },
+  "baseline_sg_writer_sha256": "622c0e39ab44cadfc36f15ca90ae63bebdf54d8171f445b68c41e25d995a1e95",
+  "two_named_placement_witnesses": {
+    "pcie|application|rx_sample[96]": {
+      "ff_site": "FF_X11_Y17_N4",
+      "donor_revision": "v10-hip-rx-writer-skid",
+      "observed_setup_ns": 0.472,
+      "observed_hold_ns": 0.722
+    },
+    "pcie|application|rx_sample[105]": {
+      "ff_site": "FF_X11_Y19_N7",
+      "donor_revision": "v11-pcie-matched-placement",
+      "observed_setup_ns": 0.45,
+      "observed_hold_ns": 0.783
+    }
+  },
+  "replay": {
+    "method": "Cycle-by-cycle V13 versus V14 Icarus RTL differential",
+    "testbench_sha256": "e19c9062271e27d38c7015828a5ca1b82e50265d356830e25fafc7d3b2005ce2",
+    "log_sha256": "10a6d3d884ff3b6e6fefae85756508a076ebd6db3cf1796fe2c9aea657ddd50c",
+    "address_field_values_tested_per_tlp_format": 4096,
+    "tlp_formats": [
+      "3DW",
+      "4DW"
+    ],
+    "rx_beats_checked": 8238,
+    "cycles_compared": 17839,
+    "start_predicate_events": 5,
+    "sg_completion_markers": 2,
+    "native_data_beats_matched": 608,
+    "tx_stall_cycles": 778,
+    "posted_pio_writes_matched": 514,
+    "malformed_start_variants_per_format": 8,
+    "offline_rejection_exercised": true,
+    "additional_start_cycles": 0
+  },
+  "vendor_stub_whole_top_revision_lint": {
+    "hawkeye_prores_av1_fit": {
+      "direct_source_pins": 93,
+      "status": "pass",
+      "output_sha256": "eb5edc7b9a6564a58c60962f64d8598f5219b6ea76b03b4ccc1e9b45cd944655"
+    },
+    "hevc_av1_impl": {
+      "direct_source_pins": 73,
+      "status": "pass",
+      "output_sha256": "2a6a8c75f247aeb945add044a18d79ef21fd1688e05d741588fbd6cde18e3358"
+    },
+    "prores_av1_impl": {
+      "direct_source_pins": 93,
+      "status": "pass",
+      "output_sha256": "8e6d1d22498f7c63b3e2026c17bd7d1fed79f1c314986b4073419ea045291488"
+    }
+  },
+  "routed_timing_measured": false,
+  "qualification": false,
+  "hardware_run": false,
+  "static_import_performed": false,
+  "quartus_fit_dispatched": false
+}

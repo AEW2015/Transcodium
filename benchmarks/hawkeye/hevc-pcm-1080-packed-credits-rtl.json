@@ -1,0 +1,585 @@
+{
+  "scope": "Matched preloaded HEVC UHD input to 1080p PCM output models",
+  "direct": {
+    "avc": {
+      "clock_model_mhz": {
+        "codec": 125.0,
+        "ddr": 200
+      },
+      "ddr_delay_ns": {
+        "read": 300,
+        "write": 80
+      },
+      "read_window": 24,
+      "baseline_maximum_ms": {
+        "decode_scale_codec_cycles": 24.522288,
+        "encoder_fence_codec_cycles": 27.364424,
+        "elapsed_codec_cycles": 51.886696
+      },
+      "maximum_ms": {
+        "decode_scale_codec_cycles": 24.52228,
+        "encoder_fence_codec_cycles": 9.451584,
+        "elapsed_codec_cycles": 33.973856
+      },
+      "over_31_25_ms": 4,
+      "capture_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+      "decoders_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "fault_replay_log_sha256": "73ba6236304626563a5acf7590298eca9dac89e203077ccc18f809ff8e474f7f",
+      "fault_recovery_capture_sha256": "6993d4da0a9f627ed6176a9f426eb4b3b87e7c6b0ae03f1ede742f07f64d3b87",
+      "scalar_input_crc_reference_and_guard_matched_per_frame": true,
+      "source_receipt_sha256": "ab8bc1a5cfa0c3b6cb1e146a4d71749156aa8444bb295482404b8c974133199a"
+    },
+    "hevc": {
+      "clock_model_mhz": {
+        "codec": 125.0,
+        "ddr": 200
+      },
+      "ddr_delay_ns": {
+        "read": 300,
+        "write": 80
+      },
+      "read_window": 24,
+      "baseline_maximum_ms": {
+        "decode_scale_codec_cycles": 24.52228,
+        "encoder_fence_codec_cycles": 27.364424,
+        "elapsed_codec_cycles": 51.886704
+      },
+      "maximum_ms": {
+        "decode_scale_codec_cycles": 24.52228,
+        "encoder_fence_codec_cycles": 9.451592,
+        "elapsed_codec_cycles": 33.973864
+      },
+      "over_31_25_ms": 4,
+      "capture_sha256": "6ff9c5f6fe12d542894e4d81f7c889a01988b7acaf5e845208ea2aa40e17e402",
+      "decoders_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04",
+        "libde265": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "fault_replay_log_sha256": "959f91e59c0f164aee34b0bb48066932a96d8499714ff8238d607c4c48eeacd4",
+      "fault_recovery_capture_sha256": "a5af1369b4b91f9d671d922b4d2cb1ad72ce72cc51fe221c6da19432a075e656",
+      "scalar_input_crc_reference_and_guard_matched_per_frame": true,
+      "source_receipt_sha256": "c2466ebab827155c5816331037e0f5c9fd8182f68409e5b19d8aa6c638d8f5d1"
+    }
+  },
+  "native_surface_credits": {
+    "scope": "Matched six-AU HEVC\u2192AVC packed PCM, Bank A native readback BFM at 125/200 MHz",
+    "samples": 6,
+    "gate_ms": 31.25,
+    "capture_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+    "reconstruction_sha256": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04",
+    "4x8_result_sha256": "02430c20cc52336177eb1f5bbec9d969cdcf2a7c5377ba86e3515dec8be13bb9",
+    "16x16_result_sha256": "cc4b973d0d66e75bccee941b218edfea7af4866985ee3ab958f37d8e3abbbad8",
+    "4x8_worst_ms": {
+      "decode_scale_codec_cycles": 56.082,
+      "encoder_fence_codec_cycles": 19.735144,
+      "elapsed_codec_cycles": 75.817144
+    },
+    "16x16_worst_ms": {
+      "decode_scale_codec_cycles": 28.347416,
+      "encoder_fence_codec_cycles": 19.73516,
+      "elapsed_codec_cycles": 48.082552
+    },
+    "4x8_mean_ms": 75.31165866666667,
+    "16x16_mean_ms": 47.42873866666667,
+    "worst_total_delta_ms": -27.734592,
+    "4x8_over_gate": 6,
+    "16x16_over_gate": 6,
+    "frames": [
+      {
+        "sequence": 2,
+        "input_picture_type": "I",
+        "native_read_beats": 878973,
+        "native_write_beats": 487232,
+        "4x8_ms": {
+          "decode_scale_codec_cycles": 56.024176,
+          "encoder_fence_codec_cycles": 19.735096,
+          "elapsed_codec_cycles": 75.759272
+        },
+        "16x16_ms": {
+          "decode_scale_codec_cycles": 26.357136,
+          "encoder_fence_codec_cycles": 19.735096,
+          "elapsed_codec_cycles": 46.092232
+        },
+        "stage_delta_ms": {
+          "decode_scale_codec_cycles": -29.66704,
+          "encoder_fence_codec_cycles": 0.0,
+          "elapsed_codec_cycles": -29.66704
+        },
+        "surface_write_wait_cycles": [
+          5312137,
+          1603734
+        ],
+        "reference_read_wait_cycles": [
+          0,
+          0
+        ],
+        "peak_surface_pending": [
+          4,
+          16
+        ],
+        "peak_native_pool": [
+          4,
+          16
+        ]
+      },
+      {
+        "sequence": 3,
+        "input_picture_type": "P",
+        "native_read_beats": 1267716,
+        "native_write_beats": 487232,
+        "4x8_ms": {
+          "decode_scale_codec_cycles": 55.338216,
+          "encoder_fence_codec_cycles": 19.735136,
+          "elapsed_codec_cycles": 75.073352
+        },
+        "16x16_ms": {
+          "decode_scale_codec_cycles": 28.347336,
+          "encoder_fence_codec_cycles": 19.73516,
+          "elapsed_codec_cycles": 48.082496
+        },
+        "stage_delta_ms": {
+          "decode_scale_codec_cycles": -26.99088,
+          "encoder_fence_codec_cycles": 2.4e-05,
+          "elapsed_codec_cycles": -26.990856
+        },
+        "surface_write_wait_cycles": [
+          5312136,
+          731826
+        ],
+        "reference_read_wait_cycles": [
+          49,
+          1206474
+        ],
+        "peak_surface_pending": [
+          4,
+          16
+        ],
+        "peak_native_pool": [
+          4,
+          12
+        ]
+      },
+      {
+        "sequence": 4,
+        "input_picture_type": "P",
+        "native_read_beats": 1267716,
+        "native_write_beats": 487232,
+        "4x8_ms": {
+          "decode_scale_codec_cycles": 55.33828,
+          "encoder_fence_codec_cycles": 19.735136,
+          "elapsed_codec_cycles": 75.073416
+        },
+        "16x16_ms": {
+          "decode_scale_codec_cycles": 28.347416,
+          "encoder_fence_codec_cycles": 19.735136,
+          "elapsed_codec_cycles": 48.082552
+        },
+        "stage_delta_ms": {
+          "decode_scale_codec_cycles": -26.990864,
+          "encoder_fence_codec_cycles": 0.0,
+          "elapsed_codec_cycles": -26.990864
+        },
+        "surface_write_wait_cycles": [
+          5312137,
+          731825
+        ],
+        "reference_read_wait_cycles": [
+          49,
+          1206474
+        ],
+        "peak_surface_pending": [
+          4,
+          16
+        ],
+        "peak_native_pool": [
+          4,
+          12
+        ]
+      },
+      {
+        "sequence": 5,
+        "input_picture_type": "I",
+        "native_read_beats": 878985,
+        "native_write_beats": 487232,
+        "4x8_ms": {
+          "decode_scale_codec_cycles": 56.082,
+          "encoder_fence_codec_cycles": 19.735144,
+          "elapsed_codec_cycles": 75.817144
+        },
+        "16x16_ms": {
+          "decode_scale_codec_cycles": 26.414968,
+          "encoder_fence_codec_cycles": 19.735136,
+          "elapsed_codec_cycles": 46.150104
+        },
+        "stage_delta_ms": {
+          "decode_scale_codec_cycles": -29.667032,
+          "encoder_fence_codec_cycles": -8e-06,
+          "elapsed_codec_cycles": -29.66704
+        },
+        "surface_write_wait_cycles": [
+          5312137,
+          1603735
+        ],
+        "reference_read_wait_cycles": [
+          0,
+          0
+        ],
+        "peak_surface_pending": [
+          4,
+          16
+        ],
+        "peak_native_pool": [
+          4,
+          16
+        ]
+      },
+      {
+        "sequence": 6,
+        "input_picture_type": "P",
+        "native_read_beats": 1267716,
+        "native_write_beats": 487232,
+        "4x8_ms": {
+          "decode_scale_codec_cycles": 55.338256,
+          "encoder_fence_codec_cycles": 19.735096,
+          "elapsed_codec_cycles": 75.073352
+        },
+        "16x16_ms": {
+          "decode_scale_codec_cycles": 28.347376,
+          "encoder_fence_codec_cycles": 19.73512,
+          "elapsed_codec_cycles": 48.082496
+        },
+        "stage_delta_ms": {
+          "decode_scale_codec_cycles": -26.99088,
+          "encoder_fence_codec_cycles": 2.4e-05,
+          "elapsed_codec_cycles": -26.990856
+        },
+        "surface_write_wait_cycles": [
+          5312137,
+          731836
+        ],
+        "reference_read_wait_cycles": [
+          49,
+          1206452
+        ],
+        "peak_surface_pending": [
+          4,
+          16
+        ],
+        "peak_native_pool": [
+          4,
+          12
+        ]
+      },
+      {
+        "sequence": 7,
+        "input_picture_type": "P",
+        "native_read_beats": 1267716,
+        "native_write_beats": 487232,
+        "4x8_ms": {
+          "decode_scale_codec_cycles": 55.338296,
+          "encoder_fence_codec_cycles": 19.73512,
+          "elapsed_codec_cycles": 75.073416
+        },
+        "16x16_ms": {
+          "decode_scale_codec_cycles": 28.3474,
+          "encoder_fence_codec_cycles": 19.735152,
+          "elapsed_codec_cycles": 48.082552
+        },
+        "stage_delta_ms": {
+          "decode_scale_codec_cycles": -26.990896,
+          "encoder_fence_codec_cycles": 3.2e-05,
+          "elapsed_codec_cycles": -26.990864
+        },
+        "surface_write_wait_cycles": [
+          5312136,
+          731826
+        ],
+        "reference_read_wait_cycles": [
+          49,
+          1206472
+        ],
+        "peak_surface_pending": [
+          4,
+          16
+        ],
+        "peak_native_pool": [
+          4,
+          12
+        ]
+      }
+    ],
+    "source_receipt_sha256": "70f873d8c5a574090f31bd3274c6e131a877c07086cefa66031aff41098db115"
+  },
+  "native_egress_credits": {
+    "parent_native_16_surface_16_batch_result_sha256": "cc4b973d0d66e75bccee941b218edfea7af4866985ee3ab958f37d8e3abbbad8",
+    "scope": "Six matched UHD HEVC to AVC 1080p outputs, ordered native Bank A readback model, source only",
+    "clock_model_mhz": {
+      "codec": 125,
+      "ddr": 200
+    },
+    "delay_ns": {
+      "read": 300,
+      "write_visibility": 80
+    },
+    "capture_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+    "reconstruction_sha256": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04",
+    "recovered_idr_sha256": "6c71b17c3c085697afecd69d5e5c2d6a18110e3f2b4a710e3cffe9ed78e29e05",
+    "frames": [
+      {
+        "sequence": 2,
+        "output_bytes": 3149811,
+        "native_read_beats": 878973,
+        "native_write_beats": 487232,
+        "cycles_4": {
+          "decode_scale_codec_cycles": 3294642,
+          "encoder_fence_codec_cycles": 2466887,
+          "elapsed_codec_cycles": 5761529,
+          "peak_egress_writer_pending": 4,
+          "peak_egress_owner_pending": 3,
+          "peak_egress_native_batch": 3,
+          "egress_batches": 49217,
+          "egress_reader_fetch_mem_cycles": 1688135,
+          "egress_reader_stall_mem_cycles": 1474729,
+          "egress_stream_stall_codec_cycles": 1679091
+        },
+        "cycles_16": {
+          "decode_scale_codec_cycles": 3294642,
+          "encoder_fence_codec_cycles": 1558258,
+          "elapsed_codec_cycles": 4852900,
+          "peak_egress_writer_pending": 10,
+          "peak_egress_owner_pending": 6,
+          "peak_egress_native_batch": 6,
+          "egress_batches": 20401,
+          "egress_reader_fetch_mem_cycles": 1709510,
+          "egress_reader_stall_mem_cycles": 0,
+          "egress_stream_stall_codec_cycles": 190252
+        },
+        "delta_codec_cycles": {
+          "decode_scale_codec_cycles": 0,
+          "encoder_fence_codec_cycles": -908629,
+          "elapsed_codec_cycles": -908629
+        }
+      },
+      {
+        "sequence": 3,
+        "output_bytes": 3149811,
+        "native_read_beats": 1267716,
+        "native_write_beats": 487232,
+        "cycles_4": {
+          "decode_scale_codec_cycles": 3543417,
+          "encoder_fence_codec_cycles": 2466895,
+          "elapsed_codec_cycles": 6010312,
+          "peak_egress_writer_pending": 4,
+          "peak_egress_owner_pending": 3,
+          "peak_egress_native_batch": 3,
+          "egress_batches": 49217,
+          "egress_reader_fetch_mem_cycles": 1688131,
+          "egress_reader_stall_mem_cycles": 1474745,
+          "egress_stream_stall_codec_cycles": 1679098
+        },
+        "cycles_16": {
+          "decode_scale_codec_cycles": 3543411,
+          "encoder_fence_codec_cycles": 1558259,
+          "elapsed_codec_cycles": 5101670,
+          "peak_egress_writer_pending": 10,
+          "peak_egress_owner_pending": 6,
+          "peak_egress_native_batch": 6,
+          "egress_batches": 20401,
+          "egress_reader_fetch_mem_cycles": 1709509,
+          "egress_reader_stall_mem_cycles": 0,
+          "egress_stream_stall_codec_cycles": 189743
+        },
+        "delta_codec_cycles": {
+          "decode_scale_codec_cycles": -6,
+          "encoder_fence_codec_cycles": -908636,
+          "elapsed_codec_cycles": -908642
+        }
+      },
+      {
+        "sequence": 4,
+        "output_bytes": 3149811,
+        "native_read_beats": 1267716,
+        "native_write_beats": 487232,
+        "cycles_4": {
+          "decode_scale_codec_cycles": 3543427,
+          "encoder_fence_codec_cycles": 2466892,
+          "elapsed_codec_cycles": 6010319,
+          "peak_egress_writer_pending": 4,
+          "peak_egress_owner_pending": 3,
+          "peak_egress_native_batch": 3,
+          "egress_batches": 49217,
+          "egress_reader_fetch_mem_cycles": 1688130,
+          "egress_reader_stall_mem_cycles": 1474742,
+          "egress_stream_stall_codec_cycles": 1679096
+        },
+        "cycles_16": {
+          "decode_scale_codec_cycles": 3543428,
+          "encoder_fence_codec_cycles": 1558261,
+          "elapsed_codec_cycles": 5101689,
+          "peak_egress_writer_pending": 10,
+          "peak_egress_owner_pending": 6,
+          "peak_egress_native_batch": 6,
+          "egress_batches": 20401,
+          "egress_reader_fetch_mem_cycles": 1709517,
+          "egress_reader_stall_mem_cycles": 0,
+          "egress_stream_stall_codec_cycles": 189234
+        },
+        "delta_codec_cycles": {
+          "decode_scale_codec_cycles": 1,
+          "encoder_fence_codec_cycles": -908631,
+          "elapsed_codec_cycles": -908630
+        }
+      },
+      {
+        "sequence": 5,
+        "output_bytes": 3149811,
+        "native_read_beats": 878985,
+        "native_write_beats": 487232,
+        "cycles_4": {
+          "decode_scale_codec_cycles": 3301871,
+          "encoder_fence_codec_cycles": 2466892,
+          "elapsed_codec_cycles": 5768763,
+          "peak_egress_writer_pending": 4,
+          "peak_egress_owner_pending": 3,
+          "peak_egress_native_batch": 3,
+          "egress_batches": 49217,
+          "egress_reader_fetch_mem_cycles": 1688136,
+          "egress_reader_stall_mem_cycles": 1474734,
+          "egress_stream_stall_codec_cycles": 1679095
+        },
+        "cycles_16": {
+          "decode_scale_codec_cycles": 3301871,
+          "encoder_fence_codec_cycles": 1558254,
+          "elapsed_codec_cycles": 4860125,
+          "peak_egress_writer_pending": 10,
+          "peak_egress_owner_pending": 6,
+          "peak_egress_native_batch": 6,
+          "egress_batches": 20401,
+          "egress_reader_fetch_mem_cycles": 1709511,
+          "egress_reader_stall_mem_cycles": 0,
+          "egress_stream_stall_codec_cycles": 189740
+        },
+        "delta_codec_cycles": {
+          "decode_scale_codec_cycles": 0,
+          "encoder_fence_codec_cycles": -908638,
+          "elapsed_codec_cycles": -908638
+        }
+      },
+      {
+        "sequence": 6,
+        "output_bytes": 3149811,
+        "native_read_beats": 1267716,
+        "native_write_beats": 487232,
+        "cycles_4": {
+          "decode_scale_codec_cycles": 3543422,
+          "encoder_fence_codec_cycles": 2466890,
+          "elapsed_codec_cycles": 6010312,
+          "peak_egress_writer_pending": 4,
+          "peak_egress_owner_pending": 3,
+          "peak_egress_native_batch": 3,
+          "egress_batches": 49217,
+          "egress_reader_fetch_mem_cycles": 1688132,
+          "egress_reader_stall_mem_cycles": 1474735,
+          "egress_stream_stall_codec_cycles": 1679093
+        },
+        "cycles_16": {
+          "decode_scale_codec_cycles": 3543421,
+          "encoder_fence_codec_cycles": 1558260,
+          "elapsed_codec_cycles": 5101681,
+          "peak_egress_writer_pending": 10,
+          "peak_egress_owner_pending": 6,
+          "peak_egress_native_batch": 6,
+          "egress_batches": 20401,
+          "egress_reader_fetch_mem_cycles": 1709512,
+          "egress_reader_stall_mem_cycles": 0,
+          "egress_stream_stall_codec_cycles": 190252
+        },
+        "delta_codec_cycles": {
+          "decode_scale_codec_cycles": -1,
+          "encoder_fence_codec_cycles": -908630,
+          "elapsed_codec_cycles": -908631
+        }
+      },
+      {
+        "sequence": 7,
+        "output_bytes": 3149811,
+        "native_read_beats": 1267716,
+        "native_write_beats": 487232,
+        "cycles_4": {
+          "decode_scale_codec_cycles": 3543425,
+          "encoder_fence_codec_cycles": 2466894,
+          "elapsed_codec_cycles": 6010319,
+          "peak_egress_writer_pending": 4,
+          "peak_egress_owner_pending": 3,
+          "peak_egress_native_batch": 3,
+          "egress_batches": 49217,
+          "egress_reader_fetch_mem_cycles": 1688134,
+          "egress_reader_stall_mem_cycles": 1474740,
+          "egress_stream_stall_codec_cycles": 1679097
+        },
+        "cycles_16": {
+          "decode_scale_codec_cycles": 3543427,
+          "encoder_fence_codec_cycles": 1558258,
+          "elapsed_codec_cycles": 5101685,
+          "peak_egress_writer_pending": 10,
+          "peak_egress_owner_pending": 6,
+          "peak_egress_native_batch": 6,
+          "egress_batches": 20401,
+          "egress_reader_fetch_mem_cycles": 1709510,
+          "egress_reader_stall_mem_cycles": 0,
+          "egress_stream_stall_codec_cycles": 190252
+        },
+        "delta_codec_cycles": {
+          "decode_scale_codec_cycles": 2,
+          "encoder_fence_codec_cycles": -908636,
+          "elapsed_codec_cycles": -908634
+        }
+      }
+    ],
+    "worst_ms": {
+      "4": {
+        "decode_scale_codec_cycles": 28.347416,
+        "encoder_fence_codec_cycles": 19.73516,
+        "elapsed_codec_cycles": 48.082552
+      },
+      "16": {
+        "decode_scale_codec_cycles": 28.347424,
+        "encoder_fence_codec_cycles": 12.466088,
+        "elapsed_codec_cycles": 40.813512
+      }
+    },
+    "worst_elapsed_reduction_ms": 7.26904,
+    "worst_egress_reduction_ms": 7.269072,
+    "candidate_pictures_over_31_25_ms": 6,
+    "candidate_rtl_changes": {
+      "hawkeye_pcm_word_egress_writer.sv": {
+        "parent_sha256": "d41596263e1e909e52941c176e34e2751d09b48dc4352e88bc48a787bde2f6e3",
+        "candidate_sha256": "c6e45a960546f6de3fe4a548c5af25c3c35dafcf204f8a7fc5c3b5be1ac4e802"
+      },
+      "prores_pcm_output_stage.sv": {
+        "parent_sha256": "ae1468581b4ccc10298a33b40ece8b2c418c2e8ec22cb1b1663f138b0fd5daab",
+        "candidate_sha256": "19b1766651f9ff758728462755d90c02e3a6482d938f4521eb6c6703e1c05a47"
+      }
+    },
+    "evidence_sha256": {
+      "run.py": "cf895111eaf933021398fd5dc846e29c950074a3ca501282fcb4bbf835672a0a",
+      "model.patch": "364d5b1a7d492a98cbc2acbe269c722be368ecc5a7e9b2dc092959e976058082",
+      "summarize.py": "b439e965c93dc2594bf4d4755c625728cdc4e7071da4bdb2048f25603d30dd9f",
+      "egress_credit_tb.sv": "2931d86977261547b03dffa1088f6895759dc276c522844dd77c4989cf456789",
+      "egress-credit.log": "1af7b9520e208585508f57bfeeedca2f0e3724dc23323c04ac9fba4e29077fbd",
+      "credits4/result.json": "90c59bed5f9b3acd02628b9914603d80a8756681571296cbba1b817c49802986",
+      "credits4/build-inputs.json": "6d3100af9594e41891c79ec17483dc209844af898d34b666b8f1ed09fc7ff789",
+      "credits4/replay.log": "ea80deccae3070ec07b95f4c3a60a8ae6c35c5c398dfdb199ebe5d1cdfaf3eb8",
+      "credits4/fault.log": "5ed22971b3d86962b6fd35c3f5005ee60a5db08524b8247531399cf4a9d01f7d",
+      "credits16/result.json": "fd9131fd263b78bf7860949f4f4d5824ae1518d09fb64e9a535c664f64267c47",
+      "credits16/build-inputs.json": "a23444da3a249789c5f1c377f5044bfffe73ed2543d3fbc4493781695fd6bc20",
+      "credits16/replay.log": "485c0fe1110f1caa27ef9f39c79d7f53e0cdb45a66f44d33a9ec0766b42f1c2e",
+      "credits16/fault.log": "4155013caf4f6022ced6947eeaa147d9bc40e796985eb607b4686296bd273744",
+      "credits16/sources/hawkeye_pcm_word_egress_writer.sv": "c6e45a960546f6de3fe4a548c5af25c3c35dafcf204f8a7fc5c3b5be1ac4e802",
+      "credits16/sources/prores_pcm_output_stage.sv": "19b1766651f9ff758728462755d90c02e3a6482d938f4521eb6c6703e1c05a47"
+    },
+    "source_receipt_sha256": "0c2a6a9728a2c85edefd39980e63919cd17274c63cbd053f93110a0ddf589d9a"
+  }
+}

@@ -1,0 +1,249 @@
+--- a/prores_frame_decode.sv
++++ b/prores_frame_decode.sv
+@@ -1,4 +1,4 @@
+-// Join two independently decoded slice sequences at the existing column
++// Join four independently decoded slice sequences at the existing column
+ // boundary. Each worker parses the same packet but decodes only its slices.
+ module prores_frame_decode #(
+     parameter bit OVERLAP = 1'b0,
+@@ -12,7 +12,7 @@
+     input logic mem_req_ready,
+     output logic [23:0] mem_req_offset,
+     output logic [3:0] mem_req_bytes,
+-    output logic mem_req_worker,
++    output logic [1:0] mem_req_worker,
+     input logic mem_rsp_valid,
+     output logic mem_rsp_ready,
+     input logic [63:0] mem_rsp_data,
+@@ -33,19 +33,20 @@
+         typedef enum logic [1:0] {IDLE, RUN, DRAIN, COMPLETE} state_t;
+         state_t state;
+ 
+-        logic [1:0] worker_start_ready, worker_req, worker_req_ready, worker_rsp_ready;
+-        logic [1:0] worker_pixel_valid, worker_pixel_ready, worker_slice_last, worker_done;
+-        logic [1:0] worker_plane [2];
+-        logic [3:0] worker_req_bytes [2];
+-        logic [4:0] worker_status [2];
+-        logic [11:0] worker_x [2], worker_y [2];
+-        logic [15:0] worker_slice [2];
+-        logic [23:0] worker_req_offset [2];
+-        logic [79:0] worker_pixels [2];
++        logic [3:0] worker_start_ready, worker_req, worker_req_ready, worker_rsp_ready;
++        logic [3:0] worker_pixel_valid, worker_pixel_ready, worker_slice_last, worker_done;
++        logic [1:0] worker_plane [4];
++        logic [3:0] worker_req_bytes [4];
++        logic [4:0] worker_status [4];
++        logic [11:0] worker_x [4], worker_y [4];
++        logic [15:0] worker_slice [4];
++        logic [23:0] worker_req_offset [4];
++        logic [79:0] worker_pixels [4];
+ 
+-        logic fault, fault_0, fault_1, out_of_order;
+-        logic worker_reset, select_req, request_pick, response_pick, prefer_worker;
+-        logic request_held, held_pick, pending, pixel_advance, selected_pixel, output_valid;
++        logic fault, out_of_order, worker_reset;
++        logic [4:0] failed_status;
++        logic [1:0] select_req, request_pick, response_pick, prefer_worker, held_pick, selected_pixel;
++        logic request_held, pending, pixel_advance, output_valid;
+         logic [23:0] held_offset;
+         logic [3:0] held_bytes;
+         logic [15:0] next_slice;
+@@ -53,7 +54,6 @@
+         assign start_ready = !rst && state == IDLE && (&worker_start_ready);
+         assign done_valid = !rst && state == COMPLETE;
+         assign worker_reset = rst || state == DRAIN || (state == COMPLETE && done_status != 0);
+-        assign select_req = worker_req[1] && (!worker_req[0] || prefer_worker);
+         assign request_pick = request_held ? held_pick : select_req;
+         assign mem_req_worker = request_pick;
+         assign mem_req_valid = !rst && !pending && (request_held || (state == RUN && |worker_req));
+@@ -61,22 +61,28 @@
+         assign mem_req_bytes = request_held ? held_bytes : worker_req_bytes[request_pick];
+         assign mem_rsp_ready = !rst && pending && (state == DRAIN || worker_rsp_ready[response_pick]);
+ 
+-        assign selected_pixel = next_slice[0];
++        assign selected_pixel = next_slice[1:0];
+         assign pixel_valid = !rst && output_valid;
+         assign pixel_advance = !output_valid || pixel_ready;
+-        assign fault_0 = worker_done[0] && worker_status[0] != 0;
+-        assign fault_1 = worker_done[1] && worker_status[1] != 0;
+         assign out_of_order = worker_pixel_valid[selected_pixel] && worker_slice[selected_pixel] != next_slice;
+-        assign fault = fault_0 || fault_1 || out_of_order;
++        assign fault = failed_status != 0;
++        always_comb begin
++            select_req = prefer_worker;
++            failed_status = out_of_order ? 5'd31 : 0;
++            for (int lane = 3; lane >= 0; lane--) begin
++                if (worker_req[prefer_worker + 2'(lane)]) select_req = prefer_worker + 2'(lane);
++                if (worker_done[lane] && worker_status[lane] != 0) failed_status = worker_status[lane];
++            end
++        end
+ 
+-        for (genvar lane = 0; lane < 2; lane++) begin : workers
+-            assign worker_req_ready[lane] = state == RUN && mem_req_valid && mem_req_ready && request_pick == 1'(lane);
+-            assign worker_pixel_ready[lane] = state == RUN && !fault && pixel_advance && selected_pixel == 1'(lane);
+-            prores_frame_decode_worker #(.OVERLAP(OVERLAP), .WORKER_PARITY(lane)) worker (
++        for (genvar lane = 0; lane < 4; lane++) begin : workers
++            assign worker_req_ready[lane] = state == RUN && mem_req_valid && mem_req_ready && request_pick == 2'(lane);
++            assign worker_pixel_ready[lane] = state == RUN && !fault && pixel_advance && selected_pixel == 2'(lane);
++            prores_frame_decode_worker #(.OVERLAP(OVERLAP), .WORKER_INDEX(lane)) worker (
+                 .clk, .rst(worker_reset), .start_valid(start_valid && start_ready), .start_ready(worker_start_ready[lane]),
+                 .frame_bytes, .mem_req_valid(worker_req[lane]), .mem_req_ready(worker_req_ready[lane]),
+                 .mem_req_offset(worker_req_offset[lane]), .mem_req_bytes(worker_req_bytes[lane]),
+-                .mem_rsp_valid(state == RUN && pending && response_pick == 1'(lane) && mem_rsp_valid),
++                .mem_rsp_valid(state == RUN && pending && response_pick == 2'(lane) && mem_rsp_valid),
+                 .mem_rsp_ready(worker_rsp_ready[lane]), .mem_rsp_data, .mem_rsp_error,
+                 .pixel_valid(worker_pixel_valid[lane]), .pixel_ready(worker_pixel_ready[lane]),
+                 .pixel_plane(worker_plane[lane]), .pixel_x(worker_x[lane]), .pixel_y(worker_y[lane]),
+@@ -99,7 +105,7 @@
+                     pending <= 1;
+                     request_held <= 0;
+                     response_pick <= request_pick;
+-                    prefer_worker <= !request_pick;
++                    prefer_worker <= request_pick + 1'b1;
+                 end else if (mem_req_valid && !request_held) begin
+                     request_held <= 1;
+                     held_pick <= request_pick;
+@@ -125,7 +131,7 @@
+                         state <= RUN;
+                     end
+                     RUN: if (fault) begin
+-                        done_status <= fault_0 ? worker_status[0] : fault_1 ? worker_status[1] : 5'd31;
++                        done_status <= failed_status;
+                         state <= DRAIN;
+                     end else if ((&worker_done) && !output_valid) begin
+                         state <= COMPLETE;
+--- a/prores_frame_decode_worker.sv
++++ b/prores_frame_decode_worker.sv
+@@ -6,7 +6,7 @@
+ // compressed word, and reads up to eight bytes per payload transaction.
+ module prores_frame_decode_worker #(
+     parameter bit OVERLAP = 1'b0,
+-    parameter int WORKER_PARITY = -1
++    parameter int WORKER_INDEX = -1
+ ) (
+     input  logic clk, rst,
+     input  logic start_valid,
+@@ -121,7 +121,7 @@
+         end
+     end
+ 
+-    prores_uhd_parser #(.WORKER_PARITY(WORKER_PARITY)) parser (
++    prores_uhd_parser #(.WORKER_INDEX(WORKER_INDEX)) parser (
+         .clk, .rst(path_rst), .start_valid(start_valid && start_ready), .start_ready(parser_start_ready),
+         .frame_bytes, .mem_req_valid(parser_req_valid), .mem_req_ready(parser_req_ready),
+         .mem_req_offset(parser_req_offset), .mem_req_bytes(parser_req_bytes),
+@@ -237,7 +237,7 @@
+                 end
+                 WAIT_SLICE: if (slice_valid) begin
+                     next_slice <= next_slice + 1'b1;
+-                    if (WORKER_PARITY < 0 || next_slice[0] == 1'(WORKER_PARITY)) begin
++                    if (WORKER_INDEX < 0 || next_slice[1:0] == 2'(WORKER_INDEX)) begin
+                         slice_index <= next_slice;
+                         mbx <= slice_mbx;
+                         mby <= slice_mby;
+--- a/prores_frame_half_nv12.sv
++++ b/prores_frame_half_nv12.sv
+@@ -8,7 +8,7 @@
+     input logic mem_req_ready,
+     output logic [23:0] mem_req_offset,
+     output logic [3:0] mem_req_bytes,
+-    output logic mem_req_worker,
++    output logic [1:0] mem_req_worker,
+     input logic mem_rsp_valid,
+     output logic mem_rsp_ready,
+     input logic [63:0] mem_rsp_data,
+--- a/prores_packet_ddr.sv
++++ b/prores_packet_ddr.sv
+@@ -60,7 +60,7 @@
+     logic [2:0] out_row;
+     logic [4:0] decode_status;
+     logic request_valid, request_ready, response_valid, response_ready, response_error;
+-    logic request_lane, reader_owner;
++    logic [1:0] request_lane, reader_owner;
+     logic [23:0] request_offset;
+     logic [3:0] request_bytes;
+     logic [63:0] response_data;
+@@ -157,11 +157,11 @@
+         end
+     end
+ 
+-    logic [1:0] cache_idle, cache_req_ready, cache_rsp_valid, cache_rsp_error;
+-    logic [1:0] cache_arvalid, cache_rready;
+-    logic [32:0] cache_araddr [2];
+-    logic [7:0] cache_arlen [2];
+-    logic [63:0] cache_rsp_data [2];
++    logic [3:0] cache_idle, cache_req_ready, cache_rsp_valid, cache_rsp_error;
++    logic [3:0] cache_arvalid, cache_rready;
++    logic [32:0] cache_araddr [4];
++    logic [7:0] cache_arlen [4];
++    logic [63:0] cache_rsp_data [4];
+ 
+     // The frame scheduler permits only one outstanding byte request. Retain
+     // its origin through all beats and the response. Separate tags keep one
+@@ -180,14 +180,14 @@
+     assign arlen = cache_arlen[reader_owner];
+     assign rready = cache_rready[reader_owner];
+ 
+-    for (genvar lane = 0; lane < 2; lane++) begin : caches
++    for (genvar lane = 0; lane < 4; lane++) begin : caches
+         prores_packet_axi_read #(.PACKET_BASE(PACKET_BASE)) reader (
+             .clk,.rst,.begin_packet(decode_started),.active(state == RUN),.packet_bytes(size),.idle(cache_idle[lane]),
+-            .req_valid(request_valid && request_lane == 1'(lane)),.req_ready(cache_req_ready[lane]),
++            .req_valid(request_valid && request_lane == 2'(lane)),.req_ready(cache_req_ready[lane]),
+             .req_offset(request_offset),.req_bytes(request_bytes),.rsp_valid(cache_rsp_valid[lane]),
+-            .rsp_ready(response_ready && reader_owner == 1'(lane)),.rsp_data(cache_rsp_data[lane]),.rsp_error(cache_rsp_error[lane]),
+-            .arvalid(cache_arvalid[lane]),.arready(arready && reader_owner == 1'(lane)),.araddr(cache_araddr[lane]),
+-            .arlen(cache_arlen[lane]),.rvalid(rvalid && reader_owner == 1'(lane)),.rlast,.rready(cache_rready[lane]),.rresp,.rid,.rdata
++            .rsp_ready(response_ready && reader_owner == 2'(lane)),.rsp_data(cache_rsp_data[lane]),.rsp_error(cache_rsp_error[lane]),
++            .arvalid(cache_arvalid[lane]),.arready(arready && reader_owner == 2'(lane)),.araddr(cache_araddr[lane]),
++            .arlen(cache_arlen[lane]),.rvalid(rvalid && reader_owner == 2'(lane)),.rlast,.rready(cache_rready[lane]),.rresp,.rid,.rdata
+         );
+     end
+     prores_frame_half_nv12 decoder (
+--- a/prores_uhd_parser.sv
++++ b/prores_uhd_parser.sv
+@@ -5,7 +5,7 @@
+ // The adapter discards an outstanding response at synchronous reset.
+ // Slice outputs are provisional until the terminal successful completion.
+ module prores_uhd_parser #(
+-    parameter int WORKER_PARITY = -1
++    parameter int WORKER_INDEX = -1
+ ) (
+     input  logic clk, rst,
+     input  logic start_valid,
+@@ -69,7 +69,7 @@
+     logic [23:0] remaining_stuffing;
+     logic [7:0] next_x;
+     logic reading, read_fire, matrix_bad, stuffing_bad;
+-    logic slice_parity;
++    logic [1:0] slice_worker;
+ 
+     assign frame_header_bytes = {frame_header[8*8 +: 8], frame_header[8*9 +: 8]};
+     assign picture_header_bytes = picture_header[7:3];
+@@ -223,7 +223,7 @@
+                     table_offset <= table_start;
+                     payload_offset <= payload_start;
+                     slices_left <= count_from_geometry;
+-                    slice_parity <= 0;
++                    slice_worker <= 0;
+                     slice_mb_x <= 0;
+                     slice_mb_y <= 0;
+                     slice_macroblocks <= 4'd1 << slice_log2;
+@@ -242,7 +242,7 @@
+                         state <= COMPLETE;
+                     // Both workers walk the bounded size table. Only the
+                     // owner fetches and validates this slice's header.
+-                    end else if (WORKER_PARITY >= 0 && slice_parity != 1'(WORKER_PARITY))
++                    end else if (WORKER_INDEX >= 0 && slice_worker != 2'(WORKER_INDEX))
+                         state <= EMIT_SLICE;
+                     else state <= SLICE_HEADER;
+                 end
+@@ -266,7 +266,7 @@
+                     end else state <= EMIT_SLICE;
+                 end
+                 EMIT_SLICE: if (slice_ready) begin
+-                    slice_parity <= !slice_parity;
++                    slice_worker <= slice_worker + 1'b1;
+                     if (next_x == MB_COLS) begin
+                         slice_mb_x <= 0;
+                         slice_mb_y <= slice_mb_y + 1'b1;

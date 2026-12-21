@@ -1,0 +1,280 @@
+{
+  "scope": "Exact fitted q116 17\u00d714 inverse DCT and transport candidate",
+  "assembler_report_sha256": "5e16e87f2e45723fbf00bb32e01d62bb454ecbe06e4a20914185dd6f2d9d045f",
+  "base_id": "da58770ea3e278ddd294f7efd7635063b2a9bd7ec0ce7424427d3d611b880500",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "411991d7b7be76a3352292860af38e1bc6490d8b228e3261ac9a5cba8e6836ae",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -2.439,
+        "tns_ns": -10318.622
+      },
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.387,
+        "tns_ns": -0.387
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.244,
+        "tns_ns": -4.019
+      }
+    ]
+  },
+  "preparation_sha256": "9ebc36f64ab7fbf87fb7f8ba83150f6c8a816b8ed31aa4561c7793d270818272",
+  "routed_timing_pass": false,
+  "sof_sha256": "7d3e21967305091b168a12fbf6643a99e505a32732329f34576be92b9d0f513c",
+  "sta_report_sha256": "ab394fa8bb9e21678760840ab8bb843623e8b060a9ecba532a54c0de2b3d98a7",
+  "sta_summary_sha256": "ee97f67bb9d2418859f0d9a5ef9d19b61537872a6dbd701add9012ce6224c5aa",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.016,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.333,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.149,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -2.439,
+      "tns_ns": -10318.622
+    }
+  },
+  "physical_hardware": false,
+  "named_timing_pass": false,
+  "minimum_named_slack_ns": {
+    "bank-a-readback-compare": 0.183,
+    "bank-a-readback-operands": 0.02,
+    "bank-a-verify-head": 0.018,
+    "bank-a-verify-stage": 0.283,
+    "bank-a-write-control": 0.018,
+    "bank-a-write-id": 0.345,
+    "bar-local": 0.074,
+    "bar-mailbox": 0.109
+  },
+  "negative_direct_hip_audit_paths": 55,
+  "named_audit_sha256": "7cac4b902d91f2824d1e9d68b82d624d4c2068c237b3986b812280476a69e992",
+  "critical_setup_paths": [
+    {
+      "setup_slack_ns": -2.439,
+      "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|stage[1]",
+      "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|out_coeff[5][15]",
+      "launch_clock": "clk_125m",
+      "capture_clock": "clk_125m",
+      "data_delay_ns": 10.623
+    },
+    {
+      "setup_slack_ns": -0.387,
+      "launch": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+      "capture": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|io_tiles_wrap_inst|io_tiles_inst|tile_gen[0].tile_ctrl_inst~hmc_reg1",
+      "launch_clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "capture_clock": "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0",
+      "data_delay_ns": 5.208
+    },
+    {
+      "setup_slack_ns": -0.244,
+      "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "capture": "pcie|application|rx_sample[96]",
+      "launch_clock": "pcie|endpoint|native_hip|pld_clk",
+      "capture_clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "data_delay_ns": 4.03
+    }
+  ],
+  "final_physical_utilization": {
+    "logic_alms": 134752,
+    "registers": 132730,
+    "ram_blocks": 764,
+    "dsp_blocks": 438
+  },
+  "final_inverse_dsp_mapping": {
+    "fit_report_sha256": "d18c98a791ae78ec24144381b60b6b0a89ac368f83182486926975ccf6a48ff4",
+    "groups": {
+      "tile0_chroma": {
+        "dsp_count": 16,
+        "modes": {
+          "Sum of two 18x18": 16
+        },
+        "register_usage": {
+          "partially registered": 16
+        },
+        "output_registers": 16,
+        "output_adder_chains": 0,
+        "sample": {
+          "Name": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_32~DATAOUTA0",
+          "Mode": "Sum of two 18x18",
+          "Register Usage": "partially registered",
+          "Output Register": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[8].result_sum[11..31]",
+          "Uses Output Adder Chain": "no"
+        }
+      },
+      "tile0_luma": {
+        "dsp_count": 32,
+        "modes": {
+          "Sum of two 18x18": 32
+        },
+        "register_usage": {
+          "partially registered": 32
+        },
+        "output_registers": 32,
+        "output_adder_chains": 0,
+        "sample": {
+          "Name": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_64~DATAOUTA0",
+          "Mode": "Sum of two 18x18",
+          "Register Usage": "partially registered",
+          "Output Register": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[16].result_sum[11..31]",
+          "Uses Output Adder Chain": "no"
+        }
+      },
+      "tile1_chroma": {
+        "dsp_count": 16,
+        "modes": {
+          "Sum of two 18x18": 16
+        },
+        "register_usage": {
+          "partially registered": 16
+        },
+        "output_registers": 16,
+        "output_adder_chains": 0,
+        "sample": {
+          "Name": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_4~DATAOUTA0",
+          "Mode": "Sum of two 18x18",
+          "Register Usage": "partially registered",
+          "Output Register": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[1].result_sum[11..31]",
+          "Uses Output Adder Chain": "no"
+        }
+      },
+      "tile1_luma": {
+        "dsp_count": 32,
+        "modes": {
+          "Sum of two 18x18": 32
+        },
+        "register_usage": {
+          "partially registered": 32
+        },
+        "output_registers": 32,
+        "output_adder_chains": 0,
+        "sample": {
+          "Name": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_64~DATAOUTA0",
+          "Mode": "Sum of two 18x18",
+          "Register Usage": "partially registered",
+          "Output Register": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[16].result_sum[11..31]",
+          "Uses Output Adder Chain": "no"
+        }
+      }
+    }
+  },
+  "coefficient_audit": {
+    "path_corner_check_rows": 32,
+    "minimum_slack_ns": {
+      "0-stencil-to-token": {
+        "setup": -0.813,
+        "hold": 1.821
+      },
+      "0-token-to-seed": {
+        "setup": 1.232,
+        "hold": 0.525
+      },
+      "1-stencil-to-token": {
+        "setup": 0.16,
+        "hold": 1.347
+      },
+      "1-token-to-seed": {
+        "setup": 2.364,
+        "hold": 0.405
+      }
+    },
+    "paths_sha256": "abe8d72aae4bdcdebea0549a9f895844d6539092ee83c93f95715560c6e80434"
+  },
+  "inverse_dct_audit": {
+    "path_corner_check_rows": 4,
+    "expected_rows": 80,
+    "endpoint_group_verified": false,
+    "audit_log_sha256": "1f03dca7eb01bc2da3677cc95ec0d6f7617716f2289cdd16e128d7955dcc66c1",
+    "paths_sha256": "a47408be8dbf46f3f49cfc6452cb3bee379bc149d69b2d3347cab52d0cab162a",
+    "terminal_evidence": "Missing 0-select-to-dsp-sum setup path at Slow 900mV 100C Model",
+    "records": [
+      {
+        "group": "0-issue-to-select",
+        "corner": "Slow 900mV 100C Model",
+        "check": "setup",
+        "launch_count": "7",
+        "capture_count": "2168",
+        "slack_ns": "0.386",
+        "data_delay_ns": "8.092",
+        "logic_levels": "4",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|issue_stage[2]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[22].operand_b[7]",
+        "report": "0-issue-to-select-0-setup.rpt"
+      },
+      {
+        "group": "0-issue-to-select",
+        "corner": "Slow 900mV 100C Model",
+        "check": "hold",
+        "launch_count": "7",
+        "capture_count": "2168",
+        "slack_ns": "0.218",
+        "data_delay_ns": "0.789",
+        "logic_levels": "1",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|issue_stage[1]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[20].operand_b[11]",
+        "report": "0-issue-to-select-0-hold.rpt"
+      },
+      {
+        "group": "0-state-to-select",
+        "corner": "Slow 900mV 100C Model",
+        "check": "setup",
+        "launch_count": "2573",
+        "capture_count": "2168",
+        "slack_ns": "2.154",
+        "data_delay_ns": "6.543",
+        "logic_levels": "4",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[13].coefficients[1][6]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[10].operand_b[6]",
+        "report": "0-state-to-select-0-setup.rpt"
+      },
+      {
+        "group": "0-state-to-select",
+        "corner": "Slow 900mV 100C Model",
+        "check": "hold",
+        "launch_count": "2573",
+        "capture_count": "2168",
+        "slack_ns": "0.259",
+        "data_delay_ns": "0.733",
+        "logic_levels": "1",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[27].coefficients[1][19]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[27].operand_b[19]",
+        "report": "0-state-to-select-0-hold.rpt"
+      }
+    ],
+    "packed_mapping_from_final_fitter": "Both tiles use add_*~DATAOUTA0 macros with logical result_sum output bits packed inside the DSP.",
+    "additional_binding_probe": "Deferred while the guarded P4 fit holds the compile lock."
+  }
+}

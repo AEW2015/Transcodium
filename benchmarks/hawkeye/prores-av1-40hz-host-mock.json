@@ -1,0 +1,254 @@
+{
+  "scope": "Source-only 40 Hz overlay, deterministic 600-second host-clock mock and local kernel compile check for two-slot ProRes to AV1",
+  "parent_module_manifest_sha256": "0a6f9a2b9f036ed0cfffd82df46f4c8f1a1b4b7206300c17c7246e5ed7e1e2ee",
+  "source_sha256": {
+    "module/Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+    "module/hawkeye_native_diag.c": "335c8bf8d46a288b271eeba657577700a66bf750264f3834ce4fbcad3690f017",
+    "module/hawkeye_paced_two_slot.c": "7b77208c7b00ee8ce43965bb550f9aed5a0c01ed1f56b613815ece0ab1f5572e",
+    "module/hawkeye_paced_two_slot.h": "5ee2352ee9bd7d415057d9aa4f0b4dcc99b773dc62de567315b2d9e8cfd83985",
+    "module/hawkeye_paced_two_slot_linux.h": "434606aabdf879f04d7f547786f58b0b415fb9dbb2b7e86b5e1a7848783d6457",
+    "module/hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134",
+    "host/check_stretch_rejections.py": "d2e490c8f0827f456cf47b1e1c68d169614a01e6b7dea30381fa0ff7ef83ee6c",
+    "host/farm_duplex_capture.py": "472899e80089b0a96ceff275b0f65a4b0edd291325f9f0fa882b7afe2eb3b8cd",
+    "host/hawkeye_paced_two_slot_test.c": "857ce51e0df8a82ed1147ec93de57abe020b7ae5a197fc0149a03615176e2d5a",
+    "host/paced_payload.py": "82f788de52404ec600ebb3ccf0a7ef739aa71eb2030ad152e4b038d00f533c52",
+    "host/paced_two_slot_trace.py": "8bd6a00f43f2694116b733e128198734bc8a0bba36f14b381d39343c93b5c9bf",
+    "host/stretch_fixture.py": "5608faf22b39869f9c813bf938c2e818048a2194fcf0fc5c0dfc268acfc43b22"
+  },
+  "compile_check": {
+    "kernel_release": "7.0.0-44-generic",
+    "kernel_log_sha256": "fd958f4e30328a46771b12f5c09c626ff8968cabe1bd5d9389680c3999a63b34",
+    "built_local_module_sha256": "9c2fe6fc4f6b7798c320e530dbbf984e282b0bb19ef71e8076c6075be3e21fbc"
+  },
+  "held_out_32_legacy_binary_trace_obu_manifest_score_identical": true,
+  "negative_cases": {
+    "scheduler_per_run": 9,
+    "malformed_capture_and_profile": 14,
+    "log_sha256": "1abd118fb4cacf9121aa9b6205530d6cdf3e4f84131d701fc4914f64b4ab5964"
+  },
+  "stock_decoder_receipt_sha256": "130b41e53b15a27c32fd139f203c0f3796762e0da464a887b627a318f11d34fd",
+  "observations": {
+    "held-out-32": {
+      "source_pictures": 6,
+      "scheduled_fps": 32,
+      "completed_pictures": 19200,
+      "first_scheduled_release_ns": 1000000000,
+      "last_scheduled_release_ns": 600968750000,
+      "drained_ns": 601008750000,
+      "capture_bytes": 38131232,
+      "firmware_sha256": "a96e949ecb908fabd52425cb6e715846e1e667cf0c1604da81784593854f3132",
+      "files": {
+        "held-out-32.bin": "767f098992b551e25ddc42050810dbc7770753b4c4385d8b2311d900dc8661d7",
+        "held-out-32-trace/trace.jsonl": "bbca62d04ae953fe6a8c1b19813f3d17677f504146d05f83a057302a62ef6a2a",
+        "held-out-32-trace/capture.obu": "ef35f296d6672b7f287d3f82b7314433044f965cc13078763a4ba5f875fbe399",
+        "held-out-32-trace/manifest.json": "20cb33d1ffcfc4379364c244befa408ef11052bed6df873f3457612ab3c56acc",
+        "held-out-32-test.log": "23b6268f0774d962ab822616568faf00d5bfc4c849f22b2d829ab9aadcb44945",
+        "held-out-32-50ms-score.json": "39f20ef1b762378d9160c964db441a0e72694eb6515f2559a41792dbe8ce7c34"
+      }
+    },
+    "held-out-40": {
+      "source_pictures": 6,
+      "scheduled_fps": 40,
+      "completed_pictures": 24000,
+      "first_scheduled_release_ns": 1000000123,
+      "last_scheduled_release_ns": 600975000123,
+      "drained_ns": 601015000123,
+      "capture_bytes": 47856032,
+      "firmware_sha256": "a96e949ecb908fabd52425cb6e715846e1e667cf0c1604da81784593854f3132",
+      "files": {
+        "held-out-40.bin": "95a5523a054459189ff6922c74bb0a70cb50fbc637d6c3eb056f89eb2079c4fc",
+        "held-out-40-trace/trace.jsonl": "a62feaf04e83c86b41e2ada0404ed5e9104c376fb8b8896d9091c6ee999697a0",
+        "held-out-40-trace/capture.obu": "511fef1a77f8c3d7838e1f62d4d70e9685369afb2b5d0d08eaed6ea0a68659c5",
+        "held-out-40-trace/manifest.json": "20cb33d1ffcfc4379364c244befa408ef11052bed6df873f3457612ab3c56acc",
+        "held-out-40-test.log": "05fbb9b71d33c9378687ba2dd86ef0877e20ed43cc2e513cf8fe47a9d972178d",
+        "held-out-40-25ms-score.json": "888002a5a37f66d71d3a2c48a96592ec1e880fc2cd10ba35c967c5aa4a5da19b",
+        "held-out-40-50ms-score.json": "1a77597a65b10acc1751c1a4f9e696c04ad026929231c2b273553e132d239749"
+      },
+      "25ms_score": {
+        "qualified": false,
+        "completed_pictures": 24000,
+        "scheduled_fps": 40,
+        "fixture_group_pictures": 6,
+        "measured_first_to_last_fps": 39.99973332399967,
+        "deadline_misses": 24000,
+        "playout_budget_ns": 25000000,
+        "queue_capacity": 2,
+        "peak_scheduled_backlog": 2,
+        "peak_backlog_by_minute": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "latency_ns": {
+          "median": 37000000,
+          "p99": 40000000,
+          "maximum": 50000000
+        },
+        "stage_p99_ns": {
+          "release_to_uploaded": 9000000,
+          "submit_to_fence": 26000000,
+          "fence_to_host": 5000000
+        },
+        "startup_ns": 36000000,
+        "drain_after_last_release_ns": 40000000,
+        "h2c_payload_bytes": 23348872000,
+        "c2h_payload_bytes": 46704000,
+        "trace_sha256": "a62feaf04e83c86b41e2ada0404ed5e9104c376fb8b8896d9091c6ee999697a0",
+        "fixture_manifest_sha256": "20cb33d1ffcfc4379364c244befa408ef11052bed6df873f3457612ab3c56acc"
+      },
+      "50ms_score": {
+        "qualified": false,
+        "completed_pictures": 24000,
+        "scheduled_fps": 40,
+        "fixture_group_pictures": 6,
+        "measured_first_to_last_fps": 39.99973332399967,
+        "deadline_misses": 0,
+        "playout_budget_ns": 50000000,
+        "queue_capacity": 2,
+        "peak_scheduled_backlog": 2,
+        "peak_backlog_by_minute": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "latency_ns": {
+          "median": 37000000,
+          "p99": 40000000,
+          "maximum": 50000000
+        },
+        "stage_p99_ns": {
+          "release_to_uploaded": 9000000,
+          "submit_to_fence": 26000000,
+          "fence_to_host": 5000000
+        },
+        "startup_ns": 36000000,
+        "drain_after_last_release_ns": 40000000,
+        "h2c_payload_bytes": 23348872000,
+        "c2h_payload_bytes": 46704000,
+        "trace_sha256": "a62feaf04e83c86b41e2ada0404ed5e9104c376fb8b8896d9091c6ee999697a0",
+        "fixture_manifest_sha256": "20cb33d1ffcfc4379364c244befa408ef11052bed6df873f3457612ab3c56acc"
+      }
+    },
+    "high-detail-40": {
+      "source_pictures": 6,
+      "scheduled_fps": 40,
+      "completed_pictures": 24000,
+      "first_scheduled_release_ns": 1000000123,
+      "last_scheduled_release_ns": 600975000123,
+      "drained_ns": 601015000123,
+      "capture_bytes": 108568032,
+      "firmware_sha256": "510e394576fc2456a14706f864a842fc486940082e92d3af55d5d2889dea55a9",
+      "files": {
+        "high-detail-40.bin": "88db2fffc7a8f132de140a25fb2870af7596c65d906d48c16db2c6689d7b8fd1",
+        "high-detail-40-trace/trace.jsonl": "9eede6ec9ccd8e8cd2417a09debe613ecfdbc070016c1b307831c61236218bb5",
+        "high-detail-40-trace/capture.obu": "1ae3294e90ec80f12f8827936227b8ed7ecb4dd46cf58b8696c57621fa4c3b84",
+        "high-detail-40-trace/manifest.json": "867d373c946ec72309d1cfe6419336570aae94a633c218d921a2005e9185c77a",
+        "high-detail-40-test.log": "05fbb9b71d33c9378687ba2dd86ef0877e20ed43cc2e513cf8fe47a9d972178d",
+        "high-detail-40-25ms-score.json": "5aeb23e74b2312e465c32632026e58dbc23dff59d57755acb2200667637247d1",
+        "high-detail-40-50ms-score.json": "a10b61379beb9292366a8cb444dab2a9c4c331daf82a6d00dcc6a370b5399f33"
+      },
+      "25ms_score": {
+        "qualified": false,
+        "completed_pictures": 24000,
+        "scheduled_fps": 40,
+        "fixture_group_pictures": 6,
+        "measured_first_to_last_fps": 39.99973332399967,
+        "deadline_misses": 24000,
+        "playout_budget_ns": 25000000,
+        "queue_capacity": 2,
+        "peak_scheduled_backlog": 2,
+        "peak_backlog_by_minute": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "latency_ns": {
+          "median": 37000000,
+          "p99": 40000000,
+          "maximum": 50000000
+        },
+        "stage_p99_ns": {
+          "release_to_uploaded": 9000000,
+          "submit_to_fence": 26000000,
+          "fence_to_host": 5000000
+        },
+        "startup_ns": 36000000,
+        "drain_after_last_release_ns": 40000000,
+        "h2c_payload_bytes": 62288608000,
+        "c2h_payload_bytes": 107416000,
+        "trace_sha256": "9eede6ec9ccd8e8cd2417a09debe613ecfdbc070016c1b307831c61236218bb5",
+        "fixture_manifest_sha256": "867d373c946ec72309d1cfe6419336570aae94a633c218d921a2005e9185c77a"
+      },
+      "50ms_score": {
+        "qualified": false,
+        "completed_pictures": 24000,
+        "scheduled_fps": 40,
+        "fixture_group_pictures": 6,
+        "measured_first_to_last_fps": 39.99973332399967,
+        "deadline_misses": 0,
+        "playout_budget_ns": 50000000,
+        "queue_capacity": 2,
+        "peak_scheduled_backlog": 2,
+        "peak_backlog_by_minute": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "latency_ns": {
+          "median": 37000000,
+          "p99": 40000000,
+          "maximum": 50000000
+        },
+        "stage_p99_ns": {
+          "release_to_uploaded": 9000000,
+          "submit_to_fence": 26000000,
+          "fence_to_host": 5000000
+        },
+        "startup_ns": 36000000,
+        "drain_after_last_release_ns": 40000000,
+        "h2c_payload_bytes": 62288608000,
+        "c2h_payload_bytes": 107416000,
+        "trace_sha256": "9eede6ec9ccd8e8cd2417a09debe613ecfdbc070016c1b307831c61236218bb5",
+        "fixture_manifest_sha256": "867d373c946ec72309d1cfe6419336570aae94a633c218d921a2005e9185c77a"
+      }
+    }
+  },
+  "routed_timing_pass": false,
+  "physical_qualification": false,
+  "farm_compile": {
+    "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+    "module_sha256": "1459111d152ea32dde4b1ad562cd5324eda5d7829c67523384abd0e05a60c368",
+    "build_id": "ba92fb86e854feb2a1ff9fe6dd48e1afd1404a8c",
+    "log_sha256": "00c4042d3b40578ccbf41fa91ca1c87ad998d70feb51d4a5470e94e3cf8a02c1",
+    "module_loaded": false
+  },
+  "source_receipt_sha256": "a2592c58b65bcc7e997f9e0a1d51da341596582326db4b6c6c62743e715e1f01"
+}

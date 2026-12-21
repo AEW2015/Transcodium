@@ -1,0 +1,62 @@
+{
+  "scope": "AV1 square DCT_DCT coefficient entropy events compared to libaom 3.8.2",
+  "physical_hardware": false,
+  "tile_cdf_and_range_coding": false,
+  "libaom_archive_sha256": "5ad278ef9b070e3a4f2e5884d9542f899e98eb282c7fc65575976be4b6a195ca",
+  "libaom_coefficient_writer_sha256": "2efb3fb2cae08b7a574f3912255555cad3f3a5533ea3d324f5f8490645cc2249",
+  "rtl_sha256": {
+    "av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+    "av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+    "av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5"
+  },
+  "runs": [
+    {
+      "size": 16,
+      "stalls": false,
+      "vectors_sha256": "de054ae803c5de3ac2aad1a27de98bc1b62a0bdbc50ac04fdc8580e2b08452e6",
+      "camera_cache_sha256": "d3143a8d9a0525520b8a3ee87c03767c98e7e749aa9cbf4ff64666797560133f",
+      "blocks": 234,
+      "events": 22951,
+      "cycles": 25900,
+      "camera_blocks": 128,
+      "camera_max_events": 71,
+      "camera_cycles": 3334
+    },
+    {
+      "size": 16,
+      "stalls": true,
+      "vectors_sha256": "de054ae803c5de3ac2aad1a27de98bc1b62a0bdbc50ac04fdc8580e2b08452e6",
+      "camera_cache_sha256": "d3143a8d9a0525520b8a3ee87c03767c98e7e749aa9cbf4ff64666797560133f",
+      "blocks": 234,
+      "events": 22951,
+      "cycles": 32819,
+      "camera_blocks": 128,
+      "camera_max_events": 71,
+      "camera_cycles": 4409
+    },
+    {
+      "size": 32,
+      "stalls": false,
+      "vectors_sha256": "cafe2ea7302aab8ca1229077650033ae69abd0be42f152f3d4ec4407c1fe5411",
+      "camera_cache_sha256": "828aa10c1b3cd1521b773dfc507bca4b9a4c412e320badbf93b1087891aa018c",
+      "blocks": 258,
+      "events": 94297,
+      "cycles": 105249,
+      "camera_blocks": 128,
+      "camera_max_events": 459,
+      "camera_cycles": 17462
+    },
+    {
+      "size": 32,
+      "stalls": true,
+      "vectors_sha256": "cafe2ea7302aab8ca1229077650033ae69abd0be42f152f3d4ec4407c1fe5411",
+      "camera_cache_sha256": "828aa10c1b3cd1521b773dfc507bca4b9a4c412e320badbf93b1087891aa018c",
+      "blocks": 258,
+      "events": 94297,
+      "cycles": 132571,
+      "camera_blocks": 128,
+      "camera_max_events": 459,
+      "camera_cycles": 22479
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "base_id": "93e359295686649845de5913cd1344df28aaf1943531d33e6d0e0b670abcb30d",
+  "changed_project_files": [
+    "hawkeye_native_dma_mailbox.sv",
+    "hawkeye_prores_av1_fit.qsf",
+    "hawkeye_prores_av1_fit.sv",
+    "hevc_av1_impl.qsf",
+    "prepared/codec/prores_coefficients.sv",
+    "prores_av1_impl.qsf"
+  ],
+  "codec_level_classifier_proof_sha256": "76ff1b89b4db165d997c697e2db71c7c0a2267a624ac0ba969bab30837dded18",
+  "codec_level_interface_equivalence_sha256": "7aa2842b13fe8ea99dd5b8b056a43ac2003812852cf9c468b9d5023d0b64adf1",
+  "codec_level_payload_cone_sha256": "dbffdd6541ecd71c2bd0a66664015d3923beaa42dc2e73ee4af4e3710d3aa0d3",
+  "exact_codec_route_model_replays": {
+    "held-out": {
+      "capture_sha256": "c3ce5705671c35fa557852a0f566c904c6d6fe65ef666d06dc56e651cf3ca2ae",
+      "distinct_input_count": 6,
+      "exact_codec_cycle_and_ddr_transfer_results": 10,
+      "result_sha256": "e3b19da842c22d5e3c03d47d37aab779657625a2c72d9e15fa5520145bf90ef7",
+      "stock_decode_sha256": {
+        "libaom-av1": "9d1d238f5e4732518c2aead89c4042d45267c01d481751039b6be46325189bfa",
+        "libdav1d": "9d1d238f5e4732518c2aead89c4042d45267c01d481751039b6be46325189bfa"
+      },
+      "two_typed_read_faults_and_exact_retries": true,
+      "v16_control_sha256": "b3f589e82bfaeccf3b4723fe6ac8285a3d57643816332da0dfc6fe71acb31fc8"
+    },
+    "original": {
+      "capture_sha256": "a188c32db724e6936705eaefaf0999b1ba6f5a0af0881b06a51895e750f1c3b6",
+      "distinct_input_count": 6,
+      "exact_codec_cycle_and_ddr_transfer_results": 10,
+      "result_sha256": "3b6d6f30428dfd576d8314a7abb503178d1283cd8ce6ec3391f0ba3421df3c1b",
+      "stock_decode_sha256": {
+        "libaom-av1": "40441c8ad1d3dba30d732e0a4df282cddbd3165a4976fbaf80bc4e1d8dd420c3",
+        "libdav1d": "40441c8ad1d3dba30d732e0a4df282cddbd3165a4976fbaf80bc4e1d8dd420c3"
+      },
+      "two_typed_read_faults_and_exact_retries": true,
+      "v16_control_sha256": "1f94b5817ce8592237cc815915b923389d264dc5ee7b983e1287f21a02e195a9"
+    }
+  },
+  "hardware_run": false,
+  "input_ledger_sha256": "661f4b4a3e8816bb1ab018f15e275577486504d8028fd076234ef51e195c62f4",
+  "model_clocks_mhz": {
+    "bank_a": 200,
+    "codec": 100
+  },
+  "pcie_capture_donors": {
+    "pcie|application|rx_sample[128]": {
+      "capture_net": "pcie|application|rx_sample_single[0]",
+      "corners": 4,
+      "donor": "v14-pcie-sg-start-licensed-mcp-fit",
+      "ff_site": "FF_X10_Y16_N20",
+      "hold_ns": 0.777,
+      "path_table_sha256": "681b1b3047b5f0024eecf166c72f8a0788118c95a8b348dcdffb2ae4fd791866",
+      "setup_ns": 0.346,
+      "setup_report_sha256": "e36362940cc3f4bbb2bad7ab280ea40026f20972bc797eab73d1582fc3b166f3"
+    },
+    "pcie|application|rx_sample[130]": {
+      "capture_net": "pcie|application|rx_sample[130]",
+      "corners": 4,
+      "donor": "v13-pcie-two-capture",
+      "ff_site": "FF_X11_Y17_N53",
+      "hold_ns": 0.745,
+      "path_table_sha256": "cb2dea768b3da3795075809606338439d37b0d9154b297b5ec7be79bfa99af43",
+      "setup_ns": 0.35,
+      "setup_report_sha256": "cd3bb6197465b36ce5c7736908ce5026cfd7deb16d61ef615f0d6e4765212ca3"
+    },
+    "pcie|application|rx_sample[132]": {
+      "capture_net": "pcie|application|rx_sample_single[1]",
+      "corners": 4,
+      "donor": "v14-pcie-sg-start-licensed-mcp-fit",
+      "ff_site": "FF_X11_Y16_N56",
+      "hold_ns": 0.873,
+      "path_table_sha256": "681b1b3047b5f0024eecf166c72f8a0788118c95a8b348dcdffb2ae4fd791866",
+      "setup_ns": 0.32,
+      "setup_report_sha256": "57c1e57241fff7b3f5f3f08a98206a3bc57483aa1524ea6377d070503523d455"
+    },
+    "pcie|application|rx_sample[136]": {
+      "capture_net": "pcie|application|rx_sample_single[2]",
+      "corners": 4,
+      "donor": "v10-hip-rx-writer-skid",
+      "ff_site": "FF_X11_Y20_N13",
+      "hold_ns": 0.737,
+      "path_table_sha256": "53a3a8af0406aeea1687047fa1520a388eb508b21bbf6fe079d62160ec8d3104",
+      "setup_ns": 0.532,
+      "setup_report_sha256": "a160dcda18ce84416eff21d8b69394f309638da5d609188aae9ad8f0e4cba007"
+    },
+    "pcie|application|rx_sample[147]": {
+      "capture_net": "pcie|application|rx_sample[147]",
+      "corners": 4,
+      "donor": "v15-ddr-page-pcie-pattern-licensed-mcp-fit",
+      "ff_site": "FF_X10_Y15_N40",
+      "hold_ns": 0.718,
+      "path_table_sha256": "57b74644bce284ed966e4191ae00470dbdf48a302e622f0b8ead70a5484e8cdc",
+      "setup_ns": 0.508,
+      "setup_report_sha256": "22975149ef07111f69dd702e64460899d211a5a5aebc477cdf2e74a905846efe"
+    },
+    "pcie|application|rx_sample[148]": {
+      "capture_net": "pcie|application|rx_sample[148]",
+      "corners": 4,
+      "donor": "v7-single-bank",
+      "ff_site": "FF_X10_Y20_N55",
+      "hold_ns": 0.809,
+      "path_table_sha256": "f884686f5f496d2889193a418fff07d8f7e39f4a3c988e8baf25f4baf4e40e1f",
+      "setup_ns": 0.335,
+      "setup_report_sha256": "41112fbbfeae547e0adc4c1623802adffa5b423b4cc9560fec97c2ed52599a0d"
+    },
+    "pcie|application|rx_sample[156]": {
+      "capture_net": "pcie|application|rx_sample_single[3]",
+      "corners": 4,
+      "donor": "v12-pcie-scatter-placement",
+      "ff_site": "FF_X11_Y20_N20",
+      "hold_ns": 0.763,
+      "path_table_sha256": "7ff0552672e1fe5013d5a9796dc3809aedeb00c893154c524179a4bd48dea3c2",
+      "setup_ns": 0.459,
+      "setup_report_sha256": "cf164b204dfd921bc2a3e5dfd95f788d0fd09aa976894103890032a419b767d2"
+    },
+    "pcie|application|rx_sample[158]": {
+      "capture_net": "pcie|application|rx_sample_single[4]",
+      "corners": 4,
+      "donor": "v14-pcie-sg-start-licensed-mcp-fit",
+      "ff_site": "FF_X11_Y17_N1",
+      "hold_ns": 0.696,
+      "path_table_sha256": "681b1b3047b5f0024eecf166c72f8a0788118c95a8b348dcdffb2ae4fd791866",
+      "setup_ns": 0.506,
+      "setup_report_sha256": "ed32e1064558b03820df9952a61cf3adb748ba87aea2151d8378b83603adcbd3"
+    },
+    "pcie|application|rx_sample[28]": {
+      "capture_net": "pcie|application|rx_sample[28]",
+      "corners": 4,
+      "donor": "v13-pcie-two-capture",
+      "ff_site": "FF_X10_Y19_N37",
+      "hold_ns": 0.716,
+      "path_table_sha256": "cb2dea768b3da3795075809606338439d37b0d9154b297b5ec7be79bfa99af43",
+      "setup_ns": 0.597,
+      "setup_report_sha256": "d43629dddafb21c07ea1030ef9248f81e2e7b77f435d8c8a29b0125d9f5c65b4"
+    },
+    "pcie|application|rx_sample[31]": {
+      "capture_net": "pcie|application|rx_sample[31]",
+      "corners": 4,
+      "donor": "v12-pcie-scatter-placement",
+      "ff_site": "FF_X10_Y21_N2",
+      "hold_ns": 0.791,
+      "path_table_sha256": "7ff0552672e1fe5013d5a9796dc3809aedeb00c893154c524179a4bd48dea3c2",
+      "setup_ns": 0.518,
+      "setup_report_sha256": "96b237a1591eb073f90f764552eea7e0729e538c62108e1cb4a60cfe07118a36"
+    },
+    "pcie|application|rx_sample[3]": {
+      "capture_net": "pcie|application|rx_sample[3]",
+      "corners": 4,
+      "donor": "v12-pcie-scatter-placement",
+      "ff_site": "FF_X11_Y19_N41",
+      "hold_ns": 0.684,
+      "path_table_sha256": "7ff0552672e1fe5013d5a9796dc3809aedeb00c893154c524179a4bd48dea3c2",
+      "setup_ns": 0.433,
+      "setup_report_sha256": "5052e93285365ddb9f25fb794aa6f2e26caf387af2ddfda013a44b63b2c4f55d"
+    }
+  },
+  "pcie_equivalence_sha256": "e8d648a1c63a93c66465ff4a22aaf0d1594958ec69a26677964a622c065d06bb",
+  "routed": false,
+  "same_sdc": true,
+  "scope": "Source-only corrected V17 LEVEL prefix and scoped PCIe capture timing trial",
+  "scoped_placement_quartus_project_load_sha256": "ab90e5b02142dd4fa5fde157694a7b3df5210a8fca7459a0fb7d60edbb88fd88",
+  "single_register_hdl_capture_bits": [
+    128,
+    132,
+    136,
+    156,
+    158
+  ],
+  "source_seal_sha256": "bfffa56007b5288bb9ef5ba9b93d0f14ab209aaa50bce0cbbc3c516cebfc3486",
+  "v16_all_corner_negative_register_arcs_sha256": "17b1e2d52d4bc072c67e741ce914435b67c82dadc5be7ef91460bf4933ea432a",
+  "v16_fit_receipt_sha256": "8c50023f4ee7aa2e5b9c58ad40637858595b0ea0f26f9b7af9aa78cbe62ad020",
+  "vendor_stub_lint_sha256": {
+    "hawkeye_prores_av1_fit": "496021511917d167ec431c7a3b08e49d70bf17ddb5ccfa1d9032044895acc7d9",
+    "hevc_av1_impl": "25793dc313eb8f29b20061406353411d0b0e4eebbd203ece590b3731f0e162f5",
+    "prores_av1_impl": "9e4781de5275aa0d1df6a40405e927973b6dfb26874e3a47e9e0b2c14b14e623"
+  }
+}

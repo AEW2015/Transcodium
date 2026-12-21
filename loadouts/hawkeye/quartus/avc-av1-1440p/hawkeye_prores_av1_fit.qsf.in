@@ -1,0 +1,366 @@
+set_global_assignment -name FAMILY "Arria 10"
+set_global_assignment -name DEVICE 10AX048E4F29E3SG
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 4
+set_global_assignment -name OPTIMIZE_HOLD_TIMING "ALL PATHS"
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED"
+set_global_assignment -name SEED 3
+set_global_assignment -name VERILOG_MACRO "ALTERA_EMIF_ENABLE_ISSP=1"
+set_global_assignment -name VERILOG_MACRO "HAWKEYE_DMA_SG=1"
+set_global_assignment -name VERILOG_MACRO "HAWKEYE_GCK0_156=1"
+set_location_assignment PIN_AA16 -to clk_125m
+set_location_assignment PIN_AB11 -to pcie_perst
+set_location_assignment PIN_R24 -to pcie_refclk
+set_location_assignment PIN_V26 -to pcie_rx[0]
+set_location_assignment PIN_T26 -to pcie_rx[1]
+set_location_assignment PIN_P26 -to pcie_rx[2]
+set_location_assignment PIN_M26 -to pcie_rx[3]
+set_location_assignment PIN_K26 -to pcie_rx[4]
+set_location_assignment PIN_H26 -to pcie_rx[5]
+set_location_assignment PIN_F26 -to pcie_rx[6]
+set_location_assignment PIN_D26 -to pcie_rx[7]
+set_location_assignment PIN_W28 -to pcie_tx[0]
+set_location_assignment PIN_U28 -to pcie_tx[1]
+set_location_assignment PIN_R28 -to pcie_tx[2]
+set_location_assignment PIN_N28 -to pcie_tx[3]
+set_location_assignment PIN_L28 -to pcie_tx[4]
+set_location_assignment PIN_J28 -to pcie_tx[5]
+set_location_assignment PIN_G28 -to pcie_tx[6]
+set_location_assignment PIN_E28 -to pcie_tx[7]
+set_instance_assignment -name IO_STANDARD "1.8 V" -to clk_125m
+set_instance_assignment -name IO_STANDARD "1.8 V" -to pcie_perst
+set_instance_assignment -name IO_STANDARD HCSL -to pcie_refclk
+set_instance_assignment -name XCVR_A10_REFCLK_TERM_TRISTATE TRISTATE_ON -to pcie_refclk
+set_instance_assignment -name IO_STANDARD "CURRENT MODE LOGIC (CML)" -to pcie_rx
+set_instance_assignment -name IO_STANDARD "HSSI DIFFERENTIAL I/O" -to pcie_tx
+set_instance_assignment -name XCVR_A10_RX_TERM_SEL R_R1 -to pcie_rx
+set_instance_assignment -name XCVR_VCCR_VCCT_VOLTAGE 0_9V -to pcie_rx
+set_instance_assignment -name XCVR_VCCR_VCCT_VOLTAGE 0_9V -to pcie_tx
+set_location_assignment PIN_W24 -to Gck0
+set_instance_assignment -name IO_STANDARD LVDS -to Gck0
+set_instance_assignment -name XCVR_A10_REFCLK_TERM_TRISTATE TRISTATE_OFF -to Gck0
+set_location_assignment PIN_H20 -to clock_scl
+set_location_assignment PIN_H21 -to clock_sda
+set_instance_assignment -name IO_STANDARD "3.0-V LVTTL" -to clock_scl
+set_instance_assignment -name IO_STANDARD "3.0-V LVTTL" -to clock_sda
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to clock_scl
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to clock_sda
+set_location_assignment PIN_D15 -to a_memory_ref_clock
+set_instance_assignment -name IO_STANDARD "1.2 V" -to a_memory_ref_clock
+set_location_assignment PIN_E15 -to a_clock_feedback
+set_instance_assignment -name IO_STANDARD "SSTL-12" -to a_clock_feedback
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to a_clock_feedback
+set_location_assignment PIN_B20 -to a_bank_b_emif_oct_oct_rzqin
+set_location_assignment PIN_C13 -to a_bank_b_emif_mem_mem_ck[0]
+set_location_assignment PIN_D13 -to a_bank_b_emif_mem_mem_ck_n[0]
+set_location_assignment PIN_B26 -to a_bank_b_emif_mem_mem_a[0]
+set_location_assignment PIN_B25 -to a_bank_b_emif_mem_mem_a[1]
+set_location_assignment PIN_A21 -to a_bank_b_emif_mem_mem_a[2]
+set_location_assignment PIN_A22 -to a_bank_b_emif_mem_mem_a[3]
+set_location_assignment PIN_A27 -to a_bank_b_emif_mem_mem_a[4]
+set_location_assignment PIN_A26 -to a_bank_b_emif_mem_mem_a[5]
+set_location_assignment PIN_B24 -to a_bank_b_emif_mem_mem_a[6]
+set_location_assignment PIN_B23 -to a_bank_b_emif_mem_mem_a[7]
+set_location_assignment PIN_B21 -to a_bank_b_emif_mem_mem_a[8]
+set_location_assignment PIN_C21 -to a_bank_b_emif_mem_mem_a[9]
+set_location_assignment PIN_A24 -to a_bank_b_emif_mem_mem_a[10]
+set_location_assignment PIN_A23 -to a_bank_b_emif_mem_mem_a[11]
+set_location_assignment PIN_C20 -to a_bank_b_emif_mem_mem_a[12]
+set_location_assignment PIN_B19 -to a_bank_b_emif_mem_mem_a[13]
+set_location_assignment PIN_B18 -to a_bank_b_emif_mem_mem_a[14]
+set_location_assignment PIN_B16 -to a_bank_b_emif_mem_mem_a[15]
+set_location_assignment PIN_C15 -to a_bank_b_emif_mem_mem_a[16]
+set_location_assignment PIN_A13 -to a_bank_b_emif_mem_mem_act_n[0]
+set_location_assignment PIN_A18 -to a_bank_b_emif_mem_mem_ba[0]
+set_location_assignment PIN_A17 -to a_bank_b_emif_mem_mem_ba[1]
+set_location_assignment PIN_A16 -to a_bank_b_emif_mem_mem_bg[0]
+set_location_assignment PIN_B14 -to a_bank_b_emif_mem_mem_cke[0]
+set_location_assignment PIN_A12 -to a_bank_b_emif_mem_mem_cs_n[0]
+set_location_assignment PIN_A14 -to a_bank_b_emif_mem_mem_odt[0]
+set_location_assignment PIN_B11 -to a_bank_b_emif_mem_mem_reset_n[0]
+set_location_assignment PIN_AC23 -to a_bank_b_emif_mem_mem_dqs[0]
+set_location_assignment PIN_AF21 -to a_bank_b_emif_mem_mem_dqs[1]
+set_location_assignment PIN_AA17 -to a_bank_b_emif_mem_mem_dqs[2]
+set_location_assignment PIN_AH11 -to a_bank_b_emif_mem_mem_dqs[3]
+set_location_assignment PIN_AB23 -to a_bank_b_emif_mem_mem_dqs_n[0]
+set_location_assignment PIN_AE21 -to a_bank_b_emif_mem_mem_dqs_n[1]
+set_location_assignment PIN_Y17 -to a_bank_b_emif_mem_mem_dqs_n[2]
+set_location_assignment PIN_AH10 -to a_bank_b_emif_mem_mem_dqs_n[3]
+set_location_assignment PIN_AG23 -to a_bank_b_emif_mem_mem_dq[0]
+set_location_assignment PIN_AF22 -to a_bank_b_emif_mem_mem_dq[1]
+set_location_assignment PIN_AA23 -to a_bank_b_emif_mem_mem_dq[2]
+set_location_assignment PIN_AA22 -to a_bank_b_emif_mem_mem_dq[3]
+set_location_assignment PIN_AE22 -to a_bank_b_emif_mem_mem_dq[4]
+set_location_assignment PIN_AC22 -to a_bank_b_emif_mem_mem_dq[5]
+set_location_assignment PIN_AD23 -to a_bank_b_emif_mem_mem_dq[6]
+set_location_assignment PIN_AE23 -to a_bank_b_emif_mem_mem_dq[7]
+set_location_assignment PIN_AH22 -to a_bank_b_emif_mem_mem_dq[8]
+set_location_assignment PIN_AC21 -to a_bank_b_emif_mem_mem_dq[9]
+set_location_assignment PIN_AB21 -to a_bank_b_emif_mem_mem_dq[10]
+set_location_assignment PIN_AG21 -to a_bank_b_emif_mem_mem_dq[11]
+set_location_assignment PIN_AG20 -to a_bank_b_emif_mem_mem_dq[12]
+set_location_assignment PIN_AH20 -to a_bank_b_emif_mem_mem_dq[13]
+set_location_assignment PIN_AH21 -to a_bank_b_emif_mem_mem_dq[14]
+set_location_assignment PIN_AC20 -to a_bank_b_emif_mem_mem_dq[15]
+set_location_assignment PIN_AA21 -to a_bank_b_emif_mem_mem_dq[16]
+set_location_assignment PIN_Y19 -to a_bank_b_emif_mem_mem_dq[17]
+set_location_assignment PIN_AB19 -to a_bank_b_emif_mem_mem_dq[18]
+set_location_assignment PIN_AB18 -to a_bank_b_emif_mem_mem_dq[19]
+set_location_assignment PIN_W21 -to a_bank_b_emif_mem_mem_dq[20]
+set_location_assignment PIN_Y20 -to a_bank_b_emif_mem_mem_dq[21]
+set_location_assignment PIN_W20 -to a_bank_b_emif_mem_mem_dq[22]
+set_location_assignment PIN_AA19 -to a_bank_b_emif_mem_mem_dq[23]
+set_location_assignment PIN_AG10 -to a_bank_b_emif_mem_mem_dq[24]
+set_location_assignment PIN_AH16 -to a_bank_b_emif_mem_mem_dq[25]
+set_location_assignment PIN_AH12 -to a_bank_b_emif_mem_mem_dq[26]
+set_location_assignment PIN_AG11 -to a_bank_b_emif_mem_mem_dq[27]
+set_location_assignment PIN_AH15 -to a_bank_b_emif_mem_mem_dq[28]
+set_location_assignment PIN_AH17 -to a_bank_b_emif_mem_mem_dq[29]
+set_location_assignment PIN_AG13 -to a_bank_b_emif_mem_mem_dq[30]
+set_location_assignment PIN_AH18 -to a_bank_b_emif_mem_mem_dq[31]
+set_location_assignment PIN_AF23 -to a_bank_b_emif_mem_mem_dbi_n[0]
+set_location_assignment PIN_AB20 -to a_bank_b_emif_mem_mem_dbi_n[1]
+set_location_assignment PIN_Y21 -to a_bank_b_emif_mem_mem_dbi_n[2]
+set_location_assignment PIN_AG9 -to a_bank_b_emif_mem_mem_dbi_n[3]
+set_location_assignment PIN_L3 -to b_memory_ref_clock
+set_instance_assignment -name IO_STANDARD "1.2 V" -to b_memory_ref_clock
+set_location_assignment PIN_K2 -to b_bank_b_emif_oct_oct_rzqin
+set_location_assignment PIN_V1 -to b_bank_b_emif_mem_mem_ck[0]
+set_location_assignment PIN_U1 -to b_bank_b_emif_mem_mem_ck_n[0]
+set_location_assignment PIN_T1 -to b_bank_b_emif_mem_mem_a[0]
+set_location_assignment PIN_R1 -to b_bank_b_emif_mem_mem_a[1]
+set_location_assignment PIN_L1 -to b_bank_b_emif_mem_mem_a[2]
+set_location_assignment PIN_K1 -to b_bank_b_emif_mem_mem_a[3]
+set_location_assignment PIN_T2 -to b_bank_b_emif_mem_mem_a[4]
+set_location_assignment PIN_T3 -to b_bank_b_emif_mem_mem_a[5]
+set_location_assignment PIN_R2 -to b_bank_b_emif_mem_mem_a[6]
+set_location_assignment PIN_P2 -to b_bank_b_emif_mem_mem_a[7]
+set_location_assignment PIN_H1 -to b_bank_b_emif_mem_mem_a[8]
+set_location_assignment PIN_G1 -to b_bank_b_emif_mem_mem_a[9]
+set_location_assignment PIN_N1 -to b_bank_b_emif_mem_mem_a[10]
+set_location_assignment PIN_M1 -to b_bank_b_emif_mem_mem_a[11]
+set_location_assignment PIN_J2 -to b_bank_b_emif_mem_mem_a[12]
+set_location_assignment PIN_H2 -to b_bank_b_emif_mem_mem_a[13]
+set_location_assignment PIN_J3 -to b_bank_b_emif_mem_mem_a[14]
+set_location_assignment PIN_N2 -to b_bank_b_emif_mem_mem_a[15]
+set_location_assignment PIN_N3 -to b_bank_b_emif_mem_mem_a[16]
+set_location_assignment PIN_V2 -to b_bank_b_emif_mem_mem_act_n[0]
+set_location_assignment PIN_L4 -to b_bank_b_emif_mem_mem_ba[0]
+set_location_assignment PIN_M3 -to b_bank_b_emif_mem_mem_ba[1]
+set_location_assignment PIN_M4 -to b_bank_b_emif_mem_mem_bg[0]
+set_location_assignment PIN_U6 -to b_bank_b_emif_mem_mem_cke[0]
+set_location_assignment PIN_W2 -to b_bank_b_emif_mem_mem_cs_n[0]
+set_location_assignment PIN_V5 -to b_bank_b_emif_mem_mem_odt[0]
+set_location_assignment PIN_V3 -to b_bank_b_emif_mem_mem_reset_n[0]
+set_location_assignment PIN_AE2 -to b_bank_b_emif_mem_mem_dqs[0]
+set_location_assignment PIN_AF6 -to b_bank_b_emif_mem_mem_dqs[1]
+set_location_assignment PIN_AA2 -to b_bank_b_emif_mem_mem_dqs[2]
+set_location_assignment PIN_W5 -to b_bank_b_emif_mem_mem_dqs[3]
+set_location_assignment PIN_G4 -to b_bank_b_emif_mem_mem_dqs[4]
+set_location_assignment PIN_H3 -to b_bank_b_emif_mem_mem_dqs[5]
+set_location_assignment PIN_F4 -to b_bank_b_emif_mem_mem_dqs[6]
+set_location_assignment PIN_C5 -to b_bank_b_emif_mem_mem_dqs[7]
+set_location_assignment PIN_AD2 -to b_bank_b_emif_mem_mem_dqs_n[0]
+set_location_assignment PIN_AE6 -to b_bank_b_emif_mem_mem_dqs_n[1]
+set_location_assignment PIN_AB3 -to b_bank_b_emif_mem_mem_dqs_n[2]
+set_location_assignment PIN_Y5 -to b_bank_b_emif_mem_mem_dqs_n[3]
+set_location_assignment PIN_H5 -to b_bank_b_emif_mem_mem_dqs_n[4]
+set_location_assignment PIN_J4 -to b_bank_b_emif_mem_mem_dqs_n[5]
+set_location_assignment PIN_E4 -to b_bank_b_emif_mem_mem_dqs_n[6]
+set_location_assignment PIN_C6 -to b_bank_b_emif_mem_mem_dqs_n[7]
+set_location_assignment PIN_AF2 -to b_bank_b_emif_mem_mem_dq[0]
+set_location_assignment PIN_AE1 -to b_bank_b_emif_mem_mem_dq[1]
+set_location_assignment PIN_AD3 -to b_bank_b_emif_mem_mem_dq[2]
+set_location_assignment PIN_AC2 -to b_bank_b_emif_mem_mem_dq[3]
+set_location_assignment PIN_AG1 -to b_bank_b_emif_mem_mem_dq[4]
+set_location_assignment PIN_AF1 -to b_bank_b_emif_mem_mem_dq[5]
+set_location_assignment PIN_AF3 -to b_bank_b_emif_mem_mem_dq[6]
+set_location_assignment PIN_AC1 -to b_bank_b_emif_mem_mem_dq[7]
+set_location_assignment PIN_AC7 -to b_bank_b_emif_mem_mem_dq[8]
+set_location_assignment PIN_AH2 -to b_bank_b_emif_mem_mem_dq[9]
+set_location_assignment PIN_AD4 -to b_bank_b_emif_mem_mem_dq[10]
+set_location_assignment PIN_AD5 -to b_bank_b_emif_mem_mem_dq[11]
+set_location_assignment PIN_AG4 -to b_bank_b_emif_mem_mem_dq[12]
+set_location_assignment PIN_AH3 -to b_bank_b_emif_mem_mem_dq[13]
+set_location_assignment PIN_AE5 -to b_bank_b_emif_mem_mem_dq[14]
+set_location_assignment PIN_AE4 -to b_bank_b_emif_mem_mem_dq[15]
+set_location_assignment PIN_AB6 -to b_bank_b_emif_mem_mem_dq[16]
+set_location_assignment PIN_AB1 -to b_bank_b_emif_mem_mem_dq[17]
+set_location_assignment PIN_AA6 -to b_bank_b_emif_mem_mem_dq[18]
+set_location_assignment PIN_AA3 -to b_bank_b_emif_mem_mem_dq[19]
+set_location_assignment PIN_AC5 -to b_bank_b_emif_mem_mem_dq[20]
+set_location_assignment PIN_AB4 -to b_bank_b_emif_mem_mem_dq[21]
+set_location_assignment PIN_AA4 -to b_bank_b_emif_mem_mem_dq[22]
+set_location_assignment PIN_AA1 -to b_bank_b_emif_mem_mem_dq[23]
+set_location_assignment PIN_Y6 -to b_bank_b_emif_mem_mem_dq[24]
+set_location_assignment PIN_Y2 -to b_bank_b_emif_mem_mem_dq[25]
+set_location_assignment PIN_W7 -to b_bank_b_emif_mem_mem_dq[26]
+set_location_assignment PIN_W8 -to b_bank_b_emif_mem_mem_dq[27]
+set_location_assignment PIN_AA8 -to b_bank_b_emif_mem_mem_dq[28]
+set_location_assignment PIN_Y1 -to b_bank_b_emif_mem_mem_dq[29]
+set_location_assignment PIN_W4 -to b_bank_b_emif_mem_mem_dq[30]
+set_location_assignment PIN_Y7 -to b_bank_b_emif_mem_mem_dq[31]
+set_location_assignment PIN_L7 -to b_bank_b_emif_mem_mem_dq[32]
+set_location_assignment PIN_L6 -to b_bank_b_emif_mem_mem_dq[33]
+set_location_assignment PIN_H6 -to b_bank_b_emif_mem_mem_dq[34]
+set_location_assignment PIN_J7 -to b_bank_b_emif_mem_mem_dq[35]
+set_location_assignment PIN_M8 -to b_bank_b_emif_mem_mem_dq[36]
+set_location_assignment PIN_N7 -to b_bank_b_emif_mem_mem_dq[37]
+set_location_assignment PIN_K6 -to b_bank_b_emif_mem_mem_dq[38]
+set_location_assignment PIN_H7 -to b_bank_b_emif_mem_mem_dq[39]
+set_location_assignment PIN_E1 -to b_bank_b_emif_mem_mem_dq[40]
+set_location_assignment PIN_F3 -to b_bank_b_emif_mem_mem_dq[41]
+set_location_assignment PIN_B1 -to b_bank_b_emif_mem_mem_dq[42]
+set_location_assignment PIN_C2 -to b_bank_b_emif_mem_mem_dq[43]
+set_location_assignment PIN_F1 -to b_bank_b_emif_mem_mem_dq[44]
+set_location_assignment PIN_F2 -to b_bank_b_emif_mem_mem_dq[45]
+set_location_assignment PIN_C1 -to b_bank_b_emif_mem_mem_dq[46]
+set_location_assignment PIN_E2 -to b_bank_b_emif_mem_mem_dq[47]
+set_location_assignment PIN_G6 -to b_bank_b_emif_mem_mem_dq[48]
+set_location_assignment PIN_C3 -to b_bank_b_emif_mem_mem_dq[49]
+set_location_assignment PIN_A4 -to b_bank_b_emif_mem_mem_dq[50]
+set_location_assignment PIN_A2 -to b_bank_b_emif_mem_mem_dq[51]
+set_location_assignment PIN_D3 -to b_bank_b_emif_mem_mem_dq[52]
+set_location_assignment PIN_G5 -to b_bank_b_emif_mem_mem_dq[53]
+set_location_assignment PIN_B4 -to b_bank_b_emif_mem_mem_dq[54]
+set_location_assignment PIN_B3 -to b_bank_b_emif_mem_mem_dq[55]
+set_location_assignment PIN_D5 -to b_bank_b_emif_mem_mem_dq[56]
+set_location_assignment PIN_E7 -to b_bank_b_emif_mem_mem_dq[57]
+set_location_assignment PIN_A6 -to b_bank_b_emif_mem_mem_dq[58]
+set_location_assignment PIN_A7 -to b_bank_b_emif_mem_mem_dq[59]
+set_location_assignment PIN_E6 -to b_bank_b_emif_mem_mem_dq[60]
+set_location_assignment PIN_E5 -to b_bank_b_emif_mem_mem_dq[61]
+set_location_assignment PIN_B6 -to b_bank_b_emif_mem_mem_dq[62]
+set_location_assignment PIN_D7 -to b_bank_b_emif_mem_mem_dq[63]
+set_location_assignment PIN_AG3 -to b_bank_b_emif_mem_mem_dbi_n[0]
+set_location_assignment PIN_AF4 -to b_bank_b_emif_mem_mem_dbi_n[1]
+set_location_assignment PIN_AB5 -to b_bank_b_emif_mem_mem_dbi_n[2]
+set_location_assignment PIN_Y4 -to b_bank_b_emif_mem_mem_dbi_n[3]
+set_location_assignment PIN_K7 -to b_bank_b_emif_mem_mem_dbi_n[4]
+set_location_assignment PIN_D2 -to b_bank_b_emif_mem_mem_dbi_n[5]
+set_location_assignment PIN_A3 -to b_bank_b_emif_mem_mem_dbi_n[6]
+set_location_assignment PIN_B5 -to b_bank_b_emif_mem_mem_dbi_n[7]
+set_location_assignment  PIN_AC13                  -to sfp_mod_abs_b
+set_location_assignment  PIN_AB13                  -to sfp_tx_fault_b
+set_location_assignment  PIN_AD13                  -to sfp_tx_disable_b
+set_location_assignment  PIN_AF13                  -to sfp_rx_los_b
+set_location_assignment  PIN_AD26                  -to sfp_rd_b
+set_location_assignment  PIN_AE28                  -to sfp_td_b
+set_location_assignment  PIN_AD15                  -to sfp_mod_abs_c
+set_location_assignment  PIN_AE16                  -to sfp_tx_fault_c
+set_location_assignment  PIN_AE15                  -to sfp_tx_disable_c
+set_location_assignment  PIN_AG15                  -to sfp_rx_los_c
+set_location_assignment  PIN_AB26                  -to sfp_rd_c
+set_location_assignment  PIN_AC28                  -to sfp_td_c
+set_instance_assignment -name   IO_STANDARD "HSSI DIFFERENTIAL I/O"    -to sfp_td_b
+set_instance_assignment -name   IO_STANDARD "CURRENT MODE LOGIC (CML)"    -to sfp_rd_b
+set_instance_assignment -name   IO_STANDARD "HSSI DIFFERENTIAL I/O"    -to sfp_td_c
+set_instance_assignment -name   IO_STANDARD "CURRENT MODE LOGIC (CML)"    -to sfp_rd_c
+set_instance_assignment -name GLOBAL_SIGNAL  GLOBAL_CLOCK -to clk_125m
+set_instance_assignment -name XCVR_VCCR_VCCT_VOLTAGE 0_9V -to sfp_rd_b
+set_instance_assignment -name XCVR_VCCR_VCCT_VOLTAGE 0_9V -to sfp_td_b
+set_instance_assignment -name XCVR_VCCR_VCCT_VOLTAGE 0_9V -to sfp_rd_c
+set_instance_assignment -name XCVR_VCCR_VCCT_VOLTAGE 0_9V -to sfp_td_c
+set_instance_assignment -name XCVR_A10_RX_TERM_SEL R_R1   -to sfp_rd_b
+set_instance_assignment -name XCVR_A10_RX_ONE_STAGE_ENABLE NON_S1_MODE -to sfp_rd_b
+set_instance_assignment -name XCVR_A10_RX_ADP_CTLE_ACGAIN_4S RADP_CTLE_ACGAIN_4S_8 -to sfp_rd_b
+set_instance_assignment -name XCVR_A10_RX_EQ_DC_GAIN_TRIM STG2_GAIN7 -to sfp_rd_b
+set_instance_assignment -name XCVR_A10_RX_ADP_VGA_SEL RADP_VGA_SEL_4 -to sfp_rd_b
+set_instance_assignment -name XCVR_A10_TX_VOD_OUTPUT_SWING_CTRL 23 -to sfp_td_b
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SIGN_PRE_TAP_1T FIR_PRE_1T_NEG -to sfp_td_b
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SWITCHING_CTRL_PRE_TAP_1T 1 -to sfp_td_b
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SIGN_1ST_POST_TAP FIR_POST_1T_NEG -to sfp_td_b
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SWITCHING_CTRL_1ST_POST_TAP 5 -to sfp_td_b
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SIGN_2ND_POST_TAP FIR_POST_2T_NEG -to sfp_td_b
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SWITCHING_CTRL_2ND_POST_TAP 2 -to sfp_td_b
+set_instance_assignment -name XCVR_A10_RX_TERM_SEL R_R1   -to sfp_rd_c
+set_instance_assignment -name XCVR_A10_RX_ONE_STAGE_ENABLE NON_S1_MODE -to sfp_rd_c
+set_instance_assignment -name XCVR_A10_RX_ADP_CTLE_ACGAIN_4S RADP_CTLE_ACGAIN_4S_8 -to sfp_rd_c
+set_instance_assignment -name XCVR_A10_RX_EQ_DC_GAIN_TRIM STG2_GAIN7 -to sfp_rd_c
+set_instance_assignment -name XCVR_A10_RX_ADP_VGA_SEL RADP_VGA_SEL_4 -to sfp_rd_c
+set_instance_assignment -name XCVR_A10_TX_VOD_OUTPUT_SWING_CTRL 23 -to sfp_td_c
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SIGN_PRE_TAP_1T FIR_PRE_1T_NEG -to sfp_td_c
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SWITCHING_CTRL_PRE_TAP_1T 1 -to sfp_td_c
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SIGN_1ST_POST_TAP FIR_POST_1T_NEG -to sfp_td_c
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SWITCHING_CTRL_1ST_POST_TAP 5 -to sfp_td_c
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SIGN_2ND_POST_TAP FIR_POST_2T_NEG -to sfp_td_c
+set_instance_assignment -name XCVR_A10_TX_PRE_EMP_SWITCHING_CTRL_2ND_POST_TAP 2 -to sfp_td_c
+set_instance_assignment -name IO_STANDARD "1.8 V" -to sfp_mod_abs_b
+set_instance_assignment -name IO_STANDARD "1.8 V" -to sfp_mod_abs_c
+set_instance_assignment -name IO_STANDARD "1.8 V" -to sfp_rx_los_b
+set_instance_assignment -name IO_STANDARD "1.8 V" -to sfp_rx_los_c
+set_instance_assignment -name IO_STANDARD "1.8 V" -to sfp_tx_disable_b
+set_instance_assignment -name IO_STANDARD "1.8 V" -to sfp_tx_disable_c
+set_instance_assignment -name IO_STANDARD "1.8 V" -to sfp_tx_fault_b
+set_instance_assignment -name IO_STANDARD "1.8 V" -to sfp_tx_fault_c
+set_global_assignment -name TOP_LEVEL_ENTITY hawkeye_prores_av1_fit
+set_global_assignment -name SEARCH_PATH "."
+set_global_assignment -name VERILOG_MACRO "HAWKEYE_JTAG_MAILBOX=1"
+set_instance_assignment -name SYNCHRONIZER_IDENTIFICATION "FORCED IF ASYNCHRONOUS" -to {*codec_region*|rgray_w1[*]}
+set_instance_assignment -name SYNCHRONIZER_IDENTIFICATION "FORCED IF ASYNCHRONOUS" -to {*codec_region*|rgray_w2[*]}
+set_instance_assignment -name SYNCHRONIZER_IDENTIFICATION "FORCED IF ASYNCHRONOUS" -to {*codec_region*|rgray_w3[*]}
+set_instance_assignment -name SYNCHRONIZER_IDENTIFICATION "FORCED IF ASYNCHRONOUS" -to {*codec_region*|wgray_r1[*]}
+set_instance_assignment -name SYNCHRONIZER_IDENTIFICATION "FORCED IF ASYNCHRONOUS" -to {*codec_region*|wgray_r2[*]}
+set_instance_assignment -name SYNCHRONIZER_IDENTIFICATION "FORCED IF ASYNCHRONOUS" -to {*codec_region*|wgray_r3[*]}
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_mem_pkg.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_frame_pkg.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "hawkeye_prores_av1_fit.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "prepared/starter/sfp_fabric_probe.sv"
+set_global_assignment -name QIP_FILE @native_hip@
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/native_sg_writer.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/native_memory_test.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/sfp_frame_test.sv"
+set_global_assignment -name QIP_FILE @loopback_reset@
+set_global_assignment -name QIP_FILE @loopback_phy@
+set_global_assignment -name QIP_FILE @loopback_atx@
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/clockchip_probe.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/i2c_read_byte.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "prepared/emif/hawkeye_codec_emif.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "prepared/emif/hawkeye_ddr_ref_ready.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "prepared/emif/hawkeye_emif_bridge.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "prepared/emif/hawkeye_emif_batch.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "prepared/emif/hawkeye_emif_read_window.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "prepared/emif/hawkeye_emif_command_mux.sv"
+set_global_assignment -name QIP_FILE @memory_ref_iopll@
+set_global_assignment -name QIP_FILE @ed_bank_a_bank_b_emif@
+set_global_assignment -name QIP_FILE @ed_synth_bank_b_emif@
+set_global_assignment -name SYSTEMVERILOG_FILE "hawkeye_pcie_native_mailbox.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "hawkeye_native_dma_mailbox.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_memory_isolation.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/arria10_pr_loader.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_static_control.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_transaction_cdc.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_pcie_mailbox.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_control_mailbox.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_host_memory_cdc.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_host_emif_port.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/hawkeye_jtag_mailbox.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/frame_gate.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "rtl/support/persona_switch.sv"
+set_instance_assignment -name VIRTUAL_PIN ON -to pr_nreset
+set_instance_assignment -name VIRTUAL_PIN ON -to {pr_address[*]}
+set_instance_assignment -name VIRTUAL_PIN ON -to pr_read
+set_instance_assignment -name VIRTUAL_PIN ON -to pr_write
+set_instance_assignment -name VIRTUAL_PIN ON -to {pr_writedata[*]}
+set_instance_assignment -name VIRTUAL_PIN ON -to {pr_readdata[*]}
+set_instance_assignment -name VIRTUAL_PIN ON -to pr_waitrequest
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/codec_lane_control.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/av1_tile_range_writer.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/prores_av1_egress_writer.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/surface_axi_clock_bridge.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/native_stream_async_fifo.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/bank2b_axi_owner.sv"
+set_global_assignment -name VERILOG_FILE @altera_reset_synchronizer@
+set_global_assignment -name VERILOG_FILE @altera_std_synchronizer_nocut@
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/av1_dc_gop1440.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/hevc_geometry_persona_lane.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/surface_av1_1440.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/linear_surface_stream.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/linear_surface_stream_ahead.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/nv12_area_3to2.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/avc_pcm_nv12_packet.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "route-rtl/avc_intra_pcm_decode1080.sv"
+set_global_assignment -name SYSTEMVERILOG_FILE "hawkeye_avc_geometry_persona.sv"
+set_global_assignment -name SEARCH_PATH "route-rtl"
+set_global_assignment -name SDC_FILE "codec_fit.sdc"
+set_global_assignment -name SDC_FILE "rtl/support/codec_cdc.sdc"

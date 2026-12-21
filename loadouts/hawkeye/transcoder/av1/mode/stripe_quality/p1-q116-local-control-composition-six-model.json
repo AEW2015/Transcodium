@@ -1,0 +1,71 @@
+{
+  "scope": "Original Blackmagic camera through the combined registered packet and Bank A/PCIe controls",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "base_id": "f49cd40b0740a10f9d8fc1098ea36bfd285bbd63bd48e1b6bbd9835cedd8b559",
+  "parent_base_id": "e0494d26ad3ecaa6b4178439f083b6f4e28f60469b742ceab256f0ea8179e218",
+  "preparation_sha256": {
+    "fit-project": "044e9e6f6a90c3b8970747975e5b25aaf317842dad21074f539fc06215617f0b",
+    "model-project": "6488d723e46768391629a222c706637a672e1ab8fd2d7c4d75f66e14566cea43"
+  },
+  "control_raw_model_sha256": "f3c4983423d4515992730bd007a032805976123758f9e010dc7fc5454593ac1f",
+  "candidate_raw_model_sha256": "ba5ca294d94bb426819248cb07ea871c1756c6292c84de27512dd78b926db097",
+  "candidate_replay_sha256": "5a7421f8e2bd44a3bb00446d7ceb86b5c363dfe3dce061b493451aabd96e1ded",
+  "elaboration_header_sha256": "f90e77ce11c8c55d1599dbcba5e92c99c91b9ddefc690f2e0e9471f074df0f76",
+  "independent_control_receipts_sha256": {
+    "p1-q116-local-fences-routed-result.json": "0941e32e86008b96da5bccfafd4f7452ed5ec1f67382407390050d69bfddefeb",
+    "p1-q116-local-fences-model-result.json": "7e0561b7c0ac47d96d0f4e00bc1c9be363399c3aba9c56420fc06377f6114773",
+    "p1-q116-registered-packet-start-six-model.json": "66dd84ea1301ecd75bda1bc022073f01973742c1b4e2206156e712d1b59be8a3",
+    "p1-q116-bank-a-native-release-directed.json": "3052fb93ed19fef0c500eccbe833f2b3d6f10f426ee5154c4abc6a857f6933fd",
+    "p1-q116-bank-a-readback-directed.json": "5b8fed4719b8cdc98865e85f07d18912ecd6c6738b71d8ae4061bdbc3d6a6595",
+    "p1-q116-e049-shared-eop-directed.json": "35a92c8cc1f697ff2390e25a828d130888269b07aa953f6b1e6d077a9872081b",
+    "p1-q116-e049-shared-bar0-directed.json": "8d2b581d073d40878b53c80c25da67260e43c5fac91ffcae3e2773774fb3f2ab"
+  },
+  "elaborated_registers": {
+    "packet_start_pending": [
+      "CData/*0:0*/ hawkeye_pio_replay_tb__DOT__dut__DOT__codec_region__DOT__codec__DOT__stage__DOT__source__DOT__stripe_encoder__DOT__packet_start_pending;"
+    ],
+    "a_native_reset_n": [
+      "CData/*0:0*/ hawkeye_pio_replay_tb__DOT__dut__DOT__ddr__DOT__a_native_reset_n;"
+    ],
+    "local_verify_tag__DOT__ready_tag": [
+      "CData/*2:0*/ hawkeye_pio_replay_tb__DOT__dut__DOT__ddr__DOT__a_bridge__DOT__local_verify_tag__DOT__ready_tag;"
+    ],
+    "local_verify_compare__DOT__byte_mismatch": [
+      "IData/*31:0*/ hawkeye_pio_replay_tb__DOT__dut__DOT__ddr__DOT__a_bridge__DOT__local_verify_compare__DOT__byte_mismatch;"
+    ],
+    "shared_rx_capture__DOT__eop_q": [
+      "CData/*0:0*/ hawkeye_pio_replay_tb__DOT__dut__DOT__pcie__DOT__shared_rx_capture__DOT__eop_q;"
+    ],
+    "shared_rx_capture__DOT__bar0_q": [
+      "CData/*0:0*/ hawkeye_pio_replay_tb__DOT__dut__DOT__pcie__DOT__shared_rx_capture__DOT__bar0_q;"
+    ]
+  },
+  "equal_content_fields": [
+    "capture_sha256",
+    "captured_packet_bytes",
+    "stock_decoder_i420_sha256",
+    "source_clip_sha256",
+    "submitted_packet_sha256",
+    "expected_hd_nv12_sha256"
+  ],
+  "capture_sha256": "663a9221733479c023138194d6a5b12d7ae6008840936a2977b9a7c197adfc4c",
+  "stock_decoder_i420_sha256": {
+    "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+    "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+  },
+  "frames": 6,
+  "scaler_fences": 102,
+  "release_hz": 32,
+  "fps_first_to_last": 31.89982169786061,
+  "worst_release_to_host_ns": 33336464,
+  "misses_50ms": 0,
+  "completion_delta_from_parent_ns": [
+    35072,
+    43160,
+    35088,
+    42408,
+    39568,
+    41600
+  ]
+}

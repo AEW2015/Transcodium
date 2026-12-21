@@ -1,0 +1,445 @@
+{
+  "native_au": 2,
+  "first_mb": 0,
+  "last_mb": 3839,
+  "stock_reconstruction_matches": 3840,
+  "sealed_reentry_source_sha256": "6e4d4d2e6b965ef3293a67cb2777d46a6336fa69dbc3d58636bbcc349740facf",
+  "source_taps_sha256": {
+    "h264_cabac.c": "5e61c4d575121e44b2ce6ad3fc17ebe0f8f217e8de573a1e67b783c74d3768ff",
+    "h264_mb_template.c": "d07f21df54fc2a3d5f143bef41aac7c7f84dcb9686f2d658acd6d6caff309f77",
+    "h264_slice.c": "8cdd10b5b08b4445930234241229781904b2b1128ad5fe8f37e513cbfa5914cd",
+    "h264_direct.c": "187872f85627d8419e8574924f13b27e55e6360e7d2fcd83fee4eddd57f0ac0c"
+  },
+  "detailed_rows_sha256": "841fce28b6a3b2fae6b86dbdc175728edd48ba070931e7b834355b7315d9e361",
+  "normalized_trace_sha256": "a76d5e2186141e1c5ec1ad44d6156270078175770228e0a4d86e98ff283b51b5",
+  "native_intra": [
+    {
+      "address": 291,
+      "coded_block_pattern": 37,
+      "transform_8x8": 1,
+      "qp": 21,
+      "cabac": {
+        "skip": [
+          8053,
+          445,
+          354,
+          0,
+          26,
+          35,
+          0
+        ],
+        "type": [
+          8069,
+          432,
+          343,
+          0,
+          0,
+          0
+        ],
+        "mvd": [
+          8079,
+          256,
+          244,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          8085,
+          304,
+          302,
+          37
+        ],
+        "tx": [
+          8085,
+          304,
+          302,
+          1
+        ],
+        "qp": [
+          8089,
+          488,
+          470,
+          21,
+          1
+        ],
+        "residual": [
+          8119,
+          261,
+          148,
+          21
+        ],
+        "terminate": [
+          8119,
+          259,
+          148,
+          0
+        ]
+      },
+      "modes": [
+        {
+          "stage": "transform",
+          "values": [
+            8069,
+            424,
+            343,
+            1,
+            65535,
+            65535,
+            65535,
+            61162
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            8070,
+            356,
+            195,
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            8074,
+            352,
+            315,
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            8075,
+            300,
+            227,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            8076,
+            256,
+            111,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "chroma",
+          "values": [
+            8079,
+            256,
+            244,
+            2,
+            2
+          ]
+        }
+      ],
+      "stock_reconstructed_plane_sha256": [
+        "9eec643bb5836b367c02b024895a4b4477538b4ee86d3f35f2d3309e3b5979a4",
+        "d63179637b0fae3e791702a06e48daf5fd39f6166299a8d26c4619fab78ffb88",
+        "0265988f14ff532706d2dd29fbec359e415dde6c21b9e052fb1cbea938e9b01f"
+      ]
+    },
+    {
+      "address": 531,
+      "coded_block_pattern": 7,
+      "transform_8x8": 1,
+      "qp": 21,
+      "cabac": {
+        "skip": [
+          12963,
+          424,
+          310,
+          0,
+          26,
+          55,
+          0
+        ],
+        "type": [
+          12974,
+          496,
+          388,
+          0,
+          0,
+          0
+        ],
+        "mvd": [
+          12980,
+          470,
+          460,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          12985,
+          290,
+          204,
+          7
+        ],
+        "tx": [
+          12985,
+          290,
+          204,
+          1
+        ],
+        "qp": [
+          12986,
+          418,
+          409,
+          21,
+          0
+        ],
+        "residual": [
+          13003,
+          388,
+          384,
+          21
+        ],
+        "terminate": [
+          13003,
+          386,
+          384,
+          0
+        ]
+      },
+      "modes": [
+        {
+          "stage": "transform",
+          "values": [
+            12974,
+            487,
+            388,
+            1,
+            65535,
+            65535,
+            65535,
+            61162
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            12975,
+            454,
+            257,
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            12976,
+            480,
+            87,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            12977,
+            480,
+            174,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            12978,
+            506,
+            349,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "chroma",
+          "values": [
+            12980,
+            470,
+            460,
+            2,
+            2
+          ]
+        }
+      ],
+      "stock_reconstructed_plane_sha256": [
+        "2f8489aad367fc379b4a2fbea677f65991d905782179d3b226a7574a9a017bc3",
+        "d63179637b0fae3e791702a06e48daf5fd39f6166299a8d26c4619fab78ffb88",
+        "0265988f14ff532706d2dd29fbec359e415dde6c21b9e052fb1cbea938e9b01f"
+      ]
+    },
+    {
+      "address": 1967,
+      "coded_block_pattern": 47,
+      "transform_8x8": 1,
+      "qp": 24,
+      "cabac": {
+        "skip": [
+          41472,
+          438,
+          371,
+          0,
+          26,
+          62,
+          0
+        ],
+        "type": [
+          41485,
+          304,
+          249,
+          0,
+          0,
+          0
+        ],
+        "mvd": [
+          41500,
+          420,
+          158,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          41509,
+          288,
+          40,
+          47
+        ],
+        "tx": [
+          41509,
+          288,
+          40,
+          1
+        ],
+        "qp": [
+          41512,
+          442,
+          323,
+          24,
+          -1
+        ],
+        "residual": [
+          41638,
+          354,
+          114,
+          24
+        ],
+        "terminate": [
+          41638,
+          352,
+          114,
+          0
+        ]
+      },
+      "modes": [
+        {
+          "stage": "transform",
+          "values": [
+            41485,
+            298,
+            249,
+            2,
+            65535,
+            65535,
+            65535,
+            61162
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            41489,
+            256,
+            247,
+            0,
+            2,
+            8
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            41493,
+            256,
+            125,
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            41494,
+            256,
+            251,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "stage": "luma",
+          "values": [
+            41498,
+            256,
+            190,
+            3,
+            0,
+            6
+          ]
+        },
+        {
+          "stage": "chroma",
+          "values": [
+            41500,
+            420,
+            158,
+            0,
+            0
+          ]
+        }
+      ],
+      "stock_reconstructed_plane_sha256": [
+        "3d470a6c647466c120f33328bd314e4bf78e5ec97bcc94db1b18bf5aaf5f701e",
+        "e153b992f502d0f6e4f83827bc655e2bf7041c487521bc56a9480b9b369b5092",
+        "952aa318ee9bddeeb0768c36965307f1929535c60d02641e3ac3f227828b8fc0"
+      ]
+    }
+  ],
+  "inter4_addresses": [],
+  "unsupported": [],
+  "first_vcl_native_terminate": [
+    76642,
+    332,
+    333,
+    1
+  ]
+}

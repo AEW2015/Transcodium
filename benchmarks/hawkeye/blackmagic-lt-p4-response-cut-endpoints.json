@@ -1,0 +1,189 @@
+{
+  "base_id": "4ee8f66f67b50bc80fe0923d8b0b5e4b06e5d35484ff8e8e8305aca8581150b2",
+  "hardware_run": false,
+  "routed_timing_pass": false,
+  "named_timing_pass": true,
+  "image_sha256": "178c8357423fb169928d24156be47fcd715f4b1061374df495bb0120f638c954",
+  "sta_report_sha256": "1dfbd0656e3e3643e9b95da1385e7920f0ac9b50241026d2a86d0880f61d30ad",
+  "clock_setup": {
+    "pcie": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "setup_slack_ns": -0.472,
+      "tns_ns": -102.619,
+      "corner": "Slow 900mV 0C Model",
+      "worst_paths": [
+        {
+          "slack_ns": -0.472,
+          "source": "payload_dma|bulk_download|download|left[11]",
+          "target": "payload_dma|bulk_download|download|payload_buffer[7][160]",
+          "corner": "Slow 900mV 0C Model",
+          "report_line": 133699
+        },
+        {
+          "slack_ns": -0.447,
+          "source": "payload_dma|bulk_download|download|left[11]",
+          "target": "payload_dma|bulk_download|download|payload_buffer[7][157]",
+          "corner": "Slow 900mV 0C Model",
+          "report_line": 133700
+        },
+        {
+          "slack_ns": -0.441,
+          "source": "payload_dma|bulk_download|download|left[7]~DUPLICATE",
+          "target": "payload_dma|bulk_download|download|payload_buffer[7][160]",
+          "corner": "Slow 900mV 0C Model",
+          "report_line": 133701
+        },
+        {
+          "slack_ns": -0.428,
+          "source": "payload_dma|bulk_download|download|left[6]~DUPLICATE",
+          "target": "payload_dma|bulk_download|download|payload_buffer[7][160]",
+          "corner": "Slow 900mV 0C Model",
+          "report_line": 133702
+        },
+        {
+          "slack_ns": -0.428,
+          "source": "payload_dma|bulk_download|download|left[11]",
+          "target": "payload_dma|bulk_download|download|payload_buffer[1][157]",
+          "corner": "Slow 900mV 0C Model",
+          "report_line": 133703
+        },
+        {
+          "slack_ns": -0.424,
+          "source": "payload_dma|bulk_download|download|left[11]",
+          "target": "payload_dma|bulk_download|download|payload_buffer[7][63]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 133704
+        },
+        {
+          "slack_ns": -0.423,
+          "source": "payload_dma|bulk_download|download|left[11]",
+          "target": "payload_dma|bulk_download|download|payload_buffer[7][63]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 133705
+        },
+        {
+          "slack_ns": -0.423,
+          "source": "payload_dma|bulk_download|download|left[11]",
+          "target": "payload_dma|bulk_download|download|payload_buffer[0][157]",
+          "corner": "Slow 900mV 0C Model",
+          "report_line": 133706
+        },
+        {
+          "slack_ns": -0.421,
+          "source": "payload_dma|bulk_download|download|left[11]",
+          "target": "payload_dma|bulk_download|download|payload_buffer[2][126]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 133707
+        },
+        {
+          "slack_ns": -0.42,
+          "source": "payload_dma|bulk_download|download|left[11]",
+          "target": "payload_dma|bulk_download|download|payload_buffer[2][126]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 133708
+        }
+      ]
+    },
+    "codec": {
+      "clock": "clk_125m",
+      "setup_slack_ns": -0.095,
+      "tns_ns": -1.9,
+      "corner": "Slow 900mV 100C Model",
+      "worst_paths": [
+        {
+          "slack_ns": -0.095,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[1].tag[4][10]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134826
+        },
+        {
+          "slack_ns": -0.095,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[1].tag[4][9]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134827
+        },
+        {
+          "slack_ns": -0.095,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[1].tag[4][3]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134828
+        },
+        {
+          "slack_ns": -0.095,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[0].tag[4][4]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134829
+        },
+        {
+          "slack_ns": -0.095,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[0].tag[4][0]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134830
+        },
+        {
+          "slack_ns": -0.071,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[1].data[4][52]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134831
+        },
+        {
+          "slack_ns": -0.071,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[1].data[4][115]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134832
+        },
+        {
+          "slack_ns": -0.071,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[0].data[4][169]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134833
+        },
+        {
+          "slack_ns": -0.071,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[1].data[4][40]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134834
+        },
+        {
+          "slack_ns": -0.068,
+          "source": "codec_region|codec|stage|source|source|packet|writer|stage_line[1]~DUPLICATE",
+          "target": "codec_region|codec|stage|source|source|packet|writer|rows[1].data[4][162]",
+          "corner": "Slow 900mV 100C Model",
+          "report_line": 134835
+        }
+      ]
+    },
+    "bank_a": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "setup_slack_ns": 0.027,
+      "tns_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "named_minimum_slack_ns": {
+    "bank-a-read-address": 0.062,
+    "bank-a-read-return": 0.024,
+    "codec-egress": 0.023,
+    "native-c2h-bank-a": 0.015,
+    "native-c2h-core": 0.025,
+    "native-h2c-packet-halves": 0.08
+  },
+  "arria10_gx480_utilization": {
+    "alm": 71059,
+    "alm_available": 183590,
+    "m20k": 219,
+    "m20k_available": 1431,
+    "dsp": 128,
+    "dsp_available": 1368,
+    "registers": 110426
+  }
+}

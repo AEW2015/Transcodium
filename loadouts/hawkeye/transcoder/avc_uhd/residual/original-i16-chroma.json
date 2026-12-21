@@ -1,0 +1,50 @@
+{
+  "scope": "Cb and Cr of the original Sony Intra16 slice-start macroblocks",
+  "physical_hardware": false,
+  "arithmetic_seeded_at_end_of_luma": true,
+  "source_sha256": "9343f4e3b636fe0f972086d8b4d804793d05a231d959b0ad085b1fa8b8c1a298",
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "post_dc_oracle_sha256": "6f2c1f1168c38df78077d2b7fec93cb39aa2c74a24fb1e5a2a2adea01e8d98fd",
+  "pps_checkpoints_sha256": "f9ac703065640703e36ad5eecda0f192c3d3a64544daed15a0b9353923d39a21",
+  "ffmpeg_sha256": "ae3219bf5cfccab6203b025516e34ea62c5c43a1f9f3caecf253d97fa774b803",
+  "compiled_sources_sha256": {
+    "avc_cabac_bin_decoder.sv": "eb8f4d15650c618a07c7591801d5d1d5f1c3280db0cca9edd6158d380ba7d253",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "original_cabac_seed_backend.sv": "9a7097023586cee9a2d36f30e113082acebaa124dedfcf5cb17f5fc67c095d36",
+    "original_i16_chroma_tb.sv": "4063a61c334b52a4a79d51fc2b1067038bd60d589b8bdc4018ab9403d3e80815",
+    "original_i16_luma_tb.cpp": "90f4894bc7bdd3934700a03d0782d441b2c7bc920c40cc9e843d869a7e5f6ebd",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3"
+  },
+  "stock_predeblock_chroma_sha256": "772627ad57f0b3eae739e0037f34984f6ab3fba2aef72f83b27081673df56246",
+  "oracle": {
+    "coded_chroma_blocks": 520,
+    "signed_chroma_levels": 888,
+    "matched_chroma_pixels": 18304,
+    "chroma_source_bits_consumed": 7684,
+    "intra16_macroblocks": 143
+  },
+  "observations": [
+    {
+      "stalls": 0,
+      "matched_macroblocks": 143,
+      "matched_chroma_dc_and_ac_blocks": 1430,
+      "matched_chroma_pixels": 18304,
+      "minimum_model_cycles_per_macroblock": 241,
+      "maximum_model_cycles_per_macroblock": 843
+    },
+    {
+      "stalls": 3,
+      "matched_macroblocks": 143,
+      "matched_chroma_dc_and_ac_blocks": 1430,
+      "matched_chroma_pixels": 18304,
+      "minimum_model_cycles_per_macroblock": 297,
+      "maximum_model_cycles_per_macroblock": 965
+    }
+  ]
+}

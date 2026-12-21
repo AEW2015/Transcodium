@@ -1,0 +1,41 @@
+{
+  "scope": "Routed and assembled diagnostic RTL for fenced PCIe codec payloads. Setup failed. Physical DMA qualification is pending.",
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3.0 build 114",
+  "image_sha256": "310c0fe94695c32a9d3872599d0a2669bee1d1cbb8372a5cee552eb6192032c9",
+  "image_bytes": 19407672,
+  "fit_summary_sha256": "123adda22e222512c45384fb8998a6cf8cfa6bc48492db461c368baba8a003da",
+  "sta_summary_sha256": "65638ffc850296e6ba85f0e6593baeb7c8b22b901c6bb7c3b2966d7232e8e614",
+  "quartus_log_sha256": "399b8ba9047a0e8529e9a44f08f7a130e94607d7362530f86c016f6db5382353",
+  "fitted_resources": {
+    "alms": 47967,
+    "registers": 78031,
+    "ram_blocks": 179,
+    "dsp_blocks": 66
+  },
+  "setup": {
+    "pcie_core": {
+      "worst_slack_ns": -2.031,
+      "total_negative_slack_ns": -2413.298
+    },
+    "bank_a": {
+      "worst_slack_ns": -1.12,
+      "total_negative_slack_ns": -776.519
+    },
+    "bank_b": {
+      "worst_slack_ns": -0.569,
+      "total_negative_slack_ns": -124.48
+    },
+    "codec": {
+      "worst_slack_ns": -0.617,
+      "total_negative_slack_ns": -13.694
+    }
+  },
+  "worst_hold_slack_ns": 0.014,
+  "pcie_worst_path": {
+    "from": "H2C uploaded byte counter written[5]",
+    "to": "H2C write FIFO inferred M20K input",
+    "required_period_ns": 4.0,
+    "data_delay_ns": 6.251
+  }
+}

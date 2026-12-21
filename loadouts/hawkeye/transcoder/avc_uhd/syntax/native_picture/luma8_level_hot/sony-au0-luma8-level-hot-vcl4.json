@@ -1,0 +1,358 @@
+{
+  "schema": "hawkeye-sony-au0-luma8-level-hot-vcl4-v1",
+  "physical": false,
+  "native_au": 0,
+  "native_vcl": 4,
+  "gap_cycles": 3,
+  "control_receipt_sha256": "9f52c00dba168590c48b152194ee507aa70f44f5482d4a2abecd39800c7052de",
+  "native_vectors_sha256": "bd7ab22c0cbf9302a97d8ea7e82923d9785d53f64083b219850aa9e6abe544ae",
+  "model_lint_config_sha256": "e41e5e01091680be50440106bc6d40a6eaa53610c32112d209d8e944d37b3245",
+  "source_sha256": {
+    "avc_cabac_residual_context.sv": "dfbef8a7649d3ac0fe3383fed706b8e41d13980360269be735a4121b53c2a1e5",
+    "avc_i_row_cross_entropy.sv": "8803254a8cfaff2b487048f26a3a67adf37e5cdd38486243c4a390b48fbf7af4",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_i_mb_type.sv": "35d8576050508c9a4a43feaf2e12c25e95786b8d6aa25c9248b6f22024912ba6",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_cabac_i16_macroblock420.sv": "e6ca06f96851f4b8314aebc344438234c44768c7585a6514986bc010e2d4bd4d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_luma_dc.sv": "4b0588b842bf8a4603918271a3c49e0b8ea93247caf52cd05ce95301ecfb15f0",
+    "avc_cabac_i16_luma_ac.sv": "7759c15636eec974b03522d3d44eae81fcb66dd3894a91a7ba7060933155fda8",
+    "avc_cabac_i16_dc_map.sv": "10f40bb6fb3b1e43df44c16b174b25f518549d205876f2beb99b38268d7dd8e3",
+    "avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
+    "avc_cabac_i16_dc_level.sv": "36ed83275b6daf46853e5b709fd5c255a29987ccc2208440b7bea0b9e25a73b9",
+    "avc_cabac_luma8_residual.sv": "06200ff76355bab6f02fe5e620b82f93f20951fc9a64840c52788e9bf6a64b28",
+    "avc_cabac_chroma420_residual.sv": "2b357a3c5c560dea454ecbcf89657f893ac5f42fa24678880f8dec2087e7e9c1",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_i16_luma_reconstruct.sv": "9d9f5844aea2a6d341953489a653221c0dc1de5768e979d15a2a19c3924bcbe6",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_intra8_two_edges.sv": "168bd244f66623e7df424daa4a533d43ba4be3d68ef0fa8610bf67a98c145f83",
+    "avc_uhd_i_live_i8_reconstruct.sv": "ba89113d9a4b6917532ea57bb6911fc6f7f408f6dac1c8ae457e3332904f43ed",
+    "sony_native_row_pixels_tb.sv": "d4e94e18649b4a54b0a6c7ea4af47025c6430326be1ca29afe90ecf4aa62c56c",
+    "sony_native_row_pixels_tb.cpp": "70364ade964e9323d07627e54c0c1d4328c1e73d8f1299773654bca535992d19",
+    "avc_uhd_prediction_blocks.sv": "5523698326e86600d6362eb20b0f9133b79c4dd8973b3413d77dbbdba71cb0b9",
+    "avc_i_row_neighbors.sv": "02abd900cc99bb6c126e7f7d01010ee2ffa1ffd57714f7c60a67591c26560543",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_intra16_predict.sv": "9fd0639635c2e4926da3cde28167602fc8d0f2bc56517d74bc0eec3fe59986a5",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d",
+    "avc_cabac_bin_decoder_window.sv": "3837a105f321cc711ba23bbbc376e6daa100f14b7fa59f73a1a45d9851e014bc",
+    "avc_cabac_window_reservoir.sv": "1354a6752f4653f69a8b5042b8c8aa70e0658340adf2498938305bc50573202d",
+    "au0_window_monitor.sv": "bab189a04f4c9ae35e49ccef01a3408e47081d342c0b95ec3706d68f98f5fb8d",
+    "au0_level_turnover_monitor.sv": "2744dabbdcc50cc77e2cefbc91e23830d3aa9fc0d8c949fab20b6b5add63475e",
+    "au0_map_turnover_monitor.sv": "cc33960dc242f4f15ef4a21604dd1456dee418332ec8d3eadf76c9fc90b1fb0c",
+    "avc_sony_i16_map_hot_context.sv": "cfbd514ec21eb2efb1fd8486e9e65043462c83de7877476b9b80cc2e5ee63119",
+    "au0_map_hot_monitor.sv": "49db6216c65594c2189543f1bc773200722a0aff28b5434dac6a1a8c9b734fa4",
+    "au0_lookup_class_monitor.sv": "82e981e84c8172f4721a54dc62b4b28105ac971897cdd2b8acd5a65e79e1be47",
+    "avc_cabac_i16_chain_level.sv": "ea687e1c5034438f865aa9e14dcdbb5a57f2a6c435d6b064845f5be01b64bff6",
+    "au0_sign_first_monitor.sv": "73c1da4cea72efb25b646f8c056be86c3bdef030669e68a27dc69d8a866bddec",
+    "avc_sony_i16_level_hot_context.sv": "73676fae22dd6db15c117b2b0f9be898f06b5ec38306217b2ea21edbabeae24b",
+    "au0_level_hot_monitor.sv": "7d5cea86c9d85c0f9db70eae53132dbc850e7e3a33e918fcdd1ed2f1f8a8822e",
+    "avc_sony_luma8_map_hot_context.sv": "edad657d079a358076d043efb1b41423a03ba4c920ee577f0846b5c18db5a6ae",
+    "au0_luma8_map_hot_monitor.sv": "0bcee773a3126fcdf55a1b5c8a38b461436720e251fb6460daa38e99ad1eae8b",
+    "avc_sony_chroma_map_hot_context.sv": "9c1c35eef5c07dd1fbc0fd6f27b2b625ff91dcce2d12f9005cd6b14f46f69c8b",
+    "au0_chroma_map_hot_monitor.sv": "8e144043854e98d3001c154c7ed1d52b1b077be4b5295071299c7b5bc22c6f58",
+    "au0_chroma_turnover_checks.sv": "cae16690930cfd893017799e3bae75b511c732e07a5ea6ec6a0239096c3c35ff",
+    "avc_sony_chroma_level_hot_context.sv": "60e7fe90671eb6fdebe41db8764d149eaf5fe2bb83e380ca9abb2bb291aa7136",
+    "au0_chroma_level_hot_monitor.sv": "df5739ed844da569aca9a695c84d8872ff961dba9e2bac5545bfb201998379a8",
+    "avc_sony_luma8_level_hot_context.sv": "ad43252ffd2e3ab2c02c19e288e64a9540b05c3c39ccbecc573d83740b3c434a",
+    "au0_luma8_level_hot_monitor.sv": "31cbf0968a44babf9168d18d3ac20a6d4460ebffddd13c5a9c9601e892d61b11",
+    "au0_no_offer_monitor.sv": "fe37f208401dd286360fada3ae3f31ab08f7873b43f29ba0c3b962a0afb481df"
+  },
+  "original_positive_terminate": [
+    16079,
+    2252133,
+    262,
+    263,
+    1
+  ],
+  "baseline_slice_cycles": 5036525,
+  "cycles_saved": 74912,
+  "remaining_cycles_to_32_hz_slot": 1055363,
+  "luma8_level_context_mirror": {
+    "read_requests": 269904,
+    "warm_hits": 269891,
+    "cold_misses": 13,
+    "mirror_forwards": 74795,
+    "same_edge_commands": 21952,
+    "fallback_lookups": 10,
+    "blocked_commands": 0,
+    "seen_indices": 10,
+    "cold_hits_forwarded_by_current_writeback": 3
+  },
+  "state_valid_bits": 80,
+  "bridge_cycle_partition": {
+    "outside_residual": 403037,
+    "residual_retire": 2948528,
+    "worker_no_offer": 1184430,
+    "no_same_edge_replacement": 332555,
+    "registered_context_reads": 92847,
+    "cold_command_stage": 181,
+    "late_response_edges": 35
+  },
+  "bridge_cycle_savings": {
+    "outside_residual": 0,
+    "residual_retire": 0,
+    "worker_no_offer": 117,
+    "no_same_edge_replacement": 0,
+    "registered_context_reads": 74795,
+    "cold_command_stage": 0,
+    "late_response_edges": 0
+  },
+  "bypass_responses_without_replacement": 234312,
+  "residual_lookup_classes": {
+    "i16_cbf": {
+      "decision_requests": 54111,
+      "lookups": 54026,
+      "same_edge_requests": 0,
+      "same_edge_issues": 0,
+      "responses_without_replacement": 201
+    },
+    "i16_sig": {
+      "decision_requests": 470153,
+      "lookups": 29,
+      "same_edge_requests": 470153,
+      "same_edge_issues": 470124,
+      "responses_without_replacement": 736
+    },
+    "i16_last": {
+      "decision_requests": 279871,
+      "lookups": 29,
+      "same_edge_requests": 279871,
+      "same_edge_issues": 279842,
+      "responses_without_replacement": 53174
+    },
+    "luma8_sig": {
+      "decision_requests": 172928,
+      "lookups": 15,
+      "same_edge_requests": 169340,
+      "same_edge_issues": 169326,
+      "responses_without_replacement": 3
+    },
+    "luma8_last": {
+      "decision_requests": 92864,
+      "lookups": 9,
+      "same_edge_requests": 92864,
+      "same_edge_issues": 92855,
+      "responses_without_replacement": 3585
+    },
+    "chroma_cbf": {
+      "decision_requests": 40544,
+      "lookups": 38656,
+      "same_edge_requests": 0,
+      "same_edge_issues": 0,
+      "responses_without_replacement": 7253
+    },
+    "chroma_sig": {
+      "decision_requests": 121575,
+      "lookups": 17,
+      "same_edge_requests": 121575,
+      "same_edge_issues": 121558,
+      "responses_without_replacement": 849
+    },
+    "chroma_last": {
+      "decision_requests": 81775,
+      "lookups": 17,
+      "same_edge_requests": 81775,
+      "same_edge_issues": 81758,
+      "responses_without_replacement": 32442
+    },
+    "i16_levels": {
+      "decision_requests": 598658,
+      "lookups": 20,
+      "same_edge_requests": 544748,
+      "same_edge_issues": 544730,
+      "responses_without_replacement": 0
+    },
+    "luma8_levels": {
+      "decision_requests": 269904,
+      "lookups": 10,
+      "same_edge_requests": 177037,
+      "same_edge_issues": 177032,
+      "responses_without_replacement": 0
+    },
+    "chroma_levels": {
+      "decision_requests": 219562,
+      "lookups": 19,
+      "same_edge_requests": 132027,
+      "same_edge_issues": 132018,
+      "responses_without_replacement": 0
+    },
+    "other": {
+      "decision_requests": 0,
+      "lookups": 0,
+      "same_edge_requests": 0,
+      "same_edge_issues": 0,
+      "responses_without_replacement": 0
+    }
+  },
+  "bridge_issue_log_sha256": "81dd31ff5a91d622ef4c0b3aa19d22cec61b6970351b463c61bb48091bbbee02",
+  "luma8_level_hot_log_sha256": "dd490fadbbcdc55616fdd1ca3e8f9a61cf9d37bf58c7f537e3e5a47d95626454",
+  "build_mem_available_before_compile_kib": 16129784,
+  "build_disk_free_before_compile_bytes": 9550311424,
+  "build_resources": "maxrss_kib=259012 elapsed_seconds=13.54",
+  "reused_linked_model": false,
+  "slice_cycles": 4961613,
+  "matching_macroblocks": 4080,
+  "stock_i420_bytes": 1566720,
+  "stock_i420_sha256": "d77ac1b557aa78324fcda75e658fbc22a39545844aaae9af8584449bf21f5bce",
+  "model_log_sha256": "90cfe2573f22d40b7957c78c17efbea0b14a5aa50d545b81eac9ef37766d4294",
+  "decision_commands": 2455165,
+  "bypass_commands": 546583,
+  "terminate_commands": 7263,
+  "cabac_bits_consumed": 2252133,
+  "staged_renormalizations": 23,
+  "fused_renormalizations": 1267349,
+  "multi_bit_renormalizations": 304793,
+  "window_wait_cycles": 21,
+  "renorm_stage_cycles_including_wait_upper_bound": 44,
+  "original_serial_renormalization_cycles": 1705541,
+  "optimistic_cycles_with_one_command_per_clock": 3009034,
+  "optimistic_margin_at_one_command_per_clock": 897216,
+  "worker_no_offer_attribution_by_owner": {
+    "i16_dc": {
+      "no_offer_cycles": 14344,
+      "block_handshakes": {
+        "block_transfer": 3183,
+        "reconstruction_blocked_only": 0,
+        "test_schedule_blocked_only": 4795,
+        "both_blocked": 0
+      },
+      "cycles_without_block_valid_by_state": [
+        0,
+        3183,
+        3183,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subsets_within_the_state_counts": {
+        "coefficient_result": 0,
+        "level_start": 3183
+      }
+    },
+    "i16_ac": {
+      "no_offer_cycles": 344060,
+      "block_handshakes": {
+        "block_transfer": 50928,
+        "reconstruction_blocked_only": 16627,
+        "test_schedule_blocked_only": 80887,
+        "both_blocked": 46218
+      },
+      "cycles_without_block_valid_by_state": [
+        0,
+        47745,
+        50928,
+        50727,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subsets_within_the_state_counts": {
+        "coefficient_result": 0,
+        "level_start": 50727
+      }
+    },
+    "i16_chroma": {
+      "no_offer_cycles": 474416,
+      "block_handshakes": {
+        "block_transfer": 31830,
+        "reconstruction_blocked_only": 61871,
+        "test_schedule_blocked_only": 55588,
+        "both_blocked": 184160
+      },
+      "cycles_without_block_valid_by_state": [
+        0,
+        28647,
+        0,
+        0,
+        56160,
+        56160,
+        0,
+        0
+      ],
+      "subsets_within_the_state_counts": {
+        "coefficient_result": 56160,
+        "level_start": 56160
+      }
+    },
+    "i8_luma": {
+      "no_offer_cycles": 198230,
+      "block_handshakes": {
+        "block_transfer": 3588,
+        "reconstruction_blocked_only": 19,
+        "test_schedule_blocked_only": 5252,
+        "both_blocked": 49
+      },
+      "cycles_without_block_valid_by_state": [
+        0,
+        3588,
+        0,
+        0,
+        92867,
+        92867,
+        0,
+        0
+      ],
+      "subsets_within_the_state_counts": {
+        "coefficient_result": 92867,
+        "level_start": 92867
+      }
+    },
+    "i8_chroma": {
+      "no_offer_cycles": 153380,
+      "block_handshakes": {
+        "block_transfer": 8970,
+        "reconstruction_blocked_only": 14824,
+        "test_schedule_blocked_only": 14978,
+        "both_blocked": 43785
+      },
+      "cycles_without_block_valid_by_state": [
+        0,
+        8073,
+        0,
+        0,
+        31375,
+        31375,
+        0,
+        0
+      ],
+      "subsets_within_the_state_counts": {
+        "coefficient_result": 31375,
+        "level_start": 31375
+      }
+    },
+    "between_owners": {
+      "no_offer_cycles": 0,
+      "block_handshakes": {
+        "block_transfer": 0,
+        "reconstruction_blocked_only": 0,
+        "test_schedule_blocked_only": 0,
+        "both_blocked": 0
+      },
+      "cycles_without_block_valid_by_state": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subsets_within_the_state_counts": {
+        "coefficient_result": 0,
+        "level_start": 0
+      }
+    }
+  },
+  "worker_no_offer_attribution_log_sha256": "b34417f5e6ce6b13936864c6171acd7fefa2efb80f704c87ae43308b3e8a094b"
+}

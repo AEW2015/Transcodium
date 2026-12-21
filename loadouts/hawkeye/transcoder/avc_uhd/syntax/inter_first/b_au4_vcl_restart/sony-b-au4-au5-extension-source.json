@@ -1,0 +1,695 @@
+{
+  "schema": "sony-au4-au5-extension-source-v1",
+  "source_audit_sha256": "55c29687105962f41b7b542ebc092173e595995327099065f523b83fcc0346db",
+  "original_six_access_units_sha256": "a9c393b6e4a3fd2e5961aef2680677c3ffb6aca8757ca89148e82748733bf9af",
+  "packet_manifest_sha256": "2ee07492490756b5392a6675438feebba10985f27acd6eec36edf3e78784ba5d",
+  "stock_ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "pictures": [
+    {
+      "native_au": 4,
+      "stock_i420_sha256": "a58881fa02ea2613f1aa0db4a497864df3b1aa1a0aeace2d397f3a3ce7b21ff7",
+      "checkpoints": {
+        "vcl3_restart": {
+          "slice_number": 3,
+          "mb_address": 7920,
+          "slice_cabac_payload_sha256": "bce8e8dbc484c29fbc86d9fcac40bd146cdc9641f59d1973523aae20dcf7f371",
+          "skipped": false,
+          "spatial_direct": false,
+          "geometry": "16x16",
+          "coded_block_pattern": 18,
+          "transform_8x8": true,
+          "qp_y": 22,
+          "qp_delta": -3,
+          "motion": [
+            {
+              "list": 0,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65536,
+              "quarter_pel_xy": [
+                -10,
+                14
+              ],
+              "cell_mask": 65535
+            }
+          ],
+          "native_subparts": [],
+          "cabac": {
+            "skip": [
+              12,
+              448,
+              171,
+              0,
+              24,
+              22,
+              1
+            ],
+            "type": [
+              14,
+              464,
+              4,
+              0,
+              1,
+              1
+            ],
+            "mvd": [
+              32,
+              397,
+              382,
+              0,
+              -10,
+              14,
+              10,
+              14
+            ],
+            "cbp": [
+              41,
+              402,
+              395,
+              18
+            ],
+            "tx": [
+              42,
+              320,
+              307,
+              1
+            ],
+            "qp": [
+              51,
+              492,
+              383,
+              22,
+              -3
+            ],
+            "residual": [
+              64,
+              277,
+              168,
+              22
+            ],
+            "terminate": [
+              64,
+              275,
+              168,
+              0
+            ]
+          },
+          "stock_reconstructed_plane_sha256": {
+            "Y": "e654fe4d484a0fe3002b87c4dd5a6fbb29c299720a7cf7124b2fe664d522db01",
+            "Cb": "8f07dfb7695a6523f61a5fe0ad2c830ddac5844d038262f0381427d38a35dd22",
+            "Cr": "c1f567fc3eb1c249f320ac688f58ffadd4225f96e809eea7a85397d10a27899c"
+          }
+        },
+        "first_coded_inter_luma_4x4": {
+          "slice_number": 3,
+          "mb_address": 10922,
+          "slice_cabac_payload_sha256": "bce8e8dbc484c29fbc86d9fcac40bd146cdc9641f59d1973523aae20dcf7f371",
+          "skipped": false,
+          "spatial_direct": false,
+          "geometry": "16x16",
+          "coded_block_pattern": 31,
+          "transform_8x8": false,
+          "qp_y": 23,
+          "qp_delta": 2,
+          "motion": [
+            {
+              "list": 0,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65536,
+              "quarter_pel_xy": [
+                -11,
+                16
+              ],
+              "cell_mask": 65535
+            }
+          ],
+          "native_subparts": [],
+          "cabac": {
+            "skip": [
+              64898,
+              464,
+              332,
+              0,
+              25,
+              17,
+              0
+            ],
+            "type": [
+              64899,
+              302,
+              191,
+              0,
+              1,
+              1
+            ],
+            "mvd": [
+              64909,
+              320,
+              310,
+              0,
+              -11,
+              16,
+              3,
+              2
+            ],
+            "cbp": [
+              64917,
+              439,
+              437,
+              31
+            ],
+            "tx": [
+              64922,
+              256,
+              193,
+              0
+            ],
+            "qp": [
+              64927,
+              370,
+              130,
+              23,
+              2
+            ],
+            "residual": [
+              65013,
+              407,
+              212,
+              23
+            ],
+            "terminate": [
+              65013,
+              405,
+              212,
+              0
+            ]
+          },
+          "stock_reconstructed_plane_sha256": {
+            "Y": "cc8f04528654094887636e5c2f873254ec854c0989ed9cfd845af7d1ad279d4b",
+            "Cb": "6b73dfa3f353640abcf285148c8224960da33de19fc9696dccd39cbfaa8b19dd",
+            "Cr": "ce12d1dc911b3cebc2c759c1d05a908dc4ee7aaf7773bba024d8651ef206e44f"
+          }
+        },
+        "first_coded_grid": {
+          "slice_number": 4,
+          "mb_address": 13806,
+          "slice_cabac_payload_sha256": "4a19bcb268872f3b3871b766126401e6c7978ccc317bdc7c41115021f3a7924c",
+          "skipped": false,
+          "spatial_direct": false,
+          "geometry": "8x8",
+          "coded_block_pattern": 15,
+          "transform_8x8": false,
+          "qp_y": 21,
+          "qp_delta": 0,
+          "motion": [
+            {
+              "list": 0,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65536,
+              "quarter_pel_xy": [
+                -12,
+                16
+              ],
+              "cell_mask": 240
+            },
+            {
+              "list": 0,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65536,
+              "quarter_pel_xy": [
+                -12,
+                18
+              ],
+              "cell_mask": 61440
+            },
+            {
+              "list": 0,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65536,
+              "quarter_pel_xy": [
+                -12,
+                22
+              ],
+              "cell_mask": 3840
+            },
+            {
+              "list": 0,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65536,
+              "quarter_pel_xy": [
+                -6,
+                22
+              ],
+              "cell_mask": 15
+            }
+          ],
+          "native_subparts": [
+            [
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              1,
+              0
+            ]
+          ],
+          "cabac": {
+            "skip": [
+              42686,
+              352,
+              193,
+              0,
+              26,
+              38,
+              0
+            ],
+            "type": [
+              42702,
+              320,
+              157,
+              0,
+              0,
+              4
+            ],
+            "mvd": [
+              42743,
+              304,
+              257,
+              0,
+              -6,
+              22,
+              6,
+              8
+            ],
+            "cbp": [
+              42748,
+              442,
+              435,
+              15
+            ],
+            "tx": [
+              42752,
+              432,
+              331,
+              0
+            ],
+            "qp": [
+              42753,
+              274,
+              72,
+              21,
+              0
+            ],
+            "residual": [
+              42857,
+              486,
+              261,
+              21
+            ],
+            "terminate": [
+              42857,
+              484,
+              261,
+              0
+            ]
+          },
+          "stock_reconstructed_plane_sha256": {
+            "Y": "4e0072f7572d569331990f37ff41d563e0c2e7fe2b7e29cf109cbed00a8b199f",
+            "Cb": "11e640eaed8c85fed8bbf2d38d3c39b153910de8ba08492a0a6b21313f308693",
+            "Cr": "9c467a0f2a989fa1928981153861f8500dbc8d35dc2ba8590b8fd80bbe93ade4"
+          }
+        },
+        "first_intra_8x8": {
+          "slice_number": 5,
+          "mb_address": 16327,
+          "slice_cabac_payload_sha256": "4d9fefc73e803faf9892648131b925ad9bbc268655a4b34648fe1c79607d1cc0",
+          "skipped": false,
+          "spatial_direct": false,
+          "geometry": "intra8",
+          "coded_block_pattern": 31,
+          "transform_8x8": true,
+          "qp_y": 23,
+          "qp_delta": 1,
+          "motion": [],
+          "native_subparts": [],
+          "cabac": {
+            "skip": [
+              7842,
+              392,
+              361,
+              0,
+              26,
+              25,
+              0
+            ],
+            "type": [
+              7852,
+              510,
+              346,
+              0,
+              0,
+              0
+            ],
+            "mvd": [
+              7865,
+              394,
+              334,
+              0,
+              -118,
+              -47,
+              70,
+              53
+            ],
+            "cbp": [
+              7869,
+              257,
+              231,
+              31
+            ],
+            "tx": [
+              7869,
+              257,
+              231,
+              1
+            ],
+            "qp": [
+              7872,
+              360,
+              157,
+              23,
+              1
+            ],
+            "residual": [
+              8053,
+              284,
+              24,
+              23
+            ],
+            "terminate": [
+              8053,
+              282,
+              24,
+              0
+            ]
+          },
+          "stock_reconstructed_plane_sha256": {
+            "Y": "971d84e634a8ee9aa401950aeffe44d1a27ba226923d6b43ac7648f5694cbfe6",
+            "Cb": "d8b82d9373cc5465da9a96dc938672a9d54d8e9180b365c211d9e47045b6d1ac",
+            "Cr": "b4b276764554bc3b85a6a04e9973dd8162e1f58525be61a89def76390fea8c01"
+          }
+        },
+        "first_l1": {
+          "slice_number": 7,
+          "mb_address": 27572,
+          "slice_cabac_payload_sha256": "374aaf0de823e50f6de23d35829eec625c316f8d609a4bee6931aa88b0828197",
+          "skipped": false,
+          "spatial_direct": false,
+          "geometry": "16x16",
+          "coded_block_pattern": 26,
+          "transform_8x8": true,
+          "qp_y": 23,
+          "qp_delta": 0,
+          "motion": [
+            {
+              "list": 1,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65539,
+              "quarter_pel_xy": [
+                16,
+                -1
+              ],
+              "cell_mask": 65535
+            }
+          ],
+          "native_subparts": [],
+          "cabac": {
+            "skip": [
+              69585,
+              392,
+              296,
+              0,
+              26,
+              15,
+              0
+            ],
+            "type": [
+              69591,
+              384,
+              145,
+              0,
+              1,
+              1
+            ],
+            "mvd": [
+              69607,
+              418,
+              291,
+              0,
+              -4,
+              1,
+              0,
+              0
+            ],
+            "cbp": [
+              69613,
+              268,
+              235,
+              26
+            ],
+            "tx": [
+              69613,
+              262,
+              235,
+              1
+            ],
+            "qp": [
+              69615,
+              492,
+              386,
+              23,
+              0
+            ],
+            "residual": [
+              69656,
+              281,
+              161,
+              23
+            ],
+            "terminate": [
+              69656,
+              279,
+              161,
+              0
+            ]
+          },
+          "stock_reconstructed_plane_sha256": {
+            "Y": "845ebda5dbffb6eb56ecfe6b9bcff67c15e3a3dbd2756151404dce66834c5fd9",
+            "Cb": "ae07b890233ef0dd7530432c61a7d66df543bb97e817b5c234e86808790f88d1",
+            "Cr": "17ba553a0ae3bfd0e5876eae2b5e4dc262dd04d3fd1a4b054a9effb701e3eb21"
+          }
+        }
+      }
+    },
+    {
+      "native_au": 5,
+      "stock_i420_sha256": "cbc53ec4b3606add7977db23461648cbbacfcbb13b5d7f3719f9dc4a2033d387",
+      "checkpoints": {
+        "vcl1_restart_l1": {
+          "slice_number": 1,
+          "mb_address": 0,
+          "slice_cabac_payload_sha256": "c73b8d907ab75e2dfd71df80e05dbbf959f0a763b192a5a45722d532d9780969",
+          "skipped": false,
+          "spatial_direct": false,
+          "geometry": "8x16",
+          "coded_block_pattern": 0,
+          "transform_8x8": false,
+          "qp_y": 25,
+          "qp_delta": 0,
+          "motion": [
+            {
+              "list": 1,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65539,
+              "quarter_pel_xy": [
+                3,
+                -4
+              ],
+              "cell_mask": 3855
+            },
+            {
+              "list": 1,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65539,
+              "quarter_pel_xy": [
+                8,
+                -3
+              ],
+              "cell_mask": 61680
+            }
+          ],
+          "native_subparts": [],
+          "cabac": {
+            "skip": [
+              12,
+              448,
+              401,
+              0,
+              24,
+              22,
+              1
+            ],
+            "type": [
+              18,
+              284,
+              60,
+              0,
+              0,
+              2
+            ],
+            "mvd": [
+              40,
+              430,
+              353,
+              -1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cbp": [
+              44,
+              388,
+              7,
+              0
+            ],
+            "tx": [
+              44,
+              388,
+              7,
+              0
+            ],
+            "residual": [
+              44,
+              388,
+              7,
+              25
+            ],
+            "terminate": [
+              44,
+              386,
+              7,
+              0
+            ]
+          },
+          "stock_reconstructed_plane_sha256": {
+            "Y": "5931fe16308c1ff553f57e1b5c4bdb18004e355a3515e523472e602bae203055",
+            "Cb": "761421230b7d9df6f62ba984f246d5880b13a45ac28bbc93e38abc39f0c15add",
+            "Cr": "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+          }
+        },
+        "vcl2_restart_l1": {
+          "slice_number": 2,
+          "mb_address": 3840,
+          "slice_cabac_payload_sha256": "cf520368af5e540985884dd6be5f2e05f74ebd502daca1dee81dc916d8166c48",
+          "skipped": false,
+          "spatial_direct": false,
+          "geometry": "16x16",
+          "coded_block_pattern": 0,
+          "transform_8x8": false,
+          "qp_y": 25,
+          "qp_delta": 0,
+          "motion": [
+            {
+              "list": 1,
+              "entry": 0,
+              "ffmpeg_ref_poc": 65539,
+              "quarter_pel_xy": [
+                8,
+                -4
+              ],
+              "cell_mask": 65535
+            }
+          ],
+          "native_subparts": [],
+          "cabac": {
+            "skip": [
+              12,
+              448,
+              12,
+              0,
+              24,
+              22,
+              1
+            ],
+            "type": [
+              13,
+              340,
+              25,
+              0,
+              1,
+              1
+            ],
+            "mvd": [
+              28,
+              328,
+              273,
+              -1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cbp": [
+              32,
+              283,
+              172,
+              0
+            ],
+            "tx": [
+              32,
+              283,
+              172,
+              0
+            ],
+            "residual": [
+              32,
+              283,
+              172,
+              25
+            ],
+            "terminate": [
+              32,
+              281,
+              172,
+              0
+            ]
+          },
+          "stock_reconstructed_plane_sha256": {
+            "Y": "a205c0e9efdea49c571ea331472fd7d7fb125765bb9feb83a1d43ffc505b8c1c",
+            "Cb": "e6832b805f52103d2d4f23df1be974aa91e39a21358cb32fbb89b7d7e0540c00",
+            "Cr": "60fc0fc94926367b10791f766283b67d504a1f4c060f079fd26b34e1183612de"
+          }
+        }
+      }
+    }
+  ]
+}

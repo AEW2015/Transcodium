@@ -1,0 +1,55 @@
+{
+  "base_id": "c011e7faf34130211bf47fc29af51607467aff7233debde99d7ad6744ce87b5a",
+  "hardware_run": false,
+  "scope": "Exact c011 native camera hosts and farm-kernel compilation after the 60-picture board model",
+  "model_sha256": "6444f5b93f5deb8ac1c14efc5b6bd32e274b3a42bea0874c433e5e12f008389b",
+  "campaigns": {
+    "3": {
+      "firmware": "hawkeye/prores-lt-av1-q118-wide-6.hwp",
+      "firmware_sha256": "0014f3602cf2be6a19362683ec52f4429b6b8c0cb050d4f2763ce9b6d96e80b4",
+      "release_count": 96,
+      "farm_build": {
+        "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+        "base_id": "c011e7faf34130211bf47fc29af51607467aff7233debde99d7ad6744ce87b5a",
+        "host_source_sha256": "ee35ad17a0f03926ec0d961bb3834ce5b41367e9d2916afc61cd507c01f8a181",
+        "compiled_sources": {
+          "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+          "hawkeye_native_diag.c": "8e7cb89282febac6f1019c2a6d97636086a46951abdbe14ceeac63cb53e448d6",
+          "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+          "hawkeye_paced_two_slot.h": "7a0a56c616eb39aa68974f7704935282cf10f64e7a552fbfb05403a0e94d2949",
+          "hawkeye_paced_two_slot_linux.h": "8d69df2d64ec2a834bb90c31dda6161212cb9c45705f65d345fa966010ca2e68",
+          "hawkeye_payload_abi.h": "0940086bafafd2bd404172cc6274f2b13d4ea4f3c276e97e02841d4b80d39869"
+        },
+        "module_sha256": "45ae286f735e6284faa5b5678551ca2e662530b5791e94cdd2935477eef9efc3",
+        "module_build_id": "00138f4185426fe7433cb1809ab3d06f792c7c0f"
+      }
+    },
+    "600": {
+      "firmware": "hawkeye/prores-lt-av1-q118-wide-60.hwp",
+      "firmware_sha256": "fd3328097c3108643eda81c2810f30321809449fb48d877ecdf1732fdb0941a6",
+      "release_count": 19200,
+      "farm_build": {
+        "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+        "base_id": "c011e7faf34130211bf47fc29af51607467aff7233debde99d7ad6744ce87b5a",
+        "host_source_sha256": "c61b67a0b58d3575146102d49ae59a0ab8a565fa6d3c7f1a34b3dcfed19c1626",
+        "compiled_sources": {
+          "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+          "hawkeye_native_diag.c": "30fe4293e53258d9d47021c1b40e01c9f744e503ecae54d2c05f155df7f4a391",
+          "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+          "hawkeye_paced_two_slot.h": "74b14669e29c907d724ac89ec6e3e0482bd2ba94a93c0f90c072304378eb63f8",
+          "hawkeye_paced_two_slot_linux.h": "d1768c6e0fb16d2cfcab2da644461c611018db707f93e0b737bc33c902830b3f",
+          "hawkeye_payload_abi.h": "0940086bafafd2bd404172cc6274f2b13d4ea4f3c276e97e02841d4b80d39869"
+        },
+        "module_sha256": "126aadcc18792fdc60af08b6a0ceaade9f567933fdcaa2f23b4b9f1592f219a7",
+        "module_build_id": "fada3db55279c72b2f387d7e76112971a952bf48"
+      }
+    }
+  },
+  "sustained_scheduler_mock": {
+    "exact_releases": 19200,
+    "unsafe_ack_or_release_fault_cases_blocked": 9,
+    "upload_during_codec": 9599,
+    "upload_during_opposite_capture": 9599,
+    "fence_during_opposite_capture": 1
+  }
+}

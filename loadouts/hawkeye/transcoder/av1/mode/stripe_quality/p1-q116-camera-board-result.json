@@ -1,0 +1,237 @@
+{
+  "scope": "Six original Blackmagic ProRes LT packets through the P1 q116 128 KiB native board model",
+  "route": "p1",
+  "frames": 6,
+  "distinct_source_pictures": 6,
+  "physical_hardware": false,
+  "source_clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "submitted_packet_sha256": [
+    "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+    "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+    "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+    "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+    "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+    "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+  ],
+  "capture_sha256": "d0e9e276d84382a2fa7760cb017db14cd48dc8d3c9aabb8ff8873adff5b34d94",
+  "model_testbench_sha256": "b137aa1dced70fb645484e764dd98b673166a00601d11675d0c0b72b063f075a",
+  "candidate_preparation_sha256": "0e80bef0dfdb89a29b5ca77ba3d39d38474bb5b1db86a4d2d363718a688e6f81",
+  "expected_hd_nv12_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+  "base_id": "5be6f5d467b32194724d604789c928a55daec6e1d53dfdf1e9d3f3b7226ebd94",
+  "stock_decoder_i420_sha256": {
+    "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+    "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+  },
+  "packet_capacity_bytes": 131072,
+  "c2h_read_only_caps": "0x00800003",
+  "h2c_request_bytes": 256,
+  "codec_profile": {
+    "qindex": 116,
+    "luma_frequency_window": 23,
+    "chroma_frequency_window": 10,
+    "range_writer_sha256": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595"
+  },
+  "captured_packet_bytes": 381343,
+  "fps_first_to_last": 31.89781756152974,
+  "real_time_30fps_model_pass": true,
+  "misses_50ms": 0,
+  "worst_release_to_host_ns": 33291840,
+  "release_and_completion_times_ns": [
+    [
+      1000652,
+      33791956
+    ],
+    [
+      32250652,
+      65348564
+    ],
+    [
+      63500652,
+      96708348
+    ],
+    [
+      94750652,
+      127956828
+    ],
+    [
+      126000652,
+      159279180
+    ],
+    [
+      157250652,
+      190542492
+    ]
+  ],
+  "native_first_read_and_tagged_fence_ns": [
+    [
+      0,
+      7054787,
+      32973476
+    ],
+    [
+      1,
+      38602312,
+      64534172
+    ],
+    [
+      0,
+      69880537,
+      95880756
+    ],
+    [
+      1,
+      101097667,
+      127134028
+    ],
+    [
+      0,
+      132350972,
+      158447652
+    ],
+    [
+      1,
+      163604227,
+      189710764
+    ]
+  ],
+  "scaler_surface_fences": [
+    {
+      "sequence_id": 0,
+      "complete_surface_ns": 24030180,
+      "stripe_fence_ns": [
+        7054732,
+        8041620,
+        9028484,
+        10015364,
+        11002244,
+        11989132,
+        12976012,
+        13962884,
+        14951540,
+        15951596,
+        16938484,
+        17925372,
+        18934532,
+        20098308,
+        21350084,
+        22684916,
+        24030164
+      ]
+    },
+    {
+      "sequence_id": 1,
+      "complete_surface_ns": 55139932,
+      "stripe_fence_ns": [
+        38602260,
+        39589140,
+        40576020,
+        41562908,
+        42549788,
+        43536660,
+        44523540,
+        45510420,
+        46497308,
+        47484188,
+        48471076,
+        49457956,
+        50444820,
+        51431708,
+        52511084,
+        53815916,
+        55139916
+      ]
+    },
+    {
+      "sequence_id": 2,
+      "complete_surface_ns": 86849204,
+      "stripe_fence_ns": [
+        69880484,
+        70867380,
+        71854252,
+        72841132,
+        73828012,
+        74814884,
+        75801764,
+        76788644,
+        77776652,
+        78779836,
+        79766716,
+        80753604,
+        81758060,
+        82924884,
+        84140116,
+        85480372,
+        86849188
+      ]
+    },
+    {
+      "sequence_id": 3,
+      "complete_surface_ns": 118058076,
+      "stripe_fence_ns": [
+        101097612,
+        102084484,
+        103071372,
+        104058260,
+        105045140,
+        106032020,
+        107018884,
+        108005780,
+        108996644,
+        109998148,
+        110985036,
+        111971916,
+        112974236,
+        114125596,
+        115366388,
+        116703860,
+        118058060
+      ]
+    },
+    {
+      "sequence_id": 4,
+      "complete_surface_ns": 149328276,
+      "stripe_fence_ns": [
+        132350916,
+        133337788,
+        134324660,
+        135311540,
+        136298420,
+        137285308,
+        138272188,
+        139259060,
+        140249684,
+        141248716,
+        142235588,
+        143222476,
+        144229444,
+        145394588,
+        146547460,
+        147927716,
+        149328260
+      ]
+    },
+    {
+      "sequence_id": 5,
+      "complete_surface_ns": 180612236,
+      "stripe_fence_ns": [
+        163604172,
+        164591060,
+        165577940,
+        166564812,
+        167551684,
+        168538572,
+        169525460,
+        170512340,
+        171500548,
+        172504020,
+        173490908,
+        174477796,
+        175479236,
+        176649564,
+        177836836,
+        179209084,
+        180612220
+      ]
+    }
+  ]
+}

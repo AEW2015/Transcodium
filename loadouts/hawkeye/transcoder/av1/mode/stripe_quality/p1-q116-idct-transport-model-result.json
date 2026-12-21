@@ -1,0 +1,316 @@
+{
+  "scope": "Combined q116 interleaved inverse DCT, Bank A and fit-only HIP timing candidate",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "base_id": "73e27871c0b65f2404840700ad81ce7d5975ca933048f4f672998e256a1877c8",
+  "candidate_preparation_sha256": {
+    "fit-project": "a42135227fbb39a22ae4844aab2a84faed79fa8279597d87c2223be563df3487",
+    "model-project": "91b1881500cb8ebc3892afb7377b52bba3105635f14b0be480e021fc9f8a7bc3"
+  },
+  "source_identity": {
+    "scope": "P1 q116 interleaved inverse DCT and Bank A and HIP timing cuts",
+    "parent": "621c67ccfed57c78f8ec9c936545ea3fccb948be17cf22ba3fddd64aa17b93dd",
+    "codec_profile": {
+      "qindex": 116,
+      "luma_frequency_window": 23,
+      "chroma_frequency_window": 10,
+      "range_writer_sha256": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595"
+    },
+    "oracle_receipt_sha256": "3d3bc37a5f6f0bea4a06251f8afe8b6c2393257d985ec5cbbaf677b130491ec5",
+    "c2h_caps": 8388611,
+    "packet_capacity_bytes": 131072,
+    "tile_capacity_bytes": 65534,
+    "rtl_changes_sha256": {
+      "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv": "cf889a827807b488fe8dd863dc07ceb2dbc181a069c015a65d3598cb27940c8a",
+      "codec-rtl/p1-stripe/av1_camera_overlap_plane.sv": "3617fdef35c1b94c5a04abb3de013fb609b59edab1631911f84aad6df2cd332e",
+      "codec-rtl/p1-stripe/av1_camera_shared_chroma.sv": "3350e2bbaa9414ff269898da9ec3bd8e336df4b6d8f71596808053e9ccc01833",
+      "codec-rtl/p1-stripe/av1_dc_camera_tile_writer.sv": "4fa6d8c11eb463db4d702973eac0def584314a0eedaf4c2ed0367ed8f119ef2c",
+      "codec-rtl/p1-stripe/av1_coeff_cdf.sv": "6ff8417f3c991b09d993e83b74a0dc914c94c4263f2b793211a63a721e3fd625",
+      "prepared/native_dma/hawkeye_dma_h2c.sv": "9156bfc9c90692f49a434fc271f393608cd9dfe75de0311827c5035e40d36bc9",
+      "prepared/emif/hawkeye_codec_emif.sv": "97c47749b9440ce964ca45df105304c1696ff67f692956c06dd24fe4bf3a9d24",
+      "codec-rtl/surface_axi_clock_bridge.sv": "64379d35938b48c1ec73b9e838549fe1bc4ed41d63fc39356629600de3b3d49f",
+      "prepared/emif/hawkeye_emif_batch.sv": "713831d47fe62860fd2ae03229eb7500397f633422669478ca0a95a455b3a1b2",
+      "prepared/emif/hawkeye_pr_read_buffer.sv": "05bb03fd6829bf5dfc72d846a4594230ad1dcdf786e93c7e7443c989b6877596",
+      "codec-rtl/p1-stripe/av1_dct_line.sv": "ea6972f6aee0c36bf3c9af8bb95ff4e6e311b0efd3691cf10543b5ddc48a5108",
+      "codec-rtl/p1-stripe/av1_dct_square_core.sv": "ba6ad26d53cdfa214a7becc9f387f72446bd358fb8b7b5933705b1bada1b70c7"
+    },
+    "linux_source_sha256": {
+      "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+      "hawkeye_native_diag.c": "234e999ed40d140b0241f5c201d890ff401af31d0365b21300cfbbe3f050dab2",
+      "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+      "hawkeye_paced_two_slot.h": "7a0a56c616eb39aa68974f7704935282cf10f64e7a552fbfb05403a0e94d2949",
+      "hawkeye_paced_two_slot_linux.h": "8d69df2d64ec2a834bb90c31dda6161212cb9c45705f65d345fa966010ca2e68",
+      "hawkeye_payload_abi.h": "0940086bafafd2bd404172cc6274f2b13d4ea4f3c276e97e02841d4b80d39869"
+    },
+    "firmware": {
+      "name": "prores-lt-av1-q116-wide-6.hwp",
+      "bytes": 10713943,
+      "sha256": "470470b42fbff39c09b8f3d9700d590e5ffa8bca7b0c6e566dd20b5a110336d1"
+    },
+    "coefficient_pipeline": "coefficient-token-register-and-small-seed-rom",
+    "auxiliary_files_sha256": {
+      "p1_av1_coeff_cdf_small_seeds.hex": "03aa6783c51c558a428fbf00786b705b086a2890a28bf84115ceee792070e5f0"
+    },
+    "coefficient_oracle_parent": "5be6f5d467b32194724d604789c928a55daec6e1d53dfdf1e9d3f3b7226ebd94",
+    "inverse_transform": "interleaved-four-vector-inverse-dct",
+    "transport_test_receipts_sha256": {
+      "response": "4f33fbcd4c7fbebe6fc1b63412a5ffe4113ef6f3e10d932ee961bd5f2b657041",
+      "readback": "8370ece796ce200963454e7861ddc69cda860d4e13df8f237307999203f8e552",
+      "command_capture": "bd2661d15af4076255be3daf75287bc502fe317d1835da3343d912609845ac75"
+    },
+    "hip_fit_evidence": {
+      "failing_tsv_sha256": "1d112a3b1e3c80ec45376f2576d6bb9444298e46d53ecda1750f617f6c1904d0",
+      "named_audit_sha256": "25732c5d45b3c52b393252afb273b769c3736480ce61b87b399bb4d3fc21319a",
+      "worst_measured_setup_ns": -0.278,
+      "capture_targets": [
+        "payload_dma|rx_sample_tlp[158]",
+        "payload_dma|rx_sample_tlp[41]",
+        "payload_dma|rx_sample_tlp[45]",
+        "payload_dma|rx_sample_tlp[57]",
+        "pcie|application|rx_sample[105]",
+        "pcie|application|rx_sample[106]",
+        "pcie|application|rx_sample[132]",
+        "pcie|application|rx_sample[133]",
+        "pcie|application|rx_sample[134]",
+        "pcie|application|rx_sample[135]",
+        "pcie|application|rx_sample[136]",
+        "pcie|application|rx_sample[137]",
+        "pcie|application|rx_sample[138]",
+        "pcie|application|rx_sample[139]",
+        "pcie|application|rx_sample[141]",
+        "pcie|application|rx_sample[142]",
+        "pcie|application|rx_sample[143]",
+        "pcie|application|rx_sample[144]",
+        "pcie|application|rx_sample[145]",
+        "pcie|application|rx_sample[146]",
+        "pcie|application|rx_sample[148]",
+        "pcie|application|rx_sample[153]",
+        "pcie|application|rx_sample[154]",
+        "pcie|application|rx_sample[155]",
+        "pcie|application|rx_sample[156]",
+        "pcie|application|rx_sample[157]",
+        "pcie|application|rx_sample[28]"
+      ],
+      "new_assignments": 26,
+      "released_failing_fixed_sites": {
+        "pcie|application|rx_sample[105]": "FF_X11_Y19_N7"
+      },
+      "remaining_generated_hip_targets": [
+        "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|currentspeed_r[0]",
+        "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|currentspeed_r[1]",
+        "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|ltssmstate_r[0]"
+      ],
+      "fit_qsf_sha256": "6c965e4282970b4a2dacdd1a785073fe60a83301e1cfc0a1efccff6b9d0ae715"
+    },
+    "fit_qsf_sha256": "6c965e4282970b4a2dacdd1a785073fe60a83301e1cfc0a1efccff6b9d0ae715"
+  },
+  "original_camera_board_top": {
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "source_clip_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "capture_sha256": "d0e9e276d84382a2fa7760cb017db14cd48dc8d3c9aabb8ff8873adff5b34d94",
+    "stock_decoder_i420_sha256": {
+      "libdav1d": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc",
+      "libaom-av1": "56b182859bafcfdd622bcd88dc30a280acc7fc94cf29caea317093990d4c7ffc"
+    },
+    "expected_hd_nv12_sha256": "8a7d3a51817956c9f65a3a3e5f9a5815fa17c64d708f48d3894141dc12802125",
+    "fps_first_to_last": 31.897688953743554,
+    "worst_release_to_host_ns": 33244944,
+    "misses_50ms": 0,
+    "model_testbench_sha256": "b137aa1dced70fb645484e764dd98b673166a00601d11675d0c0b72b063f075a",
+    "scaler_surface_fences": [
+      {
+        "sequence_id": 0,
+        "complete_surface_ns": 24076164,
+        "stripe_fence_ns": [
+          7081500,
+          8068388,
+          9055276,
+          10042148,
+          11029020,
+          12015900,
+          13002788,
+          13989676,
+          14978340,
+          15977764,
+          16964644,
+          17951532,
+          18963844,
+          20127620,
+          21386372,
+          22721876,
+          24076148
+        ]
+      },
+      {
+        "sequence_id": 1,
+        "complete_surface_ns": 55172292,
+        "stripe_fence_ns": [
+          38623876,
+          39610764,
+          40597644,
+          41584524,
+          42571396,
+          43558276,
+          44545164,
+          45532044,
+          46518932,
+          47505796,
+          48492676,
+          49479564,
+          50466460,
+          51453324,
+          52539340,
+          53851396,
+          55172276
+        ]
+      },
+      {
+        "sequence_id": 2,
+        "complete_surface_ns": 86866540,
+        "stripe_fence_ns": [
+          69870548,
+          70857436,
+          71844308,
+          72831188,
+          73818076,
+          74804948,
+          75791820,
+          76778708,
+          77766948,
+          78770764,
+          79757644,
+          80744556,
+          81752164,
+          82921220,
+          84145484,
+          85493076,
+          86866524
+        ]
+      },
+      {
+        "sequence_id": 3,
+        "complete_surface_ns": 118098628,
+        "stripe_fence_ns": [
+          101124020,
+          102110900,
+          103097764,
+          104084644,
+          105071540,
+          106058420,
+          107045308,
+          108032164,
+          109023316,
+          110025532,
+          111012412,
+          111999308,
+          113003756,
+          114158508,
+          115403356,
+          116745092,
+          118098612
+        ]
+      },
+      {
+        "sequence_id": 4,
+        "complete_surface_ns": 149370316,
+        "stripe_fence_ns": [
+          132377732,
+          133364620,
+          134351484,
+          135338372,
+          136325244,
+          137312132,
+          138299012,
+          139285884,
+          140275908,
+          141275996,
+          142262876,
+          143249780,
+          144261236,
+          145428844,
+          146589972,
+          147982676,
+          149370300
+        ]
+      },
+      {
+        "sequence_id": 5,
+        "complete_surface_ns": 180668212,
+        "stripe_fence_ns": [
+          163626748,
+          164613620,
+          165600500,
+          166587388,
+          167574276,
+          168561148,
+          169548020,
+          170534900,
+          171523764,
+          172527396,
+          173514276,
+          174501180,
+          175504436,
+          176683556,
+          177877156,
+          179254716,
+          180668196
+        ]
+      }
+    ]
+  },
+  "hard_mixer_stripe_model": {
+    "frames": 4,
+    "capture_sha256": "c8c56f8a075b7362c1d34ceb56f1ea707df68537a8c0fc80230ab037a3b5a4ca",
+    "stock_i420_sha256": {
+      "libdav1d": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665",
+      "libaom-av1": "1380bc9f125da1810aff6111ba2fbe70838fb2f062cf47a154504451daf08665"
+    },
+    "maximum_release_cycles": 3884878,
+    "cycles_inside_32_hz": 21372,
+    "modeled_worst_fps": 32.176042593872964,
+    "packets": [
+      {
+        "picture": 0,
+        "bytes": 83708,
+        "control_cycles": 3887313,
+        "candidate_cycles": 3877845,
+        "delta_cycles": -9468
+      },
+      {
+        "picture": 1,
+        "bytes": 84075,
+        "control_cycles": 3893672,
+        "candidate_cycles": 3884205,
+        "delta_cycles": -9467
+      },
+      {
+        "picture": 2,
+        "bytes": 84165,
+        "control_cycles": 3894086,
+        "candidate_cycles": 3884625,
+        "delta_cycles": -9461
+      },
+      {
+        "picture": 3,
+        "bytes": 84153,
+        "control_cycles": 3894339,
+        "candidate_cycles": 3884878,
+        "delta_cycles": -9461
+      }
+    ]
+  },
+  "source_receipts_sha256": {
+    "paired_profile": "ac5add1777acdb61d7736600c264b8ae7bef55be6d61fc32160f90b5d441791f",
+    "six": "6efd5599539054545bc682ff53dc8cc1c9678a7b9258d600d28368350aa12c87",
+    "mixer_four": "d5f46ee82ecfa860b5461d421a13524c69d78b7ef2285e921751984350d69861"
+  }
+}

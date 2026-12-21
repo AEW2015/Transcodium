@@ -1,0 +1,76 @@
+{
+  "scope": "Q116 eight-tap staged production decoder and Bank 2B error drain",
+  "physical": false,
+  "candidate_base_id": "22758466d379dc19f57c1f71247de470fad306de4fdcbde8542794aec89c7315",
+  "candidate_profile_sha256": "331a2e10a09a6414c08866cc6e53770fcfd37f54d404e40964465a31f14a2422",
+  "packet_sha256": "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+  "fixed_point_reference_sha256": "bab138bd327ec66482e8984384ab7283e4147be224015d5596485d8a0f84d083",
+  "tested_rtl_sha256": {
+    "prores_uhd_parser.sv": "956eedffd7956b7036976c96d7b8f680ad5cd459da09022f26cf22753f32c9a1",
+    "prores_coefficients.sv": "a41c3540051caf99eb7e5c9a4f0545e867ced67944c44a7ad1b59008d85944a4",
+    "prores_idct8_1d.sv": "ab4e50241b9c34a462a5fda52e2343643bb8ddb8201e87ba4f4cfb0fc3c7f40f",
+    "prores_idct8x8.sv": "14947500dd6e5f67a04e24cdf4ec284937d942a67e2d70cb3c40ce9e1673ef82",
+    "prores_plane_decode.sv": "fbeb2eaa3fec6d1059668258eddb14035137497abaf56ccbc39f9fbe043f0c25",
+    "prores_frame_decode_worker.sv": "4421b9e18bffc80a41d895aa1fcf83a876effca70388df990d01b3b51a0c7c79",
+    "prores_frame_decode.sv": "0daaab595b58dbd5babccbef8cb951aa27239b2784c67cc6fa57eae7a0887736",
+    "prores_nv12.sv": "b7a8ccf2d962da9c359518273a6f99bc4ec49b43ed20dfa44f6a0135e0e8d99a",
+    "prores_half_nv12_columns.sv": "ca0b874d9482ba75c163525e14a91a2acaa1c0e968872f9278e5e18371a94ed2",
+    "prores_frame_half_nv12.sv": "6990ab6e605b8943e3d9764002c4a503eb7b08f08234f40b2e1b3ec3a4410ab3",
+    "prores_half_nv12_bank2b.sv": "6ac7959bbab3e23384a1b565a8120a1e6f1584dc9de34dfe11d13d3c77f5c4aa",
+    "p1-stripe/prores_nv12_stripe_fences.sv": "6d7db66ba17c25c7c40d336aebd312f23f3dbe8cd0c75603b21cc1f0b306db8d"
+  },
+  "testbench_sha256": {
+    "q116_eight_tap_cancel_replay.sv": "e1b5064ec7d249bbb20a8d1b9d852b028b98e52d6ea815ba89110492aa1e9fe9",
+    "q116_eight_tap_cancel_replay_tb.cpp": "9e5fea9521152568d1512da273b5025aed0be05e75b59891fc45b58f4799d60b"
+  },
+  "coverage": [
+    {
+      "mode": 1,
+      "clocks": 13,
+      "reads": 3,
+      "offered": 0,
+      "lines": 0,
+      "retired": 0,
+      "abort_column_stall": 0,
+      "abort_pending_b": 0,
+      "decoder_done": 11,
+      "status": 9
+    },
+    {
+      "mode": 0,
+      "clocks": 2097337,
+      "reads": 236885,
+      "offered": 1036800,
+      "lines": 97200,
+      "retired": 97200,
+      "abort_column_stall": 0,
+      "abort_pending_b": 0,
+      "decoder_done": 2097301,
+      "status": 0
+    },
+    {
+      "mode": 2,
+      "clocks": 1008490,
+      "reads": 90013,
+      "offered": 496489,
+      "lines": 46388,
+      "retired": 46388,
+      "abort_column_stall": 59,
+      "abort_pending_b": 126,
+      "decoder_done": 1008423,
+      "status": 31
+    },
+    {
+      "mode": 0,
+      "clocks": 2097344,
+      "reads": 236885,
+      "offered": 1036800,
+      "lines": 97200,
+      "retired": 97200,
+      "abort_column_stall": 0,
+      "abort_pending_b": 0,
+      "decoder_done": 2097310,
+      "status": 0
+    }
+  ]
+}

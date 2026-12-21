@@ -1,0 +1,193 @@
+{
+  "schema": "hawkeye-sony-au0-parallel-retimed-native-v1",
+  "physical": false,
+  "scope": "Eight concurrently admitted original AU0 RBSPs and shared simulated DDR AW/W/B",
+  "stalled": true,
+  "rtl_stage_sha256": "a2a2b4ba1c6ad2b8d55eb06025de641fc2cb6c602cc91b99682bbb1f2edf9a32",
+  "preflight_sha256": "325fc16639e1c4290c3b34b92eac79cde817ff0b2bffbf8219aeb303b4930de9",
+  "linked_model_sha256": "d41b491f31a41f8aa705d273b7094738ed2300514b364a565ec84991a8c33eb1",
+  "build_resources": "maxrss_kib=258988 elapsed_seconds=54.21",
+  "replay_log_sha256": "e596bc49c417a54967ac0894fb52fd2c09050702034ed1525ffb95f09f91c7fa",
+  "stock_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "observed": {
+    "slices": [
+      {
+        "lane": 0,
+        "vcl": 1,
+        "first_mb": 0,
+        "last_mb": 3839,
+        "macroblocks": 3840,
+        "positive_terminal_cabac_state": [
+          2114005,
+          254,
+          255,
+          1
+        ],
+        "rbsp_bytes_consumed": 264256,
+        "lane_admission_cycle": 1,
+        "last_pixel_cycle": 4059258,
+        "decoder_terminal_cycle": 4059259,
+        "service_cycles_through_last_pixel": 4059257,
+        "ingress_backpressure_cycles": 3839441,
+        "writer_pixel_backpressure_cycles": 52546
+      },
+      {
+        "lane": 1,
+        "vcl": 2,
+        "first_mb": 3840,
+        "last_mb": 7919,
+        "macroblocks": 4080,
+        "positive_terminal_cabac_state": [
+          2258018,
+          299,
+          299,
+          1
+        ],
+        "rbsp_bytes_consumed": 282261,
+        "lane_admission_cycle": 2,
+        "last_pixel_cycle": 4187476,
+        "decoder_terminal_cycle": 4187477,
+        "service_cycles_through_last_pixel": 4187474,
+        "ingress_backpressure_cycles": 3954494,
+        "writer_pixel_backpressure_cycles": 65882
+      },
+      {
+        "lane": 2,
+        "vcl": 3,
+        "first_mb": 7920,
+        "last_mb": 11999,
+        "macroblocks": 4080,
+        "positive_terminal_cabac_state": [
+          2256036,
+          262,
+          263,
+          1
+        ],
+        "rbsp_bytes_consumed": 282013,
+        "lane_admission_cycle": 3,
+        "last_pixel_cycle": 4380198,
+        "decoder_terminal_cycle": 4380199,
+        "service_cycles_through_last_pixel": 4380195,
+        "ingress_backpressure_cycles": 4143910,
+        "writer_pixel_backpressure_cycles": 69019
+      },
+      {
+        "lane": 3,
+        "vcl": 4,
+        "first_mb": 12000,
+        "last_mb": 16079,
+        "macroblocks": 4080,
+        "positive_terminal_cabac_state": [
+          2252133,
+          262,
+          263,
+          1
+        ],
+        "rbsp_bytes_consumed": 281525,
+        "lane_admission_cycle": 1,
+        "last_pixel_cycle": 4312269,
+        "decoder_terminal_cycle": 4312270,
+        "service_cycles_through_last_pixel": 4312268,
+        "ingress_backpressure_cycles": 4075831,
+        "writer_pixel_backpressure_cycles": 76023
+      },
+      {
+        "lane": 4,
+        "vcl": 5,
+        "first_mb": 16080,
+        "last_mb": 20159,
+        "macroblocks": 4080,
+        "positive_terminal_cabac_state": [
+          2237167,
+          398,
+          399,
+          1
+        ],
+        "rbsp_bytes_consumed": 279654,
+        "lane_admission_cycle": 2,
+        "last_pixel_cycle": 4407891,
+        "decoder_terminal_cycle": 4407892,
+        "service_cycles_through_last_pixel": 4407889,
+        "ingress_backpressure_cycles": 4175583,
+        "writer_pixel_backpressure_cycles": 66519
+      },
+      {
+        "lane": 5,
+        "vcl": 6,
+        "first_mb": 20160,
+        "last_mb": 24239,
+        "macroblocks": 4080,
+        "positive_terminal_cabac_state": [
+          2232557,
+          433,
+          433,
+          1
+        ],
+        "rbsp_bytes_consumed": 279079,
+        "lane_admission_cycle": 3,
+        "last_pixel_cycle": 4166121,
+        "decoder_terminal_cycle": 4166122,
+        "service_cycles_through_last_pixel": 4166118,
+        "ingress_backpressure_cycles": 3935110,
+        "writer_pixel_backpressure_cycles": 62169
+      },
+      {
+        "lane": 6,
+        "vcl": 7,
+        "first_mb": 24240,
+        "last_mb": 28319,
+        "macroblocks": 4080,
+        "positive_terminal_cabac_state": [
+          2235881,
+          254,
+          255,
+          1
+        ],
+        "rbsp_bytes_consumed": 279495,
+        "lane_admission_cycle": 1,
+        "last_pixel_cycle": 4301952,
+        "decoder_terminal_cycle": 4301953,
+        "service_cycles_through_last_pixel": 4301951,
+        "ingress_backpressure_cycles": 4067749,
+        "writer_pixel_backpressure_cycles": 75850
+      },
+      {
+        "lane": 7,
+        "vcl": 8,
+        "first_mb": 28320,
+        "last_mb": 32399,
+        "macroblocks": 4080,
+        "positive_terminal_cabac_state": [
+          2233962,
+          478,
+          479,
+          1
+        ],
+        "rbsp_bytes_consumed": 279255,
+        "lane_admission_cycle": 32,
+        "last_pixel_cycle": 4089732,
+        "decoder_terminal_cycle": 4089733,
+        "service_cycles_through_last_pixel": 4089700,
+        "ingress_backpressure_cycles": 3855409,
+        "writer_pixel_backpressure_cycles": 60222
+      }
+    ],
+    "compressed_rbsp_bytes_consumed": 2227538,
+    "macroblocks": 32400,
+    "published_i420_bytes": 12441600,
+    "matched_aw_w_b_pairs": 388800,
+    "peak_pending_b": 18,
+    "reordered_across_writers_b": 61851,
+    "last_ddr_b_cycle": 4422341,
+    "last_decoder_terminal_cycle": 4407892,
+    "publication_cycle": 4422344,
+    "max_concurrently_live_decoders": 8,
+    "partial_epoch_probe": [
+      2,
+      44,
+      45,
+      4
+    ],
+    "one_picture_service_rate_at_assumed_125_mhz": 28.2655532902913
+  }
+}

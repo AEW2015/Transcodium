@@ -1,0 +1,35 @@
+{
+  "scope": "Measured q116 codec parameter sources prepared for the c011 P1 codec and transport",
+  "physical_hardware": false,
+  "routed_timing": false,
+  "full_board_model": false,
+  "source_overlay_sha256": "6063793bf1e9729c49d349db2e97eed2f3a15e920a35e3fd2321b17999d7967d",
+  "source_overlay": {
+    "parent_base_id": "c011e7faf34130211bf47fc29af51607467aff7233debde99d7ad6744ce87b5a",
+    "codec_profile": {
+      "qindex": 116,
+      "luma_frequency_window": 23,
+      "chroma_frequency_window": 10,
+      "range_writer_sha256": "41354a6acdf1446298f26306e38bb6d2e9f18a64dfcb68006667d550d7cc0595"
+    },
+    "updated_rtl_sha256": {
+      "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv": "cf889a827807b488fe8dd863dc07ceb2dbc181a069c015a65d3598cb27940c8a",
+      "codec-rtl/p1-stripe/av1_camera_overlap_plane.sv": "3617fdef35c1b94c5a04abb3de013fb609b59edab1631911f84aad6df2cd332e",
+      "codec-rtl/p1-stripe/av1_camera_shared_chroma.sv": "3350e2bbaa9414ff269898da9ec3bd8e336df4b6d8f71596808053e9ccc01833",
+      "codec-rtl/p1-stripe/av1_dc_camera_tile_writer.sv": "bf116ca48c4873f2cd29d82771f7b578f31f9125957d8c9e5983aeb1417ff358"
+    },
+    "probe_receipt_sha256": "7f7268048e0c1ecb8f5ec87ed4ade923e691c8493f1f944dd39c97210604d77d"
+  },
+  "parent_preparation_sha256": {
+    "fit-project": "6eba7cf6b5749142a58c3057ea8796971d1aa58bf589a97f027cd363384614bb",
+    "model-project": "459f8bd058fb29d85c1bf534c4ae15f0429c4aa51644e98a77e87087772650ee"
+  },
+  "parent_rtl_sha256": {
+    "codec-rtl/p1-stripe/av1_camera_buffered_frame.sv": "2beff54e3a53d9f7f200184cffc68d2caccd2ce87064565c3d185d5430fc30f2",
+    "codec-rtl/p1-stripe/av1_camera_overlap_plane.sv": "5b55c6a32bb75fa34b16fbaf76221bcce6f48d50ac251cd7dd1aebb82d7da650",
+    "codec-rtl/p1-stripe/av1_camera_shared_chroma.sv": "b8918904828fb52ef5e2ca98179f85241b527aebb5663b46f287aa87fe3002a7",
+    "codec-rtl/p1-stripe/av1_dc_camera_tile_writer.sv": "ecbe4788cdabe520b451f558db1f536d19295cf7b08488547e049688b0aaf378"
+  },
+  "camera_oracle_binding": "requires the original camera capture from the selected q116 model",
+  "linux_firmware_binding": "requires firmware and a matched host profile built for that q116 camera capture"
+}

@@ -1,0 +1,60 @@
+{
+  "scope": "Farm-kernel compilation for the modeled P2 H2C and BAR-read timing follow-up",
+  "physical_hardware": false,
+  "routed_timing_pass": false,
+  "host_binding": {
+    "base_id": "00c5c82bf4c3dad9ddf413ed923be40356039694e0270ca7db6ee920ad4cf8b0",
+    "distinct_source_pictures": 24,
+    "durations_supported_by_driver_seconds": [
+      3,
+      600
+    ],
+    "firmware": "hevc-av1-native-duplex-24.hwp",
+    "firmware_sha256": "0f8a3c2bcc9f0f333e28d6855dd430fbaa40409c8141987e1fb0180c93d7f83d",
+    "fit_preparation_sha256": "b7dd2d9d99ad689c3c52b055ac2e5a182c50428cd1895d84ed049dc99575816a",
+    "fixture_manifest_sha256": "1414878a0c88f211363d11a1a0c234c511a9653189f6a264aaec3a7c31d15881",
+    "hardware_run": false,
+    "minimum_configured_read_request_bytes": 128,
+    "model_capture_sha256": "ca44531f839376ecd9d8151d2418985123646816e4512abe5e9a4ebfa6aca0d7",
+    "model_result_sha256": "eb31ba79bdac7dccf9e138014f964e5b48327f435607a8c7d1e2b68ff1e9b603",
+    "release_hz": 32,
+    "routed_timing_pass": false,
+    "scope": "Joined P2 source and exact fixture for farm-kernel compilation",
+    "snapshot_sha256": "b2c50baf7bd981792455a932f316a6b149c0e463c4d03738cfad23e97e4cce6b",
+    "sources": {
+      "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+      "hawkeye_native_diag.c": "1c18c665bc89262db86bf4b1ee94dcc3d3e57c6d2ef40cd1f82f7f89b8655104",
+      "hawkeye_paced_two_slot.c": "3a17618a53dcbe8a139ff5169afb4f8b9dd7083edda1bbcb521c591864a603f6",
+      "hawkeye_paced_two_slot.h": "4a3007c85a9332c76783e24edc56e389ae2201252e16c7a048c7c4cf9072843f",
+      "hawkeye_paced_two_slot_linux.h": "7a82bef26ddb723295a6be67ead69d8c2e1c2be100d9d0816567f9866c1e80ad",
+      "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134",
+      "hevc-av1-native-duplex-24.hwp": "0f8a3c2bcc9f0f333e28d6855dd430fbaa40409c8141987e1fb0180c93d7f83d"
+    }
+  },
+  "farm_build": {
+    "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+    "base_id": "00c5c82bf4c3dad9ddf413ed923be40356039694e0270ca7db6ee920ad4cf8b0",
+    "host_source_sha256": "bfc8fa58126fc7ba27958137b23b1c4117329df1e64c19363532faf50094ef14",
+    "compiled_sources": {
+      "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+      "hawkeye_native_diag.c": "1c18c665bc89262db86bf4b1ee94dcc3d3e57c6d2ef40cd1f82f7f89b8655104",
+      "hawkeye_paced_two_slot.c": "3a17618a53dcbe8a139ff5169afb4f8b9dd7083edda1bbcb521c591864a603f6",
+      "hawkeye_paced_two_slot.h": "4a3007c85a9332c76783e24edc56e389ae2201252e16c7a048c7c4cf9072843f",
+      "hawkeye_paced_two_slot_linux.h": "7a82bef26ddb723295a6be67ead69d8c2e1c2be100d9d0816567f9866c1e80ad",
+      "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+    },
+    "module_sha256": "9c8ca7048eaabf2ca011fce3d72b457e4ebcd74f6de7978f9f50160bc3782bc0",
+    "module_build_id": "643bf129e3fd27e5430e7e19f49bb54c168801a1"
+  },
+  "existing_scheduler_receipt_for_identical_host_source_and_firmware": "joined-host-build-result.json",
+  "scheduler_mock": {
+    "pictures": 19200,
+    "upload_during_codec": 9599,
+    "upload_during_opposite_capture": 9599,
+    "fence_during_opposite_capture": 1,
+    "fault_cases_blocked": 9,
+    "firmware_sha256": "0f8a3c2bcc9f0f333e28d6855dd430fbaa40409c8141987e1fb0180c93d7f83d",
+    "test_source_sha256": "e75f80399fec817d0b5c73f2eea718f96cfe8d8958c0343821f66c2b4610db89",
+    "execution_log_sha256": "23b6268f0774d962ab822616568faf00d5bfc4c849f22b2d829ab9aadcb44945"
+  }
+}

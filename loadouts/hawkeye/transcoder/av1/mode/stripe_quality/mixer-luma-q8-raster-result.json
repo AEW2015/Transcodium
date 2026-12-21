@@ -1,0 +1,108 @@
+{
+  "scope": "isolated packed two-pass RTL luma schedule against C-scaled complete frames",
+  "physical_hardware": false,
+  "source_sha256": {
+    "scale_luma_q8_lanes.sv": "38881f512939ea28b234c1ab625782cad7beceea79c673d3933c14368b10d4ac",
+    "scale_luma_q8_raster.sv": "cc7d48c00e7fed97e9716f3ca3fea02ea3d67a6ee36274e2392e5e91f458c93c",
+    "scale_luma_q8_raster_tb.sv": "8f336fdbf2a6c2a3251613697ee86a687d70bd2335160e5d6111bbf5aa217262",
+    "scale_luma_q8.c": "4d5b9b1b349e7e79462e53ac5c8e2a315be02234562b1fd5e21f0fd862acb636",
+    "test_scale_luma_q8_raster.py": "cbae87fbaa99da6ccfbff83ec084450f388e52b8f80d66f3d531bbc40b4b38b9"
+  },
+  "total_output_samples": 139488,
+  "total_model_frames": 18,
+  "geometry_runs": [
+    {
+      "input_geometry": [
+        32,
+        24
+      ],
+      "frames": 3,
+      "input_luma_sha256": "5861637a49741d0be7948d453cfe1dc14efbb3f174149fe425c49d599885916f",
+      "expected_luma_sha256": "4de98c3d1824f0a162872fd049dabc015e3d847bc4fcecf474c7fb710c22a4ab",
+      "coverage": [
+        {
+          "width": 32,
+          "height": 24,
+          "lanes": 4,
+          "frames": 3,
+          "outputs": 576,
+          "stalls_in": 158,
+          "stalls_out": 314,
+          "reset_full": 1
+        },
+        {
+          "width": 32,
+          "height": 24,
+          "lanes": 8,
+          "frames": 3,
+          "outputs": 576,
+          "stalls_in": 64,
+          "stalls_out": 124,
+          "reset_full": 1
+        }
+      ]
+    },
+    {
+      "input_geometry": [
+        16,
+        4
+      ],
+      "frames": 3,
+      "input_luma_sha256": "546ed3c9bcd052852ebf2cf7dfc8c781c7b91b0d5cd13f4071dffcc15c53afc3",
+      "expected_luma_sha256": "c930b8b31bab5ddb0d61fc30df387ab8cec0658488a748f863b20e2bd336c54d",
+      "coverage": [
+        {
+          "width": 16,
+          "height": 4,
+          "lanes": 4,
+          "frames": 3,
+          "outputs": 48,
+          "stalls_in": 10,
+          "stalls_out": 25,
+          "reset_full": 1
+        },
+        {
+          "width": 16,
+          "height": 4,
+          "lanes": 8,
+          "frames": 3,
+          "outputs": 48,
+          "stalls_in": 10,
+          "stalls_out": 12,
+          "reset_full": 1
+        }
+      ]
+    },
+    {
+      "input_geometry": [
+        3840,
+        24
+      ],
+      "frames": 3,
+      "input_luma_sha256": "4ec43b6efa5bdb836f9962f31ea37096dab9ef932bde3f50348d17730b43fdee",
+      "expected_luma_sha256": "3329790b1437dc473d9c5836a23dee6a922d62d33cc47487b3bb8d1b62d99c55",
+      "coverage": [
+        {
+          "width": 3840,
+          "height": 24,
+          "lanes": 4,
+          "frames": 3,
+          "outputs": 69120,
+          "stalls_in": 26960,
+          "stalls_out": 31471,
+          "reset_full": 1
+        },
+        {
+          "width": 3840,
+          "height": 24,
+          "lanes": 8,
+          "frames": 3,
+          "outputs": 69120,
+          "stalls_in": 13558,
+          "stalls_out": 15781,
+          "reset_full": 1
+        }
+      ]
+    }
+  ]
+}

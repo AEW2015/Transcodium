@@ -1,0 +1,147 @@
+{
+  "scope": "Exact six original Blackmagic packets through the combined P4 local grants and shared HIP RX RTL",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "paired_staging": {
+    "scope": "P4 paired local-grant and shared HIP receive source staging",
+    "base_id": "4dd19d0100b8fe6b3bcf72e70483c765ce8a2088098ad886d521b4868cd68cf2",
+    "parent_base_id": "419269854ff16131ccca266f8cd9e8dfedff9dbb966fabc3f65a747c78057676",
+    "physical_hardware": false,
+    "routed_timing_measured": false,
+    "preparation_sha256": {
+      "fit-project": "ecaaa5ba3573650bfdae9654f32fd958b316082169d756c82e494ee29016ed30",
+      "model-project": "684d2466da21dbe6f5607b7e199860c3711ed68fe19b1ced9c0c5a2c6c4047d3"
+    }
+  },
+  "control_model_receipt_sha256": "677ae73b4617ee45e1e532b82830564e4c4c4ab83bf0e9300564a47c85a0814a",
+  "candidate_model_receipt_sha256": "22bc9eb4b6927f0b7bb4f930e09fad6115c5981cddcc05155a0f111238103937",
+  "model_equal_to_parent_fields": [
+    "capture_sha256",
+    "stock_decoder_i420_sha256",
+    "original_packet_sha256",
+    "submitted_packet_sha256",
+    "release_and_completion_times_ns",
+    "fps_first_to_last",
+    "worst_release_to_host_ns",
+    "misses_50ms",
+    "modeled_transport_counts"
+  ],
+  "elaborated_registers": [
+    "payload_dma__DOT__bulk_download__DOT__reserve_pending",
+    "a_host_arbiter__DOT__offered_write",
+    "pcie__DOT__shared_rx_capture__DOT__data_q",
+    "pcie__DOT__shared_rx_capture__DOT__error_q"
+  ],
+  "model_elaboration_header_sha256": "d2209b719d4bbc1ba600a7b224cc6e2a8bef91d1e25b784aa20a6743a6c918af",
+  "model": {
+    "scope": "native board-top RTL simulation with modeled PCIe and DDR, only original UHD ProRes LT packets submitted",
+    "physical_hardware": false,
+    "route": "p4",
+    "base_id": "4dd19d0100b8fe6b3bcf72e70483c765ce8a2088098ad886d521b4868cd68cf2",
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "release_hz": 32,
+    "stock_decoder_i420_sha256": {
+      "ffmpeg": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "libde265": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053"
+    },
+    "model_testbench_sha256": "3f15dc227734e7bd7ce9156d74fdfda0261cdec3cdde5de0352c150546310ec7",
+    "capture_sha256": "d50df2959e8569144a336a6b9e8c99da740b3e9d7ce2fec9162694e8ebd62320",
+    "fps_first_to_last": 31.782346355874306,
+    "worst_release_to_host_ns": 38240100,
+    "misses_50ms": 0,
+    "release_and_completion_times_ns": [
+      [
+        1000608,
+        37874076
+      ],
+      [
+        32250608,
+        69327180
+      ],
+      [
+        63500608,
+        101220612
+      ],
+      [
+        94750608,
+        132796468
+      ],
+      [
+        126000608,
+        164240708
+      ],
+      [
+        157250608,
+        195194116
+      ]
+    ],
+    "original_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "result_read_burst_beats": 16,
+    "candidate_preparation_sha256": "684d2466da21dbe6f5607b7e199860c3711ed68fe19b1ced9c0c5a2c6c4047d3",
+    "elaborated_reader": {
+      "source": "codec-rtl/nv12_coding_unit_reader_window_avc4.sv",
+      "source_sha256": "16b44643743ad1600d90a75bc38eab5837bc315c1ff695f4d835ba8fb9ed92c2",
+      "instance": "codec_region|codec|stage|source|reader|reader",
+      "address_registers": [
+        "araddr",
+        "y_band_address",
+        "uv_band_address",
+        "uv_column_address"
+      ]
+    },
+    "modeled_transport_counts": {
+      "h2c_full": 40360,
+      "h2c_split": 40360,
+      "c2h_reads": 36918,
+      "c2h_full": 36912,
+      "c2h_beats": 590604
+    }
+  },
+  "repeat_six": {
+    "candidate_model_receipt_sha256": "409a1930f1fababdb682164859d683ac5f8ca66cd366ad4f5f9f305e4061bd52",
+    "control_model_receipt_sha256": "d0d51f7e82a69cb09a2fd69fb60c62296039eea986a17516949769a0454de3e2",
+    "frames": 12,
+    "distinct_source_pictures": 6,
+    "capture_sha256": "cf6282edcc19e71fbf769102d86a8ccc3f2ec24a21e7b6912898cc8afa0db16e",
+    "stock_decoder_i420_sha256": {
+      "libde265": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d",
+      "ffmpeg": "21c405a19131c0b97ec4d28db4c70a88f7e4b874b7cbe46ce11e22c889f6cf0d"
+    },
+    "fps_first_to_last": 31.893291309959533,
+    "worst_release_to_host_ns": 38486900,
+    "misses_50ms": 0
+  },
+  "farm_module_build": {
+    "kernel_release": "5.14.0-687.65.1.el9_8.x86_64",
+    "base_id": "4dd19d0100b8fe6b3bcf72e70483c765ce8a2088098ad886d521b4868cd68cf2",
+    "host_source_sha256": "401c5bf481aca9f22654490163f8378a6dd01d60ef8bc8d5306b9d0bb0b1f038",
+    "compiled_sources": {
+      "Makefile": "a513169a377cf940ca4c12962f764a4869daabfb146abb80bf37b80073010ade",
+      "hawkeye_native_diag.c": "d6e35c52503442a4b8ddf90e6d8c2df4c98c26246e4c7f08ed01c2bf589db0a0",
+      "hawkeye_paced_two_slot.c": "8f3d46d92229f951a8c818d834fc695683ff4ff7a5b0a8993ea6594b10c0d87d",
+      "hawkeye_paced_two_slot.h": "f1b34e263cf7028028de4270af87af9ed7ca2913c2b0949afa17a50f9c502d9f",
+      "hawkeye_paced_two_slot_linux.h": "b7d73dcccc6c0b89caa74b591f3a54e8a969ab961879bb95ff5f858cf29630a4",
+      "hawkeye_payload_abi.h": "126ebcf644d3ae7aa25f638c44a85fba2754ce35ab6fc5e82a680b0bdc5b3134"
+    },
+    "module_sha256": "ef47329d6a0e08e7946158e839a2dcabf108355a64b3fb9cc51936cfba2f33e2",
+    "module_build_id": "f440d46cb5030aed5d5d0a36b36921ccbb06b8fc",
+    "build_receipt_sha256": "0ec778b2728442215a9e3e2aece10ceb7f6c8be75cb793bd10da963aeca8ad99",
+    "physical_hardware": false
+  }
+}

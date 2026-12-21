@@ -1,0 +1,218 @@
+{
+  "scope": "Complete actual Sony first I slice from original RBSP through asserted MB3839 terminate",
+  "physical_hardware": false,
+  "single_native_cabac_init": true,
+  "stock_pixels_fed_to_rtl": false,
+  "source_native_au": 0,
+  "source_native_pts": 2002,
+  "original_two_row_receipt_sha256": "6415c7a246590ca7d98c52ad25ba11fe25ee922b162b3eb018d0707f2d415f26",
+  "stock_full_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "stock_source_entropy_probe_sha256": "3c44b82cfe35abd92747ff4d69326462079eb76e48aa8fed148415938fb02cb6",
+  "ffmpeg_probe_sources_sha256": {
+    "h264_cabac.c": "72530aa7746cbd14b4d328196348a44bdc25aa4a1f29cdd30818941608d2603a",
+    "h264_slice.c": "aa69aa68fc4a15eb35701308fa82e17718e8fe7e6471bbbed2e2f48b4df598ef"
+  },
+  "rtl_sources_sha256": {
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_i_row_cross_entropy.sv": "f3957d2379459cba709559ee2f49ce12587bf42fc2100f1322a84a6044f47d7b",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_i_mb_type.sv": "35d8576050508c9a4a43feaf2e12c25e95786b8d6aa25c9248b6f22024912ba6",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_cabac_i16_macroblock420.sv": "e6ca06f96851f4b8314aebc344438234c44768c7585a6514986bc010e2d4bd4d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_luma_dc.sv": "b06917349fcd30d9eaa39dd21ab1323697af494aff2d1461eed8f8b8b7a4b73c",
+    "avc_cabac_i16_luma_ac.sv": "0f7030a8508d0efa2b3039779f77765c40803a7d1d8bc4b24588cc84405c80e6",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_i16_luma_reconstruct.sv": "9d9f5844aea2a6d341953489a653221c0dc1de5768e979d15a2a19c3924bcbe6",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_intra8_two_edges.sv": "168bd244f66623e7df424daa4a533d43ba4be3d68ef0fa8610bf67a98c145f83",
+    "avc_uhd_i_live_i8_reconstruct.sv": "ba89113d9a4b6917532ea57bb6911fc6f7f408f6dac1c8ae457e3332904f43ed",
+    "sony_native_row_pixels_tb.sv": "88b506ebf1d7bd00eb2e81e0f1ab4e239bd0a430c3c40cb7c66061d03a4adc4f",
+    "sony_native_row_pixels_tb.cpp": "8b8a1a094c2411854497297bfd490f972d8807abe1c4c56cf6792522fbcf2ba2",
+    "avc_uhd_prediction_blocks.sv": "5523698326e86600d6362eb20b0f9133b79c4dd8973b3413d77dbbdba71cb0b9",
+    "avc_i_row_neighbors.sv": "02abd900cc99bb6c126e7f7d01010ee2ffa1ffd57714f7c60a67591c26560543",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_intra16_predict.sv": "9fd0639635c2e4926da3cde28167602fc8d0f2bc56517d74bc0eec3fe59986a5",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d"
+  },
+  "intra16": 3508,
+  "source_nonzero_coefficients": 462587,
+  "intra8": 332,
+  "rows": [
+    {
+      "mb": 239,
+      "cabac_bits": 54853,
+      "range": 409,
+      "offset": 140,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "a92c98092c7a9f0ab674d06f3d9804a49fd8209bb26fe63ce8ab9af367284995"
+    },
+    {
+      "mb": 479,
+      "cabac_bits": 151820,
+      "range": 404,
+      "offset": 319,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "749d0aaa180e8303c293c44499d13dae371625fdc749898ff8b0b4304b5c353a"
+    },
+    {
+      "mb": 719,
+      "cabac_bits": 282547,
+      "range": 395,
+      "offset": 356,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "de6a7e81a09828ac933c3eca34dcb180ab9a76dd653366b5efc83d7685693892"
+    },
+    {
+      "mb": 959,
+      "cabac_bits": 422610,
+      "range": 420,
+      "offset": 125,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "448903dc603039e698e4ac1136aa1018d4b1f3e6941af85586fa710014743419"
+    },
+    {
+      "mb": 1199,
+      "cabac_bits": 563004,
+      "range": 478,
+      "offset": 406,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "1f3440658ebc3d2aebb81149912aba2c83b178c7235ab8d69fedd86d843e4765"
+    },
+    {
+      "mb": 1439,
+      "cabac_bits": 704210,
+      "range": 389,
+      "offset": 119,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "305a6036d5f06e1ac7ff0e8b54d3b3c6fe2e7e84fa5ed291248c4861b2b60497"
+    },
+    {
+      "mb": 1679,
+      "cabac_bits": 846075,
+      "range": 342,
+      "offset": 109,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "238e344ea7e81287bdb7eff752367aca4fe97e71f4804aa5533ddab2bb02e236"
+    },
+    {
+      "mb": 1919,
+      "cabac_bits": 987275,
+      "range": 262,
+      "offset": 108,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "b97f99e7177319b5e78aefe790c59a682e35b8a0fe53fdc9c96006a012417f16"
+    },
+    {
+      "mb": 2159,
+      "cabac_bits": 1128311,
+      "range": 430,
+      "offset": 158,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "062812ffdd8e40d63333ab20a42f093949ef9419a6cfe03241c49303f6162ee3"
+    },
+    {
+      "mb": 2399,
+      "cabac_bits": 1269266,
+      "range": 289,
+      "offset": 136,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "2531107c0c11d2e2de4fe690767dc9389dc8aa9cab0390f0d1139adb1820cdc2"
+    },
+    {
+      "mb": 2639,
+      "cabac_bits": 1409576,
+      "range": 296,
+      "offset": 94,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "ab0e163da20daa8c809a733e242edf3d0f6a2894afb9df2edd9beac4aa9b5a8c"
+    },
+    {
+      "mb": 2879,
+      "cabac_bits": 1550850,
+      "range": 284,
+      "offset": 121,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "650898b2f28223c46859ec67c54f925a15aaca08528c4b3f401eb4e3a785858d"
+    },
+    {
+      "mb": 3119,
+      "cabac_bits": 1691948,
+      "range": 424,
+      "offset": 126,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "b5d78b88c665cf8efa62725ee623e6f5c78bd39f731e5e7c2fa1b5934c9b8be7"
+    },
+    {
+      "mb": 3359,
+      "cabac_bits": 1832611,
+      "range": 302,
+      "offset": 186,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "1f1f3afb0128d60583d2673c4429ead51b0936916abff2c6213683874af7316f"
+    },
+    {
+      "mb": 3599,
+      "cabac_bits": 1972519,
+      "range": 382,
+      "offset": 170,
+      "actual_terminate_bin": 0,
+      "stock_i420_mb_order_sha256": "38c9932763a398745064864925cd5290f27bc2ff64eade62acb2e9c445777f34"
+    },
+    {
+      "mb": 3839,
+      "cabac_bits": 2114005,
+      "range": 254,
+      "offset": 255,
+      "actual_terminate_bin": 1,
+      "stock_i420_mb_order_sha256": "65dbf58e6f74988301b64bf88a735ccd9b1a6feb75e461780dfa9d1f8ecd2a93"
+    }
+  ],
+  "final_macroblock": {
+    "address": 3839,
+    "macroblock_type": 24,
+    "is_intra8": false,
+    "qp": 5,
+    "qp_delta": 0,
+    "chroma_mode": 0,
+    "stock_i420_sha256": "02e86e7bfbffa8382cc3a81cc0c22386939054a6b28c875553693c30db6cc144"
+  },
+  "stock_i420_macroblock_order_sha256": "2f51902ce0e282332bd1a601fe8cc90f9bd33da2f94205097e54ef499265d5ed",
+  "ending_cabac_bits": 2114005,
+  "ending_range": 254,
+  "ending_offset": 255,
+  "diagnostic_bit_counter_wraps": 32,
+  "actual_source_rbsp_sha256": "088a9cdaae9449dd57d8d7a6cd0e85db5f53d53ccce01175709502a10128ac4e",
+  "source_rbsp_bytes": 264256,
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "matched_macroblocks": 3840,
+      "matched_i420_samples": 1474560,
+      "actual_zero_terminate_bins": 3839,
+      "actual_asserted_terminate_bins": 1,
+      "cycles_through_last_pixels": 14205015
+    },
+    {
+      "gap_cycles": 3,
+      "matched_macroblocks": 3840,
+      "matched_i420_samples": 1474560,
+      "actual_zero_terminate_bins": 3839,
+      "actual_asserted_terminate_bins": 1,
+      "cycles_through_last_pixels": 14382241
+    }
+  ]
+}

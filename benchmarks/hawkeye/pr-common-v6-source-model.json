@@ -1,0 +1,39 @@
+{
+  "scope": "Common PR source candidate with local Bank B lane selection, Bank A native command buffering and scoped PCIe periphery placement",
+  "device": "10AX048E4F29E3SG",
+  "base_id": "5c4058870a059d718972eeb0ec4af7e4f27666b05fde5c0c84aff5c5f11573cc",
+  "predecessor_base_id": "fe608f8b87963377eeb98e10a5d4f7415b6822a9d57f85c5655ae5c2e18b54dc",
+  "candidate_sha256": "1df972ec1f424db8d9f95f3caedf345c23b398a02454d85541405cb8e96bec9e",
+  "source_seal_sha256": "b5661720b5dcd0f8ee689471d3914d8533b513bd02ae8994cd41d0a507f4dabd",
+  "direct_source_manifest_sha256": "c7e1b5734049c33107607824467b677d41d1765ca91395b2d1dfad5d18ce4a33",
+  "requires_fresh_pr_static_qdb": true,
+  "routed_timing_pass": null,
+  "hardware_run": false,
+  "simulated": {
+    "native_command_tuples_exact": 82,
+    "bank_b_command_tuples_exact": 49,
+    "write_responses_exact": 46,
+    "read_responses_exact": 6,
+    "checked_native_widths_bits": [
+      256,
+      512
+    ],
+    "bank_b_upper_half_mask_fault": true,
+    "bank_a_full_command_regression_tuples": 18,
+    "bank_b_read_response_regression_tuples": 8,
+    "pr_loader_crc_timeout_reset_retry": true,
+    "pcie_cycle_equivalence": true,
+    "vendor_stub_lint_revisions": [
+      "hawkeye_prores_av1_fit",
+      "hevc_av1_impl",
+      "prores_av1_impl"
+    ]
+  },
+  "selected_log_sha256": {
+    "batch-faults-out.log": "e7914b32ef5e215867ad2de19b7ec55bb574ece6ceaffddf46e5bee69c18a101",
+    "bank-a-command.log": "f696969f3db708e97ee1abe51e0bfd62647e46e97db18e8fc4d5882b9825dd90",
+    "bank-b-r.log": "1ded145a842d2079dfff2ee3ddb359c809905ffa38edaf7d55f974191d2e3db0",
+    "pcie-differential.log": "c2c3c2b85037ccaae7f3e3f09b0c335b417d066797194b2ff2ec0187eac61748",
+    "pr-loader.log": "957256894ffa0a815fd287c5072348673e5f451156021a35be5872f2b2c475a0"
+  }
+}

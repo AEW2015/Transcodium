@@ -1,0 +1,29 @@
+{
+  "schema": "hawkeye-avc-uhd-packed-reference-arbiter4-directed-v1",
+  "scope": "Synthesizable four-client arbiter with an independent Verilator scoreboard",
+  "rtl_sha256": "341e0985f4a52bba3c18a4cc038e4022e4455d4b392ed25bb9feec7b7d23404c",
+  "testbench_sha256": "d5ec5fb89142084cac02e2afc656a956ed10f03fa54ff5245593592e8d564e70",
+  "stdout_sha256": "d41e5ca343787fd5e19cfb48b4ad5250fef36d7813cf4f16ad3c8672e359ce73",
+  "ordered_traffic": {
+    "commands": 1552,
+    "responses": 1552,
+    "peak": 16,
+    "paired": 821,
+    "paired_full": 393
+  },
+  "fault_and_reset": {
+    "stray": 1,
+    "malformed": 1,
+    "drained": 1,
+    "reset": 1
+  },
+  "asserted_properties": [
+    "round robin fairness",
+    "stable held grant",
+    "same-cycle refill while full",
+    "lane and payload attribution",
+    "in-order return backpressure",
+    "assigned-lane completion barrier",
+    "backpressured publication stability"
+  ]
+}

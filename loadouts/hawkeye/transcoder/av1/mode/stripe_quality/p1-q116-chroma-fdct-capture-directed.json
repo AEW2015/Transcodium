@@ -1,0 +1,95 @@
+{
+  "scope": "Exact f49 SIZE16 FDCT, live quantization and signed chroma capture differential",
+  "base_id": "f49cd40b0740a10f9d8fc1098ea36bfd285bbd63bd48e1b6bbd9835cedd8b559",
+  "physical_hardware": false,
+  "fit_preparation_sha256": "044e9e6f6a90c3b8970747975e5b25aaf317842dad21074f539fc06215617f0b",
+  "parent_source_sha256": {
+    "codec-rtl/p1-stripe/av1_dct_square_core.sv": "a1d99e950c47688fd752d171f3ce824642ebdf3626de2093bb260d191afbf853",
+    "codec-rtl/p1-stripe/av1_fdct_square.sv": "14ef4bf32f11e2f9ca9a792c732aeefef52a5f122544bd79b434dae099273fc8",
+    "codec-rtl/p1-stripe/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+    "codec-rtl/p1-stripe/av1_dct_line.sv": "35cc37a36f257db8219af294dccc20280bf0f7783dba1caa0fe1b796f69b4169",
+    "codec-rtl/p1-stripe/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+    "codec-rtl/p1-stripe/av1_qcoeff_square.sv": "13c75ceae864927bcfd1a6032f1061b8eeab60f7f048bd1f935a543371b62c29",
+    "codec-rtl/p1-stripe/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a"
+  },
+  "candidate_source_sha256": {
+    "codec-rtl/p1-stripe/av1_dct_square_core.sv": "53cd80d65bf9a32cedc27d8af4a6fca8462080c29eeef403ddcd88e2d9cf75cb",
+    "codec-rtl/p1-stripe/av1_fdct_square.sv": "c06a9a13194fe481aeaed0d114362e8541b5044a3aab36b2089a62825240e4ff"
+  },
+  "testbench_sha256": "4957057f281b9b4678a5a4f01dfce8451020ac4f3f65575c4825132a59831fce",
+  "test_recipe_sha256": "22aa78e80a1a2e534ca4937af09e6e9398c7ce5bc45cc0310e6e52b3032b18c0",
+  "aborted_staged_final_group_without_output": true,
+  "profiles": {
+    "ready": {
+      "coefficient_groups_compared": 256,
+      "control_input_stalls": 1200,
+      "candidate_input_stalls": 1203,
+      "control_output_stalls": 0,
+      "candidate_output_stalls": 0,
+      "output_block_end_cycles": [
+        {
+          "block": 0,
+          "control": 470,
+          "candidate": 471,
+          "delta": 1
+        },
+        {
+          "block": 1,
+          "control": 934,
+          "candidate": 936,
+          "delta": 2
+        },
+        {
+          "block": 2,
+          "control": 1398,
+          "candidate": 1401,
+          "delta": 3
+        },
+        {
+          "block": 3,
+          "control": 1862,
+          "candidate": 1866,
+          "delta": 4
+        }
+      ]
+    },
+    "stalled": {
+      "coefficient_groups_compared": 256,
+      "control_input_stalls": 1257,
+      "candidate_input_stalls": 1257,
+      "control_output_stalls": 147,
+      "candidate_output_stalls": 146,
+      "output_block_end_cycles": [
+        {
+          "block": 0,
+          "control": 518,
+          "candidate": 518,
+          "delta": 0
+        },
+        {
+          "block": 1,
+          "control": 1029,
+          "candidate": 1030,
+          "delta": 1
+        },
+        {
+          "block": 2,
+          "control": 1538,
+          "candidate": 1541,
+          "delta": 3
+        },
+        {
+          "block": 3,
+          "control": 2048,
+          "candidate": 2051,
+          "delta": 3
+        }
+      ]
+    }
+  },
+  "build_resources": {
+    "workers": 1,
+    "maximum_rss_kib": 258812,
+    "elapsed_seconds": 12.39
+  }
+}

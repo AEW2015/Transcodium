@@ -1,0 +1,115 @@
+{
+  "vectors_sha256": "bd7ab22c0cbf9302a97d8ea7e82923d9785d53f64083b219850aa9e6abe544ae",
+  "decision_commands": 2455165,
+  "bypass_commands": 546583,
+  "terminate_commands": 7263,
+  "consecutive_bypass_length_counts": {
+    "1": 450347,
+    "2": 1095,
+    "4": 1839,
+    "6": 2557,
+    "8": 2843,
+    "10": 2414,
+    "12": 1370,
+    "14": 434,
+    "16": 98,
+    "18": 20,
+    "20": 1
+  },
+  "escape_prefix_orders": {
+    "0": 1095,
+    "1": 1839,
+    "2": 2557,
+    "3": 2843,
+    "4": 2414,
+    "5": 1370,
+    "6": 434,
+    "7": 98,
+    "8": 20,
+    "9": 1
+  },
+  "all_adjacent_bypass_pairs_disjoint_upper_bound": 48118,
+  "fixed_suffix_and_sign_pairs_disjoint": 20799,
+  "fixed_suffix_and_sign_width4_savings": 31089,
+  "adjacent_same_map_edges": {
+    "chroma_ac:last=0->sig": 36254,
+    "chroma_ac:sig=0->sig": 36771,
+    "chroma_ac:sig=1->last": 61593,
+    "chroma_dc:last=0->sig": 13079,
+    "chroma_dc:sig=0->sig": 2180,
+    "chroma_dc:sig=1->last": 20182,
+    "i16_ac:last=0->sig": 187325,
+    "i16_ac:sig=0->sig": 184554,
+    "i16_ac:sig=1->last": 237885,
+    "i16_dc:last=0->sig": 39372,
+    "i16_dc:sig=0->sig": 4992,
+    "i16_dc:sig=1->last": 41986,
+    "luma8:last=0->sig": 89279,
+    "luma8:sig=0->sig": 80061,
+    "luma8:sig=1->last": 92864
+  },
+  "sig_to_last_pairs_disjoint": 454510,
+  "all_same_map_pairs_disjoint_if_both_successors_available": {
+    "chroma_ac": 74081,
+    "chroma_dc": 20628,
+    "i16_ac": 317793,
+    "i16_dc": 44047,
+    "luma8": 131968
+  },
+  "sign_to_level_decision_edges": {
+    "chroma": 54244,
+    "i16": 228706,
+    "luma8": 89279
+  },
+  "chroma_families": {
+    "dc": {
+      "coded_blocks": 7948,
+      "coefficients": 25938,
+      "within_block_continuations": 17990,
+      "decision_rows": 104122,
+      "coefficients_per_coded_block": {
+        "1": 258,
+        "2": 1231,
+        "3": 2618,
+        "4": 3841
+      }
+    },
+    "ac": {
+      "coded_blocks": 25343,
+      "coefficients": 61597,
+      "within_block_continuations": 36254,
+      "decision_rows": 115440,
+      "coefficients_per_coded_block": {
+        "1": 8953,
+        "2": 7461,
+        "3": 4555,
+        "4": 2052,
+        "5": 750,
+        "6": 456,
+        "7": 370,
+        "8": 287,
+        "9": 225,
+        "10": 151,
+        "11": 58,
+        "12": 21,
+        "13": 4
+      }
+    }
+  },
+  "chroma_decision_trace_sha256": "18cbf953e25bfb1796bdaef9f38cca9070644b7717533fd5210c2e1a082f71ce",
+  "matched_macroblock_boundaries": 4080,
+  "ending_position": [
+    2252133,
+    262,
+    263
+  ],
+  "starting_cabac_byte": 8,
+  "rbsp_sha256": "c0d8058387c98ba0df619e7d370d28d1228832a42f35b2c0989cfc3ec7349ba8",
+  "source_table_sha256": {
+    "h264_cabac.c": "c9f735f1f9497c162aa1621df6234f90a6a3f978bb015c607a4585ff30188f48",
+    "cabac.c": "2071685aebb034f27df24f950526bf5de883797331327a1c8deea5d5b203ff89",
+    "mathtables.c": "bcf0b4ef2eabd71959a46e44c86c2b45b65da055dc7b79bcb9e55355f7e397ea"
+  },
+  "context_rom_sha256": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac",
+  "arithmetic_oracle_sha256": "7e415f74a203061aa97a69de1c691c3b99173ceda09e11e34b61c02a718c0941"
+}

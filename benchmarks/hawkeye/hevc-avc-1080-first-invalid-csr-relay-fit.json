@@ -1,0 +1,437 @@
+{
+  "application_timing": {
+    "constraint_warnings": [
+      "Warning (332049): Ignored set_false_path at altera_pci_express.sdc(111): The -to collection with value { pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|reset_status_1sync[*] } could not match any objects of the following types: ( clk kpr reg port pin cell partition ).",
+      "Warning (332049): Ignored set_false_path at altera_pci_express.sdc(111): Argument -to is not an object ID.",
+      "Warning (332049): Ignored set_false_path at altera_pci_express.sdc(111): The -to collection with value { pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|reset_status_1sync[*] } could not match any objects of the following types: ( clk kpr reg port pin cell partition ).",
+      "Warning (332049): Ignored set_false_path at altera_pci_express.sdc(111): Argument -to is not an object ID."
+    ],
+    "pass": false,
+    "worst_by_check": {
+      "Hold": {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 100C Model",
+        "path": {
+          "From Node": "codec_region|persona_a|core|source|source|core|encode|bridge|ar|queue|r_gray[2]",
+          "Latch Clock": "clk_125m",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "To Node": "codec_region|persona_a|core|source|source|core|encode|bridge|ar|queue|rgray_w1[2]",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model",
+          "detail_line": 193932,
+          "kind": "Hold",
+          "slack": -1.06
+        },
+        "slack_ns": -1.06,
+        "tns_ns": -118.997
+      },
+      "Minimum Pulse Width": {
+        "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": 0.124,
+        "tns_ns": 0.0
+      },
+      "Recovery": {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "path": {
+          "From Node": "control|control|state[1]",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Launch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "To Node": "a_isolate|stages[0]",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model",
+          "detail_line": 221039,
+          "kind": "Recovery",
+          "slack": -5.016
+        },
+        "slack_ns": -5.016,
+        "tns_ns": -76.268
+      },
+      "Removal": {
+        "clock": "a_memory_ref_clock",
+        "corner": "Fast 900mV 0C Model",
+        "slack_ns": 0.145,
+        "tns_ns": 0.0
+      },
+      "Setup": {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "path": {
+          "From Node": "codec_region|persona_a|core|source|reader|emit_bank",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "To Node": "codec_region|persona_a|core|source|pixels|memory_rtl_0|auto_generated|ram_block1a29~reg0",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model",
+          "detail_line": 165893,
+          "kind": "Setup",
+          "slack": -7.068
+        },
+        "slack_ns": -7.068,
+        "tns_ns": -240053.207
+      }
+    }
+  },
+  "artifact_sha256": {
+    "assembly_report": "478f8f4b3fb8c67b838ad8c83a1a5bec4315298e81c1b048fe492beabdb7e0ba",
+    "compile_meta": "5df3b6b89866ea039611aeadb1ed9cfdf96d3433e27551bc2f97decba290778c",
+    "compile_stdout": "14b15fc5765aad84a52027123a4771705cdd88605fd99725d5cd48cfabdfcd97",
+    "fit_report": "70ac3701baea43a8a60b884df0878293e5cc640065c9f67723da183975bd2d4a",
+    "fit_summary": "93d6e3fd981589016651fd6b7b2f170f67d6fe96e11548215041413ea3a06a4a",
+    "image": "75deabe7eb7b212754d3b1277a7b73443af2b48c74d4baf6ee4e69252a9c1940",
+    "observer_audit_table": "55c29edf5d4593526ec8e614565acc48714fc1b808fd6efca98bb6639601e241",
+    "readout_audit_table": "a5e996c59bbe6663c1dcc21cbfb399c06eaa59d1ccabd18a3c7c3ae3c20b04f2",
+    "timing_report": "e20bf61d81c6a465d8dc2b56302142d4d2b0c8eb619a143cec77eb17cc25ef63",
+    "timing_summary": "51baada293c8d25624ec455f112dae21d19f36b2d49ccbb4fa4a0ca151d00e6d"
+  },
+  "base_id": "467c0a322dbde69a4d9b8bf6dd275cf4457267739c3e00a6deb03bffba5dfc83",
+  "compile": {
+    "endedAt": "2026-12-07T16:42:37.682Z",
+    "exitCode": 0,
+    "jobId": "e849a128-5e5e-4bca-ae19-864bd16adb32",
+    "projectName": "hawkeye_prores_av1_fit",
+    "startedAt": "2026-12-07T16:01:17.276Z",
+    "status": "completed"
+  },
+  "csr_readout_timing": {
+    "all_required_paths_pass": false,
+    "negative_stages": {
+      "21 csr_mux_capture 11 setup": {
+        "bit": "11",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "instance": "21",
+        "slack_ns": "-1.383",
+        "stage": "csr_mux_capture",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[11]"
+      },
+      "21 csr_mux_capture 22 setup": {
+        "bit": "22",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|pipelined_readout.relay_data[22]",
+        "instance": "21",
+        "slack_ns": "-2.943",
+        "stage": "csr_mux_capture",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[22]"
+      },
+      "21 csr_mux_capture 29 setup": {
+        "bit": "29",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "instance": "21",
+        "slack_ns": "-1.827",
+        "stage": "csr_mux_capture",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[29]"
+      },
+      "21 csr_mux_capture 30 setup": {
+        "bit": "30",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "instance": "21",
+        "slack_ns": "-1.827",
+        "stage": "csr_mux_capture",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[30]"
+      },
+      "21 csr_mux_capture setup": {
+        "bit": "all",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|pipelined_readout.relay_data[14]",
+        "instance": "21",
+        "slack_ns": "-4.030",
+        "stage": "csr_mux_capture",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[14]"
+      },
+      "21 readout_bank_capture setup": {
+        "bit": "all",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "instance": "21",
+        "slack_ns": "-3.608",
+        "stage": "readout_bank_capture",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|pipelined_readout.bank_data[3][6]"
+      },
+      "21 readout_bank_select setup": {
+        "bit": "all",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "instance": "21",
+        "slack_ns": "-3.399",
+        "stage": "readout_bank_select",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|pipelined_readout.bank_select[0]~DUPLICATE"
+      },
+      "21 readout_relay_data setup": {
+        "bit": "all",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|bank_a_emif|bank_b_emif|arch|arch_inst|non_hps.core_clks_rsts_inst|reset_sync_pri_sdc_anchor",
+        "instance": "21",
+        "slack_ns": "-3.430",
+        "stage": "readout_relay_data",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|pipelined_readout.relay_data[28]"
+      }
+    },
+    "required_missing": [],
+    "worst_setup_and_hold": {
+      "hold": {
+        "bit": "all",
+        "check": "hold",
+        "corner": "Fast 900mV 0C Model",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|scan_word[21]",
+        "instance": "21",
+        "slack_ns": "0.019",
+        "stage": "jtag_scan_shift",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|scan|scan_word[20]"
+      },
+      "setup": {
+        "bit": "all",
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "from": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|pipelined_readout.relay_data[14]",
+        "instance": "21",
+        "slack_ns": "-4.030",
+        "stage": "csr_mux_capture",
+        "to": "ddr|a_bridge|first_au_trace.stored_diag|endpoint|response_data[14]"
+      }
+    }
+  },
+  "diagnostic_timing_pass": false,
+  "direct_sources_verified": 119,
+  "fitter_resources": {
+    "ALMs": 42858,
+    "DSPs": 2,
+    "M20K_or_RAM_blocks": 146,
+    "registers": 76181
+  },
+  "hardware_run": false,
+  "jtag_bundled_trace_cdc": {
+    "error": null,
+    "pass": true,
+    "paths": {
+      "reads_diag request_hold": {
+        "Fast 900mV 0C Model": 6.06,
+        "Fast 900mV 100C Model": 5.977,
+        "Slow 900mV 0C Model": 5.653,
+        "Slow 900mV 100C Model": 5.647,
+        "net delay": 5.548
+      },
+      "reads_diag response_hold": {
+        "Fast 900mV 0C Model": 26.197,
+        "Fast 900mV 100C Model": 26.106,
+        "Slow 900mV 0C Model": 25.743,
+        "Slow 900mV 100C Model": 25.741,
+        "net delay": 26.09
+      },
+      "stored_diag request_hold": {
+        "Fast 900mV 0C Model": 3.679,
+        "Fast 900mV 100C Model": 3.624,
+        "Slow 900mV 0C Model": 3.318,
+        "Slow 900mV 100C Model": 3.322,
+        "net delay": 3.373
+      },
+      "stored_diag response_hold": {
+        "Fast 900mV 0C Model": 26.288,
+        "Fast 900mV 100C Model": 26.24,
+        "Slow 900mV 0C Model": 25.808,
+        "Slow 900mV 100C Model": 25.864,
+        "net delay": 25.947
+      },
+      "tag_diag request_hold": {
+        "Fast 900mV 0C Model": 5.993,
+        "Fast 900mV 100C Model": 5.918,
+        "Slow 900mV 0C Model": 5.616,
+        "Slow 900mV 100C Model": 5.615,
+        "net delay": 5.831
+      },
+      "tag_diag response_hold": {
+        "Fast 900mV 0C Model": 26.399,
+        "Fast 900mV 100C Model": 26.348,
+        "Slow 900mV 0C Model": 26.007,
+        "Slow 900mV 100C Model": 26.073,
+        "net delay": 26.032
+      }
+    }
+  },
+  "observed_stage_first_invalid": "Observer sampling, codec-start capture and count-to-fault still miss setup. The audited JTAG bundled crossings pass their own constraints.",
+  "observer_timing": {
+    "all_required_paths_pass": false,
+    "negative_stages": {
+      "candidate_q setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 0C Model",
+        "field": "candidate_q",
+        "from": "ddr|a_bridge|address_pool_rtl_1|auto_generated|ram_block1a23~reg0",
+        "registers": "1",
+        "slack_ns": "-0.612",
+        "to": "ddr|a_bridge|first_au_trace.observation|candidate_q"
+      },
+      "codec_begin_q setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 0C Model",
+        "field": "codec_begin_q",
+        "from": "codec_region|persona_a|core|source|reader|offered[3]",
+        "registers": "1",
+        "slack_ns": "-5.214",
+        "to": "ddr|a_bridge|first_au_trace.codec_begin_q"
+      },
+      "fault_fields setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "field": "fault_fields",
+        "from": "ddr|a_bridge|first_au_trace.observation|words[0]",
+        "registers": "98",
+        "slack_ns": "-1.718",
+        "to": "ddr|a_bridge|first_au_trace.observation|fault_fields[2][27]"
+      },
+      "invalid setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "field": "invalid",
+        "from": "ddr|a_bridge|first_au_trace.observation|words[0]",
+        "registers": "1",
+        "slack_ns": "-0.295",
+        "to": "ddr|a_bridge|first_au_trace.observation|invalid"
+      },
+      "keep_is_lane_q setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "field": "keep_is_lane_q",
+        "from": "ddr|a_bridge|keep_pool_rtl_rtl_0|auto_generated|ram_block1a16~reg0",
+        "registers": "8",
+        "slack_ns": "-1.195",
+        "to": "ddr|a_bridge|first_au_trace.observation|keep_is_lane_q[5]"
+      },
+      "keep_q setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "field": "keep_q",
+        "from": "ddr|a_bridge|address_pool_rtl_1|auto_generated|ram_block1a23~reg0",
+        "registers": "32",
+        "slack_ns": "-2.328",
+        "to": "ddr|a_bridge|first_au_trace.observation|keep_q[10]"
+      },
+      "offset_q setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 0C Model",
+        "field": "offset_q",
+        "from": "ddr|a_bridge|address_pool_rtl_1|auto_generated|ram_block1a23~reg0",
+        "registers": "11",
+        "slack_ns": "-0.981",
+        "to": "ddr|a_bridge|first_au_trace.observation|offset_q[4]"
+      },
+      "read_q setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "field": "read_q",
+        "from": "ddr|a_bridge|address_pool_rtl_1|auto_generated|ram_block1a23~reg0",
+        "registers": "256",
+        "slack_ns": "-1.705",
+        "to": "ddr|a_bridge|first_au_trace.observation|read_q[34]"
+      },
+      "verify_metadata_q setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "field": "verify_metadata_q",
+        "from": "ddr|a_bridge|address_pool_rtl_1|auto_generated|ram_block1a23~reg0",
+        "registers": "32",
+        "slack_ns": "-2.243",
+        "to": "ddr|a_bridge|first_au_trace.observation|verify_metadata_q[28]"
+      },
+      "words setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 100C Model",
+        "field": "words",
+        "from": "ddr|a_bridge|first_au_trace.observation|offset_q[6]",
+        "registers": "9",
+        "slack_ns": "-2.920",
+        "to": "ddr|a_bridge|first_au_trace.observation|words[7]"
+      }
+    },
+    "required_missing": [
+      {
+        "check": "setup",
+        "missing_corners": [
+          "Fast 900mV 0C Model",
+          "Fast 900mV 100C Model",
+          "Slow 900mV 0C Model",
+          "Slow 900mV 100C Model"
+        ],
+        "name": "address_sample"
+      },
+      {
+        "check": "hold",
+        "missing_corners": [
+          "Fast 900mV 0C Model",
+          "Fast 900mV 100C Model",
+          "Slow 900mV 0C Model",
+          "Slow 900mV 100C Model"
+        ],
+        "name": "address_sample"
+      },
+      {
+        "check": "setup",
+        "missing_corners": [
+          "Fast 900mV 0C Model",
+          "Fast 900mV 100C Model",
+          "Slow 900mV 0C Model",
+          "Slow 900mV 100C Model"
+        ],
+        "name": "keep_sample"
+      },
+      {
+        "check": "hold",
+        "missing_corners": [
+          "Fast 900mV 0C Model",
+          "Fast 900mV 100C Model",
+          "Slow 900mV 0C Model",
+          "Slow 900mV 100C Model"
+        ],
+        "name": "keep_sample"
+      }
+    ],
+    "worst_setup_and_hold": {
+      "hold": {
+        "check": "hold",
+        "corner": "Fast 900mV 0C Model",
+        "field": "fault_fields",
+        "from": "ddr|a_bridge|first_au_trace.observation|fault_fields[0][31]",
+        "registers": "98",
+        "slack_ns": "0.017",
+        "to": "ddr|a_bridge|first_au_trace.observation|fault_fields[0][31]"
+      },
+      "setup": {
+        "check": "setup",
+        "corner": "Slow 900mV 0C Model",
+        "field": "codec_begin_q",
+        "from": "codec_region|persona_a|core|source|reader|offered[3]",
+        "registers": "1",
+        "slack_ns": "-5.214",
+        "to": "ddr|a_bridge|first_au_trace.codec_begin_q"
+      }
+    }
+  },
+  "parent_routed_readout_timing_sha256": "32960c8ff8b5a1aa736893ccf7d2696981c642cdb224d418d686891c34317e25",
+  "qualified_hardware_use": "not qualified for physical observer attribution",
+  "readout_relay_outcome": {
+    "interpretation": "The mailbox boundary now meets setup and hold. The relay and its input captured data still miss setup, so the physical trace is unqualified.",
+    "new_local_response_to_mailbox_worst_ns": 1.119,
+    "new_relay_to_response_register_worst_ns": -4.03,
+    "original_local_response_to_mailbox_worst_ns": -4.031,
+    "original_physical_corruption_columns": [
+      11,
+      22,
+      29,
+      30
+    ]
+  },
+  "scope": "Exact P8 passive observer and CSR readout timing",
+  "source_receipt_sha256": "9f130aefc8a6ed8a5f5f8bddab99d4a32f6320555f1ced3455103097082eeaf8",
+  "source_seal_sha256": "e502cc8005c3260b6f2d861e90c934c5bed0ce4a5b4153deaa56c52907428523"
+}

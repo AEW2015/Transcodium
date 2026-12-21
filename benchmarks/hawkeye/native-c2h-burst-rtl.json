@@ -1,0 +1,42 @@
+{
+  "scope": "Standalone C2H RTL with the real same-clock EMIF read bridge and modeled DDR and PCIe responses",
+  "clock_mhz": 250,
+  "delayed_read_ns": 300,
+  "early_rlast_quarantine_check": true,
+  "source_sha256": "cb3cd1a21b7a1fc7d2350d959e63c2488fe05d3a25748cd6d6c58e72708d7fd2",
+  "results": {
+    "run": {
+      "single_beat": {
+        "bytes_exact": 131109,
+        "cycles": 28691,
+        "axi_read_requests": 4098,
+        "modeled_mb_per_second": 1142.423,
+        "log_sha256": "7ff8ba60567274e616e59c4dd81ef1674d73f5d3fe5db8ac1bd7a1f1c4866010"
+      },
+      "four_beat": {
+        "bytes_exact": 131109,
+        "cycles": 19865,
+        "axi_read_requests": 1025,
+        "modeled_mb_per_second": 1650.0,
+        "log_sha256": "a685b5f4ffd9c898afdca863cf66502784bd17d9deff7fb001e43f57cdbb3d93"
+      }
+    },
+    "delay-run": {
+      "single_beat": {
+        "bytes_exact": 131109,
+        "cycles": 334675,
+        "axi_read_requests": 4098,
+        "modeled_mb_per_second": 97.938,
+        "log_sha256": "d8c299ae589dca2d30f84bf414391c1961f42aa2b12c627c8a9b7f124698e471"
+      },
+      "four_beat": {
+        "bytes_exact": 131109,
+        "cycles": 95662,
+        "axi_read_requests": 1025,
+        "modeled_mb_per_second": 342.636,
+        "log_sha256": "131e3a82fee4b53466d8512e4194f3b2790b524936b307ec3e4738e01b5708b1"
+      }
+    }
+  },
+  "source_receipt_sha256": "0b5964d6bfad8be1e253816fbe9be96a202f947b6f00842d4085bbc447c9ca26"
+}

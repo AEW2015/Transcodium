@@ -1,0 +1,142 @@
+{
+  "scope": "Probe of the first picture of a recovered 300-picture scaler capture in the 1080p AV1 stripe RTL simulation",
+  "physical_hardware": false,
+  "scaler_capture_frames": 300,
+  "video_geometry": [
+    1920,
+    1080
+  ],
+  "pixel_format": "nv12",
+  "scaler_capture_sha256": "f76c661beb92a9da8c9d3b25fa6c73c8cbe7cc7dac3dad95e1e452faf4a5b372",
+  "failed_frame_index": 0,
+  "failed_frame_nv12_sha256": "3bd4c8f6e6964a0e7888e4dcc542d81dacff1175c2ab3f9a1da4e5a8e8fb9c74",
+  "stripe_receipt_sha256": "c67ea74bf46a964a85a580d5d6085753d8ca0210b1a2af623c6c38ec5c4143d4",
+  "capture_driver_sha256": "d40ee9fd6cb68af01fbacef439ea67579594347328422a4c009809b491246efe",
+  "staged_testbench_rtl_sha256": "5ea09c9a8ee6f2a00b146a2570a078522c1acdbf428300a191c551aed0395318",
+  "packet_capacity_bytes": 65536,
+  "frame_obu_capacity_bytes": 65521,
+  "temporal_delimiter_and_sequence_obu_bytes": 15,
+  "q120_capacity_probes": [
+    {
+      "qindex": 120,
+      "tile_scratch_capacity_bytes": 32768,
+      "total_retired_packet_bytes": 0,
+      "fault_flags": 80,
+      "active_faults": [
+        "left_tile",
+        "left_range_writer"
+      ],
+      "left_tile_bytes_at_fault": 32768,
+      "right_tile_bytes_at_fault": 20194,
+      "minimum_tile_payload_bytes_at_fault": 52962,
+      "complete_packet_bytes_at_fault": null,
+      "staged_frame_rtl_sha256": "4d39daa375e7a6a57dd53da80fff94c86c57ff7e2b5622298941d3671c83eb90"
+    },
+    {
+      "qindex": 120,
+      "tile_scratch_capacity_bytes": 49152,
+      "total_retired_packet_bytes": 0,
+      "fault_flags": 80,
+      "active_faults": [
+        "left_tile",
+        "left_range_writer"
+      ],
+      "left_tile_bytes_at_fault": 49152,
+      "right_tile_bytes_at_fault": 21806,
+      "minimum_tile_payload_bytes_at_fault": 70958,
+      "complete_packet_bytes_at_fault": null,
+      "staged_frame_rtl_sha256": "e8d078c841976d3f3363fd9bbea9a185c9846165e78bf3183f457b9f3ad09c64"
+    },
+    {
+      "qindex": 120,
+      "tile_scratch_capacity_bytes": 65534,
+      "total_retired_packet_bytes": 0,
+      "fault_flags": 8,
+      "active_faults": [
+        "frame_assembler"
+      ],
+      "left_tile_bytes_at_fault": 49607,
+      "right_tile_bytes_at_fault": 21806,
+      "minimum_tile_payload_bytes_at_fault": 71413,
+      "complete_packet_bytes_at_fault": 71442,
+      "staged_frame_rtl_sha256": "55ab1cd72e0590803ce22f856bc1862e877d29a07c479cd90a9437fae5bafbe6"
+    }
+  ],
+  "q120_required_complete_packet_bytes": 71442,
+  "q120_transport_overflow_bytes": 5906,
+  "alternate_qindex_first_frame_probes": [
+    {
+      "qindex": 132,
+      "tile_scratch_capacity_bytes": 49152,
+      "frames": 1,
+      "fps": "30000/1001",
+      "duration_seconds": 0.03336666666666667,
+      "gop": 1,
+      "maximum_packet_bytes": 63027,
+      "bits_per_second": 15111368.631368631,
+      "worst_model_cycles": 4015858,
+      "projected_worst_fps_at_125_mhz": 31.12659859985089,
+      "encoded_sha256": "4f301db6a3cdb8be3fdc447f35e69782b4dfde5cc91e0c3c3bce7cf961b2a095",
+      "stock_decoded_i420_sha256": {
+        "libdav1d": "30d0de8ff1ef0d13cee9b3dd0de2b0c06186e1cb12292c2d174400fb520df6a8",
+        "libaom-av1": "30d0de8ff1ef0d13cee9b3dd0de2b0c06186e1cb12292c2d174400fb520df6a8"
+      },
+      "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+      "vmaf_model": "vmaf_v0.6.1",
+      "vmaf": {
+        "mean": 87.04317,
+        "p05": 87.04317,
+        "minimum": 87.04317,
+        "per_frame_scores": [
+          87.04317
+        ]
+      },
+      "staged_source_sha256": {
+        "av1_camera_buffered_frame.sv": "a796888f073ec9274085bbe2e51a64661d6898f9978c33f64e258a2b7c0e6d84",
+        "av1_camera_overlap_plane.sv": "c5a46d0ecd967ec656d85fb81bebcefd146434966eafb5c953eeebcf3e16a786",
+        "av1_camera_shared_chroma.sv": "5864b1c0f71c5ee37f0942578f98301707ae20e7de5747eb42c023a706c29c0a",
+        "av1_dc_camera_tile_writer.sv": "ab74a813d3867c64b535dc28c89b954529fbf8e304be852f91a95edace8bbdd4",
+        "av1_camera_bank_a_packet_tb.sv": "5ea09c9a8ee6f2a00b146a2570a078522c1acdbf428300a191c551aed0395318"
+      },
+      "libvmaf_version": "86da14d",
+      "packet_headroom_bytes": 2509
+    },
+    {
+      "qindex": 152,
+      "tile_scratch_capacity_bytes": 49152,
+      "frames": 1,
+      "fps": "30000/1001",
+      "duration_seconds": 0.03336666666666667,
+      "gop": 1,
+      "maximum_packet_bytes": 51219,
+      "bits_per_second": 12280279.72027972,
+      "worst_model_cycles": 3756190,
+      "projected_worst_fps_at_125_mhz": 33.27840178478724,
+      "encoded_sha256": "c0b86e760969289f7bb639a8e2d167d7aaf80aa6aad956359c371b880e106c61",
+      "stock_decoded_i420_sha256": {
+        "libdav1d": "07a5eaac74cba43cd1d5166a0df8afeb70f6a682a5899b97538c709a11491728",
+        "libaom-av1": "07a5eaac74cba43cd1d5166a0df8afeb70f6a682a5899b97538c709a11491728"
+      },
+      "ffmpeg_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+      "vmaf_model": "vmaf_v0.6.1",
+      "vmaf": {
+        "mean": 84.979002,
+        "p05": 84.979002,
+        "minimum": 84.979002,
+        "per_frame_scores": [
+          84.979002
+        ]
+      },
+      "staged_source_sha256": {
+        "av1_camera_buffered_frame.sv": "cd6bde6bf81c0c6ff6fb6aea7429e4b3362075ac7730b3fa49b22f1258b378b4",
+        "av1_camera_overlap_plane.sv": "d9da7a85d024e2ada92ad223fb4534cf61dde544ac6ccf7b373a5ed1cc49e155",
+        "av1_camera_shared_chroma.sv": "4d6d08719a90699676bfcd99a01c24a5c8d3d7d0ca256ee37bdc64616469f779",
+        "av1_dc_camera_tile_writer.sv": "6fa3c625adf703fb006eb7a5c7c8ec8b1a73017bcf359c8f15fb2fe55c76fd39",
+        "av1_camera_bank_a_packet_tb.sv": "5ea09c9a8ee6f2a00b146a2570a078522c1acdbf428300a191c551aed0395318"
+      },
+      "libvmaf_version": "86da14d",
+      "packet_headroom_bytes": 14317
+    }
+  ],
+  "qualifies_production_quality": false
+}

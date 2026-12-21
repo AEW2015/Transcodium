@@ -1,0 +1,219 @@
+{
+  "arithmetic_trace": {
+    "adjacent_same_map_edges": {
+      "chroma_ac:last=0->sig": 36254,
+      "chroma_ac:sig=0->sig": 36771,
+      "chroma_ac:sig=1->last": 61593,
+      "chroma_dc:last=0->sig": 13079,
+      "chroma_dc:sig=0->sig": 2180,
+      "chroma_dc:sig=1->last": 20182,
+      "i16_ac:last=0->sig": 187325,
+      "i16_ac:sig=0->sig": 184554,
+      "i16_ac:sig=1->last": 237885,
+      "i16_dc:last=0->sig": 39372,
+      "i16_dc:sig=0->sig": 4992,
+      "i16_dc:sig=1->last": 41986,
+      "luma8:last=0->sig": 89279,
+      "luma8:sig=0->sig": 80061,
+      "luma8:sig=1->last": 92864
+    },
+    "all_adjacent_bypass_pairs_disjoint_upper_bound": 48118,
+    "all_same_map_pairs_disjoint_if_both_successors_available": {
+      "chroma_ac": 74081,
+      "chroma_dc": 20628,
+      "i16_ac": 317793,
+      "i16_dc": 44047,
+      "luma8": 131968
+    },
+    "arithmetic_oracle_sha256": "7e415f74a203061aa97a69de1c691c3b99173ceda09e11e34b61c02a718c0941",
+    "bypass_commands": 546583,
+    "consecutive_bypass_length_counts": {
+      "1": 450347,
+      "2": 1095,
+      "4": 1839,
+      "6": 2557,
+      "8": 2843,
+      "10": 2414,
+      "12": 1370,
+      "14": 434,
+      "16": 98,
+      "18": 20,
+      "20": 1
+    },
+    "context_rom_sha256": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac",
+    "decision_commands": 2455165,
+    "ending_position": [
+      2252133,
+      262,
+      263
+    ],
+    "escape_prefix_orders": {
+      "0": 1095,
+      "1": 1839,
+      "2": 2557,
+      "3": 2843,
+      "4": 2414,
+      "5": 1370,
+      "6": 434,
+      "7": 98,
+      "8": 20,
+      "9": 1
+    },
+    "fixed_suffix_and_sign_pairs_disjoint": 20799,
+    "fixed_suffix_and_sign_width4_savings": 31089,
+    "matched_macroblock_boundaries": 4080,
+    "rbsp_sha256": "c0d8058387c98ba0df619e7d370d28d1228832a42f35b2c0989cfc3ec7349ba8",
+    "sig_to_last_pairs_disjoint": 454510,
+    "sign_to_level_decision_edges": {
+      "chroma": 54244,
+      "i16": 228706,
+      "luma8": 89279
+    },
+    "source_table_sha256": {
+      "cabac.c": "2071685aebb034f27df24f950526bf5de883797331327a1c8deea5d5b203ff89",
+      "h264_cabac.c": "c9f735f1f9497c162aa1621df6234f90a6a3f978bb015c607a4585ff30188f48",
+      "mathtables.c": "bcf0b4ef2eabd71959a46e44c86c2b45b65da055dc7b79bcb9e55355f7e397ea"
+    },
+    "starting_cabac_byte": 8,
+    "terminate_commands": 7263
+  },
+  "budget": {
+    "all_slice_source_command_counts": [
+      2804091,
+      3003424,
+      3001907,
+      3009011,
+      2986962,
+      2994957,
+      3007139,
+      2988922
+    ],
+    "arithmetic_only_preemptive_issue_model": {
+      "arithmetic_only": true,
+      "ideal_cycles": 3399488,
+      "lanes": 7,
+      "per_vcl_zero_based_lane_and_cycle_intervals": {
+        "1": [
+          [
+            0,
+            0,
+            2804091
+          ]
+        ],
+        "2": [
+          [
+            1,
+            0,
+            2408027
+          ],
+          [
+            0,
+            2804091,
+            3399488
+          ]
+        ],
+        "3": [
+          [
+            2,
+            0,
+            2010446
+          ],
+          [
+            1,
+            2408027,
+            3399488
+          ]
+        ],
+        "4": [
+          [
+            3,
+            0,
+            1619969
+          ],
+          [
+            2,
+            2010446,
+            3399488
+          ]
+        ],
+        "5": [
+          [
+            4,
+            0,
+            1207443
+          ],
+          [
+            3,
+            1619969,
+            3399488
+          ]
+        ],
+        "6": [
+          [
+            5,
+            0,
+            802912
+          ],
+          [
+            4,
+            1207443,
+            3399488
+          ]
+        ],
+        "7": [
+          [
+            6,
+            0,
+            410563
+          ],
+          [
+            5,
+            802912,
+            3399488
+          ]
+        ],
+        "8": [
+          [
+            6,
+            410563,
+            3399485
+          ]
+        ]
+      },
+      "slice_lane_switches": 6
+    },
+    "bypass_responses_without_replacement": 463018,
+    "clock_hz_assumed": 125000000,
+    "fixed_other_work_projection_after_all_context_and_turnover_edges_removed": 4894037,
+    "frames_per_second": 32,
+    "ideal_one_edge_per_command_margin": 897238,
+    "max_no_offer_edges_if_other_measured_categories_stay_fixed_after_removals": 554683,
+    "measured_disjoint_edge_partition": {
+      "cold_command_stage": 181,
+      "late_response_edges": 2,
+      "no_same_edge_replacement": 764611,
+      "outside_residual": 403037,
+      "registered_context_reads": 976136,
+      "residual_retire": 2948528,
+      "worker_no_offer": 1542470
+    },
+    "one_bin_issue_lane_equivalents_for_the_picture_rounding_up": 7,
+    "one_edge_per_source_command_plus_init": 3009012,
+    "picture_i420_writer_payload_bytes_per_second": 398131200,
+    "picture_source_commands": 23796413,
+    "shortest_two_static_slice_owners_combined_commands": 5791053,
+    "shortfall_after_same_map_and_all_bypass_pairs_ideal": 351152,
+    "shortfall_after_same_map_and_known_bypass_tail_pairs_ideal": 378471,
+    "shortfall_in_that_projection": 987787,
+    "slice_measured_cycles": 6634965,
+    "slot_cycles": 3906250
+  },
+  "pinned_sha256": {
+    "au0_rtl_receipt": "e78266a556d5ef0431978909268f83b8a31cddc12df65ab8aee361353858ad3a",
+    "monitor": "2858b32a3f5fbc4f4ef746b32387fa639353504fa7c8a000ce6a823ecb6a982b",
+    "vcl4_rtl_receipt": "33d11c01dfa13f6ebad27d7f87f71a94ed92e2030959529105dabe129d97cf8c",
+    "vectors": "bd7ab22c0cbf9302a97d8ea7e82923d9785d53f64083b219850aa9e6abe544ae"
+  },
+  "schema": "hawkeye-sony-au0-vcl4-issue-profile-v1",
+  "two_bypass_arithmetic_states_checked": 390660
+}

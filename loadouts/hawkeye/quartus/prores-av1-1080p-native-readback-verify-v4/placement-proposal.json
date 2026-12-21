@@ -1,0 +1,33 @@
+{
+  "scope": "Proposed native ProRes PCIe placement repair with unchanged timing exceptions",
+  "candidate_qsf_template_sha256": "c58776f3a65922687b6ac7e247bbfa40f21a01d2e73f26eb71fc278795f3d10b",
+  "candidate_bank_a_batch_sha256": "73e26d7b00f6ead7c10e4670a3c801cffae36de6842add844239c810c69eae5e",
+  "old_location_replaced": "set_location_assignment FF_X9_Y19_N25 -to {pcie|link_up_sync}",
+  "witnesses": [
+    {
+      "capture": "pcie|link_up_sync",
+      "candidate_location": "FF_X11_Y21_N28",
+      "donor_worst_setup_ns": 0.086,
+      "donor_worst_hold_ns": 1.076
+    },
+    {
+      "capture": "pcie|application|rx_error_q",
+      "candidate_location": "FF_X21_Y36_N20",
+      "donor_worst_setup_ns": 0.423,
+      "donor_worst_hold_ns": 0.688
+    },
+    {
+      "capture": "pcie|application|rx_sample[103]",
+      "candidate_location": "FF_X17_Y20_N32",
+      "donor_worst_setup_ns": 0.19,
+      "donor_worst_hold_ns": 0.781
+    },
+    {
+      "capture": "pcie|application|rx_sample[67]",
+      "candidate_location": "FF_X18_Y17_N29",
+      "donor_worst_setup_ns": 0.384,
+      "donor_worst_hold_ns": 0.634
+    }
+  ],
+  "fit_dispatched": false
+}

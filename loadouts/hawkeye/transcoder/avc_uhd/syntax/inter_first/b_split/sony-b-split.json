@@ -1,0 +1,1417 @@
+{
+  "scope": "continuous original Sony B AU 1 through L1 split and following Direct",
+  "native_au": 1,
+  "physical_hardware": false,
+  "single_slice_start_per_schedule": true,
+  "checkpoint_seeded": false,
+  "prior_b_run_sha256": "59ac3f17ff0c5b919fbbb130902f5c473629ecaed768c5ffaa004037d500d798",
+  "source_inventory_sha256": "7770a113c55ea1b505f7bdb21561f77d9ae32b33980559f7b2acc3a73bccba11",
+  "cabac_window_bytes": 102,
+  "cabac_window_sha256": "b0cbb9c593c2fb9d1a732e2a5124a91a76df72088a233716f7e29670bd0f89d0",
+  "compiled_sources_sha256": {
+    "pb_b_split_replay_top.sv": "76c75b901d5f3e751e83551ef2d79bfc2025d4d4d751d03121b216b97e2e37c1",
+    "sony_b_split_tb.sv": "23491dfd7b67df60d4c486ae2200da203e00c897dc280c82abd07f8b355909aa",
+    "sony_b_split_tb.cpp": "3538291e7e67587410c58d9319b195af86ba8b2b1ff375137ef0e8a8cdb21931",
+    "avc_cabac_b_l1_row_motion.sv": "4109a469dd78e574c2288e2659fd507c3252a5e2d7b90a2281bf92054e17b23e",
+    "avc_uhd_inter_p_row_predict.sv": "fff708d82e30ce5fdcb5cad24cafabfd7b976446f3c8f77d6b7006f0a43cc5ab",
+    "avc_uhd_b_spatial_direct_l1.sv": "c6d9f2afbf200e625da3f7a465742903d7684db4847c53fdcd97b2d5df52aaa7",
+    "avc_cabac_toprow_inter_tail.sv": "4e017ffc7bac2ac103ff7b533316b312b6d20a39d9282e059b7f1b7bf2bcb137",
+    "avc_uhd_toprow_inter_state.sv": "a49043fcef16b025aa6effbf007b0f94e939742e08dd540d36f263c465ca6dfc",
+    "avc_cabac_mvd.sv": "fd16a25afbb75422bee1373e19de61d56f12944922e180a72f7b6f4a976bba2d",
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_cabac_inter_cbp_qp.sv": "07a4f5d0577704329ca54bfcfaef0973d54a85453ea1002ec9912049af3313de",
+    "avc_uhd_inter_transform8_reconstruct.sv": "13300144451daf4da34978037b3cc138293e6ad10c8f643e44a28c7754e21855",
+    "avc_cabac_mb_skip.sv": "e57035527423e1fc1a2b2bef817c71c9ae940c25f3f79b5d1aa90782e9d01fef",
+    "avc_cabac_pb_mb_type.sv": "9795b929046d96be28401cb3cf6feafe1c08664dd27fc270380b8571ec15dcf3",
+    "avc_cabac_sub_mb_type.sv": "f5252d4c34464ad3189d9d7c3e134f6041674bd66e16db345f90a1625aedb504",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_cabac_tables.svh": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+    "avc_cabac_context_420_table.svh": "59dcf41edb23c4d871735d0248446840a9e0541b3891daed1d09c8ec070adaac"
+  },
+  "source_macroblocks": [
+    {
+      "mb_x": 0,
+      "direct": false,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          78,
+          -6
+        ],
+        [
+          78,
+          -6
+        ]
+      ],
+      "mv_qpel": [
+        [
+          78,
+          -6
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          78,
+          -6
+        ]
+      ],
+      "mvd_context_commits": 16,
+      "cabac": {
+        "skip": [
+          11,
+          260,
+          25,
+          0,
+          24,
+          19,
+          1
+        ],
+        "type": [
+          13,
+          326,
+          102,
+          0,
+          1,
+          1
+        ],
+        "mvd": [
+          36,
+          296,
+          188,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          44,
+          486,
+          478,
+          23
+        ],
+        "tx": [
+          45,
+          350,
+          335,
+          1
+        ],
+        "qp": [
+          55,
+          320,
+          284,
+          19,
+          -4
+        ],
+        "residual": [
+          111,
+          356,
+          234,
+          19
+        ],
+        "terminate": [
+          111,
+          354,
+          234,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "2722e8c51d071ed71e64856ab42d970f0fbd7471acc5fbe1e974a1e17029819b",
+        "35537c12ad1b616b0bb2ebd486776dbcf9e6ca57a283de30522c0b3a3bbbaf99",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 1,
+      "direct": true,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          78,
+          -6
+        ],
+        [
+          78,
+          -6
+        ]
+      ],
+      "mv_qpel": [
+        [
+          78,
+          -6
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          0,
+          0
+        ]
+      ],
+      "mvd_context_commits": 0,
+      "cabac": {
+        "skip": [
+          112,
+          476,
+          468,
+          0,
+          25,
+          9,
+          0
+        ],
+        "type": [
+          116,
+          304,
+          180,
+          1,
+          0,
+          1
+        ],
+        "mvd": [
+          116,
+          304,
+          180,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          119,
+          256,
+          109,
+          15
+        ],
+        "tx": [
+          120,
+          256,
+          219,
+          1
+        ],
+        "qp": [
+          122,
+          256,
+          111,
+          20,
+          1
+        ],
+        "residual": [
+          178,
+          268,
+          170,
+          20
+        ],
+        "terminate": [
+          178,
+          266,
+          170,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "ae0970a543ad7e6a2ad922d73837366cfb1b7ad39ff94fad1c9a67d6eb202e42",
+        "090fa9326a5adad3e6d0b3c8f140697fbc12ea4bbd72fadbd15991c316becb83",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 2,
+      "direct": true,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          78,
+          -6
+        ],
+        [
+          78,
+          -6
+        ]
+      ],
+      "mv_qpel": [
+        [
+          78,
+          -6
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          0,
+          0
+        ]
+      ],
+      "mvd_context_commits": 0,
+      "cabac": {
+        "skip": [
+          179,
+          352,
+          341,
+          0,
+          25,
+          10,
+          0
+        ],
+        "type": [
+          183,
+          336,
+          162,
+          1,
+          0,
+          1
+        ],
+        "mvd": [
+          183,
+          336,
+          162,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          187,
+          320,
+          105,
+          31
+        ],
+        "tx": [
+          188,
+          340,
+          210,
+          1
+        ],
+        "qp": [
+          189,
+          352,
+          93,
+          20,
+          0
+        ],
+        "residual": [
+          250,
+          340,
+          4,
+          20
+        ],
+        "terminate": [
+          250,
+          338,
+          4,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "0e4a1167de346e5c5ecebd84a4b1347a9759039ac9d12d787d1e9a83781a745f",
+        "66bd345ffc9a45afcb8ea05a19a6ae1270ff4cf0767e17fbcda194bd107a88dc",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 3,
+      "direct": false,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          96,
+          -4
+        ],
+        [
+          96,
+          -4
+        ]
+      ],
+      "mv_qpel": [
+        [
+          96,
+          -4
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          18,
+          2
+        ]
+      ],
+      "mvd_context_commits": 12,
+      "cabac": {
+        "skip": [
+          251,
+          468,
+          9,
+          0,
+          25,
+          11,
+          0
+        ],
+        "type": [
+          252,
+          313,
+          18,
+          0,
+          1,
+          1
+        ],
+        "mvd": [
+          267,
+          270,
+          98,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          269,
+          352,
+          60,
+          15
+        ],
+        "tx": [
+          270,
+          420,
+          120,
+          1
+        ],
+        "qp": [
+          270,
+          339,
+          120,
+          20,
+          0
+        ],
+        "residual": [
+          320,
+          462,
+          312,
+          20
+        ],
+        "terminate": [
+          320,
+          460,
+          312,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "51b7c7170238032c8dd525ed625525fa31292924d7e3cd61cb047f206c80733e",
+        "7839f6fef859c1b98fe3554898f889a0425430fe5705171675b951279833b2e5",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 4,
+      "direct": true,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          96,
+          -4
+        ],
+        [
+          96,
+          -4
+        ]
+      ],
+      "mv_qpel": [
+        [
+          96,
+          -4
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          0,
+          0
+        ]
+      ],
+      "mvd_context_commits": 0,
+      "cabac": {
+        "skip": [
+          320,
+          325,
+          312,
+          0,
+          25,
+          12,
+          0
+        ],
+        "type": [
+          324,
+          496,
+          294,
+          1,
+          0,
+          1
+        ],
+        "mvd": [
+          324,
+          496,
+          294,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          327,
+          370,
+          234,
+          31
+        ],
+        "tx": [
+          328,
+          470,
+          468,
+          1
+        ],
+        "qp": [
+          332,
+          284,
+          257,
+          19,
+          -1
+        ],
+        "residual": [
+          391,
+          488,
+          12,
+          19
+        ],
+        "terminate": [
+          391,
+          486,
+          12,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "46fd9c391207f662bbc2a9073e206d353bd2f6a151d823187285852081ef70fd",
+        "b0f3eec91b7309d5b65d931467af06036bbd820d2e098403eee8f1a9d6f5d4f6",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 5,
+      "direct": false,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          56,
+          -26
+        ],
+        [
+          56,
+          -26
+        ]
+      ],
+      "mv_qpel": [
+        [
+          56,
+          -26
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          -40,
+          -22
+        ]
+      ],
+      "mvd_context_commits": 18,
+      "cabac": {
+        "skip": [
+          391,
+          358,
+          12,
+          0,
+          25,
+          13,
+          0
+        ],
+        "type": [
+          393,
+          496,
+          51,
+          0,
+          1,
+          1
+        ],
+        "mvd": [
+          416,
+          427,
+          402,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          424,
+          302,
+          70,
+          20
+        ],
+        "tx": [
+          425,
+          394,
+          140,
+          1
+        ],
+        "qp": [
+          426,
+          372,
+          281,
+          19,
+          0
+        ],
+        "residual": [
+          437,
+          498,
+          19,
+          19
+        ],
+        "terminate": [
+          437,
+          496,
+          19,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "066302955ec498bc7710e27045b056f9ac71799e41056008e7db39380427e844",
+        "d83670c0931291517736d403eead6e0c27276bdfbd45fdf99d244b2f74e61630",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 6,
+      "direct": false,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          96,
+          0
+        ],
+        [
+          96,
+          0
+        ]
+      ],
+      "mv_qpel": [
+        [
+          96,
+          0
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          40,
+          26
+        ]
+      ],
+      "mvd_context_commits": 18,
+      "cabac": {
+        "skip": [
+          437,
+          374,
+          19,
+          0,
+          25,
+          14,
+          0
+        ],
+        "type": [
+          439,
+          504,
+          77,
+          0,
+          1,
+          1
+        ],
+        "mvd": [
+          460,
+          272,
+          257,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          467,
+          352,
+          168,
+          7
+        ],
+        "tx": [
+          468,
+          460,
+          337,
+          1
+        ],
+        "qp": [
+          468,
+          350,
+          337,
+          19,
+          0
+        ],
+        "residual": [
+          528,
+          329,
+          22,
+          19
+        ],
+        "terminate": [
+          528,
+          327,
+          22,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "545f4624c1d56e4a0cda347633b706db01f8dced7f84a46f033e707da9fec469",
+        "cb67ea31416b180611c9c0153ea8055dee6f4758e153b4933ae5758f83c725e0",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 7,
+      "direct": false,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          88,
+          -4
+        ],
+        [
+          88,
+          -4
+        ]
+      ],
+      "mv_qpel": [
+        [
+          88,
+          -4
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          -8,
+          -4
+        ]
+      ],
+      "mvd_context_commits": 14,
+      "cabac": {
+        "skip": [
+          529,
+          484,
+          44,
+          0,
+          25,
+          15,
+          0
+        ],
+        "type": [
+          530,
+          366,
+          88,
+          0,
+          1,
+          1
+        ],
+        "mvd": [
+          544,
+          280,
+          140,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          547,
+          460,
+          288,
+          15
+        ],
+        "tx": [
+          547,
+          302,
+          288,
+          1
+        ],
+        "qp": [
+          551,
+          480,
+          266,
+          20,
+          1
+        ],
+        "residual": [
+          593,
+          378,
+          13,
+          20
+        ],
+        "terminate": [
+          593,
+          376,
+          13,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "168163dee30c47debf0335aa5be3e429697bcee51acda9ee31de460265d38554",
+        "990fc17eab6a6bf7ee895a62ebdb4f3c2ed909fd9e26d836378fd6552bce7c9e",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 8,
+      "direct": false,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          64,
+          -21
+        ],
+        [
+          64,
+          -21
+        ]
+      ],
+      "mv_qpel": [
+        [
+          64,
+          -21
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          -24,
+          -17
+        ]
+      ],
+      "mvd_context_commits": 18,
+      "cabac": {
+        "skip": [
+          593,
+          296,
+          13,
+          0,
+          25,
+          16,
+          0
+        ],
+        "type": [
+          595,
+          444,
+          53,
+          0,
+          1,
+          1
+        ],
+        "mvd": [
+          614,
+          287,
+          88,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          616,
+          506,
+          354,
+          15
+        ],
+        "tx": [
+          616,
+          356,
+          354,
+          1
+        ],
+        "qp": [
+          619,
+          316,
+          305,
+          19,
+          -1
+        ],
+        "residual": [
+          706,
+          484,
+          330,
+          19
+        ],
+        "terminate": [
+          706,
+          482,
+          330,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "cc9f20ac167416dc9c82b52a4be97464ca219a3e5118bf25caa9e490283bdeb0",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 9,
+      "direct": false,
+      "split_16x8": true,
+      "right_edge_mv_qpel": [
+        [
+          63,
+          -16
+        ],
+        [
+          20,
+          -34
+        ]
+      ],
+      "mv_qpel": [
+        [
+          63,
+          -16
+        ],
+        [
+          20,
+          -34
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          -1,
+          5
+        ],
+        [
+          -44,
+          -13
+        ]
+      ],
+      "mvd_context_commits": 26,
+      "cabac": {
+        "skip": [
+          706,
+          378,
+          330,
+          0,
+          25,
+          17,
+          0
+        ],
+        "type": [
+          712,
+          268,
+          150,
+          0,
+          0,
+          2
+        ],
+        "mvd": [
+          741,
+          312,
+          239,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          746,
+          294,
+          46,
+          11
+        ],
+        "tx": [
+          747,
+          418,
+          92,
+          1
+        ],
+        "qp": [
+          748,
+          420,
+          185,
+          19,
+          0
+        ],
+        "residual": [
+          788,
+          433,
+          342,
+          19
+        ],
+        "terminate": [
+          788,
+          431,
+          342,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "bc4753f498e9c6b94fb56125936d0de32d543b4cfe69c7a2bd5a89a6aa97ff1d",
+        "fe41f95bfad10116277adc5aa3833f8016921e8d5fe9497d1df71fa8e6c8c302",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    },
+    {
+      "mb_x": 10,
+      "direct": true,
+      "split_16x8": false,
+      "right_edge_mv_qpel": [
+        [
+          63,
+          -16
+        ],
+        [
+          63,
+          -16
+        ]
+      ],
+      "mv_qpel": [
+        [
+          63,
+          -16
+        ]
+      ],
+      "mvd_qpel": [
+        [
+          0,
+          0
+        ]
+      ],
+      "mvd_context_commits": 0,
+      "cabac": {
+        "skip": [
+          788,
+          345,
+          342,
+          0,
+          25,
+          18,
+          0
+        ],
+        "type": [
+          791,
+          312,
+          292,
+          1,
+          0,
+          1
+        ],
+        "mvd": [
+          791,
+          312,
+          292,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cbp": [
+          797,
+          478,
+          145,
+          14
+        ],
+        "tx": [
+          797,
+          343,
+          145,
+          1
+        ],
+        "qp": [
+          798,
+          508,
+          290,
+          19,
+          0
+        ],
+        "residual": [
+          814,
+          480,
+          382,
+          19
+        ],
+        "terminate": [
+          814,
+          478,
+          382,
+          0
+        ]
+      },
+      "reconstruction_plane_sha256": [
+        "5e4fbd95ccc7ba7c9f83f47d649f9acf3a657f2b1bc434e9d6c1a87abe712961",
+        "761421230b7d9df6f62ba984f246d5880b13a45ac28bbc93e38abc39f0c15add",
+        "1df1b7ce1fd8fcbe20cde61646875e54fe38d8945ea7911afd59e025cc520a68"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "macroblocks": [
+        {
+          "mb_x": 0,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992,
+          "mvd_context_commits": 16,
+          "tail_context_commits": 78,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 1,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 68,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 2,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 56,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 3,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 768,
+          "clamped_fetches": 48,
+          "mvd_context_commits": 12,
+          "tail_context_commits": 66,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 4,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 768,
+          "clamped_fetches": 48,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 66,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 5,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2048,
+          "clamped_fetches": 848,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 17,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 6,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 384,
+          "clamped_fetches": 0,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 78,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 7,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 768,
+          "clamped_fetches": 48,
+          "mvd_context_commits": 14,
+          "tail_context_commits": 59,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 8,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2304,
+          "clamped_fetches": 768,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 76,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 9,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2176,
+          "clamped_fetches": 672,
+          "mvd_context_commits": 26,
+          "tail_context_commits": 44,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mb_x": 10,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2304,
+          "clamped_fetches": 544,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 25,
+          "stalls": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "gap_cycles": 3,
+      "macroblocks": [
+        {
+          "mb_x": 0,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992,
+          "mvd_context_commits": 16,
+          "tail_context_commits": 78,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 1,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 68,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 2,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 9728,
+          "clamped_fetches": 992,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 56,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 3,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 768,
+          "clamped_fetches": 48,
+          "mvd_context_commits": 12,
+          "tail_context_commits": 66,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 4,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 768,
+          "clamped_fetches": 48,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 66,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 5,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2048,
+          "clamped_fetches": 848,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 17,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 6,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 384,
+          "clamped_fetches": 0,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 78,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 7,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 768,
+          "clamped_fetches": 48,
+          "mvd_context_commits": 14,
+          "tail_context_commits": 59,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 8,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2304,
+          "clamped_fetches": 768,
+          "mvd_context_commits": 18,
+          "tail_context_commits": 76,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 9,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2176,
+          "clamped_fetches": 672,
+          "mvd_context_commits": 26,
+          "tail_context_commits": 44,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        },
+        {
+          "mb_x": 10,
+          "prediction_samples": 384,
+          "reconstruction_samples": 384,
+          "reference_fetches": 2304,
+          "clamped_fetches": 544,
+          "mvd_context_commits": 0,
+          "tail_context_commits": 25,
+          "stalls": [
+            3,
+            29,
+            3,
+            16
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "scope": "P4 paired H2C completion and Bank A calibration six-picture original Blackmagic simulation",
+  "base_id": "4c281f6e250f08052cca1c746e18521bf3f3dadd2da70da183da29d1dc9c539b",
+  "control_base_id": "b5f7c2f97ad4a46f48b51b2da25a878339e503154902d431889b79a15dc5d879",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "paired_staging_sha256": "d320397a26e6573d4b0c857969f37a22614bacfadadb7354fe6eca22bd4aa4e2",
+  "paired_preparation_sha256": {
+    "fit-project": "ddbd2e7fae3806d4bf6ae8af3505c7681781545516adabd954da2cbedbeeae75",
+    "model-project": "90ef7ed9bacf68cbf8b895a8a4fb2d56b8e1304829ae6740d92fd7b6a26ebf2f"
+  },
+  "model_receipt_sha256": "d515b54b62c71bf6b92601c1b61f1e7285af3be75b9eff085432c63c656f8ef6",
+  "control_model_receipt_sha256": "6b430e4ac1b57b348725ff58035382aeb6d7e083f6d1d827426e15a6d7001c97",
+  "model_replay_trace_sha256": "255e52bbe1611d6d686da53acb6194f4318561ccec63cdea28f820d2c9737247",
+  "elaboration": {
+    "completion_observed": {
+      "name": "payload_dma__DOT__bulk_upload__DOT__upload__DOT__capture_completion",
+      "header": "Vhawkeye_pio_replay_tb___024root.h",
+      "header_sha256": "24561392f47d4c16f81bfcd0408f279a1fef00f40fa8f0dc55e10af51f4b87f4"
+    },
+    "completion_accepted": {
+      "name": "payload_dma__DOT__bulk_upload__DOT__upload__DOT__capture_low",
+      "header": "Vhawkeye_pio_replay_tb___024root.h",
+      "header_sha256": "24561392f47d4c16f81bfcd0408f279a1fef00f40fa8f0dc55e10af51f4b87f4"
+    },
+    "bank_a_admission": {
+      "name": "ddr__DOT__a_hmc_launch__DOT__calibrated_for_admission",
+      "header": "Vhawkeye_pio_replay_tb___024root.h",
+      "header_sha256": "24561392f47d4c16f81bfcd0408f279a1fef00f40fa8f0dc55e10af51f4b87f4"
+    },
+    "bank_a_spill": {
+      "name": "ddr__DOT__a_launch_spill",
+      "header": "Vhawkeye_pio_replay_tb___024root.h",
+      "header_sha256": "24561392f47d4c16f81bfcd0408f279a1fef00f40fa8f0dc55e10af51f4b87f4"
+    }
+  },
+  "matches_control": [
+    "frames",
+    "distinct_source_pictures",
+    "release_hz",
+    "capture_sha256",
+    "stock_decoder_i420_sha256",
+    "original_packet_sha256",
+    "submitted_packet_sha256",
+    "release_and_completion_times_ns",
+    "fps_first_to_last",
+    "worst_release_to_host_ns",
+    "misses_50ms",
+    "modeled_transport_counts"
+  ],
+  "model": {
+    "frames": 6,
+    "distinct_source_pictures": 6,
+    "release_hz": 32,
+    "capture_sha256": "d50df2959e8569144a336a6b9e8c99da740b3e9d7ce2fec9162694e8ebd62320",
+    "stock_decoder_i420_sha256": {
+      "ffmpeg": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053",
+      "libde265": "cd4c3c5e51b68efa76bd0cbe3e9663246d0ad47125cd6eece38620ee66322053"
+    },
+    "original_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "submitted_packet_sha256": [
+      "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+      "7707454b30e01fcda11334724e57b786bb4b499bfad3cfda35effd1a34d2c1e5",
+      "a5980bdbb68fb4e402205a3f327c852e22a78e99bc9c68b453f6011536478363",
+      "b5fcb99158dd4f5ae458472edb4fdea4b85cc1e29eca38493cd3f8886a1dbaa6",
+      "3b344d627855eb4723d7c832a820d203f1798111ce50ddbda5ff803f1bdf828c",
+      "e92a28ead226c04d8894bd5d4bea558cdbc106f59667e7adf23bb1198be743a3"
+    ],
+    "release_and_completion_times_ns": [
+      [
+        1000608,
+        37874076
+      ],
+      [
+        32250608,
+        69327180
+      ],
+      [
+        63500608,
+        101220612
+      ],
+      [
+        94750608,
+        132796468
+      ],
+      [
+        126000608,
+        164240708
+      ],
+      [
+        157250608,
+        195194116
+      ]
+    ],
+    "fps_first_to_last": 31.782346355874306,
+    "worst_release_to_host_ns": 38240100,
+    "misses_50ms": 0,
+    "modeled_transport_counts": {
+      "h2c_full": 40360,
+      "h2c_split": 40360,
+      "c2h_reads": 36918,
+      "c2h_full": 36912,
+      "c2h_beats": 590604
+    }
+  }
+}

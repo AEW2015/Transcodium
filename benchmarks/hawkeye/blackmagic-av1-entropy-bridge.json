@@ -1,0 +1,151 @@
+{
+  "scope": "Four selected luma and chroma block groups per original Blackmagic scaler picture",
+  "full_av1_bitstream": false,
+  "physical_hardware": false,
+  "matched_reconstructed_pixels": 36864,
+  "tiles": [
+    {
+      "picture": 0,
+      "coefficient_events": 1858,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 20919,
+      "range_bytes": 232,
+      "range_sha256": "34862d168ef61aae85f80cf3f8b3a5a699117248c5b6fffa9aaf0dc0711bfb22"
+    },
+    {
+      "picture": 1,
+      "coefficient_events": 1883,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 20626,
+      "range_bytes": 235,
+      "range_sha256": "c2691a9015bda0cf35c7627ff0539ae8f50c82c4e509708d8fcf0073c9828ec6"
+    },
+    {
+      "picture": 2,
+      "coefficient_events": 1899,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 20704,
+      "range_bytes": 231,
+      "range_sha256": "40fecee514a15144a341e777db520269dd6aa320a6ad629a15bf7b19d132a577"
+    },
+    {
+      "picture": 3,
+      "coefficient_events": 1782,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 20595,
+      "range_bytes": 226,
+      "range_sha256": "9003c3b5c15d7cb377f9e0ff0992f5f8f5352b93207bf979c76ceee2d8edcb04"
+    },
+    {
+      "picture": 4,
+      "coefficient_events": 1886,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 20820,
+      "range_bytes": 230,
+      "range_sha256": "097a5160c87d8befd20f94cb5508a5842bbb5209988e4a93ea36f746659df4e9"
+    },
+    {
+      "picture": 5,
+      "coefficient_events": 1838,
+      "matched_reconstructed_pixels": 6144,
+      "cycles": 20822,
+      "range_bytes": 229,
+      "range_sha256": "bf673805b19c1de806d6fa785f8811f8ff9b1e3f045da2f424cc29fd26fbffd2"
+    }
+  ],
+  "capture_sha256": "3bcc1e7bf6c62f99edbdeabf78af06f687afb2c6910e361b66b12651226f4cfd",
+  "regions_luma_xy": [
+    [
+      0,
+      0
+    ],
+    [
+      416,
+      288
+    ],
+    [
+      960,
+      544
+    ],
+    [
+      1696,
+      832
+    ]
+  ],
+  "qindex": 100,
+  "adaptive_cdf": true,
+  "tile_buffer_capacity_bytes": 32768,
+  "elaboration": {
+    "av1_dc_coeff_tile": {
+      "device": "10AX048E4F29E3SG",
+      "version": "Quartus Prime Pro 26.3.0 build 114",
+      "warnings": 0,
+      "report_sha256": "44f3d9d7027948e6c16c6f54e3514bda36b207f538cedd276c97c6d106a656d1",
+      "source_sha256": {
+        "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+        "quality/av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+        "quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+        "quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+        "quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+        "quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+        "quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+        "quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+        "quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+        "quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+        "quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+        "scan/av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+        "scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904",
+        "scan/av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+        "scan/av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+        "entropy/av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+        "entropy/av1_dc_entropy_block.sv": "59b0f989e584bfa1e0272677badd77e3a25e6b0f5bd668d0e664ced9bbfefd5c",
+        "entropy/av1_coeff_cdf.sv": "7af5696c5645221813f35b822a5ebe6a2efb448bc79241c3d5e04aa190adb00e",
+        "entropy/av1_coeff_cdf_defaults.svh": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+        "entropy/av1_coeff_tile_writer.sv": "ddc18c73b647942a56b2a1deb2d7df4835ffdbec264555847377035a68de9520",
+        "entropy/av1_dc_coeff_tile.sv": "3875f4bb1fc27b0afe37f4cdd567072897e23e9a5466ef9bbf7a4a79a049dd60",
+        "quartus/prores-hevc-1080p/pcm-rtl/av1_tile_range_writer.sv": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61"
+      }
+    },
+    "av1_dc_live_coeff_tile": {
+      "device": "10AX048E4F29E3SG",
+      "version": "Quartus Prime Pro 26.3.0 build 114",
+      "warnings": 0,
+      "report_sha256": "31bee86c2f4098d7e6e14aae660f7cb5618ee90a6f563133444fecd1831858d1",
+      "source_sha256": {
+        "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+        "quality/av1_dct_line.sv": "4d53c86453b9a48afcf5bb880ea17045e0983343b64e30f84c3dc876d9bf7634",
+        "quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+        "quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+        "quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+        "quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+        "quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+        "quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+        "quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+        "quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+        "quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+        "scan/av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+        "scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904",
+        "scan/av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+        "scan/av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+        "entropy/av1_coeff_events.sv": "4f572d5183bf505e47bb58324620b6e6bf6903a0be7fb9c83ed500be63bb987e",
+        "entropy/av1_dc_entropy_block.sv": "59b0f989e584bfa1e0272677badd77e3a25e6b0f5bd668d0e664ced9bbfefd5c",
+        "entropy/av1_coeff_cdf.sv": "7af5696c5645221813f35b822a5ebe6a2efb448bc79241c3d5e04aa190adb00e",
+        "entropy/av1_coeff_cdf_defaults.svh": "64dff5b507e4c62d590811b6d89168a52edc49e0cf91bf0b262900465ea7a469",
+        "entropy/av1_coeff_tile_writer.sv": "ddc18c73b647942a56b2a1deb2d7df4835ffdbec264555847377035a68de9520",
+        "entropy/av1_dc_coeff_tile.sv": "3875f4bb1fc27b0afe37f4cdd567072897e23e9a5466ef9bbf7a4a79a049dd60",
+        "quartus/prores-hevc-1080p/pcm-rtl/av1_tile_range_writer.sv": "6ebeeb37faf6d59d26d4ac2378b22b6b2ad5a798e3b0de6172d9bb800354af61",
+        "entropy/neighbors/av1_coeff_neighbors.sv": "e102a36a4b9cc61be763b4e10d41481d3db7a08ad5131d4a14b385ab9dada92d",
+        "entropy/neighbors/av1_dc_live_coeff_tile.sv": "c4274b9c6634eea6b5b9f03f623edcaff6664c7703d43ddbb9efd2dc79c654f3"
+      }
+    }
+  },
+  "separate_two_tile_frame_assembler": {
+    "directed_size_cases": 6,
+    "original_camera_frame_obus": 60,
+    "malformed_input_tests": 5,
+    "exact_bytes": 3179196,
+    "sha256": "31cf98364d1d6e70bb510935b127dc132d672ac39a5655c9342af62a5ad0b28e",
+    "source_sha256": "4a19e096dcdaeb819a7976c931f413657a4dbd0d79c79f915eccbacce6892171",
+    "reference_scope": "Uses existing software frame prefixes and trace-driven original Blackmagic tile bytes"
+  }
+}

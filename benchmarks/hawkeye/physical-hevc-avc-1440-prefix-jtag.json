@@ -1,0 +1,62 @@
+{
+  "scope": "Physical one-picture JTAG diagnostic for fenced output length and the first 64 output bytes",
+  "persona_id": 8,
+  "output_size": [
+    2560,
+    1440
+  ],
+  "base_build_id": "0960ffe892cbcfac6b9d9244f4adfff5048b1e94b97343213f405f66f7a07494",
+  "image_sha256": "9e7889eddc95b9388557a192dc2f9b7a3c8a3d1b496eea089b332035ad02b3e9",
+  "preparation_sha256": "2f272587780819ce923a10769a6bfac7fa9a9e7c54bd1d71e489579879439edf",
+  "fixture_manifest_sha256": "a2ad5f323f3b973ee6f79a5ec5babb1b8b4aa21f92e882006a510d81a7b967da",
+  "input_bytes": 1945,
+  "input_sha256": "09de935038dd195d3a9afc61dd21de7d80b404a7d46cb62e32e52114fced0055",
+  "campaign_log_sha256": "dc89ffdb74947847dec4540ac83d7436228a8471c19951270c2ceb9bdc701e70",
+  "sta_summary_sha256": "4a9942ca8586928f85fbb8db8e02d9a11f8886450927f6a08535af043cda6780",
+  "fenced_status": "0x00",
+  "reported_encoded_bytes": 5558451,
+  "expected_encoded_bytes": 5558451,
+  "expected_full_output_oracle_sha256": "8689b90065a9825c401c497d6f3e6f1c9f2b205a62afc35804d5ddd2d5a07943",
+  "captured_prefix_bytes": 64,
+  "captured_prefix_sha256": "0d11b566e39913b7e8b9a7601f26c3712dec1c7c47149eb04a1f5779618f52fa",
+  "expected_prefix_sha256": "0d11b566e39913b7e8b9a7601f26c3712dec1c7c47149eb04a1f5779618f52fa",
+  "prefix_matches": true,
+  "whole_output_verified": false,
+  "submit_to_fenced_status_ms": 138,
+  "worst_by_check": {
+    "Setup": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -2.278,
+      "total_negative_slack_ns": -2879.121,
+      "corner": "Slow 900mV 0C Model"
+    },
+    "Hold": {
+      "clock": "clk_125m",
+      "slack_ns": -1.036,
+      "total_negative_slack_ns": -56.228,
+      "corner": "Slow 900mV 0C Model"
+    },
+    "Recovery": {
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -3.974,
+      "total_negative_slack_ns": -40.218,
+      "corner": "Slow 900mV 100C Model"
+    },
+    "Removal": {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk",
+      "slack_ns": 0.156,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Fast 900mV 0C Model"
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "slack_ns": 0.124,
+      "total_negative_slack_ns": 0.0,
+      "corner": "Slow 900mV 100C Model"
+    }
+  },
+  "both_sfp_good_samples": 50,
+  "native_gen3_x8_good_samples_after_restore": 30,
+  "farm_snapshot_sha256": "83dd36d378be71e05886afa422748aabf7615ab3451c5a69071685fb32fce216",
+  "restoration_verified": true
+}

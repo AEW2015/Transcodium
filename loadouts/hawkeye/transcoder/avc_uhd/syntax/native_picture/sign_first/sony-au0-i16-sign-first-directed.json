@@ -1,0 +1,110 @@
+{
+  "schema": "hawkeye-sony-au0-i16-sign-first-directed-v1",
+  "physical": false,
+  "native_vcl_replayed": false,
+  "control_source_sha256": {
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_cabac_i16_luma_dc.sv": "b06917349fcd30d9eaa39dd21ab1323697af494aff2d1461eed8f8b8b7a4b73c",
+    "avc_cabac_i16_luma_ac.sv": "0f7030a8508d0efa2b3039779f77765c40803a7d1d8bc4b24588cc84405c80e6",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036"
+  },
+  "turnover_control_sha256": "36ed83275b6daf46853e5b709fd5c255a29987ccc2208440b7bea0b9e25a73b9",
+  "candidate_source_sha256": {
+    "avc_cabac_i16_chain_level.sv": "ea687e1c5034438f865aa9e14dcdbb5a57f2a6c435d6b064845f5be01b64bff6",
+    "avc_cabac_i16_luma_dc.sv": "4b0588b842bf8a4603918271a3c49e0b8ea93247caf52cd05ce95301ecfb15f0",
+    "avc_cabac_i16_luma_ac.sv": "7759c15636eec974b03522d3d44eae81fcb66dd3894a91a7ba7060933155fda8"
+  },
+  "bench_sha256": {
+    "sonyi16_sign_first_tb.sv": "2e4d7aafafdb78bc3821f522fc347195d63626e9a6692617c1fdc70142b7fb1f",
+    "sonyi16_sign_first_tb.cpp": "c9a530a67adb4f47797025b484d149f90431d04fc2958db8d3c7eaac7f348dfb"
+  },
+  "stage_script_sha256": "f4dd9aabb9040ff5920f266a4f023dd6234ba4df799e59c180dc3780a7adefbc",
+  "replay_log_sha256": "75f0daeebfa0c8eace1f18bd20a4ba46e7d967adccbf9867e28ed23f3ae97b31",
+  "block_owner_lint": [
+    "dc",
+    "ac"
+  ],
+  "observations": {
+    "READY": [
+      {
+        "flavor": 0,
+        "stalls": 0,
+        "cases": 192,
+        "commands": 29202,
+        "results": 1632,
+        "candidate_cycles": 29586,
+        "control_cycles": 34098,
+        "direct_turnovers": 1440,
+        "delayed_turnovers": 0,
+        "handoff_cycles": 0,
+        "control_handoff_cycles": 4320,
+        "request_holds": 0,
+        "output_holds": 0
+      },
+      {
+        "flavor": 0,
+        "stalls": 1,
+        "cases": 192,
+        "commands": 29202,
+        "results": 1632,
+        "candidate_cycles": 75862,
+        "control_cycles": 80415,
+        "direct_turnovers": 804,
+        "delayed_turnovers": 636,
+        "handoff_cycles": 772,
+        "control_handoff_cycles": 6448,
+        "request_holds": 17693,
+        "output_holds": 1446
+      },
+      {
+        "flavor": 1,
+        "stalls": 0,
+        "cases": 192,
+        "commands": 26334,
+        "results": 1518,
+        "candidate_cycles": 26718,
+        "control_cycles": 30888,
+        "direct_turnovers": 1326,
+        "delayed_turnovers": 0,
+        "handoff_cycles": 0,
+        "control_handoff_cycles": 3978,
+        "request_holds": 0,
+        "output_holds": 0
+      },
+      {
+        "flavor": 1,
+        "stalls": 1,
+        "cases": 192,
+        "commands": 26334,
+        "results": 1518,
+        "candidate_cycles": 68525,
+        "control_cycles": 72776,
+        "direct_turnovers": 731,
+        "delayed_turnovers": 595,
+        "handoff_cycles": 710,
+        "control_handoff_cycles": 5988,
+        "request_holds": 15911,
+        "output_holds": 1396
+      }
+    ],
+    "FAULT": [
+      {
+        "flavor": 0,
+        "injected_responses": 38,
+        "faults": 41,
+        "resets": 2,
+        "commands": 863,
+        "results": 118
+      },
+      {
+        "flavor": 1,
+        "injected_responses": 38,
+        "faults": 41,
+        "resets": 2,
+        "commands": 863,
+        "results": 118
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "P4 read-token cycle comparison and dual-clock upload regression, Verilator",
+  "base_id": "45b91c981f58044f067536d96d85ced8110e5bc8e91ce3efecfbc5506e7953c8",
+  "physical_hardware": false,
+  "sources": {
+    "prepared/native_dma/hawkeye_dma_bank_arbiter.sv": "a5711d56dd56414d631f47b0864b29b638a65797d2b89bf948c0ed80b320ecfe",
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "a43deafa84da294cf0899a0bfb683982504068248a13851594524e4ae983cd38",
+    "codec-rtl/native_stream_async_fifo.sv": "f5c13940d178fc9e2124dd35efb27c91480c8931fdd96efd1bc736e45fe56910",
+    "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+    "prepared/native_dma/hawkeye_dma_write_cdc.sv": "9a163ad30a2069e659f5cd671a4f1338df7b202e9ee836079d0f01d5deb13c40"
+  },
+  "candidate_sha256": "d064507832013533e2c065b084aa7f4c0837bbb18087b5defa75886a20ebec05",
+  "benches": {
+    "read_token_tb.sv": "8f198e20edc553db4da72573b9a9ca5192f79c445e702bbff134a7b00e123d76",
+    "upload_issue_tb.sv": "0cd2507892a44c7b9e347590c44a1b0f6fca8525c613eb6306e2d1f53d422909"
+  },
+  "observed": {
+    "depth_1": "P4_READ_TOKEN_PASS depth=1 cycles=319 addresses=17 beats=278 replacements=6 faults=4",
+    "depth_3": "P4_READ_TOKEN_PASS depth=3 cycles=367 addresses=29 beats=314 replacements=6 faults=4",
+    "depth_16": "P4_READ_TOKEN_PASS depth=16 cycles=613 addresses=107 beats=482 replacements=6 faults=4",
+    "upload_issue": "P4_UPLOAD_ISSUE_PASS buffered=1 writes=31 split_orders=2 fences=31 blocked_fault=1 locked_fault=1 reset_writes=5"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "scope": "One-slot RTL C2H with modeled endpoints and a local compact verifier",
+  "timing_scope": "simulation clock from modeled GO to ordered marker; preloaded data and synthetic codec",
+  "physical_run": false,
+  "duplex_run": false,
+  "cadence_run": false,
+  "candidate_preparation_sha256": "caca71dfe60e2178b14945792c30c277c5f1f3d9427ad77bbf4c2933c8f5a265",
+  "published_prores_avc_receipt_sha256": "0264056a02dd0be46a473147012eed87ef18750e735ea315e0f72999ee5722c6",
+  "fixture_manifest_sha256": "d6d3ea8426d744f2eb58ee322e2c9e119074ba182d402ed837804ffde5e26f05",
+  "compact_verifier_sha256": "7715b342f4b789553c5055cfdd254f1138d5b8020e5ef07f1263b2184a3c6f80",
+  "stimulus_sha256": "5d281bc0889306486ad609c9928f974decfc4970c5a7a934f5a99da15581dca2",
+  "model_sha256": "9fddfbd33f8d196cde8521d0cb237083b25d54571a40703bd9eebd1d65cc62c2",
+  "cases": [
+    {
+      "case": "exact",
+      "lease_tag": {
+        "generation": 1,
+        "epoch": 0,
+        "sequence": 0
+      },
+      "whole_frame_bytes": 3149811,
+      "arena_bytes": 3149892,
+      "aligned_payload": 3149824,
+      "dma_capture_sha256": "af359ac8787b7d855e40cb7652f11153f121f3c17154e40828d60b89a2c2d586",
+      "ar_bursts": 24608,
+      "ddr_beats": 98432,
+      "model_preloaded_ns": 648,
+      "model_submitted_ns": 3380,
+      "model_fenced_ns": 3584,
+      "model_go_ns": 5236,
+      "model_marker_ns": 10605686,
+      "model_go_to_marker_ns": 10600450,
+      "model_after_host_decision_ns": 10606052,
+      "whole_frame_acked_and_codec_lease_released": true,
+      "post_marker_release_attempt_blocked_before_ack": true,
+      "lease_retained_after_rejection": false,
+      "compact_rows": 1,
+      "rejection": null
+    },
+    {
+      "case": "host-corruption",
+      "lease_tag": {
+        "generation": 1,
+        "epoch": 0,
+        "sequence": 0
+      },
+      "whole_frame_bytes": 3149811,
+      "arena_bytes": 3149892,
+      "aligned_payload": 3149824,
+      "dma_capture_sha256": "af359ac8787b7d855e40cb7652f11153f121f3c17154e40828d60b89a2c2d586",
+      "ar_bursts": 24608,
+      "ddr_beats": 98432,
+      "model_preloaded_ns": 648,
+      "model_submitted_ns": 3380,
+      "model_fenced_ns": 3584,
+      "model_go_ns": 5236,
+      "model_marker_ns": 10605686,
+      "model_go_to_marker_ns": 10600450,
+      "model_after_host_decision_ns": 10606228,
+      "whole_frame_acked_and_codec_lease_released": false,
+      "post_marker_release_attempt_blocked_before_ack": true,
+      "lease_retained_after_rejection": true,
+      "compact_rows": 0,
+      "rejection": "exact PCM byte mismatch at picture 0"
+    }
+  ]
+}

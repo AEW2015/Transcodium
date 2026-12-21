@@ -1,0 +1,61 @@
+{
+  "profile": "Bank A source overlay, held-out six-picture 1080p ProRes to AV1 at 32 fps",
+  "test_scope": "deterministic exact host scheduler mock and local unprivileged kernel compilation",
+  "device_exercised": false,
+  "kernel_release": "7.0.0-44-generic",
+  "fixture_sha256": "a96e949ecb908fabd52425cb6e715846e1e667cf0c1604da81784593854f3132",
+  "duplex_rtl_model_receipt": {
+    "path": "build/hawkeye-shell/native-payload-two-slot-duplex-1/two-slot-payload-model/result.json",
+    "sha256": "c58c612c24ec9f1a308f3851ec1587b49db29881e448a8940c87b04cd48e2e15"
+  },
+  "files_sha256": {
+    "final-module/hawkeye_native_diag.ko": "725c5daebfdfe1a776e06b52ffed4c1aa45bee2a990a2b6299cf33549c742a44",
+    "final-module/sources.json": "0a6f9a2b9f036ed0cfffd82df46f4c8f1a1b4b7206300c17c7246e5ed7e1e2ee",
+    "final-mock.bin": "767f098992b551e25ddc42050810dbc7770753b4c4385d8b2311d900dc8661d7",
+    "final-mock-test.log": "23b6268f0774d962ab822616568faf00d5bfc4c849f22b2d829ab9aadcb44945",
+    "final-kernel-build.log": "4e1393f791df9bafcd082eb9865d64871e0fdc22c117fed42aae08b5847eec10",
+    "final-mock-score.json": "39f20ef1b762378d9160c964db441a0e72694eb6515f2559a41792dbe8ce7c34",
+    "sanitizer.log": "23b6268f0774d962ab822616568faf00d5bfc4c849f22b2d829ab9aadcb44945",
+    "trace-negative-tests.log": "199dd6b275e4241f0bd14a4c0802152966f4fee13160734261afb5c182aec644"
+  },
+  "mock": {
+    "qualified": false,
+    "completed_pictures": 19200,
+    "scheduled_fps": 32,
+    "fixture_group_pictures": 6,
+    "measured_first_to_last_fps": 31.99978665697734,
+    "deadline_misses": 0,
+    "playout_budget_ns": 50000000,
+    "queue_capacity": 2,
+    "peak_scheduled_backlog": 2,
+    "peak_backlog_by_minute": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "latency_ns": {
+      "median": 36000000,
+      "p99": 40000000,
+      "maximum": 50000000
+    },
+    "stage_p99_ns": {
+      "release_to_uploaded": 9000000,
+      "submit_to_fence": 26000000,
+      "fence_to_host": 5000000
+    },
+    "startup_ns": 36000000,
+    "drain_after_last_release_ns": 40000000,
+    "h2c_payload_bytes": 18679097600,
+    "c2h_payload_bytes": 37363200,
+    "trace_sha256": "bbca62d04ae953fe6a8c1b19813f3d17677f504146d05f83a057302a62ef6a2a",
+    "fixture_manifest_sha256": "20cb33d1ffcfc4379364c244befa408ef11052bed6df873f3457612ab3c56acc"
+  },
+  "source_receipt_sha256": "825ade4d8ba68fd953531790953515fa4b17ec52cd29548a3be81965f8e45327"
+}

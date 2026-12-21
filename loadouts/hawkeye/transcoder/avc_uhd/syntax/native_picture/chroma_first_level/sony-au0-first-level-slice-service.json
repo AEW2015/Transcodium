@@ -1,0 +1,272 @@
+{
+  "schema": "hawkeye-sony-au0-first-level-slice-service-v1",
+  "physical": false,
+  "scope": "independent compressed-RBSP slice starts through one reused linked RTL binary and host planar reassembly",
+  "fresh_model_process_per_slice": true,
+  "live_annexb_ingress_or_ddr_fence": false,
+  "clock_hz_assumed": 125000000,
+  "ready_valid_gap": 3,
+  "retime_receipt_sha256": "ccba4b6fe69b0d384a6f96023ed8bd67edb03ec1358656fbe13c3a71ac1d938d",
+  "native_vectors_sha256": "bd7ab22c0cbf9302a97d8ea7e82923d9785d53f64083b219850aa9e6abe544ae",
+  "native_picture_control_sha256": "da943afa7560f353a44081c0ab944331e98a61d9e5077da1727c0e65f43a9739",
+  "arithmetic_control_sha256": "e78266a556d5ef0431978909268f83b8a31cddc12df65ab8aee361353858ad3a",
+  "linked_source_manifest_sha256": "10ebe785e19fcb7c6391e7219b2e9781ec263b9bd8a6d7d1379fac1c6636833e",
+  "model_sha256": "f85252023d5af0c2ad9bb1fa9609ac8f89187f83ab0951ffead180c506d14f0b",
+  "host_reassembled_full_i420_sha256": "6bd7694e672cec439ad4c80304536be7814c02dd959cd7dc4146b9592ec7a25b",
+  "slice_service": [
+    {
+      "vcl": 1,
+      "first_mb": 0,
+      "last_mb": 3839,
+      "macroblocks": 3840,
+      "service_cycles_through_last_pixels": 3849545,
+      "slices_per_second_at_assumed_125_mhz": 32.471369993077104,
+      "stock_i420_bytes": 1474560,
+      "stock_i420_strip_sha256": "b35da7a3491e74cd9a034a919410a6a8a0a778da011f07abf5d5b77d2da32d3a",
+      "compressed_rbsp_sha256": "088a9cdaae9449dd57d8d7a6cd0e85db5f53d53ccce01175709502a10128ac4e",
+      "positive_terminate": [
+        3839,
+        2114005,
+        254,
+        255,
+        1
+      ],
+      "logical_commands": {
+        "decision": 2289396,
+        "bypass": 507347,
+        "terminate": 7348
+      },
+      "i16_normalized_pairs": 112796,
+      "early_chroma_dc_ac_fallback_inferred": [
+        7531,
+        25578,
+        0,
+        5505
+      ],
+      "model_log_sha256": "2392881c8e263cc32fbe90c6adde23e61eb0ffd516b227c1affaaf35fadd634e"
+    },
+    {
+      "vcl": 2,
+      "first_mb": 3840,
+      "last_mb": 7919,
+      "macroblocks": 4080,
+      "service_cycles_through_last_pixels": 4069881,
+      "slices_per_second_at_assumed_125_mhz": 30.713428721871722,
+      "stock_i420_bytes": 1566720,
+      "stock_i420_strip_sha256": "abcdd9c77475e5d0b13d7c85f8a49b73587152aaa3b915c92005e21e6ea2da3c",
+      "compressed_rbsp_sha256": "006cb88ab7dc807424c42196e30303d3ab57a09ce81bd3d887ec115e5469b46d",
+      "positive_terminate": [
+        7919,
+        2258018,
+        299,
+        299,
+        1
+      ],
+      "logical_commands": {
+        "decision": 2454196,
+        "bypass": 541457,
+        "terminate": 7771
+      },
+      "i16_normalized_pairs": 113114,
+      "early_chroma_dc_ac_fallback_inferred": [
+        8103,
+        28965,
+        0,
+        6184
+      ],
+      "model_log_sha256": "cbafc2c2856ba00f9049324df32ef63ffdbfab93bcf14fa93a675ed40124d51f"
+    },
+    {
+      "vcl": 3,
+      "first_mb": 7920,
+      "last_mb": 11999,
+      "macroblocks": 4080,
+      "service_cycles_through_last_pixels": 4105241,
+      "slices_per_second_at_assumed_125_mhz": 30.448882294608282,
+      "stock_i420_bytes": 1566720,
+      "stock_i420_strip_sha256": "04c7cc5ab211ab31f993f67e41ceb98c3d2eb40c3e6da462e1bfaf7b969e6f7e",
+      "compressed_rbsp_sha256": "e1e8a40713be3c5d32876b53ec239017c7122c1509f0c52e73132aa62a35776a",
+      "positive_terminate": [
+        11999,
+        2256036,
+        262,
+        263,
+        1
+      ],
+      "logical_commands": {
+        "decision": 2450476,
+        "bypass": 543999,
+        "terminate": 7432
+      },
+      "i16_normalized_pairs": 100485,
+      "early_chroma_dc_ac_fallback_inferred": [
+        8004,
+        26636,
+        0,
+        5814
+      ],
+      "model_log_sha256": "a4eef21e9b168445cab621e646e0193ed07455ac04301a21ebed62200d929a8c"
+    },
+    {
+      "vcl": 4,
+      "first_mb": 12000,
+      "last_mb": 16079,
+      "macroblocks": 4080,
+      "service_cycles_through_last_pixels": 4158237,
+      "slices_per_second_at_assumed_125_mhz": 30.06081663935942,
+      "stock_i420_bytes": 1566720,
+      "stock_i420_strip_sha256": "d77ac1b557aa78324fcda75e658fbc22a39545844aaae9af8584449bf21f5bce",
+      "compressed_rbsp_sha256": "c0d8058387c98ba0df619e7d370d28d1228832a42f35b2c0989cfc3ec7349ba8",
+      "positive_terminate": [
+        16079,
+        2252133,
+        262,
+        263,
+        1
+      ],
+      "logical_commands": {
+        "decision": 2455165,
+        "bypass": 546583,
+        "terminate": 7263
+      },
+      "i16_normalized_pairs": 88723,
+      "early_chroma_dc_ac_fallback_inferred": [
+        7948,
+        25343,
+        0,
+        5760
+      ],
+      "model_log_sha256": "86aeeb2729296117db02dcc775685ddee6f156641ef6951af9561c844956c14a"
+    },
+    {
+      "vcl": 5,
+      "first_mb": 16080,
+      "last_mb": 20159,
+      "macroblocks": 4080,
+      "service_cycles_through_last_pixels": 4142481,
+      "slices_per_second_at_assumed_125_mhz": 30.175153488935738,
+      "stock_i420_bytes": 1566720,
+      "stock_i420_strip_sha256": "64f2819449a2213787892ab66772b84f52d01523bfacb7fec55703ad21e57533",
+      "compressed_rbsp_sha256": "d69f3f4bcee32b11c1ec0bae3ada3314c907bdf83b1776574db48775efd386de",
+      "positive_terminate": [
+        20159,
+        2237167,
+        398,
+        399,
+        1
+      ],
+      "logical_commands": {
+        "decision": 2443716,
+        "bypass": 535923,
+        "terminate": 7323
+      },
+      "i16_normalized_pairs": 92829,
+      "early_chroma_dc_ac_fallback_inferred": [
+        8034,
+        25501,
+        0,
+        5766
+      ],
+      "model_log_sha256": "fdff91fe2893732650d5a7155c7c468a29ad2474fcfb594686efbc2df75d6b32"
+    },
+    {
+      "vcl": 6,
+      "first_mb": 20160,
+      "last_mb": 24239,
+      "macroblocks": 4080,
+      "service_cycles_through_last_pixels": 4044633,
+      "slices_per_second_at_assumed_125_mhz": 30.905152581210707,
+      "stock_i420_bytes": 1566720,
+      "stock_i420_strip_sha256": "dcb92ba9baa2f481be2194f0edd537702a310e08feac2cb05cc0b0f2ee97e7fb",
+      "compressed_rbsp_sha256": "e71f370c86c9f4e4b4771ae785947a721b1c751d1a124b0a2cbc374c8d89d9c3",
+      "positive_terminate": [
+        24239,
+        2232557,
+        433,
+        433,
+        1
+      ],
+      "logical_commands": {
+        "decision": 2459920,
+        "bypass": 527970,
+        "terminate": 7067
+      },
+      "i16_normalized_pairs": 92678,
+      "early_chroma_dc_ac_fallback_inferred": [
+        8097,
+        28440,
+        0,
+        6188
+      ],
+      "model_log_sha256": "edfb9240e4c9ca3e48bbe5ef1b25e85426cdd46773d1216614f477952f17dbb7"
+    },
+    {
+      "vcl": 7,
+      "first_mb": 24240,
+      "last_mb": 28319,
+      "macroblocks": 4080,
+      "service_cycles_through_last_pixels": 3999021,
+      "slices_per_second_at_assumed_125_mhz": 31.257650309913352,
+      "stock_i420_bytes": 1566720,
+      "stock_i420_strip_sha256": "a9779aab5d9409225b960b23a2e85f312b13615105e1750e08d168ffcf3958dc",
+      "compressed_rbsp_sha256": "242532f219c4727af950d964159310766a5102d67058a33a69b62f979e518868",
+      "positive_terminate": [
+        28319,
+        2235881,
+        254,
+        255,
+        1
+      ],
+      "logical_commands": {
+        "decision": 2480646,
+        "bypass": 519920,
+        "terminate": 6573
+      },
+      "i16_normalized_pairs": 80724,
+      "early_chroma_dc_ac_fallback_inferred": [
+        8153,
+        30597,
+        0,
+        6547
+      ],
+      "model_log_sha256": "11cb252ebdb54b492ce93ac8ae799d1238b31ba78fe76b2c1e28e50ce4e0368b"
+    },
+    {
+      "vcl": 8,
+      "first_mb": 28320,
+      "last_mb": 32399,
+      "macroblocks": 4080,
+      "service_cycles_through_last_pixels": 3961081,
+      "slices_per_second_at_assumed_125_mhz": 31.557042130670894,
+      "stock_i420_bytes": 1566720,
+      "stock_i420_strip_sha256": "ddd842173db9876d5da89aa2a436ed5dfdf36cf46b93ac93ec7e19ac6a06a1d8",
+      "compressed_rbsp_sha256": "e04c58587521e1f72e2cc7eccd58c9b3addfbc8b7513dda447b1b4d6110ec4a1",
+      "positive_terminate": [
+        32399,
+        2233962,
+        478,
+        479,
+        1
+      ],
+      "logical_commands": {
+        "decision": 2472433,
+        "bypass": 509906,
+        "terminate": 6583
+      },
+      "i16_normalized_pairs": 81966,
+      "early_chroma_dc_ac_fallback_inferred": [
+        8155,
+        31062,
+        0,
+        6618
+      ],
+      "model_log_sha256": "6b3b2a3a58f5a45fe19b6c50467e5bdb0e8c47563d484041759498ba1935649f"
+    }
+  ],
+  "sum_independent_slice_service_cycles": 32330120,
+  "slowest_slice_service": {
+    "vcl": 4,
+    "cycles": 4158237,
+    "slices_per_second_at_assumed_125_mhz": 30.06081663935942
+  }
+}

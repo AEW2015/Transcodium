@@ -1,0 +1,109 @@
+{
+  "base_id": "152274a0cf28238b2e60ee70a62c9dc3aea4aacefd046ee86d838989513686c1",
+  "direct_source_sha256": "12ddc70a8e427ce849bc6b1e8ae06b2e530be76a7d591d9e74fd6618c9f7f60b",
+  "fit_dispatched": false,
+  "future_routed_audit_tcl_sha256": "0f25c627fc1504765f2d71e90ca2ad6fd17f85c13162d6063edd12e88059054e",
+  "hardware_run": false,
+  "parent_fit_receipt_sha256": "20aa680c75f7934174543568dd046af887719b3b956f69c4a03e7dbf5a9a85b3",
+  "pcie_source_differential": {
+    "checked_cycles": 18150,
+    "log_sha256": "1d67ab145993a9a281fb61f9f54ca7ea97858b869bb9ed8ef75c4df9f2a65f18",
+    "pio_writes": 514,
+    "received_beats": 8260
+  },
+  "per_revision_lint": {
+    "hawkeye_prores_av1_fit": {
+      "direct_pin_count": 93,
+      "whole_top_stub_lint_sha256": "372330a6b3ac1872de173d21e956f57fceaff2a5b5a371a8961d992668b05d9d"
+    },
+    "hevc_av1_impl": {
+      "direct_pin_count": 73,
+      "whole_top_stub_lint_sha256": "dc43593702211226454fe3d3ee781214e80e94884d1d6307f97317603606d7a0"
+    },
+    "prores_av1_impl": {
+      "direct_pin_count": 93,
+      "whole_top_stub_lint_sha256": "6ebb18ee966816c0e0ed93d018173422b3c5f04e8069d3b7e78a46144394a383"
+    }
+  },
+  "pio_source_differential": {
+    "checked_cycles": 793,
+    "errors": 5,
+    "log_sha256": "6a52c9ec8da15c37aef4393aabebbaa9322f9adaad80383b89b37c322473e863",
+    "read_transactions": 9,
+    "stalled_request_cycles": 315,
+    "write_transactions": 8
+  },
+  "same_sdc": true,
+  "same_seed": 3,
+  "scope": "Source-only Common PR V19 Bank A PIO reply isolation and scoped PCIe capture follow-up",
+  "scope_replication": "RX131 is the sixth bit of the existing dont_replicate capture bank; verified actual duplication status requires the routed named audit",
+  "settings_readback_sha256": "531e4b15bab157b32382b9a684b9e4a71f2fb93c396ebb84b13cfc0fdd455172",
+  "source_changes": [
+    "hawkeye_native_dma_mailbox.sv",
+    "hawkeye_prores_av1_fit.qsf",
+    "hawkeye_prores_av1_fit.sv",
+    "hevc_av1_impl.qsf",
+    "prepared/emif/hawkeye_host_emif_port.sv",
+    "prores_av1_impl.qsf"
+  ],
+  "source_pcie_routed_witnesses": {
+    "rx_eop_q": {
+      "capture_net": "pcie|application|rx_eop_q",
+      "corners": 4,
+      "hip_input": "rx_st_eop[0]",
+      "hold_detail_sha256": "20a1091420cdc182df535b57c120d6b72147ebf45e85efdaf9a2cc0a4ddfcdf8",
+      "hold_ns": 0.98,
+      "original_target": "pcie|application|rx_eop_q",
+      "placed_site": "FF_X11_Y19_N8",
+      "previous_failing_site": "FF_X10_Y21_N26",
+      "setup_detail_sha256": "80565efcb0d5ddbfccd8a0304c3f8a586c395537c0d74f1b0d4308fd7d38b84d",
+      "setup_ns": 0.231,
+      "table_sha256": "258619a9ab01c2e03860dbac6e6cd8ae3fcc465c964a745163c7188507ac7b6b",
+      "witness_revision": "v10-hip-rx-writer-skid"
+    },
+    "rx_sample[131]": {
+      "capture_net": "pcie|application|rx_sample_single[5]",
+      "corners": 4,
+      "hip_input": "rx_st_data[131]",
+      "hold_detail_sha256": "e81addfd8f60565ad2c192609f5f09494c2a6341a6b4b225e56ab26fa721774e",
+      "hold_ns": 0.661,
+      "original_target": "pcie|application|rx_sample[131]",
+      "placed_site": "FF_X11_Y14_N26",
+      "previous_failing_site": "FF_X7_Y13_N2",
+      "setup_detail_sha256": "86278672cb31dda32c0e96a7a69695aa195679ed33ce083b3f4bf0a8e9c4456c",
+      "setup_ns": 0.666,
+      "table_sha256": "a05bfb5178f8a13094b48eaa93a81d0b86d31f362807b749f9e5a0504fd4b4df",
+      "witness_revision": "v17-level-prefix-pcie-captures-scoped-rx-licensed-mcp-fit"
+    },
+    "rx_sample[93]": {
+      "capture_net": "pcie|application|rx_sample[93]",
+      "corners": 4,
+      "hip_input": "rx_st_data[93]",
+      "hold_detail_sha256": "b5ea7a4c85270c887eba0d6ee22e239b70d0a1058385a903c7488ffb0a8c1d02",
+      "hold_ns": 0.764,
+      "original_target": "pcie|application|rx_sample[93]",
+      "placed_site": "FF_X11_Y21_N4",
+      "previous_failing_site": "FF_X11_Y15_N32",
+      "setup_detail_sha256": "0d2f8398466eee4b2db562e6aac70803847958c80a95558199158a564f9d9cf0",
+      "setup_ns": 0.61,
+      "table_sha256": "1b545592582b6aedb7c341127bafeb58918ba5525806930fcb532e853d630bf5",
+      "witness_revision": "v13-pcie-two-capture"
+    },
+    "rx_valid_q": {
+      "capture_net": "pcie|application|rx_valid_q",
+      "corners": 4,
+      "hip_input": "rx_st_valid[0]",
+      "hold_detail_sha256": "e3ee297b015150c08fdace43fa4217c9a2176ee073f2f0a5dd720eab939c4cf6",
+      "hold_ns": 0.879,
+      "original_target": "pcie|application|rx_valid_q",
+      "placed_site": "FF_X11_Y14_N34",
+      "previous_failing_site": "FF_X10_Y12_N11",
+      "setup_detail_sha256": "1e81c5db579e7dbbd0adedae8f5239c6ee454423e717f99bfcdf61d8145fbe60",
+      "setup_ns": 0.383,
+      "table_sha256": "8913e1b29994a834f6d9255f72f884b3a9659466f097978793facee680b83871",
+      "witness_revision": "v14-pcie-sg-start-licensed-mcp-fit"
+    }
+  },
+  "source_seal_sha256": "746139c9c874c0314d9e12dc6839d60e9e09d48942bfd82b4dbc961cde299011",
+  "timing_measured": false
+}

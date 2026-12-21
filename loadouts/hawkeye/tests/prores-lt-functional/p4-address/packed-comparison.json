@@ -1,0 +1,34 @@
+{
+  "scope": "isolated active four-byte P4 NV12 reader simulation with synthetic DDR data and ordered responses",
+  "physical_hardware": false,
+  "prototype_routed": false,
+  "p4_control_base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+  "p4_source_manifest_sha256": "751bdc648399974b9b72498a26c3cfb695908e32c4f4dc21a8b20b6bb707961a",
+  "control_reader_sha256": "19b1304a95a3c3a53d180c77d724b6af44bd20eedb9f59ad4469679994581c63",
+  "prototype_reader_sha256": "1bda37e04cbd103e97b560bf77ef56152515b01e023a93eab8602431a57cf82d",
+  "testbench_sha256": "fba28fc378b2e6c9c299037049d65878c33aed15d8b122439101acd097ab6e0d",
+  "control": {
+    "reads": 97920,
+    "samples": 3133440,
+    "cycles": 987300,
+    "stalled_ar": 19729,
+    "stalled_samples": 53880,
+    "maximum_debt": 8
+  },
+  "prototype": {
+    "reads": 97920,
+    "samples": 3133440,
+    "cycles": 993848,
+    "stalled_ar": 22060,
+    "stalled_samples": 54073,
+    "maximum_debt": 8
+  },
+  "additional_cycles_with_test_backpressure": 6548,
+  "control_and_prototype_checks": [
+    "all addresses and coded samples in raster order",
+    "stable AR and sample while stalled",
+    "at most eight accepted outstanding reads",
+    "late RLAST and failed RRESP drain",
+    "full-picture recovery after both fault cases"
+  ]
+}

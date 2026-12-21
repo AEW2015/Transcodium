@@ -1,0 +1,86 @@
+{
+  "scope": "Matched preloaded 1080p AVC PCM to AVC PCM join with modeled DDR",
+  "candidate_base_id": "a99178d448af01edec6b91f7d267100c981c11d5b9e8af8816128a3f70a3e4e0",
+  "candidate_preparation_sha256": "ed343172d69bcd9294f70f91a456d0575ed3c26bc9eaf4cbf9227ecf167d9fbc",
+  "distinct_source_pictures": 6,
+  "variants": {
+    "exact-join": {
+      "scope": "Six archived AVC to AVC 1080p IDR cases, two-band/two-credit AVC and four-byte PCM egress",
+      "clock_model_mhz": {
+        "codec": 125.0,
+        "ddr": 200
+      },
+      "ddr_delay_ns": {
+        "read": 300,
+        "write": 80
+      },
+      "worst_ms": {
+        "decode_scale_codec_cycles": 25.213424,
+        "encoder_fence_codec_cycles": 7.824224,
+        "elapsed_codec_cycles": 33.037648
+      },
+      "pictures_over_31_25_ms": 6,
+      "capture_sha256": "0c65f71041f6f78af2c4cc4aa01930e5b7b4d42c3b2bf28824f89d044dc03fb2",
+      "stock_reconstruction_sha256": "e608c7f4c807bfbb151ae299c1ff2dcd85f603997244cec727aaded33a77d51d",
+      "source_receipt_sha256": "c6175fdc4d81d58cad1cfb49232e0b29e9eb852c44365889f0a1814c370eee9e"
+    },
+    "pcm-pair-commit-faults": {
+      "scope": "Six archived AVC to AVC 1080p IDR cases, two-band/two-credit AVC and four-byte PCM egress",
+      "clock_model_mhz": {
+        "codec": 125.0,
+        "ddr": 200
+      },
+      "ddr_delay_ns": {
+        "read": 300,
+        "write": 80
+      },
+      "fault_checks": [
+        "FAULT_EXACT unsupported-header sequence=2 status=160 provisional_surface=0 provisional_output=0",
+        "FAULT_EXACT truncated-after-provisional-write sequence=3 status=163 provisional_surface=97200 provisional_output=0",
+        "FAULT_EXACT malformed-pending-escape sequence=4 status=162 provisional_surface=0 provisional_output=0",
+        "FAULT_EXACT input-rresp sequence=5 status=175 provisional_surface=0 provisional_output=0",
+        "FAULT_EXACT egress-bresp sequence=6 status=162 provisional_surface=97200 provisional_output=1"
+      ],
+      "worst_ms": {
+        "decode_scale_codec_cycles": 15.050328,
+        "encoder_fence_codec_cycles": 7.824232,
+        "elapsed_codec_cycles": 22.874544
+      },
+      "pictures_over_31_25_ms": 0,
+      "phase_commits_on_fenced_publication": true,
+      "ordinary_pcm_pair_fast_path": true,
+      "capture_sha256": "0c65f71041f6f78af2c4cc4aa01930e5b7b4d42c3b2bf28824f89d044dc03fb2",
+      "stock_reconstruction_sha256": "e608c7f4c807bfbb151ae299c1ff2dcd85f603997244cec727aaded33a77d51d",
+      "source_receipt_sha256": "49c6fbf97779d4748685aad33640c55934da139f72bb6236e0f3dec7672c25d1"
+    },
+    "pcm-pair-commit-midstream": {
+      "scope": "Six archived AVC to AVC 1080p IDR cases, two-band/two-credit AVC and four-byte PCM egress",
+      "clock_model_mhz": {
+        "codec": 125.0,
+        "ddr": 200
+      },
+      "ddr_delay_ns": {
+        "read": 300,
+        "write": 80
+      },
+      "fault_checks": [
+        "FAULT_EXACT unsupported-header sequence=2 status=160 provisional_surface=0 provisional_output=0",
+        "FAULT_EXACT truncated-after-provisional-write sequence=3 status=163 provisional_surface=97200 provisional_output=0",
+        "FAULT_EXACT malformed-pending-escape sequence=4 status=162 provisional_surface=0 provisional_output=0",
+        "FAULT_EXACT input-rresp sequence=5 status=175 provisional_surface=0 provisional_output=0",
+        "FAULT_EXACT midstream-egress-bresp sequence=7 status=162 provisional_surface=97200 provisional_output=1"
+      ],
+      "worst_ms": {
+        "decode_scale_codec_cycles": 15.05032,
+        "encoder_fence_codec_cycles": 7.824232,
+        "elapsed_codec_cycles": 22.874544
+      },
+      "pictures_over_31_25_ms": 0,
+      "phase_commits_on_fenced_publication": true,
+      "ordinary_pcm_pair_fast_path": true,
+      "capture_sha256": "0c65f71041f6f78af2c4cc4aa01930e5b7b4d42c3b2bf28824f89d044dc03fb2",
+      "stock_reconstruction_sha256": "e608c7f4c807bfbb151ae299c1ff2dcd85f603997244cec727aaded33a77d51d",
+      "source_receipt_sha256": "8d2f47af40ed2d1c662f7f2788069e63e2be5b43fff47dd32250f4c9802cf833"
+    }
+  }
+}

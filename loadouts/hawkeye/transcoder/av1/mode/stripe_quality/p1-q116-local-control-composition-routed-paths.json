@@ -1,0 +1,178 @@
+{
+  "scope": "Final f49 Arria 10 routed paths and e049 timing-cut comparison",
+  "base_id": "f49cd40b0740a10f9d8fc1098ea36bfd285bbd63bd48e1b6bbd9835cedd8b559",
+  "parent_base_id": "e0494d26ad3ecaa6b4178439f083b6f4e28f60469b742ceab256f0ea8179e218",
+  "physical_hardware": false,
+  "compile_pass": true,
+  "routed_timing_pass": false,
+  "named_timing_pass": false,
+  "terminal_status": 1,
+  "preparation_sha256": "044e9e6f6a90c3b8970747975e5b25aaf317842dad21074f539fc06215617f0b",
+  "fit_report_sha256": "cea5dee9d1c0011ac66a333d843313a4722972d7ceb8a83e2e313667bebe334b",
+  "sta_report_sha256": "58b7514b15286a9bef089d7fff605fed66111d30ab1a7c6a006a78579dd5be2c",
+  "sof_sha256": "ca741d28845fb9397f82e8f8250966d030a0f7062fceb55d4ca1d26a65252a30",
+  "routed_summary_sha256": "a44432ebbf881ae820ed54393bb40590f1c9412eb7651c83782e31e336b94144",
+  "named_audit_sha256": "cd47a6ff4decc3fd688e822b735b5f11c2676d7e18ef6bba2d5ae281d61b4646",
+  "comparison_routed_receipt_sha256": "0941e32e86008b96da5bccfafd4f7452ed5ec1f67382407390050d69bfddefeb",
+  "resources": {
+    "alms": 138379,
+    "registers": 147627,
+    "m20ks": 764,
+    "dsps_needed": 342,
+    "dsps_placed": 408
+  },
+  "global": {
+    "Hold": {
+      "clock": "clk_125m",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.014,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.807,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.131,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "clk_125m",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.763,
+      "tns_ns": -123.607
+    }
+  },
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "clk_125m",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.763,
+        "tns_ns": -123.607
+      },
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.091,
+        "tns_ns": -0.181
+      },
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.057,
+        "tns_ns": -0.084
+      }
+    ]
+  },
+  "critical_setup_paths": [
+    {
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.763,
+      "launch": "codec_region|codec|stage|source|stripe_encoder|buffer|tiles[1].banks[0].mem_rtl_rtl_0|auto_generated|ram_block1a210~reg0",
+      "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|memories[15].storage_rtl_rtl_0|auto_generated|ram_block1a19~reg0",
+      "launch_site": "EC_X108_Y40_N4",
+      "capture_site": "EC_X140_Y64_N19",
+      "data_delay_ns": 8.881,
+      "routing_delay_ns": 4.866,
+      "source_ram_clock_to_output_ns": 2.342,
+      "logic_levels": 5,
+      "max_data_path_fanout": 12,
+      "timed_steps": [
+        "stripe RAM word mux",
+        "chroma pixel-minus-predictor adder",
+        "FDCT capture lane and bank selection"
+      ]
+    },
+    {
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.057,
+      "launch": "codec_region|codec|stage|source|source|bridge|ar|queue|memory_rtl_0|auto_generated|ram_block1a24~reg1",
+      "capture": "ddr|a_address_buffer|head[57]",
+      "data_delay_ns": 5.287,
+      "logic_levels": 4,
+      "second_capture": "ddr|a_address_buffer|head[54]",
+      "second_slack_ns": -0.027
+    },
+    {
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": "-0.091",
+      "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "target": "payload_dma|rx_sample_valid"
+    },
+    {
+      "check": "setup",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": "-0.090",
+      "source": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+      "target": "payload_dma|rx_sample_valid~DUPLICATE"
+    }
+  ],
+  "codec_control_comparison": {
+    "previous_global_setup_ns": -2.079,
+    "previous_global_tns_ns": -9084.492,
+    "previous_failing_endpoints": 20521,
+    "new_failing_endpoints": 540,
+    "previous_writer_launch_fanout": 1197,
+    "previous_writer_to_border_data_delay_ns": 10.044,
+    "previous_writer_to_border_routing_delay_ns": 8.514,
+    "previous_writer_to_border_logic_levels": 11,
+    "registered_packet_start_path_count": 16,
+    "registered_packet_start_paths_sha256": "7ee30fd3af2cf8e192fe73c8e4dc82b87c5a1d8ea132cc520119ef6bec0b8e07",
+    "registered_packet_start_minimum_slack_ns": {
+      "local-start-to-border-hold": 1.245,
+      "local-start-to-border-setup": 1.769,
+      "writer-to-local-start-hold": 1.641,
+      "writer-to-local-start-setup": 0.252
+    },
+    "direct_writer_to_border_bypass_path_count": 0
+  },
+  "bank_a_phy_reset_minimum_slack_ns": {
+    "hold": 1.306,
+    "recovery": 3.234,
+    "removal": 0.525,
+    "setup": 0.565
+  },
+  "bank_a_phy_reset_paths_sha256": "0808d179361f762ef4e3025f14f001b516ae298ecbe7f4f132c41c349a38eac8",
+  "named_local_minima_ns": {
+    "bank-a-readback-byte": 0.016,
+    "bank-a-readback-compare": 0.089,
+    "bank-a-readback-operands": 0.02,
+    "bank-a-tag-to-operands": 0.063,
+    "bank-a-verify-head": 0.023,
+    "bank-a-verify-stage": 0.194,
+    "bank-a-verify-tag": 0.107,
+    "bank-a-write-control": 0.018,
+    "bank-a-write-id": 0.387,
+    "bar-local": 0.081,
+    "bar-mailbox": 0.105
+  },
+  "shared_eop": {
+    "named_checks": 8,
+    "minimum_slack_ns": 0.131,
+    "site": "FF_X11_Y19_N8",
+    "hard_port": "rx_st_eop[0]"
+  },
+  "packed_transforms": {
+    "forward_paths_passed": 224,
+    "forward_operand_to_sum_paths_missing": 32,
+    "forward_audit_sha256": "bbc201d7fa0f87f1c4e93ea3ee1e255a673037c8e14910db79144c17023d0522",
+    "inverse_missing_at_first_packed_boundary": true,
+    "inverse_audit_sha256": "de6d686d77568d84ab01bc35332bf0fdd34ba286feba27880d471214b98b7f49"
+  }
+}

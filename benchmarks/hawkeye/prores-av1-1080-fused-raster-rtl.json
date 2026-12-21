@@ -1,0 +1,185 @@
+{
+  "scope": "40 Hz bounded codec model and exact source-fit handoff",
+  "clocks_mhz": {
+    "codec": 125,
+    "memory": 200
+  },
+  "arrival_hz": 40,
+  "ddr_read_delay_ns": 300,
+  "ddr_write_fence_delay_ns": 80,
+  "matched_baseline_h2d_ddr_cycles_per_32_bytes": 4,
+  "matched_baseline_output_hold_ms": 5,
+  "direct_model": {
+    "held-out": {
+      "pictures_per_variant": 6,
+      "encoded_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+      "decoder_i420_sha256": {
+        "libdav1d": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba",
+        "libaom-av1": "a2e0b1e86abf9472779292df7859763d52cad579f95da38019c95804e3c0c7ba"
+      },
+      "v4_worst_ms": {
+        "decode_scale_ms": 18.229216,
+        "raster_feed_ms": 3.33124,
+        "av1_tail_ms": 0.543088,
+        "issued_to_fence_ms": 22.103256,
+        "arrival_to_fetch_ms": 22.10328,
+        "upload_ms": 0.621992
+      },
+      "v4_raster_reads_per_picture": 129600,
+      "candidates": {
+        "plain": {
+          "receipt_sha256": "7777638697d8090f5e81da97112cd9c3ca16d64efd4ee12e54ab23c3f340ab07",
+          "worst_ms": {
+            "decode_scale_ms": 18.229216,
+            "raster_feed_ms": 2.516232,
+            "av1_tail_ms": 0.543096,
+            "issued_to_fence_ms": 21.288248,
+            "arrival_to_fetch_ms": 21.288272,
+            "upload_ms": 0.621992
+          },
+          "first_to_last_fps": 39.97974785892458,
+          "raster_reads_per_picture": 129600,
+          "service_over_25ms": 0,
+          "arrival_to_fetch_over_25ms": 0
+        },
+        "paired": {
+          "receipt_sha256": "71a60124daab2d07200ae9da21375528624903bb1cb5b15f189407ff4ceefd16",
+          "worst_ms": {
+            "decode_scale_ms": 18.229216,
+            "raster_feed_ms": 1.887136,
+            "av1_tail_ms": 0.543088,
+            "issued_to_fence_ms": 20.659152,
+            "arrival_to_fetch_ms": 20.659176,
+            "upload_ms": 0.621992
+          },
+          "first_to_last_fps": 39.97974530151637,
+          "raster_reads_per_picture": 97200,
+          "service_over_25ms": 0,
+          "arrival_to_fetch_over_25ms": 0
+        }
+      }
+    },
+    "high-detail": {
+      "pictures_per_variant": 6,
+      "encoded_sha256": "6cb6ef15193e82bb60f1d975ace33d157cd09885898b9a16896a44dcbc62b3e0",
+      "decoder_i420_sha256": {
+        "libdav1d": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde",
+        "libaom-av1": "4ee2c767a7003b4b19e9e88e41bd337b1b47e8a7de354c362df072786fe6dcde"
+      },
+      "v4_worst_ms": {
+        "decode_scale_ms": 21.579584,
+        "raster_feed_ms": 3.338648,
+        "av1_tail_ms": 1.158192,
+        "issued_to_fence_ms": 26.064824,
+        "arrival_to_fetch_ms": 29.736552,
+        "upload_ms": 1.652592
+      },
+      "v4_raster_reads_per_picture": 129600,
+      "candidates": {
+        "plain": {
+          "receipt_sha256": "aeaa41b9240ed94ecf68d0e17305d5fb4d0fe4a916cb41495536b656d778c485",
+          "worst_ms": {
+            "decode_scale_ms": 21.579584,
+            "raster_feed_ms": 2.522368,
+            "av1_tail_ms": 1.158192,
+            "issued_to_fence_ms": 25.249832,
+            "arrival_to_fetch_ms": 27.255392,
+            "upload_ms": 1.652592
+          },
+          "first_to_last_fps": 39.991489810968226,
+          "raster_reads_per_picture": 129600,
+          "service_over_25ms": 6,
+          "arrival_to_fetch_over_25ms": 6
+        },
+        "paired": {
+          "receipt_sha256": "a2e5636ddef1105e13064a065050bb086789940aad30eac218ee2ed358ec2f45",
+          "worst_ms": {
+            "decode_scale_ms": 21.583224,
+            "raster_feed_ms": 1.887128,
+            "av1_tail_ms": 1.158192,
+            "issued_to_fence_ms": 24.624368,
+            "arrival_to_fetch_ms": 25.813296,
+            "upload_ms": 1.652592
+          },
+          "first_to_last_fps": 39.990325540445255,
+          "raster_reads_per_picture": 97200,
+          "service_over_25ms": 0,
+          "arrival_to_fetch_over_25ms": 2
+        }
+      }
+    }
+  },
+  "live_ingress_sensitivity": {
+    "h2d_peak_mb_s": 123.07692307692308,
+    "pictures_per_variant": 12,
+    "source_advance_ms": 0,
+    "output_lease_hold_ms": 1,
+    "match_50ms_budget": {
+      "pixel8": {
+        "first_to_last_output_fps": 39.95122754141744,
+        "max_output_gap_ms": 26.017056,
+        "max_h2d_upload_ms": 21.432368,
+        "max_issue_to_fence_ms": 26.06892,
+        "max_pts_to_fetch_ms": 48.145472,
+        "peak_due_unfetched": 2,
+        "deadline_misses": 0,
+        "latencies_over_pace_period": 12,
+        "release_to_fetch_first_ms": 47.128416,
+        "release_to_fetch_last_ms": 47.464136,
+        "receipt_sha256": "7e04d7b92117ef3456c46a1d7681240cf525cbe5f69e8e03e6cf52990ef9c50c",
+        "counters": "HOST_SLOT_PASS pictures=12 upload_while_codec_active=11 upload_while_output_leased=0 admission_while_output_leased=0 stale_releases=12"
+      },
+      "paired": {
+        "first_to_last_output_fps": 39.95032213760663,
+        "max_output_gap_ms": 25.289736,
+        "max_h2d_upload_ms": 21.429072,
+        "max_issue_to_fence_ms": 24.6248,
+        "max_pts_to_fetch_ms": 46.026272,
+        "peak_due_unfetched": 2,
+        "deadline_misses": 0,
+        "latencies_over_pace_period": 12,
+        "release_to_fetch_first_ms": 45.684312,
+        "release_to_fetch_last_ms": 46.026272,
+        "receipt_sha256": "c18fee9768fabc2a00464e158c39836cc78ea1858fc481d55083b5293e64f99d",
+        "counters": "HOST_SLOT_PASS pictures=12 upload_while_codec_active=11 upload_while_output_leased=0 admission_while_output_leased=11 stale_releases=12"
+      }
+    },
+    "exact_capture_sha256": "57372828e53049f2fa3af00b0ab603aec82aed774a14722ca4c0abb396ee1173",
+    "stock_i420_sha256": {
+      "libdav1d": "c9f4c06d7c06ae1c3c0b18b43f5c9f795810751d40becc6c5e0c24b9eb09167b",
+      "libaom-av1": "c9f4c06d7c06ae1c3c0b18b43f5c9f795810751d40becc6c5e0c24b9eb09167b"
+    }
+  },
+  "joined_chroma_faults": [
+    "P16_CHROMA_FAULT slot=0 status=171 output_bytes=0 read_drain_pending=15",
+    "P16_CHROMA_FAULT slot=1 status=171 output_bytes=0 read_drain_pending=15"
+  ],
+  "joined_fault_reset_encoded_sha256": "fea66aba2b77aef76277adf97d406782ecc42745efc9367aa3f3a9bf368938bb",
+  "joined_fault_sha256": "ea5277f806b844cea3a725998146e535f0d16711d4b40127f5edbe577fc51575",
+  "direct_reader_fault_sha256": "1c01538f8bc4a47595b5f6d85c38f93dedaea449c3b9fce89eb9adbd26f22ab5",
+  "source_only_base_id": "2d7756adcef0cf4c647ad3b989eb71467ef32d4deec3b5aa8141edac4c865b36",
+  "source_preparation_sha256": "bb5f7fc09ab3f4e7c39a5cfefdc366ed1c5f0f5d8c6fdd64d3cd695716eb10c7",
+  "source_lint_and_native_transport_sha256": "466194362938fbfab09537511a617c6c70538aea6d7a9acf8fde7943fb563463",
+  "source_rtl_sha256": {
+    "codec-rtl/av1_dc_gop1080_two_stream.sv": {
+      "control": "45fa2ad6b0f2e8e6f1f2bbb2d2b4807f5be361e5b607e7a4bf673a5d2272417b",
+      "candidate": "d40a2c0783bae475ba7d0af6feaf1eb827b486d666663dc226aa2bd47a44d536"
+    },
+    "codec-rtl/prores_hd_axi_reader.sv": {
+      "control": "b3ce821de2fd6645592aef6b9ff6ebed8b207ac8715a87efd86bd74ffb926194",
+      "candidate": "93eb33fd60ca6763fbf3dc46cc2f49dd68689be5fcfd39d34bec540e9e01fe3f"
+    },
+    "codec-rtl/prores_memory_av1_shared.sv": {
+      "control": "7ddf546203e49b1b2361c016d32e04ce54dd189d50b1128b37194e1660302133",
+      "candidate": "f5b2e8279770805736a267e5f89f55314485e5e947b06b5dbe8ad5730b90c557"
+    },
+    "codec-rtl/av1_encoder_link.sv": {
+      "control": "abc247f72b09114a6fa235d84cb4eaf372e78f8d73839eb8e4bcf64691821d78",
+      "candidate": "6bd59823619e0ac8b22aaaef02c640de7f0ca0dbd49ba83e66e1749a9880a045"
+    },
+    "codec-rtl/av1_shared_encoder.sv": {
+      "control": "bd3bc317ec80647f0e36d1cc0091a1ae84bb11c5fc05c00453fbdfacf8357af4",
+      "candidate": "858f2c3f97ea4e3fe595c347cab058a775b3bbd1427fba7dcc29b07f515c2c9b"
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "scope": "Single-clock Arria 10 codec block placement probe with virtual data pins",
+  "device": "10AX048E4F29E3SG",
+  "physical_hardware": false,
+  "board_image": false,
+  "before_eob_registers": {
+    "tx16": {
+      "combinational_aluts": 20865,
+      "dsp_blocks": 72,
+      "report_sha256": "258ac473873ab0a58fbf6db1046d13fe6f81a2da35dedb76bcdb44794391cdf2",
+      "sources": {
+        "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+        "quality/av1_dct_line.sv": "ac6d6732ed4385f64715a71ec283bb9d22e6fc6834a79c9bc45c8a9d7de79be3",
+        "quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+        "quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+        "quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+        "quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+        "quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+        "quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+        "quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+        "quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+        "quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+        "scan/av1_coeff_scan.sv": "737651a24414e0be2d9efb91900bc6651986dc5a9b8d4771063160b9bebe8e94",
+        "scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904"
+      },
+      "fit_passed": true,
+      "timing_passed": false,
+      "alms": 15378,
+      "setup_slack_ns": -3.934,
+      "hold_slack_ns": -0.299,
+      "full_setup_and_hold_constraints": true,
+      "timing_report_sha256": "49867e8021e1d1ce2e957dd20e975b04657e585352ca25025687a52204008f40",
+      "clock_period_ns": 8.0,
+      "setup_path": {
+        "from": "scan|load_y[3]",
+        "to": "scan|eob[9]",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -3.934
+      },
+      "hold_path": {
+        "from": "samples[22]",
+        "to": "reconstruction|transform|encode_transform|transform|core|memories[10].storage[4][6]",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -0.299
+      }
+    },
+    "tx32": {
+      "combinational_aluts": 56535,
+      "dsp_blocks": 136,
+      "report_sha256": "8d1cb7833f4754f9ad894212c07ce13010dfb212f07fdc9aca1b5b0debc5bc21",
+      "sources": {
+        "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+        "quality/av1_dct_line.sv": "ac6d6732ed4385f64715a71ec283bb9d22e6fc6834a79c9bc45c8a9d7de79be3",
+        "quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+        "quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+        "quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+        "quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+        "quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+        "quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+        "quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+        "quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+        "quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+        "scan/av1_coeff_scan.sv": "737651a24414e0be2d9efb91900bc6651986dc5a9b8d4771063160b9bebe8e94",
+        "scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904"
+      },
+      "fit_passed": true,
+      "timing_passed": false,
+      "alms": 43211,
+      "setup_slack_ns": -4.578,
+      "hold_slack_ns": -0.332,
+      "full_setup_and_hold_constraints": true,
+      "timing_report_sha256": "059a5dc18709ce19b5a8b9acb12fa63f0d17093d380375c35988639aca6a2c45",
+      "clock_period_ns": 8.0,
+      "setup_path": {
+        "from": "scan|load_x[2]",
+        "to": "scan|eob[10]",
+        "corner": "Slow 900mV 0C Model",
+        "slack_ns": -4.578
+      }
+    }
+  },
+  "registered_eob_tx16": {
+    "combinational_aluts": 20741,
+    "dsp_blocks": 72,
+    "report_sha256": "90b0662bf3c11239e316d0b517cad37f82ccb8c5d96253f051c033e2d740833f",
+    "sources": {
+      "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+      "quality/av1_dct_line.sv": "ac6d6732ed4385f64715a71ec283bb9d22e6fc6834a79c9bc45c8a9d7de79be3",
+      "quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+      "quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+      "quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+      "quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+      "quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+      "quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+      "quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+      "quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+      "quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+      "scan/av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+      "scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904"
+    },
+    "fit_passed": true,
+    "timing_passed": false,
+    "alms": 15438,
+    "setup_slack_ns": -2.692,
+    "hold_slack_ns": -0.349,
+    "full_setup_and_hold_constraints": true,
+    "timing_report_sha256": "457ef2e83dc29460514da3690a1b5318ba6555455cff4a3f4c5d984497090919",
+    "clock_period_ns": 8.0,
+    "setup_path": {
+      "from": "reconstruction|transform|encode_transform|transform|core|butterfly|stage[0]",
+      "to": "reconstruction|transform|encode_transform|transform|core|butterfly|out_coeff[9][15]",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -2.692
+    },
+    "hold_path": {
+      "from": "samples[10]",
+      "to": "reconstruction|transform|encode_transform|transform|core|memories[5].storage[12][2]",
+      "corner": "Slow 900mV 0C Model",
+      "slack_ns": -0.349
+    }
+  },
+  "registered_eob_and_constant_butterfly_operands_synthesis": {
+    "tx16": {
+      "combinational_aluts": 18242,
+      "dsp_blocks": 72,
+      "report_sha256": "16ef34661c3e5cdcd2544b968bb60a123f2b81f709616d4cfc8fe753ed7483f3",
+      "sources": {
+        "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+        "quality/av1_dct_line.sv": "a754fb3a0f7329dada155cf3b5684ca6d8ec72fbc92c2b3bae7d3482f07fb87e",
+        "quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+        "quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+        "quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+        "quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+        "quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+        "quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+        "quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+        "quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+        "quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+        "scan/av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+        "scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904"
+      }
+    },
+    "tx32": {
+      "combinational_aluts": 47972,
+      "dsp_blocks": 136,
+      "report_sha256": "8a8098d20270d6b8df94e1e86b33c56a69cba41d026bb22190ff07774eee4cd5",
+      "sources": {
+        "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473",
+        "quality/av1_dct_line.sv": "a754fb3a0f7329dada155cf3b5684ca6d8ec72fbc92c2b3bae7d3482f07fb87e",
+        "quality/av1_dct_square_core.sv": "b737c1cb175c0645b094ae68f961c73a6aa130c35e3e72a6db7c2f4a2638342d",
+        "quality/av1_fdct_square.sv": "74d28fb5cfdc114852eead23c023cb91ed8aed09336527c94088d28e6ef51275",
+        "quality/av1_qcoeff_square.sv": "945335827935eec7f7dfa73ef6301d7ac5b7f4ac938b369064cff9bdb6b70601",
+        "quality/av1_transform_quantize.sv": "d02b1d9d3755478ab2049f1fd4b9864a02cfa4be9c5ae16106d287e7b491ab1f",
+        "quality/av1_idct_square.sv": "beabde951a3e4639aa2d4c0177b6e45cad9ec76acbe6cc58a2e813f36e7d781c",
+        "quality/av1_transform_reconstruct.sv": "cb2897e11e4088e2c29759ad8bf3d4bb06b0dc3c89c8ce2025e5d7316275b749",
+        "quality/av1_dc_transform_reconstruct.sv": "e8aac289a905569e18a120f0d86ba05d4fac343b72feb2c0e0b2a9f6927a888f",
+        "quality/av1_dct_schedule.svh": "df91af82f39df7bc93050078b51dd5e0865a6475b301eb2ee9790285f52e6b6b",
+        "quality/av1_qcoeff_tables.svh": "1d883f78b6a8c213175e489f81caf8855cb9c4959f77a697096675f3ba4a4c3a",
+        "scan/av1_coeff_scan.sv": "919906d95d9245791eca2847846eaa5c9942c931f969f30cb16ed9655b855747",
+        "scan/av1_dc_scanned_block.sv": "22353b6fc1949c9557aa0b634ea7191ca20b0fae6883d9583095f161b4256904"
+      }
+    }
+  }
+}

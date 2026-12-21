@@ -1,0 +1,90 @@
+{
+  "scope": "Exact B and P raster DDR replay with alternating I420 fill and drain bands",
+  "physical_hardware": false,
+  "control_sha256": "4a37017ebbaad4ec094b90540fa520bc84b23031a7a9d6b83d9f84e865a13e66",
+  "parallel_control_receipt_sha256": "434498bca5dcd9a14c137dc7a2b2a63af7bbb140d7072a09116f5735ff831b7e",
+  "candidate_sha256": "740dfc2d9785c02246759658eb3caff3a8ef4e4b27ec5d71ba692b5fbe1c4e2e",
+  "directed_replay_verified": true,
+  "routed_timing": false,
+  "native_capture_sha256": {
+    "native_b": "f72591c48093afab676694cf89625df3af2351f5fb05ce1ecf3db753d99f3c58",
+    "native_p": "1da02c1fe49e2e4e2eb82ef7082312149b251b0ccc970968c49ea6cdb6454fd2"
+  },
+  "control_receipt_sha256": "a605ac5a4483c4a70dbbe21cc3b4e9278c63ac8c37eba37434090e61bd156b5e",
+  "candidate_receipt_sha256": "948055e8ba69b21b9340b9ce8041a61345419bbc984ce26786c0eab766604985",
+  "control_observations": {
+    "native-b": {
+      "cycles": 2851606,
+      "exact_aligned_32_byte_writes": 388800,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_responses": 1,
+      "model_service_fps_at_125_mhz": 43.83494774523549
+    },
+    "native-p-stalled": {
+      "cycles": 3454846,
+      "exact_aligned_32_byte_writes": 388800,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_responses": 8,
+      "model_service_fps_at_125_mhz": 36.181062773854464
+    },
+    "ddr-fault": {
+      "cycles": 18275,
+      "exact_aligned_32_byte_writes": 8,
+      "responses_retired_before_completion": 8,
+      "peak_pending_responses": 8
+    },
+    "native-p-retry": {
+      "cycles": 2851606,
+      "exact_aligned_32_byte_writes": 388800,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_responses": 1,
+      "model_service_fps_at_125_mhz": 43.83494774523549
+    }
+  },
+  "candidate_observations": {
+    "native-b": {
+      "cycles": 2465284,
+      "exact_aligned_32_byte_writes": 388800,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_responses": 1,
+      "model_service_fps_at_125_mhz": 50.704097377827466,
+      "accepted_input_chunks": 388800
+    },
+    "native-p-stalled": {
+      "cycles": 2469755,
+      "exact_aligned_32_byte_writes": 388800,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_responses": 8,
+      "model_service_fps_at_125_mhz": 50.6123076985369,
+      "accepted_input_chunks": 388800
+    },
+    "ddr-fault": {
+      "cycles": 18275,
+      "exact_aligned_32_byte_writes": 8,
+      "responses_retired_before_completion": 8,
+      "peak_pending_responses": 8,
+      "accepted_input_chunks": 2883
+    },
+    "native-p-retry": {
+      "cycles": 2465284,
+      "exact_aligned_32_byte_writes": 388800,
+      "responses_retired_before_completion": 388800,
+      "peak_pending_responses": 1,
+      "model_service_fps_at_125_mhz": 50.704097377827466,
+      "accepted_input_chunks": 388800
+    }
+  },
+  "test_source_sha256": {
+    "avc_uhd_i420_store.sv": "740dfc2d9785c02246759658eb3caff3a8ef4e4b27ec5d71ba692b5fbe1c4e2e",
+    "i420_store_tb.cpp": "f0ebd32ead961078463236f19969c01f6d8fa864cf19fc1bb96c8fe8ec9e8c02",
+    "replay_i420_store.py": "5e82b2264e579b97940056405026c0d75b1c291782212ec4803fc32cc5c4dd9e"
+  },
+  "saved_clocks": {
+    "native-b": 386322,
+    "native-p-stalled": 985091,
+    "ddr-fault": 0,
+    "native-p-retry": 386322
+  },
+  "fault_prefetched_second_band_chunks": 3,
+  "fault_ddr_writes_confined_to_first_band": true
+}

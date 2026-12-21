@@ -1,0 +1,61 @@
+{
+  "scope": "sealed Sony AU0 VCL4 cycle accounting and directed residual bridge plus CABAC arithmetic comparison",
+  "physical_hardware": false,
+  "joined_original_slice_replay": false,
+  "control_bridge_sha256": "6dc671eefec7ebfffb2f6e52f3906249b1ff3dbe861d7ef67c5742af8e368417",
+  "candidate_bridge_sha256": "181af82dafd8f9e81665b6047379506da46905cf097bae123cfe97d2c1cf5c8f",
+  "arithmetic_sha256": "b5e8120677a394462ae5699aa77952829b23d815dee81ee63ddd0ace46e8b566",
+  "tables_sha256": "55aa621ae6a62443f080f034e88a0cdd8e6fd389c3384f10e8c473c9551211ea",
+  "testbench_sha256": "f08ce678c21c7fa1edf6affb7c97b48f05699d76e4298e2d267a4d55acebd1c1",
+  "original_au0_profile": {
+    "profile_sha256": "e78266a556d5ef0431978909268f83b8a31cddc12df65ab8aee361353858ad3a",
+    "vcl_index_zero_based": 3,
+    "first_macroblock": 12000,
+    "gap_cycles": 3,
+    "target_picture_cycles": 3906250,
+    "slice_cycles": 12418765,
+    "residual_cycles": 11982536,
+    "arithmetic_commands": {
+      "decision": 2455165,
+      "bypass": 546583,
+      "terminate": 7263,
+      "invalid": 0
+    },
+    "arithmetic_command_total": 3009011,
+    "arithmetic_await_command_without_acceptance": 7704179,
+    "arithmetic_renormalize_cycles": 1705541,
+    "arithmetic_serial_renorm_lower_bound_cycles": 4714552,
+    "arithmetic_serial_renorm_lower_bound_fps_ceiling": 26.51365389542845,
+    "arithmetic_serial_renorm_minimum_cycle_deficit": 808302,
+    "remaining_cycles_after_one_arithmetic_command_per_clock": 897239,
+    "residual_bridge_cycles": {
+      "idle": 4413074,
+      "context": 2401945,
+      "command": 546764,
+      "response": 4620753
+    },
+    "residual_commands": {
+      "decision": 2401945,
+      "bypass": 546583,
+      "terminate": 0,
+      "invalid": 0
+    },
+    "residual_bridge_idle_beyond_request_acceptance_cycles": 1464546,
+    "residual_bridge_response_beyond_retirement_cycles": 1672225,
+    "cold_context_command_cycles": 181,
+    "source_bit_wait_cycles": 0,
+    "direct_bypass_maximum_cycle_savings": 546583,
+    "direct_bypass_best_case_projected_slice_cycles": 11872182,
+    "direct_bypass_best_case_projected_fps": 10.528814332529606
+  },
+  "directed": {
+    "responses": 1326,
+    "saved_bypasses": 351,
+    "exact_decisions": 683,
+    "gated_bypasses": 200,
+    "delayed_bits": 225,
+    "stalled_responses": 535,
+    "invalid": 1,
+    "reset_stalled": 1
+  }
+}

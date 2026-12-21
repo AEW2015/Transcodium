@@ -1,0 +1,295 @@
+{
+  "schema": "hawkeye-sony-original-au3-complete-p-picture-v1",
+  "result": "PASS",
+  "verified_access_unit": 3,
+  "width": 3840,
+  "height": 2160,
+  "first_macroblock": 0,
+  "last_macroblock": 32399,
+  "source_macroblock_types": {
+    "I_8x8": 10,
+    "P_8x8": 205,
+    "P_L0_16x16": 24280,
+    "P_L0_L0_16x8": 4446,
+    "P_L0_L0_8x16": 3380,
+    "P_Skip": 79
+  },
+  "source_coded_inter_luma4_macroblocks": 529,
+  "coverage_method": "Complete native VCL replays. The restart proof also runs the first two VCLs and the third VCL prefix on the same RTL instance.",
+  "source_inventory_sha256": "b321bb6559dcf1bbea0081d14add1b532ee3391316208f756548536227bd2617",
+  "source_native_prefix_sha256": "420ae30811d9c27cecaac8b723421c7d9b8fa0f69289eb7b138732d34184bf34",
+  "component_receipts_sha256": {
+    "p_full_slice/sony-full-first-p-slice.json": "ec4a9fcb5edbb8347b682ba737e5a28f6fda5524d0a90b2caa27625a3963c588",
+    "p_slice_restart/sony-p-slice-restart.json": "ba6e377110e8ed589a3e9929219904fdf6df556481aeccf560bb13a750250c7a",
+    "p_inter_luma4_slice/sony-p-complete-third-slice.json": "252ecbfc8830bf5654cf16d62ef8d20c159d2839e9d6aef5145bbb4a9177bb5d",
+    "p_inter_luma4_remaining/sony-p-vcl-3-complete.json": "16753d8594a2710bb7123bbf1b2c6374ab5ae02c0d26a6c95fc88fef07ec4588",
+    "p_inter_luma4_remaining/sony-p-vcl-4-complete.json": "8947ab883061e20b688537139eee1b8abe26b580db0ba8eaf4db6cb9053c0a51",
+    "p_inter_luma4_remaining/sony-p-vcl-5-complete.json": "e67ff7577b44b681a0b1ff1e4a8d201faad20260b5cdec34b72e5942bb3bcd60",
+    "p_inter_luma4_remaining/sony-p-vcl-6-complete.json": "9b3dae776cda68e17190fbbadfdd1839cb5dc7e5bce61df9f34e48cc8522be60",
+    "p_inter_luma4_remaining/sony-p-vcl-7-complete.json": "229151867963ccaee950d19d2496493e9817d421114c7bed7701be90baf89009"
+  },
+  "observations": [
+    {
+      "configured_gap_cycles": 0,
+      "native_macroblocks": 32400,
+      "reconstructed_samples_matched": 12441600,
+      "cabac_payload_bytes_accepted": 184341,
+      "reference_reads": 201972000,
+      "inter_model_cycles": 434639001,
+      "embedded_intra_model_cycles": 10955,
+      "slices": [
+        {
+          "slice_index": 0,
+          "native_macroblocks": 3840,
+          "reconstructed_samples_matched": 1474560,
+          "positive_terminate_bits_range_offset_bin": [
+            185357,
+            359,
+            359,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 23170,
+          "reference_reads": 25814016,
+          "inter_model_cycles": 55330860,
+          "embedded_intra_model_cycles": 3757
+        },
+        {
+          "slice_index": 1,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            161686,
+            317,
+            317,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 20211,
+          "reference_reads": 26820000,
+          "inter_model_cycles": 57522513,
+          "embedded_intra_model_cycles": 3414
+        },
+        {
+          "slice_index": 2,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            198765,
+            494,
+            495,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 24846,
+          "reference_reads": 25057664,
+          "inter_model_cycles": 54024288,
+          "embedded_intra_model_cycles": 0
+        },
+        {
+          "slice_index": 3,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            225154,
+            469,
+            469,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 28145,
+          "reference_reads": 24220960,
+          "inter_model_cycles": 52350245,
+          "embedded_intra_model_cycles": 1370
+        },
+        {
+          "slice_index": 4,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            227204,
+            332,
+            333,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 28401,
+          "reference_reads": 23814688,
+          "inter_model_cycles": 51525630,
+          "embedded_intra_model_cycles": 2414
+        },
+        {
+          "slice_index": 5,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            160807,
+            332,
+            333,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 20101,
+          "reference_reads": 25991232,
+          "inter_model_cycles": 55830716,
+          "embedded_intra_model_cycles": 0
+        },
+        {
+          "slice_index": 6,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            172160,
+            496,
+            497,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 21520,
+          "reference_reads": 24985728,
+          "inter_model_cycles": 53762202,
+          "embedded_intra_model_cycles": 0
+        },
+        {
+          "slice_index": 7,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            143570,
+            436,
+            437,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 17947,
+          "reference_reads": 25267712,
+          "inter_model_cycles": 54292547,
+          "embedded_intra_model_cycles": 0
+        }
+      ]
+    },
+    {
+      "configured_gap_cycles": 3,
+      "native_macroblocks": 32400,
+      "reconstructed_samples_matched": 12441600,
+      "cabac_payload_bytes_accepted": 184341,
+      "reference_reads": 201972000,
+      "inter_model_cycles": 1031519907,
+      "embedded_intra_model_cycles": 13710,
+      "slices": [
+        {
+          "slice_index": 0,
+          "native_macroblocks": 3840,
+          "reconstructed_samples_matched": 1474560,
+          "positive_terminate_bits_range_offset_bin": [
+            185357,
+            359,
+            359,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 23170,
+          "reference_reads": 25814016,
+          "inter_model_cycles": 131648930,
+          "embedded_intra_model_cycles": 4688
+        },
+        {
+          "slice_index": 1,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            161686,
+            317,
+            317,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 20211,
+          "reference_reads": 26820000,
+          "inter_model_cycles": 136815210,
+          "embedded_intra_model_cycles": 4299
+        },
+        {
+          "slice_index": 2,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            198765,
+            494,
+            495,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 24846,
+          "reference_reads": 25057664,
+          "inter_model_cycles": 128092890,
+          "embedded_intra_model_cycles": 0
+        },
+        {
+          "slice_index": 3,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            225154,
+            469,
+            469,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 28145,
+          "reference_reads": 24220960,
+          "inter_model_cycles": 123928548,
+          "embedded_intra_model_cycles": 1697
+        },
+        {
+          "slice_index": 4,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            227204,
+            332,
+            333,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 28401,
+          "reference_reads": 23814688,
+          "inter_model_cycles": 121880054,
+          "embedded_intra_model_cycles": 3026
+        },
+        {
+          "slice_index": 5,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            160807,
+            332,
+            333,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 20101,
+          "reference_reads": 25991232,
+          "inter_model_cycles": 132655859,
+          "embedded_intra_model_cycles": 0
+        },
+        {
+          "slice_index": 6,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            172160,
+            496,
+            497,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 21520,
+          "reference_reads": 24985728,
+          "inter_model_cycles": 127564456,
+          "embedded_intra_model_cycles": 0
+        },
+        {
+          "slice_index": 7,
+          "native_macroblocks": 4080,
+          "reconstructed_samples_matched": 1566720,
+          "positive_terminate_bits_range_offset_bin": [
+            143570,
+            436,
+            437,
+            1
+          ],
+          "cabac_payload_bytes_accepted": 17947,
+          "reference_reads": 25267712,
+          "inter_model_cycles": 128933960,
+          "embedded_intra_model_cycles": 0
+        }
+      ]
+    }
+  ]
+}

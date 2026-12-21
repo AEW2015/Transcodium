@@ -1,0 +1,60 @@
+{
+  "scope": "original Blackmagic LT joined ProRes decode and 2\u00d7 FPGA scaler RTL",
+  "physical_hardware": false,
+  "software_reference_only": true,
+  "source_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "source_packet_manifest_sha256": "38ef8473290622abedb9ffc0c0f77aaa2f742863232e3ccf45d22febaa5e3d0b",
+  "geometry_in": [
+    3840,
+    2160
+  ],
+  "geometry_out": [
+    1920,
+    1080
+  ],
+  "consecutive_distinct_pictures": 60,
+  "reference_nv12_sha256": "3bcc1e7bf6c62f99edbdeabf78af06f687afb2c6910e361b66b12651226f4cfd",
+  "reference_visible_bytes": 186624000,
+  "routes": {
+    "p1": {
+      "route_base_id": "9415647db451a29198114993ef3ace045db24ff429e7e00c9d2ac1a9aa758dab",
+      "rtl_sha256": {
+        "prores_uhd_parser.sv": "956eedffd7956b7036976c96d7b8f680ad5cd459da09022f26cf22753f32c9a1",
+        "prores_coefficients.sv": "a41c3540051caf99eb7e5c9a4f0545e867ced67944c44a7ad1b59008d85944a4",
+        "prores_idct8_1d.sv": "ab4e50241b9c34a462a5fda52e2343643bb8ddb8201e87ba4f4cfb0fc3c7f40f",
+        "prores_idct8x8.sv": "14947500dd6e5f67a04e24cdf4ec284937d942a67e2d70cb3c40ce9e1673ef82",
+        "prores_plane_decode.sv": "fbeb2eaa3fec6d1059668258eddb14035137497abaf56ccbc39f9fbe043f0c25",
+        "prores_frame_decode_worker.sv": "4421b9e18bffc80a41d895aa1fcf83a876effca70388df990d01b3b51a0c7c79",
+        "prores_frame_decode.sv": "a8980e252560b29ab2ef9caae06101e828f701e79ce531c813cae2e94acf5504",
+        "prores_nv12.sv": "b7a8ccf2d962da9c359518273a6f99bc4ec49b43ed20dfa44f6a0135e0e8d99a",
+        "prores_half_nv12_columns.sv": "ca0b874d9482ba75c163525e14a91a2acaa1c0e968872f9278e5e18371a94ed2",
+        "prores_frame_half_nv12.sv": "d98461252bc7837c49ff04d85e0d0a0f3972aeff9051a2cae2e79aa15429c804"
+      },
+      "testbench_sha256": "cd7168aad7326c4692cde966b88f80e45d1783cc5bd90d53bb27eebcee626aa5",
+      "capture_sha256": "3bcc1e7bf6c62f99edbdeabf78af06f687afb2c6910e361b66b12651226f4cfd",
+      "transcript_sha256": "34aa570da8995b191f33e0476f12825a60227cfd97123e9af307654ace2680e4",
+      "checked_configurations_per_picture": 2,
+      "exact_visible_samples": true
+    },
+    "p4": {
+      "route_base_id": "ea88347badeade19672cb09822d579a4498e4e55bbe94c2894614576db1b71c4",
+      "rtl_sha256": {
+        "prores_uhd_parser.sv": "956eedffd7956b7036976c96d7b8f680ad5cd459da09022f26cf22753f32c9a1",
+        "prores_coefficients.sv": "9d4f5bbe2efdf0ff0308700ae6d46decf0d5abad33c371dfba7b6a4fafc8c367",
+        "prores_idct8_1d.sv": "ab4e50241b9c34a462a5fda52e2343643bb8ddb8201e87ba4f4cfb0fc3c7f40f",
+        "prores_idct8x8.sv": "14947500dd6e5f67a04e24cdf4ec284937d942a67e2d70cb3c40ce9e1673ef82",
+        "prores_plane_decode.sv": "fbeb2eaa3fec6d1059668258eddb14035137497abaf56ccbc39f9fbe043f0c25",
+        "prores_frame_decode_worker.sv": "4421b9e18bffc80a41d895aa1fcf83a876effca70388df990d01b3b51a0c7c79",
+        "prores_frame_decode.sv": "a8980e252560b29ab2ef9caae06101e828f701e79ce531c813cae2e94acf5504",
+        "prores_nv12.sv": "b7a8ccf2d962da9c359518273a6f99bc4ec49b43ed20dfa44f6a0135e0e8d99a",
+        "prores_half_nv12_columns.sv": "ca0b874d9482ba75c163525e14a91a2acaa1c0e968872f9278e5e18371a94ed2",
+        "prores_frame_half_nv12.sv": "d98461252bc7837c49ff04d85e0d0a0f3972aeff9051a2cae2e79aa15429c804"
+      },
+      "testbench_sha256": "cd7168aad7326c4692cde966b88f80e45d1783cc5bd90d53bb27eebcee626aa5",
+      "capture_sha256": "3bcc1e7bf6c62f99edbdeabf78af06f687afb2c6910e361b66b12651226f4cfd",
+      "transcript_sha256": "34aa570da8995b191f33e0476f12825a60227cfd97123e9af307654ace2680e4",
+      "checked_configurations_per_picture": 2,
+      "exact_visible_samples": true
+    }
+  }
+}

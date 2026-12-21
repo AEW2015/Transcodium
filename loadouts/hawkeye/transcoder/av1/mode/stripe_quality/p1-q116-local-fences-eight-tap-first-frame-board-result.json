@@ -1,0 +1,62 @@
+{
+  "scope": "One original Blackmagic frame through modeled native H2C, eight-tap, q116 AV1 and C2H",
+  "physical": false,
+  "codec_clock_hz": 125000000,
+  "platform": "P1 board-top RTL with PCIe and DDR BFMs",
+  "candidate_base_id": "97fea322679442856c2a61a201b248fd5dd4bd4802d7c40891dd74b2034db0b7",
+  "candidate_profile_sha256": "4c2324551912fefeab3332bd3258597c96e035bdd120908a651b2f20ebe704cb",
+  "board_bench_sha256": "b61064601271319118f24fa3505b80245a91e4b1c3470a6067a453d28bf000d0",
+  "fixture_header_sha256": "4fd14861bd56f337a01f9cced6c40b834f10f05202499094a42405fe962fd7f1",
+  "surface_check_sha256": "d5d5c5eb099d6dfb5e9c1bc1b3413ad120a5bcb84e7e151bd68be6a8250b53fa",
+  "memory_bfm_sha256": "c944431f9bcc73b9b56236383b460d994502d14b1dd2c49a17d902b0ed07af4d",
+  "original_packet_sha256": "9b3af093bdfd980d72c135857e39a3a93b92e2a4134206d9294bf156ec12d451",
+  "source_pts_dts_duration": [
+    0,
+    0,
+    1001
+  ],
+  "source_time_base": "1/30000",
+  "independent_surface_sha256": "a2a46d8e1a62f6d73810892486daf5573645a6bd53f94c106fb14d2966ffdbc1",
+  "capture": {
+    "bytes": 63752,
+    "sha256": "2179256822ffd5246e8cfbeb53397127a3cfb5ea26256909f140e27f83a98f9d"
+  },
+  "stock_decoder_i420_sha256": {
+    "libdav1d": "86d9040a1f9c07e84fa11b383776757073e1395826d1a491655d81e5a70e647f",
+    "libaom-av1": "86d9040a1f9c07e84fa11b383776757073e1395826d1a491655d81e5a70e647f"
+  },
+  "replay_log_sha256": "349bddc3237580c1cc1f6cf6cd42d64d412f2ba1f2cde0a6a4d75380afccc535",
+  "surface_bytes_verified_against_independent_oracle": 3110400,
+  "surface_lines_verified": 97200,
+  "stripe_fence_ns_from_release": [
+    6313776,
+    7330096,
+    8346704,
+    9363224,
+    10380424,
+    11397576,
+    12413704,
+    13430296,
+    14446904,
+    15466824,
+    16483176,
+    17500776,
+    18536320,
+    19723824,
+    20991416,
+    22355376,
+    23584104
+  ],
+  "release_to_h2c_completion_ns": 5120296,
+  "release_to_descriptor_accepted_ns": 5123016,
+  "decode_start_to_complete_surface_ns": 18461144,
+  "first_surface_read_ns_from_release": 6313832,
+  "decode_start_to_codec_completion_ns": 27016728,
+  "codec_completion_to_host_ns": 826088,
+  "release_to_host_ns": 32965792,
+  "release_to_host_budget_ns": 50000000,
+  "within_release_deadline": true,
+  "raw_model_receipt_sha256": "f267aa33c3ea1c590adde2b4530b50d07e1b050c0d79acd0b9de986a7a7d1db2",
+  "encoder_oracle_sha256": "746a38237de1228088be8c13537ab0494d4cc5bcf33616969944dbe4dc09aa8c",
+  "writer_cancellation_proof_sha256": "299d7dc65055d4dd730e216aab95ec626fa31fe1df4893326fe58ee72320c694"
+}

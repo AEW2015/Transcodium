@@ -1,0 +1,135 @@
+{
+  "scope": "Persona 3 Arria 10 pre-fit composition, codec and transport RTL tests, and kernel host checks",
+  "board_hardware_run": false,
+  "routed_timing_pass": null,
+  "device": "10AX048E4F29E3SG",
+  "boot_persona": 3,
+  "base_id": "896677d51e70043b89f63460ef47feea60a2d5101ef6a2278a193b3afd9e42d1",
+  "preparation_sha256": "d9c7b496be3d9dc000c270d5136f4eab1bdf7cce87c9b53999016315603c1f92",
+  "direct_source_pins": 113,
+  "geometry": {
+    "parity_select": "sequence_id[0]",
+    "input_offsets": [
+      0,
+      4194304
+    ],
+    "input_capacity": 4194176,
+    "surface_offsets": [
+      8388608,
+      12582912
+    ],
+    "output_offsets": [
+      16777216,
+      22020096
+    ],
+    "output_capacity": 4980736,
+    "ddr_aperture": 50331648
+  },
+  "whole_top_lint": {
+    "scope": "Real codec and DMA with vendor port stubs",
+    "passed": true,
+    "log_sha256": "138de805cb10b0e23a2e2d9d669f3855dd16f6086b9bc8300028fb64fa04b026"
+  },
+  "codec_arbiter_model": [
+    {
+      "fixture": "held-out",
+      "pictures": 12,
+      "unique_pictures": 6,
+      "pace_hz": 32,
+      "codec_ddr_model_mhz": [
+        125,
+        200
+      ],
+      "read_write_response_ns": [
+        300,
+        80
+      ],
+      "host_prefetch_ms": 0,
+      "h2d_ddr_cycles_per_32_bytes": 52,
+      "c2h_ddr_cycles_per_32_bytes": 21,
+      "c2h_max_burst_beats": 4,
+      "post_fetch_release_hold_ms": 1.6,
+      "worst_ms": {
+        "h2d_ms": 7.987432,
+        "decode_to_pcm_ms": 18.23052,
+        "pcm_to_fence_ms": 7.824224,
+        "issued_to_fence_ms": 26.054744,
+        "c2h_ms": 10.396784,
+        "arrival_to_fetch_ms": 44.425344
+      },
+      "first_to_last_fetched_fps": 31.994065624365934,
+      "max_fetch_gap_ms": 31.311472,
+      "misses_50ms": 0,
+      "stock_avc_decoded_i420_sha256": "68f28c6e859df781a72bf276c16b83837f11a2f804ed6ffd806325bf5e58c330",
+      "capture_sha256": "82900df21e9f86656cf3602deb7588b91caf86b1975557805677fb1f9a27115e",
+      "evidence_sha256": "aaa9297c7524ba70345a8d0787ef7abc416f34827b8a4f584759755d61ff098a",
+      "peak_scheduled_backlog": 2
+    },
+    {
+      "fixture": "high-detail",
+      "pictures": 12,
+      "unique_pictures": 6,
+      "pace_hz": 32,
+      "codec_ddr_model_mhz": [
+        125,
+        200
+      ],
+      "read_write_response_ns": [
+        300,
+        80
+      ],
+      "host_prefetch_ms": 0,
+      "h2d_ddr_cycles_per_32_bytes": 52,
+      "c2h_ddr_cycles_per_32_bytes": 21,
+      "c2h_max_burst_beats": 4,
+      "post_fetch_release_hold_ms": 1.6,
+      "worst_ms": {
+        "h2d_ms": 21.29592,
+        "decode_to_pcm_ms": 21.60404,
+        "pcm_to_fence_ms": 7.824232,
+        "issued_to_fence_ms": 29.428256,
+        "c2h_ms": 10.396784,
+        "arrival_to_fetch_ms": 62.011872
+      },
+      "first_to_last_fetched_fps": 31.91751270514314,
+      "max_fetch_gap_ms": 31.483728,
+      "misses_50ms": 12,
+      "stock_avc_decoded_i420_sha256": "03091f1da5f9601ca0bb513d0c32ca91979c1619e24ee3f513d036bf6bd9041c",
+      "capture_sha256": "0632a1ff90c0fdf0b10eaec6759be1a9d8b206f15bc3534a5c58a2641c1056e2",
+      "evidence_sha256": "b042cdfa833c5c06c385ef461c51598b90bd37da2aadeae0a9ac1b695dde07d3",
+      "peak_scheduled_backlog": 2
+    }
+  ],
+  "c2h_model": [
+    {
+      "slot": 0,
+      "bytes": 3149811,
+      "bursts": 24608,
+      "marker_ns": 10335374.0,
+      "exact_test_pattern": true,
+      "byte_enables_and_ordered_marker": true,
+      "log_sha256": "0905af9bb6393047312e71254f4c8d80419f99e7e211cb455ca9cac88ec7907d"
+    },
+    {
+      "slot": 1,
+      "bytes": 3149811,
+      "bursts": 24608,
+      "marker_ns": 10335378.0,
+      "exact_test_pattern": true,
+      "byte_enables_and_ordered_marker": true,
+      "log_sha256": "0905af9bb6393047312e71254f4c8d80419f99e7e211cb455ca9cac88ec7907d"
+    }
+  ],
+  "host": {
+    "completed_pictures": 19200,
+    "retained_first_group_bytes": 18898866,
+    "compact_capture_bytes": 20665350,
+    "injected_row_hash_and_near_tail_capture_corruption_rejected": true,
+    "scope": "Farm module compiled unprivileged. Journal tested with synthetic host timestamps.",
+    "farm_kernel": "5.14.0-687.65.1.el9_8.x86_64",
+    "module_sha256": "c640070d06e42afca265a09db1f9d83869f993230256a484823c6394a5682081",
+    "module_build_id": "f2056c6bea2482f6bce76af5b3fc632d47f52ef9",
+    "journal_evidence_sha256": "501eb2e9e95f1a014763de2c6f206a0dfc134bc4d163783b4b2f8c23e4b5da0d",
+    "source_sha256": "d3d00389b3c8ad75603f8562fef930f20a8183ca17ad9a5583a79c8f5688e3d1"
+  }
+}

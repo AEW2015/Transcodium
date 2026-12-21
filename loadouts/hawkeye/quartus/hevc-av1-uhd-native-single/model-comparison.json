@@ -1,0 +1,85 @@
+{
+  "fixture_manifest_sha256": "79c1fb809e00107c3ab160765c20bfe6a5645864c54fac2dc8b5b55ae7682cb9",
+  "clock_model_mhz": {
+    "codec": 125,
+    "pcie": 250,
+    "bank_a": 200
+  },
+  "bank_a_ddr_model_read_delay_ns": 300,
+  "capture_sha256": "6b502ca224c1bd69990bda0a9d9288f876babd17ebafc6478e6706bf6d6fd2b0",
+  "stock_decoders": {
+    "libdav1d": {
+      "i420_sha256": "4058b7668260f6b972e922cd1af0a0bad25409c4dacccbc6b5846ba9f6d38bd4",
+      "pictures": 24,
+      "decoded_bytes": 298598400,
+      "output_key_indices": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ]
+    },
+    "libaom-av1": {
+      "i420_sha256": "4058b7668260f6b972e922cd1af0a0bad25409c4dacccbc6b5846ba9f6d38bd4",
+      "pictures": 24,
+      "decoded_bytes": 298598400,
+      "output_key_indices": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ]
+    }
+  },
+  "scope": "Matched native UHD HEVC to AV1 RTL qualification replays",
+  "hardware_run": false,
+  "routed_timing_verified": false,
+  "pictures": 24,
+  "distinct_source_pictures": 8,
+  "release_hz": 15,
+  "source_seal_sha256": "349363bbcb1dccc1834c4b6a783332dc4389be1f312b0a09bce8c5b0693afb3a",
+  "control": {
+    "base_id": "50a92fcfa2ad7a5d718ebeb5195d16f99ea66e6e31337f8228fdd5fe2aae758f",
+    "first_to_last_model_fps": 14.999414370691092,
+    "misses_50ms": 0,
+    "misses_66_667ms": 0,
+    "peak_due": 1,
+    "peak_codec_write_credits": 16,
+    "quarantine_injected": true,
+    "read_tlps": 304,
+    "payload_posts": 7481,
+    "worst_release_to_ack_ns": 41738264
+  },
+  "candidate": {
+    "base_id": "b7a9f1e57013f34121b0796f88bf620163b9cc3135e1d92930d137bee8b632ed",
+    "first_to_last_model_fps": 15.000190698076526,
+    "misses_50ms": 0,
+    "misses_66_667ms": 0,
+    "peak_due": 1,
+    "peak_codec_write_credits": 16,
+    "quarantine_injected": true,
+    "read_tlps": 304,
+    "payload_posts": 7481,
+    "worst_release_to_ack_ns": 41986328
+  },
+  "model_receipt_sha256": {
+    "native-24/result.json": "e24ff230d012b8a7f58d16c1e9e298c80217d98b5cdea1fdcff9cc4e5ec75b12",
+    "control-native-rerun/result.json": "95a03e5bd5550f4859ecc33662b457904ddfc815f24634c00ea75fa028fdb444",
+    "control-model-audit.json": "b267f57cd1c70c4d19adc2d878f0382a2db672073f683ca6b90c94f9f3ecac56",
+    "firmware-audit.json": "856c1a383c213c51810e7fb8e99e14fce627aa31c7d14c1d974be9c005907b75",
+    "host-scheduler-mock-score.json": "e06a1f857f8cbed31be3d99815de62cb19f8289da07ae5d44bf42abf1beaa7a1"
+  },
+  "modeled_pio_reads": {
+    "words": 32,
+    "beats": 4,
+    "log_sha256": "ce7629fdc3d1693d3f266eb0b9c909eb569afe872afb9e03c216fa3b60cc8eaf"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "scope": "P1 Bank A registered duplicate reduction before write pool admission",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "source_sha256": "0989ad60b83c52e3cf95dba861475fa3e1e110a96803ed060aa24f6c1bd834b3",
+  "candidate_sha256": "94eeebdcc6fbaaccac4e388f0f21fa5a70e142eaf186ea193625118aa8cf7ee4",
+  "testbench_sha256": "7a8846c7cd126d5ea099800fae9c212aa4cc4901a48cc7a344793828871f2205",
+  "profiles": [
+    {
+      "native_width": 256,
+      "interleaved": false,
+      "last_native_r_to_first_b_cycles": 4,
+      "ordered_b_responses": 19,
+      "ordered_r_responses": 1
+    },
+    {
+      "native_width": 256,
+      "interleaved": true,
+      "last_native_r_to_first_b_cycles": 5,
+      "ordered_b_responses": 20,
+      "ordered_r_responses": 2
+    },
+    {
+      "native_width": 512,
+      "interleaved": false,
+      "last_native_r_to_first_b_cycles": 4,
+      "ordered_b_responses": 19,
+      "ordered_r_responses": 1
+    },
+    {
+      "native_width": 512,
+      "interleaved": true,
+      "last_native_r_to_first_b_cycles": 5,
+      "ordered_b_responses": 20,
+      "ordered_r_responses": 2
+    }
+  ]
+}

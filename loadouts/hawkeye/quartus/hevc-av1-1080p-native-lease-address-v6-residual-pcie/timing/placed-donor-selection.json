@@ -1,0 +1,302 @@
+{
+  "scope": "exact residual direct sites and measured same-clock fabric donor witnesses",
+  "base_id": "54ef40013f131a7b021f49f48f1193bfb23b93c11c9ec11c516514a87d5baf83",
+  "current_hip_evidence_sha256": "39184d43e6652558fa246db071a376d5a4a4b4d30a64350b6e9d8d4906ca120d",
+  "current_named_audit_sha256": "052aa707f689068d7017d3ceea61c7f7fc74006dad0273a654647593a1f9ac12",
+  "retained_baseline_optimizer_overrides": 4,
+  "placements": {
+    "pcie|application|rx_valid_q": {
+      "donor": "p2-early-w-phy",
+      "donor_base_id": "5df321aa8d54285a81b0bbf144ca00a5a20efe860ec71d4520bf6da151f99586",
+      "capture_site": "FF_X21_Y31_N52",
+      "current_site": "FF_X21_Y29_N5",
+      "current_four_corner_ns": {
+        "setup": -0.182,
+        "hold": 1.174
+      },
+      "donor_four_corner_ns": {
+        "setup": 0.255,
+        "hold": 0.873
+      },
+      "projected_four_corner_ns": {
+        "data_arc_only": {
+          "setup": 0.284,
+          "hold": 0.915
+        },
+        "data_and_local_clock": {
+          "setup": 0.246,
+          "hold": 0.872
+        }
+      },
+      "donor_audit_sha256": "89d1176bcd84f128e565d0aa309584704ed094298034570abc3df6c56bc24e0e",
+      "hard_outputs": [
+        "rx_st_valid[0]"
+      ]
+    },
+    "pcie|application|rx_sample[102]": {
+      "donor": "p2-early-w-phy",
+      "donor_base_id": "5df321aa8d54285a81b0bbf144ca00a5a20efe860ec71d4520bf6da151f99586",
+      "capture_site": "FF_X22_Y31_N50",
+      "current_site": "FF_X21_Y28_N11",
+      "current_four_corner_ns": {
+        "setup": -0.124,
+        "hold": 0.941
+      },
+      "donor_four_corner_ns": {
+        "setup": 0.41,
+        "hold": 0.815
+      },
+      "projected_four_corner_ns": {
+        "data_arc_only": {
+          "setup": 0.462,
+          "hold": 0.663
+        },
+        "data_and_local_clock": {
+          "setup": 0.4,
+          "hold": 0.815
+        }
+      },
+      "donor_audit_sha256": "89d1176bcd84f128e565d0aa309584704ed094298034570abc3df6c56bc24e0e",
+      "hard_outputs": [
+        "rx_st_data[102]"
+      ]
+    },
+    "payload_dma|rx_sample_tlp[166]": {
+      "donor": "p2-fixed-ready",
+      "donor_base_id": "8da81c1fc0501bc61ce21bc5cb3a5d099272bf5a3bc6863187147a1bbb1587ea",
+      "capture_site": "FF_X13_Y32_N28",
+      "current_site": "FF_X27_Y38_N50",
+      "current_four_corner_ns": {
+        "setup": -0.102,
+        "hold": 1.136
+      },
+      "donor_four_corner_ns": {
+        "setup": 0.871,
+        "hold": 0.657
+      },
+      "projected_four_corner_ns": {
+        "data_arc_only": {
+          "setup": 0.811,
+          "hold": 0.676
+        },
+        "data_and_local_clock": {
+          "setup": 0.892,
+          "hold": 0.644
+        }
+      },
+      "donor_audit_sha256": "f573504bcf579535153272d82f3208010844b7f3ca3fca2aaf081c63bf835394",
+      "hard_outputs": [
+        "rx_st_data[166]"
+      ]
+    },
+    "payload_dma|rx_sample_tlp[30]": {
+      "donor": "p1-parity-read",
+      "donor_base_id": "94c6b2b3a54a2fc3cb8a7c36915991bba605bc9394ba250cd8af8e24a83ad477",
+      "capture_site": "FF_X15_Y29_N55",
+      "current_site": "FF_X22_Y37_N17",
+      "current_four_corner_ns": {
+        "setup": -0.101,
+        "hold": 1.147
+      },
+      "donor_four_corner_ns": {
+        "setup": 0.556,
+        "hold": 0.721
+      },
+      "projected_four_corner_ns": {
+        "data_arc_only": {
+          "setup": 0.583,
+          "hold": 0.793
+        },
+        "data_and_local_clock": {
+          "setup": 0.52,
+          "hold": 0.788
+        }
+      },
+      "donor_audit_sha256": "89004a68413d2cd9e9f7035012fd43db8ef50a61baf5d371fdb6f33cd3dd6f4a",
+      "hard_outputs": [
+        "rx_st_data[30]"
+      ]
+    },
+    "payload_dma|rx_sample_tlp[169]": {
+      "donor": "p2-early-w-phy",
+      "donor_base_id": "5df321aa8d54285a81b0bbf144ca00a5a20efe860ec71d4520bf6da151f99586",
+      "capture_site": "FF_X14_Y35_N50",
+      "current_site": "FF_X30_Y37_N17",
+      "current_four_corner_ns": {
+        "setup": -0.052,
+        "hold": 1.107
+      },
+      "donor_four_corner_ns": {
+        "setup": 0.816,
+        "hold": 0.68
+      },
+      "projected_four_corner_ns": {
+        "data_arc_only": {
+          "setup": 0.842,
+          "hold": 0.662
+        },
+        "data_and_local_clock": {
+          "setup": 0.84,
+          "hold": 0.662
+        }
+      },
+      "donor_audit_sha256": "89d1176bcd84f128e565d0aa309584704ed094298034570abc3df6c56bc24e0e",
+      "hard_outputs": [
+        "rx_st_data[169]"
+      ]
+    },
+    "payload_dma|rx_sample_tlp[230]": {
+      "donor": "p2-fixed-ready",
+      "donor_base_id": "8da81c1fc0501bc61ce21bc5cb3a5d099272bf5a3bc6863187147a1bbb1587ea",
+      "capture_site": "FF_X13_Y39_N10",
+      "current_site": "FF_X30_Y37_N22",
+      "current_four_corner_ns": {
+        "setup": -0.011,
+        "hold": 1.097
+      },
+      "donor_four_corner_ns": {
+        "setup": 0.65,
+        "hold": 0.778
+      },
+      "projected_four_corner_ns": {
+        "data_arc_only": {
+          "setup": 0.723,
+          "hold": 0.749
+        },
+        "data_and_local_clock": {
+          "setup": 0.682,
+          "hold": 0.757
+        }
+      },
+      "donor_audit_sha256": "f573504bcf579535153272d82f3208010844b7f3ca3fca2aaf081c63bf835394",
+      "hard_outputs": [
+        "rx_st_data[230]"
+      ]
+    },
+    "payload_dma|rx_sample_tlp[68]": {
+      "donor": "p1-p16-paired",
+      "donor_base_id": "360b092a78c7d495f6d219faee73dd24b949c7743f05442bd422be4a516a453a",
+      "capture_site": "FF_X14_Y25_N32",
+      "current_site": "FF_X17_Y34_N50",
+      "current_four_corner_ns": {
+        "setup": -0.009,
+        "hold": 1.03
+      },
+      "donor_four_corner_ns": {
+        "setup": 0.535,
+        "hold": 0.748
+      },
+      "projected_four_corner_ns": {
+        "data_arc_only": {
+          "setup": 0.514,
+          "hold": 0.828
+        },
+        "data_and_local_clock": {
+          "setup": 0.488,
+          "hold": 0.822
+        }
+      },
+      "donor_audit_sha256": "ab50c5872669f192a967d798fb59c14c0c4d67d528e0b8fbfc9dddb0fe96d53c",
+      "hard_outputs": [
+        "rx_st_data[68]"
+      ]
+    }
+  },
+  "current_fabric_audit_sha256": "d2fcdff1001dd439ecf70d43fe30df6429118a73f20b26e4f1e1a6fe4446e901",
+  "fabric_donors": {
+    "p1-p16-paired": {
+      "site": "FF_X18_Y17_N29",
+      "fit_evidence_sha256": "d89574647e7863b761e42c6e41737430002d2ce5e1a7b046676ad442b8544cea",
+      "direct_donor_audit_sha256": "ab50c5872669f192a967d798fb59c14c0c4d67d528e0b8fbfc9dddb0fe96d53c",
+      "direct_measured_ns": {
+        "setup": 0.384,
+        "hold": 0.634
+      },
+      "direct_projection_ns": {
+        "data_arc_only": {
+          "setup": 0.132,
+          "hold": 0.915
+        },
+        "data_and_local_clock": {
+          "setup": 0.382,
+          "hold": 0.644
+        }
+      },
+      "same_clock_path_measured_ns": null,
+      "site_available": true
+    },
+    "p1-parity-read": {
+      "site": "FF_X17_Y21_N26",
+      "fit_evidence_sha256": "2225facf4867131583716c44e6e200428033a784a231da05dd4b455993ecbbf3",
+      "direct_donor_audit_sha256": "89004a68413d2cd9e9f7035012fd43db8ef50a61baf5d371fdb6f33cd3dd6f4a",
+      "direct_measured_ns": {
+        "setup": 0.178,
+        "hold": 0.868
+      },
+      "direct_projection_ns": {
+        "data_arc_only": {
+          "setup": -0.047,
+          "hold": 1.012
+        },
+        "data_and_local_clock": {
+          "setup": 0.164,
+          "hold": 0.872
+        }
+      },
+      "same_clock_path_measured_ns": {
+        "setup": 0.667,
+        "hold": 0.436
+      },
+      "site_available": true
+    },
+    "p2-early-w-phy": {
+      "site": "FF_X23_Y31_N37",
+      "fit_evidence_sha256": "098769d3144aac8cf94b904c6b66ddfa8ea92570bcc7b549e4e065990541aab0",
+      "direct_donor_audit_sha256": "89d1176bcd84f128e565d0aa309584704ed094298034570abc3df6c56bc24e0e",
+      "direct_measured_ns": {
+        "setup": 0.101,
+        "hold": 0.685
+      },
+      "direct_projection_ns": {
+        "data_arc_only": {
+          "setup": 0.066,
+          "hold": 0.972
+        },
+        "data_and_local_clock": {
+          "setup": 0.067,
+          "hold": 0.703
+        }
+      },
+      "same_clock_path_measured_ns": {
+        "setup": 0.252,
+        "hold": 0.716
+      },
+      "site_available": true
+    },
+    "p2-fixed-ready": {
+      "site": "FF_X24_Y32_N14",
+      "fit_evidence_sha256": "7573493ae9c8bf20a6ff190f727d64e1c6cc7b9d4c056e961808a0fa69ef85b5",
+      "direct_donor_audit_sha256": "f573504bcf579535153272d82f3208010844b7f3ca3fca2aaf081c63bf835394",
+      "direct_measured_ns": {
+        "setup": -0.024,
+        "hold": 1.044
+      },
+      "direct_projection_ns": {
+        "data_arc_only": {
+          "setup": -0.01,
+          "hold": 1.028
+        },
+        "data_and_local_clock": {
+          "setup": -0.0,
+          "hold": 0.993
+        }
+      },
+      "same_clock_path_measured_ns": {
+        "setup": 0.488,
+        "hold": 0.642
+      },
+      "site_available": true
+    }
+  },
+  "new_fit_run": false
+}

@@ -1,0 +1,955 @@
+{
+  "base_id": "26152833f258dbe74afbc19208bc5d4e812deef51815dad3b4dcfb9ec5db1516",
+  "binding_failures": [],
+  "clock_cdc_negative_margins_or_missing_scope": false,
+  "four_corner_clock_and_sdc_hashes": {
+    "clock-matches.tsv": "22f0ee8395601c8988119085a57d7048263574b4abd750f5a359e69abe4bd2a0",
+    "clock-transfers.rpt": "bb0062bbd501c4fff5351ec1406e10a9d527c8bbfce89474c94c86d51f7b1a93",
+    "clocks.rpt": "7d5f366fe49aa820d8f51d4d23363cee39edb589a39719d24af234b42406f68c",
+    "ignored-exceptions.rpt": "72e0133491d251a4122a75d58ccd1bff1f38cabcbebd9b10c29525e07f01ca06",
+    "ignored-sdc.rpt": "3520426b97483c94393a0d2c272152527b7b7a86b8137be8d681d4297945a452",
+    "sdc.rpt": "e2434a357ca37b82111a150a9adb85c0ae9f563b55ecb60f9a4785e33ec7581c",
+    "slack.tsv": "170a92629bfda098a30e6121d2773c2622e856f404d850c72390c98495023951",
+    "unconstrained.rpt": "d6f65ab2e6f8e652955fdd0561991ce767ae9e36ef7ada18d8144f2d2d1ccce8"
+  },
+  "hardware_run": false,
+  "max_skew_constraint_count_per_corner": 28,
+  "max_skew_constraint_families": {
+    "bar0": 2,
+    "codec_gray_fifo": 18,
+    "codec_payload": 2,
+    "host_ddr": 2,
+    "jtag": 2,
+    "pr": 2
+  },
+  "max_skew_negative": [],
+  "max_skew_worst": {
+    "actual_ns": 1.0,
+    "bound_ns": 3.2,
+    "corner": "Slow 900mV 100C Model",
+    "family": "bar0",
+    "from": "[get_registers {*bar0_mailbox*request_bridge*response_hold*}]",
+    "slack_ns": 2.2,
+    "to": "[get_registers {*bar0_mailbox*request_bridge*source_response*}]"
+  },
+  "net_delay_constraint_count": 28,
+  "net_delay_negative": [],
+  "net_delay_rows_missing_numeric_result": [
+    {
+      "actual_ns": null,
+      "bound_ns": null,
+      "corner": null,
+      "family": "pr",
+      "from": "[get_registers {*pr_avalon*clock_crossing*|response_hold*}]",
+      "note": "No nets found",
+      "slack_ns": null,
+      "to": "[get_registers {*pr_avalon*clock_crossing*|source_response*}]"
+    }
+  ],
+  "net_delay_worst": {
+    "actual_ns": 0.912,
+    "bound_ns": 3.2,
+    "corner": "Slow 900mV 100C Model",
+    "family": "bar0",
+    "from": "[get_registers {*bar0_mailbox*request_bridge*response_hold*}]",
+    "note": null,
+    "slack_ns": 2.288,
+    "to": "[get_registers {*bar0_mailbox*request_bridge*source_response*}]"
+  },
+  "partially_constrained_input": "pcie_perst",
+  "physical_clocks": {
+    "Gck0": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 6.4
+    },
+    "a_bank_b_emif_mem_mem_dqs[0]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "a_bank_b_emif_mem_mem_dqs[1]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "a_bank_b_emif_mem_mem_dqs[2]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "a_bank_b_emif_mem_mem_dqs[3]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "a_memory_ref_clock": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 5.0
+    },
+    "altera_reserved_tck": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 33.333
+    },
+    "b_bank_b_emif_mem_mem_dqs[0]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "b_bank_b_emif_mem_mem_dqs[1]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "b_bank_b_emif_mem_mem_dqs[2]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "b_bank_b_emif_mem_mem_dqs[3]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "b_bank_b_emif_mem_mem_dqs[4]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "b_bank_b_emif_mem_mem_dqs[5]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "b_bank_b_emif_mem_mem_dqs[6]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "b_bank_b_emif_mem_mem_dqs[7]_IN": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 1.25
+    },
+    "b_memory_ref_clock": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 5.0
+    },
+    "clk_125m": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 8.0
+    },
+    "ddr|bank_a_emif|bank_b_emif_core_cal_slave_clk": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "period_ns": 6.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_core_usr_clk": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "period_ns": 5.0
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_0": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "period_ns": 2.5
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_1": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 2.5
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_l_0": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "period_ns": 5.0
+    },
+    "ddr|bank_a_emif|bank_b_emif_phy_clk_l_1": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 5.0
+    },
+    "ddr|bank_a_emif|bank_b_emif_vco_clk": {
+      "kind": "Generated",
+      "master": "a_memory_ref_clock",
+      "period_ns": 1.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_vco_clk_1": {
+      "kind": "Generated",
+      "master": "a_memory_ref_clock",
+      "period_ns": 1.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_0": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "period_ns": 1.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_1": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "period_ns": 1.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_2": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk",
+      "period_ns": 1.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_3": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 1.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_4": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 1.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_5": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 1.25
+    },
+    "ddr|bank_a_emif|bank_b_emif_wf_clk_6": {
+      "kind": "Generated",
+      "master": "ddr|bank_a_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_core_cal_slave_clk": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk",
+      "period_ns": 6.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_core_usr_clk": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk",
+      "period_ns": 5.0
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_0": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk",
+      "period_ns": 2.5
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_1": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 2.5
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_2": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_2",
+      "period_ns": 2.5
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_3": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_3",
+      "period_ns": 2.5
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_l_0": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk",
+      "period_ns": 5.0
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_l_1": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 5.0
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_l_2": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_2",
+      "period_ns": 5.0
+    },
+    "ddr|bank_b_emif|bank_b_emif_phy_clk_l_3": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_3",
+      "period_ns": 5.0
+    },
+    "ddr|bank_b_emif|bank_b_emif_vco_clk": {
+      "kind": "Generated",
+      "master": "b_memory_ref_clock",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_vco_clk_1": {
+      "kind": "Generated",
+      "master": "b_memory_ref_clock",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_vco_clk_2": {
+      "kind": "Generated",
+      "master": "b_memory_ref_clock",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_vco_clk_3": {
+      "kind": "Generated",
+      "master": "b_memory_ref_clock",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_0": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_1": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_10": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_1",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_2": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_3": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_2",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_4": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_3",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_5": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_3",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_6": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_3",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_7": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_3",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_8": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_2",
+      "period_ns": 1.25
+    },
+    "ddr|bank_b_emif|bank_b_emif_wf_clk_9": {
+      "kind": "Generated",
+      "master": "ddr|bank_b_emif|bank_b_emif_vco_clk_2",
+      "period_ns": 1.25
+    },
+    "ddr|pll|memory_ref_iopll|outclk0": {
+      "kind": "Generated",
+      "master": "clk_125m",
+      "period_ns": 5.0
+    },
+    "pcie_refclk": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|pma_hclk_by2": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|rx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|rx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|rx_fref": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[0]|tx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|pma_hclk_by2": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|rx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|rx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|rx_fref": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[1]|tx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|pma_hclk_by2": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|rx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|rx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|rx_fref": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[2]|tx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|pma_hclk_by2": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|rx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|rx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|rx_fref": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[3]|tx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|pma_hclk_by2": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|rx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|rx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|rx_fref": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[4]|tx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|pma_hclk_by2": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|rx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|rx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|rx_fref": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[5]|tx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|pma_hclk_by2": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|rx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|rx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|rx_fref": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[6]|tx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|pma_hclk_by2": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|rx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|rx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|rx_fref": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 10.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|g_xcvr_native_insts[7]|tx_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|hip_cmn_clk[0]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|pll_pcie_clk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|pld_clk": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|pll_pcie_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 2.0
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[0]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[1]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[2]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[3]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[4]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[5]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[6]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|rx_pcs_clk_div_by_4[7]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 0.25
+    },
+    "pcie|endpoint|native_hip|tx_bonding_clocks[0]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_serial_clk",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_clkout": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 16.0
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[0]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[1]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[2]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[3]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[4]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[5]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[6]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_pcs_clk_div_by_4[7]": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|tx_bonding_clocks[0]",
+      "period_ns": 4.0
+    },
+    "pcie|endpoint|native_hip|tx_serial_clk": {
+      "kind": "Generated",
+      "master": "pcie_refclk",
+      "period_ns": 0.4
+    },
+    "pcie|endpoint|native_hip|wys~CORE_CLK_OUT": {
+      "kind": "Generated",
+      "master": "pcie|endpoint|native_hip|hip_cmn_clk[0]",
+      "period_ns": 4.0
+    },
+    "pr_clk_enable_dclk_reg2_user_clk": {
+      "kind": "Generated",
+      "master": "pr_clock_pll|hawkeye_pr_iopll|outclk0",
+      "period_ns": 16.0
+    },
+    "pr_clock_pll|hawkeye_pr_iopll|outclk0": {
+      "kind": "Generated",
+      "master": "clk_125m",
+      "period_ns": 16.0
+    },
+    "sfp_gck0_fabric": {
+      "kind": "Generated",
+      "master": "Gck0",
+      "period_ns": 6.4
+    },
+    "sfp|port_b|phy|loopback_phy|avmmclk": {
+      "kind": "Generated",
+      "master": "clk_125m",
+      "period_ns": 8.0
+    },
+    "sfp|port_b|phy|loopback_phy|rx_coreclkin": {
+      "kind": "Generated",
+      "master": "sfp_gck0_fabric",
+      "period_ns": 6.4
+    },
+    "sfp|port_b|phy|loopback_phy|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "Gck0",
+      "period_ns": 3.103
+    },
+    "sfp|port_b|phy|loopback_phy|tx_coreclkin": {
+      "kind": "Generated",
+      "master": "sfp_gck0_fabric",
+      "period_ns": 6.4
+    },
+    "sfp|port_b|phy|loopback_phy|tx_pma_clk": {
+      "kind": "Generated",
+      "master": "Gck0",
+      "period_ns": 3.103
+    },
+    "sfp|port_b|phy|loopback_phy|tx_pma_div_clk": {
+      "kind": "Generated",
+      "master": "Gck0",
+      "period_ns": 6.4
+    },
+    "sfp|port_c|phy|loopback_phy|avmmclk": {
+      "kind": "Generated",
+      "master": "clk_125m",
+      "period_ns": 8.0
+    },
+    "sfp|port_c|phy|loopback_phy|rx_coreclkin": {
+      "kind": "Generated",
+      "master": "sfp_gck0_fabric",
+      "period_ns": 6.4
+    },
+    "sfp|port_c|phy|loopback_phy|rx_pma_clk": {
+      "kind": "Generated",
+      "master": "Gck0",
+      "period_ns": 3.103
+    },
+    "sfp|port_c|phy|loopback_phy|tx_coreclkin": {
+      "kind": "Generated",
+      "master": "sfp_gck0_fabric",
+      "period_ns": 6.4
+    },
+    "sfp|port_c|phy|loopback_phy|tx_pma_clk": {
+      "kind": "Generated",
+      "master": "Gck0",
+      "period_ns": 3.103
+    },
+    "sfp|port_c|phy|loopback_phy|tx_pma_div_clk": {
+      "kind": "Generated",
+      "master": "Gck0",
+      "period_ns": 6.4
+    },
+    "~ALTERA_CLKUSR~": {
+      "kind": "Base",
+      "master": null,
+      "period_ns": 8.0
+    }
+  },
+  "pr_payload_table_sha256": "d1deae8b3cde3b50589501cf9941ab0ec630b91196205551c8801e8fef3f3874",
+  "pr_payloads": {
+    "request": {
+      "hold": {
+        "corners": [
+          {
+            "corner": "Slow 900mV 100C Model",
+            "max_full_data_path_delay_ns": 8.128,
+            "report_sha256": "7a185fa273806023973547f3886ecba6edca068f9917207195f22a630e7289c3",
+            "worst_slack_ns": 1.385
+          },
+          {
+            "corner": "Slow 900mV 0C Model",
+            "max_full_data_path_delay_ns": 7.578,
+            "report_sha256": "b1066d88f19804103f05ade348499edbe63e9fda53fe78f28ea73f702627e11c",
+            "worst_slack_ns": 0.478
+          },
+          {
+            "corner": "Fast 900mV 100C Model",
+            "max_full_data_path_delay_ns": 5.9,
+            "report_sha256": "01eba7e8c9d2d65e73f4bc58659d1b53bed8dc9b97d18c98194dd1a704df1413",
+            "worst_slack_ns": 1.588
+          },
+          {
+            "corner": "Fast 900mV 0C Model",
+            "max_full_data_path_delay_ns": 4.687,
+            "report_sha256": "bc0695023e27cee20692ff5ad9d473fe59b7987003a997038499c36d4a2b3309",
+            "worst_slack_ns": 0.757
+          }
+        ],
+        "paths_per_corner": 37,
+        "worst_slack_ns": 0.478
+      },
+      "setup": {
+        "corners": [
+          {
+            "corner": "Slow 900mV 100C Model",
+            "max_full_data_path_delay_ns": 10.405,
+            "report_sha256": "21d7316ae04c8fa6c818ee6fc2b9825a26638690ec94c59a66470f68f327087c",
+            "worst_slack_ns": 17.345
+          },
+          {
+            "corner": "Slow 900mV 0C Model",
+            "max_full_data_path_delay_ns": 9.771,
+            "report_sha256": "90074b533fd830390f61a1fdcb33f404d2c2e0985604b2154074bdf04a4418e4",
+            "worst_slack_ns": 18.179
+          },
+          {
+            "corner": "Fast 900mV 100C Model",
+            "max_full_data_path_delay_ns": 7.718,
+            "report_sha256": "0b1872c3d38e8bde1a3f80275ed683b37ba03b0065709a102880010502ed26be",
+            "worst_slack_ns": 18.435
+          },
+          {
+            "corner": "Fast 900mV 0C Model",
+            "max_full_data_path_delay_ns": 6.457,
+            "report_sha256": "554d7fe27b36158d08a5017afe72dd1d8945d453074e3e9edfae1e82fee4b6e3",
+            "worst_slack_ns": 19.435
+          }
+        ],
+        "paths_per_corner": 37,
+        "worst_slack_ns": 17.345
+      }
+    },
+    "status": {
+      "hold": {
+        "corners": [
+          {
+            "corner": "Slow 900mV 100C Model",
+            "max_full_data_path_delay_ns": 0.632,
+            "report_sha256": "21786d794b51feaf5af8b7b63a79d9dfab4b5e6fc3a29e94bf0a39349106c029",
+            "worst_slack_ns": 3.624
+          },
+          {
+            "corner": "Slow 900mV 0C Model",
+            "max_full_data_path_delay_ns": 0.645,
+            "report_sha256": "ed03b2b77049017e50a77fe29690eeee52d03bfb7dd3453354e013932ea0e299",
+            "worst_slack_ns": 3.773
+          },
+          {
+            "corner": "Fast 900mV 100C Model",
+            "max_full_data_path_delay_ns": 0.365,
+            "report_sha256": "407f821b8e9904679e462e909412cb31b3f7326505828f03e63d379f8f5d676f",
+            "worst_slack_ns": 2.107
+          },
+          {
+            "corner": "Fast 900mV 0C Model",
+            "max_full_data_path_delay_ns": 0.328,
+            "report_sha256": "8947ed095398f1d25a16cb414a964729f73ec8568d46e61847fb7ea17f4fc671",
+            "worst_slack_ns": 1.821
+          }
+        ],
+        "paths_per_corner": 3,
+        "worst_slack_ns": 1.821
+      },
+      "setup": {
+        "corners": [
+          {
+            "corner": "Slow 900mV 100C Model",
+            "max_full_data_path_delay_ns": 0.88,
+            "report_sha256": "952c35925246277d2629acdeb39056bdde1a3da27dc2dc253e584083b38acf35",
+            "worst_slack_ns": 2.077
+          },
+          {
+            "corner": "Slow 900mV 0C Model",
+            "max_full_data_path_delay_ns": 0.893,
+            "report_sha256": "1c6081edd5be01da9eb4df14ab00f0a98c3a7c02171bbe1ad2e5a7d7cc08c10a",
+            "worst_slack_ns": 1.8
+          },
+          {
+            "corner": "Fast 900mV 100C Model",
+            "max_full_data_path_delay_ns": 0.465,
+            "report_sha256": "84d12fb5c8cafaade975ca62e148f161924e3bf3b4652303ddc7bbacb90ad34a",
+            "worst_slack_ns": 4.292
+          },
+          {
+            "corner": "Fast 900mV 0C Model",
+            "max_full_data_path_delay_ns": 0.407,
+            "report_sha256": "6ecc316dadcf82550ae167e9fccb9e9a0cbc55b022334ef9745e7df91e64cc88",
+            "worst_slack_ns": 4.661
+          }
+        ],
+        "paths_per_corner": 3,
+        "worst_slack_ns": 1.8
+      }
+    }
+  },
+  "pr_status_data_path_under_net_budget": true,
+  "pr_status_max_setup_data_path_delay_ns": 0.893,
+  "reported_missing_net_delay_confined_to_pr_status": true,
+  "scope": "Routed Common PR V20 R2 clock, SDC and active PR CDC evidence",
+  "sta_report_sha256": "e41284c05fe80fa924545f6bccae86cf1fd7a5c17e5a85fa6c2f27567be7f2b4",
+  "unconstrained": {
+    "Illegal Clocks": [
+      0,
+      0
+    ],
+    "Paths from Unconstrained Input Ports (Pairs-Only)": [
+      39,
+      39
+    ],
+    "Paths to Unconstrained Output Ports (Pairs-Only)": [
+      0,
+      0
+    ],
+    "Unconstrained Clocks": [
+      0,
+      0
+    ],
+    "Unconstrained Input Ports": [
+      1,
+      1
+    ],
+    "Unconstrained Output Ports": [
+      0,
+      0
+    ]
+  }
+}

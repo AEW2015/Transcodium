@@ -1,0 +1,13 @@
+{
+  "scope": "P1 native Bank A command queue reset release, Verilator directed comparison",
+  "base_id": "05d227a761f1c699a6665f58958d925efaddd69a33fd078e8f01729eed557bf7",
+  "physical_hardware": false,
+  "control_sha256": "6b6f5015fd8b9ff3cb9b02bc1b1583b3b4d23b0c828b2a8f9c62071a9bb55dd5",
+  "candidate_sha256": "e285a2f3b41abf34471c020c9d7dbb72232444d20410bf165f9228bb27c69f95",
+  "buffer_sha256": "a43deafa84da294cf0899a0bfb683982504068248a13851594524e4ae983cd38",
+  "testbench_sha256": "02f3ac07a99b5f3b99346781ea86a1d69fc2764b8426d181a3bae2da7877841d",
+  "observed": {
+    "control": "P1_COMMAND_RESET_PASS release_edges=0 immediate_assert=1 warm_flush=2 ordered_commands=3 backpressure=1",
+    "candidate": "P1_COMMAND_RESET_PASS release_edges=2 immediate_assert=1 warm_flush=2 ordered_commands=3 backpressure=1"
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "scope": "Native 1080p AVC-input PCM replay across held-out and higher-detail camera inputs",
+  "hardware_run": false,
+  "release_hz": 32,
+  "deadline_ms": 50,
+  "fixture": {
+    "held_out_pictures": 6,
+    "higher_detail_pictures": 6,
+    "higher_detail_uhd_crop": [
+      0,
+      1080,
+      1920,
+      1080
+    ],
+    "held_out_mean_adjacent_luma_delta": 1.739,
+    "higher_detail_mean_adjacent_luma_delta": 2.9517
+  },
+  "routes": {
+    "avc-avc": {
+      "base_id": "74f0ec60c189e411f3b507f5cf0dddc5a95377c999d9709d5bcc657bfc9286a9",
+      "clock_mhz": {
+        "codec": 125,
+        "pcie": 250,
+        "memory_a": 200
+      },
+      "release_period_ns": 31250000,
+      "summary": {
+        "frames": 12,
+        "drained_ns": 387138768,
+        "native_duplex": 1,
+        "codec_and_dma": 1,
+        "writer_credit_peak": 12,
+        "owner_credit_peak": 8,
+        "writer_pairs": 1181184,
+        "writer_responses": 1181184,
+        "h2c_read_tlps": 147648,
+        "h2c_256": 147648,
+        "rcb_split": 147648,
+        "c2h_burst8": 147648,
+        "max_c2h_beats": 8
+      },
+      "groups": {
+        "held-out": {
+          "exact_pictures": 6,
+          "peak_due_backlog": 2,
+          "worst_release_to_host_ms": 43.058516,
+          "missed_50ms": 0,
+          "worst_upload_ms": 9.556712,
+          "worst_codec_ms": 27.046372,
+          "worst_fetch_and_release_ms": 6.454912,
+          "within_group_first_to_last_fps": 31.789040400259115
+        },
+        "higher-detail-camera-crop": {
+          "exact_pictures": 6,
+          "peak_due_backlog": 2,
+          "worst_release_to_host_ms": 43.061396,
+          "missed_50ms": 0,
+          "worst_upload_ms": 9.557096,
+          "worst_codec_ms": 27.044388,
+          "worst_fetch_and_release_ms": 6.453012,
+          "within_group_first_to_last_fps": 32.137215316977326
+        }
+      },
+      "drain_trace": [
+        "MIXED_DRAIN_FIRST ns=387138384 csr=00003101 dma_blocks=0 native_idle=1",
+        "MIXED_DRAIN_FENCED ns=387138768 csr=00003101 dma_blocks=0 native_idle=1"
+      ],
+      "overall_first_to_last_fps": 31.965961992726918,
+      "capture_sha256": "3a0e5ca7c1eb90f3689d20a7c88833c69937ffd88c16d00f0b0116cb99e1d4f1",
+      "trace_sha256": "991592d35e92a095f0370b7685497470ad8c6b70f4cb803d8ee9f80af9b26711",
+      "observations": [
+        {
+          "sequence": 0,
+          "scheduled_release_ns": 1000608,
+          "upload_started_ns": 1004864,
+          "uploaded_ns": 9643176,
+          "submitted_ns": 9645756,
+          "fenced_ns": 36567300,
+          "host_complete_ns": 43022212
+        },
+        {
+          "sequence": 1,
+          "scheduled_release_ns": 32250608,
+          "upload_started_ns": 32256880,
+          "uploaded_ns": 41628884,
+          "submitted_ns": 41631492,
+          "fenced_ns": 68657252,
+          "host_complete_ns": 75110660
+        },
+        {
+          "sequence": 2,
+          "scheduled_release_ns": 63500608,
+          "upload_started_ns": 63503088,
+          "uploaded_ns": 73027284,
+          "submitted_ns": 73029932,
+          "fenced_ns": 100076304,
+          "host_complete_ns": 106529332
+        },
+        {
+          "sequence": 3,
+          "scheduled_release_ns": 94750608,
+          "upload_started_ns": 94759728,
+          "uploaded_ns": 104296008,
+          "submitted_ns": 104298612,
+          "fenced_ns": 131343172,
+          "host_complete_ns": 137796116
+        },
+        {
+          "sequence": 4,
+          "scheduled_release_ns": 126000608,
+          "upload_started_ns": 126005952,
+          "uploaded_ns": 135552820,
+          "submitted_ns": 135555396,
+          "fenced_ns": 162599508,
+          "host_complete_ns": 169052532
+        },
+        {
+          "sequence": 5,
+          "scheduled_release_ns": 157250608,
+          "upload_started_ns": 157252448,
+          "uploaded_ns": 166809160,
+          "submitted_ns": 166811812,
+          "fenced_ns": 193856164,
+          "host_complete_ns": 200309124
+        },
+        {
+          "sequence": 6,
+          "scheduled_release_ns": 188500608,
+          "upload_started_ns": 188508864,
+          "uploaded_ns": 198055768,
+          "submitted_ns": 198058396,
+          "fenced_ns": 225102368,
+          "host_complete_ns": 231555380
+        },
+        {
+          "sequence": 7,
+          "scheduled_release_ns": 219750608,
+          "upload_started_ns": 219755312,
+          "uploaded_ns": 229312036,
+          "submitted_ns": 229314656,
+          "fenced_ns": 256359044,
+          "host_complete_ns": 262812004
+        },
+        {
+          "sequence": 8,
+          "scheduled_release_ns": 251000608,
+          "upload_started_ns": 251001568,
+          "uploaded_ns": 260558664,
+          "submitted_ns": 260561276,
+          "fenced_ns": 287605412,
+          "host_complete_ns": 294058420
+        },
+        {
+          "sequence": 9,
+          "scheduled_release_ns": 282250608,
+          "upload_started_ns": 282258192,
+          "uploaded_ns": 291805048,
+          "submitted_ns": 291807700,
+          "fenced_ns": 318851940,
+          "host_complete_ns": 325304916
+        },
+        {
+          "sequence": 10,
+          "scheduled_release_ns": 313500608,
+          "upload_started_ns": 313504608,
+          "uploaded_ns": 323051544,
+          "submitted_ns": 323054196,
+          "fenced_ns": 350098564,
+          "host_complete_ns": 356551556
+        },
+        {
+          "sequence": 11,
+          "scheduled_release_ns": 344750608,
+          "upload_started_ns": 344751104,
+          "uploaded_ns": 354308196,
+          "submitted_ns": 354310832,
+          "fenced_ns": 380807444,
+          "host_complete_ns": 387138244
+        }
+      ],
+      "stock_i420_sha256": {
+        "ffmpeg": "d16a5429c08b130e695b308697fe951f2c869b4adf052dcc487788ad25ac3cf1"
+      },
+      "model_receipt_sha256": "c72971b4abd8458a7bc6ae4aa9c6996f1b1ffe35fcf9c3454f6d59eafa3ed61f",
+      "fixture_manifest_sha256": "b47829ac85b8b3e1752154d9dde78c28ee861cdc9eca3a09717e12eb3d7e80c0",
+      "host_source_sha256": "912a0938b609eb6b36852c8cdbd7e9436c131e7ed72ed1dba0f104d281ead28c",
+      "kernel_module_sha256": "b7eb9ac4134ae66d66cbc228f76f4646ba3ed3932b2185ccf65c4a41d720d065",
+      "kernel_module_build_id": "cdc9869eca8c67a631f75f71cf08be2090122357",
+      "kernel_release": "5.14.0-687.65.1.el9_8.x86_64"
+    },
+    "avc-hevc": {
+      "base_id": "c183db45278162dfc613867f3800081f3dce1f2783c2c6160970f1ef17670508",
+      "clock_mhz": {
+        "codec": 125,
+        "pcie": 250,
+        "memory_a": 200
+      },
+      "release_period_ns": 31250000,
+      "summary": {
+        "frames": 12,
+        "drained_ns": 387138288,
+        "native_duplex": 1,
+        "codec_and_dma": 1,
+        "writer_credit_peak": 12,
+        "owner_credit_peak": 8,
+        "writer_pairs": 1181208,
+        "writer_responses": 1181208,
+        "h2c_read_tlps": 147648,
+        "h2c_256": 147648,
+        "rcb_split": 147648,
+        "c2h_burst8": 147648,
+        "max_c2h_beats": 8
+      },
+      "groups": {
+        "held-out": {
+          "exact_pictures": 6,
+          "peak_due_backlog": 2,
+          "worst_release_to_host_ms": 43.062612,
+          "missed_50ms": 0,
+          "worst_upload_ms": 9.557044,
+          "worst_codec_ms": 27.046568,
+          "worst_fetch_and_release_ms": 6.454928,
+          "within_group_first_to_last_fps": 31.78898866053714
+        },
+        "higher-detail-camera-crop": {
+          "exact_pictures": 6,
+          "peak_due_backlog": 2,
+          "worst_release_to_host_ms": 43.065412,
+          "missed_50ms": 0,
+          "worst_upload_ms": 9.556884,
+          "worst_codec_ms": 27.044188,
+          "worst_fetch_and_release_ms": 6.453008,
+          "within_group_first_to_last_fps": 32.13951242971217
+        }
+      },
+      "drain_trace": [
+        "MIXED_DRAIN_FIRST ns=387137904 csr=00003101 dma_blocks=0 native_idle=1",
+        "MIXED_DRAIN_FENCED ns=387138288 csr=00003101 dma_blocks=0 native_idle=1"
+      ],
+      "overall_first_to_last_fps": 31.96602887580893,
+      "capture_sha256": "0ab659a23c10379874597e2418c0975958f06175b08fda04a548b8c6bab7b153",
+      "trace_sha256": "10ff4bdea583c4fc46c75219c930b3349f9cb7c4a96fc2d97ee3ae5dc44d7716",
+      "observations": [
+        {
+          "sequence": 0,
+          "scheduled_release_ns": 1000608,
+          "upload_started_ns": 1004864,
+          "uploaded_ns": 9643176,
+          "submitted_ns": 9645756,
+          "fenced_ns": 36567524,
+          "host_complete_ns": 43022452
+        },
+        {
+          "sequence": 1,
+          "scheduled_release_ns": 32250608,
+          "upload_started_ns": 32256880,
+          "uploaded_ns": 41639124,
+          "submitted_ns": 41641732,
+          "fenced_ns": 68667572,
+          "host_complete_ns": 75120916
+        },
+        {
+          "sequence": 2,
+          "scheduled_release_ns": 63500608,
+          "upload_started_ns": 63503328,
+          "uploaded_ns": 73037572,
+          "submitted_ns": 73040188,
+          "fenced_ns": 100086756,
+          "host_complete_ns": 106539860
+        },
+        {
+          "sequence": 3,
+          "scheduled_release_ns": 94750608,
+          "upload_started_ns": 94759840,
+          "uploaded_ns": 104306472,
+          "submitted_ns": 104309132,
+          "fenced_ns": 131353748,
+          "host_complete_ns": 137806756
+        },
+        {
+          "sequence": 4,
+          "scheduled_release_ns": 126000608,
+          "upload_started_ns": 126006336,
+          "uploaded_ns": 135563380,
+          "submitted_ns": 135566036,
+          "fenced_ns": 162610244,
+          "host_complete_ns": 169063220
+        },
+        {
+          "sequence": 5,
+          "scheduled_release_ns": 157250608,
+          "upload_started_ns": 157252944,
+          "uploaded_ns": 166809860,
+          "submitted_ns": 166812500,
+          "fenced_ns": 193856628,
+          "host_complete_ns": 200309620
+        },
+        {
+          "sequence": 6,
+          "scheduled_release_ns": 188500608,
+          "upload_started_ns": 188509408,
+          "uploaded_ns": 198066280,
+          "submitted_ns": 198068900,
+          "fenced_ns": 225113088,
+          "host_complete_ns": 231566020
+        },
+        {
+          "sequence": 7,
+          "scheduled_release_ns": 219750608,
+          "upload_started_ns": 219755808,
+          "uploaded_ns": 229312692,
+          "submitted_ns": 229315296,
+          "fenced_ns": 256359316,
+          "host_complete_ns": 262812276
+        },
+        {
+          "sequence": 8,
+          "scheduled_release_ns": 251000608,
+          "upload_started_ns": 251002064,
+          "uploaded_ns": 260548932,
+          "submitted_ns": 260551552,
+          "fenced_ns": 287595476,
+          "host_complete_ns": 294048436
+        },
+        {
+          "sequence": 9,
+          "scheduled_release_ns": 282250608,
+          "upload_started_ns": 282258464,
+          "uploaded_ns": 291805096,
+          "submitted_ns": 291807716,
+          "fenced_ns": 318851796,
+          "host_complete_ns": 325304740
+        },
+        {
+          "sequence": 10,
+          "scheduled_release_ns": 313500608,
+          "upload_started_ns": 313504768,
+          "uploaded_ns": 323051428,
+          "submitted_ns": 323054012,
+          "fenced_ns": 350098068,
+          "host_complete_ns": 356551076
+        },
+        {
+          "sequence": 11,
+          "scheduled_release_ns": 344750608,
+          "upload_started_ns": 344750928,
+          "uploaded_ns": 354307716,
+          "submitted_ns": 354310348,
+          "fenced_ns": 380806964,
+          "host_complete_ns": 387137764
+        }
+      ],
+      "stock_i420_sha256": {
+        "ffmpeg": "d16a5429c08b130e695b308697fe951f2c869b4adf052dcc487788ad25ac3cf1",
+        "libde265": "d16a5429c08b130e695b308697fe951f2c869b4adf052dcc487788ad25ac3cf1"
+      },
+      "model_receipt_sha256": "3578583c06367072d1f34a760f5a2bd5d9bb6e2dcafaa0d3943fb62716294fc1",
+      "fixture_manifest_sha256": "526ebebc0d179752ae553234379c494651b091097864d58b8e86bb87f4845467",
+      "host_source_sha256": "4f5784a69a178388a83994a6a16ae4f056a905ea847a1e8508ee0bad2ad5ebf9",
+      "kernel_module_sha256": "4d86d643213776a0666d666dc1d42a0fa05d34a2129e147a10ac652cee384cf1",
+      "kernel_module_build_id": "184a714fa33df623f386e9671f08892a9287e477",
+      "kernel_release": "5.14.0-687.65.1.el9_8.x86_64"
+    }
+  },
+  "avc_inter_rejection": {
+    "scope": "Paired source parser-level IDR/P-skip/IDR test for the two actual P5, P6 and P7 decoder bindings",
+    "standalone_reference": {
+      "capture_sha256": "445ff22551d54a2ea12363accf1c17f53597c8ccf124f89ac9760445a41a8dec",
+      "receipt_sha256": "33c78231327e9233c0cd9d700e9f10b4ba0e2097a2212c98db509c1e95c93c5c",
+      "all_skipped_macroblocks": 8160
+    },
+    "rejected_packet_sha256": "d7ea2231c876cf9217a0036d9698fd6f463502008f9545ecf11d9356d0d511c0",
+    "tests": [
+      {
+        "persona_id": 5,
+        "decoder_sha256": "f4171798f548b7446b6c52a3568ed58411b89e71277890ffbc732afeab85874e",
+        "negative_status": 32,
+        "negative_consumed_bytes": 17,
+        "negative_provisional_bytes": 0,
+        "two_adjacent_idrs_exact": true,
+        "trace_sha256": "680e380f0b28817f51e9b015750df035e2a43d7197ffd9a4825c735ac2554780"
+      },
+      {
+        "persona_id": 6,
+        "decoder_sha256": "9f52ba7b77e6cda2d3fb8208f3ec6d0d318ee3409d871327033f3d11a2488067",
+        "negative_status": 32,
+        "negative_consumed_bytes": 17,
+        "negative_provisional_bytes": 0,
+        "two_adjacent_idrs_exact": true,
+        "trace_sha256": "680e380f0b28817f51e9b015750df035e2a43d7197ffd9a4825c735ac2554780"
+      }
+    ],
+    "p7_exact_same_parser_and_headers_as_p6": true,
+    "model_receipt_sha256": "d470d76fedb1ff722220243e0b64e6dcd539be679139819457ad315b9af68865"
+  }
+}

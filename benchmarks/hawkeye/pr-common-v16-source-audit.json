@@ -1,0 +1,135 @@
+{
+  "base_id": "6d3e605b198321ac91712725de4fa5a823bc60c9ebb159c569108a16976ab135",
+  "byte_identical_sdc": true,
+  "candidate_raster_sha256": "e971875554e708a8bb6fca436cc8279976c4a076294b153e8db29cbbeb759be9",
+  "changed_project_files": [
+    "hawkeye_prores_av1_fit.qsf",
+    "hawkeye_prores_av1_fit.sv",
+    "hevc_av1_impl.qsf",
+    "prepared/codec/prores_memory_av1.sv",
+    "prores_av1_impl.qsf"
+  ],
+  "direct_source_ledger_sha256": "83de739337434e376e32b5893538844162d828acfb8ab88f13f2247c213e6fe3",
+  "direct_source_pins": {
+    "hawkeye_prores_av1_fit": 93,
+    "hevc_av1_impl": 73,
+    "prores_av1_impl": 93
+  },
+  "hardware_run": false,
+  "host_and_pr_handshakes_changed": false,
+  "modeled_clocks_mhz": {
+    "bank_a": 200,
+    "codec": 100
+  },
+  "parent_v15_fit_receipt_sha256": "37a1e70d80228ed0b604b72dbfd37b8a7a733aa09e22f397b3d8e7540e999dcf",
+  "placement_donors": {
+    "pcie|application|rx_sample[145]": {
+      "corners": 4,
+      "donor": "v13-pcie-two-capture",
+      "ff_site": "FF_X11_Y14_N49",
+      "hold_ns": 0.902,
+      "path_table_sha256": "2bc3c44464cdca75abe2f6fa54abb834f0f76a46dff245dca5a76de3ec398930",
+      "setup_ns": 0.359,
+      "setup_report_sha256": "b62df82cc38a23d3f71267884bd9ae59e56c8d5fd01da1021a02a0a09a7eed5f"
+    },
+    "pcie|application|rx_sample[154]": {
+      "corners": 4,
+      "donor": "v10-hip-rx-writer-skid",
+      "ff_site": "FF_X11_Y18_N52",
+      "hold_ns": 0.849,
+      "path_table_sha256": "957fe886a7dec71440bbcdd075ce5dfb2c6723b35153d5321304a34339730815",
+      "setup_ns": 0.435,
+      "setup_report_sha256": "ebf47d2d62c526d35044ef90df880e9ba6bf52d998f80023f43772ac77b6c20a"
+    }
+  },
+  "replays": [
+    {
+      "capture_sha256": "a188c32db724e6936705eaefaf0999b1ba6f5a0af0881b06a51895e750f1c3b6",
+      "control_result_sha256": "b2321d7fd4528734b7d96c3041c45cd11494eb0577f1066457eb300c346e2f3a",
+      "distinct_pictures": 6,
+      "exact_post_fault_retries": 2,
+      "exact_routine_retries": 2,
+      "fault_trials": [
+        {
+          "fenced_output_bytes": 0,
+          "fenced_status": "0xab",
+          "input_offset_bytes": 8388640,
+          "memory_requests_drained": true,
+          "mode": "incomplete_two_sample_pair_pending",
+          "read_response": 2,
+          "requires_recovery": true,
+          "reset_retry_exact": true
+        },
+        {
+          "fenced_output_bytes": 0,
+          "fenced_status": "0xab",
+          "input_offset_bytes": 8388896,
+          "memory_requests_drained": true,
+          "mode": "complete_four_sample_token_pending",
+          "read_response": 2,
+          "requires_recovery": true,
+          "reset_retry_exact": true
+        }
+      ],
+      "fixture": "original",
+      "latency_delta_codec_cycles": {
+        "best": 0,
+        "worst": 1
+      },
+      "latency_ns_per_codec_cycle": 10,
+      "result_sha256": "1f94b5817ce8592237cc815915b923389d264dc5ee7b983e1287f21a02e195a9",
+      "stock_decode_sha256": {
+        "libaom-av1": "40441c8ad1d3dba30d732e0a4df282cddbd3165a4976fbaf80bc4e1d8dd420c3",
+        "libdav1d": "40441c8ad1d3dba30d732e0a4df282cddbd3165a4976fbaf80bc4e1d8dd420c3"
+      }
+    },
+    {
+      "capture_sha256": "c3ce5705671c35fa557852a0f566c904c6d6fe65ef666d06dc56e651cf3ca2ae",
+      "control_result_sha256": "af7f5269f3ace15031f4c0ca356d8cad4015b04e1b561c342d5b32c585038ba4",
+      "distinct_pictures": 6,
+      "exact_post_fault_retries": 2,
+      "exact_routine_retries": 2,
+      "fault_trials": [
+        {
+          "fenced_output_bytes": 0,
+          "fenced_status": "0xab",
+          "input_offset_bytes": 8388640,
+          "memory_requests_drained": true,
+          "mode": "incomplete_two_sample_pair_pending",
+          "read_response": 2,
+          "requires_recovery": true,
+          "reset_retry_exact": true
+        },
+        {
+          "fenced_output_bytes": 0,
+          "fenced_status": "0xab",
+          "input_offset_bytes": 8388704,
+          "memory_requests_drained": true,
+          "mode": "complete_four_sample_token_pending",
+          "read_response": 2,
+          "requires_recovery": true,
+          "reset_retry_exact": true
+        }
+      ],
+      "fixture": "held-out",
+      "latency_delta_codec_cycles": {
+        "best": 0,
+        "worst": 1
+      },
+      "latency_ns_per_codec_cycle": 10,
+      "result_sha256": "b3f589e82bfaeccf3b4723fe6ac8285a3d57643816332da0dfc6fe71acb31fc8",
+      "stock_decode_sha256": {
+        "libaom-av1": "9d1d238f5e4732518c2aead89c4042d45267c01d481751039b6be46325189bfa",
+        "libdav1d": "9d1d238f5e4732518c2aead89c4042d45267c01d481751039b6be46325189bfa"
+      }
+    }
+  ],
+  "scope": "Source-only V16 Common PR timing candidate with exact matched byte and fault regression",
+  "source_seal_sha256": "f36a6c1a153b155aa425d9db9cb9a438117f86c5b69d8a2ae192b58797ef86da",
+  "timing_measured": false,
+  "vendor_stub_lint_sha256": {
+    "hawkeye_prores_av1_fit": "05028ce4224fee70ff71ec3c168f0cd05d4aa708411d286f40edb41e9606e7ac",
+    "hevc_av1_impl": "a2aac44da03af7d30f4751b9a47505de9e765294f61f3e23340d1b31872c7297",
+    "prores_av1_impl": "c27b5c4c9e3a1267301d2da7c4c826bfb3a03aedf78d154d37a1876af8323004"
+  }
+}

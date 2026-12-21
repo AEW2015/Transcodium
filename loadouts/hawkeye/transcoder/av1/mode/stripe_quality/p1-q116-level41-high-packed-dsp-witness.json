@@ -1,0 +1,420 @@
+{
+  "scope": "Selected archived packed-DSP endpoint witnesses and database query inputs",
+  "base_id": "a43436fe93f7a2495dd28f3c653ceb51fb749eb6b28c62fd24ec472b8e86da93",
+  "preparation_sha256": "af358410707eb3840a8f2d50800e10509bb0750d8da633dfe2204b62350b5e96",
+  "inventory_sha256": "52a6f67b57f88c2f38f8a2852f8c40459ea8e92c3604d9ed260218e31b02c7dc",
+  "fitter_report_sha256": "e3349965ded35e0f382fe7a390a08cd7f244a5ad75007c3135c98cbe15eebe52",
+  "sta_report_sha256": "9ea0be9837f3b4778080967df8ac1d98bfb460d7f4fb7c80802ddb84f5e92e12",
+  "observed_internal_arcs": false,
+  "lanes": [
+    {
+      "transform": "forward",
+      "scope": "tile1-luma",
+      "lane": 24,
+      "macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0",
+      "observed_ingress": {
+        "archive": "tile1-luma-vector-to-operands-0-setup.rpt",
+        "archive_sha256": "88492dd695f1ec3ee0fc96576939b841b99c272388c078ac5dacf0d8baeb08db",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|selected_vector[0][1]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[24].operand_b[1]",
+        "pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0|ay[1]",
+        "port": "ay",
+        "bit": 1,
+        "site": "MPDSP_X128_Y65_N0",
+        "clock_pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0|clk[0]"
+      },
+      "observed_egress": {
+        "archive": "tile1-luma-dsp-sum-to-state-0-hold.rpt",
+        "archive_sha256": "6548681b492c00a7c7ea0de8c6d2c2e1ed84e795bdb782929047329f34a78708",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[24].result_sum[23]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[24].coefficients[2][14]",
+        "pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0|resulta[23]",
+        "port": "resulta",
+        "bit": 23,
+        "site": "MPDSP_X128_Y65_N0",
+        "clock_pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0|clk[1]"
+      },
+      "fitter_packed_sum_count": 21
+    },
+    {
+      "transform": "forward",
+      "scope": "tile0-chroma",
+      "lane": 4,
+      "macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0",
+      "observed_ingress": {
+        "archive": "tile0-chroma-stage-to-operands-1-setup.rpt",
+        "archive_sha256": "19e939c8a290ef629ca59c2eabecabf0d4ad1087765ae999a9805f2f331b515b",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|selected_stage[2]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[7].operand_weight_b[4]~_Duplicate7",
+        "pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0|bx[10]",
+        "port": "bx",
+        "bit": 10,
+        "site": "MPDSP_X58_Y10_N0",
+        "clock_pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0|clk[0]"
+      },
+      "observed_egress": {
+        "archive": "tile0-chroma-dsp-sum-to-state-3-hold.rpt",
+        "archive_sha256": "c23564ced8de693e1e6d2b08c63672f2367173ae6980737bec32127ed5f81da9",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[4].result_sum[28]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[4].coefficients[1][16]",
+        "pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0|resulta[28]",
+        "port": "resulta",
+        "bit": 28,
+        "site": "MPDSP_X58_Y10_N0",
+        "clock_pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0|clk[1]"
+      },
+      "fitter_packed_sum_count": 22
+    },
+    {
+      "transform": "inverse",
+      "scope": "tile0-luma",
+      "lane": 1,
+      "macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_4~DATAOUTA0",
+      "observed_ingress": {
+        "archive": "0-state-to-select-0-setup.rpt",
+        "archive_sha256": "5f9083b67a69bf2b344fb2fccee09bb7217e17fcfaea102980ff97bbb32e1d1a",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[0].coefficients[1][16]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[1].operand_b[16]",
+        "pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_4~DATAOUTA0|ay[16]",
+        "port": "ay",
+        "bit": 16,
+        "site": "MPDSP_X118_Y166_N0",
+        "clock_pin": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_4~DATAOUTA0|clk[0]"
+      },
+      "observed_egress": null,
+      "nominated_internal_sum": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[1].result_sum[16]",
+      "fitter_packed_sum_count": 21
+    }
+  ],
+  "physical_hardware": false,
+  "archive_query_rows": {
+    "forward": {
+      "sha256": "0a4b45b3ee98872d2f553770bae8534abfa1446caec3099f8d72dba20c920f92",
+      "reported_rows": 256,
+      "missing_path_rows": 32,
+      "expected_rows": 256
+    },
+    "inverse": {
+      "sha256": "7655a18b7c0ca9e1c0cfcc64d44f801664086902bc0a3be7fdcb094978fe9fdc",
+      "reported_rows": 4,
+      "missing_path_rows": 0,
+      "expected_rows": 80,
+      "first_missing_group": "tile0 luma select-to-dsp-sum setup"
+    }
+  },
+  "nominated_focus_sha256": "85f74cbdbd93c510b57f1936a9e163e1233e03cd9e9bdc18aa0dc911a9c98391",
+  "probe_tcl_sha256": "c9100c74f8c9f7dd32831d7e096736cc738885b4b9bb8d337d7112702e3cb53b",
+  "previous_probes": [
+    {
+      "probe_tcl_sha256": "1bf7350230527eb5c321a49f9de5101acc374ccfde774b237beaca630deeacb1",
+      "timequest_log_sha256": "bada1bb86241e031f2f1257fbbce87fe25477fcdebcb4c0b9612bd41a13a33d6",
+      "adapter_exit": 3,
+      "lookup_extra": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[20].operand_weight_b[9]~_Duplicate6",
+      "status": "Stopped before the first path query because TimeQuest expanded the operand lookup"
+    },
+    {
+      "probe_tcl_sha256": "e35f660f0c0051d53bab021ecbbd46c3492267c06b33b563eae28fef903241c9",
+      "timequest_log_sha256": "3acf5c266ecb8bace747a58570b8060e34ae6354d98103c6ae07a9f46ab9e1b0",
+      "adapter_exit": 3,
+      "status": "Stopped before the first path query because TimeQuest returned no valid collection after wildcard subtraction"
+    }
+  ],
+  "actual_probe_execution": true,
+  "diagnostic_fixture": "Portable Tcl fixture exercised observed and missing internal arcs, opaque individual endpoint objects after duplicate expansion and an expanded lookup with a required register absent",
+  "exact_node_probe": {
+    "adapter_exit": 3,
+    "elapsed_seconds": 22,
+    "corner": "Slow 900mV 100C Model",
+    "codec_clock_mhz": 125,
+    "arcs_tsv_sha256": "11da7cffd9cdcd9a50eee0d611e6ae69a0b82cd2ca21801a99d10ccc6b5d5573",
+    "nodes_tsv_sha256": "aa75b80b0126c9e58e2e06a930246e0e30d98fb6863b3657b63ac5e8c3001ed1",
+    "timequest_log_sha256": "9ba857b628de4c0c4dfb80c0a92a0df758f7bd9fdc710f40be5eaf3a3c0c147d",
+    "observed_archived_controls": 5,
+    "missing_logical_internal_paths": 6,
+    "missing_unrestricted_paths_to_logical_sums": 6,
+    "primitive_input_alias_verified": "~reg0 binds external ingress through DSP AY ports and clk[0] in each lane",
+    "primitive_internal_pair_queried": false,
+    "lanes": {
+      "forward-tile1-luma-24": {
+        "primitive_registers": [
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0~reg0",
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0~reg1"
+        ],
+        "bound_archived_pins": [
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0|ay[1]",
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0|resulta[23]"
+        ],
+        "packed_operands_matched": 41,
+        "packed_sums_matched": 21,
+        "discarded_operand_neighbors": 36
+      },
+      "forward-tile0-chroma-4": {
+        "primitive_registers": [
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0~reg0",
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0~reg1"
+        ],
+        "bound_archived_pins": [
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0|bx[10]",
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0|resulta[28]"
+        ],
+        "packed_operands_matched": 41,
+        "packed_sums_matched": 22,
+        "discarded_operand_neighbors": 18
+      },
+      "inverse-tile0-luma-1": {
+        "primitive_registers": [
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_4~DATAOUTA0~reg0",
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_4~DATAOUTA0~reg1"
+        ],
+        "bound_archived_pins": [
+          "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_4~DATAOUTA0|ay[16]"
+        ],
+        "packed_operands_matched": 28,
+        "packed_sums_matched": 21,
+        "discarded_operand_neighbors": 17
+      }
+    },
+    "arcs": [
+      {
+        "query": "forward-tile1-luma-24-ingress",
+        "check": "setup",
+        "category": "control",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|selected_vector[0][1]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[24].operand_b[1]",
+        "slack_ns": 1.865,
+        "data_delay_ns": 6.875,
+        "report": "forward-tile1-luma-24-ingress-setup.rpt",
+        "report_sha256": "65315c46a56003fc8639a369ee29c32bc2dcd0d4cc3682688e8b9d6976f6ebfc"
+      },
+      {
+        "query": "forward-tile1-luma-24-egress",
+        "check": "hold",
+        "category": "control",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[24].result_sum[23]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[24].coefficients[2][14]",
+        "slack_ns": 1.239,
+        "data_delay_ns": 1.811,
+        "report": "forward-tile1-luma-24-egress-hold.rpt",
+        "report_sha256": "c92fa6961e7e24b2b13571086a5aa45304ffa157d43dc77b72d1f6cc7aa3ba1a"
+      },
+      {
+        "query": "forward-tile1-luma-24-logical-internal",
+        "check": "setup",
+        "category": "mandatory",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "forward-tile1-luma-24-unrestricted-to-sum",
+        "check": "setup",
+        "category": "diagnostic",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "forward-tile1-luma-24-logical-internal",
+        "check": "hold",
+        "category": "mandatory",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "forward-tile1-luma-24-unrestricted-to-sum",
+        "check": "hold",
+        "category": "diagnostic",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "forward-tile1-luma-24-unrestricted-to-macro",
+        "check": "setup",
+        "category": "diagnostic",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|selected_stage[0]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0~reg0",
+        "slack_ns": 3.004,
+        "data_delay_ns": 5.736,
+        "report": "forward-tile1-luma-24-unrestricted-to-macro-setup.rpt",
+        "report_sha256": "d26923281d31faef8761cc365471c5c81cfd5215862487f596ae9f36eda3f20b"
+      },
+      {
+        "query": "forward-tile0-chroma-4-ingress",
+        "check": "setup",
+        "category": "control",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|selected_stage[2]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[7].operand_weight_b[4]~_Duplicate7",
+        "slack_ns": 2.048,
+        "data_delay_ns": 6.208,
+        "report": "forward-tile0-chroma-4-ingress-setup.rpt",
+        "report_sha256": "12740ee539da44b89e62d3355b9e6255084268477bd02400eb9b949abd037314"
+      },
+      {
+        "query": "forward-tile0-chroma-4-egress",
+        "check": "hold",
+        "category": "control",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[4].result_sum[28]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|butterflies[4].coefficients[1][16]",
+        "slack_ns": 1.169,
+        "data_delay_ns": 1.776,
+        "report": "forward-tile0-chroma-4-egress-hold.rpt",
+        "report_sha256": "3d63fdfbfff8e1f3320b59fdaef433fb6ebbacbc5ac66259a6c34aa7b5898e8f"
+      },
+      {
+        "query": "forward-tile0-chroma-4-logical-internal",
+        "check": "setup",
+        "category": "mandatory",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "forward-tile0-chroma-4-unrestricted-to-sum",
+        "check": "setup",
+        "category": "diagnostic",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "forward-tile0-chroma-4-logical-internal",
+        "check": "hold",
+        "category": "mandatory",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "forward-tile0-chroma-4-unrestricted-to-sum",
+        "check": "hold",
+        "category": "diagnostic",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "forward-tile0-chroma-4-unrestricted-to-macro",
+        "check": "setup",
+        "category": "diagnostic",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|selected_stage[2]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|chroma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_20~DATAOUTA0~reg0",
+        "slack_ns": 3.751,
+        "data_delay_ns": 4.445,
+        "report": "forward-tile0-chroma-4-unrestricted-to-macro-setup.rpt",
+        "report_sha256": "49dba88daca886bbee6493e88da93a8c9b5bd0339db55d8eaf99e2e991198cd3"
+      },
+      {
+        "query": "inverse-tile0-luma-1-ingress",
+        "check": "setup",
+        "category": "control",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[0].coefficients[1][16]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[1].operand_b[16]",
+        "slack_ns": 2.544,
+        "data_delay_ns": 5.687,
+        "report": "inverse-tile0-luma-1-ingress-setup.rpt",
+        "report_sha256": "49dcfa4eb1e1ec29aca2b6726115b284970527fa6de3dbd15d45bc1e71680641"
+      },
+      {
+        "query": "inverse-tile0-luma-1-unrestricted-from-sum",
+        "check": "hold",
+        "category": "diagnostic",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[1].result_sum[16]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|butterflies[1].coefficients[1][11]",
+        "slack_ns": 2.425,
+        "data_delay_ns": 2.952,
+        "report": "inverse-tile0-luma-1-unrestricted-from-sum-hold.rpt",
+        "report_sha256": "a272a9cf70b5093af0d787703a9340b6775ca0b8cea1b7ab84a97183af64cb6d"
+      },
+      {
+        "query": "inverse-tile0-luma-1-logical-internal",
+        "check": "setup",
+        "category": "mandatory",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "inverse-tile0-luma-1-unrestricted-to-sum",
+        "check": "setup",
+        "category": "diagnostic",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "inverse-tile0-luma-1-logical-internal",
+        "check": "hold",
+        "category": "mandatory",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "inverse-tile0-luma-1-unrestricted-to-sum",
+        "check": "hold",
+        "category": "diagnostic",
+        "status": "missing-path",
+        "launch": "",
+        "capture": "",
+        "slack_ns": null,
+        "data_delay_ns": null,
+        "report": null
+      },
+      {
+        "query": "inverse-tile0-luma-1-unrestricted-to-macro",
+        "check": "setup",
+        "category": "diagnostic",
+        "status": "observed",
+        "launch": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|issue_slot[0]",
+        "capture": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[0].engine|tile|luma|engine|scanned|reconstruction|transform|inverse_transform|core|inverse.butterfly|add_4~DATAOUTA0~reg0",
+        "slack_ns": 1.154,
+        "data_delay_ns": 7.139,
+        "report": "inverse-tile0-luma-1-unrestricted-to-macro-setup.rpt",
+        "report_sha256": "f0b1a0bfba9f186cafbf0c0595cd50a8bfecf36fc28ab156ccdd31872981d3dc"
+      }
+    ]
+  }
+}

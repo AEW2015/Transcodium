@@ -1,0 +1,33 @@
+{
+  "scope": "Full Blackmagic P4 native HEVC RTL replay with exact decoded pixels bound to the measured independent Lanczos reference",
+  "physical_hardware": false,
+  "base_id": "f93ca78aa1bf6a8dd782b3ceceb81dd1d6242d26dce885f5582e856554675872",
+  "full_model_evidence_sha256": "7588f2bfed3bc541899f608254b295767fba7c86b4d19a2c8667c15a994de798",
+  "model_receipt_sha256": "cb35af40063c57d28182d6a4eb801f19e1f186f06c0fd7c8d8f1cfab2a0df7b3",
+  "measured_score_base_id": "3fbc067a59c481de0526fb6c29cafb1ac5a75278991b06cc7f070cadfa64a25b",
+  "measured_score_receipt_sha256": "d67a6188cc126166371a30247c31aa66a0e79b1fd247df968809ff4e46a15981",
+  "score_reuse_basis": "Exact full capture and both stock-decoder I420 digests, exact source and playback cadence, and the same hashed reference.",
+  "source_sha256": "c5db7a63f1e9ef1b6cd6462f660b1cb4808d06aa6f01efe09488b4b4db2da35b",
+  "capture_sha256": "e46b76bfe520691621029b3d5886121609be2db58a942176a9d619864439b515",
+  "stock_decoder_i420_sha256": {
+    "ffmpeg": "d0ed96980735b4d3ee58f91b342ad078e5f99e98a1d226233a67b8b48510ce50",
+    "libde265": "d0ed96980735b4d3ee58f91b342ad078e5f99e98a1d226233a67b8b48510ce50"
+  },
+  "reference_filter": "scale=1920:1080:flags=lanczos+accurate_rnd:in_range=tv:out_range=tv:in_color_matrix=bt709:out_color_matrix=bt709,format=yuv420p",
+  "reference_sha256": "b7abfdc636c9d2c00277816e0ad2947a71123a2749afef9e7fc6090efa87de24",
+  "geometry": [
+    1920,
+    1080
+  ],
+  "frames": 135,
+  "playback_fps": "30000/1001",
+  "elementary_bytes": 425231100,
+  "elementary_bits_per_second": 755211188.8111888,
+  "vmaf_model": "vmaf_v0.6.1",
+  "libvmaf_version": "86da14d",
+  "vmaf": {
+    "minimum": 94.588081,
+    "p05": 95.213806,
+    "mean": 96.03284964444444
+  }
+}

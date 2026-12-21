@@ -1,0 +1,45 @@
+{
+  "scope": "Bounded partial TimeQuest primitive path diagnostic on the exact routed f49 image",
+  "base_id": "f49cd40b0740a10f9d8fc1098ea36bfd285bbd63bd48e1b6bbd9835cedd8b559",
+  "corner": "Slow 900mV 100C Model",
+  "terminal_status": 3,
+  "physical_hardware": false,
+  "fitter_report_sha256": "cea5dee9d1c0011ac66a333d843313a4722972d7ceb8a83e2e313667bebe334b",
+  "sta_report_sha256": "58b7514b15286a9bef089d7fff605fed66111d30ab1a7c6a006a78579dd5be2c",
+  "preparation_sha256": "044e9e6f6a90c3b8970747975e5b25aaf317842dad21074f539fc06215617f0b",
+  "case_selection": [
+    "forward-tile1-luma-24",
+    "forward-tile0-chroma-4",
+    "inverse-tile0-luma-1"
+  ],
+  "case_table_sha256": "f6a341da6a1a363ba885cea4ffd825fccb177e9d2f6582bcf53f8136dcc29443",
+  "executed_probe_sha256": "d8af882f927d243d463f07c4897f3cfcd1e07a567efdb9212efb4edd09e93a5c",
+  "transcript_sha256": "99ca1e27e43af7fffcf36061d894082aa4da2739c582c1b604795b7c5d592b72",
+  "report_sha256": {
+    "cells.tsv": "9b0c67320bfce390c83eb87d8a30355d935feb211a3fdf70df7a7a1ddaa7fa23",
+    "edges.tsv": "6bd44daea30ef95a00d1cee8b18f4b195ad26b19330e8704303985aad2ec5a1f",
+    "paths.tsv": "44acc5142842d5d8edb7b9829efa64826ede72fd2db0e617224b336cfc918b25"
+  },
+  "bound_cell": {
+    "case": "forward-tile1-luma-24",
+    "macro": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0",
+    "site": "MPDSP_X96_Y63_N0",
+    "wysiwyg_type": "twentynm_mac",
+    "exact_reg0": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0~reg0",
+    "exact_reg1": "codec_region|codec|stage|source|stripe_encoder|packet|frame_encoder|tiles[1].engine|tile|luma|engine|scanned|reconstruction|transform|encode_transform|transform|core|forward.butterfly|add_120~DATAOUTA0~reg1",
+    "local_nodes": "308",
+    "data_walk_enabled": "0",
+    "data_walk_including_disabled": "0",
+    "status": "bound",
+    "enabled_synchronous_edges": 67
+  },
+  "timing_paths_recorded": 0,
+  "failure": "The first directed ingress returned a different endpoint handle and the strict adapter stopped. No internal setup/hold query completed.",
+  "successor_probe": {
+    "scope": "Exact endpoint names and per-check diagnostic continuation",
+    "probe_sha256": "8e8b2c4e81ca0ea912aa2b317c2956158c56678e8b2723ff6d30d022fdf02d93",
+    "fixture_sha256": "f5f4d44fd19e0e51a42fd1e0a7b000726541c0790b47dadb67ae749917e5245f",
+    "portable_fixture_cases": 9,
+    "fitted_execution_verified": false
+  }
+}

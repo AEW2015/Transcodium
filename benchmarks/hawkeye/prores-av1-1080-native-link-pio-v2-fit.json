@@ -1,0 +1,86 @@
+{
+  "assembler_report_sha256": "330d67d5c6e4172b6fbeed60841b97b4b49e6d6857964ffb12a3df35db0e29b4",
+  "base_id": "d5298300d89fd4b1820f9d1c4a6e29860074ed6eb7a5eec6268ee7b0013c0799",
+  "device": "10AX048E4F29E3SG",
+  "fit_summary_sha256": "6e70759d538ea9189ffa9d3ce44e0e53bc30b8c14aea98155726a9e6ce986519",
+  "hardware_run": false,
+  "negative_by_check": {
+    "Hold": [],
+    "Minimum Pulse Width": [],
+    "Recovery": [],
+    "Removal": [],
+    "Setup": [
+      {
+        "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.473,
+        "tns_ns": -45.723
+      },
+      {
+        "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "corner": "Slow 900mV 100C Model",
+        "slack_ns": -0.295,
+        "tns_ns": -60.673
+      }
+    ]
+  },
+  "preparation_sha256": "cd580eebf22d857bdc9eb8c514451d521c6f4350f034b22b6306d6499577a970",
+  "routed_timing_pass": false,
+  "scope": "native Arria 10 routed image and timing summary",
+  "sof_sha256": "64afa4d9ef993c1c51b57a7fb6bd44c9db17d29573bd3896a8603897aa280426",
+  "sta_report_sha256": "f1d040b53d88651cd8043ecc2bee9c804962476a6bbf10c3dec38b2f5f060db6",
+  "sta_summary_sha256": "f86ffa61325c1b2fc7eb75c1ea26c4b9423d798e8e265af1bf06b620df53fa2c",
+  "worst_by_check": {
+    "Hold": {
+      "clock": "altera_reserved_tck",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.015,
+      "tns_ns": 0.0
+    },
+    "Minimum Pulse Width": {
+      "clock": "pcie|endpoint|native_hip|twentynm_atx_pll_inst~O_CLK0_8G",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.124,
+      "tns_ns": 0.0
+    },
+    "Recovery": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": 0.439,
+      "tns_ns": 0.0
+    },
+    "Removal": {
+      "clock": "a_memory_ref_clock",
+      "corner": "Fast 900mV 0C Model",
+      "slack_ns": 0.146,
+      "tns_ns": 0.0
+    },
+    "Setup": {
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "corner": "Slow 900mV 100C Model",
+      "slack_ns": -0.473,
+      "tns_ns": -45.723
+    }
+  },
+  "named_setup_paths": [
+    {
+      "scope": "PCIe BAR completion capture",
+      "from": "pcie|application|rx_sample[105]",
+      "to": "pcie|application|completion_data[5]",
+      "slack_ns": -0.473
+    },
+    {
+      "scope": "Bank A write ID ingress",
+      "from": "ddr|a_bridge|send[2]~DUPLICATE",
+      "to": "payload_dma|banks[0].arbitration|write_ids[0][0][6]",
+      "slack_ns": -0.295
+    }
+  ],
+  "quartus_mcp_job_id": "aea83c97-9310-42ed-9e0c-2c21ace771f8",
+  "resources": {
+    "alms": 69264,
+    "m20k_blocks": 229,
+    "dsp_blocks": 129
+  },
+  "fit_report_sha256": "c71934bcf76ccaf6de491ba0fd77362638f2ba096700727afe8a1e3f32663ee8"
+}

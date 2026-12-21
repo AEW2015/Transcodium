@@ -1,0 +1,51 @@
+{
+  "base_id": "ce5946e4b35f2ad1637753b89e162895977a0af8a8f5abddbf7ca1271cdb4ae1",
+  "source_sha256": {
+    "hawkeye_native_dma_mailbox.sv": "0868560a8dec34f365a76c2d254480bd4e0f947d0304d8f4886996f56a370da1",
+    "prepared/emif/hawkeye_emif_batch.sv": "db9f49cf2aa8f9bc3f4c7a2da298857814fbe6f7337edb50c9c511a132eb4f8c"
+  },
+  "pcie_bench_sha256": "f9644ab8b6fe84151d2b93b481b5d680a281c6e09c456f8fbefb7780d834ed55",
+  "emif_bench_sha256": "b743e305a9a92715029b2ae151c8e2fa0a7918dd830e92ca549b24317c3e4e0b",
+  "pcie": [
+    "V20_HOST_PATTERN_CYCLE_MATCH pattern_headers=6",
+    "V20_RX_CAPTURE_CYCLE_MATCH received=       8260 cycle_checks=      18150 starts=          5 markers=          2 data_beats=        608 stalls=        780 PIO_writes=        514",
+    "V20_CAPTURE_BITS_BOTH_VALUES RX101,RX103,RX107,RX131,RX133,RX134,RX142,RX145",
+    "V20_CAPTURE_ALL_INPUTS_WALK=160"
+  ],
+  "emif": [
+    {
+      "native_width": 256,
+      "interleave": false,
+      "reads": 1,
+      "writes": 17,
+      "old_last_native_r_to_first_b_cycles": 4,
+      "new_last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "native_width": 256,
+      "interleave": true,
+      "reads": 2,
+      "writes": 18,
+      "old_last_native_r_to_first_b_cycles": 4,
+      "new_last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "native_width": 512,
+      "interleave": false,
+      "reads": 1,
+      "writes": 17,
+      "old_last_native_r_to_first_b_cycles": 5,
+      "new_last_native_r_to_first_b_cycles": 5
+    },
+    {
+      "native_width": 512,
+      "interleave": true,
+      "reads": 2,
+      "writes": 18,
+      "old_last_native_r_to_first_b_cycles": 5,
+      "new_last_native_r_to_first_b_cycles": 5
+    }
+  ],
+  "routed_timing_pass": false,
+  "hardware_run": false
+}

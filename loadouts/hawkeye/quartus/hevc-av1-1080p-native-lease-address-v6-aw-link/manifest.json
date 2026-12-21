@@ -1,0 +1,341 @@
+{
+  "base_id": "bc5ca31357888f3fa1bf1dc620198a9c7a4da0cf464ed3272f2a6740f41849bf",
+  "base_manifest_sha256": "260fd5fd50cd993dc5c7c3423654847373fe852993097f7950577dd1da40b58d",
+  "boot_persona_id": 2,
+  "device": "10AX048E4F29E3SG",
+  "external_assets": {
+    "altera_reset_synchronizer": {
+      "filename": "altera_reset_synchronizer.v",
+      "sha256": "2c10e81386e0d55de0f009ceb3bc92f1d9b49f1d77497cf65edb4a948bee46b6"
+    },
+    "altera_std_synchronizer_nocut": {
+      "filename": "altera_std_synchronizer_nocut.v",
+      "sha256": "8d02a3646baeea2b66f7f116e47b5ee2b81555a27b2a57f457a91ca4b57dbe0e"
+    },
+    "ed_bank_a_bank_b_emif": {
+      "filename": "ed_bank_a_bank_b_emif.qip",
+      "sha256": "19b1462e2494a0070e902b5b5daa7e22cc424eb5de80c590c71641b6a0f9d28b"
+    },
+    "ed_synth_bank_b_emif": {
+      "filename": "ed_synth_bank_b_emif.qip",
+      "sha256": "a9618da691b5721665807fd5b17908f3adc2e3e219dfd8ab4edcb86b3bb32c4c"
+    },
+    "loopback_atx": {
+      "filename": "loopback_atx.qip",
+      "sha256": "201ff5cbd0f00183781badc540eee6caec268b7bd1f8837b5e0e71754a8acab1"
+    },
+    "loopback_phy": {
+      "filename": "loopback_phy.qip",
+      "sha256": "cdb7263fd997634f7dc22996cedd3162e9181593d6360f89efaf17a8e393e9c8"
+    },
+    "loopback_reset": {
+      "filename": "loopback_reset.qip",
+      "sha256": "5ae591d3c7286e2ac6414f240f623b466570074fd81fce236c24060243bf389b"
+    },
+    "memory_ref_iopll": {
+      "filename": "memory_ref_iopll.qip",
+      "sha256": "e6b18418a7fd93d40a20f39bbfe1441fc93fdaf33317df888ce55267192aa93e"
+    },
+    "native_hip": {
+      "filename": "native_hip.qip",
+      "sha256": "4729473d5b01fe1f405bc6822387c106ec978f3f8f061fd28e14a86ea9255785"
+    }
+  },
+  "output_size": [
+    1920,
+    1080
+  ],
+  "predecessor_base_id": "770883038e6aec9a192d25bd1101297320f6c213f8bb69c3c42dd9958aba8acb",
+  "project": "hawkeye_prores_av1_fit",
+  "quartus": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "shared_files": {
+    "codec-rtl/av1_dc_gop1080.sv": {
+      "path": "codec-rtl/av1_dc_gop1080.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "codec-rtl/av1_tile_range_writer.sv": {
+      "path": "codec-rtl/av1_tile_range_writer.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "codec-rtl/frame_gate_two_slots.sv": {
+      "path": "codec-rtl/frame_gate_two_slots.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "codec-rtl/hevc_annexb_ctu.sv": {
+      "path": "codec/hevc_annexb_ctu.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "codec-rtl/hevc_av1_duplex_control.sv": {
+      "path": "codec-rtl/hevc_av1_duplex_control.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "codec-rtl/hevc_av1_duplex_persona_lane.sv": {
+      "path": "codec-rtl/hevc_av1_duplex_persona_lane.sv",
+      "profile": "hevc-av1-1080p-native-phy-launch"
+    },
+    "codec-rtl/hevc_av1_host_slot_lane.sv": {
+      "path": "codec-rtl/hevc_av1_host_slot_lane.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "codec-rtl/hevc_cabac_ctu_stream.sv": {
+      "path": "codec-rtl/hevc_cabac_ctu_stream.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "codec-rtl/hevc_ctu_color_map.sv": {
+      "path": "codec/hevc_ctu_color_map.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "codec-rtl/hevc_horizontal_reference.sv": {
+      "path": "codec/hevc_horizontal_reference.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "codec-rtl/planar_box2_packed.sv": {
+      "path": "codec-rtl/planar_box2_packed.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "codec-rtl/uhd_ddr_transcode.sv": {
+      "path": "route-rtl/uhd_ddr_transcode.sv",
+      "profile": "hevc-avc-1080p-packed16-ref16"
+    },
+    "codec-rtl/uhd_surface_axi.sv": {
+      "path": "route-rtl/uhd_surface_axi.sv",
+      "profile": "hevc-avc-1080p-packed16-ref16"
+    },
+    "codec_fit.sdc": {
+      "path": "codec_fit.sdc",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "codec_fit_jtag_mailbox.svh": {
+      "path": "codec_fit_jtag_mailbox.svh",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "hawkeye_control_mailbox.sv": {
+      "path": "hawkeye_control_mailbox.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "hawkeye_native_dma_mailbox.sv": {
+      "profile": "hevc-av1-1080p-native-lease-address-v5",
+      "path": "hawkeye_native_dma_mailbox.sv"
+    },
+    "hawkeye_payload_fit.svh": {
+      "profile": "hevc-av1-1080p-native-lease-address-v5",
+      "path": "hawkeye_payload_fit.svh"
+    },
+    "hawkeye_pcie_native_mailbox.sv": {
+      "profile": "hevc-av1-1080p-native-lease-address-v5",
+      "path": "hawkeye_pcie_native_mailbox.sv"
+    },
+    "hawkeye_prores_av1_fit.qpf": "hawkeye_prores_av1_fit.qpf",
+    "prepared/emif/hawkeye_codec_emif.sv": {
+      "path": "prepared/emif/hawkeye_codec_emif.sv",
+      "profile": "hevc-av1-1080p-native-phy-launch"
+    },
+    "prepared/emif/hawkeye_ddr_ref_ready.sv": "prepared/emif/hawkeye_ddr_ref_ready.sv",
+    "prepared/emif/hawkeye_emif_bridge.sv": "prepared/emif/hawkeye_emif_bridge.sv",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "prepared/emif/hawkeye_emif_command_mux.sv",
+    "prepared/emif/hawkeye_emif_read_window.sv": "prepared/emif/hawkeye_emif_read_window.sv",
+    "prepared/emif/hawkeye_host_emif_port.sv": {
+      "profile": "hevc-av1-1080p-native-lease-address-v5",
+      "path": "prepared/emif/hawkeye_host_emif_port.sv"
+    },
+    "prepared/emif/hawkeye_pr_read_buffer.sv": {
+      "path": "prepared/emif/hawkeye_pr_read_buffer.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "prepared/native_dma/hawkeye_dma_bank_arbiter.sv": {
+      "profile": "hevc-av1-1080p-native-lease-address-v4",
+      "path": "prepared/native_dma/hawkeye_dma_bank_arbiter.sv"
+    },
+    "prepared/native_dma/hawkeye_dma_c2h.sv": {
+      "profile": "hevc-av1-1080p-native-lease-address-v5",
+      "path": "prepared/native_dma/hawkeye_dma_c2h.sv"
+    },
+    "prepared/native_dma/hawkeye_dma_c2h_top.sv": {
+      "profile": "hevc-av1-1080p-native-lease-address-v5",
+      "path": "prepared/native_dma/hawkeye_dma_c2h_top.sv"
+    },
+    "prepared/native_dma/hawkeye_dma_h2c.sv": {
+      "profile": "hevc-av1-1080p-native-lease-address-v5",
+      "path": "prepared/native_dma/hawkeye_dma_h2c.sv"
+    },
+    "prepared/native_dma/hawkeye_dma_h2c_bar.sv": {
+      "path": "prepared/native_dma/hawkeye_dma_h2c_bar.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "prepared/native_dma/hawkeye_dma_h2c_top.sv": {
+      "profile": "hevc-av1-1080p-native-lease-address-v5",
+      "path": "prepared/native_dma/hawkeye_dma_h2c_top.sv"
+    },
+    "prepared/native_dma/hawkeye_dma_slot_cdc_channel.sv": {
+      "path": "prepared/native_dma/hawkeye_dma_slot_cdc_channel.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "prepared/native_dma/hawkeye_dma_slot_control.sv": {
+      "path": "prepared/native_dma/hawkeye_dma_slot_control.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "prepared/native_dma/hawkeye_dma_slot_reservation.sv": {
+      "path": "prepared/native_dma/hawkeye_dma_slot_reservation.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "prepared/native_dma/hawkeye_dma_write_cdc.sv": {
+      "path": "prepared/native_dma/hawkeye_dma_write_cdc.sv",
+      "profile": "hevc-av1-1080p-native-duplex"
+    },
+    "prepared/starter/sfp_fabric_probe.sv": "prepared/starter/sfp_fabric_probe.sv",
+    "rtl/support/av1_bottom_luma_ac.sv": "pcm-rtl/av1_bottom_luma_ac.sv",
+    "rtl/support/av1_dc_intra8.sv": {
+      "path": "codec/av1_dc_intra8.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/av1_luma_ac64.sv": "pcm-rtl/av1_luma_ac64.sv",
+    "rtl/support/bank2b_axi_owner.sv": "pcm-rtl/bank2b_axi_owner.sv",
+    "rtl/support/clockchip_probe.sv": "rtl/support/clockchip_probe.sv",
+    "rtl/support/codec_cdc.sdc": "rtl/support/codec_cdc.sdc",
+    "rtl/support/codec_ddr_packet_dualclock_owner_with_diag.sv": {
+      "path": "codec/codec_ddr_packet_dualclock_owner_with_diag.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/codec_ddr_packet_stager.sv": {
+      "path": "codec/codec_ddr_packet_stager.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/codec_lane_control.sv": "rtl/support/codec_lane_control.sv",
+    "rtl/support/ctu_transcode.sv": {
+      "path": "codec/ctu_transcode.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/hawkeye_frame_pkg.sv": "rtl/support/hawkeye_frame_pkg.sv",
+    "rtl/support/hawkeye_host_memory_cdc.sv": "rtl/support/hawkeye_host_memory_cdc.sv",
+    "rtl/support/hawkeye_jtag_mailbox.sv": "rtl/support/hawkeye_jtag_mailbox.sv",
+    "rtl/support/hawkeye_mem_pkg.sv": "rtl/support/hawkeye_mem_pkg.sv",
+    "rtl/support/hawkeye_memory_isolation.sv": "rtl/support/hawkeye_memory_isolation.sv",
+    "rtl/support/hawkeye_pcie_mailbox.sv": "rtl/support/hawkeye_pcie_mailbox.sv",
+    "rtl/support/hawkeye_transaction_cdc.sv": "rtl/support/hawkeye_transaction_cdc.sv",
+    "rtl/support/hevc_annexb.sv": {
+      "path": "codec/hevc_annexb.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/hevc_cabac_tables.svh": {
+      "path": "codec/hevc_cabac_tables.svh",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/hevc_slice_header_reader.sv": {
+      "path": "codec/hevc_slice_header_reader.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/i2c_read_byte.sv": "rtl/support/i2c_read_byte.sv",
+    "rtl/support/native_memory_test.sv": "rtl/support/native_memory_test.sv",
+    "rtl/support/native_sg_writer.sv": "rtl/support/native_sg_writer.sv",
+    "rtl/support/native_stream_async_fifo.sv": "pcm-rtl/native_stream_async_fifo.sv",
+    "rtl/support/nv12_down2.sv": {
+      "path": "codec/nv12_down2.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/sfp_frame_test.sv": "rtl/support/sfp_frame_test.sv",
+    "rtl/support/surface_axi_clock_bridge.sv": "pcm-rtl/surface_axi_clock_bridge.sv",
+    "rtl/support/uhd_ddr_transcode_dualclock.sv": {
+      "path": "codec/uhd_ddr_transcode_dualclock.sv",
+      "profile": "hevc-av1-1080p"
+    },
+    "rtl/support/uhd_transcode.sv": {
+      "path": "codec/uhd_transcode.sv",
+      "profile": "hevc-av1-1080p"
+    }
+  },
+  "shared_manifests": {
+    "hevc-av1-1080p": "b792ba0aae06d3a50d3813795b7fe0cc7bb8ef41eb8087c2a73c57e02efa0d46",
+    "hevc-av1-1080p-native-duplex": "330d55a55d1225d3e0dd35dd8588eb4a9040a45c579998b46cfcd95b612875c4",
+    "hevc-av1-1080p-native-lease-address-v4": "2c2c5a0784d4afa8e99ba44ab0c0286685b568ce0b540b4dca5372be19685b6a",
+    "hevc-av1-1080p-native-lease-address-v5": "5fa6678ee59262f5ed517d2f5026ca40330bc37d52458df2f8f7e4b8d2ff132f",
+    "hevc-av1-1080p-native-phy-launch": "4fb684e2cc6fd48dc65051475692372abc5b07ebbc16df7ae505cfe8f4cf91d4",
+    "hevc-avc-1080p-packed16-ref16": "1af58483dfe585a80f58473b1b3d546cd861b3e1e412e13fd47fdd3f49e2202e"
+  },
+  "source_files": {
+    "codec-rtl/av1_dc_gop1080.sv": "034ecf371892cd0a86954bf41bd619c24f9b3ec9457d3e7e69375759dc2f215a",
+    "codec-rtl/av1_tile_range_writer.sv": "2df0c2b17188d21f4ed932240be32c5e822eefd06f8255a003da2e403b43ef0a",
+    "codec-rtl/frame_gate_two_slots.sv": "9aff7d431ad10b4e63fac56e23d4daca2871d71c01ce0a960949dbf5443fb556",
+    "codec-rtl/hevc_annexb_ctu.sv": "1e7ca12294323c602f6b1cf05b68394e4599b445eb1413236ca164192a898357",
+    "codec-rtl/hevc_av1_duplex_control.sv": "2763e5098f4acb82679191d9724da49d076af6c7f6b3bfc9d2d0f04647930f0f",
+    "codec-rtl/hevc_av1_duplex_persona_lane.sv": "aad0957e0321b9329df77ffc5c30839a85bff4f2b4401f890fd9ae6ec90bc9fa",
+    "codec-rtl/hevc_av1_host_slot_lane.sv": "8124822ba9a5337147f4037c6e80246b2c99c3052a215ad1b407e4f757639b4d",
+    "codec-rtl/hevc_cabac_ctu_stream.sv": "58da4e555a4ec4b91c683791a23056723f6082b4abd749e1fc398346f959a7be",
+    "codec-rtl/hevc_ctu_color_map.sv": "61a28089eb8e106a75d5b869980640d4cf3b80a2f9594054ae78c33e6f5df342",
+    "codec-rtl/hevc_horizontal_reference.sv": "8b97e3e410bd908e5e05fb3385f79043b872417e0f504c844cce31d3cc39aeba",
+    "codec-rtl/planar_box2_packed.sv": "402d80d0ebbe4b8d2f00baae657832b65c952aefd06ddca9836e1b48efd53587",
+    "codec-rtl/uhd_ddr_transcode.sv": "37962ef2eb29f58b596a7830349f8aaac81d900ee0c004dec762b77e3bdcfeeb",
+    "codec-rtl/uhd_surface_axi.sv": "7d01d129dc3ababf0d35fb78ea3a49b8c90a4d43df09d90ba7d9c0b6f4f03619",
+    "codec_fit.sdc": "ddb8145511216d9e1109209e034952c21389c9c9ed0859d321d1a3c154ce53dd",
+    "codec_fit_jtag_mailbox.svh": "c00b40b03f5e5990a273c0938bcb25c29098a083d1e256654e8685f21cd7c8ce",
+    "hawkeye_control_mailbox.sv": "8a42bbd8f61386ec25fbcb3f937a34ad586476a0a8077e1a6d4aaaabede1853d",
+    "hawkeye_native_dma_mailbox.sv": "225f476f73c63c479382154431dd81937152650ecd0db8abcce754003834471b",
+    "hawkeye_payload_fit.svh": "17eb1cf3f0e68224a710007d67af8be3365200f5ee5ea680465c1e3f9b183401",
+    "hawkeye_pcie_native_mailbox.sv": "18e9d30fd3fcc37f4d3e3319f94e38c4f5c34aa053e922ee859d1427441c90a2",
+    "hawkeye_prores_av1_fit.qpf": "e079c5a0642ca3660f32b09c7370266872fbfed201c926ff7ea9e7386ee9b65f",
+    "hawkeye_prores_av1_fit.qsf.in": "4e63c6fcf6b8aa482fbae1515462ff0e937817367e1602a5cc6e9012aebc3e6c",
+    "hawkeye_prores_av1_fit.sv": "fd859e02205e28c21769d672b01178d397ebb4f79dec4b898b782ec34bcebc0d",
+    "prepared/emif/hawkeye_codec_emif.sv": "46a5ca28dca1302ff5dd4af4fd2341471340b7753005233d1905af25e46f92b3",
+    "prepared/emif/hawkeye_ddr_ref_ready.sv": "82e04027a7622ddbe25ed11cb1fa4ad14b36cd2e0c4c95b3b4833eafeb8d4884",
+    "prepared/emif/hawkeye_emif_batch.sv": "40a5de126a9fc6a0e9b5f8eaa9bf1a5c0628297f6e3e0ce94f94675e0c220b6f",
+    "prepared/emif/hawkeye_emif_bridge.sv": "0678a1534b548d562bd954409b343a51f0bb1b032d4201dca8599ecfcde1a471",
+    "prepared/emif/hawkeye_emif_command_mux.sv": "1e0652f0f4e55cb5ade891d6cd7d88d5a394865ffc24437fff467b877d14edba",
+    "prepared/emif/hawkeye_emif_read_window.sv": "71e6a039e9611fb399be32db0b76a36c53d3faf6d21f4f6deced38e0971f0385",
+    "prepared/emif/hawkeye_host_emif_port.sv": "f5bc1f086b9f5b2ffeaadac76b418112a1d3916bc441c159ed0593a5e96eb429",
+    "prepared/emif/hawkeye_pr_read_buffer.sv": "46225f9ddada1df6b1bca436caf637112ad4c9e9c0c5a9d505fcab0cf94486c1",
+    "prepared/native_dma/hawkeye_dma_bank_arbiter.sv": "6b386e9ff399d73a5b58dd2af51f6b963d779bb5fdfc19530aa02cc62a0f71f4",
+    "prepared/native_dma/hawkeye_dma_c2h.sv": "e2ced6f20bbde15cf4f2833fc766917ac4390fe53770492a6bf1a132b2421bda",
+    "prepared/native_dma/hawkeye_dma_c2h_top.sv": "ba749be7796c28d3d3a8db1e3df99c0fe43016bc280be6d3f28ec7d787d56a7c",
+    "prepared/native_dma/hawkeye_dma_h2c.sv": "e75add6e9687592ba9470f55c93b98354895e0b8c84f9ea5ba36056cc8ed336c",
+    "prepared/native_dma/hawkeye_dma_h2c_bar.sv": "ae5a0530ae9f7c0b016fdbfdde970c0f2a5ba429df491bd65da33e85da6522b2",
+    "prepared/native_dma/hawkeye_dma_h2c_top.sv": "0d543a57dc620fee606ce4a4e5005cd2c2ac80f58391fb65028b39c826144ace",
+    "prepared/native_dma/hawkeye_dma_native_tx.sv": "f40c458e348238a8fa1c4a9393ed139d0b07872fdc73a41e94501baa7c8c07a4",
+    "prepared/native_dma/hawkeye_dma_slot_cdc_channel.sv": "5dec184f2c3f284cc488e01b010ff417a810c9bdddaa3d5d6430887cfff55a22",
+    "prepared/native_dma/hawkeye_dma_slot_control.sv": "47ee191fb7046e8762d301dceca136afb0f72def08c8f23aa57f9c4911544b35",
+    "prepared/native_dma/hawkeye_dma_slot_reservation.sv": "2583ea1200c0bc57edcd2bfd479df13641073f555e7f4dd4c362086287f418dd",
+    "prepared/native_dma/hawkeye_dma_write_cdc.sv": "5f7730af815f29635e4fb77509fa5b207f6e754348e5ce11d69013bc73a52ad5",
+    "prepared/native_dma/hawkeye_payload_transport.sv": "47354c2ed8417ecc585bbf59eccd00287b50de009be9b2b926d6d2dff235eac1",
+    "prepared/starter/sfp_fabric_probe.sv": "e7d2732ffe253e641ddd75422d1c8e7475ee206b91c9a84d69ac9c9b7afdad06",
+    "rtl/support/av1_bottom_luma_ac.sv": "5c8044d7f987d040c2567f74a23e669e4f14cd024c11376b32c37dcca3e5961d",
+    "rtl/support/av1_dc_intra8.sv": "e813b0fbd465262951fe865acb06b5b465af45c4b1891db69c26002d855c10e0",
+    "rtl/support/av1_luma_ac64.sv": "dd8e936d2028e61e287607144180e9bf3a99259a97f92b1cb5f0deb46c492b7b",
+    "rtl/support/bank2b_axi_owner.sv": "51509436795862a49832b600da11513e834475900ac8621f233f0111f3492811",
+    "rtl/support/clockchip_probe.sv": "d33889f7f279000667b7866a17c5610ef58d4e4b1b267af651a62054f5948225",
+    "rtl/support/codec_cdc.sdc": "41518afa3ecf1a64245e95a92e9070ad4bfdd16775fba30c5ac81db21636cd92",
+    "rtl/support/codec_ddr_packet_dualclock_owner_with_diag.sv": "dea866390eec97a2558251f52084fd6f0dbd38099d2698b78fc5703c264004d8",
+    "rtl/support/codec_ddr_packet_stager.sv": "b14357147c52540b1fc4b263ce1450dab43602bc7241a8dbd7edc9e2d6d3237c",
+    "rtl/support/codec_lane_control.sv": "ab962ea86331a229f807942b39814366cb1e44e3c1f6cc24bd24abf3082c6d2d",
+    "rtl/support/ctu_transcode.sv": "6b3336a78426621716f634c8e980c64d73497fe34c403b8a72e231a7ebbbd1bd",
+    "rtl/support/hawkeye_frame_pkg.sv": "e625a8dcf3eb08c041099c30276039fba4decc0f96b0867a68d258e0f4d2c8de",
+    "rtl/support/hawkeye_host_memory_cdc.sv": "a350e374aeeee59aa9fe4499789d3c5b35770aedfc868d9d9fb1bea896eafb6b",
+    "rtl/support/hawkeye_jtag_mailbox.sv": "5d06c37327b90b8ecc3eddfc0e82e0bcd5477ed4794b8feb4776a2306ac253db",
+    "rtl/support/hawkeye_mem_pkg.sv": "069d34a532383111947bbdee96b06bb2313985ee28408334896e6497d4b3c31f",
+    "rtl/support/hawkeye_memory_isolation.sv": "88a060eb8eb92d05cc7d4837e6d6c4333109ec9dc7e5534c738db64afc5cdcf2",
+    "rtl/support/hawkeye_pcie_mailbox.sv": "4b5d1f4e4ec7b130c998117e0abd825456d3ec9f63c4c90bccdea4efef171dcd",
+    "rtl/support/hawkeye_transaction_cdc.sv": "14a7df4b801a4f263d630e40408b4e839083617fac602dafd78aeefa4d6a15a4",
+    "rtl/support/hevc_annexb.sv": "e7dbb8331eb1af46a534598d55595bf46ba23e1f68d1f224048a545fa4b7565f",
+    "rtl/support/hevc_cabac_tables.svh": "b1f59a597927aa6f449001837bc1be63e38a1bb26d1d64e3ed1b340331a2f0fb",
+    "rtl/support/hevc_slice_header_reader.sv": "9a617523aec2ed429cc2c72b56e7f7913d63f4598e4a09b224d91e10b82aa97c",
+    "rtl/support/i2c_read_byte.sv": "be2c983e04143e5cbbf83a6d6444d2f79931b955e71aefa3ae674606f7357a52",
+    "rtl/support/native_memory_test.sv": "0ed4eea477b30efa676cb6f993b343a61e2c1b5ba4a917b6b489b275a82c43ff",
+    "rtl/support/native_sg_writer.sv": "622c0e39ab44cadfc36f15ca90ae63bebdf54d8171f445b68c41e25d995a1e95",
+    "rtl/support/native_stream_async_fifo.sv": "f5c13940d178fc9e2124dd35efb27c91480c8931fdd96efd1bc736e45fe56910",
+    "rtl/support/nv12_down2.sv": "6db270cd2ec9bcbd0f125c5ac1b324df22887ee7f92ea086c6557192a6f8250a",
+    "rtl/support/sfp_frame_test.sv": "52e35de824dbe05aa675155682bf3bccd7231c20ea75b57b1d9ddb4910f62c7e",
+    "rtl/support/surface_axi_clock_bridge.sv": "8f4367caafb4ebd572ef2fb5fef38f0eb69432f7a4ef4c78af27c99eef0e4d9d",
+    "rtl/support/uhd_ddr_transcode_dualclock.sv": "48631fe8bb65c3309d2f9a179f86f4c53ca7fc893a1aeb73c86d10cd9881d0a1",
+    "rtl/support/uhd_transcode.sv": "5847921f1c6dc96fe1b4e0ec2670798ec0d5ba64e4ef41b46fbdb5eec13b6561"
+  },
+  "original_preparation_sha256": "eed75b8fe65500dab9d9af29e876dcff56c78612925c37cde25b119e0f161ed0",
+  "original_source_seal_sha256": "7326cbc54080597785edaf751beb3b597f9d85fa7bee94dbbc034df73aca18a4",
+  "model_comparison_sha256": "e0b8fea3cd705e09691867c7cdb292855f9d7b5f242329947405fc1e0408050b",
+  "directed_file_sha256": {
+    "README.md": "35bb88431fade200ee0c090131bf663b707f64ec7496adb46fd67860bf509d2f",
+    "early-w.sv": "0a5bc5039eeb812ec89f940634b0597fee3e63eba5b81119080b87b88d017db3",
+    "pins.json": "53b9018a802ca2ec2846e8ffe47400cadf4555a4a9b4cb385f0d8b6efad57207",
+    "product-readback-modes.sv": "1b54b4af5a079bca0169c6157a38e62467bba8fda30a32a82143e2c01540cb4d",
+    "readback-pipeline.sv": "c25221f2c5ad0ac6f18c60fb1cfff298b970dfcd7ade0ab9c6f7576ef0be1098",
+    "review.json": "570518f66da63ea92e6e106ec0be07346cd08e96c80825b8a9f3684ac0ad5e96",
+    "tx_link_offer_tb.sv": "5f9b2f0787ef858dcfa92d8e584a215e3b3f4304806fee0fcf29f3d73e5ac588",
+    "verify.py": "f99d235a536d1c158309d03511146c5196107d2555353e4b3ac97eadbf93732b"
+  }
+}

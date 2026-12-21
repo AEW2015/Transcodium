@@ -1,0 +1,181 @@
+{
+  "scope": "Sony first I slice continuous native entropy and I420 RTL through original second-row MB253",
+  "physical_hardware": false,
+  "single_native_cabac_start": true,
+  "stock_pixels_fed_to_rtl": false,
+  "source_intra8_receipt_sha256": "e067d6a106222ad26252a54418c3d7d1ae7d79db25524fd17d5dc25e0326abf0",
+  "source_first_row_receipt_sha256": "dc5b5cc41d93216c1007c9a7a59493f2a5fef9100996e3ef8a97a345cc0adf91",
+  "stock_coefficients_and_modes_sha256": "1fd9049ed0a0f96dd745a91569febe72bc36a7930ad784f33a22b32cb3905450",
+  "compiled_sources_sha256": {
+    "avc_cabac_residual_context.sv": "de4dbf46afde19703aad1aa1f6e16bc632de5522a7591de0a0b9af03898ec4ba",
+    "avc_i_row_cross_entropy.sv": "f3957d2379459cba709559ee2f49ce12587bf42fc2100f1322a84a6044f47d7b",
+    "avc_cabac_context_init.sv": "bca0728d0f5bb0099bfef5a84d915d038880dae133e530765260e955cf35364e",
+    "avc_cabac_context_rom.sv": "f7a978d992c575ff8c5c076da030575e18903663239d976da935d370156cbd9c",
+    "avc_cabac_slice_feeder.sv": "ba18e280ea711863487512877e3f561a8c7674dfa468fc247a7081a9a9c35b3b",
+    "avc_cabac_bin_decoder.sv": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+    "avc_cabac_i_mb_type.sv": "35d8576050508c9a4a43feaf2e12c25e95786b8d6aa25c9248b6f22024912ba6",
+    "avc_cabac_i_pred.sv": "10e3cbbb33c372dcea980e0d7d180ec165d4dc5fc54577bb7ec636ab7e12781d",
+    "avc_cabac_i_cbp_qp.sv": "2f8369e4ca3434981f004d95dae5d0290d13ca5abcaed4d62addac4b3c9c7f40",
+    "avc_cabac_i16_macroblock420.sv": "e6ca06f96851f4b8314aebc344438234c44768c7585a6514986bc010e2d4bd4d",
+    "avc_cabac_i8_macroblock420.sv": "166d5312b5a5b8cb814b6ef78c140dbbc0a46207af402a72557646a931ffa6a3",
+    "avc_cabac_i16_luma_dc.sv": "b06917349fcd30d9eaa39dd21ab1323697af494aff2d1461eed8f8b8b7a4b73c",
+    "avc_cabac_i16_luma_ac.sv": "0f7030a8508d0efa2b3039779f77765c40803a7d1d8bc4b24588cc84405c80e6",
+    "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+    "avc_cabac_i16_ac_map.sv": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
+    "avc_cabac_i16_dc_level.sv": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+    "avc_cabac_luma8_residual.sv": "c35761bdbd76abaf0b8cb04afd9b4f82be466210e1c064fd04690a4acb603e30",
+    "avc_cabac_chroma420_residual.sv": "63eca2959801453bcc2a3bee414da6707a18cea9b0f0f12e8b64ce45fdcf145d",
+    "avc_uhd_inverse_scale.sv": "5c370123e7e1b84b22661422f2149be2be9039aaaa29d1feeecd7b8cbb3793b5",
+    "avc_uhd_reconstruct_block.sv": "d5d934d40ed07a8cf7c69b9fb2165bf819465ee2d4cf2a8b47298a1a2d1548ae",
+    "avc_uhd_dc_transform.sv": "de4b7d72c7a354e64461d6819cb617586ec610317ecd8b82178a6edb3fe56331",
+    "avc_uhd_intra8_predict.sv": "733fc0dd6e7de9fdc1c939c97475768463e602f50dec7182994b92ae590a3865",
+    "avc_uhd_intra8_reconstruct.sv": "76e1524c5a14f307e761b5945a385ad341ba053867ae54ddd41f59819e6a546f",
+    "avc_uhd_i16_luma_reconstruct.sv": "9d9f5844aea2a6d341953489a653221c0dc1de5768e979d15a2a19c3924bcbe6",
+    "avc_uhd_i16_chroma_reconstruct.sv": "6744caecdc18ac35fade80857b4334139f06616afc664ed69e501a2609cd0df3",
+    "avc_uhd_intra8_two_edges.sv": "168bd244f66623e7df424daa4a533d43ba4be3d68ef0fa8610bf67a98c145f83",
+    "avc_uhd_i_live_i8_reconstruct.sv": "ba89113d9a4b6917532ea57bb6911fc6f7f408f6dac1c8ae457e3332904f43ed",
+    "sony_native_row_pixels_tb.sv": "bbcb8f534ba18c6049929546b8ad43f9319e495e0fcdde3d2d7c4eb52c2ac143",
+    "sony_native_row_pixels_tb.cpp": "6396afd667a289bc9bba30c50b2d2173ca4b1908eaf77bfa15ce3097de05d112",
+    "avc_uhd_prediction_blocks.sv": "5523698326e86600d6362eb20b0f9133b79c4dd8973b3413d77dbbdba71cb0b9",
+    "avc_i_row_neighbors.sv": "02abd900cc99bb6c126e7f7d01010ee2ffa1ffd57714f7c60a67591c26560543",
+    "avc_uhd_intra8_block_edges.sv": "7edf0decd6f1f6196c092a8d1ebda1d2548ea5510fb582d9848110ddae7287d6",
+    "avc_uhd_intra16_predict.sv": "9fd0639635c2e4926da3cde28167602fc8d0f2bc56517d74bc0eec3fe59986a5",
+    "avc_uhd_chroma_intra_predict.sv": "5342fbe9c6f7f91420d0842793f7a577cbe78ea4583d20d4b63fe4f905e0ac2d"
+  },
+  "first_row_stock_luma_and_chroma_sha256": "a92c98092c7a9f0ab674d06f3d9804a49fd8209bb26fe63ce8ab9af367284995",
+  "second_row_stock_luma_and_chroma_sha256": "a791b0e90e8b2e67b50733ff6e1959b4d152c94750df70be4b537bf35bc25080",
+  "first_second_row_intra8_samples_sha256": "0a6bafe1d228c53935e144918215d4ee8b3293ff378178275657eb3de3072322",
+  "original_second_row_blocks": [
+    {
+      "address": 240,
+      "type": 23,
+      "intra8": false,
+      "qp": 8,
+      "qp_delta": 0,
+      "nonzero_levels_checked_by_software": 109
+    },
+    {
+      "address": 241,
+      "type": 19,
+      "intra8": false,
+      "qp": 9,
+      "qp_delta": 1,
+      "nonzero_levels_checked_by_software": 77
+    },
+    {
+      "address": 242,
+      "type": 15,
+      "intra8": false,
+      "qp": 8,
+      "qp_delta": -1,
+      "nonzero_levels_checked_by_software": 79
+    },
+    {
+      "address": 243,
+      "type": 19,
+      "intra8": false,
+      "qp": 9,
+      "qp_delta": 1,
+      "nonzero_levels_checked_by_software": 87
+    },
+    {
+      "address": 244,
+      "type": 24,
+      "intra8": false,
+      "qp": 9,
+      "qp_delta": 0,
+      "nonzero_levels_checked_by_software": 81
+    },
+    {
+      "address": 245,
+      "type": 19,
+      "intra8": false,
+      "qp": 10,
+      "qp_delta": 1,
+      "nonzero_levels_checked_by_software": 83
+    },
+    {
+      "address": 246,
+      "type": 22,
+      "intra8": false,
+      "qp": 9,
+      "qp_delta": -1,
+      "nonzero_levels_checked_by_software": 87
+    },
+    {
+      "address": 247,
+      "type": 24,
+      "intra8": false,
+      "qp": 9,
+      "qp_delta": 0,
+      "nonzero_levels_checked_by_software": 80
+    },
+    {
+      "address": 248,
+      "type": 20,
+      "intra8": false,
+      "qp": 8,
+      "qp_delta": -1,
+      "nonzero_levels_checked_by_software": 75
+    },
+    {
+      "address": 249,
+      "type": 23,
+      "intra8": false,
+      "qp": 8,
+      "qp_delta": 0,
+      "nonzero_levels_checked_by_software": 60
+    },
+    {
+      "address": 250,
+      "type": 24,
+      "intra8": false,
+      "qp": 8,
+      "qp_delta": 0,
+      "nonzero_levels_checked_by_software": 76
+    },
+    {
+      "address": 251,
+      "type": 19,
+      "intra8": false,
+      "qp": 9,
+      "qp_delta": 1,
+      "nonzero_levels_checked_by_software": 77
+    },
+    {
+      "address": 252,
+      "type": 24,
+      "intra8": false,
+      "qp": 9,
+      "qp_delta": 0,
+      "nonzero_levels_checked_by_software": 65
+    },
+    {
+      "address": 253,
+      "type": 0,
+      "intra8": true,
+      "qp": 8,
+      "qp_delta": -1,
+      "nonzero_levels_checked_by_software": 69
+    }
+  ],
+  "ending_cabac_bits": 60227,
+  "ending_range": 399,
+  "ending_offset": 364,
+  "observations": [
+    {
+      "gap_cycles": 0,
+      "matched_macroblocks": 254,
+      "matched_i420_samples": 97536,
+      "actual_zero_terminate_bins": 254,
+      "model_cycles_through_pixels": 439804
+    },
+    {
+      "gap_cycles": 3,
+      "matched_macroblocks": 254,
+      "matched_i420_samples": 97536,
+      "actual_zero_terminate_bins": 254,
+      "model_cycles_through_pixels": 456269
+    }
+  ]
+}

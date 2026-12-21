@@ -1,0 +1,360 @@
+{
+  "scope": "Native UHD ProRes to AV1 with registered NV12 row addresses",
+  "base_id": "52e43efa1fc0a7b61eceb7236fd65e8bf2ec7fddeaba21b2c2d1403d1a9960cf",
+  "sof_sha256": "659a402cf22112a014f2b5eb5149898a233d8fcca2c1fda5100aa569fe320db5",
+  "preparation_sha256": "7dcd697bd9eee901e4b669102920562c5e6c90dc82c9b891b8bba8d2d9169119",
+  "fit_summary_sha256": "f1f08ca6ab71a5ff38664fe19f22c6c5d18b867ee58407b0ca01f4efaa83f937",
+  "sta_summary_sha256": "67ea8761e43d6979d99eb069a4d2c3734f2673994aee015e68b745317ce7f580",
+  "assembler_report_sha256": "00adcd676b67779f16df29d217179b4c00b2d577ef098f32ed031fc47c2ea3e4",
+  "routed_timing_pass": false,
+  "minimum_slack_ns": {
+    "Setup": -0.996,
+    "Hold": 0.014,
+    "Recovery": 0.795,
+    "Removal": 0.146,
+    "Minimum Pulse Width": 0.124
+  },
+  "timing_rows": {
+    "Setup": 23,
+    "Hold": 23,
+    "Recovery": 30,
+    "Removal": 30,
+    "Minimum Pulse Width": 135
+  },
+  "hardware_run": false,
+  "device": "10AX048E4F29E3SG",
+  "quartus": "26.3 build 114",
+  "sta_report_sha256": "bc224565b7d01845e179a215373703a4edda0efa60d31866dcccbd93c3d521eb",
+  "timing_details_sha256": "9c970dd41df48d4e0aabb65061086cd81a985e54bfdfd36ddece6d99c39a98d0",
+  "failed_setup_domains": [
+    {
+      "kind": "Setup",
+      "clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+      "slack_ns": -0.996,
+      "total_negative_slack_ns": -1339.224,
+      "corner": "Slow 900mV 100C Model",
+      "summary_matched_path": {
+        "detail_line": 133671,
+        "kind": "Setup",
+        "slack": -0.996,
+        "From Node": "payload_dma|banks[0].arbitration|read_head[1][0]",
+        "To Node": "payload_dma|banks[0].arbitration|read_remaining[0][11][6]~DUPLICATE",
+        "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+        "SDC Exception": "No SDC Exception on Path",
+        "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+      },
+      "next_reported_paths": [
+        {
+          "detail_line": 133825,
+          "kind": "Setup",
+          "slack": -0.996,
+          "From Node": "payload_dma|banks[0].arbitration|read_head[1][0]",
+          "To Node": "payload_dma|banks[0].arbitration|read_remaining[0][11][6]",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 133979,
+          "kind": "Setup",
+          "slack": -0.954,
+          "From Node": "payload_dma|banks[0].arbitration|read_head[1][0]",
+          "To Node": "payload_dma|banks[0].arbitration|read_remaining[1][7][4]",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        },
+        {
+          "detail_line": 134133,
+          "kind": "Setup",
+          "slack": -0.946,
+          "From Node": "payload_dma|banks[0].arbitration|read_head[0][0]",
+          "To Node": "payload_dma|banks[0].arbitration|read_remaining[0][11][6]~DUPLICATE",
+          "Launch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "Latch Clock": "ddr|bank_a_emif|bank_b_emif_core_usr_clk",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 100C Model"
+        }
+      ]
+    },
+    {
+      "kind": "Setup",
+      "clock": "clk_125m",
+      "slack_ns": -0.86,
+      "total_negative_slack_ns": -514.055,
+      "corner": "Slow 900mV 0C Model",
+      "summary_matched_path": {
+        "detail_line": 135242,
+        "kind": "Setup",
+        "slack": -0.86,
+        "From Node": "codec_region|codec|surface|uhd.encoder|col[0]~DUPLICATE",
+        "To Node": "codec_region|codec|surface|uhd.encoder|writer|mult_0~DATAOUTA0~reg0",
+        "Launch Clock": "clk_125m",
+        "Latch Clock": "clk_125m",
+        "SDC Exception": "No SDC Exception on Path",
+        "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+      },
+      "next_reported_paths": [
+        {
+          "detail_line": 135364,
+          "kind": "Setup",
+          "slack": -0.855,
+          "From Node": "codec_region|codec|surface|uhd.encoder|col[0]~DUPLICATE",
+          "To Node": "codec_region|codec|surface|uhd.encoder|writer|mult_0~DATAOUTA0~reg0",
+          "Launch Clock": "clk_125m",
+          "Latch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 135486,
+          "kind": "Setup",
+          "slack": -0.833,
+          "From Node": "codec_region|codec|surface|uhd.encoder|col[0]~DUPLICATE",
+          "To Node": "codec_region|codec|surface|uhd.encoder|writer|mult_0~DATAOUTA0~reg0",
+          "Launch Clock": "clk_125m",
+          "Latch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 135608,
+          "kind": "Setup",
+          "slack": -0.828,
+          "From Node": "codec_region|codec|surface|uhd.encoder|col[0]~DUPLICATE",
+          "To Node": "codec_region|codec|surface|uhd.encoder|writer|mult_0~DATAOUTA0~reg0",
+          "Launch Clock": "clk_125m",
+          "Latch Clock": "clk_125m",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        }
+      ]
+    },
+    {
+      "kind": "Setup",
+      "clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+      "slack_ns": -0.425,
+      "total_negative_slack_ns": -15.232,
+      "corner": "Slow 900mV 0C Model",
+      "summary_matched_path": {
+        "detail_line": 136504,
+        "kind": "Setup",
+        "slack": -0.425,
+        "From Node": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+        "To Node": "payload_dma|native_tx|ready_delayed",
+        "Launch Clock": "pcie|endpoint|native_hip|pld_clk",
+        "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+        "SDC Exception": "No SDC Exception on Path",
+        "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+      },
+      "next_reported_paths": [
+        {
+          "detail_line": 136589,
+          "kind": "Setup",
+          "slack": -0.383,
+          "From Node": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "To Node": "pcie|application|rx_sample[4]",
+          "Launch Clock": "pcie|endpoint|native_hip|pld_clk",
+          "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 136674,
+          "kind": "Setup",
+          "slack": -0.382,
+          "From Node": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "To Node": "pcie|application|rx_sample[5]",
+          "Launch Clock": "pcie|endpoint|native_hip|pld_clk",
+          "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        },
+        {
+          "detail_line": 136759,
+          "kind": "Setup",
+          "slack": -0.361,
+          "From Node": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+          "To Node": "pcie|application|rx_sample[95]",
+          "Launch Clock": "pcie|endpoint|native_hip|pld_clk",
+          "Latch Clock": "pcie|endpoint|native_hip|wys~CORE_CLK_OUT",
+          "SDC Exception": "No SDC Exception on Path",
+          "Worst-Case Operating Conditions": "Slow 900mV 0C Model"
+        }
+      ]
+    }
+  ],
+  "exact_rtl_model": {
+    "arrival_hz": 15,
+    "board_base_id": "52e43efa1fc0a7b61eceb7236fd65e8bf2ec7fddeaba21b2c2d1403d1a9960cf",
+    "build_inputs_sha256": "b6485a6c9257ecb76b3c62254a4e6879d416d7c9c0fc7116f2b016e85f8b9d90",
+    "capture_sha256": "00c8a79a78d0688b8694c9e8ec4c3395e104d708ff0b5bf5eb92483d7a905e96",
+    "codec_memory_clocks_mhz": [
+      125,
+      200
+    ],
+    "compressed_offsets": [
+      0
+    ],
+    "declared_release_to_fetch_budget_ms": 66.66666666666667,
+    "download_ddr_cycles_per_32_bytes": 21,
+    "first_to_last_fps": 14.99969064638011,
+    "frames": [
+      {
+        "arrival": 117,
+        "decode": 930855,
+        "fence": 6541833,
+        "fetch_start": 6541835,
+        "fetched": 6544462,
+        "h2d_fence": 930852,
+        "index": 0,
+        "issued": 930854,
+        "late": 0,
+        "pcm": 4763871,
+        "popped": 6541834,
+        "queued": 930853,
+        "released": 6744462,
+        "size": 6318,
+        "upload": 117
+      },
+      {
+        "arrival": 8333450,
+        "decode": 9259825,
+        "fence": 14869507,
+        "fetch_start": 14869509,
+        "fetched": 14872135,
+        "h2d_fence": 9259822,
+        "index": 1,
+        "issued": 9259824,
+        "late": 0,
+        "pcm": 13081569,
+        "popped": 14869508,
+        "queued": 9259823,
+        "released": 15072135,
+        "size": 6287,
+        "upload": 8333450
+      },
+      {
+        "arrival": 16666783,
+        "decode": 17591387,
+        "fence": 23196544,
+        "fetch_start": 23196546,
+        "fetched": 23199172,
+        "h2d_fence": 17591384,
+        "index": 2,
+        "issued": 17591386,
+        "late": 0,
+        "pcm": 21408365,
+        "popped": 23196545,
+        "queued": 17591385,
+        "released": 23399172,
+        "size": 6295,
+        "upload": 16666783
+      },
+      {
+        "arrival": 25000117,
+        "decode": 25929938,
+        "fence": 31539204,
+        "fetch_start": 31539206,
+        "fetched": 31541833,
+        "h2d_fence": 25929935,
+        "index": 3,
+        "issued": 25929937,
+        "late": 0,
+        "pcm": 29761059,
+        "popped": 31539205,
+        "queued": 25929936,
+        "released": 31741833,
+        "size": 6324,
+        "upload": 25000117
+      },
+      {
+        "arrival": 33333450,
+        "decode": 34267634,
+        "fence": 39902863,
+        "fetch_start": 39902865,
+        "fetched": 39905488,
+        "h2d_fence": 34267631,
+        "index": 4,
+        "issued": 34267633,
+        "late": 0,
+        "pcm": 38114864,
+        "popped": 39902864,
+        "queued": 34267632,
+        "released": 40105488,
+        "size": 6296,
+        "upload": 33333450
+      },
+      {
+        "arrival": 41666783,
+        "decode": 42595849,
+        "fence": 48209362,
+        "fetch_start": 48209364,
+        "fetched": 48211988,
+        "h2d_fence": 42595846,
+        "index": 5,
+        "issued": 42595848,
+        "late": 0,
+        "pcm": 46421438,
+        "popped": 48209363,
+        "queued": 42595847,
+        "released": 48411988,
+        "size": 6298,
+        "upload": 41666783
+      }
+    ],
+    "max_ms": {
+      "arrival_to_fetch_ms": 52.576304,
+      "arrival_to_release_ms": 54.176304,
+      "c2h_fetch_ms": 0.021016,
+      "decode_to_first_raw_read_ms": 30.77784,
+      "h2d_ms": 7.473448,
+      "issue_to_fence_ms": 45.08184,
+      "raw_read_to_output_fence_ms": 14.305432
+    },
+    "max_output_gap_ms": 66.90924,
+    "model_receipt_sha256": "15d936477b456449bcbe9f77e8874911f33b5fe301c0eef35afb7a2181e47b71",
+    "original_p8_reference_sha256": "00c8a79a78d0688b8694c9e8ec4c3395e104d708ff0b5bf5eb92483d7a905e96",
+    "output_offsets": [
+      11796480
+    ],
+    "over_50_ms": 6,
+    "over_slot_period": 0,
+    "packet_and_result_physical_slots": [
+      0
+    ],
+    "pictures": 6,
+    "raw_i420_offset": 16777216,
+    "read_and_write_reply_delay_ns": [
+      300,
+      80
+    ],
+    "release_hold_ms": 1.6,
+    "replay_sha256": "e4aed5c1f9eea275bcabadb2b6e82dbcf50bb2b77ac7d069e1a345c4d6ca275e",
+    "scope": "bit-exact P8 codec, fixed native slot and actual native Bank A arbiter RTL; host traffic and DDR modeled",
+    "stock_decoders_i420_sha256": {
+      "libaom-av1": "1b4ae4bf1225efdc169c3fd38671daa80a6c32dd493be526ffc0c7486e6cb38e",
+      "libdav1d": "1b4ae4bf1225efdc169c3fd38671daa80a6c32dd493be526ffc0c7486e6cb38e"
+    },
+    "successor_uploads_fenced_before_previous_fence": 0,
+    "successor_uploads_started_before_previous_fence": 0,
+    "summary": {
+      "c2h_codec_edges": 0,
+      "codec_read_beats": 2565755,
+      "codec_write_beats": 2333984,
+      "duplex_edges": 0,
+      "h2d_codec_edges": 0,
+      "host_read_beats": 1184,
+      "host_write_beats": 169902,
+      "peak_due": 1,
+      "pictures": 6
+    },
+    "unique_pictures": 6,
+    "upload_available_early_ms": 0,
+    "upload_ddr_cycles_per_32_bytes": 52
+  },
+  "model_evidence_sha256": "15d936477b456449bcbe9f77e8874911f33b5fe301c0eef35afb7a2181e47b71"
+}

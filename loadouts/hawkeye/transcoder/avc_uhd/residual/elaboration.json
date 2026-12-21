@@ -1,0 +1,40 @@
+{
+  "scope": "Standalone Intra16 luma residual components in Quartus analysis and elaboration",
+  "device": "10AX048E4F29E3SG",
+  "quartus_release": "26.3.0 build 114",
+  "components": {
+    "avc_cabac_i16_dc_map": {
+      "source_sha256": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8",
+      "report_sha256": "d1aba58d99b08b56038e31298993225bf1d5d3c735304cb8bfe429b45510b68f",
+      "errors": 0,
+      "warnings": 0
+    },
+    "avc_cabac_i16_ac_map": {
+      "source_sha256": "d59ae80dfa27ccfd838414e3d4a20525108ddcd7cb1edabf0ec6720af80d5036",
+      "report_sha256": "de669f52940b2ae6d29ad13a9cbeb2790c83556a72dcf200c4e6b29fc8fed2ee",
+      "errors": 0,
+      "warnings": 0,
+      "dependency_sha256": {
+        "avc_cabac_i16_dc_map.sv": "5ef34ec3944a0ccd1f62727c37666401f101ea9ff20b56d1f99b7420397f67b8"
+      }
+    },
+    "avc_cabac_i16_dc_level": {
+      "top_entity": "avc_cabac_i16_dc_level",
+      "CATEGORY1_AC": 0,
+      "source_sha256": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+      "report_sha256": "ee849571dd386cd338f00f4121c3f2b3290900ebddd13d5480225e89e8cfa224",
+      "errors": 0,
+      "warnings": 0
+    },
+    "avc_cabac_i16_ac_level_config": {
+      "top_entity": "avc_cabac_i16_dc_level",
+      "CATEGORY1_AC": 1,
+      "source_sha256": "a15659a069992ddc86b5deb2904c71463f16984cb273d43e5615367986ea8bde",
+      "report_sha256": "b8a050d31a3d0ea1d89458d920c2bf3161e71bca9befc2689e69ebc9b7ed56b3",
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "routed_timing_measured": false,
+  "physical_hardware": false
+}

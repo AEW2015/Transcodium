@@ -1,0 +1,43 @@
+{
+  "scope": "C8 fit-only HIP capture optimization driven by observed violations",
+  "base_id": "6b2601d3672fdc3c791e63b6f4f513b905b43740bd59d877189814454b30288d",
+  "parent_base_id": "4b9d313da3d267bc7d478f5eecd112ec8b3a011ef1e5b8a0f9206945ef74898e",
+  "physical_hardware": false,
+  "routed_timing_verified": false,
+  "sta_report_sha256": "e01b5e7d7a8b2eacb33e16b5d10297f248b5315c8b688daa7dcf3066ff26c62b",
+  "launch": "pcie|endpoint|native_hip|altpcie_a10_hip_pipen1b|wys~pld_clk.reg",
+  "control_paths": [
+    {
+      "capture": "pcie|link_up_sync~DUPLICATE",
+      "physical_register": "FF_X22_Y22_N28",
+      "hip_cell": "HSSIGEN3X8PCIEHIP_L0",
+      "hip_output": "dl_up",
+      "setup_slack_ns": -0.253,
+      "logic_levels": 0
+    },
+    {
+      "capture": "pcie|link_up_sync",
+      "physical_register": "FF_X22_Y22_N29",
+      "hip_cell": "HSSIGEN3X8PCIEHIP_L0",
+      "hip_output": "dl_up",
+      "setup_slack_ns": -0.242,
+      "logic_levels": 0
+    },
+    {
+      "capture": "payload_dma|rx_sample_error~DUPLICATE",
+      "physical_register": "FF_X17_Y31_N16",
+      "hip_cell": "HSSIGEN3X8PCIEHIP_L0",
+      "hip_output": "rx_st_err[2]",
+      "setup_slack_ns": -0.104,
+      "logic_levels": 1
+    }
+  ],
+  "instance_assignment": "PERIPHERY_TO_CORE_PLACEMENT_AND_ROUTING_OPTIMIZATION",
+  "targets": [
+    "payload_dma|rx_sample_error",
+    "pcie|link_up_sync"
+  ],
+  "parent_fit_qsf_sha256": "77beb74040a02bf351c34372408f1b815f0d75aff064a389db775aacab779626",
+  "fit_qsf_sha256": "b2317551fbed00959ab81e056ba065b41b0d978f47fa378b324780f6b5b829a6",
+  "model_qsf_sha256": "ce055c2995371ff8ef98ac443b390e39615a36806e7cb14ba571c2a0df916d40"
+}

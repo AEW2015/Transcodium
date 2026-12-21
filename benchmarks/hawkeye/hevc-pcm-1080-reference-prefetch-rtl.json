@@ -1,0 +1,587 @@
+{
+  "scope": "preloaded UHD HEVC descriptors to fenced 1080p PCM output; no host transfer or routed timing",
+  "codec_clock_mhz": 125,
+  "ddr_clock_mhz": 200,
+  "read_latency_ns": 300,
+  "write_first_visible_ns": 80,
+  "memory": "one 256-bit Bank A native command model, 48 MiB aperture, interleaved reads and per-write readback",
+  "samples": {
+    "counted_access_units": 6,
+    "distinct_reconstructions": 2,
+    "avc_cases_sha256": "c4aaccc32514944ab90c3aaa75c523407ba3afd96cde879f2b314d4ad39211ae",
+    "hevc_cases_sha256": "750ed660d6b751ff1bf6f86ba2b4f75d6d39639e491e6eae6c2d0c223a8f6234"
+  },
+  "gate_ms": 31.25,
+  "controlled_replays": {
+    "native-egress16-avc": {
+      "result_sha256": "fd9131fd263b78bf7860949f4f4d5824ae1518d09fb64e9a535c664f64267c47",
+      "build_input_receipt_sha256": "a23444da3a249789c5f1c377f5044bfffe73ed2543d3fbc4493781695fd6bc20",
+      "output_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+      "reconstruction_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "fault_log_sha256": "4155013caf4f6022ced6947eeaa147d9bc40e796985eb607b4686296bd273744",
+      "worst_phases_ms": {
+        "decode_scale_codec_cycles": 28.347424,
+        "encoder_fence_codec_cycles": 12.466088,
+        "elapsed_codec_cycles": 40.813511999999996
+      },
+      "frame_count_over_31_25_ms": 6,
+      "max_reference_wait_codec_cycles": 1206475,
+      "frames": [
+        {
+          "access_unit": 0,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3294642,
+            "encoder_fence_codec_cycles": 1558258,
+            "elapsed_codec_cycles": 4852900
+          },
+          "descriptor_to_fence_ms": 38.8232,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": null,
+          "native_read_beats": 878973,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 1,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3543411,
+            "encoder_fence_codec_cycles": 1558259,
+            "elapsed_codec_cycles": 5101670
+          },
+          "descriptor_to_fence_ms": 40.813359999999996,
+          "reference_wait_codec_cycles": 1206475,
+          "ddr_fetch_emit_overlap_memory_cycles": null,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 2,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3543428,
+            "encoder_fence_codec_cycles": 1558261,
+            "elapsed_codec_cycles": 5101689
+          },
+          "descriptor_to_fence_ms": 40.813511999999996,
+          "reference_wait_codec_cycles": 1206474,
+          "ddr_fetch_emit_overlap_memory_cycles": null,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 3,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3301871,
+            "encoder_fence_codec_cycles": 1558254,
+            "elapsed_codec_cycles": 4860125
+          },
+          "descriptor_to_fence_ms": 38.881,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": null,
+          "native_read_beats": 878985,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 4,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3543421,
+            "encoder_fence_codec_cycles": 1558260,
+            "elapsed_codec_cycles": 5101681
+          },
+          "descriptor_to_fence_ms": 40.813448,
+          "reference_wait_codec_cycles": 1206452,
+          "ddr_fetch_emit_overlap_memory_cycles": null,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 5,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3543427,
+            "encoder_fence_codec_cycles": 1558258,
+            "elapsed_codec_cycles": 5101685
+          },
+          "descriptor_to_fence_ms": 40.81348,
+          "reference_wait_codec_cycles": 1206472,
+          "ddr_fetch_emit_overlap_memory_cycles": null,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        }
+      ]
+    },
+    "prefetch-avc": {
+      "result_sha256": "6f98af47a1db876cb604675c97edb61d912c656a91572c272a9b6a8af076f94d",
+      "build_input_receipt_sha256": "e1797d72550bce52d9a727803303953d84d7a86ce445c7ecc71c835cf7291192",
+      "output_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+      "reconstruction_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "fault_log_sha256": "7d39bff53e7d0514ee481e8764abcc08a751b48156ddb161f08716fb6a3c78d9",
+      "worst_phases_ms": {
+        "decode_scale_codec_cycles": 28.3474,
+        "encoder_fence_codec_cycles": 8.675016,
+        "elapsed_codec_cycles": 37.022416
+      },
+      "frame_count_over_31_25_ms": 6,
+      "max_reference_wait_codec_cycles": 1206474,
+      "frames": [
+        {
+          "access_unit": 0,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3294642,
+            "encoder_fence_codec_cycles": 1084378,
+            "elapsed_codec_cycles": 4379020
+          },
+          "descriptor_to_fence_ms": 35.03216,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674973,
+          "native_read_beats": 878973,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 1,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3543416,
+            "encoder_fence_codec_cycles": 1084377,
+            "elapsed_codec_cycles": 4627793
+          },
+          "descriptor_to_fence_ms": 37.022344,
+          "reference_wait_codec_cycles": 1206474,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674893,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 2,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3543425,
+            "encoder_fence_codec_cycles": 1084377,
+            "elapsed_codec_cycles": 4627802
+          },
+          "descriptor_to_fence_ms": 37.022416,
+          "reference_wait_codec_cycles": 1206472,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674893,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 3,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3301876,
+            "encoder_fence_codec_cycles": 1084377,
+            "elapsed_codec_cycles": 4386253
+          },
+          "descriptor_to_fence_ms": 35.090024,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": 1675017,
+          "native_read_beats": 878985,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 4,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3543420,
+            "encoder_fence_codec_cycles": 1084373,
+            "elapsed_codec_cycles": 4627793
+          },
+          "descriptor_to_fence_ms": 37.022344,
+          "reference_wait_codec_cycles": 1206473,
+          "ddr_fetch_emit_overlap_memory_cycles": 1675003,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 5,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3543429,
+            "encoder_fence_codec_cycles": 1084373,
+            "elapsed_codec_cycles": 4627802
+          },
+          "descriptor_to_fence_ms": 37.022416,
+          "reference_wait_codec_cycles": 1206473,
+          "ddr_fetch_emit_overlap_memory_cycles": 1675003,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        }
+      ]
+    },
+    "wider-and-prefetch-avc": {
+      "result_sha256": "ec3e370b29bc9f15e3c905aa953facc29a69d63fd2b97d0a0e2fb8a0bc8a13ae",
+      "build_input_receipt_sha256": "3d9ccec91b1f89a4f5f7ac36b7e32d48879e8d272816eb68c0923f886256ef72",
+      "output_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+      "reconstruction_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "fault_log_sha256": "2425d72cc96c7ec89828aff62b30a98b5d72a91aef687537fe9dd5d2f3264738",
+      "worst_phases_ms": {
+        "decode_scale_codec_cycles": 25.937528,
+        "encoder_fence_codec_cycles": 8.674999999999999,
+        "elapsed_codec_cycles": 34.612528
+      },
+      "frame_count_over_31_25_ms": 4,
+      "max_reference_wait_codec_cycles": 1518415,
+      "frames": [
+        {
+          "access_unit": 0,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2603606,
+            "encoder_fence_codec_cycles": 1084372,
+            "elapsed_codec_cycles": 3687978
+          },
+          "descriptor_to_fence_ms": 29.503823999999998,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": 1675003,
+          "native_read_beats": 878973,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 1,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3242186,
+            "encoder_fence_codec_cycles": 1084372,
+            "elapsed_codec_cycles": 4326558
+          },
+          "descriptor_to_fence_ms": 34.612463999999996,
+          "reference_wait_codec_cycles": 1518390,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674956,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 2,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3242191,
+            "encoder_fence_codec_cycles": 1084375,
+            "elapsed_codec_cycles": 4326566
+          },
+          "descriptor_to_fence_ms": 34.612528,
+          "reference_wait_codec_cycles": 1518415,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674906,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 3,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2610838,
+            "encoder_fence_codec_cycles": 1084370,
+            "elapsed_codec_cycles": 3695208
+          },
+          "descriptor_to_fence_ms": 29.561664,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674945,
+          "native_read_beats": 878985,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 4,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3242185,
+            "encoder_fence_codec_cycles": 1084376,
+            "elapsed_codec_cycles": 4326561
+          },
+          "descriptor_to_fence_ms": 34.612488,
+          "reference_wait_codec_cycles": 1518389,
+          "ddr_fetch_emit_overlap_memory_cycles": 1675003,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 5,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 3242197,
+            "encoder_fence_codec_cycles": 1084369,
+            "elapsed_codec_cycles": 4326566
+          },
+          "descriptor_to_fence_ms": 34.612528,
+          "reference_wait_codec_cycles": 1518389,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674883,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        }
+      ]
+    },
+    "wider-and-prefetch-ref16-avc": {
+      "result_sha256": "b83d640bdbae49a6ffe3da448bff0446de9c1e0049fe5018fc48478ff483d85e",
+      "build_input_receipt_sha256": "78f32516c07fe202277c4d30f1553cb02f1e3efc5919f9e44e94fbe72f497360",
+      "output_sha256": "e8fdfea7297b71fe29b565de73c174d12091858a4d76c87557c6a7f1c2670be8",
+      "reconstruction_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "fault_log_sha256": "2425d72cc96c7ec89828aff62b30a98b5d72a91aef687537fe9dd5d2f3264738",
+      "worst_phases_ms": {
+        "decode_scale_codec_cycles": 20.886688,
+        "encoder_fence_codec_cycles": 8.674984,
+        "elapsed_codec_cycles": 29.561671999999998
+      },
+      "frame_count_over_31_25_ms": 0,
+      "max_reference_wait_codec_cycles": 538099,
+      "frames": [
+        {
+          "access_unit": 0,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2603606,
+            "encoder_fence_codec_cycles": 1084372,
+            "elapsed_codec_cycles": 3687978
+          },
+          "descriptor_to_fence_ms": 29.503823999999998,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": 1675003,
+          "native_read_beats": 878973,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 1,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2531969,
+            "encoder_fence_codec_cycles": 1084377,
+            "elapsed_codec_cycles": 3616346
+          },
+          "descriptor_to_fence_ms": 28.930767999999997,
+          "reference_wait_codec_cycles": 534628,
+          "ddr_fetch_emit_overlap_memory_cycles": 1675017,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 2,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2531976,
+            "encoder_fence_codec_cycles": 1084375,
+            "elapsed_codec_cycles": 3616351
+          },
+          "descriptor_to_fence_ms": 28.930808,
+          "reference_wait_codec_cycles": 534628,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674998,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 3,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2610836,
+            "encoder_fence_codec_cycles": 1084373,
+            "elapsed_codec_cycles": 3695209
+          },
+          "descriptor_to_fence_ms": 29.561671999999998,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674977,
+          "native_read_beats": 878985,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 4,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2531968,
+            "encoder_fence_codec_cycles": 1084380,
+            "elapsed_codec_cycles": 3616348
+          },
+          "descriptor_to_fence_ms": 28.930784,
+          "reference_wait_codec_cycles": 538099,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674971,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        },
+        {
+          "access_unit": 5,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2531976,
+            "encoder_fence_codec_cycles": 1084374,
+            "elapsed_codec_cycles": 3616350
+          },
+          "descriptor_to_fence_ms": 28.930799999999998,
+          "reference_wait_codec_cycles": 538098,
+          "ddr_fetch_emit_overlap_memory_cycles": 1675017,
+          "native_read_beats": 1267716,
+          "native_write_beats": 487232,
+          "output_access_unit_bytes": 3149811
+        }
+      ]
+    },
+    "wider-and-prefetch-ref16-hevc": {
+      "result_sha256": "99b458ef9647accf25d1a66d2daf289b9d1665854ea41c6b533f1371b64b6d26",
+      "build_input_receipt_sha256": "33c0c0df59c7ae5f90f56f753c9c320060cf6162b9741f5d2b06e147b60343f0",
+      "output_sha256": "6ff9c5f6fe12d542894e4d81f7c889a01988b7acaf5e845208ea2aa40e17e402",
+      "reconstruction_sha256": {
+        "ffmpeg": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04",
+        "libde265": "c5b2be61872cb679027ff4a042136b88f84ce041baaeabc43439f9b937804b04"
+      },
+      "fault_log_sha256": "f32826b88a02b7d607dba05eb9a1a132ae54525dd2d046149afb9f6fba02e7b3",
+      "worst_phases_ms": {
+        "decode_scale_codec_cycles": 20.886688,
+        "encoder_fence_codec_cycles": 8.674736,
+        "elapsed_codec_cycles": 29.561424
+      },
+      "frame_count_over_31_25_ms": 0,
+      "max_reference_wait_codec_cycles": 538100,
+      "frames": [
+        {
+          "access_unit": 0,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2603606,
+            "encoder_fence_codec_cycles": 1084341,
+            "elapsed_codec_cycles": 3687947
+          },
+          "descriptor_to_fence_ms": 29.503576,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674057,
+          "native_read_beats": 878975,
+          "native_write_beats": 487234,
+          "output_access_unit_bytes": 3149860
+        },
+        {
+          "access_unit": 1,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2531969,
+            "encoder_fence_codec_cycles": 1084333,
+            "elapsed_codec_cycles": 3616302
+          },
+          "descriptor_to_fence_ms": 28.930415999999997,
+          "reference_wait_codec_cycles": 534628,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674054,
+          "native_read_beats": 1267718,
+          "native_write_beats": 487234,
+          "output_access_unit_bytes": 3149860
+        },
+        {
+          "access_unit": 2,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2531977,
+            "encoder_fence_codec_cycles": 1084339,
+            "elapsed_codec_cycles": 3616316
+          },
+          "descriptor_to_fence_ms": 28.930528,
+          "reference_wait_codec_cycles": 534628,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674041,
+          "native_read_beats": 1267718,
+          "native_write_beats": 487234,
+          "output_access_unit_bytes": 3149860
+        },
+        {
+          "access_unit": 3,
+          "input_type": "IDR",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2610836,
+            "encoder_fence_codec_cycles": 1084342,
+            "elapsed_codec_cycles": 3695178
+          },
+          "descriptor_to_fence_ms": 29.561424,
+          "reference_wait_codec_cycles": 0,
+          "ddr_fetch_emit_overlap_memory_cycles": 1673998,
+          "native_read_beats": 878987,
+          "native_write_beats": 487234,
+          "output_access_unit_bytes": 3149860
+        },
+        {
+          "access_unit": 4,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2531970,
+            "encoder_fence_codec_cycles": 1084338,
+            "elapsed_codec_cycles": 3616308
+          },
+          "descriptor_to_fence_ms": 28.930463999999997,
+          "reference_wait_codec_cycles": 538100,
+          "ddr_fetch_emit_overlap_memory_cycles": 1673987,
+          "native_read_beats": 1267718,
+          "native_write_beats": 487234,
+          "output_access_unit_bytes": 3149860
+        },
+        {
+          "access_unit": 5,
+          "input_type": "P",
+          "phase_cycles": {
+            "decode_scale_codec_cycles": 2531979,
+            "encoder_fence_codec_cycles": 1084339,
+            "elapsed_codec_cycles": 3616318
+          },
+          "descriptor_to_fence_ms": 28.930543999999998,
+          "reference_wait_codec_cycles": 534629,
+          "ddr_fetch_emit_overlap_memory_cycles": 1674028,
+          "native_read_beats": 1267718,
+          "native_write_beats": 487234,
+          "output_access_unit_bytes": 3149860
+        }
+      ]
+    }
+  },
+  "candidate_synthesizable_common_replacements": {
+    "uhd_ddr_transcode.sv": {
+      "baseline_sha256": "5da96ce190aa10af28482d40ea80d4384776351180f43092c8dedb515928b1d7",
+      "candidate_sha256": "37962ef2eb29f58b596a7830349f8aaac81d900ee0c004dec762b77e3bdcfeeb"
+    },
+    "uhd_surface_axi.sv": {
+      "baseline_sha256": "dc7004a6cf9ea7bfb79a94d584b1697fb545610833506a88ff913fbce8f559b9",
+      "candidate_sha256": "7d01d129dc3ababf0d35fb78ea3a49b8c90a4d43df09d90ba7d9c0b6f4f03619"
+    },
+    "hevc_cabac_ctu_stream.sv": {
+      "baseline_sha256": "997755837573f81fec2ca0c9a153535d4108e353eb0e78b5a58b1e47a1a1549c",
+      "candidate_sha256": "23a50ebb9d4c3e68d23c4e6c27521caa4634b8fe1d7c874c6ff82e844d1166db"
+    },
+    "hevc_uhd_cu_reader_pack4.sv": {
+      "baseline_sha256": "b8ceef8463e615b86ee234abdf957fe11eb281789d8c0068af7891b62af777fe",
+      "candidate_sha256": "79f689343588e8cd326ef6aa8ea52e1dc789e6b86b39ab961b5e744aaeaf61a9"
+    }
+  },
+  "prefetch_fault_log_sha256": "a18bd0a727b669e931650706bdb46723dac0825e7734b678f58c32305a1838e6",
+  "reference_fault_result_sha256": "42f8e7c98d32eb80acc7f61179c21184ca3344bb06887094febbdcd45dd4fbfd",
+  "reference_fault_log_sha256": "080e5376e8a1a9e8ddaca23ec5d8f105bc66518f0c9ef79c5931aa0e1c00f8bb",
+  "tools_sha256": {
+    "replay.py": "626743c77a638a5d55d31453f419af467b71849eb35715c7f288f0e88a0428c1",
+    "reference_fault.py": "cd4153543e6d7833ac08b7f73c7f0e98e5cf0e2ac8330680fbcb5ed8dfc12721",
+    "summarize.py": "61abfa64264b6c4b4e55bb336a6af2cbad6378c1803557a901612fe207910174",
+    "hevc_uhd_cu_reader_pack4.sv": "79f689343588e8cd326ef6aa8ea52e1dc789e6b86b39ab961b5e744aaeaf61a9",
+    "prefetch_fault_tb.sv": "80cf02bc668369453fa215f3f553180488c7bd695ee79dd70ae19baf76bd2b74"
+  },
+  "comparison_artifact_sha256": "af0bb2e11f4e9e73ee04df0f4f5f3e9e93cc9dd1f0304e02cd0236a475d86a20"
+}

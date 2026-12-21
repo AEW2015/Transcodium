@@ -1,0 +1,41 @@
+{
+  "schema": "hawkeye-cabac-bypass-candidate-standalone-v1",
+  "result": "PASS",
+  "arithmetic_commands_per_schedule": 40198,
+  "initializations_per_schedule": 1176,
+  "input_vector_sha256": "73a0575499227de2d2a1784a622f62188aaf47d9bcff3a80902baecde1975692",
+  "original_cabac_sha256": "eccf626ff5ff5c51231c569d2c26f01064b3cbda471ff440a49544f1200d1341",
+  "candidate_cabac_sha256": "b5e8120677a394462ae5699aa77952829b23d815dee81ee63ddd0ace46e8b566",
+  "observations": [
+    {
+      "seed": 0,
+      "cycles": 70088,
+      "input_bits": 34754,
+      "input_stalls": 0,
+      "response_stalls": 0,
+      "simultaneous": 39043
+    },
+    {
+      "seed": 11965,
+      "cycles": 99579,
+      "input_bits": 34754,
+      "input_stalls": 10156,
+      "response_stalls": 13251,
+      "simultaneous": 34387
+    },
+    {
+      "seed": 49257,
+      "cycles": 99691,
+      "input_bits": 34754,
+      "input_stalls": 10097,
+      "response_stalls": 13366,
+      "simultaneous": 34366
+    }
+  ],
+  "sources_sha256": {
+    "avc_cabac_bin_decoder_tb.cpp": "d035736c79b86b3c70d984a63795bd8b97bbc132ebeea910925f67eb815e06ae",
+    "test_cabac.py": "7e415f74a203061aa97a69de1c691c3b99173ceda09e11e34b61c02a718c0941",
+    "test_fast_bypass.py": "b5d3d28f66f0add9f10c4ef1d4a621b8df0dde21fc413d2f4d046d32c00c702c",
+    "stage_fast_bypass.py": "1af6374349a609ba8a1747bd8503e0c34dd361d0f62153b92110d5141b4e0f28"
+  }
+}

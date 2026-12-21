@@ -1,0 +1,87 @@
+{
+  "scope": "Standalone AV1 coefficient and DC predictor RTL analysis and elaboration",
+  "quartus_version": "26.3.0 Build 114 10/14/2026 SC Pro Edition",
+  "device": "10AX048E4F29E3SG",
+  "physical_hardware": false,
+  "routed_timing_measured": false,
+  "source_sha256": {
+    "scan/av1_coeff_scan.sv": "59073680f0c116e5d6d85ace5e87053c5b5e20d33efe6067ac29896ac4a37fbd",
+    "scan/av1_eob_symbols.sv": "874f5f7aee9ad047a5bf60b2491631a6d9550dad9830ebc65d109f552de38acb",
+    "scan/av1_coeff_context.sv": "635f96a2a3d9405ddab197a17ae9bc3e0385773c938e4deba33d4a767f6893a5",
+    "intra/av1_dc_predict_square.sv": "148fa9c27a5be7600ad7dc6bd9450d81f452498d1618155800a61eb029ba8473"
+  },
+  "projects": {
+    "av1_coeff_scan_16": {
+      "top": "av1_coeff_scan",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "e116a6fc2e3a17620fa20900f8699e0408a16e5cead495cfa29aece5757fc9d5",
+      "parameters": {
+        "SIZE": 16
+      }
+    },
+    "av1_coeff_scan_32": {
+      "top": "av1_coeff_scan",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "0a2f28bcde9a06332483b910e6af6f9915bfc6725f389223c6d6314838389dd5",
+      "parameters": {
+        "SIZE": 32
+      }
+    },
+    "av1_eob_symbols_16": {
+      "top": "av1_eob_symbols",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "55ecd77740ce0fcf49f522ff93cb0c270152a5510e7a0e51a4fffeb5375201ed",
+      "parameters": {
+        "SIZE": 16
+      }
+    },
+    "av1_eob_symbols_32": {
+      "top": "av1_eob_symbols",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "d18e1f6c1b4ab71245ac4161c5cac74b321dc03e5fe5124b3b337caa60ee062f",
+      "parameters": {
+        "SIZE": 32
+      }
+    },
+    "av1_coeff_context_16": {
+      "top": "av1_coeff_context",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "5860d840042aca20e9a635062a2cdc40e49d1c3bdf2274e72c2fd89c16d846e9",
+      "parameters": {
+        "SIZE": 16
+      }
+    },
+    "av1_coeff_context_32": {
+      "top": "av1_coeff_context",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "0818f8cf0d84af7e53c241f078384464e315959b71ff9ce6ee9eb8076d3fe6bd",
+      "parameters": {
+        "SIZE": 32
+      }
+    },
+    "av1_dc_predict_square_16": {
+      "top": "av1_dc_predict_square",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "dfb1248e286fc2e73b5b762c00bee800f6d0a5c9f6f161711efd2c065aced1f6",
+      "parameters": {
+        "SIZE": 16
+      }
+    },
+    "av1_dc_predict_square_32": {
+      "top": "av1_dc_predict_square",
+      "analysis_and_elaboration": true,
+      "warnings": 0,
+      "report_sha256": "873332a3ff907c4aaf6ef8b9615b69a5c4b1f3a0751529c46d4f7df3db9db5cc",
+      "parameters": {
+        "SIZE": 32
+      }
+    }
+  }
+}
