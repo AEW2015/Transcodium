@@ -6,6 +6,8 @@ Use the Linux computer with the HawkEye card. The supplied notebook runs there e
 
 **A prepared host is required.** The operator supplies the matching driver, SRAM image, approved clips, reference files, tools and a current test window. This branch contains the paired 0.1.0b2 source. For the quickest start, download and extract `HawkEye-V11d.zip` on that host. The examples below use the extracted folder.
 
+Operators preparing a cold board can choose [Quartus, openFPGALoader or SVF](PROGRAMMING.md). Skip programming when the correct image is already resident.
+
 ## First clip
 
 1. Open **HawkEye.ipynb** in the extracted folder. Run the first two code cells to see status and check a clip. Start with `camera`.

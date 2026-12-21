@@ -4,6 +4,8 @@ The historical Quartus project name is `hawkeye_prores_av1_fit`. The V11d config
 
 The source snapshot contains the synthesis files, includes, initialization data, pin locations, placement assignments and constraints used for seed 7. Only the nine absolute external file paths in the QSF were changed to relative paths. The seven IP parameter files are included. Generated Quartus databases, vendor HDL and IP output are excluded. Vendor notices and license terms apply.
 
+For the published bitstream, see [SRAM programming options](../PROGRAMMING.md). The release converter in [v11d_svf.py](../tools/v11d_svf.py) accepts only the matched V11d SOF.
+
 ## Verify or stage
 
 Run from this directory. Python 3.9 or later can check the snapshot without Quartus.

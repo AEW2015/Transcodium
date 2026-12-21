@@ -4,12 +4,14 @@ This supervised beta runs on one prepared x86-64 Linux host. It includes no flas
 
 ## Check the downloads
 
+Choose one [SRAM programming method](PROGRAMMING.md). The openFPGALoader kit and standalone SVF have a separate `HawkEye-V11d-SVF.sha256` manifest. They use the same V11d configuration as the original SOF. Physical validation covered the SOF path.
+
 Get the [release assets](https://github.com/AEW2015/Transcodium/releases/tag/v0.1.0-beta.2) in a new directory. For a complete download run `sha256sum -c SHA256SUMS`. For the tester ZIP alone, compare its digest with the release manifest. After extraction run `sha256sum -c SHA256SUMS` inside the extracted directory. The ZIP contains the notebook, CLI, wheel and tester instructions. The standalone notebook and wheel are identical copies.
 
 | Component | Required value |
 | --- | --- |
 | Board | HawkEye Arria 10, 10AX048E4F29E3SG |
-| FPGA | `HawkEye-V11d.sof`, seed 7, SRAM only |
+| FPGA | V11d seed 7, SRAM only, via `HawkEye-V11d.sof` or the corresponding `HawkEye-V11d.svf` |
 | Root port | `0000:00:01.1` with ID `8086:1905` |
 | Endpoint | `0000:02:00.0` with ID `1172:a149`, native and negotiated Gen3 ×1, BAR0 4 KiB |
 | Kernel | `5.14.0-687.65.1.el9_8.x86_64` |

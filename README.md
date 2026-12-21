@@ -6,6 +6,8 @@ This branch contains **Trial 111 V11d** for the HawkEye Arria 10 card. The FPGA 
 
 [Download the beta](https://github.com/AEW2015/Transcodium/releases/tag/v0.1.0-beta.2) · [Run the notebook or Python API](loadouts/hawkeye/beta/README.md) · [Host requirements](loadouts/hawkeye/beta/OPERATOR.md) · [FPGA project](loadouts/hawkeye/beta/fpga) · [Test results](loadouts/hawkeye/beta/RESULTS.md)
 
+For a one-time SRAM load, use [Quartus Programmer, openFPGALoader or a compatible SVF player](loadouts/hawkeye/beta/PROGRAMMING.md). The Python API uses the resident image across jobs.
+
 ## Project overview
 
 | Tc |
