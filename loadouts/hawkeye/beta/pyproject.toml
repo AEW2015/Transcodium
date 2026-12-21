@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hawkeye-video"
+version = "0.1.0b2"
+description = "HawkEye local PCIe video encoder beta"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+hawkeye = "hawkeye.cli:main"
+
+[tool.setuptools]
+packages = ["hawkeye"]

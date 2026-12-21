@@ -1,5 +1,7 @@
 # HawkEye host replay
 
+For the **V11d H.265 beta**, start with the [Python and notebook guide](beta/README.md) and [operator requirements](beta/OPERATOR.md). The older BAR replay tools below use other images.
+
 [Source inventory](transcoder/README.md) · [Build and test entry points](tests/README.md) · [FPGA utilization](../../benchmarks/hawkeye/utilization.md)
 
 The BAR0 utility runs on a little-endian Linux host with the matching HawkEye codec image and an assigned PCI memory BAR. It uploads one compressed picture, submits its descriptor, checks the fenced completion, saves the encoded picture, and releases the output slot. It prints elapsed times for upload and staging, codec service, and fetch and release. [Hardware evidence](../../benchmarks/hawkeye/README.md)

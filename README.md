@@ -1,5 +1,13 @@
 # Transcodium
 
+## HawkEye H.265 hardware beta
+
+This branch contains **Trial 111 V11d** for the HawkEye Arria 10 card. The FPGA encodes the approved ProRes samples as 1080p HEVC over PCIe Gen3 ×1. A prepared Linux host handles file checks, AAC audio and MP4 packaging.
+
+[Download the beta](https://github.com/AEW2015/Transcodium/releases/tag/v0.1.0-beta.2) · [Run the notebook or Python API](loadouts/hawkeye/beta/README.md) · [Host requirements](loadouts/hawkeye/beta/OPERATOR.md) · [FPGA project](loadouts/hawkeye/beta/fpga) · [Test results](loadouts/hawkeye/beta/RESULTS.md)
+
+## Project overview
+
 | Tc |
 | :---: |
 | **Transcodium** |

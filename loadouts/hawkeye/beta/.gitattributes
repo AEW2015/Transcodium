@@ -1,0 +1,6 @@
+# Preserve the byte identities of the routed inputs and the paired driver.
+fpga/** -text
+driver/** -text
+examples/*.ipynb -text
+# Quartus IP XML includes significant trailing spaces in parameter values.
+fpga/ip/*.ip whitespace=-blank-at-eol
