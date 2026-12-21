@@ -1,0 +1,218 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,amsmath,booktabs,url,cite}
+\usepackage[hidelinks,pdfauthor={Transcodium},pdftitle={Four AV1 Outputs on One CertusPro-NX FPGA}]{hyperref}
+\interdisplaylinepenalty=2500
+\newcommand{\Mbps}{\,Mb/s}
+\newcommand{\ms}{\,ms}
+\begin{document}
+\title{Four AV1 Outputs on One CertusPro-NX FPGA\\
+with Independent Delivery of a Low-Rate Pilot}
+\author{\IEEEauthorblockN{Transcodium}\IEEEauthorblockA{Research prototype \enspace$\cdot$\enspace Technical report}}
+\maketitle
+\begin{abstract}
+Can one FPGA encode four versions of a live video stream without external FPGA encoder memory and deliver the smallest one first? We implemented an all-intra AV1 prototype on a Lattice CertusPro-NX LFCPNX-100. One 1080p input feeds four concurrent outputs capped at 8, 6, 4 and 2\Mbps. Across 16 clips, all 59,400 pictures decoded and every tested rolling 30-picture window met its rate cap. The 540p pilot averaged 20.43 VMAF and 0.8272 SSIM on the 1080p reference timeline. Progressive forwarding reduced live 95th-percentile delay from host dequeue to local decode from 50.52 to 37.90\ms. From an earlier camera driver timestamp the result was 68.71\ms, above the 67\ms{} objective. The image uses all 208 embedded RAM blocks. Four upper-stream packets changed in repeat testing, motivating a revised rate controller evaluated separately in simulation.
+\end{abstract}
+\begin{IEEEkeywords}
+AV1, field-programmable gate arrays, video coding, rate control, low latency, quality assessment
+\end{IEEEkeywords}
+
+\section{Design Question}
+A pilot operator benefits from a recent view of the scene even while a higher-resolution recording is still in flight. A design that produces several encodings can still delay this view if the host must wait for all outputs to finish. We examine whether sharing arithmetic and input storage is compatible with independent completion of the lowest-rate stream.
+
+The primary experimental image, Z-S5, uses one FPGA and one PCI Express (PCIe) endpoint. Four logical encoders consume the same sequence of input pictures. The host supplies pixels, assembles AV1 headers, manages transfers and paces a local pilot receiver. The FPGA performs scaling, block processing, quantization and entropy coding. Its encoder working data remain in on-chip memory throughout. No LPDDR or other external encoder memory is used.
+
+We ask three questions. How much physical capacity does the shared design consume? Can a host retrieve a low-rate picture while it deliberately delays the other outputs? How do measured delivery times affect the quality of the picture available at a fixed deadline? The accompanying measurement tables tie the primary figures to the same routed image and source revision.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{architecture.pdf}
+\caption{Z-S5 in split mode. Both host columns refer to the same Linux system. Dashed paths carry requests and tagged results for shared arithmetic. The upper multiplexer returns three streams through one transfer. The separate pilot completion permits an earlier read on the same physical link.}
+\label{fig:system}
+\end{figure*}
+
+\section{Architecture}
+\subsection{One Input, Four Coding Paths}
+Fig.~\ref{fig:system} follows one 8-bit planar 4:2:0 (I420) picture. The host arranges it in $64\times64$ superblock order. Pixel and descriptor FIFOs cross from the 250\,MHz direct memory access (DMA) clock into the $83\tfrac{1}{3}$\,MHz codec domain. The input advances when the shared pixel path and both scalers can accept data.
+
+Two lanes consume the original luma geometry. A dedicated two-thirds scaler feeds the 720p lane and a half-scale path feeds the 540p pilot. The visible raster heights are 1080, 1080, 720 and 540 lines. The corresponding padded heights are 1088, 1088, 768 and 576. We crop padding before analysis. Keeping every source position in the pilot preserves the nominal 30\,Hz update cadence at the cost of fewer coded pixels per picture.
+
+Each lane owns its coding state, prediction decisions, rate controller, coefficient queue and entropy stream. Separate round-robin arbiters grant access to shared forward and inverse transforms. The arithmetic returns a lane tag with each result. This arrangement avoids four complete arithmetic pipelines. It also couples dispatch timing to the availability of other lanes. Z-S5 codes each picture independently. The temporal prediction experiments described later use different register-transfer level (RTL) designs.
+
+\subsection{Two Time Scales of Rate Control}
+At a picture boundary, the prior tile length selects a base or coarse quantizer index for the next picture. A high threshold enters the coarse mode, a lower threshold restores the base setting, and lengths between them leave the choice unchanged. Table~\ref{tab:control} lists the constants. These are entropy tile byte counts. Native AV1 packets also contain headers.
+
+\begin{table}[t]
+\caption{Per-lane controller constants in Z-S5. Q denotes the AV1 quantizer index. Length thresholds are bytes.}
+\label{tab:control}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrr}\toprule
+Cap (Mb/s) & Base Q & Budget & Enter 160 at & Restore below\\\midrule
+8 & 96 & 33,192 & 32,850 & 24,000\\
+6 & 120 & 24,864 & 24,500 & 17,800\\
+4 & 112 & 16,560 & 16,300 & 11,800\\
+2 & 120 & 8,100 & 8,080 & 5,900\\\bottomrule
+\end{tabular}
+\end{table}
+
+Within a picture the controller compares accepted tile bytes with a running target. For padded dimensions $W,H$ and tile budget $B$, the configured target increment per dispatched block in units of $1/32$ byte is
+\begin{equation}
+  s=\left\lfloor\frac{32B}{WH/256}\right\rfloor .
+\end{equation}
+For $k$ dispatched blocks and $A$ accepted bytes, the registered error derives from $32A-ks$. A positive excess increases coefficient suppression. One strength step spans 64 excess bytes on the upper lanes and 128 on the pilot. An independent limit forces the most restrictive setting at budget exhaustion. Two schedules can reach the same block with different observed values of $A$, even for identical pixels.
+
+\subsection{Independent Pilot Completion}
+The upper path multiplexes records from the 8, 6 and 4\Mbps{} lanes into a shared return queue. In split mode the multiplexer omits pilot bytes. A separate pilot store, clock crossing and completion record allow the host to consume the pilot independently. Both paths still contend for physical resources and require finite buffering.
+
+Each nonterminal 512-byte pilot prefix produces a 128-byte progress record on the DMA path. The sender can begin forwarding provisional data while the FPGA is still encoding. Before decode the receiver verifies generation, order, lengths, padding and the final committed tile, including agreement with the provisional prefix. DMA progress records are local bookkeeping. They are distinct from the compact framing charged against the paced link.
+
+\section{Experimental Method}
+\subsection{Hardware and Sources}
+We tested the Z revision placed with seed 5 on a CertusPro-NX LFCPNX-100. Its bitstream digest begins \texttt{c9ef58fe6acf}. The accompanying measurement record, \texttt{r16z-s5-combined-b01}, identifies the tested image and each raw source and output stream by full SHA-256 digest. The host used PCIe Gen3 $\times4$. The benchmark comprises four groups of four clips covering first-person motion, aerial detail, complex motion and screen content. Bando is a 45\,s composite of three passages and the other clips are 30\,s each. No clip loops. The source timelines include 637 adjacent repeated positions across five clips after normalization to 30\,Hz. We count those positions because they still consume presentation time.
+
+We verified the visible I420 files against a source manifest. Separate live trials used a camera. We loaded the FPGA into volatile configuration memory and restored the original image and driver after testing. The accompanying clip montage uses selected excerpts. The scores use the complete recordings.
+
+\subsection{Packet, Rate and Quality Checks}
+We matched frame identifiers and hashed the native bytes of every packet. Two AV1 decoders, libaom and dav1d, produced identical visible pictures for the recorded streams. Decoder agreement is an interoperability check on the observed sequences. The AV1 bitstream specification defines the syntax and decoding process~\cite{av1}.
+
+Let $b_{i,k}$ be the native packet length in bytes at picture $i$ in lane $k$. For $N$ pictures at $f=30$\,Hz, the mean and peak rates are
+\begin{align}
+ \bar R_k &= \frac{8f}{N}\sum_{i=0}^{N-1} b_{i,k},\\
+ R_k^{\max} &= 8\max_{0\leq j\leq N-30}\sum_{i=j}^{j+29}b_{i,k}.
+\end{align}
+The rates are in bits per second. Windows stop at clip boundaries. Transport padding and DMA metadata are excluded. A separate rolling wall-clock limit of 250,000 bytes per second applies to the framed pilot link.
+
+For each output we cropped to the visible raster, scaled to $1920\times1080$ using bicubic interpolation and compared against the corresponding raw source frame. We used the default VMAF v0.6.1 model~\cite{vmaf} and libvmaf's floating-point implementation of structural similarity (SSIM)~\cite{ssim}. We repeated the full analysis with dav1d in place of libaom. Both metrics matched at every position to the recorded six decimal places. Every presentation position has equal weight. The 45\,s composite therefore contributes 1.5 times the weight of a 30\,s clip. The metrics describe a common 1080p viewing raster. They cannot determine whether a pilot can identify an obstacle.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{radars.pdf}
+\caption{Full-clip mean VMAF and float SSIM for the same hardware capture. The common spokes follow the 16-clip suite clockwise. Each concentric step represents 25 VMAF points or 0.25 SSIM. Compare radial values on a spoke, since polygon area depends on ordering.}
+\label{fig:quality}
+\end{figure*}
+
+\subsection{Time Origins and Late Pictures}
+We alternated live modes in wait, progressive, progressive, wait order. Wait begins transmission after pilot completion. Progressive can send prefixes early. Latency ends at a locally decoded picture. We record both the camera driver timestamp and host dequeue as origins. Neither measures exposure time. The test excludes radio propagation and display scan-out. Missing IDs are counted between the first and last observed encoded IDs in each trial. Losses outside that interval are unknown.
+
+For prerecorded inputs, time starts at the scheduled input position, before host preparation. Let $t_j$ be the scheduled time of source position $j$, $d_i$ the measured decode completion time, and $D$ the allowed delay. Our simulated 30\,Hz display selects
+\begin{equation}
+ i^*(j,D)=\max\{i\leq j\mid d_i\leq t_j+D\}.
+\end{equation}
+If the current picture misses its deadline, the prior available picture remains visible. We compare that picture with reference $j$. If no picture has arrived, we count a missed deadline and record a blank separately. Table~\ref{tab:held} reports both denominators. This playback model uses measured times. The experiment did not instrument a physical display.
+
+\section{Hardware Results}
+\subsection{Throughput and Image Quality}
+The full replay produced 14,850 pictures per output. All 57,544 overlapping windows met their native rate caps. The framed replay pilot peaked at 249,999 bytes in a rolling second. The slowest scene averaged 30.001 completions per second between the first and last completion of that scene. That average does not characterize individual deadlines.
+
+\begin{table}[t]
+\caption{Z-S5 full replay. Cap, mean and peak are native Mb/s.}
+\label{tab:quality}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}\toprule
+Cap & Size & Mean & Peak & VMAF & SSIM\\\midrule
+8 & 1080p & 7.519 & 7.979 & 60.329 & 0.947718\\
+6 & 1080p & 5.754 & 5.981 & 52.225 & 0.927542\\
+4 & 720p & 3.731 & 3.989 & 36.159 & 0.894321\\
+2 & 540p & 1.892 & 1.959 & 20.430 & 0.827239\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:quality} and Fig.~\ref{fig:quality} show the spread across clips. The pilot averaged 38.50 VMAF on Bando and 4.30 on Calvillo Town. The scrolling article yielded 6.67 VMAF alongside 0.9193 SSIM. High structural similarity can coexist with poor reproduction of fine text. Evaluating readability requires a separate task test.
+
+\subsection{Pilot Availability and Timing}
+The combined session exercised 32 alternating split and legacy requests. We then delayed the upper consumer and checked 576 native packets over 144 inputs. Every complete pilot read preceded the corresponding upper return. The smallest lead was 1.634\ms. The test establishes independent completion for this bounded hold.
+
+\begin{table}[t]
+\caption{Live 2\Mbps{} pilot. P95 delay to local decode is in ms.}
+\label{tab:live}
+\centering\small
+\begin{tabular}{lrrrr}\toprule
+Mode & Decoded & By dequeue & Dequeue & Driver\\
+& & +50\ms{} & p95 & p95\\\midrule
+Wait & 1,917 & 852 & 50.517 & 81.337\\
+Progressive & 1,920 & 1,920 & 37.901 & 68.708\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{delay.pdf}
+\caption{Empirical cumulative distribution of live pilot delay. Color identifies forwarding mode. Solid curves begin at host dequeue and dashed curves at the earlier driver marker. Only decoded pictures contribute to these curves.}
+\label{fig:delay}
+\end{figure}
+
+The live trials in Table~\ref{tab:live} and Fig.~\ref{fig:delay} show a 12.62\ms{} reduction in dequeue-based p95 delay. The wait runs had five missing IDs within their observed spans. The progressive runs had none. All 1,920 progressive pictures were decoded within 50\ms{} of dequeue. Just 10 met the 67\ms{} deadline measured from the earlier driver marker. Reporting only the later origin would obscure this shortfall.
+
+\begin{table}[t]
+\caption{Scheduled pilot replay over 14,850 positions. Quality uses the latest decoded picture available by each deadline.}
+\label{tab:held}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrr}\toprule
+Delay (ms) & On time & Scored & VMAF & SSIM\\\midrule
+33.333 & 218 & 14,834 & 10.397 & 0.63576 \\
+50 & 13,969 & 14,850 & 19.836 & 0.81597 \\
+60 & 14,495 & 14,850 & 20.249 & 0.82293 \\
+67 & 14,692 & 14,850 & 20.366 & 0.82512 \\
+100 & 14,850 & 14,850 & 20.430 & 0.82724 \\
+\bottomrule\end{tabular}
+\end{table}
+
+Scheduled replay had a p95 delay of 51.67\ms. At 50\ms, 881 pictures were late. Holding the last picture reduced mean VMAF from 20.43 to 19.84. At one frame period, only 218 current pictures met their deadlines, and the first picture in each clip left a blank. The 14,834 nonblank positions averaged 10.40 VMAF. The decoded picture sequence alone would have hidden that loss.
+
+A separate replay trial stopped when a 112-record sender queue filled. A follow-up across four scenes allowed up to two seconds of backpressure in both modes. That wait was never invoked. Progressive forwarding improved the paired median by 14.92\ms, yet mean delay increased from 58.95 to 127.11\ms. One Minecraft sample took 5.345\,s, including 5.299\,s before submission. Receiver improvements cannot compensate for a long input backlog.
+
+\section{Implementation and Optimization}
+\subsection{Resource Limits and Timing}
+Table~\ref{tab:physical} reports whole-device use, including transport. Fig.~\ref{fig:sites} locates the four coding lanes by packed instance name. Shared arithmetic occupies 4,048 slices. Each lane accounts for about 7,000 more. The remaining logic includes the transport, scaling and buffering paths.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{placement.pdf}
+\caption{Z-S5 placement from the routed site database. Each mark represents one occupied slice. Sites A through D form a $2\times2$ group at their fabric row and column. Colors follow the packed hierarchy. Shared denotes transform and quantizer logic. Wires and hard blocks are omitted.}
+\label{fig:sites}
+\end{figure}
+
+The 720p scaler alone consumes 146 of 208 embedded RAM blocks (EBRs). The four lane cores consume 44 more. Ingress staging, pixel FIFO, shared strip store and output multiplexer use 4, 2, 4 and 8 respectively. Of seven large RAM blocks (LRAMs), four hold the pilot scaler and one each supports pilot and upper buffering. Two experimental mappings that needed 209 EBRs could not fit. The 720p scaler provides the largest opportunity to recover embedded memory.
+
+\begin{table}[t]
+\caption{Whole-device use of the routed Z-S5 bitstream.}
+\label{tab:physical}
+\centering\small
+\begin{tabular}{lrrr}\toprule
+Resource & Used & Available & Utilization\\\midrule
+Four-input LUT & 57,577 & 79,872 & 72.1\%\\
+Occupied slices & 38,153 & 39,936 & 95.5\%\\
+EBR & 208 & 208 & 100.0\%\\
+LRAM & 6 & 7 & 85.7\%\\
+MULT9 & 170 & 312 & 54.5\%\\\bottomrule
+\end{tabular}
+\end{table}
+
+An earlier large memory on the 250\,MHz path had a reported minimum period of 4.788\,ns against a 4.000\,ns constraint. We moved the pilot store to the slower codec domain. The admission logic accounts for synchronous memory reads, buffered words and the FIFO sink register. We checked location constraints against the actual packed PCIe group, verified clock crossings and reviewed pulse widths alongside setup and hold. Z-S5 passed the physical checks with hot and cold setup slacks of 100 and 63\,ps. Cold hold slack was only 3\,ps. Another placement seed failed setup.
+
+\subsection{Repeatability and the Revised Controller}
+Repeated hardware trials exercised four fixtures over 20 stock-driver sweeps. Of 11,520 packets, 11,516 matched. Two Calvillo frames changed in both 1080p lanes. The 720p and pilot packets matched. Both decoders agreed on the changed pictures. Those differences block a claim of bit-exact repeatability.
+
+We investigated when the controller sampled the running byte count. In a related image, a simulated 6\,ms input pause reproduced the exact failed 8\Mbps{} packet at fixture frame 27. The paired 6\Mbps{} change differed from the board observation. This establishes sensitivity to scheduling without identifying the physical trigger.
+
+An experimental controller uses a byte checkpoint from a completed block to decide suppression four blocks later. It stalls dispatch until the checkpoint is available. All eight placements of the initial revision missed setup. A successor, R17AI, also registers pilot FIFO readiness. In separate simulations we paused input completion for 1,500,000 DMA clocks at fixture frames 19 and 27. All four coded outputs and quantizer histories remained identical to their unstalled controls. The ordering of upper DMA records changed. This distinction matters when testing packet identity across transport schedules. A separate RTL test checked 1,264 native outputs and 4,187 progress markers. Native bytes and quantizer decisions matched the ordinary R17AI simulation over 144 normal inputs, 144 with the upper reader held, and 28 with the pilot stalled. The last condition reduced the smallest simulated pilot lead to three DMA clocks.
+
+We placed and routed R17AI with seeds 5, 6, 7 and 9. All four missed hot setup. Seed 7 came closest. Its receive slot select missed by 58\,ps and three output counter enable endpoints missed by 37\,ps. Its cold setup and hold margins were 40 and 18\,ps. No R17AI image was loaded on the board.
+
+\subsection{Quality and Task-Level Tradeoffs}
+Changing upper-lane coefficient retention in Z improved mean VMAF by 0.38 at 6\Mbps{} and 0.08 at 8\Mbps{} relative to the earlier reference. The effect on pilot quality was negligible. We also tested optional AV1 deblocking by changing headers while retaining entropy payloads. At 4\Mbps, agreement with reference small-object detections increased from 144 to 152 of 338 instances. On disjoint frames from the same scenes it increased from 135 to 146 of 326. At 6\Mbps{} the corresponding detection count rose from 778 to 868 of 1,308. These measures describe agreement with a reference detector. They do not establish ground-truth detection accuracy.
+
+The accompanying video illustrates another downstream use. On selected pilot excerpts we detect Shi--Tomasi corners~\cite{shi} and apply pyramidal Lucas--Kanade tracking~\cite{lk}. We retain a match only if the forward and reverse passes succeed, the return error is at most one pixel and the mean forward patch residual is at most 18 luma levels. The overlay illustrates motion in decoded pixels. Replenishing lost points makes the instantaneous count unsuitable as a tracking accuracy metric.
+
+An on-chip temporal experiment used a seventh LRAM for a 61,920-byte compact reference. In short RTL tests it gained 15.54 VMAF on camera footage but lost 4.66 on a Freestyle window. A later temporal implementation reduced hot and cold setup deficits from 1.330 and 1.166\,ns to 0.113 and 0.077\,ns. Three endpoints still failed at each corner. None of the temporal quality measurements describes the four-output all-intra board capture.
+
+\section{Conclusion}
+The strongest measured improvement came from allowing the smallest stream to progress while the larger streams were still pending. Sharing transforms and input data was compatible with this behavior on one FPGA. The receiver still missed the earlier camera-based latency goal. The next steps are to close timing on the revised controller, repeat the board tests, reduce host backlog and recover memory from the 720p scaler. The low pilot quality on fine detail and the observed repeatability failures remain important limits on use.
+
+\begin{thebibliography}{5}
+\bibitem{av1} P. de Rivaz and J. Haughton, \emph{AV1 Bitstream \& Decoding Process Specification}, ver. 1.0.0 with Errata 1, Alliance for Open Media, Jan. 2019. [Online]. Available at \url{https://aomediacodec.github.io/av1-spec/}
+\bibitem{vmaf} Netflix, \emph{VMAF models}, Video Multi-Method Assessment Fusion. [Online]. Available at \url{https://github.com/Netflix/vmaf/blob/master/resource/doc/models_v0.md}
+\bibitem{ssim} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, “Image quality assessment: From error visibility to structural similarity,” \emph{IEEE Trans. Image Process.}, vol. 13, no. 4, pp. 600--612, Apr. 2004, doi: 10.1109/TIP.2003.819861.
+\bibitem{shi} J. Shi and C. Tomasi, “Good features to track,” in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition}, 1994, pp. 593--600, doi: 10.1109/CVPR.1994.323794.
+\bibitem{lk} B. D. Lucas and T. Kanade, “An iterative image registration technique with an application to stereo vision,” in \emph{Proc. 7th Int. Joint Conf. Artificial Intelligence}, 1981.
+\end{thebibliography}
+\end{document}
