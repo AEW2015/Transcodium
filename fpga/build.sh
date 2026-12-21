@@ -95,8 +95,11 @@ else
         radiantc=$(realpath -- "$radiantc")
         radiant_root=$(dirname -- "$(dirname -- "$(dirname -- "$radiantc")")")
     fi
-    for tool in radiantc synpwrap postsyn map; do
+    for tool in radiantc synpwrap; do
         [[ -x "$radiant_root/bin/lin64/$tool" ]] || die "Radiant tool not found: $tool"
+    done
+    for tool in postsyn map; do
+        [[ -x "$radiant_root/ispfpga/bin/lin64/$tool" ]] || die "Radiant backend tool not found: $tool"
     done
 fi
 

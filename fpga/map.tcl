@@ -53,8 +53,23 @@ proc build {} {
         error "Synplify did not produce dual_impl.vm"
     }
     puts "SYNTHESIS_PASS certuspro-nx"
-    run_tool [file join $tools postsyn] {*}$part -oc Industrial -top -w         -o dual_impl_syn.udb -ldc [file join $inputs clocks.ldc] dual_impl.vm
-    run_tool [file join $tools map] -pdc [file join $inputs bridge.pdc]         -i dual_impl_syn.udb -o dual_impl_map.udb -mp dual_impl.mrp -hierrpt
+    set ::env(FOUNDRY) [file join $radiant ispfpga]
+    set backend [file join $::env(FOUNDRY) bin lin64]
+    if {[info exists ::env(LD_LIBRARY_PATH)] && $::env(LD_LIBRARY_PATH) ne ""} {
+        set ::env(LD_LIBRARY_PATH) "$backend:$::env(LD_LIBRARY_PATH)"
+    } else {
+        set ::env(LD_LIBRARY_PATH) $backend
+    }
+    run_tool [file join $backend postsyn] {*}$part -oc Industrial -top -w -o dual_impl_syn.udb -ldc [file join $inputs clocks.ldc] dual_impl.vm
+    if {![file exists dual_impl_syn.udb] || [file size dual_impl_syn.udb] == 0} {
+        error "Post-synthesis processing did not produce dual_impl_syn.udb"
+    }
+    run_tool [file join $backend map] -pdc [file join $inputs bridge.pdc] -i dual_impl_syn.udb -o dual_impl_map.udb -mp dual_impl.mrp -hierrpt
+    foreach product {dual_impl_map.udb dual_impl_map.hrr} {
+        if {![file exists $product] || [file size $product] == 0} {
+            error "Map did not produce $product"
+        }
+    }
     puts "MAP_PASS certuspro-nx"
 }
 

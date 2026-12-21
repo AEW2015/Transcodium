@@ -35,7 +35,11 @@ command -v python3 >/dev/null
 if [[ -n "$image" ]]; then
     docker image inspect "$image" >/dev/null
 else
-    if [[ -n ${RADIANT_ROOT:-} ]]; then export PATH="$RADIANT_ROOT/bin/lin64:$PATH"; fi
+    if [[ -n ${RADIANT_ROOT:-} ]]; then
+        export FOUNDRY="$RADIANT_ROOT/ispfpga"
+        export PATH="$FOUNDRY/bin/lin64:$RADIANT_ROOT/bin/lin64:$PATH"
+        export LD_LIBRARY_PATH="$FOUNDRY/bin/lin64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    fi
     for tool in par timing drc bitgen; do
         command -v "$tool" >/dev/null || { echo "Missing Radiant tool $tool" >&2; exit 1; }
     done
@@ -57,7 +61,12 @@ run_tool() {
             args+=(--volume "$license:/opt/lattice/license/license.dat:ro"
                    --env LM_LICENSE_FILE=/opt/lattice/license/license.dat)
         fi
-        docker run "${args[@]}" "$image" -ec 'tool=$1; shift; exec "$RADIANT_ROOT/bin/lin64/$tool" "$@"' -- "$@"
+        docker run "${args[@]}" "$image" -ec '
+            export FOUNDRY="$RADIANT_ROOT/ispfpga"
+            export PATH="$FOUNDRY/bin/lin64:$RADIANT_ROOT/bin/lin64:$PATH"
+            export LD_LIBRARY_PATH="$FOUNDRY/bin/lin64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            exec "$@"
+        ' -- "$@"
     fi
 }
 run_tool par -w -t "$seed" -hos -cores 2 -hsp m "$db" routed.udb 2>&1 | tee "$out/par.log"
