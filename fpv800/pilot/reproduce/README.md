@@ -8,6 +8,16 @@ Run this from the root of the `certuspro-av1-800kbps` checkout on the configured
 
 The script prints a new, private output directory under `build/`. It prepares both native 854 × 480 designs, builds the matching driver and eight host libraries, then synthesizes, maps, places, routes and verifies both FPGA images. No FPGA programming, driver installation or camera access occurs. It leaves the original worktree and board untouched. No recordings are needed.
 
+The [rebuild record](rebuild-check.json) covers four fresh FPGA implementations. Both F and H were built once with archived wrappers and once using IP regenerated from the extracted Lattice packages. All four matched the original configuration, timing and pin reports. Only two to five timestamp digits in each raw bitstream differed. Every `release.bit` matched the corresponding hardware-tested file byte for byte. The full run with regenerated IP and host tests took about 38 minutes on the original machine. Individual IPK preflights also passed from a clean bundle clone, including F with no available LPDDR4 package.
+
+| Build output | Contents |
+|---|---|
+| `F/release.bit` | On-chip design, seed 7 |
+| `H/release.bit` | LPDDR4 design, seed 3 |
+| `{F,H}/route/routed.bit` | Unmodified CAD output with the new timestamp |
+| `{F,H}/final-audit.json` | Full signoff comparison for this run |
+| `host/validation.json` | Host output hashes and synthetic test results |
+
 | Command | Result |
 |---|---|
 | `./build-fpv800.sh preflight` | Check the exact 40 F and 41 H implementation inputs, including source order and constraints. No CAD tools required. |
@@ -62,6 +72,16 @@ The selected designs are [F radio7](../cad/F/radio) and [H radio3](../cad/H/radi
 The script checks the source list, file hashes, placement seeds, FPGA utilization, hierarchy and physical checksums. The intermediate Synplify netlist includes build-specific data. The audit records its `postsyn` checksum for diagnosis. The mapped, placed and routed checksums must match the originals. When continuing a map, the script also checks that its input manifest and database still match that run.
 
 The script checks the three timing corners at the recorded clocks, all endpoint and clock-crossing reports, known uncovered paths, pin reports, and clean DRC. H has two known mapper drops on an unused controller PLL output. The verifier checks the specific constraints and the unloaded net. Both routed designs must report zero dropped constraints, zero unrouted connections and zero timing errors. See [the pinned report signatures](signatures.json) and [the verifier](verify.py).
+
+| Timing check on the tested routes | F on-chip | H LPDDR4 |
+|---|---:|---:|
+| Worst setup slack at 100 °C | +0.214 ns | +0.098 ns |
+| Worst setup slack at −40 °C | +0.207 ns | +0.131 ns |
+| Worst hold slack at −40 °C | +0.020 ns | +0.010 ns |
+| Constraint coverage | 99.9938% | 99.8776% |
+| Uncovered connections | 10 | 266 |
+
+The timing values come from the standalone post-route `timing` analysis in `route/routed.twr`. H's router estimates −0.105 ns setup slack during routing. The final analysis reports zero failing endpoints at all three corners. H also retains Radiant warning 71241014 for the board's DDR reference clock on AB19, which lacks a dedicated PLL connection. The narrow hold margins, uncovered connections and board clock assignment warrant review before changing boards or operating conditions. A reproduction check establishes equivalence to the tested releases under their original constraints.
 
 For each design, `route/routed.bit` is the original output of this build. `final-audit.json` records its full hash, timestamp, configuration payload hash and comparison with the measured hardware image. Radiant stamps the header with the current date. Only after the complete payload and the rest of the header match, the script uses the recorded date in a separate `release.bit`. This copy must match the complete SHA-256 of the hardware-tested bitstream. No other bytes may differ. The CAD output is preserved unchanged. The two final hashes are under [final_hardware.json](../results/final_hardware.json).
 

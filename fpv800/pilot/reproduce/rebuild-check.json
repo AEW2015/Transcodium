@@ -1,0 +1,232 @@
+{
+  "scope": "Fresh builds against the two hardware-tested bitstreams. No programming or video capture.",
+  "signature_file_sha256": "a23cf12b8e0339c137ab40643820d79222f72dd8f372e33b723e7f7809fa6d36",
+  "radiant_image": "sha256:dba56fd9a0fa798e57c377d834cf0a76d7d35df59df77102e5b7cf5330597816",
+  "host": {
+    "abi": {
+      "input": 1150976,
+      "ioctl": 3224390663,
+      "output": 524288,
+      "reset": 19464,
+      "size": 48
+    },
+    "compiler_image": "sha256:c9ae02b748bdab7ffc44d48495b0a8a6d80216a0a2c304bfae73b8b99feb94ff",
+    "host": {
+      "filter_output_and_history_pairs": 24,
+      "key_indices_for_forced_cut_at_48": [
+        0,
+        45,
+        48,
+        93
+      ],
+      "native": [
+        854,
+        480
+      ],
+      "rejected_bad_replies": 26,
+      "six_payloads_sha256": "3fa27c4ff52ccd8db21a92cd83842bde4ba0e107644bec963c8bb7342885e739",
+      "synthetic_submissions": {
+        "F": 6,
+        "H": 6
+      },
+      "tested_input_bytes": 1150976
+    },
+    "outputs": {
+      "driver/lpc7.ko": "e7e5e578b302bcbcefa11eb5613a17e4de059ff0825264f7f325b71b03756ef3",
+      "fpv800/B/build/camera_area.so": "9c0bf1581dc360a5a756cdc8c8dde0b02f190b1e8f536a3d6e5cb3f6739b293f",
+      "fpv800/D/fast/build/tiler.so": "093df78dc4c0f02116765c37f0114d9a2a96ca324e0a50a84c21167e2d2529dc",
+      "fpv800/again/sol/vector/filter-avx2.so": "d7c994ed95f177e7b75406fc1391e10031f4ce833dfec2f45f3c2bee39d22de4",
+      "fpv800/duel/sol/detail.so": "6398bc984f94716612e6a09d887f8e7e3a00e4b9d889b8afa60e2a792f344088",
+      "fpv800/duel/terra/condition.so": "1dc0dc22bc164e189755444813c20ad712249e5d5db96504fc8f92de19d87e15",
+      "fpv800/pilot/bench/filter.so": "449edf9588957913889455e2e6412e6c23ef981450dc63ed03c4b07ec0e6072d",
+      "fpv800/pilot/terra/filter.so": "ee1f6382643c73687f530799f147c967e80332b67b82a2772e5d5d0309f825a0",
+      "fpv800/pilot/terra/oracle.so": "cbf3527fe96f39bfd8e23614919bf0ff4c8c37e2be8a06682e98cdc5aa296f2f"
+    },
+    "scope": "Offline synthetic host ABI and byte checks. No device or coded video.",
+    "srcversion": "CCD145D6D9E72C7E28D5C68",
+    "status": "PASS",
+    "vermagic": "7.0.0-48-generic SMP preempt mod_unload modversions"
+  },
+  "designs": {
+    "F": {
+      "seed": 7,
+      "tested_bitstream_sha256": "56d414ddec17fcd416b538ee51d1c5f00c045531d0d9be3aab51d22493081005",
+      "tested_date_field": "Wed Dec 23 01:18:38 2026",
+      "bytes": 2372441,
+      "builds": {
+        "archived_wrappers": {
+          "status": "PASS",
+          "inputs": {
+            "files": 40,
+            "manifest_sha256": "b65dff55c6c6d208a21c8fdaab496856a43d44d39ba7eaaadf8290947ab5540b",
+            "regenerated_sha256": {}
+          },
+          "synthesis_and_map_elapsed": "3 mins 13 secs",
+          "place_and_route_elapsed": "25 mins 53 secs",
+          "map_checksum": "6c8e5e8a43f8e089abf86d63f4912b2df6dec230",
+          "place_checksum": "6d6689101fc82465d05cd567fd00c35e283089d1",
+          "route_checksum": "84e5dd86c0568e2c8f8d36a07fbb122ddb6b0d83",
+          "timing": {
+            "setup_hot": {
+              "rows": 50217,
+              "slack_ns": 0.214
+            },
+            "setup_cold": {
+              "rows": 50217,
+              "slack_ns": 0.207
+            },
+            "hold_cold": {
+              "rows": 50159,
+              "slack_ns": 0.02
+            }
+          },
+          "timing_report_sha256_without_build_date": "9069924a9d7417cd67ab80682e60a54ddd4ba7a59eca0264bc41353d58ced219",
+          "drc": "drc returned with no errors or warnings",
+          "raw_bitstream_sha256": "06d6e2d1d033d606db41add69a9a7addb5b6c2497c323b52e46775152fba5e81",
+          "raw_date_field": "Wed Dec 23 04:11:31 2026",
+          "different_raw_byte_offsets_zero_based": [
+            232,
+            235,
+            238
+          ],
+          "configuration_payload_sha256": "8ad157dcf6caebd71d2421e80701ae48605747050490bb97f5782e7fbe4fdcf9",
+          "release_sha256": "56d414ddec17fcd416b538ee51d1c5f00c045531d0d9be3aab51d22493081005",
+          "release_matches_original": true
+        },
+        "regenerated_from_extracted_ip": {
+          "status": "PASS",
+          "inputs": {
+            "files": 40,
+            "manifest_sha256": "b19a3efd0ff309306aca6e3972b7905383b70aa61ebb3a7d32692e9ee907ce8b",
+            "regenerated_sha256": {
+              "inputs/pcie_ep.sv": "4307085efbef0d329dde8978a7b1d656589bb157db1e3abd39154620bb190a01"
+            }
+          },
+          "synthesis_and_map_elapsed": "3 mins 30 secs",
+          "place_and_route_elapsed": "24 mins 15 secs",
+          "map_checksum": "6c8e5e8a43f8e089abf86d63f4912b2df6dec230",
+          "place_checksum": "6d6689101fc82465d05cd567fd00c35e283089d1",
+          "route_checksum": "84e5dd86c0568e2c8f8d36a07fbb122ddb6b0d83",
+          "timing": {
+            "setup_hot": {
+              "rows": 50217,
+              "slack_ns": 0.214
+            },
+            "setup_cold": {
+              "rows": 50217,
+              "slack_ns": 0.207
+            },
+            "hold_cold": {
+              "rows": 50159,
+              "slack_ns": 0.02
+            }
+          },
+          "timing_report_sha256_without_build_date": "9069924a9d7417cd67ab80682e60a54ddd4ba7a59eca0264bc41353d58ced219",
+          "drc": "drc returned with no errors or warnings",
+          "raw_bitstream_sha256": "f05c65ba19c7b1c0bc9d4f59e03d758ec462430156d8e04def5a5cc0bb672bac",
+          "raw_date_field": "Wed Dec 23 04:18:37 2026",
+          "different_raw_byte_offsets_zero_based": [
+            232,
+            238
+          ],
+          "configuration_payload_sha256": "8ad157dcf6caebd71d2421e80701ae48605747050490bb97f5782e7fbe4fdcf9",
+          "release_sha256": "56d414ddec17fcd416b538ee51d1c5f00c045531d0d9be3aab51d22493081005",
+          "release_matches_original": true
+        }
+      }
+    },
+    "H": {
+      "seed": 3,
+      "tested_bitstream_sha256": "ac37f0634f6291dbb315a939f8a52578f77dcf4c07c79794dc0cafb972dd598a",
+      "tested_date_field": "Wed Dec 23 01:38:10 2026",
+      "bytes": 2130473,
+      "builds": {
+        "archived_wrappers": {
+          "status": "PASS",
+          "inputs": {
+            "files": 41,
+            "manifest_sha256": "e4926fd7b08f0c3f05e40095a8359c56bdec2c88fc7120c393ab9355a5234d03",
+            "regenerated_sha256": {}
+          },
+          "synthesis_and_map_elapsed": "4 mins 30 secs",
+          "place_and_route_elapsed": "33 mins 30 secs",
+          "map_checksum": "89dd042d1343229bedb26df1bceebac6162005b7",
+          "place_checksum": "5fb0e408bd80f3029d5174f6f855b42d35ec183",
+          "route_checksum": "fbf68629c220127abf722e16845a7b787e8cf0ca",
+          "timing": {
+            "setup_hot": {
+              "rows": 66915,
+              "slack_ns": 0.098
+            },
+            "setup_cold": {
+              "rows": 66915,
+              "slack_ns": 0.131
+            },
+            "hold_cold": {
+              "rows": 66766,
+              "slack_ns": 0.01
+            }
+          },
+          "timing_report_sha256_without_build_date": "ba16b10770769e303aef64cbb46b718ca3322fdcd5ad93c2f41d0622ca38c036",
+          "drc": "drc returned with no errors or warnings",
+          "raw_bitstream_sha256": "69a319d372501e1b009309914f12f0b3a4a837baa3cf92c68ccc2084745538db",
+          "raw_date_field": "Wed Dec 23 04:19:57 2026",
+          "different_raw_byte_offsets_zero_based": [
+            232,
+            234,
+            235,
+            237,
+            238
+          ],
+          "configuration_payload_sha256": "998145c67d0a198ba044a029dff128c36cd85a173e2c7db91143015fdf3c6b45",
+          "release_sha256": "ac37f0634f6291dbb315a939f8a52578f77dcf4c07c79794dc0cafb972dd598a",
+          "release_matches_original": true
+        },
+        "regenerated_from_extracted_ip": {
+          "status": "PASS",
+          "inputs": {
+            "files": 41,
+            "manifest_sha256": "da0445679b2e69007ac426c5e2789635afecb2cd8867785574fa840576581ab1",
+            "regenerated_sha256": {
+              "inputs/lpddr4_mc.sv": "d4fb50e9638ab06826319b114c3d8bc2111c072a10ba3a062c958e13123f82de",
+              "inputs/pcie_ep.sv": "4307085efbef0d329dde8978a7b1d656589bb157db1e3abd39154620bb190a01"
+            }
+          },
+          "synthesis_and_map_elapsed": "4 mins 57 secs",
+          "place_and_route_elapsed": "31 mins 12 secs",
+          "map_checksum": "89dd042d1343229bedb26df1bceebac6162005b7",
+          "place_checksum": "5fb0e408bd80f3029d5174f6f855b42d35ec183",
+          "route_checksum": "fbf68629c220127abf722e16845a7b787e8cf0ca",
+          "timing": {
+            "setup_hot": {
+              "rows": 66915,
+              "slack_ns": 0.098
+            },
+            "setup_cold": {
+              "rows": 66915,
+              "slack_ns": 0.131
+            },
+            "hold_cold": {
+              "rows": 66766,
+              "slack_ns": 0.01
+            }
+          },
+          "timing_report_sha256_without_build_date": "ba16b10770769e303aef64cbb46b718ca3322fdcd5ad93c2f41d0622ca38c036",
+          "drc": "drc returned with no errors or warnings",
+          "raw_bitstream_sha256": "d57f91de2f64953f8392c426796073092cacd11f35ea316664b73a06a16bd987",
+          "raw_date_field": "Wed Dec 23 04:27:09 2026",
+          "different_raw_byte_offsets_zero_based": [
+            232,
+            234,
+            235,
+            237,
+            238
+          ],
+          "configuration_payload_sha256": "998145c67d0a198ba044a029dff128c36cd85a173e2c7db91143015fdf3c6b45",
+          "release_sha256": "ac37f0634f6291dbb315a939f8a52578f77dcf4c07c79794dc0cafb972dd598a",
+          "release_matches_original": true
+        }
+      }
+    }
+  }
+}
