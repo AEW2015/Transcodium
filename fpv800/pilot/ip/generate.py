@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 # Radiant 2026.1.0.37.0. Pinned JSON, IP package metadata and stock reference PLL.
@@ -14,6 +16,8 @@ CONFIG = {'pcie_ep': '949dcd2072aae64bc98ca80ae0f2f891b98cf025563abb43957c963b5b
           'lpddr4_mc': '8fe6b78c8f76b9ab9a6adc82921e91156fa009fc14443f7b41f50441d6ed22f0'}
 META = {'pcie_ep': '346cb235daaa3212412fdc5ab2fdc020d93b67de73b7eea972929a7a2a2e931e',
         'lpddr4_mc': 'c5223ea434ffa44b60af3380d4d0c458f977ff7e338bce8969d2f0565dc95086'}
+IPK = {'pcie_ep':'a4e19f93a55a3e8c151fc811aeee21d3f43bd44d4c96e6e41790f5b044272ee9',
+       'lpddr4_mc':'f31ca73f57d680f7acc73f1b219a08a7ee80cc95d10cbb5534781c81acf0479e'}
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
@@ -23,13 +27,28 @@ def check(ok, message):
         raise ValueError(str(message))
 
 def generate(args, name, vendor):
+    vendor=vendor.resolve(strict=True)
+    if vendor.is_dir():
+        return run_ipgen(args,name,vendor)
+    # Unpack only the exact IPK used for this release, outside the Git tree
+    # or in the ignored output directory. Remove the unpacked copy on exit.
+    with vendor.open('rb') as stream, tempfile.TemporaryDirectory(dir=args.out) as work:
+        check(sha(stream.read())==IPK[name],f'Unexpected IPK digest for {name}')
+        stream.seek(0)
+        with zipfile.ZipFile(stream) as pkg:
+            pkg.extractall(work)
+        return run_ipgen(args,name,Path(work))
+
+def run_ipgen(args, name, vendor):
     cfg = HERE / (name + '.json')
     check(sha(cfg.read_bytes()) == CONFIG[name], cfg)
     vendor = vendor.resolve(strict=True)
     check(sha((vendor/'metadata.xml').read_bytes()) == META[name], vendor)
     output = args.out / name
     output.mkdir()
-    root = os.environ.get('RADIANT_ROOT', '/opt/lattice/radiant/2026.1')
+    root = '/opt/lattice/radiant/2026.1'
+    if not args.docker:
+        root = os.environ.get('RADIANT_ROOT',root)
     foundry = Path(root)/'ispfpga'
     cmd = []
     job = args.out
@@ -113,8 +132,8 @@ def prepare(args):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--pcie',type=Path,required=True,help='unpacked PCIe x4 v3.6.0 package')
-    parser.add_argument('--lpddr4',type=Path,help='unpacked memory controller v2.5.0 package for H')
+    parser.add_argument('--pcie',type=Path,required=True,help='PCIe x4 v3.6.0 IPK or extracted directory')
+    parser.add_argument('--lpddr4',type=Path,help='memory controller v2.5.0 IPK or extracted directory for H')
     parser.add_argument('--design',choices=('F','H','both'))
     parser.add_argument('--out',type=Path,required=True,help='fresh build directory')
     parser.add_argument('--docker',help='local Radiant 2026.1 image, otherwise use native ipgen')
@@ -127,6 +146,6 @@ if __name__=='__main__':
     if args.design=='F':
         args.lpddr4=None
     args.out=args.out.resolve()
-    args.out.mkdir(parents=True,exist_ok=False)
+    args.out.mkdir(parents=True,exist_ok=False,mode=0o700)
     prepare(args)
 

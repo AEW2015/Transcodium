@@ -17,7 +17,7 @@ This branch adds two independent 480p30 encoders for first-person flight. The FP
 
 [Build instructions and exact prerequisites](fpv800/pilot/reproduce/README.md) · [Vendor IP settings](fpv800/pilot/ip/README.md) · [Host and driver tests](fpv800/pilot/host/README.md)
 
-Use `./build-fpv800.sh preflight` to verify all inputs quickly. On the original bench `./build-fpv800.sh restore` retrieves the exact two hardware-tested files without a CAD run. The default command performs a fresh build, verifies timing and checks the resulting configuration against the tested bitstreams. It never programs the FPGA.
+Use `./build-fpv800.sh preflight` to verify all inputs quickly. The default command performs a fresh build with frozen IP, verifies timing and checks the resulting configuration against the tested bitstreams. Use `./build-fpv800.sh --generate` to start from the two Lattice IP packages and project settings. On the original bench `./build-fpv800.sh restore` retrieves the two hardware-tested files without a CAD run. None of these commands programs the FPGA.
 
 Run `bash fpv800/pilot/paper/ieee/build.sh` with IEEEtran and pdfLaTeX to rebuild the paper. The [benchmark](fpv800/pilot/bench) and [trial protocol](fpv800/pilot/protocol.md) document the hardware runs. A fresh checkout includes the source and published measurements. The full bench replay uses local recordings, raw traces, build databases and matching drivers. Generated Lattice PCIe and PLL wrappers and the LPDDR4 controller for H must be supplied locally. The candidate manifests record the expected inputs.
 

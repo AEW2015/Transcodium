@@ -34,8 +34,10 @@ def options():
     parser.add_argument('--design',choices=('F','H','both'),default='both')
     parser.add_argument('--out',type=Path,help='fresh output directory, existing for route/verify')
     parser.add_argument('--generate',action='store_true',help='regenerate IP from local Lattice packages')
-    parser.add_argument('--pcie',type=Path,default=os.environ.get('FPV800_PCIE'))
-    parser.add_argument('--lpddr4',type=Path,default=os.environ.get('FPV800_LPDDR4'))
+    parser.add_argument('--pcie',type=Path,default=os.environ.get('FPV800_PCIE',
+        DATA/'packages/latticesemi.com_pcie_x4_3.6.0.ipk'),help='PCIe IPK or extracted directory')
+    parser.add_argument('--lpddr4',type=Path,default=os.environ.get('FPV800_LPDDR4',
+        DATA/'packages/latticesemi.com_memory_controller_2.5.0.ipk'),help='memory controller IPK or extracted directory')
     parser.add_argument('--image',default=os.environ.get('FPV800_IMAGE','lattice-radiant-2026.1:latest'))
     parser.add_argument('--license-file',type=Path,default=os.environ.get('FPV800_LICENSE',Path.home()/'lattice/lic.dat'))
     parser.add_argument('--jobs',choices=(1,2),type=int,default=2)
@@ -45,8 +47,8 @@ def options():
     if opt.action in ('route','verify') and not opt.out:
         parser.error('route and verify require --out pointing to a previous build')
     if opt.generate and opt.action in ('preflight','map','build'):
-        if not opt.pcie or ('H' in opt.designs and not opt.lpddr4):
-            parser.error('--generate needs --pcie PACKAGE and, for H, --lpddr4 PACKAGE')
+        if not opt.pcie.exists() or ('H' in opt.designs and not opt.lpddr4.exists()):
+            parser.error('--generate needs --pcie PACKAGE and, for H, --lpddr4 PACKAGE. See fpv800/pilot/ip/README.md')
     opt.license_file=opt.license_file.expanduser().resolve()
     return opt
 
@@ -109,6 +111,9 @@ def main():
         if opts.action not in ('route','verify'):
             opts.out.mkdir(mode=0o700,parents=True,exist_ok=False)
     note('Output',opts.out)
+    if opts.action not in ('route','verify'):
+        # An explicit output directory can be inside a different checkout.
+        (opts.out/'.gitignore').write_text('*\n')
     if opts.action=='restore':
         for a in opts.designs:
             bit=DATA/a/'tested.bit'

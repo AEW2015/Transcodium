@@ -11,6 +11,7 @@ The script prints a new, private output directory under `build/`. It prepares bo
 | Command | Result |
 |---|---|
 | `./build-fpv800.sh preflight` | Check the exact 40 F and 41 H implementation inputs, including source order and constraints. No CAD tools required. |
+| `./build-fpv800.sh --generate` | Use the two vendor IPKs and the checked-in settings to regenerate the IP wrappers and rebuild both designs. |
 | `./build-fpv800.sh build --design F --skip-host` | Build only the on-chip design, seed 7. |
 | `./build-fpv800.sh build --design H --skip-host` | Build only the LPDDR4 design, seed 3. |
 | `./build-fpv800.sh host` | Rebuild and verify the short Linux driver, shared libraries and synthetic tests. |
@@ -30,6 +31,29 @@ Run `python3 -IB fpv800/pilot/reproduce/test_verify.py` for offline tests of the
 * The [host build notes](../host/README.md) list the compiler image, kernel headers and AVX2 requirement. The kernel module targets the recorded Ubuntu 7.0.0-48-generic ABI. Use `--skip-host` to build just the FPGA files.
 * On the original machine the private cache is `~/.local/share/transcodium/fpv800-radio-v1`. Set `FPV800_CACHE` to use another authorized location. The exact cached inputs are `F/{pcie_ep,pll_250}.sv` and `H/{pcie_ep,pll_250,lpddr4_mc}.sv`. Only the restore command needs the two `tested.bit` files. Retain this directory privately with the pinned tool images if the original environment will be retired. On a bench with the original full map and route trees, `./build-fpv800.sh freeze` can create a new cache after verifying every file. It refuses to overwrite one.
 * To regenerate the vendor inputs using local IP packages, see the [IP generation instructions](../ip/README.md). The checked-in JSON and wrapper adjustments are sufficient to describe our configuration. The Lattice tools and IP packages are supplied separately.
+
+## Rebuild on another machine
+
+Preserve the Git history and the private build environment separately. A source bundle contains the entire branch including the two independent sets of RTL, host sources, constraints, Tcl, IP settings and expected digests. To make and reopen one, run the following commands with a fresh destination.
+
+```bash
+git bundle create ../certuspro-av1-800kbps.bundle refs/heads/certuspro-av1-800kbps
+git bundle verify ../certuspro-av1-800kbps.bundle
+git clone -b certuspro-av1-800kbps ../certuspro-av1-800kbps.bundle ../fpv800-rebuild
+cd ../fpv800-rebuild
+python3 -IB fpv800/pilot/reproduce/test_verify.py
+```
+
+On an authorized Linux x86-64 bench, provision the recorded local images, a valid license, Python 3.10 or later and the host prerequisites. The Ubuntu header packages were `linux-headers-7.0.0-48` and `linux-headers-7.0.0-48-generic`, both version `7.0.0-48.48`. Keep the images private. A local CAD image may include licensed tools and machine-specific license data. Matching version labels alone do not satisfy the image ID checks.
+
+Choose either the exact wrapper cache or the two vendor packages. Set `FPV800_CACHE` to the private directory containing `F/`, `H/` and optionally `packages/` if it is outside its default location. The `freeze` command captures the wrappers and tested bitstreams. Keep the IPKs separately in `packages/` for regeneration. The build needs no historical worktree, old mapped databases or hardware connection.
+
+```bash
+./build-fpv800.sh --out build/rebuilt
+./build-fpv800.sh verify --out build/rebuilt
+```
+
+With only IPKs, add `--generate` to the first command. Verification automatically reads the selected method from `run.json`.
 
 ## What constitutes a match
 
