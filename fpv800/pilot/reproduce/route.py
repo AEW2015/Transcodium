@@ -11,7 +11,7 @@ def route(opts,a,db,run,verify,note):
     (dest/'seed').write_text(f'{SEEDS[a]}\n')
     def backend(step,ram,commands):
         args=['docker','run','--rm','--pull','never','--network','host','--cpus','2']
-        if {0,1,2,3,4,5,8,9,10,11,12,13} <= os.sched_getaffinity(0):
+        if os.environ['FPV800_PIN_CPUS']=='1':
             args+=['--cpuset-cpus','0-5,8-13']
         args+=['--memory',ram,'--memory-swap',ram,'--cap-drop','ALL','--user',f'{os.getuid()}:{os.getgid()}',
                '--entrypoint','/bin/bash','-e','HOME=/tmp','-e','LM_LICENSE_FILE=/opt/lattice/license/license.dat',

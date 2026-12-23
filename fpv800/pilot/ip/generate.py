@@ -90,7 +90,7 @@ def prepare(args):
         check(sha(re.sub(rb'(?m)^ +\d{4} \d{2} \d{2} \d{2}:\d{2}:\d{2}$',b'',
                      (mem/'rtl/lpddr4_mc_bb.sv').read_bytes()))==
               'a7ac10c9bbe487eba8b7446fb233d78ec23efb2ef1af95b1d0076c55b002b9fb','LPDDR4 port mismatch')
-    for a in ('FH' if args.lpddr4 else 'F'):
+    for a in args.designs:
         src = HERE.parent/'cad'/a/'radio'
         dest = args.out/a
         expected = json.loads((src/'candidate.json').read_text())['expected']
@@ -115,9 +115,17 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pcie',type=Path,required=True,help='unpacked PCIe x4 v3.6.0 package')
     parser.add_argument('--lpddr4',type=Path,help='unpacked memory controller v2.5.0 package for H')
+    parser.add_argument('--design',choices=('F','H','both'))
     parser.add_argument('--out',type=Path,required=True,help='fresh build directory')
     parser.add_argument('--docker',help='local Radiant 2026.1 image, otherwise use native ipgen')
     args=parser.parse_args()
+    if args.design is None:
+        args.design='both' if args.lpddr4 else 'F'
+    args.designs='FH' if args.design=='both' else args.design
+    if 'H' in args.designs and not args.lpddr4:
+        parser.error('H requires --lpddr4 PACKAGE')
+    if args.design=='F':
+        args.lpddr4=None
     args.out=args.out.resolve()
     args.out.mkdir(parents=True,exist_ok=False)
     prepare(args)

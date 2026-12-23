@@ -241,7 +241,13 @@ def verify(args):
     ref = json.loads(REFERENCE.read_text())[a]
     inputs = check_inputs(a, m, ref['inputs'], args.regenerated)
     mapped = map_signature(a, m)
-    equal(mapped, ref['map'], 'map')
+    # Synplify includes fresh timestamps and generated protected data in the
+    # intermediate VM file. Record the postsyn value but require an exact
+    # match after mapping, including the hardware checksum and hierarchy.
+    def stable_map(d):
+        return dict(d, checksums={'map':d['checksums']['map']})
+    equal(stable_map(mapped), stable_map(ref['map']), 'map')
+    mapped['postsyn_matches_original'] = mapped['checksums']['postsyn'] == ref['map']['checksums']['postsyn']
     result = dict(arch=a, stage='map', inputs=inputs, map=mapped, map_udb_sha256=file_hash(m/DB))
     if r is not None:
         r = r.resolve(strict=True)

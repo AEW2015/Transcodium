@@ -71,7 +71,8 @@ def verify_inputs(a, stage, regenerated=False):
 
 def stage_inputs(opts):
     if opts.generate:
-        cmd=[sys.executable,'-B',str(PILOT/'ip/generate.py'),'--pcie',opts.pcie,'--out',opts.out/'inputs']
+        cmd=[sys.executable,'-B',str(PILOT/'ip/generate.py'),'--pcie',opts.pcie,'--out',opts.out/'inputs',
+             '--design',opts.design]
         if 'H' in opts.designs:
             cmd.extend(['--lpddr4',opts.lpddr4])
         if opts.image:

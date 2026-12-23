@@ -16,10 +16,12 @@ The script prints a new, private output directory under `build/`. It prepares bo
 | `./build-fpv800.sh host` | Rebuild and verify the short Linux driver, shared libraries and synthetic tests. |
 | `./build-fpv800.sh map --out build/my-run` | Stop after synthesis and map. The output path must be new. |
 | `./build-fpv800.sh route --out build/my-run` | Continue a verified map through timing, DRC, bit generation and comparison. |
-| `./build-fpv800.sh verify --out build/my-run` | Recheck completed map and route files and verify the reproducible copies. |
+| `./build-fpv800.sh verify --out build/my-run` | Recheck completed map and route files, the reproducible copies and, for a full build, all nine host binaries. |
 | `./build-fpv800.sh restore` | Copy the two hardware-tested bitstreams from the private archive after checking SHA-256. This skips synthesis. |
 
 Use `--jobs 1` for serial builds. Both implementations run concurrently by default. Use the same selection for map and route. Generated images, reports and licenses stay outside Git.
+
+Run `python3 -IB fpv800/pilot/reproduce/test_verify.py` for offline tests of the verification logic. These tests need no IP packages or Docker images.
 
 ## Inputs that live outside Git
 
@@ -33,7 +35,9 @@ Use `--jobs 1` for serial builds. Both implementations run concurrently by defau
 
 The selected designs are [F radio7](../cad/F/radio) and [H radio3](../cad/H/radio). Each includes its own release RTL, manifest, constraints and Radiant map Tcl. The branch entry point stages a clean copy and invokes those inputs directly. Older scripts under the experiment directories still document the historical, machine-specific runs.
 
-The script checks the original source list, file hashes, placement seeds, FPGA utilization, hierarchy counts and tool checksums. It checks the three timing corners at the recorded clocks, all endpoint and clock-crossing reports, known uncovered paths, pin reports, and clean DRC. H has two known mapper drops on an unused controller PLL output. The verifier checks the specific constraints and the unloaded net. Both routed designs must report zero dropped constraints, zero unrouted connections and zero timing errors. See [the pinned report signatures](signatures.json) and [the verifier](verify.py).
+The script checks the source list, file hashes, placement seeds, FPGA utilization, hierarchy and physical checksums. The intermediate Synplify netlist includes build-specific data. The audit records its `postsyn` checksum for diagnosis. The mapped, placed and routed checksums must match the originals. When continuing a map, the script also checks that its input manifest and database still match that run.
+
+The script checks the three timing corners at the recorded clocks, all endpoint and clock-crossing reports, known uncovered paths, pin reports, and clean DRC. H has two known mapper drops on an unused controller PLL output. The verifier checks the specific constraints and the unloaded net. Both routed designs must report zero dropped constraints, zero unrouted connections and zero timing errors. See [the pinned report signatures](signatures.json) and [the verifier](verify.py).
 
 For each design, `route/routed.bit` is the original output of this build. `final-audit.json` records its full hash, timestamp, configuration payload hash and comparison with the measured hardware image. Radiant stamps the header with the current date. Only after the complete payload and the rest of the header match, the script uses the recorded date in a separate `release.bit`. This copy must match the complete SHA-256 of the hardware-tested bitstream. No other bytes may differ. The CAD output is preserved unchanged. The two final hashes are under [final_hardware.json](../results/final_hardware.json).
 

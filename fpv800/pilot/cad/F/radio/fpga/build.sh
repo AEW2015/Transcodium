@@ -123,10 +123,13 @@ printf '%s\n' "${sources[@]}" > "$out/inputs/sources.f"
 printf 'Build directory: %s\n' "$out"
 
 if [[ -n "$image" ]]; then
-    docker_args=(run --rm --pull never --network host --cpuset-cpus 0-5,8-13 --cpus 2 --memory 4g --memory-swap 4g
+    docker_args=(run --rm --pull never --network host --cpus 2 --memory 4g --memory-swap 4g
                  --cap-drop ALL --user "$(id -u):$(id -g)" --entrypoint /bin/bash
                  --env HOME=/tmp --env RADIANT_ROOT="$radiant_root"
                  --volume "$out:/work" --workdir /work)
+    if [[ ${FPV800_PIN_CPUS:-0} == 1 ]]; then
+        docker_args+=(--cpuset-cpus 0-5,8-13)
+    fi
     if [[ -n "$license" ]]; then
         docker_args+=(--volume "$(realpath -- "$license"):/opt/lattice/license/license.dat:ro"
                       --env LM_LICENSE_FILE=/opt/lattice/license/license.dat)

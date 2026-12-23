@@ -51,6 +51,16 @@ def options():
     return opt
 
 def verify(opts,a,step):
+    folder=opts.out/a
+    staged=json.loads((opts.out/'inputs'/a/'staged.json').read_text())
+    actual={line.split(None,1)[1]:line.split(None,1)[0]
+            for line in (folder/'map/inputs.sha256').read_text().splitlines()}
+    check(actual==staged,f'{a} map inputs differ from staged set')
+    # Preserve the original synthesis audit when resuming or rechecking a run.
+    if step!='map' or opts.action=='route':
+        audit=json.loads((folder/'map-audit.json').read_text())
+        check(audit['status']=='PASS' and audit['arch']==a and
+              audit['map_udb_sha256']==sha(folder/'map'/DB),f'{a} mapped database changed')
     cmd=[sys.executable,'-B',HERE/'verify.py',a,opts.out/a/'map']
     if step!='map':
         cmd.append(opts.out/a/'route')
@@ -58,7 +68,8 @@ def verify(opts,a,step):
         cmd.append('--final')
     if opts.generate:
         cmd.append('--regenerated')
-    run(cmd,opts.out,opts.out/a/(step+'-audit.json'))
+    name='resume' if step=='map' and opts.action=='route' else step
+    run(cmd,opts.out,folder/(name+'-audit.json'))
 
 def synthesis(opts,a):
     folder=opts.out/a
@@ -68,14 +79,26 @@ def synthesis(opts,a):
     args=['bash','fpga/build.sh','map','--ip-dir','ip','--out',folder/'map',
           '--docker',opts.image,'--license-file',opts.license_file]
     run(args,stage,folder/'synthesis.log')
-    actual={line.split(None,1)[1]:line.split(None,1)[0]
-            for line in (folder/'map/inputs.sha256').read_text().splitlines()}
-    check(actual==json.loads((stage/'staged.json').read_text()),'map inputs differ from staged set')
     note(a,'map completed',sha(folder/'map'/DB))
     verify(opts,a,'map')
 
+def check_host(out):
+    host=out/'host'
+    targets=json.loads((PILOT/'host/targets.json').read_text())
+    result=json.loads((host/'validation.json').read_text())
+    check(result['status']=='PASS' and result['compiler_image']==targets['image'],
+          'host validation failed or different compiler image')
+    check(result['outputs']==targets['outputs'],'different host binary manifest')
+    for name,digest in targets['outputs'].items():
+        check(sha(host/name)==digest,f'host output changed: {name}')
+    run(['sha256sum','--check','--quiet','SHA256SUMS'],host,out/'host-verify.log')
+    note('Verified host driver and eight libraries')
+
 def main():
     opts=options()
+    # The pinned image has its own install path, independent of native tools.
+    os.environ.pop('RADIANT_ROOT',None)
+    os.environ['FPV800_PIN_CPUS']='1' if {0,1,2,3,4,5,8,9,10,11,12,13} <= os.sched_getaffinity(0) else '0'
     if opts.action=='freeze':
         return freeze()
     if opts.out is None:
@@ -84,7 +107,7 @@ def main():
     else:
         opts.out=opts.out.resolve()
         if opts.action not in ('route','verify'):
-            opts.out.mkdir(parents=True,exist_ok=False)
+            opts.out.mkdir(mode=0o700,parents=True,exist_ok=False)
     note('Output',opts.out)
     if opts.action=='restore':
         for a in opts.designs:
@@ -104,15 +127,20 @@ def main():
     if opts.action in ('build','map','preflight'):
         stage_inputs(opts)
         (opts.out/'run.json').write_text(json.dumps(dict(designs=opts.designs,regenerated=opts.generate,
-            image=opts.image,seeds=SEEDS),indent=2)+'\n')
+            image=opts.image,seeds=SEEDS,host=(opts.action=='build' and not opts.skip_host)),indent=2)+'\n')
         if opts.action=='preflight':
             return
     if opts.action in ('verify','route'):
         stored=json.loads((opts.out/'run.json').read_text())
+        check(set(opts.designs)<=set(stored['designs']), 'selected design missing from this run')
+        check(stored['image']==IMAGE and stored['seeds']==SEEDS,'unexpected image or seeds')
         opts.generate=stored['regenerated']
+        if opts.action=='verify' and stored.get('host'):
+            check_host(opts.out)
     if opts.action=='host' or (opts.action=='build' and not opts.skip_host):
         note('Building host components without installing a driver')
         run(['bash',PILOT/'host/build.sh',opts.out/'host'],ROOT,opts.out/'host.log')
+        check_host(opts.out)
         if opts.action=='host':
             return
     with ThreadPoolExecutor(max_workers=opts.jobs) as pool:
