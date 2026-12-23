@@ -1,0 +1,96 @@
+{
+  "scope": "Integrated LPC7 and AXI Verilator simulation, no physical DDR or board",
+  "simulator_sha256": "512da8aeb42d3e263a2ee21a09b9729cd554de0772b1eeb1121c3c0ee28ec779",
+  "verilator_source_sha256": "0f4df6d6d185771543f8189bb7aa693d896b164a25f9ae7281a31daa563b4f5c",
+  "decoder_sha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "decoders": [
+    "libdav1d",
+    "libaom-av1"
+  ],
+  "positive": {
+    "360p30": {
+      "pictures": 5,
+      "coded_width": 640,
+      "coded_height": 384,
+      "last_bytes": 1305600,
+      "decoded_sha256": "19dccb65b8c03602c55ffdcf06268788cd42a2b30095f5e53fc33cfc5f8947cf",
+      "frame_record_hashes_sha256": "6b5a2a754f703e15c33feed45c726b976e97053ffcc27f080bd7e3e970401515",
+      "obu_sha256": "06be86a4267f4755604138b1ed8ad19218ea36a86d3a8ffb863ecfbee61a81cc"
+    },
+    "480p30": {
+      "pictures": 5,
+      "coded_width": 896,
+      "coded_height": 512,
+      "last_bytes": 2437120,
+      "decoded_sha256": "00b4082932b839afcc5236c666b1ee7557ed1a3efd75ae0507d6758d50796eb1",
+      "frame_record_hashes_sha256": "c24a900e7dc5ee12b4d8141793fd30cb43894c66b03cfd1caa47557c96353d63",
+      "obu_sha256": "f13743084b55b001f47ed12c0675b25fd6abf13ab303a7032e5868ad9b6ab6cb"
+    }
+  },
+  "negative": {
+    "reject-cold-inter": {
+      "error_code": 0,
+      "generation": 0,
+      "prefix_words": 0
+    },
+    "reject-changed-size": {
+      "error_code": 0,
+      "generation": 1,
+      "prefix_words": 0
+    },
+    "reject-first-pad": {
+      "error_code": 0,
+      "generation": 0,
+      "prefix_words": 0
+    },
+    "reject-final-pad": {
+      "error_code": 0,
+      "generation": 0,
+      "prefix_words": 122880
+    },
+    "bad-readback": {
+      "error_code": 10,
+      "generation": 0,
+      "prefix_words": 3328
+    }
+  },
+  "checked_pictures": 10,
+  "packet_match_count": 4,
+  "last_match_count": 4,
+  "frame_csv_sha256": "ec9329a5ea6c9afcb6817f2dd998d06ff8ce1b301aeb024052f62df4343c0ba8",
+  "sources": {
+    "dma_bench_wide.sv": "78882e7ce151f0a97eb4d59bad28ee033b09bc91cda8b273d63921f834932b20",
+    "dma_bench.sv": "b9f72a41ccc9edf4e87ae18d7dce2244928df1d9362de4fbd2016ab94a1835ce",
+    "pilot_scaler.sv": "b7390ec0cb3c230d60d9f81bd0f881fc2ca617cfc96b09a0bb487aba3214e802",
+    "rtl.f": "5ccd9063d926136c89db3b7bd81751aa5cc5e7a49ddd14303e293d7a67b78628",
+    "ingress_pair.sv": "3db5457466cd1594a05d11c3f371fef16d1b545f65da791151fbfa8e8470c027",
+    "strip_store.sv": "f95c9c1fb9a0c17a114e95d9fd8d5d47ef7a91862c975530a5dfc75b3c2665dd",
+    "stream_cdc.sv": "376334dc9230e0f061992e6823bf7c2aa90a832f5115b528798214586d5a4e70",
+    "result_cdc.sv": "a57d571601b8a0d67bc357f30fac71d77df19881e3f61bd06489ff1964e64011",
+    "lpc7_encode.sv": "10cfbd300caa8856bdffdfe9d4caa3496dd9b177cb1915d1c0cdf0d413ad12bd",
+    "pilot_cdc.sv": "32f7e10f58031297b3fba41c00da8e90f7f1cdc9256443210311053b03016883",
+    "pilot_packets.sv": "adf3bde9955bbd8600724061298bc7d3c1c81a98e577ee9c33f731d668afc3ad",
+    "pilot_spool.sv": "c93fd039813f8b56ff9475b6c6b919356b0880639a556ef436c980aba762ebb1",
+    "last_axi.sv": "75f10d3d7965267ab5abccda656e95cf4aa905b86ac2c5cb38289195d6917a13",
+    "fpv_last.sv": "f701e4cce471fc3eb34121bccc6e0dfd646cd76ccd4e2187fd5e44f0cbe9b69c",
+    "last_stream.sv": "d921e583412bbad3415d766fc18df4002cdfae603536b752239b496a3a814250",
+    "last_worker.sv": "f7bb3cc6ae676f7683efca8947aa442f0ba673adf89ef4d5c8b4ce174aef5c7f",
+    "av1_adaptive_tile.sv": "269ad083ecf693e0516e11c66b13cb03b84cf5388330386e0cec280613d85093",
+    "av1_cdf_bank.sv": "6e09aaa20b2e6ba38bfa027827c5aaf1d923355aebcecb42d9b7b89f60694419",
+    "av1_dct_coeff_tokens.sv": "fbb542116d5337ce91cd3de8cab1a27761e95cea7391b5cadc4d0cd8b35fef69",
+    "av1_fixed_tile.sv": "49a8b2e2f7789a5bee72e8e997f8bacc034b9e949b70f9ae4759cef5f55fcd0b",
+    "av1_residual_tile.sv": "b558da2fd9b4564b9562bc466aa6b4b61cf2fb92f9a205ef28e515fcd76bbe17",
+    "av1_tile_coeff_queue.sv": "462bb71fa8000f6875597399b1a5afe022fa704bb08570da8fa85d075851da17",
+    "entropy_step.sv": "e3d43ed83005c646f8d756d598a7d9215f5f48e4cf34a19109203c2e851facd1",
+    "generated_dct.sv": "818ee0b2338f06a4196bad1b36074f29f791bb50156ae9fa1fabfa9f28bbbd3c",
+    "quant_lane.sv": "01dff39b4c7cea352dc1416181b3c4f051d4eb8d9d28e6d834e9ae6f428729bd",
+    "tile_bytes.sv": "2807416958100e055d302a7938a67fd25f4cca0ab6f39dc9afb639e222680d41",
+    "su65_shared_fdct.sv": "8b511bc4c2c93c5e60a3d17ba63e7f4f60813d751759fa5c60ba13003d5f35b3",
+    "su65_shared_transforms.sv": "719513a0462498c43e540a46a696b25db608106694bc0a240f44bad5ed996239"
+  },
+  "monitor": {
+    "build/verify/probe.sv": "c2f12f3b94fab9d2b4d95ae3633bc0f0c87cfde60a3b1c6a932c0ab681935d1c",
+    "build/verify/requester.cpp": "30b5907898d19a48012119e613221e4b53656bea16b9be000b22bcf29bfb9bd0",
+    "build/verify/port.hpp": "c38b71ebf76cc3953f1b1af6fc72897cb13dbd0436561ea7a5b1caebcbd48e10"
+  }
+}

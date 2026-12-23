@@ -1,0 +1,431 @@
+{
+  "twr_sha256": "06a4916a845c45d7f7f0fb075d9e2f26bc76a1b19366491324e1c6c0be7453f4",
+  "route": "/home/lori/Transcodium-CertusPro-AV1/fpv800/G/build/route7",
+  "corners": {
+    "setup_hot": {
+      "failing_rows": 299,
+      "worst": {
+        "slack_ns": -4.279,
+        "pins": [
+          "seq_release_reg[6].ff_inst/LSR",
+          "seq_release_reg[7].ff_inst/LSR"
+        ]
+      },
+      "groups": {
+        "wrapper/seq_release_reg": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -4.279,
+            "pins": [
+              "seq_release_reg[6].ff_inst/LSR",
+              "seq_release_reg[7].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -16.979
+        },
+        "wrapper/sclk_rst_pipe_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -1.533,
+            "pins": [
+              "sclk_rst_pipe_reg[2].ff_inst/LSR",
+              "sclk_rst_pipe_reg[3].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -3.066
+        },
+        "dma/ddr_latched_reg": {
+          "rows": 255,
+          "worst": {
+            "slack_ns": -0.816,
+            "pins": [
+              "application/wide.fast.engine/ddr_latched_reg[13].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -86.513
+        },
+        "application/control": {
+          "rows": 32,
+          "worst": {
+            "slack_ns": -0.764,
+            "pins": [
+              "application/control/register_value_reg[9].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -9.369
+        },
+        "AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -0.319,
+            "pins": [
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[3].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.274
+        },
+        "encode/results/sink_data[47].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.007,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[47].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[46].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.007
+        },
+        "encode/results/sink_data[11].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.007,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[11].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[10].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.007
+        }
+      },
+      "failing_detailed_clocks": {
+        "sclk_o (R) -> codec_clk (R)": 4,
+        "dma_clk (R) -> sclk_o (R)": 2,
+        "dma_clk (R) -> dma_clk (R)": 24
+      },
+      "detailed_examples": [
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R31C32C)",
+          "Path End": "{seq_release_reg[6].ff_inst/LSR   seq_release_reg[7].ff_inst/LSR}  (SLICE_R59C155B)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "89.5% (route), 10.5% (logic)",
+          "Clock Skew": "-0.878 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-4.279 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R31C32C)",
+          "Path End": "{seq_release_reg[4].ff_inst/LSR   seq_release_reg[5].ff_inst/LSR}  (SLICE_R59C155C)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "89.5% (route), 10.5% (logic)",
+          "Clock Skew": "-0.878 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-4.279 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R31C32C)",
+          "Path End": "{seq_release_reg[2].ff_inst/LSR   seq_release_reg[3].ff_inst/LSR}  (SLICE_R59C155D)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "89.5% (route), 10.5% (logic)",
+          "Clock Skew": "-0.878 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-4.279 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R31C32C)",
+          "Path End": "{seq_release_reg[0].ff_inst/LSR   seq_release_reg[1].ff_inst/LSR}  (SLICE_R59C152B)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "89.1% (route), 10.9% (logic)",
+          "Clock Skew": "-0.878 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-4.142 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R31C18B)",
+          "Path End": "{sclk_rst_pipe_reg[2].ff_inst/LSR   sclk_rst_pipe_reg[3].ff_inst/LSR}  (SLICE_R31C32C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "60.2% (route), 39.8% (logic)",
+          "Clock Skew": "-0.204 ns",
+          "Setup Constraint": "0.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.533 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R31C18B)",
+          "Path End": "{sclk_rst_pipe_reg[0].ff_inst/LSR   sclk_rst_pipe_reg[1].ff_inst/LSR}  (SLICE_R31C32D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "60.2% (route), 39.8% (logic)",
+          "Clock Skew": "-0.204 ns",
+          "Setup Constraint": "0.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.533 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/wide.fast.engine/ddr_stats/data_data_0_0.PDP16K_MODE_inst/DO13  (EBR_CORE_EBR_CORE_R28C50)",
+          "Path End": "application/wide.fast.engine/ddr_latched_reg[13].ff_inst/DF  (SLICE_R25C30C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "dma_clk (R)",
+          "Logic Level": "1",
+          "Delay Ratio": "25.3% (route), 74.7% (logic)",
+          "Clock Skew": "-0.601 ns",
+          "Setup Constraint": "4.000 ns",
+          "Common Path Skew": "0.487 ns",
+          "Path Slack": "-0.816 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/wide.fast.engine/ddr_stats/data_data_0_5.PDP16K_MODE_inst/DO9  (EBR_CORE_EBR_CORE_R28C46)",
+          "Path End": "application/wide.fast.engine/ddr_latched_reg[189].ff_inst/DF  (SLICE_R26C33D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "dma_clk (R)",
+          "Logic Level": "1",
+          "Delay Ratio": "25.3% (route), 74.7% (logic)",
+          "Clock Skew": "-0.601 ns",
+          "Setup Constraint": "4.000 ns",
+          "Common Path Skew": "0.493 ns",
+          "Path Slack": "-0.809 ns  (Failed)"
+        }
+      ]
+    },
+    "setup_cold": {
+      "failing_rows": 291,
+      "worst": {
+        "slack_ns": -4.611,
+        "pins": [
+          "seq_release_reg[6].ff_inst/LSR",
+          "seq_release_reg[7].ff_inst/LSR"
+        ]
+      },
+      "groups": {
+        "wrapper/seq_release_reg": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -4.611,
+            "pins": [
+              "seq_release_reg[6].ff_inst/LSR",
+              "seq_release_reg[7].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -18.311
+        },
+        "wrapper/sclk_rst_pipe_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -1.155,
+            "pins": [
+              "sclk_rst_pipe_reg[2].ff_inst/LSR",
+              "sclk_rst_pipe_reg[3].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -2.31
+        },
+        "dma/ddr_latched_reg": {
+          "rows": 256,
+          "worst": {
+            "slack_ns": -1.014,
+            "pins": [
+              "application/wide.fast.engine/ddr_latched_reg[13].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -141.288
+        },
+        "AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -0.812,
+            "pins": [
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[3].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -3.246
+        },
+        "application/control": {
+          "rows": 24,
+          "worst": {
+            "slack_ns": -0.597,
+            "pins": [
+              "application/control/register_value_reg[24].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -4.915
+        },
+        "application/wide.wide_receive": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.041,
+            "pins": [
+              "application/wide.wide_receive/slot0_reg[98].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.041
+        }
+      },
+      "failing_detailed_clocks": {
+        "sclk_o (R) -> codec_clk (R)": 8,
+        "dma_clk (R) -> sclk_o (R)": 2,
+        "dma_clk (R) -> dma_clk (R)": 20
+      },
+      "detailed_examples": [
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R31C32C)",
+          "Path End": "{seq_release_reg[6].ff_inst/LSR   seq_release_reg[7].ff_inst/LSR}  (SLICE_R59C155B)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "89.0% (route), 11.0% (logic)",
+          "Clock Skew": "-1.351 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-4.611 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R31C32C)",
+          "Path End": "{seq_release_reg[4].ff_inst/LSR   seq_release_reg[5].ff_inst/LSR}  (SLICE_R59C155C)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "89.0% (route), 11.0% (logic)",
+          "Clock Skew": "-1.351 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-4.611 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R31C32C)",
+          "Path End": "{seq_release_reg[2].ff_inst/LSR   seq_release_reg[3].ff_inst/LSR}  (SLICE_R59C155D)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "89.0% (route), 11.0% (logic)",
+          "Clock Skew": "-1.351 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-4.611 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R31C32C)",
+          "Path End": "{seq_release_reg[0].ff_inst/LSR   seq_release_reg[1].ff_inst/LSR}  (SLICE_R59C152B)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "88.7% (route), 11.3% (logic)",
+          "Clock Skew": "-1.351 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-4.478 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R31C18B)",
+          "Path End": "{sclk_rst_pipe_reg[2].ff_inst/LSR   sclk_rst_pipe_reg[3].ff_inst/LSR}  (SLICE_R31C32C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "58.9% (route), 41.1% (logic)",
+          "Clock Skew": "0.123 ns",
+          "Setup Constraint": "0.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.155 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R31C18B)",
+          "Path End": "{sclk_rst_pipe_reg[0].ff_inst/LSR   sclk_rst_pipe_reg[1].ff_inst/LSR}  (SLICE_R31C32D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "58.9% (route), 41.1% (logic)",
+          "Clock Skew": "0.123 ns",
+          "Setup Constraint": "0.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.155 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/wide.fast.engine/ddr_stats/data_data_0_0.PDP16K_MODE_inst/DO13  (EBR_CORE_EBR_CORE_R28C50)",
+          "Path End": "application/wide.fast.engine/ddr_latched_reg[13].ff_inst/DF  (SLICE_R25C30C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "dma_clk (R)",
+          "Logic Level": "1",
+          "Delay Ratio": "23.5% (route), 76.5% (logic)",
+          "Clock Skew": "-0.662 ns",
+          "Setup Constraint": "4.000 ns",
+          "Common Path Skew": "0.545 ns",
+          "Path Slack": "-1.014 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/wide.fast.engine/ddr_stats/data_data_0_5.PDP16K_MODE_inst/DO9  (EBR_CORE_EBR_CORE_R28C46)",
+          "Path End": "application/wide.fast.engine/ddr_latched_reg[189].ff_inst/DF  (SLICE_R26C33D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "dma_clk (R)",
+          "Logic Level": "1",
+          "Delay Ratio": "23.5% (route), 76.5% (logic)",
+          "Clock Skew": "-0.662 ns",
+          "Setup Constraint": "4.000 ns",
+          "Common Path Skew": "0.552 ns",
+          "Path Slack": "-1.003 ns  (Failed)"
+        }
+      ]
+    },
+    "hold_cold": {
+      "failing_rows": 2,
+      "worst": {
+        "slack_ns": -0.16,
+        "pins": [
+          "sclk_rst_pipe_reg[2].ff_inst/LSR",
+          "sclk_rst_pipe_reg[3].ff_inst/LSR"
+        ]
+      },
+      "groups": {
+        "wrapper/sclk_rst_pipe_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.16,
+            "pins": [
+              "sclk_rst_pipe_reg[2].ff_inst/LSR",
+              "sclk_rst_pipe_reg[3].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.32
+        }
+      },
+      "failing_detailed_clocks": {
+        "dma_clk (R) -> sclk_o (R)": 2
+      },
+      "detailed_examples": [
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R31C18B)",
+          "Path End": "{sclk_rst_pipe_reg[2].ff_inst/LSR   sclk_rst_pipe_reg[3].ff_inst/LSR}  (SLICE_R31C32C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "57.9% (route), 42.1% (logic)",
+          "Clock Skew": "0.914 ns",
+          "Hold Constraint": "0.000 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-0.160 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R31C18B)",
+          "Path End": "{sclk_rst_pipe_reg[0].ff_inst/LSR   sclk_rst_pipe_reg[1].ff_inst/LSR}  (SLICE_R31C32D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "57.9% (route), 42.1% (logic)",
+          "Clock Skew": "0.914 ns",
+          "Hold Constraint": "0.000 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-0.160 ns  (Failed)"
+        }
+      ]
+    }
+  },
+  "timing_summary": [
+    "Setup at Speed Grade 9_High-Performance_1.0V Corner at 100 Degrees Timing Errors: 299 endpoints; Total Negative Slack: 117.215 ns",
+    "1 MPW Errors, please check Clock Summary section",
+    "Setup at Speed Grade 9_High-Performance_1.0V Corner at -40 Degrees Timing Errors: 291 endpoints; Total Negative Slack: 170.111 ns",
+    "1 MPW Errors, please check Clock Summary section",
+    "Hold at Speed Grade m Corner at -40 Degrees Timing Errors: 2 endpoints; Total Negative Slack: 0.320 ns"
+  ]
+}

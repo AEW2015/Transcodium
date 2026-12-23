@@ -1,0 +1,48 @@
+{
+  "arch": "F",
+  "image": "83aa2cbdaaf647d3de6f66d3ce1fe6cbe7f723cf36b025946d95b3d810f1c1c1",
+  "files": {
+    "duel/stage.py": "521246b274680817736e5eefdb328843cefd9ce0c21dfcc78d4501bc27d933d2",
+    "duel/common.py": "ba020395ff054b4362a96556568bcc87519b8bf0eb61f0bcabeb96197f72b7b9",
+    "duel/fixtures.py": "f97686135c49794b62b55d79aa58100b2cf6907badbe9fb6ed5cfae25a1479ce",
+    "duel/runF/session.sh": "1ee79e43beb2ec0386baf9781901ab57004c8c5918f7a887df71c844c0d9310f",
+    "duel/runF/capture.py": "b240b4340aa6d6dc7c4c0e4152c560661f9e31ed2b0d004dd35cb434bdbd90c6",
+    "D/fast/build/tiler.so": "093df78dc4c0f02116765c37f0114d9a2a96ca324e0a50a84c21167e2d2529dc",
+    "D/fast/pack.py": "b3cf7247e4d86d33de2e9a3fa2945253f6644e0cb5da48b3164bb201140deb29",
+    "F/lpc7f.py": "510ed9fd901a25ffbdd9dc67ab7797374da4b3b3f358ec9e73dea714b8f43dba",
+    "B/encode.py": "668429c7c8941fd21c046dccca2c0920de646b3804bdde1767bd09f86fa5de25",
+    "F/bench/key_policy.py": "eb6a55896981a206c2773b8d034e6c1eac7d26519ea6ebad5d791582389cc036",
+    "F/build/paired_submit.py": "07d6423326a08d97255b181858d12be203188b8730706b8cfdfd146dd8a8be8b",
+    "B/build/camera_area.so": "9c0bf1581dc360a5a756cdc8c8dde0b02f190b1e8f536a3d6e5cb3f6739b293f",
+    "C/results/inputs.csv": "934a947725e387d7e1316af72713c6d315b8c0da789625f49902a2ce5285e869",
+    "reports/manifest.csv": "85c21023f0391055214230160736112fb2fdc15c245f07cb9728e67564dcda9e"
+  },
+  "policies": {
+    "duel/sol/policy.py": "0a22ef024aa7ea5bce44305d43025c8cb21d1c99e84a16d091a7444a2104c26a",
+    "duel/sol/detail.so": "6398bc984f94716612e6a09d887f8e7e3a00e4b9d889b8afa60e2a792f344088",
+    "duel/sol/detail.cpp": "6e98a32c4999ef127a9e9d46f6370b0a2a385b094fb83a97a3d586ef57eca9aa",
+    "duel/sol/driver.cpp": "c98fdc72d4951189dc4c2f47fd52311ba0f1cc7b32a4471258542c151d187c19",
+    "duel/terra/policy.py": "db735a2e7afc721c36899779601f80a92d4660f6e3810912be460d1cd40b40cd",
+    "duel/terra/condition.so": "1dc0dc22bc164e189755444813c20ad712249e5d5db96504fc8f92de19d87e15",
+    "duel/terra/condition.cpp": "c46a0ba18c9ddc0bf0ed23fd10befd45b09c1b6a8142f0a653d7aafe1aa02736"
+  },
+  "tests": [
+    {
+      "policy": "control",
+      "submissions": 30,
+      "submitted_sha256": "e908211f422df62c6e2223609cea0fa17263c6348e233d3bd49e37e9701203fa"
+    },
+    {
+      "policy": "sol",
+      "submissions": 30,
+      "submitted_sha256": "713619d7fb0b39d858e212fe8c9facde22428400e34a8133bc66093f6a92c661"
+    },
+    {
+      "policy": "terra",
+      "submissions": 30,
+      "submitted_sha256": "baeb479a18dee21da269f8143ebb2017bae45d2daac696b6d58b3a51b7b0a372"
+    }
+  ],
+  "scope": "Stub replies only. Native inputs, gains and all DMA payload bytes checked.",
+  "status": "PASS"
+}

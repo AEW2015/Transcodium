@@ -1,0 +1,113 @@
+{
+  "scope": "RTL with deterministic AXI subordinate, no physical PHY or timing estimate",
+  "codec_hz": 83333333.33333333,
+  "axi_hz": 150000000,
+  "timeout_ticks": 512,
+  "tests": {
+    "aligned": {
+      "frames": 21,
+      "negatives": 21,
+      "source_sha256": "38f88032d3dd82968821c388b38caeeaa7fcedda1d0a170532b11d006df4c534",
+      "sources": {
+        "last_axi.sv": "75f10d3d7965267ab5abccda656e95cf4aa905b86ac2c5cb38289195d6917a13",
+        "test.cpp": "30b772d1dfd6b9889dc696a8dbac03bd4d7679bb9a8e5db861cbae76187da63b",
+        "port.hpp": "c38b71ebf76cc3953f1b1af6fc72897cb13dbd0436561ea7a5b1caebcbd48e10",
+        "build/stream_cdc.sv": "376334dc9230e0f061992e6823bf7c2aa90a832f5115b528798214586d5a4e70",
+        "build.sh": "f4e0c0024a5eca47b978e1dab3ee3fd7801d20439b66f0a38ca10db711b6abfa"
+      },
+      "fixture_sha256": {
+        "360p30/0.env.last": "4014cc8cfc4e6ae2cda890d0848d981587d96a74da57e6068de245e96e7cbf3e",
+        "360p30/1.env.last": "f17a41ba5f7110a5208e810e11d2fecee16b7407ffb191b57101b632f688edce",
+        "360p30/2.env.last": "4be483c8feb4076acc02abb48396f770572addf60da3d6f754400bfe38f209b6",
+        "480p30/0.env.last": "473245946361cf59a442544ed8f5e442d2f8fcf8563a4ebf6e385e9bec58ee0f",
+        "480p30/1.env.last": "300e8e902afc8349def72c853f051327614bdecd1abd8951d597f32d0949eea6",
+        "480p30/2.env.last": "c6515d9b14c709201ba297ecba7dbaca8bae5fb11b73278e8dcf02cb343f3e11"
+      },
+      "exe_sha256": "1bd3fe7733abeafe796206dd61c89edded785f8db2f71b43b9b3bd2deffb21ff",
+      "csv_sha256": "7a5da45fc233000b3c87328a62be3a181f79c69fc58c100d656b7bf74dcbd370",
+      "log_sha256": "5435996c6546eb10c0084cf6ba537c2baa499b971d3444eca8414941e7eb755b"
+    },
+    "split": {
+      "frames": 21,
+      "negatives": 21,
+      "source_sha256": "38f88032d3dd82968821c388b38caeeaa7fcedda1d0a170532b11d006df4c534",
+      "sources": {
+        "last_axi.sv": "75f10d3d7965267ab5abccda656e95cf4aa905b86ac2c5cb38289195d6917a13",
+        "test.cpp": "30b772d1dfd6b9889dc696a8dbac03bd4d7679bb9a8e5db861cbae76187da63b",
+        "port.hpp": "c38b71ebf76cc3953f1b1af6fc72897cb13dbd0436561ea7a5b1caebcbd48e10",
+        "build/stream_cdc.sv": "376334dc9230e0f061992e6823bf7c2aa90a832f5115b528798214586d5a4e70",
+        "build.sh": "f4e0c0024a5eca47b978e1dab3ee3fd7801d20439b66f0a38ca10db711b6abfa"
+      },
+      "fixture_sha256": {
+        "360p30/0.env.last": "4014cc8cfc4e6ae2cda890d0848d981587d96a74da57e6068de245e96e7cbf3e",
+        "360p30/1.env.last": "f17a41ba5f7110a5208e810e11d2fecee16b7407ffb191b57101b632f688edce",
+        "360p30/2.env.last": "4be483c8feb4076acc02abb48396f770572addf60da3d6f754400bfe38f209b6",
+        "480p30/0.env.last": "473245946361cf59a442544ed8f5e442d2f8fcf8563a4ebf6e385e9bec58ee0f",
+        "480p30/1.env.last": "300e8e902afc8349def72c853f051327614bdecd1abd8951d597f32d0949eea6",
+        "480p30/2.env.last": "c6515d9b14c709201ba297ecba7dbaca8bae5fb11b73278e8dcf02cb343f3e11"
+      },
+      "exe_sha256": "e961857166308c4988d63c63e62050958e4c144901359f5515f680785b0afefa",
+      "csv_sha256": "d17411965bb82f0f7de60f5bf468d75fc2fe6835b600c1be23e12e6215492ff0",
+      "log_sha256": "973cf46ab18ba722cca07761347923474f199ac9cdbc9b67504a3c0d4e5c8fd5"
+    },
+    "motion": {
+      "frames": 16,
+      "negatives": 10,
+      "source_sha256": "9c825e3f25ac47924fcd6aa1611b4103eeaabd2fca217a9fc0cbc1e15169a0ad",
+      "sources": {
+        "motion.py": "be6919cfb5bce53676a27d4e4dfc7b30e133781815f9382001b262c43fa51e08",
+        "motion.sh": "33f249427ac4402e8071ee50df6df58b076cedac511b313ae17415f4c0e43662",
+        "motion_axi.sv": "e84bc98881c37b6994a01d34b8aef33c1d53155fd67fde2769dc39fa5537d545",
+        "motion_port.hpp": "19d32d82ba01b86eb2186f3992ee759cb21d9346a7501c0231081a1c2405a927",
+        "motion_test.cpp": "5cbe851e600f6eec9b15d6cbc6a9c956a285e6f9a6d8df67dbc93c5a48d7cbec",
+        "build/aligned_sad.sv": "4d73f6ea86ea30702342dcc8166181826062f1103f68e9c4512925b6fde800ec",
+        "build/motion_cache.sv": "56f9772c431fadad84462cd9e0ededadb4a618b534a54be4a3742aaee6ac9daf",
+        "build/stream_cdc.sv": "376334dc9230e0f061992e6823bf7c2aa90a832f5115b528798214586d5a4e70"
+      },
+      "fixture_sha256": {
+        "360p30/0.env.last": "4014cc8cfc4e6ae2cda890d0848d981587d96a74da57e6068de245e96e7cbf3e",
+        "360p30/1.env.last": "f17a41ba5f7110a5208e810e11d2fecee16b7407ffb191b57101b632f688edce",
+        "360p30/2.env.last": "4be483c8feb4076acc02abb48396f770572addf60da3d6f754400bfe38f209b6",
+        "360p30/3.env.last": "6747fda4affc2d57f4a9832f446ea655dbf12159d53279e4c5e5fcea5e942a4a",
+        "480p30/0.env.last": "473245946361cf59a442544ed8f5e442d2f8fcf8563a4ebf6e385e9bec58ee0f",
+        "480p30/1.env.last": "300e8e902afc8349def72c853f051327614bdecd1abd8951d597f32d0949eea6",
+        "480p30/2.env.last": "c6515d9b14c709201ba297ecba7dbaca8bae5fb11b73278e8dcf02cb343f3e11",
+        "480p30/3.env.last": "0617049d17a8643c06bcb2c9d863a826213991e7858ee71ff520a79c47daa020"
+      },
+      "exe_sha256": "1792bcc1660dfabb8864e8ef88883a94cda25a138bd82bd34f3cbf9715d5ca70",
+      "csv_sha256": "16096887cc9074e2c93a068b457b1b11ae22b362e3bf10f2771271ff88aeccc5",
+      "log_sha256": "ab8d6bc10def0f58cdc42b3356dd2b99d63fdf1e7ab679a43944b84b4c48f1e3"
+    },
+    "motion-split": {
+      "frames": 16,
+      "negatives": 10,
+      "source_sha256": "9c825e3f25ac47924fcd6aa1611b4103eeaabd2fca217a9fc0cbc1e15169a0ad",
+      "sources": {
+        "motion.py": "be6919cfb5bce53676a27d4e4dfc7b30e133781815f9382001b262c43fa51e08",
+        "motion.sh": "33f249427ac4402e8071ee50df6df58b076cedac511b313ae17415f4c0e43662",
+        "motion_axi.sv": "e84bc98881c37b6994a01d34b8aef33c1d53155fd67fde2769dc39fa5537d545",
+        "motion_port.hpp": "19d32d82ba01b86eb2186f3992ee759cb21d9346a7501c0231081a1c2405a927",
+        "motion_test.cpp": "5cbe851e600f6eec9b15d6cbc6a9c956a285e6f9a6d8df67dbc93c5a48d7cbec",
+        "build/aligned_sad.sv": "4d73f6ea86ea30702342dcc8166181826062f1103f68e9c4512925b6fde800ec",
+        "build/motion_cache.sv": "56f9772c431fadad84462cd9e0ededadb4a618b534a54be4a3742aaee6ac9daf",
+        "build/stream_cdc.sv": "376334dc9230e0f061992e6823bf7c2aa90a832f5115b528798214586d5a4e70"
+      },
+      "fixture_sha256": {
+        "360p30/0.env.last": "4014cc8cfc4e6ae2cda890d0848d981587d96a74da57e6068de245e96e7cbf3e",
+        "360p30/1.env.last": "f17a41ba5f7110a5208e810e11d2fecee16b7407ffb191b57101b632f688edce",
+        "360p30/2.env.last": "4be483c8feb4076acc02abb48396f770572addf60da3d6f754400bfe38f209b6",
+        "360p30/3.env.last": "6747fda4affc2d57f4a9832f446ea655dbf12159d53279e4c5e5fcea5e942a4a",
+        "480p30/0.env.last": "473245946361cf59a442544ed8f5e442d2f8fcf8563a4ebf6e385e9bec58ee0f",
+        "480p30/1.env.last": "300e8e902afc8349def72c853f051327614bdecd1abd8951d597f32d0949eea6",
+        "480p30/2.env.last": "c6515d9b14c709201ba297ecba7dbaca8bae5fb11b73278e8dcf02cb343f3e11",
+        "480p30/3.env.last": "0617049d17a8643c06bcb2c9d863a826213991e7858ee71ff520a79c47daa020"
+      },
+      "exe_sha256": "9b059693f14b7c977e2ae1b15950630aae5cbd2a74b80102ad55dac38f143bdb",
+      "csv_sha256": "3dea328571df402660dc66da37d8d9ef203f410efe027fb9ac55e632e82dbef7",
+      "log_sha256": "033f163738307ca5707542e32de43cdab08a3b3b6c891a1ec6a4290a4b808d87"
+    }
+  },
+  "frames": 74,
+  "negatives": 62,
+  "bandwidth_sha256": "25e48ce699bb25f8af17a3e8615bdbc5c147a726b93b580a38f86d2b25532529"
+}

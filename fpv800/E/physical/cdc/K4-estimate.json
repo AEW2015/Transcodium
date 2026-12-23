@@ -1,0 +1,1429 @@
+{
+  "twr": "K/build/map4-estimate/estimate.twr",
+  "sha256": "fc7363d55f5fc0569f870f65efc201928f08f4ed2fbcf8d9de75f307c5f15425",
+  "scope": "Clock and coverage diagnosis only. Not a timing signoff.",
+  "release_check_issues": [],
+  "summary": [
+    "Setup at Speed Grade 9_High-Performance_1.0V Corner at 100 Degrees Timing Errors: 2142 endpoints; Total Negative Slack: 1837.262 ns",
+    "Setup at Speed Grade 9_High-Performance_1.0V Corner at -40 Degrees Timing Errors: 2401 endpoints; Total Negative Slack: 1901.996 ns",
+    "Hold at Speed Grade m Corner at -40 Degrees Timing Errors: 0 endpoints; Total Negative Slack: 0.000 ns"
+  ],
+  "corners": {
+    "setup_hot": {
+      "clocks": {
+        "ddr_100mhz_i": {
+          "target": {
+            "period_ns": 10.0,
+            "frequency_mhz": 100.0
+          },
+          "actual": {
+            "period_ns": 1.874,
+            "frequency_mhz": 533.618
+          },
+          "mpw": [
+            "ddr_100mhz_i_pad.bb_inst/B (MPW) | (50% duty cycle) | 1.874 ns | 533.618 MHz"
+          ]
+        },
+        "dma_clk": {
+          "target": {
+            "period_ns": 4.0,
+            "frequency_mhz": 250.0
+          },
+          "actual": {
+            "period_ns": 6.318,
+            "frequency_mhz": 158.278
+          },
+          "mpw": [
+            "application.endpoint.lscc_pcie_x4_inst.gen_default.u_pcie_x4x1_default_top.Ibhettv6qArkG1nfldDi9tv8cpKttv25mxuH8bgA1C57FFhxA.Ic8mClv6tDnCI_pcs_merge_pcs_merge_pcs_merge_pcs_merge_pcs_merge.PCIELL_inst/LINK0_CKUSRI (MPW)",
+            "| (50% duty cycle) | 4.000 ns | 250.000 MHz"
+          ]
+        },
+        "codec_clk": {
+          "target": {
+            "period_ns": 12.0,
+            "frequency_mhz": 83.333
+          },
+          "actual": {
+            "period_ns": 10.589,
+            "frequency_mhz": 94.438
+          },
+          "mpw": [
+            "application/wide.fast.engine/encode/upper_queue/storage.LRAM_inst/CLK (MPW)",
+            "| (50% duty cycle) | 4.788 ns | 208.855 MHz"
+          ]
+        },
+        "eclk_w": {
+          "target": {
+            "period_ns": 1.875,
+            "frequency_mhz": 533.333
+          },
+          "actual": {
+            "period_ns": 1.874,
+            "frequency_mhz": 533.618
+          },
+          "mpw": [
+            "{u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[3].DQS_X4.u_ODDRX4DQS/WRCLK u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/TS[3].TS_X4.u_TSHX4DQS/WRCLK} (MPW)",
+            "| (50% duty cycle) | 1.874 ns | 533.618 MHz"
+          ]
+        },
+        "sclk_o": {
+          "target": {
+            "period_ns": 7.5,
+            "frequency_mhz": 133.333
+          },
+          "actual": {
+            "period_ns": 9.18,
+            "frequency_mhz": 108.932
+          },
+          "mpw": [
+            "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_4/secured_instance_102_100/secured_instance_79_43/secured_instance_IDX_0/secured_instance_IDX_0/secured_instance_IDX_0/secured_instance_IDX_0/CLKW (MPW)",
+            "| (50% duty cycle) | 2.918 ns | 342.700 MHz"
+          ]
+        },
+        "apb_clk": {
+          "target": {
+            "period_ns": 16.0,
+            "frequency_mhz": 62.5
+          },
+          "actual": {
+            "period_ns": 15.4,
+            "frequency_mhz": 64.935
+          },
+          "mpw": [
+            "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/LMMICLK (MPW)",
+            "| (50% duty cycle) | 15.400 ns | 64.935 MHz"
+          ]
+        }
+      },
+      "release": {
+        "timed_pins": 40,
+        "worst_ns": 3.398,
+        "slack_ns": {
+          "application/wide.fast.engine/stats_sink_rst_pipe_reg[2].ff_inst/DF": 3.398,
+          "application/wide.fast.engine/stats_sink_rst_pipe_reg[1].ff_inst/DF": 3.398,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[3].ff_inst/DF": 3.789,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[2].ff_inst/DF": 3.789,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[1].ff_inst/DF": 3.789,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[0].ff_inst/DF": 3.789,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync1_r[3].ff_inst/DF": 6.198,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync1_r[2].ff_inst/DF": 6.198,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync1_r[1].ff_inst/DF": 6.198,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync1_r[0].ff_inst/DF": 6.198,
+          "sclk_rst_pipe_reg[3].ff_inst/DF": 6.697,
+          "sclk_rst_pipe_reg[2].ff_inst/DF": 6.697,
+          "sclk_rst_pipe_reg[1].ff_inst/DF": 6.697,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[3].ff_inst/DF": 6.697,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[2].ff_inst/DF": 6.697,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[1].ff_inst/DF": 6.697,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[0].ff_inst/DF": 6.697,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync1_r[3].ff_inst/DF": 10.248,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync1_r[2].ff_inst/DF": 10.248,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync1_r[1].ff_inst/DF": 10.248,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync1_r[0].ff_inst/DF": 10.248,
+          "axi_rst_pipe_reg[3].ff_inst/DF": 11.398,
+          "axi_rst_pipe_reg[2].ff_inst/DF": 11.398,
+          "axi_rst_pipe_reg[1].ff_inst/DF": 11.398,
+          "application/wide.fast.engine/stats_source_rst_pipe_reg[2].ff_inst/DF": 11.398,
+          "application/wide.fast.engine/stats_source_rst_pipe_reg[1].ff_inst/DF": 11.398,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[3].ff_inst/DF": 11.398,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[2].ff_inst/DF": 11.398,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[1].ff_inst/DF": 11.398,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[0].ff_inst/DF": 11.398,
+          "apb_rst_pipe_reg[3].ff_inst/DF": 15.398,
+          "apb_rst_pipe_reg[2].ff_inst/DF": 15.398,
+          "apb_rst_pipe_reg[1].ff_inst/DF": 15.398,
+          "seq_release_reg[7].ff_inst/DF": 15.398,
+          "seq_release_reg[6].ff_inst/DF": 15.398,
+          "seq_release_reg[5].ff_inst/DF": 15.398,
+          "seq_release_reg[4].ff_inst/DF": 15.398,
+          "seq_release_reg[3].ff_inst/DF": 15.398,
+          "seq_release_reg[2].ff_inst/DF": 15.398,
+          "seq_release_reg[1].ff_inst/DF": 15.398
+        }
+      },
+      "failing_rows": {
+        "dma/tag_left_ram0_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram0_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram10_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram10_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram11_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram11_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram12_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram12_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram13_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram13_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram1_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram1_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram2_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram2_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram4_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram4_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram6_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram6_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram7_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram7_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram9_": {
+          "count": 14,
+          "worst_ns": -2.318,
+          "first_failed": "application/wide.fast.engine/tag_left_ram9_[8].ff_inst/DF"
+        },
+        "application": {
+          "count": 759,
+          "worst_ns": -2.075,
+          "first_failed": "application/wide.rx_adapter/words_reg[127].ff_inst/LSR"
+        },
+        "dma/header_hazard": {
+          "count": 32,
+          "worst_ns": -2.024,
+          "first_failed": "application/wide.fast.engine/header_hazard[14].blocked_reg.ff_inst/DF"
+        },
+        "dma/packet_left_reg": {
+          "count": 8,
+          "worst_ns": -1.955,
+          "first_failed": "application/wide.fast.engine/packet_left_reg[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram14_": {
+          "count": 14,
+          "worst_ns": -1.869,
+          "first_failed": "application/wide.fast.engine/tag_left_ram14_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram15_": {
+          "count": 14,
+          "worst_ns": -1.869,
+          "first_failed": "application/wide.fast.engine/tag_left_ram15_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram3_": {
+          "count": 14,
+          "worst_ns": -1.869,
+          "first_failed": "application/wide.fast.engine/tag_left_ram3_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram5_": {
+          "count": 14,
+          "worst_ns": -1.869,
+          "first_failed": "application/wide.fast.engine/tag_left_ram5_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram8_": {
+          "count": 14,
+          "worst_ns": -1.869,
+          "first_failed": "application/wide.fast.engine/tag_left_ram8_[8].ff_inst/DF"
+        },
+        "AXI_BI.u_axi_if/u_wr/wr_be_hole_int_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -1.68,
+          "first_failed": "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/wr_be_hole_int_reg.ff_inst/DF"
+        },
+        "dma/errors_reg": {
+          "count": 8,
+          "worst_ns": -1.635,
+          "first_failed": "application/wide.fast.engine/errors_reg[7].ff_inst/DF"
+        },
+        "dma/count_h2c": {
+          "count": 67,
+          "worst_ns": -1.569,
+          "first_failed": "application/wide.fast.engine/count_h2c/upper/bytes[0].value[6].ff_inst/DF"
+        },
+        "dma/count_c2h": {
+          "count": 67,
+          "worst_ns": -1.569,
+          "first_failed": "application/wide.fast.engine/count_c2h/upper/bytes[0].value[6].ff_inst/DF"
+        },
+        "dma/h2c_amount_reg": {
+          "count": 6,
+          "worst_ns": -1.559,
+          "first_failed": "application/wide.fast.engine/h2c_amount_reg[0].ff_inst/LSR"
+        },
+        "dma/packet_left": {
+          "count": 1,
+          "worst_ns": -1.496,
+          "first_failed": "application/wide.fast.engine/packet_left[2].ff_inst/DF"
+        },
+        "encode": {
+          "count": 191,
+          "worst_ns": -1.347,
+          "first_failed": "application/wide.fast.engine/encode/payload_end_reg.ff_inst/CE"
+        },
+        "controller": {
+          "count": 13,
+          "worst_ns": -1.34,
+          "first_failed": "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_3/secured_instance_63_123/secured_instance_23_398/DF"
+        },
+        "dma/check_mask_reg": {
+          "count": 4,
+          "worst_ns": -1.334,
+          "first_failed": "application/wide.fast.engine/check_mask_reg[3].ff_inst/DF"
+        },
+        "dma/reserved_reg": {
+          "count": 32,
+          "worst_ns": -1.325,
+          "first_failed": "application/wide.fast.engine/reserved_reg[10].ff_inst/DF"
+        },
+        "dma/state_reg": {
+          "count": 4,
+          "worst_ns": -1.269,
+          "first_failed": "application/wide.fast.engine/state_reg[3].ff_inst/DF"
+        },
+        "dma/input_block_reg": {
+          "count": 30,
+          "worst_ns": -1.027,
+          "first_failed": "application/wide.fast.engine/input_block_reg[14].ff_inst/DF"
+        },
+        "dma/abort_command_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -1.013,
+          "first_failed": "application/wide.fast.engine/abort_command_reg.ff_inst/DF"
+        },
+        "dma/start_command_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -1.013,
+          "first_failed": "application/wide.fast.engine/start_command_reg.ff_inst/DF"
+        },
+        "dma/filled_reg": {
+          "count": 30,
+          "worst_ns": -0.974,
+          "first_failed": "application/wide.fast.engine/filled_reg[11].ff_inst/DF"
+        },
+        "dma/output_header_reg": {
+          "count": 47,
+          "worst_ns": -0.948,
+          "first_failed": "application/wide.fast.engine/output_header_reg[31].ff_inst/CE"
+        },
+        "dma/rx_valid_q_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.871,
+          "first_failed": "application/wide.fast.engine/rx_valid_q_reg.ff_inst/DF"
+        },
+        "dma/pilot_failed_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.866,
+          "first_failed": "application/wide.fast.engine/pilot_failed_reg.ff_inst/LSR"
+        },
+        "dma/pilot_rx_valid_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.866,
+          "first_failed": "application/wide.fast.engine/pilot_rx_valid_reg.ff_inst/LSR"
+        },
+        "dma/pilot_writer": {
+          "count": 42,
+          "worst_ns": -0.866,
+          "first_failed": "application/wide.fast.engine/pilot_writer/block_index_pipe.ff_inst/LSR"
+        },
+        "dma/output_full_reg.ff_inst": {
+          "count": 3,
+          "worst_ns": -0.863,
+          "first_failed": "application/wide.fast.engine/output_full_reg.ff_inst/CE"
+        },
+        "wrapper/axi_rst_pipe_reg": {
+          "count": 4,
+          "worst_ns": -0.827,
+          "first_failed": "axi_rst_pipe_reg[3].ff_inst/LSR"
+        },
+        "dma/stats_source_rst_pipe_reg": {
+          "count": 3,
+          "worst_ns": -0.807,
+          "first_failed": "application/wide.fast.engine/stats_source_rst_pipe_reg[2].ff_inst/LSR"
+        },
+        "dma/ddr_stats": {
+          "count": 4,
+          "worst_ns": -0.807,
+          "first_failed": "application/wide.fast.engine/ddr_stats/source_release_reg[1].ff_inst/LSR"
+        },
+        "dma/tx_state_reg": {
+          "count": 3,
+          "worst_ns": -0.799,
+          "first_failed": "application/wide.fast.engine/tx_state_reg[1].ff_inst/DF"
+        },
+        "dma/state_1_rep1_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.77,
+          "first_failed": "application/wide.fast.engine/state_1_rep1_reg.ff_inst/DF"
+        },
+        "dma/state_fast_reg": {
+          "count": 1,
+          "worst_ns": -0.77,
+          "first_failed": "application/wide.fast.engine/state_fast_reg[1].ff_inst/DF"
+        },
+        "dma/all_inputs_reg.ff_inst": {
+          "count": 2,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/all_inputs_reg.ff_inst/LSR"
+        },
+        "dma/input_fetch_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/input_fetch_reg.ff_inst/LSR"
+        },
+        "dma/input_pending_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/input_pending_reg.ff_inst/LSR"
+        },
+        "dma/input_word_reg": {
+          "count": 5,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/input_word_reg[4].ff_inst/LSR"
+        },
+        "dma/output_word_pipe.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/output_word_pipe.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_1.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_1.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_2.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_2.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_3.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_3.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_4.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_4.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_5.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.746,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_5.ff_inst/LSR"
+        },
+        "dma/generation_reg": {
+          "count": 30,
+          "worst_ns": -0.729,
+          "first_failed": "application/wide.fast.engine/generation_reg[62].ff_inst/DF"
+        },
+        "wrapper/apb_rst_pipe_reg": {
+          "count": 4,
+          "worst_ns": -0.727,
+          "first_failed": "apb_rst_pipe_reg[3].ff_inst/LSR"
+        },
+        "dma/stats_sink_rst_pipe_reg": {
+          "count": 3,
+          "worst_ns": -0.707,
+          "first_failed": "application/wide.fast.engine/stats_sink_rst_pipe_reg[2].ff_inst/LSR"
+        },
+        "dma/packet_offset_reg": {
+          "count": 9,
+          "worst_ns": -0.604,
+          "first_failed": "application/wide.fast.engine/packet_offset_reg[8].ff_inst/CE"
+        },
+        "dma/packet_retires_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.604,
+          "first_failed": "application/wide.fast.engine/packet_retires_reg.ff_inst/CE"
+        },
+        "dma/read_block_reg": {
+          "count": 15,
+          "worst_ns": -0.586,
+          "first_failed": "application/wide.fast.engine/read_block_reg[14].ff_inst/LSR"
+        },
+        "dma/next_tag_reg": {
+          "count": 3,
+          "worst_ns": -0.54,
+          "first_failed": "application/wide.fast.engine/next_tag_reg[3].ff_inst/CE"
+        },
+        "dma/next_tag": {
+          "count": 1,
+          "worst_ns": -0.54,
+          "first_failed": "application/wide.fast.engine/next_tag[0].ff_inst/CE"
+        },
+        "dma/tx_tag_reg": {
+          "count": 4,
+          "worst_ns": -0.54,
+          "first_failed": "application/wide.fast.engine/tx_tag_reg[3].ff_inst/CE"
+        },
+        "dma/write_bar_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.514,
+          "first_failed": "application/wide.fast.engine/write_bar_reg.ff_inst/DF"
+        },
+        "dma/output_slices_ram.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_0.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_0.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_1.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_1.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_2.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_2.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_3.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_3.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_4.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_4.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_5.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_5.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_6.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_6.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_7.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_7.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_8.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_8.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_9.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_9.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_10.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_10.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_11.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_11.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_12.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_12.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_13.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_13.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_14.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_14.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_15.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_15.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_16.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_16.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_17.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_17.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_18.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_18.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_19.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_19.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_20.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_20.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_21.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_21.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_22.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_22.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_23.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_23.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_24.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_24.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_103.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_103.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_108.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_108.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_113.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_113.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_118.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_118.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_123.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_123.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_128.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.488,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_128.ramw_inst/WD2"
+        },
+        "dma/packet_tag_reg": {
+          "count": 4,
+          "worst_ns": -0.484,
+          "first_failed": "application/wide.fast.engine/packet_tag_reg[3].ff_inst/CE"
+        },
+        "dma/write_chunk_reg": {
+          "count": 3,
+          "worst_ns": -0.484,
+          "first_failed": "application/wide.fast.engine/write_chunk_reg[3].ff_inst/CE"
+        },
+        "dma/write_chunk_fast_reg": {
+          "count": 2,
+          "worst_ns": -0.484,
+          "first_failed": "application/wide.fast.engine/write_chunk_fast_reg[1].ff_inst/CE"
+        },
+        "dma/write_chunk": {
+          "count": 1,
+          "worst_ns": -0.484,
+          "first_failed": "application/wide.fast.engine/write_chunk[0].ff_inst/CE"
+        },
+        "dma/reset_count_reg": {
+          "count": 5,
+          "worst_ns": -0.454,
+          "first_failed": "application/wide.fast.engine/reset_count_reg[4].ff_inst/LSR"
+        },
+        "AXI_BI.u_axi_if/u_wr/ASYNC.u_data_fifo": {
+          "count": 290,
+          "worst_ns": -0.396,
+          "first_failed": "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_data_fifo/u_fifo_dc/genblk17.async.out_buffer[290].ff_inst/CE"
+        },
+        "i_apb_cdc/u_reset_sync/genblk1.src_to_dest_rstn_cc.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.146,
+          "first_failed": "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_to_dest_rstn_cc.ff_inst/LSR"
+        },
+        "dma/all_writes_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.143,
+          "first_failed": "application/wide.fast.engine/all_writes_reg.ff_inst/CE"
+        },
+        "dma/write_block_reg": {
+          "count": 15,
+          "worst_ns": -0.143,
+          "first_failed": "application/wide.fast.engine/write_block_reg[14].ff_inst/CE"
+        },
+        "dma/output_history_reg": {
+          "count": 15,
+          "worst_ns": -0.007,
+          "first_failed": "application/wide.fast.engine/output_history_reg[85].ff_inst/DF"
+        },
+        "dma/credit_spent_pipe_12.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.006,
+          "first_failed": "application/wide.fast.engine/credit_spent_pipe_12.ff_inst/DF"
+        }
+      }
+    },
+    "setup_cold": {
+      "clocks": {
+        "ddr_100mhz_i": {
+          "target": {
+            "period_ns": 10.0,
+            "frequency_mhz": 100.0
+          },
+          "actual": {
+            "period_ns": 1.874,
+            "frequency_mhz": 533.618
+          },
+          "mpw": [
+            "ddr_100mhz_i_pad.bb_inst/B (MPW) | (50% duty cycle) | 1.874 ns | 533.618 MHz"
+          ]
+        },
+        "dma_clk": {
+          "target": {
+            "period_ns": 4.0,
+            "frequency_mhz": 250.0
+          },
+          "actual": {
+            "period_ns": 6.343,
+            "frequency_mhz": 157.654
+          },
+          "mpw": [
+            "application.endpoint.lscc_pcie_x4_inst.gen_default.u_pcie_x4x1_default_top.Ibhettv6qArkG1nfldDi9tv8cpKttv25mxuH8bgA1C57FFhxA.Ic8mClv6tDnCI_pcs_merge_pcs_merge_pcs_merge_pcs_merge_pcs_merge.PCIELL_inst/LINK0_CKUSRI (MPW)",
+            "| (50% duty cycle) | 4.000 ns | 250.000 MHz"
+          ]
+        },
+        "codec_clk": {
+          "target": {
+            "period_ns": 12.0,
+            "frequency_mhz": 83.333
+          },
+          "actual": {
+            "period_ns": 10.831,
+            "frequency_mhz": 92.328
+          },
+          "mpw": [
+            "application/wide.fast.engine/encode/upper_queue/storage.LRAM_inst/CLK (MPW)",
+            "| (50% duty cycle) | 4.788 ns | 208.855 MHz"
+          ]
+        },
+        "eclk_w": {
+          "target": {
+            "period_ns": 1.875,
+            "frequency_mhz": 533.333
+          },
+          "actual": {
+            "period_ns": 1.874,
+            "frequency_mhz": 533.618
+          },
+          "mpw": [
+            "{u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[3].DQS_X4.u_ODDRX4DQS/WRCLK u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/TS[3].TS_X4.u_TSHX4DQS/WRCLK} (MPW)",
+            "| (50% duty cycle) | 1.874 ns | 533.618 MHz"
+          ]
+        },
+        "sclk_o": {
+          "target": {
+            "period_ns": 7.5,
+            "frequency_mhz": 133.333
+          },
+          "actual": {
+            "period_ns": 9.225,
+            "frequency_mhz": 108.401
+          },
+          "mpw": [
+            "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_4/secured_instance_102_100/secured_instance_79_43/secured_instance_IDX_0/secured_instance_IDX_0/secured_instance_IDX_0/secured_instance_IDX_0/CLKW (MPW)",
+            "| (50% duty cycle) | 2.918 ns | 342.700 MHz"
+          ]
+        },
+        "apb_clk": {
+          "target": {
+            "period_ns": 16.0,
+            "frequency_mhz": 62.5
+          },
+          "actual": {
+            "period_ns": 15.4,
+            "frequency_mhz": 64.935
+          },
+          "mpw": [
+            "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/LMMICLK (MPW)",
+            "| (50% duty cycle) | 15.400 ns | 64.935 MHz"
+          ]
+        }
+      },
+      "release": {
+        "timed_pins": 40,
+        "worst_ns": 3.393,
+        "slack_ns": {
+          "application/wide.fast.engine/stats_sink_rst_pipe_reg[2].ff_inst/DF": 3.393,
+          "application/wide.fast.engine/stats_sink_rst_pipe_reg[1].ff_inst/DF": 3.393,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[3].ff_inst/DF": 3.769,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[2].ff_inst/DF": 3.769,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[1].ff_inst/DF": 3.769,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[0].ff_inst/DF": 3.769,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync1_r[3].ff_inst/DF": 6.193,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync1_r[2].ff_inst/DF": 6.193,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync1_r[1].ff_inst/DF": 6.193,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync1_r[0].ff_inst/DF": 6.193,
+          "sclk_rst_pipe_reg[3].ff_inst/DF": 6.692,
+          "sclk_rst_pipe_reg[2].ff_inst/DF": 6.692,
+          "sclk_rst_pipe_reg[1].ff_inst/DF": 6.692,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[3].ff_inst/DF": 6.692,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[2].ff_inst/DF": 6.692,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[1].ff_inst/DF": 6.692,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[0].ff_inst/DF": 6.692,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync1_r[3].ff_inst/DF": 10.243,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync1_r[2].ff_inst/DF": 10.243,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync1_r[1].ff_inst/DF": 10.243,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync1_r[0].ff_inst/DF": 10.243,
+          "axi_rst_pipe_reg[3].ff_inst/DF": 11.393,
+          "axi_rst_pipe_reg[2].ff_inst/DF": 11.393,
+          "axi_rst_pipe_reg[1].ff_inst/DF": 11.393,
+          "application/wide.fast.engine/stats_source_rst_pipe_reg[2].ff_inst/DF": 11.393,
+          "application/wide.fast.engine/stats_source_rst_pipe_reg[1].ff_inst/DF": 11.393,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[3].ff_inst/DF": 11.393,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[2].ff_inst/DF": 11.393,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[1].ff_inst/DF": 11.393,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[0].ff_inst/DF": 11.393,
+          "apb_rst_pipe_reg[3].ff_inst/DF": 15.393,
+          "apb_rst_pipe_reg[2].ff_inst/DF": 15.393,
+          "apb_rst_pipe_reg[1].ff_inst/DF": 15.393,
+          "seq_release_reg[7].ff_inst/DF": 15.393,
+          "seq_release_reg[6].ff_inst/DF": 15.393,
+          "seq_release_reg[5].ff_inst/DF": 15.393,
+          "seq_release_reg[4].ff_inst/DF": 15.393,
+          "seq_release_reg[3].ff_inst/DF": 15.393,
+          "seq_release_reg[2].ff_inst/DF": 15.393,
+          "seq_release_reg[1].ff_inst/DF": 15.393
+        }
+      },
+      "failing_rows": {
+        "dma/tag_left_ram0_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram0_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram10_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram10_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram11_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram11_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram12_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram12_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram13_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram13_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram1_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram1_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram2_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram2_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram4_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram4_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram6_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram6_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram7_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram7_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram9_": {
+          "count": 14,
+          "worst_ns": -2.343,
+          "first_failed": "application/wide.fast.engine/tag_left_ram9_[8].ff_inst/DF"
+        },
+        "application": {
+          "count": 759,
+          "worst_ns": -2.1,
+          "first_failed": "application/wide.rx_adapter/words_reg[127].ff_inst/LSR"
+        },
+        "dma/header_hazard": {
+          "count": 32,
+          "worst_ns": -2.059,
+          "first_failed": "application/wide.fast.engine/header_hazard[14].blocked_reg.ff_inst/DF"
+        },
+        "dma/packet_left_reg": {
+          "count": 8,
+          "worst_ns": -1.985,
+          "first_failed": "application/wide.fast.engine/packet_left_reg[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram14_": {
+          "count": 14,
+          "worst_ns": -1.889,
+          "first_failed": "application/wide.fast.engine/tag_left_ram14_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram15_": {
+          "count": 14,
+          "worst_ns": -1.889,
+          "first_failed": "application/wide.fast.engine/tag_left_ram15_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram3_": {
+          "count": 14,
+          "worst_ns": -1.889,
+          "first_failed": "application/wide.fast.engine/tag_left_ram3_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram5_": {
+          "count": 14,
+          "worst_ns": -1.889,
+          "first_failed": "application/wide.fast.engine/tag_left_ram5_[8].ff_inst/DF"
+        },
+        "dma/tag_left_ram8_": {
+          "count": 14,
+          "worst_ns": -1.889,
+          "first_failed": "application/wide.fast.engine/tag_left_ram8_[8].ff_inst/DF"
+        },
+        "AXI_BI.u_axi_if/u_wr/wr_be_hole_int_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -1.725,
+          "first_failed": "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/wr_be_hole_int_reg.ff_inst/DF"
+        },
+        "dma/errors_reg": {
+          "count": 8,
+          "worst_ns": -1.675,
+          "first_failed": "application/wide.fast.engine/errors_reg[7].ff_inst/DF"
+        },
+        "dma/count_h2c": {
+          "count": 67,
+          "worst_ns": -1.594,
+          "first_failed": "application/wide.fast.engine/count_h2c/upper/bytes[0].value[6].ff_inst/DF"
+        },
+        "dma/count_c2h": {
+          "count": 67,
+          "worst_ns": -1.594,
+          "first_failed": "application/wide.fast.engine/count_c2h/upper/bytes[0].value[6].ff_inst/DF"
+        },
+        "dma/h2c_amount_reg": {
+          "count": 6,
+          "worst_ns": -1.584,
+          "first_failed": "application/wide.fast.engine/h2c_amount_reg[0].ff_inst/LSR"
+        },
+        "dma/packet_left": {
+          "count": 1,
+          "worst_ns": -1.516,
+          "first_failed": "application/wide.fast.engine/packet_left[2].ff_inst/DF"
+        },
+        "controller": {
+          "count": 13,
+          "worst_ns": -1.385,
+          "first_failed": "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_3/secured_instance_63_123/secured_instance_23_398/DF"
+        },
+        "encode": {
+          "count": 191,
+          "worst_ns": -1.382,
+          "first_failed": "application/wide.fast.engine/encode/payload_end_reg.ff_inst/CE"
+        },
+        "dma/reserved_reg": {
+          "count": 32,
+          "worst_ns": -1.36,
+          "first_failed": "application/wide.fast.engine/reserved_reg[10].ff_inst/DF"
+        },
+        "dma/check_mask_reg": {
+          "count": 4,
+          "worst_ns": -1.354,
+          "first_failed": "application/wide.fast.engine/check_mask_reg[3].ff_inst/DF"
+        },
+        "dma/state_reg": {
+          "count": 4,
+          "worst_ns": -1.289,
+          "first_failed": "application/wide.fast.engine/state_reg[3].ff_inst/DF"
+        },
+        "dma/input_block_reg": {
+          "count": 30,
+          "worst_ns": -1.066,
+          "first_failed": "application/wide.fast.engine/input_block_reg[14].ff_inst/DF"
+        },
+        "dma/abort_command_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -1.033,
+          "first_failed": "application/wide.fast.engine/abort_command_reg.ff_inst/DF"
+        },
+        "dma/start_command_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -1.033,
+          "first_failed": "application/wide.fast.engine/start_command_reg.ff_inst/DF"
+        },
+        "dma/filled_reg": {
+          "count": 32,
+          "worst_ns": -1.004,
+          "first_failed": "application/wide.fast.engine/filled_reg[11].ff_inst/DF"
+        },
+        "dma/output_header_reg": {
+          "count": 47,
+          "worst_ns": -0.978,
+          "first_failed": "application/wide.fast.engine/output_header_reg[31].ff_inst/CE"
+        },
+        "dma/rx_valid_q_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.902,
+          "first_failed": "application/wide.fast.engine/rx_valid_q_reg.ff_inst/DF"
+        },
+        "dma/output_full_reg.ff_inst": {
+          "count": 3,
+          "worst_ns": -0.893,
+          "first_failed": "application/wide.fast.engine/output_full_reg.ff_inst/CE"
+        },
+        "dma/pilot_failed_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.881,
+          "first_failed": "application/wide.fast.engine/pilot_failed_reg.ff_inst/LSR"
+        },
+        "dma/pilot_rx_valid_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.881,
+          "first_failed": "application/wide.fast.engine/pilot_rx_valid_reg.ff_inst/LSR"
+        },
+        "dma/pilot_writer": {
+          "count": 42,
+          "worst_ns": -0.881,
+          "first_failed": "application/wide.fast.engine/pilot_writer/block_index_pipe.ff_inst/LSR"
+        },
+        "wrapper/axi_rst_pipe_reg": {
+          "count": 4,
+          "worst_ns": -0.846,
+          "first_failed": "axi_rst_pipe_reg[3].ff_inst/LSR"
+        },
+        "dma/stats_source_rst_pipe_reg": {
+          "count": 3,
+          "worst_ns": -0.826,
+          "first_failed": "application/wide.fast.engine/stats_source_rst_pipe_reg[2].ff_inst/LSR"
+        },
+        "dma/ddr_stats": {
+          "count": 4,
+          "worst_ns": -0.826,
+          "first_failed": "application/wide.fast.engine/ddr_stats/source_release_reg[1].ff_inst/LSR"
+        },
+        "dma/tx_state_reg": {
+          "count": 3,
+          "worst_ns": -0.819,
+          "first_failed": "application/wide.fast.engine/tx_state_reg[1].ff_inst/DF"
+        },
+        "dma/state_1_rep1_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.785,
+          "first_failed": "application/wide.fast.engine/state_1_rep1_reg.ff_inst/DF"
+        },
+        "dma/state_fast_reg": {
+          "count": 1,
+          "worst_ns": -0.785,
+          "first_failed": "application/wide.fast.engine/state_fast_reg[1].ff_inst/DF"
+        },
+        "dma/generation_reg": {
+          "count": 31,
+          "worst_ns": -0.782,
+          "first_failed": "application/wide.fast.engine/generation_reg[62].ff_inst/DF"
+        },
+        "dma/all_inputs_reg.ff_inst": {
+          "count": 2,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/all_inputs_reg.ff_inst/LSR"
+        },
+        "dma/input_fetch_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/input_fetch_reg.ff_inst/LSR"
+        },
+        "dma/input_pending_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/input_pending_reg.ff_inst/LSR"
+        },
+        "dma/input_word_reg": {
+          "count": 5,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/input_word_reg[4].ff_inst/LSR"
+        },
+        "dma/output_word_pipe.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/output_word_pipe.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_1.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_1.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_2.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_2.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_3.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_3.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_4.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_4.ff_inst/LSR"
+        },
+        "dma/output_word_pipe_5.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.761,
+          "first_failed": "application/wide.fast.engine/output_word_pipe_5.ff_inst/LSR"
+        },
+        "wrapper/apb_rst_pipe_reg": {
+          "count": 4,
+          "worst_ns": -0.746,
+          "first_failed": "apb_rst_pipe_reg[3].ff_inst/LSR"
+        },
+        "dma/stats_sink_rst_pipe_reg": {
+          "count": 3,
+          "worst_ns": -0.726,
+          "first_failed": "application/wide.fast.engine/stats_sink_rst_pipe_reg[2].ff_inst/LSR"
+        },
+        "dma/packet_offset_reg": {
+          "count": 9,
+          "worst_ns": -0.619,
+          "first_failed": "application/wide.fast.engine/packet_offset_reg[8].ff_inst/CE"
+        },
+        "dma/packet_retires_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.619,
+          "first_failed": "application/wide.fast.engine/packet_retires_reg.ff_inst/CE"
+        },
+        "dma/read_block_reg": {
+          "count": 15,
+          "worst_ns": -0.601,
+          "first_failed": "application/wide.fast.engine/read_block_reg[14].ff_inst/LSR"
+        },
+        "dma/next_tag_reg": {
+          "count": 3,
+          "worst_ns": -0.57,
+          "first_failed": "application/wide.fast.engine/next_tag_reg[3].ff_inst/CE"
+        },
+        "dma/next_tag": {
+          "count": 1,
+          "worst_ns": -0.57,
+          "first_failed": "application/wide.fast.engine/next_tag[0].ff_inst/CE"
+        },
+        "dma/tx_tag_reg": {
+          "count": 4,
+          "worst_ns": -0.57,
+          "first_failed": "application/wide.fast.engine/tx_tag_reg[3].ff_inst/CE"
+        },
+        "dma/write_bar_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.529,
+          "first_failed": "application/wide.fast.engine/write_bar_reg.ff_inst/DF"
+        },
+        "dma/output_slices_ram.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_0.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_0.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_1.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_1.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_2.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_2.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_3.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_3.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_4.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_4.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_5.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_5.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_6.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_6.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_7.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_7.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_8.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_8.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_9.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_9.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_10.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_10.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_11.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_11.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_12.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_12.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_13.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_13.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_14.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_14.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_15.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_15.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_16.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_16.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_17.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_17.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_18.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_18.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_19.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_19.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_20.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_20.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_21.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_21.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_22.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_22.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_23.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_23.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_24.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_24.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_103.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_103.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_108.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_108.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_113.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_113.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_118.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_118.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_123.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_123.ramw_inst/WD2"
+        },
+        "dma/output_slices_ram_128.ramw_inst": {
+          "count": 4,
+          "worst_ns": -0.509,
+          "first_failed": "application/wide.fast.engine/output_slices_ram_128.ramw_inst/WD2"
+        },
+        "dma/packet_tag_reg": {
+          "count": 4,
+          "worst_ns": -0.499,
+          "first_failed": "application/wide.fast.engine/packet_tag_reg[3].ff_inst/CE"
+        },
+        "dma/write_chunk_reg": {
+          "count": 3,
+          "worst_ns": -0.499,
+          "first_failed": "application/wide.fast.engine/write_chunk_reg[3].ff_inst/CE"
+        },
+        "dma/write_chunk_fast_reg": {
+          "count": 2,
+          "worst_ns": -0.499,
+          "first_failed": "application/wide.fast.engine/write_chunk_fast_reg[1].ff_inst/CE"
+        },
+        "dma/write_chunk": {
+          "count": 1,
+          "worst_ns": -0.499,
+          "first_failed": "application/wide.fast.engine/write_chunk[0].ff_inst/CE"
+        },
+        "dma/reset_count_reg": {
+          "count": 5,
+          "worst_ns": -0.469,
+          "first_failed": "application/wide.fast.engine/reset_count_reg[4].ff_inst/LSR"
+        },
+        "AXI_BI.u_axi_if/u_wr/ASYNC.u_data_fifo": {
+          "count": 290,
+          "worst_ns": -0.431,
+          "first_failed": "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_data_fifo/u_fifo_dc/genblk17.async.out_buffer[290].ff_inst/CE"
+        },
+        "dma/all_writes_reg.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.163,
+          "first_failed": "application/wide.fast.engine/all_writes_reg.ff_inst/CE"
+        },
+        "dma/write_block_reg": {
+          "count": 15,
+          "worst_ns": -0.163,
+          "first_failed": "application/wide.fast.engine/write_block_reg[14].ff_inst/CE"
+        },
+        "i_apb_cdc/u_reset_sync/genblk1.src_to_dest_rstn_cc.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.162,
+          "first_failed": "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_to_dest_rstn_cc.ff_inst/LSR"
+        },
+        "dma/ddr_latched_reg": {
+          "count": 256,
+          "worst_ns": -0.053,
+          "first_failed": "application/wide.fast.engine/ddr_latched_reg[255].ff_inst/DF"
+        },
+        "dma/output_history_reg": {
+          "count": 15,
+          "worst_ns": -0.032,
+          "first_failed": "application/wide.fast.engine/output_history_reg[85].ff_inst/DF"
+        },
+        "dma/credit_spent_pipe_12.ff_inst": {
+          "count": 1,
+          "worst_ns": -0.031,
+          "first_failed": "application/wide.fast.engine/credit_spent_pipe_12.ff_inst/DF"
+        }
+      }
+    },
+    "hold_cold": {
+      "release": {
+        "timed_pins": 28,
+        "worst_ns": 0.312,
+        "slack_ns": {
+          "application/wide.fast.engine/stats_sink_rst_pipe_reg[2].ff_inst/DF": 0.312,
+          "application/wide.fast.engine/stats_sink_rst_pipe_reg[1].ff_inst/DF": 0.312,
+          "axi_rst_pipe_reg[3].ff_inst/DF": 0.312,
+          "axi_rst_pipe_reg[2].ff_inst/DF": 0.312,
+          "axi_rst_pipe_reg[1].ff_inst/DF": 0.312,
+          "application/wide.fast.engine/stats_source_rst_pipe_reg[2].ff_inst/DF": 0.312,
+          "application/wide.fast.engine/stats_source_rst_pipe_reg[1].ff_inst/DF": 0.312,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[3].ff_inst/DF": 0.312,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[2].ff_inst/DF": 0.312,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[1].ff_inst/DF": 0.312,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/WP_RA.wp_sync2_r[0].ff_inst/DF": 0.312,
+          "apb_rst_pipe_reg[3].ff_inst/DF": 0.312,
+          "apb_rst_pipe_reg[2].ff_inst/DF": 0.312,
+          "apb_rst_pipe_reg[1].ff_inst/DF": 0.312,
+          "seq_release_reg[7].ff_inst/DF": 0.312,
+          "seq_release_reg[6].ff_inst/DF": 0.312,
+          "seq_release_reg[5].ff_inst/DF": 0.312,
+          "seq_release_reg[4].ff_inst/DF": 0.312,
+          "seq_release_reg[3].ff_inst/DF": 0.312,
+          "seq_release_reg[2].ff_inst/DF": 0.312,
+          "seq_release_reg[1].ff_inst/DF": 0.312,
+          "sclk_rst_pipe_reg[3].ff_inst/DF": 0.361,
+          "sclk_rst_pipe_reg[2].ff_inst/DF": 0.361,
+          "sclk_rst_pipe_reg[1].ff_inst/DF": 0.361,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[3].ff_inst/DF": 0.361,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[2].ff_inst/DF": 0.361,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[1].ff_inst/DF": 0.361,
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/RP_RA.rp_sync2_r[0].ff_inst/DF": 0.361
+        }
+      },
+      "failing_rows": {}
+    }
+  },
+  "reported_timing_errors": [
+    2142,
+    2401,
+    0
+  ],
+  "mpw_errors": [],
+  "status": "TIMING_ERRORS",
+  "constraints": {
+    "reset_exception_count": 12,
+    "axi_b_response_bound_ns": 5,
+    "gray_wr_ns": 10.8,
+    "gray_rd_ns": 6.75,
+    "separate_apb": true
+  }
+}

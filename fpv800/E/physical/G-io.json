@@ -1,0 +1,53 @@
+{
+  "map": "/home/lori/Transcodium-CertusPro-AV1/fpv800/G/build/map2",
+  "controller_settings": {
+    "IO_TYPE": "LVSTL_I",
+    "DDR_CMD_FREQ": 533.0,
+    "SLEW_RATE": "FAST",
+    "DDR_WIDTH": 32,
+    "NUM_RANKS": 1,
+    "AXI_DATA_WIDTH": 256,
+    "APB_INTF_EN": true,
+    "CK_DELAY_VAL": 50,
+    "DQS_GRP_VREF_VAL": 49,
+    "MEM_CA_VREF_VAL": 30,
+    "MEM_DQ_VREF_VAL": 25,
+    "CK_SLEW_RATE": "FAST",
+    "CA_SLEW_RATE": "MED",
+    "DQS_SLEW_RATE": "FAST",
+    "DQ_SLEW_RATE": "FAST",
+    "MC_CA_DRV": 8,
+    "MC_DQ_DRV": 8,
+    "MC_ODT_VAL": 60,
+    "CA_ODT_VAL": 2,
+    "DQ_ODT_VAL": 2,
+    "SOC_ODT_VAL": 6
+  },
+  "settings_match_tester": true,
+  "inputs_sha256": "cd8ef8861216e4585f22d8cc32444f8ed6af2a0981a7d339a5747b4301863929",
+  "complete_pdc_io": false,
+  "bb_primitive_pin_sets": {
+    "B,I,O,T": 40
+  },
+  "bb_instances": 40,
+  "source_hashes": {
+    "/home/lori/Transcodium-CertusPro-AV1/fpv800/G/build/map2/certuspro-nx/impl/dual_impl.vm": "f7032689678c8b028481cb95fe9c9f13b77b103d6c4ff3175f88ba975bc25731",
+    "/home/lori/lattice/examples/certuspro-nx-pcie/lpddr4_tester/vendor_docs/text/FPGA-IPUG-02127-2.2_LPDDR4_MC_Nexus_User_Guide.txt": "f7f519317129a72087831f0f581cbae8076a3d25a75719a2f897e747d1763d40",
+    "/home/lori/lattice/examples/certuspro-nx-pcie/lpddr4_tester/ip/lpddr4_mc/lpddr4_mc.cfg": "569e2ec6c3ba010de4c3385a8b1631cab1ca475cf51025ea44757b5b66d405b6",
+    "/home/lori/lattice/examples/certuspro-nx-pcie/lpddr4_tester/lesson_10/lesson_10_axi_clock_sweep.md": "214f05cf150b7078dbc4be7f8b0f6994ce7bb85a4bec3a72427ca1ad73ce8492",
+    "/home/lori/lattice/examples/certuspro-nx-pcie/lpddr4_tester/scripts/create_project.tcl": "4c2172a3242a2d99a265492e02a3d2a2e8d30d6572346c409b3a52e7eeee696d",
+    "/home/lori/Transcodium-CertusPro-AV1/fpv800/G/build/industrial/lpddr4_mc/constraints/lpddr4_mc.ldc": "9e254a8a2030756f4cd0d43f6cd859a52f9aa6615ff46f92ead3aa61568c7914"
+  },
+  "limits": "Synthesis exposes the digital buffer connections. No direct electrical, dynamic impedance or hardware measurement.",
+  "route": "/home/lori/Transcodium-CertusPro-AV1/fpv800/G/build/route7",
+  "pad_sha256": "1c490296751d070d308a09748724b05527e0fe34a509d67f3fdf3a7d0e993d5e",
+  "pad_issues": [
+    "40 DDR data pads have 10mA/MED/OFF, expected 8mA/FAST/60 ohm"
+  ],
+  "measured_from_pad": {
+    "10mA/MED/OFF": 40
+  },
+  "ddr_count": 51,
+  "pairs": 6,
+  "pcie_count": 26
+}

@@ -1,0 +1,145 @@
+{
+  "abi": "adjust(in,out,code,base,prev,start)",
+  "size": [
+    854,
+    480
+  ],
+  "native": {
+    "01": "3efc817fdc47990381c366a549fa31ff5ba34b5e3457de60246e55fa4d54bae7",
+    "02": "59c944174bdb150dd5b8f213b3194a6050f1aaecbaf924de24c8c10770598319"
+  },
+  "hashes": {
+    "again/bench/filter.so": "449edf9588957913889455e2e6412e6c23ef981450dc63ed03c4b07ec0e6072d",
+    "again/sol/vector/filter-avx2.so": "d7c994ed95f177e7b75406fc1391e10031f4ce833dfec2f45f3c2bee39d22de4",
+    "duel/sol/detail.so": "6398bc984f94716612e6a09d887f8e7e3a00e4b9d889b8afa60e2a792f344088",
+    "again/sol/vector/filter.cpp": "79fd9180d13d5fe69275eb628535fbeb297ecccfc79325917c97c80b2f3a7b09",
+    "again/sol/vector/verify.py": "5e237ba8958a3f1cba4ac9799240be4ad51d00f4a2e3d1ffe69ea33bb228dfbc"
+  },
+  "cpu": 2,
+  "cases": {
+    "01_m": {
+      "pairs": 90,
+      "output_state_sha256": "d2721022597019db89fbbead6b3fec0f02f915ba9939232cd2cab3bf772084c0"
+    },
+    "01_e": {
+      "pairs": 90,
+      "output_state_sha256": "7eaae323c8be14cebfaa167011cdbfc9738e16807a4c4eb628cbf05523386e73"
+    },
+    "01_w": {
+      "pairs": 90,
+      "output_state_sha256": "1ffaee8dc88c030554635e1383bb5a47735a9a1fa97e863bcec3b87b231494c2"
+    },
+    "02_m": {
+      "pairs": 90,
+      "output_state_sha256": "7eb67aaf30419f61e9891e413066a315e5fa86bb17f0be2526749f902a79ee1b"
+    },
+    "02_e": {
+      "pairs": 90,
+      "output_state_sha256": "f4b9789bcd98b2531f54b22be9044b9cb82d23d34f8e36f83e45d7b9f54c1a57"
+    },
+    "02_w": {
+      "pairs": 90,
+      "output_state_sha256": "9e9c4e6069beebe17ea010a0d64c078c9448e98057ceb208df58c5069422a9b7"
+    },
+    "limits_m": {
+      "pairs": 120,
+      "output_state_sha256": "92010387aa322bd35bc0c16859cf29c1404da5960b1095214055ea85490badec"
+    },
+    "limits_e": {
+      "pairs": 120,
+      "output_state_sha256": "09a7b65c5b4291928659d865fe5642890c523ab520f91db465d92bab84140e0d"
+    },
+    "limits_w": {
+      "pairs": 120,
+      "output_state_sha256": "352080b5cb32c5ea7e63661b81d602d22cd13d3f602127982b4d21062efea0f1"
+    }
+  },
+  "milliseconds": {
+    "m": {
+      "original": {
+        "n": 300,
+        "p50": 1.5102309999999999,
+        "p95": 1.59838905,
+        "p99": 1.66849081,
+        "mean": 1.49795079,
+        "max": 3.302564
+      },
+      "avx2": {
+        "n": 300,
+        "p50": 0.1968945,
+        "p95": 0.2597167,
+        "p99": 0.30614666999999995,
+        "mean": 0.19671899333333334,
+        "max": 0.36968399999999996
+      },
+      "with_strength": {
+        "n": 300,
+        "p50": 0.199394,
+        "p95": 0.2590907,
+        "p99": 0.29885095,
+        "mean": 0.19107792999999998,
+        "max": 0.325823
+      },
+      "speedup": 7.670254882690983
+    },
+    "e": {
+      "original": {
+        "n": 300,
+        "p50": 1.504786,
+        "p95": 1.5818215,
+        "p99": 1.64062884,
+        "mean": 1.4822446733333332,
+        "max": 1.6637009999999999
+      },
+      "avx2": {
+        "n": 300,
+        "p50": 0.1964935,
+        "p95": 0.2586116,
+        "p99": 0.30925814,
+        "mean": 0.1983595,
+        "max": 0.35098999999999997
+      },
+      "with_strength": {
+        "n": 300,
+        "p50": 0.19579749999999999,
+        "p95": 0.25739045,
+        "p99": 0.31557222999999995,
+        "mean": 0.18687335,
+        "max": 0.38784799999999997
+      },
+      "speedup": 7.658197344950342
+    },
+    "w": {
+      "original": {
+        "n": 300,
+        "p50": 1.259097,
+        "p95": 1.31121255,
+        "p99": 1.35124775,
+        "mean": 1.2477292533333333,
+        "max": 1.364646
+      },
+      "avx2": {
+        "n": 300,
+        "p50": 0.210835,
+        "p95": 0.27454875,
+        "p99": 0.34261855999999996,
+        "mean": 0.21316280333333334,
+        "max": 0.360798
+      },
+      "with_strength": {
+        "n": 300,
+        "p50": 0.2098185,
+        "p95": 0.2689067,
+        "p99": 0.34410478,
+        "mean": 0.19980764999999998,
+        "max": 0.402285
+      },
+      "speedup": 5.971954371902198
+    }
+  },
+  "pairs": 900,
+  "rss_kib": {
+    "0": 43564,
+    "-1": 91424
+  }
+}

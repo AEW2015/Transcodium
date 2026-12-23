@@ -1,0 +1,334 @@
+{
+  "routes": [
+    {
+      "seed": 5,
+      "report": "route",
+      "issues": [],
+      "scope": "through bitgen",
+      "utilization": {
+        "SLICE registers": {
+          "used": 15011,
+          "capacity": 79872
+        },
+        "LUT4s": {
+          "used": 21916,
+          "capacity": 79872
+        },
+        "Block RAMs": {
+          "used": 23,
+          "capacity": 208
+        },
+        "Large RAMs": {
+          "used": 1,
+          "capacity": 7
+        },
+        "Multipliers (18x18)": {
+          "used": 76.5,
+          "capacity": 156
+        },
+        "ACC54": {
+          "used": 16,
+          "capacity": 78
+        }
+      },
+      "input_hash": "74d82d7a2ca0ec46669826711f383ce38906a3459a5a27e3a15472acf9e77e70",
+      "map_udb_sha256": "e917af4f88146e87f89542c3918b9ea0e7c29934bd2a8f31243138254fae3dbc",
+      "STA": {
+        "setup_hot": {
+          "rows": 30938,
+          "worst": {
+            "slack_ns": 0.056,
+            "pins": [
+              "application/control/register_value_reg[0].ff_inst/DF"
+            ]
+          },
+          "expected_control_pins": 101,
+          "listed_control_pins": 101,
+          "worst_control_slack_ns": 2.984,
+          "dma_clk": {
+            "period_ns": 4.0,
+            "target_MHz": 250.0,
+            "reported_path_period_ns": 4.0,
+            "reported_frequency_MHz": 250.0
+          },
+          "codec_clk": {
+            "period_ns": 12.0,
+            "target_MHz": 83.333,
+            "reported_path_period_ns": 9.924,
+            "reported_frequency_MHz": 100.766
+          },
+          "errors": 0,
+          "tns_ns": 0.0
+        },
+        "setup_cold": {
+          "rows": 30938,
+          "worst": {
+            "slack_ns": 0.117,
+            "pins": [
+              "application/wide.fast.engine/credit_nh_q_reg[9].ff_inst/DF"
+            ]
+          },
+          "expected_control_pins": 101,
+          "listed_control_pins": 101,
+          "worst_control_slack_ns": 3.015,
+          "dma_clk": {
+            "period_ns": 4.0,
+            "target_MHz": 250.0,
+            "reported_path_period_ns": 4.0,
+            "reported_frequency_MHz": 250.0
+          },
+          "codec_clk": {
+            "period_ns": 12.0,
+            "target_MHz": 83.333,
+            "reported_path_period_ns": 9.783,
+            "reported_frequency_MHz": 102.218
+          },
+          "errors": 0,
+          "tns_ns": 0.0
+        },
+        "hold_cold": {
+          "rows": 30880,
+          "worst": {
+            "slack_ns": 0.017,
+            "pins": [
+              "application/wide.fast.engine/encode/encoders/pair/lane/arithmetic/inverse_dct/s3_2_CR17_ram_0.ramw_inst/WAD0"
+            ]
+          },
+          "expected_control_pins": 54,
+          "listed_control_pins": 54,
+          "worst_control_slack_ns": 0.087,
+          "errors": 0,
+          "tns_ns": 0.0
+        }
+      },
+      "coverage": 99.9904,
+      "uncovered_terminals": 10,
+      "hashes": {
+        "par.log": "5cf7b47a380cf9dae408e900792b302b2412da659fc81cdf837c8c291e26fa6d",
+        "routed.udb": "384d36a9f87248519413518bcfab4245b871a598d01bf21d61bbb5628ca83255",
+        "routed.twr": "14ef4bfd19d5d06b6fd371ec375bc5dfcc22c42c244403ccc82349792f0a2719",
+        "timing.log": "ac87177a1c46c25eb46f6f2a1e3256f3f6a386a4a26eb012b641fe3dac013614",
+        "uncoveredConn.log": "823695206e81f593fe1db00618cb4077dc7138b88f980df2337b6de82ad13f25",
+        "cdcRegisters.log": "be0c3ff16bae7c9be8094478069fffb1b37ad5a1b70a1991cf3644d43cbf9408",
+        "drc.log": "5dc38bd23d8135ed726641e7a131308250e36c72f65bd8fa0c9dcb1c4ea5fcdc",
+        "bitgen.log": "6b1728ebc711e11f8eaa509a9d2c1beb53b2494f6e855fa50acfb12ef75d04a2",
+        "routed.bit": "4092907f66cec08acc7a729691b0f846567c713d73a2adf5bda21e36a6a8a7ea"
+      },
+      "slices": 23801
+    },
+    {
+      "seed": 8,
+      "report": "route8",
+      "issues": [
+        "Timing failed for setup_hot"
+      ],
+      "scope": "through STA",
+      "utilization": {
+        "SLICE registers": {
+          "used": 15011,
+          "capacity": 79872
+        },
+        "LUT4s": {
+          "used": 21916,
+          "capacity": 79872
+        },
+        "Block RAMs": {
+          "used": 23,
+          "capacity": 208
+        },
+        "Large RAMs": {
+          "used": 1,
+          "capacity": 7
+        },
+        "Multipliers (18x18)": {
+          "used": 76.5,
+          "capacity": 156
+        },
+        "ACC54": {
+          "used": 16,
+          "capacity": 78
+        }
+      },
+      "input_hash": "74d82d7a2ca0ec46669826711f383ce38906a3459a5a27e3a15472acf9e77e70",
+      "map_udb_sha256": "e917af4f88146e87f89542c3918b9ea0e7c29934bd2a8f31243138254fae3dbc",
+      "STA": {
+        "setup_hot": {
+          "rows": 30938,
+          "worst": {
+            "slack_ns": -0.08,
+            "pins": [
+              "application/control/register_value_reg[2].ff_inst/DF"
+            ]
+          },
+          "expected_control_pins": 101,
+          "listed_control_pins": 101,
+          "worst_control_slack_ns": 2.513,
+          "dma_clk": {
+            "period_ns": 4.0,
+            "target_MHz": 250.0,
+            "reported_path_period_ns": 4.08,
+            "reported_frequency_MHz": 245.098
+          },
+          "codec_clk": {
+            "period_ns": 12.0,
+            "target_MHz": 83.333,
+            "reported_path_period_ns": 9.977,
+            "reported_frequency_MHz": 100.231
+          },
+          "errors": 4,
+          "tns_ns": 0.179
+        },
+        "setup_cold": {
+          "rows": 30938,
+          "worst": {
+            "slack_ns": 0.035,
+            "pins": [
+              "application/control/cfg_accepted_reg.ff_inst/DF"
+            ]
+          },
+          "expected_control_pins": 101,
+          "listed_control_pins": 101,
+          "worst_control_slack_ns": 2.549,
+          "dma_clk": {
+            "period_ns": 4.0,
+            "target_MHz": 250.0,
+            "reported_path_period_ns": 4.0,
+            "reported_frequency_MHz": 250.0
+          },
+          "codec_clk": {
+            "period_ns": 12.0,
+            "target_MHz": 83.333,
+            "reported_path_period_ns": 9.897,
+            "reported_frequency_MHz": 101.041
+          },
+          "errors": 0,
+          "tns_ns": 0.0
+        },
+        "hold_cold": {
+          "rows": 30880,
+          "worst": {
+            "slack_ns": 0.026,
+            "pins": [
+              "application/wide.fast.engine/encode/encoders/pair/lane/arithmetic/forward_dct/s7_1_CR17_ram_3_reg.ramw_inst/WAD0"
+            ]
+          },
+          "expected_control_pins": 54,
+          "listed_control_pins": 54,
+          "worst_control_slack_ns": 0.084,
+          "errors": 0,
+          "tns_ns": 0.0
+        }
+      },
+      "coverage": 99.9904,
+      "uncovered_terminals": 10,
+      "hashes": {
+        "par.log": "9f895e395676efa6b4d791cc526d9c8c0c3258caf3a4ddbe3e389fd2ea3498b7",
+        "routed.udb": "1a9aac8dff79240eadbab162dbac6e829d6ce8bbd7a869cb8441ca3de4c989d9",
+        "routed.twr": "ceded26186fcab4b7de24b34120813b2fabe5038ec9cd8ed55ec6b59d2c19575",
+        "timing.log": "dd68d14e293ea0468663e5f140f501e6cd1eafb549de81a8ba60eeecf6bb505e",
+        "uncoveredConn.log": "823695206e81f593fe1db00618cb4077dc7138b88f980df2337b6de82ad13f25",
+        "cdcRegisters.log": "be0c3ff16bae7c9be8094478069fffb1b37ad5a1b70a1991cf3644d43cbf9408"
+      },
+      "slices": 23801
+    }
+  ],
+  "requester_runs": [
+    {
+      "mode": "640x360@30",
+      "id_hex": "1234567890",
+      "dma_cycles": 3409754,
+      "requester_ms": 13.639016,
+      "reorders": 16,
+      "stalls": 13102,
+      "obu_bytes": 3292,
+      "obu_sha256": "03f8b46344512606018a404bf4c014c642ea118ee1da7c496d9109bce2d119c1"
+    },
+    {
+      "mode": "640x360@30",
+      "id_hex": "1234567891",
+      "dma_cycles": 3382894,
+      "requester_ms": 13.531576,
+      "reorders": 16,
+      "stalls": 13099,
+      "obu_bytes": 3300,
+      "obu_sha256": "efb617401b44920173fe4a52f5a2757bcfc0437c8c99aad31a755d9c64cbf00e"
+    },
+    {
+      "mode": "854x480@30",
+      "id_hex": "100001234567892",
+      "dma_cycles": 3425771,
+      "requester_ms": 13.703084,
+      "reorders": 16,
+      "stalls": 13087,
+      "obu_bytes": 3296,
+      "obu_sha256": "84d528d03834c5407ee93f10ae0c0cff2301d1ea36d6accb943f9ee580b6e048"
+    },
+    {
+      "mode": "960x540@30",
+      "id_hex": "200001234567893",
+      "dma_cycles": 3425784,
+      "requester_ms": 13.703136,
+      "reorders": 16,
+      "stalls": 13090,
+      "obu_bytes": 3299,
+      "obu_sha256": "0cf9d889a8322d1357c32faee5a13f21e74c16d1180fecc2d2bd7fd78fa19e4d"
+    },
+    {
+      "mode": "1280x720@30",
+      "id_hex": "300001234567894",
+      "dma_cycles": 3516350,
+      "requester_ms": 14.0654,
+      "reorders": 16,
+      "stalls": 13095,
+      "obu_bytes": 3292,
+      "obu_sha256": "cc792b3319cd9c63dfaef025f2ce4312f3615ce35d060a95795ea628a60e9af7"
+    },
+    {
+      "mode": "1920x1080@30",
+      "id_hex": "400001234567895",
+      "dma_cycles": 3760915,
+      "requester_ms": 15.04366,
+      "reorders": 16,
+      "stalls": 13093,
+      "obu_bytes": 3300,
+      "obu_sha256": "de679c2b82e22003c386d3bb3e5c9f9db18d9bc16e56698ba75f6bdcadf1e812"
+    },
+    {
+      "mode": "640x360@24",
+      "id_hex": "800001234567896",
+      "dma_cycles": 3432477,
+      "requester_ms": 13.729908,
+      "reorders": 16,
+      "stalls": 13095,
+      "obu_bytes": 4131,
+      "obu_sha256": "8d17419200865b6ac678d6f291f236647a6d08b5c69f1197fe9cbd4d25cd8b0e"
+    },
+    {
+      "mode": "854x480@20",
+      "id_hex": "1100001234567897",
+      "dma_cycles": 3460868,
+      "requester_ms": 13.843472,
+      "reorders": 16,
+      "stalls": 13099,
+      "obu_bytes": 4964,
+      "obu_sha256": "aff7cd66424f8c3042f48a87665a4a247ed76cf4f15eb978fe9d75fa6738f1c9"
+    },
+    {
+      "mode": "640x360@15",
+      "id_hex": "1800001234567898",
+      "dma_cycles": 3477762,
+      "requester_ms": 13.911048,
+      "reorders": 16,
+      "stalls": 13097,
+      "obu_bytes": 6624,
+      "obu_sha256": "0eec4c6cd5136b8d637ad345114c2af84ef886474485d61c2701b2d2aa234ba9"
+    }
+  ],
+  "faults": [
+    "PASS invalid-geometry rejected status error ticks=99 reads=128 returned=0 writes=0 status=81",
+    "PASS reserved-id-bit rejected status error ticks=99 reads=128 returned=0 writes=0 status=81",
+    "PASS first-fill-word rejected status error ticks=465714 reads=93664 returned=93664 writes=832 status=81",
+    "PASS last-fill-word rejected status error ticks=3226521 reads=783360 returned=783360 writes=832 status=81"
+  ],
+  "fault_scope": "Stopped on error status bit before publishing a valid record."
+}

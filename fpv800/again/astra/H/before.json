@@ -1,0 +1,44 @@
+{
+  "case": "before",
+  "arch": "H",
+  "trace": [
+    "AXI 21015f0001000000 generation 1 bank 1 prior 0 written 15232 verified 15232 replies 238 prior_bursts 0 write_bursts 238 verify_bursts 238 max_latency 32 p99_prior 0 read_wait 9718 write_wait 8047 starvation 0 write_stalls 0 drain_wait 227 max_prefetch 0 max_gather 64 refresh_pause 25934",
+    "PASS 21015f0001000000 cycles 3164971 reordered 16 tx_stalls 54396 reads 0 writes 30464 rd_holds 0 in_stalls 0 ring_stalls 0 first_input 277 end_input 3133713 end_sink 3133725 first_offer 927 first_payload 3133833 first_output 979 prefix_beats 61440",
+    "AXI 1015f0001000001 generation 2 bank 0 prior 15232 written 15232 verified 15232 replies 238 prior_bursts 1008 write_bursts 238 verify_bursts 238 max_latency 42 p99_prior 31 read_wait 32332 write_wait 7888 starvation 23460 write_stalls 0 drain_wait 198 max_prefetch 17 max_gather 64 refresh_pause 27027",
+    "PASS 1015f0001000001 cycles 3299800 reordered 16 tx_stalls 54752 reads 30464 writes 30464 rd_holds 0 in_stalls 134956 ring_stalls 140324 first_input 230 end_input 3268622 end_sink 3268634 first_offer 881 first_payload 3268736 first_output 933 prefix_beats 61440"
+  ],
+  "decode": {
+    "pictures": 2,
+    "coded_width": 896,
+    "coded_height": 512,
+    "last_bytes": 974848,
+    "decoded_sha256": "5f0b08f0526b2655ec061566f3e94b966d557ae2520fb28d817c5930fbbb6ea6",
+    "frame_record_hashes_sha256": "abdf58070612b5fe7a1543e7e23dbba9417c1460419c74e9548a9f9236034ea6",
+    "obu_sha256": "db0a08ef5abe4bc76e0616fc93993de626eb40c40960a52557ee02f1c588d215"
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "input_sha256": "ac8b16d5f0dec63c5606ec38d8016d42c67924012a8739ad9e10911e8e419210",
+      "fid": "0x21015f0001000000",
+      "bytes": 3223,
+      "last_check128": "fc32c9c5db2b1fdcbd47f4235f78703a",
+      "compared_to_full_length_board": {
+        "length_match": true,
+        "last_match": true
+      }
+    },
+    {
+      "frame": 1,
+      "input_sha256": "bb9bd369f3453f41ad6df458472d088609c227f008767c9baa3bd781b97d6ad9",
+      "fid": "0x1015f0001000001",
+      "bytes": 3209,
+      "last_check128": "0af2d78f66a1c5a3830833dfe3176e9f",
+      "compared_to_full_length_board": {
+        "length_match": true,
+        "last_match": true
+      }
+    }
+  ],
+  "source_trace_sha256": "9e299ac1077bec0fadad2b6bfc0eb44fa3bf0b3e7766aef7e5d402cc321181a0"
+}

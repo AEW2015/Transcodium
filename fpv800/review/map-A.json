@@ -1,0 +1,63 @@
+{
+  "scope": "map",
+  "check_sha256": "d4f394594d10fa55fdac6bc01a891959f49ce042763101f8bb1b6591b5df4fdd",
+  "control_sha256": "38d0915ef3a98141b9f88c52867a6cb271db2dca830b60ba1ee02c1b5264a9e1",
+  "issues": [],
+  "map": {
+    "path": "/home/lori/Transcodium-CertusPro-AV1/fpv800/A/build/map",
+    "device": {
+      "Design": "bridge_top_x4",
+      "Family": "LFCPNX",
+      "Device": "LFCPNX-100",
+      "Package": "LFG672",
+      "Performance": "9_High-Performance_1.0V"
+    },
+    "resources": {
+      "SLICE registers": {
+        "used": 15011,
+        "capacity": 79872
+      },
+      "LUT4s": {
+        "used": 21916,
+        "capacity": 79872
+      },
+      "Block RAMs": {
+        "used": 23,
+        "capacity": 208
+      },
+      "Large RAMs": {
+        "used": 1,
+        "capacity": 7
+      },
+      "Multipliers (18x18)": {
+        "used": 76.5,
+        "capacity": 156
+      },
+      "ACC54": {
+        "used": 16,
+        "capacity": 78
+      }
+    },
+    "input_files": 42,
+    "manifest_sha256": "74d82d7a2ca0ec46669826711f383ce38906a3459a5a27e3a15472acf9e77e70",
+    "map_udb_sha256": "e917af4f88146e87f89542c3918b9ea0e7c29934bd2a8f31243138254fae3dbc",
+    "mrp_sha256": "d33b94889da98dd12ba13b87cdacb605d7a5850be98210dfbd0d25b41a9e393e",
+    "reviewed_board_inputs": [
+      "board_top.sv",
+      "bridge.pdc",
+      "bridge_top.sv",
+      "lpc7_encode.sv",
+      "pcie_ep.sv",
+      "pilot_cdc.sv",
+      "pilot_packets.sv",
+      "pilot_spool.sv",
+      "pll_250.sv",
+      "result_cdc.sv",
+      "stream_cdc.sv"
+    ],
+    "dma_change": "unsplit only",
+    "ignored_async_reg": 124
+  },
+  "status": "PASS_IN_SCOPE",
+  "limitation": "No route-specific per-arc settling, metastability, protocol or hardware qualification"
+}

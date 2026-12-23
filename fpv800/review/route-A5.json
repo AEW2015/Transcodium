@@ -1,0 +1,184 @@
+{
+  "scope": "through bitgen",
+  "check_sha256": "d4f394594d10fa55fdac6bc01a891959f49ce042763101f8bb1b6591b5df4fdd",
+  "control_sha256": "38d0915ef3a98141b9f88c52867a6cb271db2dca830b60ba1ee02c1b5264a9e1",
+  "issues": [],
+  "map": {
+    "path": "/home/lori/Transcodium-CertusPro-AV1/fpv800/A/build/map",
+    "device": {
+      "Design": "bridge_top_x4",
+      "Family": "LFCPNX",
+      "Device": "LFCPNX-100",
+      "Package": "LFG672",
+      "Performance": "9_High-Performance_1.0V"
+    },
+    "resources": {
+      "SLICE registers": {
+        "used": 15011,
+        "capacity": 79872
+      },
+      "LUT4s": {
+        "used": 21916,
+        "capacity": 79872
+      },
+      "Block RAMs": {
+        "used": 23,
+        "capacity": 208
+      },
+      "Large RAMs": {
+        "used": 1,
+        "capacity": 7
+      },
+      "Multipliers (18x18)": {
+        "used": 76.5,
+        "capacity": 156
+      },
+      "ACC54": {
+        "used": 16,
+        "capacity": 78
+      }
+    },
+    "input_files": 42,
+    "manifest_sha256": "74d82d7a2ca0ec46669826711f383ce38906a3459a5a27e3a15472acf9e77e70",
+    "map_udb_sha256": "e917af4f88146e87f89542c3918b9ea0e7c29934bd2a8f31243138254fae3dbc",
+    "mrp_sha256": "d33b94889da98dd12ba13b87cdacb605d7a5850be98210dfbd0d25b41a9e393e",
+    "reviewed_board_inputs": [
+      "board_top.sv",
+      "bridge.pdc",
+      "bridge_top.sv",
+      "lpc7_encode.sv",
+      "pcie_ep.sv",
+      "pilot_cdc.sv",
+      "pilot_packets.sv",
+      "pilot_spool.sv",
+      "pll_250.sv",
+      "result_cdc.sv",
+      "stream_cdc.sv"
+    ],
+    "dma_change": "unsplit only",
+    "ignored_async_reg": 124
+  },
+  "route": {
+    "path": "/home/lori/Transcodium-CertusPro-AV1/fpv800/A/build/route",
+    "device": {
+      "Design": "bridge_top_x4",
+      "Family": "LFCPNX",
+      "Device": "LFCPNX-100",
+      "Package": "LFG672",
+      "Performance": "9_High-Performance_1.0V"
+    },
+    "constraint_coverage_pct": 99.9904,
+    "same_sdc": true,
+    "same_unconstrained": true,
+    "same_unconstrained_grouping": false,
+    "reported_unconstrained_end_rows": 3,
+    "corners": {
+      "setup_hot": {
+        "rows": 30938,
+        "worst": {
+          "slack_ns": 0.056,
+          "pins": [
+            "application/control/register_value_reg[0].ff_inst/DF"
+          ]
+        },
+        "expected_control_pins": 101,
+        "listed_control_pins": 101,
+        "worst_control_slack_ns": 2.984,
+        "dma_clk": {
+          "period_ns": 4.0,
+          "target_MHz": 250.0,
+          "reported_path_period_ns": 4.0,
+          "reported_frequency_MHz": 250.0
+        },
+        "codec_clk": {
+          "period_ns": 12.0,
+          "target_MHz": 83.333,
+          "reported_path_period_ns": 9.924,
+          "reported_frequency_MHz": 100.766
+        },
+        "errors": 0,
+        "tns_ns": 0.0
+      },
+      "setup_cold": {
+        "rows": 30938,
+        "worst": {
+          "slack_ns": 0.117,
+          "pins": [
+            "application/wide.fast.engine/credit_nh_q_reg[9].ff_inst/DF"
+          ]
+        },
+        "expected_control_pins": 101,
+        "listed_control_pins": 101,
+        "worst_control_slack_ns": 3.015,
+        "dma_clk": {
+          "period_ns": 4.0,
+          "target_MHz": 250.0,
+          "reported_path_period_ns": 4.0,
+          "reported_frequency_MHz": 250.0
+        },
+        "codec_clk": {
+          "period_ns": 12.0,
+          "target_MHz": 83.333,
+          "reported_path_period_ns": 9.783,
+          "reported_frequency_MHz": 102.218
+        },
+        "errors": 0,
+        "tns_ns": 0.0
+      },
+      "hold_cold": {
+        "rows": 30880,
+        "worst": {
+          "slack_ns": 0.017,
+          "pins": [
+            "application/wide.fast.engine/encode/encoders/pair/lane/arithmetic/inverse_dct/s3_2_CR17_ram_0.ramw_inst/WAD0"
+          ]
+        },
+        "expected_control_pins": 54,
+        "listed_control_pins": 54,
+        "worst_control_slack_ns": 0.087,
+        "errors": 0,
+        "tns_ns": 0.0
+      }
+    },
+    "connections": {
+      "counted": 104689,
+      "ignored": 14207,
+      "covered": 104679,
+      "uncovered": [
+        "Net application.endpoint.transaction_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/C not covered",
+        "Net application.endpoint.physical_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/B not covered",
+        "Net application.endpoint.data_link_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/A not covered",
+        "Net application.reset_n_i *term* application/reset250_reg[0].ff_inst/LSR not covered",
+        "Net application.reset_n_i *term* application/reset250_reg[1].ff_inst/LSR not covered",
+        "Net link_led_n_c *term* link_led_n_pad.bb_inst/I not covered",
+        "Net link_led_n *term* link_led_n not covered",
+        "Net button_reset_n_c *term* application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL_RNIF699B/B not covered",
+        "Net perst_n_c *term* application/wide.lmmi_reset.ff_inst/LSR not covered",
+        "Net perst_n_c *term* application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL_RNIF699B/A not covered"
+      ],
+      "reported_uncovered_rows": 10,
+      "uncovered_physical_terminals": 10,
+      "reset_pair_grouped": false,
+      "registry_pin_counts": {
+        "dma_clk -> codec_clk": 99,
+        "codec_clk -> dma_clk": 90,
+        "bridge_top_4s_1s_0s_1s_18446744073709551614s.CH3_LMMICLK.lmmi_clk_pcs_merge -> dma_clk": 2
+      },
+      "cdc_sha256": "be0c3ff16bae7c9be8094478069fffb1b37ad5a1b70a1991cf3644d43cbf9408",
+      "uncovered_sha256": "823695206e81f593fe1db00618cb4077dc7138b88f980df2337b6de82ad13f25"
+    },
+    "hashes": {
+      "par.log": "5cf7b47a380cf9dae408e900792b302b2412da659fc81cdf837c8c291e26fa6d",
+      "routed.udb": "384d36a9f87248519413518bcfab4245b871a598d01bf21d61bbb5628ca83255",
+      "routed.twr": "14ef4bfd19d5d06b6fd371ec375bc5dfcc22c42c244403ccc82349792f0a2719",
+      "timing.log": "ac87177a1c46c25eb46f6f2a1e3256f3f6a386a4a26eb012b641fe3dac013614",
+      "uncoveredConn.log": "823695206e81f593fe1db00618cb4077dc7138b88f980df2337b6de82ad13f25",
+      "cdcRegisters.log": "be0c3ff16bae7c9be8094478069fffb1b37ad5a1b70a1991cf3644d43cbf9408",
+      "drc.log": "5dc38bd23d8135ed726641e7a131308250e36c72f65bd8fa0c9dcb1c4ea5fcdc",
+      "bitgen.log": "6b1728ebc711e11f8eaa509a9d2c1beb53b2494f6e855fa50acfb12ef75d04a2",
+      "routed.bit": "4092907f66cec08acc7a729691b0f846567c713d73a2adf5bda21e36a6a8a7ea"
+    }
+  },
+  "status": "PASS_IN_SCOPE",
+  "limitation": "No route-specific per-arc settling, metastability, protocol or hardware qualification"
+}

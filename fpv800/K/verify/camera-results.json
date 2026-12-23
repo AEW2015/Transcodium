@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "evidence": "Archived camera inputs through static Verilator requester",
+  "selected": [
+    1,
+    3,
+    4,
+    5,
+    6
+  ],
+  "source": "/home/lori/Transcodium-CertusPro-AV1/fpv800/evidence/control/cam/input.i420",
+  "reports": {
+    "360": {
+      "pictures": 5,
+      "coded_width": 640,
+      "coded_height": 384,
+      "last_bytes": 1305600,
+      "decoded_sha256": "063c94a71a4a487834ce1a6c53a795be6b17e162e00d0bb316623df48b010809",
+      "frame_record_hashes_sha256": "9b5f1e461a509a7d39caeea1873328def48974df1ce6f638539b71d6de2a1792",
+      "obu_sha256": "f1c56b7356d3fe2aff965a12817a71d163b5f4f486596d917bc4eb65141db705",
+      "reads": 65280,
+      "writes": 81600,
+      "rd_holds": 753290,
+      "tx_stalls": 271473
+    },
+    "480": {
+      "pictures": 5,
+      "coded_width": 896,
+      "coded_height": 512,
+      "last_bytes": 2437120,
+      "decoded_sha256": "249645efb853aca35a69f0b2b7142cddc910d8602cacca7d308f3ffbc649be96",
+      "frame_record_hashes_sha256": "7ac47f25ecb4b1ef70e356760c3760a66a0cffd2c38cf4baef2098f51ab7f8bb",
+      "obu_sha256": "0be06883a47d1da804e24768eb3bceca264116041beee078a67eb86d029aeeb2",
+      "reads": 121856,
+      "writes": 152320,
+      "rd_holds": 1406686,
+      "tx_stalls": 271606
+    }
+  },
+  "decoders": [
+    "libdav1d",
+    "libaom-av1"
+  ],
+  "cli_passed": 10,
+  "sha256": {
+    "../lpc7k.py": "6a2b36c1979e3ef0250f06132326cef914b51038a93920f7f05bac71f6a91d37",
+    "camera_fixture.py": "4a2694609eacc0cbf8f0b849db89157fa6b94f689172cfd45c5c7e18ccecb5ba",
+    "check_camera.py": "919bfc35533ba3570ae9a9f22fdb34f02699d963e0c69a0709074ac679084b55",
+    "check_last.py": "132615bdb6af2fb48688e4eefca02ef4707e329edd8bf774cb48c494b012d340"
+  }
+}

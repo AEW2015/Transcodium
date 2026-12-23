@@ -1,0 +1,19 @@
+--- a/lpc7.h
++++ b/lpc7.h
+@@ -6,7 +6,7 @@
+ 
+ #define LPC7_BDF "0000:07:00.0"
+ #define LPC7_NAME "lpc7-" LPC7_BDF
+-#define LPC7_BYTES (1920U * 1088U * 3U / 2U)
++#define LPC7_BYTES 1150976U
+ #define LPC7_RESULT_BYTES 524288U
+ #define LPC7_WORDS (LPC7_BYTES / 4U)
+ #define LPC7_DONE 2U
+--- a/lpc7.c
++++ b/lpc7.c
+@@ -417,4 +417,4 @@
+ module_pci_driver(lpc7_driver);
+ 
+ MODULE_LICENSE("GPL");
+-MODULE_DESCRIPTION("CertusPro-NX LPC7 fixed, fenced 1080p I420 roundtrip");
++MODULE_DESCRIPTION("CertusPro-NX LPC7 short 1150976-byte input, fenced 524288-byte output");

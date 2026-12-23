@@ -1,0 +1,45 @@
+--- a/dma_bench_wide.sv
++++ b/dma_bench_wide.sv
+@@ -55,7 +55,7 @@
+         setup_value <= bar_write_data;
+         tag_mask <= tag_limit[3:0] - 1'b1;
+         config_good <= c2h_aligned && h2c_aligned && c2h_page != 0 && h2c_page != 0 &&
+-                       c2h_page != h2c_page && duration == 32'd3133440 && tag_limit == 16 && read_size == 0 && !write_large && !pilot_meta && !split;
++                       c2h_page != h2c_page && duration == 32'd1150976 && tag_limit == 16 && read_size == 0 && !write_large && !pilot_meta && !split;
+     end
+ 
+     reg [15:0] active;
+@@ -81,11 +81,11 @@
+ 
+     wire [8:0] read_words = 9'd32 << read_size;
+     wire [3:0] next_chunk = write_chunk + 1'b1;
+-    localparam [14:0] PACKETS = 15'd24480;
++    localparam [14:0] PACKETS = 15'd8992;
+     reg [15:0] reserved, filled;
+     wire [3:0] oldest = input_block[3:0];
+ // Only the two 4 MiB host allocations can be addressed. Issue precisely
+-    // 24,480 non-crossing requests. Retain the original credit and tag logic.
++    // 8,992 non-crossing requests. Retain the original credit and tag logic.
+     wire tx_fire = tx_valid && tx_ready;
+     wire write_done = tx_fire && tx_state == TX_DATA && last_write;
+     wire run_tx = measuring && !abort_command && !errors &&
+--- a/ingress_pair.sv
++++ b/ingress_pair.sv
+@@ -189,7 +189,7 @@
+             end
+             if (accept) begin
+                 total <= total + 1'b1;
+-                if (host_last != (total == 20'd783359)) bad <= 1;
++                if (host_last != (total == 20'd287743)) bad <= 1;
+                 if (state == INPUT_FRAME) begin
+                     if (!is_sample && host_data != 32'h80808080) bad <= 1;
+                     if (word_index == end_of_record) begin
+@@ -250,7 +250,7 @@
+             if (prefix_active && out_valid && out_ready) prefix_left <= prefix_left-1'b1;
+             if (state == DRAIN && run && first_ok && !lane_reset && drained &&
+                 complete && !invalid && byte_valid && byte_last &&
+-                !byte_abort && len < 8192 && total == 783360)
++                !byte_abort && len < 8192 && total == 287744)
+                 frame_ok <= 1;
+         end
+     end

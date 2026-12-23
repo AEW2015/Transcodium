@@ -1,0 +1,167 @@
+{
+  "designs": {
+    "F": {
+      "route": "F/build/radio7",
+      "image": "56d414ddec17fcd416b538ee51d1c5f00c045531d0d9be3aab51d22493081005",
+      "entry": "g001c5q15k45j",
+      "use": {
+        "SLICE registers": {
+          "used": 24097,
+          "capacity": 79872
+        },
+        "LUT4s": {
+          "used": 34013,
+          "capacity": 79872
+        },
+        "Block RAMs": {
+          "used": 199,
+          "capacity": 208
+        },
+        "Large RAMs": {
+          "used": 5,
+          "capacity": 7
+        },
+        "Multipliers (18x18)": {
+          "used": 78,
+          "capacity": 156
+        },
+        "ACC54": {
+          "used": 16,
+          "capacity": 78
+        }
+      },
+      "timing": {
+        "setup_hot_ns": 0.214,
+        "setup_cold_ns": 0.207,
+        "hold_cold_ns": 0.02
+      }
+    },
+    "H": {
+      "route": "H/build/radio3",
+      "image": "ac37f0634f6291dbb315a939f8a52578f77dcf4c07c79794dc0cafb972dd598a",
+      "entry": "g001c5q15k45j",
+      "use": {
+        "SLICE registers": {
+          "used": 34349,
+          "capacity": 79872
+        },
+        "LUT4s": {
+          "used": 46032,
+          "capacity": 79872
+        },
+        "Block RAMs": {
+          "used": 148,
+          "capacity": 208
+        },
+        "Large RAMs": {
+          "used": 1,
+          "capacity": 7
+        },
+        "Multipliers (18x18)": {
+          "used": 78,
+          "capacity": 156
+        },
+        "ACC54": {
+          "used": 16,
+          "capacity": 78
+        },
+        "PLLs": {
+          "used": 2,
+          "capacity": 4
+        },
+        "DDRDLLs": {
+          "used": 1,
+          "capacity": 2
+        },
+        "DQSs": {
+          "used": 4,
+          "capacity": 11
+        },
+        "ECLKDIVs": {
+          "used": 1,
+          "capacity": 12
+        },
+        "ECLKSYNCs": {
+          "used": 1,
+          "capacity": 12
+        },
+        "Oscillator": {
+          "used": 1,
+          "capacity": 1
+        },
+        "PCSs": {
+          "used": 1,
+          "capacity": 2
+        },
+        "PCIE Link Layers": {
+          "used": 1,
+          "capacity": 1
+        },
+        "IDDR/ODDR/TDDR functions used": {
+          "used": 121,
+          "capacity": 730
+        }
+      },
+      "timing": {
+        "setup_hot_ns": 0.098,
+        "setup_cold_ns": 0.131,
+        "hold_cold_ns": 0.01
+      }
+    }
+  },
+  "sha256": {
+    "pilot/results/routes.json": "1c998509ed4af730d4344d9c4d3cd13629af1aa3be1a58306b6bebc1b5653d47",
+    "pilot/bench/radioF.json": "37c30505167ebdd7ca0d93cb11512541435a9c67eb2a690fcdc0b475b7e91c3b",
+    "F/build/radio7/audit.json": "14ca198b56d4866afec7852797a5514e42dab4f3c6e51b63cb8e94c2e499c0d7",
+    "F/build/map_radio/inputs.sha256": "b65dff55c6c6d208a21c8fdaab496856a43d44d39ba7eaaadf8290947ab5540b",
+    "F/build/map_radio/inputs/strip_store.sv": "7522f346c7810d3252c2e467af694b763ebd6386a255e1da155df6291ab44f4b",
+    "F/build/map_radio/inputs/last_stream.sv": "7a6060d037ab2ac9021b54d8abb57a6ce36bb745c66506e812cbde5fe796645f",
+    "F/build/map_radio/inputs/last_worker.sv": "15319d0742141fd109cdd82c6e2e2430ccee500db3df8463911dde0146525566",
+    "F/build/map_radio/inputs/motion_cache.sv": "37566b35ee5bfd2970e0a432238896f06c838db1eeee1d76ab9cb257be8ed4e6",
+    "F/build/map_radio/inputs/fpv_mv_syntax.sv": "d640bf85f1ae9ad80e8afb616ee517e7f5a375cda48e93fa3cfd966c840bc5f7",
+    "F/build/map_radio/inputs/aligned_sad.sv": "be86fcefe8f97a519c624cd050580ca7f0ff5920fba732c63afa33ec50046c27",
+    "F/build/map_radio/inputs/av1_fixed_tile.sv": "9dc19c6983696e6e8e580b0d460644126c4116746b3a5fc90672d7c17de838c0",
+    "F/build/map_radio/inputs/av1_tile_coeff_queue.sv": "2e829a9b1dabf8f5bd1c1245f6b2cd8942d3ecf2fd980d38f478be717af7fa9d",
+    "F/build/map_radio/inputs/ingress_pair.sv": "779a9c4ad30e20f94a266b6d1299ee4be26231f926e2acdc9d5ad18d15a2b58e",
+    "F/build/map_radio/inputs/board_top.sv": "f4469d208b32f2753a8f023bf949fab877ed9a4a36692fd6c85507366617cac6",
+    "F/build/map_radio/inputs/motion_last.sv": "824c3eead6622f3e20769c4ee79e4fd5dc5d764a1e76b639623950bd5d8d28bc",
+    "F/build/map_radio/inputs/last_ram.sv": "1c66bc02e5b99beb2b1948b42ff257bd116e051c98b4d2b07f18748c7e6af1c6",
+    "pilot/bench/radioH.json": "c26a284c475fdbe66f06b1af1f4cb3ef4af20a6060d35880d6302a9566d5c88d",
+    "H/build/radio3/audit.json": "1383c09d5287c9708029c6ae3859509739b4adaefbfbece9de45820b90702c6c",
+    "H/build/map_radio/inputs.sha256": "e4926fd7b08f0c3f05e40095a8359c56bdec2c88fc7120c393ab9355a5234d03",
+    "H/build/map_radio/inputs/strip_store.sv": "7522f346c7810d3252c2e467af694b763ebd6386a255e1da155df6291ab44f4b",
+    "H/build/map_radio/inputs/last_stream.sv": "7a6060d037ab2ac9021b54d8abb57a6ce36bb745c66506e812cbde5fe796645f",
+    "H/build/map_radio/inputs/last_worker.sv": "15319d0742141fd109cdd82c6e2e2430ccee500db3df8463911dde0146525566",
+    "H/build/map_radio/inputs/motion_cache.sv": "37566b35ee5bfd2970e0a432238896f06c838db1eeee1d76ab9cb257be8ed4e6",
+    "H/build/map_radio/inputs/fpv_mv_syntax.sv": "d640bf85f1ae9ad80e8afb616ee517e7f5a375cda48e93fa3cfd966c840bc5f7",
+    "H/build/map_radio/inputs/aligned_sad.sv": "be86fcefe8f97a519c624cd050580ca7f0ff5920fba732c63afa33ec50046c27",
+    "H/build/map_radio/inputs/av1_fixed_tile.sv": "9dc19c6983696e6e8e580b0d460644126c4116746b3a5fc90672d7c17de838c0",
+    "H/build/map_radio/inputs/av1_tile_coeff_queue.sv": "2e829a9b1dabf8f5bd1c1245f6b2cd8942d3ecf2fd980d38f478be717af7fa9d",
+    "H/build/map_radio/inputs/ingress_pair.sv": "e55e51c8eb6fec9af83f0c26e358dfa167cdeb6a83b42d9abfc56bba3a594d5b",
+    "H/build/map_radio/inputs/board_top.sv": "022311df6d15b48ab84d97b15feba2b8cdcefa7549c5aa7abf9856c6fd8eeffb",
+    "H/build/map_radio/inputs/motion_axi.sv": "89ce792eaec816165d37307414943b6e01a729595c24ad9299a7e4aec30b8557",
+    "F/bench/key_policy.py": "eb6a55896981a206c2773b8d034e6c1eac7d26519ea6ebad5d791582389cc036",
+    "H/bench/key_policy.py": "eb6a55896981a206c2773b8d034e6c1eac7d26519ea6ebad5d791582389cc036",
+    "pilot/terra/filter.cpp": "d9dc931a6a76d7b19286d03874b0e5e20d2c1ada5a0aa131fee432f62302c956",
+    "pilot/bench/pacedF.py": "876a1a6ce1d1a4d4e68d9ee1dcd1368a0f8fde09e8a6b260e28e38e0cc6efecf",
+    "pilot/bench/pacedH.py": "4a02dc72c04f4b2ab42e1eb764ab808737e2197aa5f4eed2fb9ea70b1c688a5b",
+    "pilot/bench/policy.py": "e8b31862aba1c6056cd44e47b93af6468707402a55d84547906a872632198cde",
+    "pilot/bench/limit.py": "5db86e8dca185f5db72d4845469960373851ea07e54876c55a39a53423e10861",
+    "pilot/bench/measure.py": "4c3722cf610c73c2bc763aff20b8fc087872ee34643e55fd2b22de55e00f2073",
+    "pilot/astra/score.py": "03c0beecbc8a58a2c97db23d8ed5c2910ac0cc46788149207520782f2f18203e",
+    "pilot/astra/settings.py": "71dcca556fe6cdd4c58505087e88ce1faf87f5ba8ff7acd390c4b995d2b0781d",
+    "pilot/astra/track_branch.py": "4e3fb5f22b07ab56061a61f6c6756cc52cbe1d852ec8bac531aa43c8493f1ccc",
+    "pilot/astra/adaptive.cpp": "b9d6a0089c288696cdad156baa0a545585ec7bd473ad567470b323fbf42f490c",
+    "F/verify/check_last.py": "f8ff10994bfd3f7df5aa77cb3ccc4fe163cab437163a60dc5e1776e1e0f544c1",
+    "H/verify/check_last.py": "de8f3869d7fe142d9219f221d5560ea5097589d48e630568776bb568be628d94"
+  },
+  "generator_sha256": "88ba79440c0ed41819e4357c879a3a48b5a68c14fe4e03a6f13bae1c8546058e",
+  "figures": {
+    "functional-memory.pdf": "ebb268317474b6fc2db140357c91ff09b2eb26336af489c8234e270cd062eea3",
+    "functional-memory.png": "5be03ccc205376a6150d5d798dbfafb06666a05c6a17b32bfe4cd3bf504a8250",
+    "functional-memory.svg": "4d23ce7c69c09d61b4cd79bda5a28910d525f7faf51319d08661091a68b8f788",
+    "functional.pdf": "5a90911633cdb630c06e3b1d3aa6b839db8d4c9c342a2bab1f7036dda0695af5",
+    "functional.png": "32e1949f7a16f180aec9ffb5d63d066bade9b5026543902086d8f048a8a4be8a",
+    "functional.svg": "4775833b804d17c11c084c41ee0239831b92c69c987d2664ae3f94f399d593fb"
+  }
+}

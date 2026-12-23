@@ -1,0 +1,54 @@
+{
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "native_sha256": "09aeae24d51e7553f17b6ee157c72e34414f6f50d2fd668d555cc45ff5d9fef0",
+  "frames": 90,
+  "cases": {
+    "original_1": {
+      "median_ms": 3.9700059999999997,
+      "p95_ms": 4.0504187,
+      "samples": 450,
+      "all_pixels_equal": true,
+      "paired_median_saved_ms": 0.0,
+      "modeled_late_50ms": 9,
+      "modeled_delay_p95_ms": 52.17332830000007
+    },
+    "reuse_1": {
+      "median_ms": 3.962978,
+      "p95_ms": 3.9844025,
+      "samples": 450,
+      "all_pixels_equal": true,
+      "paired_median_saved_ms": 0.00777899999999998,
+      "modeled_late_50ms": 9,
+      "modeled_delay_p95_ms": 52.16582255000026
+    },
+    "original_2": {
+      "median_ms": 2.08993,
+      "p95_ms": 2.2647916,
+      "samples": 450,
+      "all_pixels_equal": true,
+      "paired_median_saved_ms": 1.8800814999999997,
+      "modeled_late_50ms": 6,
+      "modeled_delay_p95_ms": 50.297342
+    },
+    "reuse_2": {
+      "median_ms": 2.0266425,
+      "p95_ms": 2.09755815,
+      "samples": 450,
+      "all_pixels_equal": true,
+      "paired_median_saved_ms": 1.9446104999999998,
+      "modeled_late_50ms": 6,
+      "modeled_delay_p95_ms": 50.223261850000064
+    },
+    "avx2_1": {
+      "median_ms": 0.41081049999999997,
+      "p95_ms": 0.42475605,
+      "samples": 450,
+      "all_pixels_equal": true,
+      "paired_median_saved_ms": 3.5598514999999997,
+      "modeled_late_50ms": 2,
+      "modeled_delay_p95_ms": 48.6132772500001
+    }
+  },
+  "scope": "Offline 1080p to 854x480 INTER_AREA resize only. Live latency changes are sensitivity estimates."
+}

@@ -1,0 +1,42 @@
+--- a/dma_bench_wide.sv
++++ b/dma_bench_wide.sv
+@@ -58,7 +58,11 @@
+     reg [3:0] tag_mask;
+     reg write_large;
+     reg [1:0] read_size;
+-    reg write_bar, start_command, abort_command;
++    reg write_bar, start_command;
++    // Two same-edge samples of the identical command. Keep the result
++    // handshake local and separate from the requester and pilot enables.
++    (* syn_preserve=1 *) reg abort_command;
++    (* syn_preserve=1 *) reg output_abort;
+     reg [3:0] bar_word;
+     reg [31:0] setup_value;
+     reg config_good;
+@@ -67,6 +71,7 @@
+         write_bar <= rst_n && bar_write && bar_addr[9:4] == 0;
+         start_command <= rst_n && bar_write && bar_addr == 8 && bar_write_data[0];
+         abort_command <= rst_n && bar_write && bar_addr == 8 && bar_write_data[1];
++        output_abort <= rst_n && bar_write && bar_addr == 8 && bar_write_data[1];
+         bar_word <= bar_addr[3:0];
+         setup_value <= bar_write_data;
+         tag_mask <= tag_limit[3:0] - 1'b1;
+@@ -290,7 +295,8 @@
+         end
+     end
+ 
+-    wire output_valid, output_ready;
++    wire output_valid;
++    (* syn_keep=1 *) wire output_ready;
+     wire [31:0] output_data;
+     // Capture one complete AXI-domain observation per successful generation.
+     // A packet is immutable until accepted. The host reads it after DMA DONE
+@@ -357,7 +363,7 @@
+     wire [2:0] slice_index = final_word ? 3'd7 : output_group;
+     wire [127:0] slice_data = final_word ? {32'd0, output_data, output_history[95:32]} :
+                                          {output_data, output_history};
+-    assign output_ready = measuring && !output_full && !abort_command;
++    assign output_ready = measuring && !output_full && !output_abort;
+     always @(posedge clk) begin
+         output_body <= output_slices[output_fetch];
+         if (output_valid && output_ready) begin

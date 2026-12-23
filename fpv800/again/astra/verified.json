@@ -1,0 +1,169 @@
+{
+  "driver": {
+    "sha256": "e7e5e578b302bcbcefa11eb5613a17e4de059ff0825264f7f325b71b03756ef3",
+    "srcversion": "CCD145D6D9E72C7E28D5C68",
+    "stock": "47704A471F952A5A2167B2B",
+    "vermagic": "7.0.0-48-generic SMP preempt mod_unload modversions",
+    "instruction_changes": [
+      [
+        "mov    $0x2fd000,%edx",
+        "mov    $0x119000,%edx"
+      ],
+      [
+        "mov    $0x2fd000,%edi",
+        "mov    $0x119000,%edi"
+      ],
+      [
+        "cmpl   $0xbf400,-0x38(%rbp)",
+        "cmpl   $0x46400,-0x38(%rbp)"
+      ]
+    ]
+  },
+  "h2c_bytes": 1150976,
+  "h2c_packets": 8992,
+  "c2h_bytes": 524288,
+  "test": "Bando frame indices 0 and 1, native 854x480p30, g001c5q15, no device",
+  "runs": {
+    "short": {
+      "F": {
+        "policy": null,
+        "inputs": "47fbd9fc7345c8595cb1a2cd7bfb159a9d472fe006b928bbef83e350b43871d5",
+        "binary_sha256": "c5162cee3ad92e8c6711005f55e508f2afbaa337fd68f575e94a7351314f1d1d",
+        "old_binary_sha256": "39ca21afc44b26f578e42310cc44ce26ff0b39957d7e81160408f2a17a60df35",
+        "stream_rtl": "678972be74de1cdec4d592364ed9f2e1510d6773c35899e6eb5d36944531dc38",
+        "obu_sha256": "db0a08ef5abe4bc76e0616fc93993de626eb40c40960a52557ee02f1c588d215",
+        "before_cycles": [
+          3164918,
+          3240202
+        ],
+        "short_cycles": [
+          1182453,
+          1265192
+        ],
+        "save_ms": [
+          7.92986,
+          7.90004
+        ],
+        "obu_bytes": [
+          3223,
+          3209
+        ],
+        "rejections": [
+          "OLD_SIZE",
+          "cold",
+          "first_pad",
+          "last_pad",
+          "guard_head",
+          "guard_tail",
+          "reset_inter"
+        ]
+      },
+      "H": {
+        "policy": null,
+        "inputs": "41acb61b469bda492b61c606e4323e5ec035debd34a7a3be5aa51c2b19b401b1",
+        "binary_sha256": "c89be5165f6797328823e970674e35a51f3c80e1ebc6af29cf33fa5db0d04cc4",
+        "old_binary_sha256": "af8f9e6ff250f8c6610f5b75a17b843f2ac3a57f13bfedd91fb499e49bfdb4b1",
+        "stream_rtl": "678972be74de1cdec4d592364ed9f2e1510d6773c35899e6eb5d36944531dc38",
+        "obu_sha256": "db0a08ef5abe4bc76e0616fc93993de626eb40c40960a52557ee02f1c588d215",
+        "before_cycles": [
+          3164971,
+          3299800
+        ],
+        "short_cycles": [
+          1182518,
+          1326724
+        ],
+        "save_ms": [
+          7.929812,
+          7.892304
+        ],
+        "obu_bytes": [
+          3223,
+          3209
+        ],
+        "rejections": [
+          "OLD_SIZE",
+          "cold",
+          "first_pad",
+          "last_pad",
+          "guard_head",
+          "guard_tail",
+          "reset_inter",
+          "BAD_READBACK",
+          "BAD_PRIOR"
+        ]
+      }
+    },
+    "P6": {
+      "F": {
+        "policy": 6,
+        "inputs": "b66f6e88342a41a4b529022be7042c3dfc61b6f84d207592d141fbd38d135ed9",
+        "binary_sha256": "da3f2e64b03a4576feefcc5d8a71c1cb2b5d7eb2c46743dfdb0bad2c5882b56c",
+        "old_binary_sha256": "39ca21afc44b26f578e42310cc44ce26ff0b39957d7e81160408f2a17a60df35",
+        "stream_rtl": "87c2e5bfe95caf99f2ebf1c5f3b4c9af1622746813a6cbc5a320f404fbeb2f7e",
+        "obu_sha256": "986c71e9f17c82044fa03f47a6637ee30c2719a8446d16cfb5eefab1494ff272",
+        "before_cycles": [
+          3164918,
+          3240202
+        ],
+        "short_cycles": [
+          1182690,
+          1265644
+        ],
+        "save_ms": [
+          7.928912,
+          7.898232
+        ],
+        "obu_bytes": [
+          3264,
+          3284
+        ],
+        "rejections": [
+          "OLD_SIZE",
+          "cold",
+          "first_pad",
+          "last_pad",
+          "guard_head",
+          "guard_tail",
+          "reset_inter"
+        ]
+      },
+      "H": {
+        "policy": 6,
+        "inputs": "f14036494634ed8dc145d0dcc6720d25158142fa844c47d430930735f87e6fd8",
+        "binary_sha256": "7ab16fbe04c427cc6bf58ad6e86f16e7f74ff11d498c41b043d898e2eb7bac65",
+        "old_binary_sha256": "af8f9e6ff250f8c6610f5b75a17b843f2ac3a57f13bfedd91fb499e49bfdb4b1",
+        "stream_rtl": "87c2e5bfe95caf99f2ebf1c5f3b4c9af1622746813a6cbc5a320f404fbeb2f7e",
+        "obu_sha256": "986c71e9f17c82044fa03f47a6637ee30c2719a8446d16cfb5eefab1494ff272",
+        "before_cycles": [
+          3164971,
+          3299800
+        ],
+        "short_cycles": [
+          1182743,
+          1325348
+        ],
+        "save_ms": [
+          7.928912,
+          7.897808
+        ],
+        "obu_bytes": [
+          3264,
+          3284
+        ],
+        "rejections": [
+          "OLD_SIZE",
+          "cold",
+          "first_pad",
+          "last_pad",
+          "guard_head",
+          "guard_tail",
+          "reset_inter",
+          "BAD_READBACK",
+          "BAD_PRIOR"
+        ]
+      },
+      "sol_stage": "8b5cc89f6774d307ccf605bd8f72d1c4984b2a5aa3638e8a147c193f6210ea35"
+    }
+  }
+}

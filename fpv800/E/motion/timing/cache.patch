@@ -1,0 +1,57 @@
+--- a/motion_cache.sv
++++ b/motion_cache.sv
+@@ -89,7 +89,10 @@
+     wire scan = state == SEARCH && scan_ready && candidate < 9;
+     wire replay = state == REPLAY && beat < 17;
+     wire issue = scan || replay;
+-    wire [3:0] choice = replay ? selected : (scan && legal[candidate] ? candidate : 0);
++    // Decode one vector before its first command. START launches
++    // centre. Bits 0..7 then mask candidates 1..8 in command order.
++    logic [7:0] following;
++    logic [3:0] choice;
+     wire left = choice == 1 || choice == 5 || choice == 7;
+     wire right = choice == 2 || choice == 6 || choice == 8;
+     wire up = choice == 3 || choice == 5 || choice == 6;
+@@ -134,6 +137,7 @@
+             state <= BOOT; stripe <= 0; base_slot <= 0; sb_x <= 0; sub <= 0;
+             fill_y <= 0; fill_slot <= 0; fill_pair <= 0; fill_beat <= 0; fill_odd <= 0;
+             released <= 0; candidate <= 0; beat <= 0; accepted <= 0;
++            following <= 0; choice <= 0;
+             selected <= 0; baseline_sad <= 0; best_sad <= 0; selected_sad <= 0;
+         end else begin
+             case (state)
+@@ -155,6 +159,7 @@
+                     end
+                 end
+                 START: begin
++                    following <= legal[8:1]; choice <= 0;
+                     candidate <= 0; beat <= 0; accepted <= 0;
+                     if (!motion_enable) begin selected <= 0; state <= REPLAY; end
+                     else if (start_ready) state <= SEARCH;
+@@ -162,10 +167,15 @@
+                 SEARCH: begin
+                     if (advance && scan) begin
+                         if (beat == 15) begin
++                            // Shift on accepted command 15 only. A stalled
++                            // command keeps the address and mask unchanged.
++                            following <= {1'b0,following[7:1]};
++                            choice <= following[0] ? candidate + 4'd1 : 4'd0;
+                             beat <= 0; candidate <= candidate+1'b1;
+                         end else beat <= beat+1'b1;
+                     end
+                     if (result_valid) begin
++                        choice <= winner;
+                         selected <= winner; baseline_sad <= base_cost;
+                         best_sad <= best_cost; selected_sad <= chosen_cost;
+                         state <= REPLAY;
+@@ -199,6 +209,10 @@
+                 default: ;
+             endcase
+ `ifdef VERILATOR
++            // Check the original combinational choice on every valid
++            // command, including commands held while a response is stalled.
++            if (issue && choice !== (replay ? selected : (scan && legal[candidate] ? candidate : 4'd0)))
++                $fatal(1,"motion command selection diverged");
+             if (store && (store_addr >= 476 || store_bank >= 12)) $fatal(1,"invalid stripe write");
+             if (issue && (addr >= 476 || bank >= 12)) $fatal(1,"invalid stripe read");
+             if (store && (cmd_valid || mem_valid || parity_valid || response_valid))

@@ -1,0 +1,58 @@
+--- a/dma_bench_wide.sv
++++ b/dma_bench_wide.sv
+@@ -588,23 +588,39 @@
+ 
+     end
+ 
++    // Capture the one-hot read select in FINISH_RX. dma_bar holds the
++    // address through SEND. Status remains live until register_value.
++    (* syn_preserve=1 *) reg [12:0] bar_match_q;
++    always @(posedge clk) begin
++        bar_match_q[0] <= bar_addr == 10'd0;
++        bar_match_q[1] <= bar_addr == 10'd1;
++        bar_match_q[2] <= bar_addr == 10'd6;
++        bar_match_q[3] <= bar_addr == 10'd7;
++        bar_match_q[4] <= bar_addr == 10'd9;
++        bar_match_q[5] <= bar_addr == 10'd10;
++        bar_match_q[6] <= bar_addr == 10'd11;
++        bar_match_q[7] <= bar_addr == 10'd12;
++        bar_match_q[8] <= bar_addr == 10'd13;
++        bar_match_q[9] <= bar_addr == 10'd15;
++        bar_match_q[10] <= bar_addr == 10'd16;
++        bar_match_q[11] <= bar_addr == 10'd17;
++        bar_match_q[12] <= bar_addr == 10'd14;
++    end
+     always @* begin
+-        case (bar_addr)
+-            0: bar_read_data = 32'h3743504c;
+-            1: bar_read_data = {24'b0, errors, 2'b0, state == DONE, busy};
+-            6: bar_read_data = c2h_words[31:0];
+-            7: bar_read_data = h2c_words[31:0];
+-            9: bar_read_data = 32'd16;
+-            10: bar_read_data = {30'b0, c2h_words[33:32]};
+-            11: bar_read_data = {30'b0, h2c_words[33:32]};
+-            12: bar_read_data = frame_id[31:0];
+-            13: bar_read_data = frame_id[63:32];
+-            15: bar_read_data = {29'b0, pilot_failed, pilot_wait, pilot_commit};
+-            16: bar_read_data = generation[31:0];
+-            17: bar_read_data = generation[63:32];
+-            14: bar_read_data = {31'b0, session_reset};
+-            default: bar_read_data = 0;
+-        endcase
++        bar_read_data =
++            ({32{bar_match_q[0]}} & 32'h3743504c) |
++            ({32{bar_match_q[1]}} & {24'b0, errors, 2'b0, state == DONE, busy}) |
++            ({32{bar_match_q[2]}} & c2h_words[31:0]) |
++            ({32{bar_match_q[3]}} & h2c_words[31:0]) |
++            ({32{bar_match_q[4]}} & 32'd16) |
++            ({32{bar_match_q[5]}} & {30'b0, c2h_words[33:32]}) |
++            ({32{bar_match_q[6]}} & {30'b0, h2c_words[33:32]}) |
++            ({32{bar_match_q[7]}} & frame_id[31:0]) |
++            ({32{bar_match_q[8]}} & frame_id[63:32]) |
++            ({32{bar_match_q[9]}} & {29'b0, pilot_failed, pilot_wait, pilot_commit}) |
++            ({32{bar_match_q[10]}} & generation[31:0]) |
++            ({32{bar_match_q[11]}} & generation[63:32]) |
++            ({32{bar_match_q[12]}} & {31'b0, session_reset});
+     end
+ 
+     always @(posedge clk) begin

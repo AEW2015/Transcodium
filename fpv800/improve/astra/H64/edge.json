@@ -1,0 +1,47 @@
+{
+  "case": "pair",
+  "arch": "H",
+  "pad": 64,
+  "trace": [
+    "AXI 21015f0001000000 generation 1 bank 1 prior 0 written 15232 verified 15232 replies 238 prior_bursts 0 write_bursts 238 verify_bursts 238 max_latency 32 p99_prior 0 read_wait 9718 write_wait 8047 starvation 0 write_stalls 0 drain_wait 227 max_prefetch 0 max_gather 64 refresh_pause 9697",
+    "PASS 21015f0001000000 cycles 1182743 reordered 16 tx_stalls 29772 reads 0 writes 30464 rd_holds 0 in_stalls 0 ring_stalls 0 first_input 277 end_input 1151249 end_sink 1151262 first_offer 927 first_payload 1151367 first_output 979 prefix_beats 61440",
+    "AXI 1015f0001000001 generation 2 bank 0 prior 15232 written 15232 verified 15232 replies 238 prior_bursts 1008 write_bursts 238 verify_bursts 238 max_latency 39 p99_prior 32 read_wait 31974 write_wait 7806 starvation 23290 write_stalls 0 drain_wait 219 max_prefetch 17 max_gather 64 refresh_pause 10855",
+    "PASS 1015f0001000001 cycles 1325348 reordered 16 tx_stalls 29423 reads 30464 writes 30464 rd_holds 0 in_stalls 134446 ring_stalls 140154 first_input 229 end_input 1285647 end_sink 1286491 first_offer 880 first_payload 1293835 first_output 932 prefix_beats 61440"
+  ],
+  "sol_mode": 6,
+  "decode": {
+    "pictures": 2,
+    "coded_width": 896,
+    "coded_height": 512,
+    "last_bytes": 974848,
+    "decoded_sha256": "c484d2a4c107c95028d0103074ee37b6d9ad8b75b0d495d011d50996905ca66c",
+    "frame_record_hashes_sha256": "d244806c9f819255c082c16c9b7786818b4d185d22644b497a4edfab8944073b",
+    "obu_sha256": "73b8d3e0533b66bba255658d7c21d73208e68124aa47174417867d85c27c462c"
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "input_sha256": "f04c8f8b9ee565779feebbeb1187de89c2ba49b545951b93451637a7228559be",
+      "fid": "0x21015f0001000000",
+      "bytes": 3264,
+      "last_check128": "ccbf4762a72d07505606e67128e1b287"
+    },
+    {
+      "frame": 1,
+      "input_sha256": "eca0f1f1c27eba04854c00afe098096218fa207125eb17c35fb71dcc63f88cd3",
+      "fid": "0x1015f0001000001",
+      "bytes": 3284,
+      "last_check128": "f6a4eafdb639cbea6a3255b13ca6809e"
+    }
+  ],
+  "cycles": [
+    1182743,
+    1325348
+  ],
+  "equal_prior": false,
+  "edge": true,
+  "matched_board": [
+    false,
+    false
+  ]
+}

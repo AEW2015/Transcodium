@@ -1,0 +1,45 @@
+# Rebuilding the two 800 kb/s AV1 encoders
+
+Run this from the root of the `certuspro-av1-800kbps` checkout on the configured bench.
+
+```bash
+./build-fpv800.sh
+```
+
+The script prints a new, private output directory under `build/`. It prepares both native 854 × 480 designs, builds the matching driver and eight host libraries, then synthesizes, maps, places, routes and verifies both FPGA images. No FPGA programming, driver installation or camera access occurs. It leaves the original worktree and board untouched. No recordings are needed.
+
+| Command | Result |
+|---|---|
+| `./build-fpv800.sh preflight` | Check the exact 40 F and 41 H implementation inputs, including source order and constraints. No CAD tools required. |
+| `./build-fpv800.sh build --design F --skip-host` | Build only the on-chip design, seed 7. |
+| `./build-fpv800.sh build --design H --skip-host` | Build only the LPDDR4 design, seed 3. |
+| `./build-fpv800.sh host` | Rebuild and verify the short Linux driver, shared libraries and synthetic tests. |
+| `./build-fpv800.sh map --out build/my-run` | Stop after synthesis and map. The output path must be new. |
+| `./build-fpv800.sh route --out build/my-run` | Continue a verified map through timing, DRC, bit generation and comparison. |
+| `./build-fpv800.sh verify --out build/my-run` | Recheck completed map and route files and verify the reproducible copies. |
+| `./build-fpv800.sh restore` | Copy the two hardware-tested bitstreams from the private archive after checking SHA-256. This skips synthesis. |
+
+Use `--jobs 1` for serial builds. Both implementations run concurrently by default. Use the same selection for map and route. Generated images, reports and licenses stay outside Git.
+
+## Inputs that live outside Git
+
+* Use the locally installed Docker image `lattice-radiant-2026.1:latest`, ID `sha256:dba56fd9a0fa798e57c377d834cf0a76d7d35df59df77102e5b7cf5330597816`. The tools are Radiant 2026.1.0.37.0 and Synplify X-2025.09LR-SP1. A different local tag can be supplied with `--image` if the image ID matches.
+* Provide your own Radiant license in `$HOME/lattice/lic.dat`, or use `--license-file PATH`. The CAD containers mount this file read-only and use host networking for license service access. IP generation and the host compiler use isolated offline containers. No image is pulled.
+* The [host build notes](../host/README.md) list the compiler image, kernel headers and AVX2 requirement. The kernel module targets the recorded Ubuntu 7.0.0-48-generic ABI. Use `--skip-host` to build just the FPGA files.
+* On the original machine the private cache is `~/.local/share/transcodium/fpv800-radio-v1`. Set `FPV800_CACHE` to use another authorized location. The exact cached inputs are `F/{pcie_ep,pll_250}.sv` and `H/{pcie_ep,pll_250,lpddr4_mc}.sv`. Only the restore command needs the two `tested.bit` files. Retain this directory privately with the pinned tool images if the original environment will be retired. On a bench with the original full map and route trees, `./build-fpv800.sh freeze` can create a new cache after verifying every file. It refuses to overwrite one.
+* To regenerate the vendor inputs using local IP packages, see the [IP generation instructions](../ip/README.md). The checked-in JSON and wrapper adjustments are sufficient to describe our configuration. The Lattice tools and IP packages are supplied separately.
+
+## What constitutes a match
+
+The selected designs are [F radio7](../cad/F/radio) and [H radio3](../cad/H/radio). Each includes its own release RTL, manifest, constraints and Radiant map Tcl. The branch entry point stages a clean copy and invokes those inputs directly. Older scripts under the experiment directories still document the historical, machine-specific runs.
+
+The script checks the original source list, file hashes, placement seeds, FPGA utilization, hierarchy counts and tool checksums. It checks the three timing corners at the recorded clocks, all endpoint and clock-crossing reports, known uncovered paths, pin reports, and clean DRC. H has two known mapper drops on an unused controller PLL output. The verifier checks the specific constraints and the unloaded net. Both routed designs must report zero dropped constraints, zero unrouted connections and zero timing errors. See [the pinned report signatures](signatures.json) and [the verifier](verify.py).
+
+For each design, `route/routed.bit` is the original output of this build. `final-audit.json` records its full hash, timestamp, configuration payload hash and comparison with the measured hardware image. Radiant stamps the header with the current date. Only after the complete payload and the rest of the header match, the script uses the recorded date in a separate `release.bit`. This copy must match the complete SHA-256 of the hardware-tested bitstream. No other bytes may differ. The CAD output is preserved unchanged. The two final hashes are under [final_hardware.json](../results/final_hardware.json).
+
+```bash
+(cd build/my-run/F && sha256sum --check SHA256SUMS)
+(cd build/my-run/H && sha256sum --check SHA256SUMS)
+```
+
+Any different source, physical result or payload is reported as a failed reproduction. A successful build verifies the FPGA files and host components. Repeating the 16-video experiment requires the separate bench, original source recordings and a hardware session.

@@ -1,0 +1,218 @@
+{
+  "../A/build/map": {
+    "map_sha256": "e917af4f88146e87f89542c3918b9ea0e7c29934bd2a8f31243138254fae3dbc",
+    "hrr_sha256": "87acd480460eee0ad706edb13e47c4ee90d17ff041e7caf3acf63a7bcb2f62d2",
+    "dropped_each_stage": [
+      0,
+      0
+    ],
+    "changed_rtl_clock_edges": {
+      "dma_bench_wide.sv": {
+        "posedge clk": 24
+      },
+      "stream_pair.sv": {
+        "posedge clk": 2
+      },
+      "ingress_pair.sv": {
+        "posedge clk": 2
+      },
+      "strip_store.sv": {
+        "posedge clk": 3
+      },
+      "su65_av1_stream.sv": {
+        "posedge clk": 4
+      },
+      "quad_mux.sv": {
+        "posedge clk": 3
+      },
+      "av1_rate_control.sv": {
+        "posedge clk": 1
+      },
+      "core.sv": {}
+    },
+    "active_crossing_register_names_seen_in_ignored_attributes": {
+      "lpc7_encode": 2,
+      "stream_cdc_128s_2s_3s_6": 20,
+      "stream_cdc_33s_10s_11s_1536": 52,
+      "result_cdc_65s_5s_6s_48": 32
+    },
+    "modules": {
+      "descriptor": {
+        "LUT4": 229.0,
+        "LUTRAM": 102.0,
+        "PFUREG": 102.0
+      },
+      "pixels": {
+        "LUT4": 105.0,
+        "PFUREG": 163.0,
+        "EBR": 2.0
+      },
+      "results": {
+        "LUT4": 307.0,
+        "LUTRAM": 204.0,
+        "PFUREG": 120.0
+      },
+      "pilot": {
+        "LUT4": 19.0,
+        "PFUREG": 30.0
+      },
+      "upper_queue": {
+        "LUT4": 216.0,
+        "PFUREG": 218.0,
+        "LRAM": 1.0
+      },
+      "encoders": {
+        "MULT18": 76.5,
+        "LUT4": 17490.0,
+        "LUTRAM": 1962.0,
+        "PFUREG": 10873.0,
+        "EBR": 17.0,
+        "ACC54": 16.0
+      }
+    },
+    "unused_split_writer": {
+      "LUT4": 1573.0,
+      "PFUREG": 41.0
+    }
+  },
+  "../B/build/map": {
+    "map_sha256": "b590f6fbdf7cb5b6b54640f0d4e1379520cb1d6897e9e029c5dec3349c8ba290",
+    "hrr_sha256": "be8e2f3e9473fb015feb85cc0e7c97c5e00bf7e2a040ae6d9a948e6c5bbfd918",
+    "dropped_each_stage": [
+      0,
+      0
+    ],
+    "changed_rtl_clock_edges": {
+      "dma_bench_wide.sv": {
+        "posedge clk": 24
+      },
+      "ingress_pair.sv": {
+        "posedge clk": 2
+      },
+      "strip_store.sv": {
+        "posedge clk": 3
+      },
+      "fpv_last.sv": {},
+      "last_stream.sv": {
+        "posedge clk": 5
+      },
+      "last_worker.sv": {
+        "posedge clk": 10
+      }
+    },
+    "active_crossing_register_names_seen_in_ignored_attributes": {
+      "lpc7_encode": 2,
+      "stream_cdc_128s_2s_3s_6": 20,
+      "stream_cdc_33s_10s_11s_1536": 52,
+      "result_cdc_65s_5s_6s_48": 32
+    },
+    "modules": {
+      "descriptor": {
+        "LUT4": 129.0,
+        "LUTRAM": 102.0,
+        "PFUREG": 102.0
+      },
+      "pixels": {
+        "LUT4": 106.0,
+        "PFUREG": 163.0,
+        "EBR": 2.0
+      },
+      "results": {
+        "LUT4": 312.0,
+        "LUTRAM": 204.0,
+        "PFUREG": 120.0
+      },
+      "pilot": {
+        "LUT4": 18.0,
+        "PFUREG": 30.0
+      },
+      "upper_queue": {
+        "LUT4": 222.0,
+        "PFUREG": 190.0,
+        "LRAM": 1.0
+      },
+      "encoders": {
+        "MULT18": 76.5,
+        "LUT4": 20761.0,
+        "LUTRAM": 1962.0,
+        "PFUREG": 13318.0,
+        "EBR": 23.0,
+        "ACC54": 16.0
+      }
+    },
+    "unused_split_writer": {
+      "LUT4": 1589.0,
+      "PFUREG": 41.0
+    }
+  },
+  "../B/build/map2": {
+    "map_sha256": "771ce003f9cddd360faa8882a5d356988d5ee330d86e6de972640de19abcceb0",
+    "hrr_sha256": "07584ec96ab8b56936706dc27fd54c5a611a06423db5cebee6aecdfef259051e",
+    "dropped_each_stage": [
+      0,
+      0
+    ],
+    "changed_rtl_clock_edges": {
+      "dma_bench_wide.sv": {
+        "posedge clk": 24
+      },
+      "ingress_pair.sv": {
+        "posedge clk": 2
+      },
+      "strip_store.sv": {
+        "posedge clk": 3
+      },
+      "fpv_last.sv": {},
+      "last_stream.sv": {
+        "posedge clk": 5
+      },
+      "last_worker.sv": {
+        "posedge clk": 10
+      }
+    },
+    "active_crossing_register_names_seen_in_ignored_attributes": {
+      "lpc7_encode": 2,
+      "stream_cdc_128s_2s_3s_6": 20,
+      "stream_cdc_33s_10s_11s_1536": 52,
+      "result_cdc_65s_5s_6s_48": 32
+    },
+    "modules": {
+      "descriptor": {
+        "LUT4": 814.0,
+        "LUTRAM": 102.0,
+        "PFUREG": 102.0
+      },
+      "pixels": {
+        "LUT4": 106.0,
+        "PFUREG": 163.0,
+        "EBR": 2.0
+      },
+      "results": {
+        "LUT4": 314.0,
+        "LUTRAM": 204.0,
+        "PFUREG": 120.0
+      },
+      "pilot": {
+        "LUT4": 19.0,
+        "PFUREG": 30.0
+      },
+      "upper_queue": {
+        "LUT4": 216.0,
+        "PFUREG": 190.0,
+        "LRAM": 1.0
+      },
+      "encoders": {
+        "MULT18": 76.5,
+        "LUT4": 20955.0,
+        "LUTRAM": 1962.0,
+        "PFUREG": 13275.0,
+        "EBR": 23.0,
+        "ACC54": 16.0
+      }
+    },
+    "unused_split_writer": {
+      "LUT4": 930.0,
+      "PFUREG": 41.0
+    }
+  }
+}

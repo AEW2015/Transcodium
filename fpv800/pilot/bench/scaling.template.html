@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>AV1 link and memory calculator · Transcodium</title>
+<style>
+:root{--ink:#14314b;--text:#324f65;--muted:#49677a;--line:#cadae0;--sea:#087468;--faint:#eaf5f2;--fog:#f1f6f8;--rust:#a94321;--peach:#fbece5}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(16px,4vw,50px);max-width:1310px;background:#fff;color:var(--ink);font:16px/1.5 "DejaVu Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,fieldset{margin:0}h1,h2,h3{line-height:1.18;letter-spacing:-.032em}h1{font-size:clamp(1.8rem,4vw,3.1rem);margin:18px 0 10px}h2{font-size:clamp(1.4rem,2.6vw,1.78rem);margin:8px 0 10px}h3{font-size:1.12rem}
+header{border-top:4px solid var(--ink);padding-top:13px}
+.mast,.section-head,.plot-header,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kicker,.tag{font-size:.74rem;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;color:var(--sea)}
+.tag{color:var(--muted);letter-spacing:.08em}
+p{color:var(--text);max-width:94ch}strong{color:var(--ink)}.lede{font-size:1.02rem;max-width:90ch}
+small,.note,footer{font-size:.83rem;line-height:1.58;color:var(--muted)}
+button,select,input{color:inherit;font:inherit;font-size:.93rem}button,select,input[type=number]{border:1px solid #8babb6;border-radius:5px;background:#fff;padding:.42rem .62rem;min-height:38px;cursor:pointer}
+button:hover,select:hover{border-color:var(--sea);background:var(--faint)}
+:focus-visible{outline:3px solid #187bae;outline-offset:3px}
+.controls{display:grid;grid-template-columns:1.18fr 1.05fr .88fr;gap:clamp(18px,3vw,40px);margin-top:24px;padding:20px 22px 17px;background:var(--fog);border-top:1px solid var(--line)}
+.controls label,legend{font-weight:bold;font-size:.92rem}
+input[type=number]{width:5.8em;font-weight:700;text-align:right;cursor:text;color:var(--sea)}
+input[type=range]{display:block;width:100%;height:30px;margin:7px 0 2px;accent-color:var(--sea);cursor:pointer}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.77rem}
+fieldset{border:0;padding:0;min-width:0}legend{padding:0;line-height:38px}
+.choices{display:flex;border:1px solid #85aab0;background:white;border-radius:6px;overflow:hidden;margin-top:6px}
+.choices label{position:relative;flex:1;cursor:pointer}.choices span{text-align:center;display:block;padding:8px 4px;font-size:.92rem}.choices input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choices input:checked+span{background:var(--sea);color:#fff}.choices input:focus-visible+span{box-shadow:inset 0 0 0 3px #e99e37}
+.summary{gap:14px 24px;padding:17px 22px;background:var(--ink);color:#fff}.summary div{display:flex;flex-direction:column;gap:1px}.summary span{font-size:.8rem;color:#d6e4ee}.summary b{font-size:1.24rem;letter-spacing:-.02em}.summary div:first-child b{color:#8aefdb}
+#reset{background:transparent;border-color:#9fb4c0;color:#fff;font-size:.86rem}#reset:hover{background:#31536b}
+section{margin-top:34px}
+.section-head{align-items:baseline}.section-head>.tag{font-size:.7rem}
+.wrap{overflow-x:auto;margin:15px 0 8px;border-top:2px solid var(--ink);scrollbar-color:#8aa8b8 var(--fog)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.94rem;line-height:1.35}
+th,td{border-bottom:1px solid var(--line);padding:11px 12px;text-align:right;white-space:nowrap}
+thead th{font-size:.83rem;vertical-align:bottom;background:#fff;color:var(--ink)}th em{font-style:normal;font-size:.76rem;font-weight:400;color:var(--muted);display:block;margin-top:1px}
+th:first-child{position:sticky;left:0;background:#fff;text-align:left;z-index:1}
+tbody th span{font-weight:400;color:var(--muted);font-size:.8rem;display:block}
+tbody tr:hover>*,tbody tr.selected>*{background:var(--fog)}
+tbody tr.selected th:first-child{box-shadow:inset 4px 0 var(--sea)}
+.good{color:var(--sea)}.warn{color:var(--rust)}.margin{font-weight:700}
+.barset{display:grid;grid-template-columns:minmax(70px,1fr) 74px;gap:10px;align-items:center}
+.band{display:block;height:8px;background:#e1ebed;position:relative}
+.band i{display:block;background:var(--sea);height:100%}.band i.high{background:var(--rust)}
+.band b{position:absolute;top:-4px;height:16px;border-left:2px solid var(--ink)}
+.plot{margin-top:18px;background:var(--fog);padding:18px 20px;border-radius:5px}
+.plot-header{align-items:center}.plot-header label{font-size:.83rem}.plot-header select{display:inline-block;max-width:100%}
+.plot-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#trace{display:block;width:100%;height:auto;margin:10px 0 0}#trace text{font-size:13px;fill:var(--muted);font-family:"DejaVu Sans",system-ui,sans-serif}
+.trace-key{display:flex;gap:10px 20px;font-size:.8rem;align-items:center;flex-wrap:wrap;color:var(--muted);margin-top:9px}.marker{display:inline-block;width:18px;border-top:3px solid var(--sea);vertical-align:middle;margin-right:5px}.marker.t{border-color:var(--ink)}.marker.d{border-top:2px dashed var(--rust)}
+#clipstats{margin:4px 0 0;color:var(--ink);font-size:.9rem;font-weight:600}
+details{margin:12px 0 0;padding:10px 0;color:var(--text);font-size:.9rem}
+details summary{font-size:.9rem;font-weight:700;color:var(--sea);cursor:pointer}
+details p{margin:.5em 0;max-width:104ch}
+#observed{margin-top:32px;border-top:3px solid var(--ink);padding-top:22px}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.chip{background:var(--fog);border-top:3px solid #8ca9b8;padding:12px 15px;line-height:1.45}
+.chip b{display:block;font-size:1.7rem;letter-spacing:-.035em;color:var(--ink);margin:4px 0 0}
+.chip .label{font-size:.78rem;color:var(--muted);margin-bottom:10px}.chip strong{display:block}
+.chip .chipdata{font-size:.82rem;color:var(--text);margin-top:2px}
+footer{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.narrow{display:none}
+@media(max-width:1000px){body{padding:22px}.controls{gap:22px}.controls label,legend{font-size:.84rem}th,td{padding:10px 9px}.chips{gap:7px}.chip{padding:10px}.chip .chipdata{font-size:.77rem}.narrow{display:block;font-size:.78rem;color:var(--muted);margin-top:7px}}
+@media(max-width:800px){.controls{grid-template-columns:1fr 1fr;gap:12px 22px;padding:14px}.controls fieldset{grid-column:1/-1}legend{line-height:24px}.summary{display:grid;grid-template-columns:1fr 1fr;padding:14px}.summary b{font-size:1.07rem}.summary button{justify-self:start}.chips{grid-template-columns:repeat(3,minmax(0,1fr))}.plot{padding:14px 10px}.plot-header{align-items:flex-start}.barset{grid-template-columns:64px 72px}.chart-note{font-size:.8rem}}
+@media(max-width:590px){body{padding:15px;font-size:.93rem}section{margin-top:28px}.controls{grid-template-columns:1fr;padding:12px 14px}.controls .row{gap:4px}.controls input[type=range]{height:23px;margin:4px 0}.controls>.row{gap:5px}.summary{gap:12px 6px}.summary span{font-size:.74rem}.summary b{font-size:1rem}.choices label span{padding:9px}.kicker,.tag{font-size:.69rem}.chips{grid-template-columns:1fr 1fr}.plot-controls{width:100%;gap:6px}.plot-controls select{font-size:.84rem;min-width:0}.plot-controls #clip{flex:1}th,td{padding:9px 7px;font-size:.86rem}th:first-child{box-shadow:1px 0 var(--line)}.trace-key{font-size:.7rem;gap:6px 10px}.marker{width:12px;margin-right:3px}}
+@media screen and (max-width:670px){
+.narrow{display:none}.wrap{overflow:visible;margin-top:12px}.compact,.compact tbody{display:block}
+.compact thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.compact tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 4px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.compact tr.selected{background:var(--fog)}
+.compact th:first-child{position:static;grid-column:1/-1;text-align:left;box-shadow:none;font-size:.96rem}
+.compact th span{display:inline;padding-left:8px}
+.compact th,.compact td{border:none;text-align:left;white-space:normal;padding:2px 5px;font-size:.83rem}
+.compact td:before{display:block;font-size:.68rem;font-weight:400;color:var(--muted);margin-bottom:2px}
+.barset{display:flex;flex-direction:column-reverse;gap:5px;align-items:flex-start}.band{width:95%;height:4px}
+.band b{height:8px;top:-2px}
+#links td:nth-child(2):before{content:'Target kb/s'}#links td:nth-child(3):before{content:'Margin kb/s'}
+#links td:nth-child(4):before{content:'Wire time'}#links td:nth-child(5):before{content:'Mean kb/s'}
+#links td:nth-child(6):before{content:'FIFO p95'}#links td:nth-child(7):before{content:'Over 50 ms'}
+#memory td:nth-child(2):before{content:'Coded size'}#memory td:nth-child(3):before{content:'One LAST KiB'}
+#memory td:nth-child(4):before{content:'Two slots KiB'}#memory td:nth-child(5):before{content:'Cache KiB'}
+#memory td:nth-child(6):before{content:'Logical MB/s'}#memory td:nth-child(7):before{content:'AXI MB/s'}
+#matched td:nth-child(2):before{content:'AV1 kb/s'}#matched td:nth-child(3):before{content:'Held VMAF'}
+#matched td:nth-child(4):before{content:'50 ms VMAF'}#matched td:nth-child(5):before{content:'50 ms SSIM'}
+#matched td:nth-child(6):before{content:'Late / 540'}
+}
+@media screen and (max-width:365px){.compact tr{grid-template-columns:repeat(2,minmax(0,1fr))}.chips{grid-template-columns:1fr}}
+@media print{body{max-width:none;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact;font-size:10pt}h1{font-size:18pt}h2{font-size:14pt}.plot,table,.chips{break-inside:avoid}.controls input[type=range],.ends,.narrow,#reset{display:none}.wrap{overflow:visible}th,td,thead th,th em{padding:5px 4px;font-size:8pt}.barset{grid-template-columns:45px 54px}.chip{padding:6px}.chip b{font-size:14pt}.chip .chipdata{font-size:8pt}.chips{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="mast"><span class="kicker">Transcodium &nbsp; / &nbsp; CertusPro-NX</span><span class="tag">AV1 &nbsp; · &nbsp; Link and memory model</span></div>
+<h1>How much video fits the link?</h1>
+<p class="lede">Start with 854 × 480 at 30 fps and 784 kb/s of AV1 payload. Keep those bits per pixel fixed while changing the available link rate, overhead allowance or picture cadence.</p>
+</header>
+<noscript>This offline calculator needs JavaScript enabled in your browser.</noscript>
+<main>
+<div class="controls">
+<div>
+<div class="row"><label for="gross">Gross link · kb/s</label><input type="number" min="400" max="6000" step="1" id="gross" value="800"></div>
+<input id="gross-range" type="range" min="400" max="6000" step="1" value="800" aria-label="Gross link rate in kilobits per second">
+<div class="ends"><span>400</span><span>6,000 kb/s</span></div>
+</div>
+<div>
+<div class="row"><label for="reserve">Reserve · %</label><input type="number" min="0" max="25" step=".1" id="reserve" value="2"></div>
+<input id="reserve-range" type="range" min="0" max="25" step=".1" value="2" aria-label="Percent reserved for overhead and other traffic">
+<div class="ends"><span>0%</span><span>25%</span></div>
+</div>
+<fieldset><legend>Picture rate · fps</legend><div class="choices">
+<label><input id="fps15" type="radio" name="fps" value="15"><span>15</span></label>
+<label><input id="fps24" type="radio" name="fps" value="24"><span>24</span></label>
+<label><input id="fps30" type="radio" name="fps" value="30" checked><span>30</span></label>
+</div></fieldset>
+</div>
+<div class="summary" aria-live="polite">
+<div><span>Net AV1 payload</span><b id="net">784 kb/s</b></div>
+<div><span>Budget per picture</span><b id="budget">3,267 bytes</b></div>
+<div><span>Frame interval</span><b id="interval">33.33 ms</b></div>
+<div><span>Largest target within budget</span><b id="largest">480p</b></div>
+<button type="button" id="reset">Reset to 800 kb/s</button>
+</div>
+<section>
+<div class="section-head"><h2>Payload and delay</h2><span class="tag">Calculated scenarios</span></div>
+<p>Each target preserves <strong>0.06375 AV1 bits per visible pixel</strong>. The dark marker on the target bars shows the available payload. A negative margin means the nominal picture takes longer than a frame interval to transmit.</p>
+<div class="narrow">Scroll tables horizontally for all columns.</div>
+<div class="wrap" tabindex="0" role="region" aria-label="Payload and delay table">
+<table class="compact" aria-label="Estimates at fixed coding density and queue stress using measured lengths">
+<thead><tr><th scope="col">Size<em>visible input</em></th><th scope="col">Target<em>net kb/s</em></th><th scope="col">Margin<em>kb/s</em></th><th scope="col">Wire time<em>nominal packet</em></th><th scope="col">Trace mean<em>net kb/s</em></th><th scope="col">FIFO p95<em>wait + service</em></th><th scope="col">Over 50 ms<em>of 14,850</em></th></tr></thead>
+<tbody id="links"></tbody></table>
+</div>
+<p class="note">The last three columns use the actual variation in packet sizes from the 480p on-chip run. Unlike the nominal target, this stream averaged 728.73 kb/s. The model scales all bytes, including headers, by visible area and rounds each result up. The shaded row follows the plot selection.</p>
+<div class="plot">
+<div class="plot-header"><h3>Queue over one recording</h3>
+<div class="plot-controls">
+<select id="size" aria-label="Resolution to plot"></select>
+<select id="clip" aria-label="Recording to plot"></select>
+</div></div>
+<div class="trace-key"><span><i class="marker t"></i>Wait + service</span><span><i class="marker"></i>Wire service</span><span><i class="marker d"></i>50 ms deadline</span></div>
+<svg id="trace" role="img" aria-label="Modeled packet delay over time"></svg>
+<p id="clipstats"></p>
+</div>
+<details open>
+<summary>What the queue model includes</summary>
+<p>All 16 files begin with an empty first-in, first-out queue. Each picture arrives exactly one frame interval after the previous one. The link drains at the net rate. Transmission starts at the later of a packet’s arrival and the preceding packet’s completion. The trace uses all 14,850 recorded lengths in order. At 15 or 24 fps the same sequence takes longer to play. The encoder was not rerun at those cadences.</p>
+<p>These are link-only estimates. The simulation excludes encoder time, the host admission gate, packet loss, physical radio behavior, decoding and display. A growing backlog assumes an unlimited queue. A bounded implementation would have to lower the rate, drop pictures or change cadence. Equal coding density cannot guarantee equal quality.</p>
+</details>
+</section>
+<section>
+<div class="section-head"><h2>Reference memory</h2><span class="tag">Calculated · continuous inter prediction</span></div>
+<p>Changing bitrate alone leaves reference storage unchanged. A faster picture rate increases traffic at a fixed size. F holds one reference on chip. H alternates between two LPDDR4 regions and verifies each write by reading it back.</p>
+<div class="wrap" tabindex="0" role="region" aria-label="Reference storage and throughput table">
+<table class="compact" aria-label="Reference storage and payload traffic">
+<thead><tr><th scope="col">Size<em>visible</em></th><th scope="col">Coded<em>with padding</em></th><th scope="col">One LAST<em>KiB</em></th><th scope="col">Two regions<em>active KiB</em></th><th scope="col">Search cache<em>valid KiB</em></th><th scope="col">Logical<em>MB/s</em></th><th scope="col">H with verify<em>AXI MB/s</em></th></tr></thead>
+<tbody id="memory"></tbody></table></div>
+<p class="note">Each padded 16 × 16 block occupies 272 bytes. The six-row search cache is additional on-chip storage. Logical traffic is a prior read plus a write per picture. H adds one readback. Key pictures omit the prior read. Slots exclude slack, bank rounding and other buffers. MB/s is decimal and KiB is binary.</p>
+<details><summary>Where the hardware limits enter</summary>
+<p>Both eleven-position designs support 360p and 480p geometry. Larger rows show arithmetic extensions. On the LFCPNX-100, F uses 199 of 208 embedded RAM blocks and five of seven large blocks. Extending the same packing to 540p would take about 239 embedded blocks. A separate collocated design demonstrated 540p with a different memory layout.</p>
+<p>H reserves two 4 MiB address slots. The table counts the active portions only. The AXI estimates exclude burst overhead and stalls. Neither storage capacity nor available link rate establishes that an encoder can run a new mode in real time.</p>
+</details>
+</section>
+<section id="observed">
+<div class="section-head"><h2>Quality measured on hardware replays</h2><span class="tag">Fixed evidence · independent of controls</span></div>
+<p>The earlier K encoder used LPDDR4 and collocated prediction with an 800 kb/s ceiling. Each size covers the first 30 pictures of 16 recordings at 30 fps. Scores compare the decoded view to the original 1080p source. The 50 ms deadline uses measured hardware service and modeled 800 kb/s serialization, holding the previous eligible image when a picture is late.</p>
+<div id="quality" class="chips"></div>
+<details>
+<summary>Matched 480p comparison on the F and H encoders</summary>
+<p>The same two 270-picture flight excerpts used identical conditioned inputs and key schedules. Both budgets used a 784 kb/s gate. The revised FPGA budget reduced queueing. These are training excerpts with no receiver filtering.</p>
+<div class="wrap" tabindex="0" role="region" aria-label="Matched 480p evidence table">
+<table class="compact" aria-label="Measured 480p hardware results for 540 frames each">
+<thead><tr><th scope="col">Store and budget</th><th scope="col">AV1 kb/s</th><th scope="col">Held VMAF</th><th scope="col">50 ms VMAF</th><th scope="col">50 ms SSIM</th><th scope="col">Late / 540</th></tr></thead>
+<tbody id="matched"></tbody></table></div>
+<p>Held VMAF compares every decoded picture at its source time without a delivery deadline. The deadline scores include recorded sender timing and modeled link serialization, holding the most recent eligible picture.</p>
+</details>
+</section>
+</main>
+<footer>Transcodium · CertusPro-NX · The model and all input lengths are embedded in this page. No video, tracking services or network connection are required. Reference inputs are the continuous-footage benchmark edition.</footer>
+<script>
+'use strict';
+const dataset=@@DATA@@;
+
+const $=id=>document.getElementById(id);
+const refPixels=854*480;
+const sizes=dataset.sizes.map(({w,h,check,k})=>{
+  const pixels=w*h,scale=pixels/refPixels,cw=Math.ceil(w/64)*64,ch=Math.ceil(h/64)*64;
+  const record=272,last=cw*ch/256*record,cache=cw/16*6*record;
+  const sessions=dataset.clips.map(c=>c.sizes.map(b=>Math.ceil(b*pixels/refPixels)));
+  const all=sessions.flat();
+  const bitsPerPicture=784000/30*scale;
+  return {w,h,cw,ch,scale,check,k,last,cache,sessions,bitsPerPicture,
+    meanBytes:all.reduce((a,b)=>a+b,0)/all.length};
+});
+function serve(lengths,net,period){
+  let clock=0,peakWait=0,late=0,peak=0;
+  const durations=[],service=[];
+  for(let i=0;i<lengths.length;i++){
+    const tick=i*period,wire=lengths[i]*8/net;
+    peakWait=Math.max(peakWait,clock-tick);
+    clock=Math.max(clock,tick)+wire;
+    const dt=clock-tick;
+    if(dt>50)late++;
+    durations.push(dt);service.push(wire);peak=Math.max(peak,dt);
+  }
+  return {durations,service,peakWait,late,peak};
+}
+function percentile(values){
+  values.sort((a,b)=>a-b);
+  const x=.95*(values.length-1),j=Math.floor(x);
+  return values[j]+(values[j+1]-values[j])*(x-j);
+}
+function calculate(gross,reserve,fps){
+  const net=gross*(1-reserve/100),period=1000/fps;
+  const rows=sizes.map(s=>{
+    const target=s.bitsPerPicture*fps/1000;
+    const margin=net-target;
+    const fit=margin>=-1e-9;
+    const stats=s.sessions.map(c=>serve(c,net,period));
+    const p95=percentile(stats.flatMap(r=>r.durations));
+    const late=stats.reduce((n,r)=>n+r.late,0);
+    return {s,stats,target,margin,fit,wire:s.bitsPerPicture/net,
+      mean:s.meanBytes*8*fps/1000,p95,late,logical:2*s.last*fps/1e6,external:3*s.last*fps/1e6};
+  });
+  const fits=rows.filter(row=>row.fit);
+  return {net,period,fps,budget:net*period/8,rows,largest:fits.length?fits[fits.length-1].s.h+'p':'None'};
+}
+function auditBaseline(model){
+  for(const r of model.rows){
+    const got=[r.target,r.wire,r.s.last,r.logical,r.external,r.mean,r.p95,r.late];
+    if(!got.every((v,i)=>Math.abs(v-r.s.check[i])<1e-6))throw Error('Numerical check failed for '+r.s.h+'p');
+  }
+}
+const fixed=(v,n)=>v.toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n});
+const short=(v,n=2)=>v.toLocaleString('en-US',{maximumFractionDigits:n});
+const duration=v=>v>=1000?fixed(v/1000,2)+' s':fixed(v,2)+' ms';
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const signed=v=>(Math.abs(v)<1e-9?'0':(v<0?'−':'+')+fixed(Math.abs(v),Math.abs(v)<.1?3:1));
+let current;
+function plot(){
+  const index=Number($('size').value),j=Number($('clip').value);
+  const r=current.rows[index],p=r.stats[j],n=p.durations.length;
+  const panel=$('trace'),W=Math.max(300,panel.clientWidth||850),H=187;
+  const x0=53,y0=14,x1=W-14,y1=151;
+  const step=10**Math.floor(Math.log10(Math.max(60,p.peak)))/2;
+  const top=step*Math.ceil(Math.max(60,p.peak*1.03)/step);
+  const x=i=>x0+(x1-x0)*i/(n-1);
+  const y=v=>y1-(y1-y0)*v/top;
+  const point=(i,v)=>x(i).toFixed(2)+','+y(v).toFixed(2);
+  const vals=p.durations.map((v,i)=>point(i,v)).join(' ');
+  const wire=p.service.map((v,i)=>point(i,v)).join(' ');
+  const label=v=>top>=1000?short(v/1000,2)+' s':short(v,1)+' ms';
+  let svg='<title>'+r.s.h+'p · '+esc(dataset.clips[j].name)+' · modeled queue</title>';
+  for(let k=0;k<=4;k++){
+    const v=top*k/4,yy=y(v);
+    svg+='<line x1="'+x0+'" x2="'+x1+'" y1="'+yy+'" y2="'+yy+'" stroke="#c3d2db"/>';
+    svg+='<text x="'+(x0-7)+'" y="'+(yy+4)+'" text-anchor="end">'+label(v)+'</text>';
+    const xx=x((n-1)*k/4);
+    svg+='<text x="'+xx+'" y="174" text-anchor="'+(k==4?'end':'middle')+'">'+short((n-1)/current.fps*k/4,1)+' s</text>';
+  }
+  svg+='<polygon points="'+vals+' '+wire.split(' ').reverse().join(' ')+'" fill="#14314b" opacity=".11"/>';
+  svg+='<polyline points="'+vals+'" fill="none" stroke="#14314b" stroke-width="2.9" stroke-linejoin="round"/>';
+  svg+='<polyline points="'+wire+'" fill="none" stroke="#087468" stroke-width="1.7" stroke-linejoin="round"/>';
+  svg+='<line x1="'+x0+'" x2="'+x1+'" y1="'+y(50)+'" y2="'+y(50)+'" stroke="#a94321" stroke-width="1.5" stroke-dasharray="6 5"/>';
+  panel.setAttribute('viewBox','0 0 '+W+' '+H);
+  panel.innerHTML=svg;
+  $('clipstats').textContent=r.s.h+'p  ·  Peak queue wait '+duration(p.peakWait)+'  ·  Peak delay '+duration(p.peak)+'  ·  '+short(p.late)+' of '+short(n)+' over 50 ms';
+}
+function paint(model){
+  current=model;
+  $('net').textContent=short(model.net,3)+' kb/s';
+  $('budget').textContent=short(model.budget,1)+' bytes';
+  $('interval').textContent=fixed(model.period,2)+' ms';
+  $('largest').textContent=model.largest;
+  const end=Math.max(model.net,...model.rows.map(r=>r.target))*1.045;
+  const bar=rate=>(100*rate/end).toFixed(4)+'%';
+  const rowclass=i=>String(i)===$('size').value?' class="selected"':'';
+  $('links').innerHTML=model.rows.map((r,i)=>{
+    const s=r.s,color=r.fit?'good':'warn';
+    return '<tr'+rowclass(i)+'><th scope="row">'+s.h+'p<span>'+s.w+' × '+s.h+'</span></th>'+
+      '<td><div class="barset"><span class="band" aria-hidden="true"><i class="'+(r.fit?'':'high')+'" style="width:'+bar(r.target)+'"></i><b style="left:'+bar(model.net)+'"></b></span>'+fixed(r.target,1)+'</div></td>'+
+      '<td class="margin '+color+'">'+signed(r.margin)+'</td>'+
+      '<td class="'+color+'">'+duration(r.wire)+'</td><td>'+fixed(r.mean,1)+'</td>'+
+      '<td class="'+(r.p95>50?'warn':'')+'">'+duration(r.p95)+'</td>'+
+      '<td class="'+(r.late?'warn':'good')+'">'+short(r.late)+'</td></tr>';
+  }).join('');
+  $('memory').innerHTML=model.rows.map(({s,logical,external},i)=>
+    '<tr'+rowclass(i)+'><th scope="row">'+s.h+'p</th><td>'+s.cw+' × '+s.ch+'</td>'+
+    '<td>'+short(s.last/1024)+'</td><td>'+short(2*s.last/1024)+'</td><td>'+short(s.cache/1024)+'</td>'+
+    '<td>'+fixed(logical,2)+'</td><td>'+fixed(external,2)+'</td></tr>').join('');
+  plot();
+}
+function evidence(){
+  $('quality').innerHTML=sizes.map(s=>{
+    const [rate,vmaf,ssim,late]=s.k;
+    return '<div class="chip"><strong>'+s.h+'p</strong><b>'+fixed(vmaf,2)+'</b><div class="label">50 ms VMAF</div>'+
+           '<div class="chipdata">'+fixed(ssim,4)+' SSIM<br>'+fixed(rate,1)+' kb/s<br><span class="'+(late?'warn':'good')+'">'+late+' of 480 late</span></div></div>';
+  }).join('');
+  $('matched').innerHTML=dataset.matched.map(([a,variant,rate,held,d50,ssim,late])=>
+    '<tr><th scope="row">'+(a==='H'?'H · LPDDR4':'F · on chip')+'<span>'+(variant==='radio'?'Revised budget':'Original budget')+'</span></th>'+
+    '<td>'+fixed(rate,2)+'</td><td>'+fixed(held,2)+'</td><td>'+fixed(d50,2)+'</td><td>'+fixed(ssim,4)+'</td>'+
+    '<td class="'+(late?'warn':'good')+'">'+late+'</td></tr>').join('');
+}
+function refresh(){
+  const fps=[15,24,30].find(v=>$('fps'+v).checked);
+  paint(calculate(+$('gross-range').value,+$('reserve-range').value,fps));
+}
+function bind(id){
+  const box=$(id),slider=$(id+'-range');
+  slider.oninput=()=>{box.value=slider.value;refresh()};
+  box.oninput=()=>{
+    const v=+box.value;
+    if(box.value!=='' && v>=+slider.min && v<=+slider.max){
+      slider.value=box.value;
+      refresh();
+    }
+  };
+  box.onchange=()=>{
+    if(box.value!=='')slider.value=String(Math.min(+slider.max,Math.max(+slider.min,+box.value)));
+    box.value=slider.value;
+    refresh();
+  };
+}
+function reset(){
+  $('gross').value=$('gross-range').value='800';
+  $('reserve').value=$('reserve-range').value='2';
+  for(const v of [15,24,30])$('fps'+v).checked=v===30;
+  $('size').value='2';$('clip').value='0';
+  const initial=calculate(800,2,30);
+  auditBaseline(initial);paint(initial);
+}
+$('size').innerHTML=sizes.map((s,i)=>'<option value="'+i+'">'+s.h+'p</option>').join('');
+$('clip').innerHTML=dataset.clips.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+'</option>').join('');
+$('size').onchange=()=>paint(current);
+$('clip').onchange=plot;
+$('reset').onclick=reset;
+for(const v of [15,24,30])$('fps'+v).onchange=refresh;
+bind('gross');
+bind('reserve');
+if(typeof window!=='undefined' && window.addEventListener)window.addEventListener('resize',plot);
+evidence();
+reset();
+</script>
+</body>
+</html>

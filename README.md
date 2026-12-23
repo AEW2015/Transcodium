@@ -1,4 +1,29 @@
-# Transcodium · CertusPro-NX quad AV1
+# Transcodium · CertusPro-NX AV1 at 800 kb/s
+
+This branch adds two independent 480p30 encoders for first-person flight. The FPGA receives native 854 × 480 pictures. Both paths use eleven motion candidates, automatic scene cuts and a 45-picture keyframe limit.
+
+[IEEE paper](fpv800/pilot/results/Transcodium-FPV800-IEEE.pdf) · [LaTeX](fpv800/pilot/paper/ieee/main.tex) · [Scaled FPGA diagram](fpv800/pilot/results/utilization-print.pdf) · [Executed notebook](fpv800/pilot/results/CertusPro-800.executed.ipynb) · [Results](fpv800/pilot/README.md)
+
+| Design | Reference memory | Source | Tested route |
+|---|---|---|---|
+| A (F) | On-chip EBR and LRAM | [RTL](fpv800/pilot/cad/F/radio/rtl) | radio7 |
+| B (H) | FPGA-attached LPDDR4 | [RTL](fpv800/pilot/cad/H/radio/rtl) | radio3 |
+
+## Reproduce the two 800 kb/s releases
+
+```bash
+./build-fpv800.sh
+```
+
+[Build instructions and exact prerequisites](fpv800/pilot/reproduce/README.md) · [Vendor IP settings](fpv800/pilot/ip/README.md) · [Host and driver tests](fpv800/pilot/host/README.md)
+
+Use `./build-fpv800.sh preflight` to verify all inputs quickly. On the original bench `./build-fpv800.sh restore` retrieves the exact two hardware-tested files without a CAD run. The default command performs a fresh build, verifies timing and checks the resulting configuration against the tested bitstreams. It never programs the FPGA.
+
+Run `bash fpv800/pilot/paper/ieee/build.sh` with IEEEtran and pdfLaTeX to rebuild the paper. The [benchmark](fpv800/pilot/bench) and [trial protocol](fpv800/pilot/protocol.md) document the hardware runs. A fresh checkout includes the source and published measurements. The full bench replay uses local recordings, raw traces, build databases and matching drivers. Generated Lattice PCIe and PLL wrappers and the LPDDR4 controller for H must be supplied locally. The candidate manifests record the expected inputs.
+
+## Original quad-stream design
+
+The instructions below cover the original four-output baseline in the root of the repository.
 
 [**Read the paper (PDF)**](paper/CertusPro-AV1.pdf) · [LaTeX source](paper/main.tex) · [Block diagram](paper/architecture.pdf) · [Build the FPGA](fpga/README.md) · [Run the simulation](tests/README.md)
 

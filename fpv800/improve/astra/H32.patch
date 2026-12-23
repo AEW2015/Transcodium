@@ -1,0 +1,54 @@
+--- a/dma_bench_wide.sv
++++ b/dma_bench_wide.sv
+@@ -76,7 +76,7 @@
+         setup_value <= bar_write_data;
+         tag_mask <= tag_limit[3:0] - 1'b1;
+         config_good <= c2h_aligned && h2c_aligned && c2h_page != 0 && h2c_page != 0 &&
+-                       c2h_page != h2c_page && duration == 32'd1150976 && tag_limit == 16 && read_size == 0 && !write_large && !pilot_meta && !split;
++                       c2h_page != h2c_page && duration == 32'd921600 && tag_limit == 16 && read_size == 0 && !write_large && !pilot_meta && !split;
+     end
+ 
+     reg [15:0] active;
+@@ -102,11 +102,11 @@
+ 
+     wire [8:0] read_words = 9'd32 << read_size;
+     wire [3:0] next_chunk = write_chunk + 1'b1;
+-    localparam [14:0] PACKETS = 15'd8992;
++    localparam [14:0] PACKETS = 15'd7200;
+     reg [15:0] reserved, filled;
+     wire [3:0] oldest = input_block[3:0];
+ // Only the two 4 MiB host allocations can be addressed. Issue precisely
+-    // 8,992 non-crossing requests. Retain the original credit and tag logic.
++    // 7,200 non-crossing requests. Retain the original credit and tag logic.
+     wire tx_fire = tx_valid && tx_ready;
+     wire write_done = tx_fire && tx_state == TX_DATA && last_write;
+     wire run_tx = measuring && !abort_command && !errors &&
+--- a/ingress_pair.sv
++++ b/ingress_pair.sv
+@@ -65,7 +65,7 @@
+     logic [12:0] blk,blocks;
+     logic have_last,last_size,coding;
+     // Fixed transport schedule. Pixel data and reference storage are unchanged.
+-    localparam logic [7:0] pad_words = 8'd64;
++    localparam logic [7:0] pad_words = 8'd32;
+     localparam logic [15:0] prefix_words = 16'd61440;
+     logic [7:0] word_index;
+     wire is_sample = word_index < 96;
+@@ -253,7 +253,7 @@
+             end
+             if (accept) begin
+                 total <= total + 1'b1;
+-                if (host_last != (total == 20'd287743)) bad <= 1;
++                if (host_last != (total == 20'd230399)) bad <= 1;
+                 if (state == INPUT_FRAME) begin
+                     if (!is_sample && host_data != 32'h80808080) bad <= 1;
+                     if (word_index == end_of_record) begin
+@@ -271,7 +271,7 @@
+                 if (byte_valid) begin
+                     len <= len + 1'b1;
+                     if (byte_last) begin
+-                        if (state != DRAIN || !first_ok || !complete || total != 287744)
++                        if (state != DRAIN || !first_ok || !complete || total != 230400)
+                             bad <= 1;
+                         state <= WAIT_RAM; ptr <= 0; word_out <= 0; coding <= 0;
+                     end

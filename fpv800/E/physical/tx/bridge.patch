@@ -1,0 +1,46 @@
+--- a/bridge_top.sv
++++ b/bridge_top.sv
+@@ -228,7 +228,7 @@
+                    {packed_valid, packed_sop, packed_eop, packed_parity, packed_data};
+         end
+ 
+-        tlp_beat_queue #(.WIDTH(146), .NATIVE_READY(1)) wide_transmit (
++        tlp_beat_queue #(.WIDTH(146), .NATIVE_READY(1), .TX_QUEUE(1)) wide_transmit (
+             .clk(clk250), .rst_n(app_reset_n),
+             .in_ready(wide_tx_ready), .in_ready_next(), .in_valid(wide_tx_valid),
+             .in_beat({wide_tx_sop, wide_tx_eop, wide_tx_parity, wide_tx_data}),
+@@ -389,7 +389,8 @@
+ // independently of valid. Only the occupancy logic sees the handshake.
+ module tlp_beat_queue #(
+     parameter integer WIDTH = 38,
+-    parameter integer NATIVE_READY = 0
++    parameter integer NATIVE_READY = 0,
++    parameter integer TX_QUEUE = 0
+ ) (
+     input  wire        clk, rst_n,
+     input  wire        in_valid, out_ready,
+@@ -410,10 +411,21 @@
+         assign in_ready = !full;
+         assign out_valid = occupied;
+         assign in_ready_next = out_ready || (!full && !(occupied && push));
+-        always @(posedge clk) begin
+-            occupied <= rst_n && (in_valid || full || (occupied && !out_ready));
++        if (TX_QUEUE) begin : tx_flags
++            // Keep late PCIELL VC_TX_READY0 in the final LUT only.
++            // A second beat already buffered also refills the head.
++            (* syn_keep=1 *) wire refill;
++            assign refill = in_valid || full;
++            always @(posedge clk) begin
++                if (!rst_n) occupied <= 1'b0;
++                else occupied <= refill || (occupied && !out_ready);
++            end
++        end else begin : rx_flags
++            always @(posedge clk)
++                occupied <= rst_n && (in_valid || full || (occupied && !out_ready));
++        end
++        always @(posedge clk)
+             full <= rst_n && !out_ready && (full || (occupied && in_valid));
+-        end
+     end else begin : beat_count
+         reg [1:0] count;
+         assign in_ready = !count[1];

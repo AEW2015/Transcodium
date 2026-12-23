@@ -1,0 +1,15 @@
+# Visible detail and delivery at 800 kb/s
+
+The comparison uses physical LFCPNX-100 images F and H, each with its own RTL, timing and SRAM receipts. F keeps LAST internally. H stores it in FPGA-attached LPDDR4. One shared board runs one at a time. Use the existing Transcodium encoder, native 854 × 480 I420, 30 Hz, one causal LAST picture, Q160 and a maximum keyframe interval of 90 with early cut recovery. Prepare the inputs on the host. The FPGA does no scaling. Charge all AV1 headers and payload to the link. Radio headers, parity, retransmits, capture and display time require a separate budget.
+
+## Selection
+
+- Compare motion prices 3, 5 and 8 with gain 1 and AQ 15 on the two previous images. Compare the established native luma conditioner against motion attenuation, edge emphasis and wider sharpening. The rate alternative selects AQ 9 after 16 packets below 1,800 bytes on average and returns to 15 on a key or when the last eight average over 2,450. Preserve the raw input, chroma and key timeline.
+- Limit tuning to the first 270 frames of the two flights and 90 of the other clips. Replay each of the 16 complete files for the final pair. Score frames 540 through the end separately so all tuning frames and earlier checks at frame 405 are excluded. These are reserved portions of the same sources and have been reported for previous designs.
+- Compare the previous pair with a shortened input path and a visible-picture allocation. The short input alone is a control if it clears timing. Keep 640-byte records and 4,096 guard bytes. Mode 6 changes the budget on the 640 central, 980 outer and 172 fully padded blocks in the 896 × 512 grid. Keep the partially visible column. Suppress transform residuals on fully padded blocks, preserve reference reconstruction and the packet cap.
+- Require the regular hardware checks, three timing corners, no unrouted connections, clean bitstream DRC and restored original image. The peak payload in any rolling second as admitted to the modeled link may not exceed 100,000 bytes. Report every 30-picture check independently. Compare byte hashes and decoder reconstructions, with LPDDR4 readback and generation checks.
+- Prefer better flight VMAF at a 50 ms deadline, check NEG, SSIM, tracks, objects and text for regressions. Aim for 20 flight VMAF on the reserved frames, better SSIM, a 95th percentile below 43 ms and zero late frames. Report missed targets. Include a 5 ms sensitivity test. Evaluate a receiver treatment and a copy control on the same output with measured processing time charged separately.
+
+## Measurement boundaries
+
+The deadline starts at each nominal file tick, includes the measured native filter, packing, transfer, hardware codec and any admission delay, then transmits at a modeled 100 bytes per millisecond. A late picture holds the last available decoded picture. Unfiltered playback excludes decoding and display time. The receiver experiment additionally charges a single serial processing stage. Report equal-clip quality averages, pooled latency percentiles and task counts, and time-weighted AV1 rates. Keep compact records only. No saved video is needed for this round.

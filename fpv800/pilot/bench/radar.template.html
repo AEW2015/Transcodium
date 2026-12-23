@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flight bench · AV1 at 784 kb/s payload</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:26px clamp(12px,4vw,60px);background:#091523;color:#f1f6fa;font:16px/1.55 system-ui;max-width:1590px}h1{font-size:clamp(25px,3.1vw,48px);letter-spacing:-.04em;margin:8px 0 4px}p{margin:.3em 0 1em;color:#b8cede}small{letter-spacing:.13em;color:#60ebc7;font:600 14px monospace}a{color:#94bdff}
+nav,.legend{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:14px 0}.legend label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}select,button{font:inherit;border-radius:7px;border:1px solid #49687e;padding:7px 10px;background:#18344e;color:white;cursor:pointer}input{width:17px;height:17px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}section{min-width:0}article,section{background:#10263b;border-radius:14px;padding:12px 16px}.chart{position:sticky;top:10px}svg{width:100%;height:auto;display:block}svg text{font:600 15px ui-monospace,monospace;fill:#dae7f5;text-anchor:middle}svg text.small{font-size:12px;fill:#b2c9da}#stats{min-height:5em;font-size:15px}#stats span{white-space:nowrap;margin-right:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}th,td{text-align:right;padding:8px 6px;white-space:nowrap;border-bottom:1px solid #23445f}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#10263b}th:first-child{z-index:3}th{z-index:2}td:first-child{z-index:1}th{position:sticky;top:0;background:#10263b}tr.active td,tr:hover td,tr:focus td{background:#204861;color:white}tr{cursor:pointer}td.best{font-weight:700;text-decoration:underline;text-underline-offset:3px}.scroll{overflow:auto;max-height:80vh}strong{color:white}footer{max-width:110ch;margin-top:22px}#chart{touch-action:pan-y}svg .pick{cursor:pointer}svg .pick:hover{fill:#26476199}#caption{min-height:3em;font-size:15px}nav button:hover,nav button:focus{background:#254b6e}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffca76}footer p{margin-bottom:.8em} @media(max-width:980px){.grid{grid-template-columns:1fr}.chart{position:static}.scroll{max-height:none}article,section{padding:10px}}@media(prefers-reduced-motion:reduce){*{transition:none}}
+</style></head><body>
+<small>TRANSCODIUM &nbsp; / &nbsp; LFCPNX-100 &nbsp; / &nbsp; 480p30</small>
+<h1>Flight quality at the 50 ms deadline</h1>
+<p>784 kb/s modeled AV1 payload on an 800 kb/s link · 16 matched recordings · 854 × 480 at 30 fps</p>
+<nav><select id="metric" aria-label="Metric"><option value="1">VMAF</option><option value="2">VMAF NEG</option><option value="3">SSIM</option><option value="4">Track retention over 10 steps</option><option value="5">Object recall</option><option value="6">OCR word recall</option></select>
+<select id="section" aria-label="Scored segment"><option value="holdout">Reserved frames 540 onward</option><option value="full">Complete clips</option></select>
+<select id="scale" aria-label="Radial scale"><option value="zoom">Fit radial scale</option><option value="full">Full range</option></select>
+<button id="encoder">Encoder and host</button><button id="compare">Receiver only</button><button id="prior">Complete paths</button><button id="all">Show all</button><button id="reset">Reset</button></nav>
+<div class="legend" id="legend"></div>
+<p id="caption"></p>
+<main class="grid"><article class="chart"><svg id="chart" viewBox="0 0 600 560" aria-label="Radar comparison of 16 clips"></svg><div id="stats" aria-live="polite"></div></article>
+<section><div class="scroll"><table id="table" aria-label="Per-clip values"></table></div></section></main>
+<footer>
+<p>Hover or select a row or spoke to inspect a clip. The gold numbers mark Bando and Freestyle Peak. Higher scores extend farther from the center. The table underlines the largest selected value in each row. A gap or dash means the source has no targets for that metric. Use values along a spoke, since polygon area changes with clip order.</p>
+<p><strong>F uses on-chip memory</strong> and solid lines. <strong>H uses LPDDR4</strong> and dashed lines. Control uses the stretch FPGA image with the 784 kb/s host admission limit. Radio uses the revised FPGA byte budget and host policy under the same limit. Both use fixed receiver filtering. Adaptive applies regional filtering to the same radio packets. Tracking has a separate input path. The adaptive series also tests a motion estimate to initialize tracking.</p>
+<p>Frame selection at 50 ms includes measured host and FPGA service, packet admission, modeled serialization at 98 bytes/ms and measured processing in each receiver queue. A late picture can leave the previous eligible one on screen. The model excludes camera exposure, physical radio effects, decoding, scanout and task execution. Reserved results start at zero-based frame 540 of each clip.</p>
+<p><a href="report.html">Full report</a> · <a href="control_receiver_clips.csv">Control receiver</a> · <a href="final_receiver_clips.csv">Radio receiver</a> · <a href="control_tracking_clips.csv">Control tracking</a> · <a href="final_tracking_clips.csv">Radio tracking</a> · <a href="capacity.csv">Link sensitivity</a></p></footer>
+<script>
+const data=@@TABLE@@;
+const series=[['oldF','F control','#94bdff'],['oldH','H control','#c2b0ff'],['newF','F radio','#60ebc7'],['newH','H radio','#ffca76'],['rxF','F adaptive','#ff91b2'],['rxH','H adaptive','#73d6ff']];
+const $=id=>document.getElementById(id);
+let active=0,metric,span,visible,values;
+$('legend').innerHTML=series.map(([id,title,c])=>'<label style="color:'+c+'"><input type="checkbox" id="'+id+'" style="accent-color:'+c+'">'+title+'</label>').join('');
+const xy=(i,r)=>[300+Math.sin(i*Math.PI/8)*r,280-Math.cos(i*Math.PI/8)*r];
+const fmt=n=>n===null?'—':metric<3?n.toFixed(3):metric===3?n.toFixed(5):(100*n).toFixed(1)+'%';
+function pick(i){
+active=i;
+document.querySelectorAll('[data-row]').forEach(r=>r.classList.toggle('active',Number(r.dataset.row)===i));
+$('stats').innerHTML='<strong>'+String(i+1).padStart(2,'0')+' · '+data['newF'+span][i][0]+'</strong><br>'+visible.map(([id,label,c])=>'<span style="color:'+c+'">'+label+' '+fmt(values(id,i))+'</span>').join(' ');
+const end=xy(i,225);
+$('spoke').setAttribute('x2',end[0]);$('spoke').setAttribute('y2',end[1]);
+}
+function paint(){
+metric=Number($('metric').value);span=$('section').value;
+$('caption').textContent=metric===4?
+'All series use the independent tracking queue. Control and radio use standard Lucas–Kanade. Adaptive adds motion initialization on the same radio frames.':
+'Control and radio use the same fixed display filter. Adaptive uses regional filtering on the radio stream. Each display path includes its own measured processing time.';
+visible=series.filter(([id])=>$(id).checked);if(!visible.length){$('newF').checked=true;visible=[series[2]]}
+const ids=Array.from({length:16},(_,i)=>i);values=(id,i)=>data[id+span][i][metric];
+const peak=Math.max(0,...visible.flatMap(([id])=>ids.map(i=>values(id,i)||0)));
+const limit=metric<3?100:1,unit=limit/20,top=$('scale').value==='zoom'?Math.min(limit,Math.max(unit,Math.ceil(peak/unit)*unit)):limit;
+const points=r=>ids.map(i=>xy(i,r).join(',')).join(' ');
+let svg='<line id="spoke" x1="300" y1="280" stroke="#fff" stroke-width="10" opacity=".14"/>';
+for(let n=1;n<=5;n++)svg+='<polygon points="'+points(n*45)+'" stroke="#44617a" fill="none"/>';
+for(const i of ids){
+ const [x,y]=xy(i,225), [u,v]=xy(i,252);
+ svg+='<line x1="300" y1="280" x2="'+x+'" y2="'+y+'" stroke="#3f5871"/><text x="'+u+'" y="'+(v+5)+'" style="fill:'+(i<2?'#ffca76':'#dae7f5')+'">'+String(i+1).padStart(2,'0')+'</text>';
+}
+for(const [id,label,c] of visible){
+ const pts=ids.map(i=>values(id,i)===null?null:xy(i,225*values(id,i)/top));
+ for(const i of ids){const p=pts[i],q=pts[(i+1)%16];if(!p)continue;
+ if(q)svg+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+c+'" stroke-width="2.8" '+(id.endsWith('H')?'stroke-dasharray="6 4"':'')+'/>';
+ svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.6" fill="'+c+'"/>';
+ }}
+for(const i of ids){let p=xy(i-.5,274),q=xy(i+.5,274);svg+='<polygon class="pick" fill="transparent" points="300,280 '+p+' '+q+'" data-spoke="'+i+'"/>'}
+svg+='<text x="300" y="553" class="small">Rings  '+[1,2,3,4,5].map(k=>+(k*top/5*(metric>=4?100:1)).toFixed(4)).join(' · ')+(metric>=4?'%':'')+'</text>';
+$('chart').innerHTML=svg;
+$('table').innerHTML='<thead><tr><th>Clip</th>'+visible.map(([id,label,c])=>'<th style="color:'+c+'">'+label+'</th>').join('')+'</tr></thead><tbody>'+ids.map(i=>{
+ const best=Math.max(...visible.map(([id])=>values(id,i)??-1));
+ return '<tr tabindex="0" data-row="'+i+'"><td>'+String(i+1).padStart(2,'0')+' · '+data['newF'+span][i][0]+'</td>'+visible.map(([id,label,c])=>'<td class="'+(values(id,i)===best?'best':'')+'" style="color:'+c+'">'+fmt(values(id,i))+'</td>').join('')+'</tr>';
+}).join('')+'</tbody>';
+document.querySelectorAll('[data-row],[data-spoke]').forEach(r=>{for(const ev of ['pointerenter','click','focus'])r.addEventListener(ev,()=>pick(+(r.dataset.row??r.dataset.spoke)))});
+pick(active)
+}
+function choose(list){for(const [id] of series)$(id).checked=list.includes(id);paint()}
+function reset(){$('metric').value='1';$('section').value='holdout';$('scale').value='zoom';active=0;choose(['newF','newH','rxF','rxH'])}
+$('encoder').onclick=()=>choose(['oldF','oldH','newF','newH']);
+$('prior').onclick=()=>choose(['oldF','oldH','rxF','rxH']);
+$('compare').onclick=()=>choose(['newF','newH','rxF','rxH']);
+$('all').onclick=()=>choose(series.map(s=>s[0]));
+$('reset').onclick=reset;
+document.querySelectorAll('select,input').forEach(e=>e.onchange=paint);reset()
+</script></body></html>

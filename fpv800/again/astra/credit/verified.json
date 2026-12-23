@@ -1,0 +1,67 @@
+{
+  "kind": "Verilator RTL",
+  "input_hashes": "fa3e613d21eb0a1a583d00bff72f4a7be5b51ad2afa3f4eb6e719ad712a4eba4",
+  "executable": "445ba7a088094da8ff6eb5e99055294721e8c9a92c132cbc2ff98318eeca8cd2",
+  "abort_edge": {
+    "exit": 42,
+    "stdout": "ABORT_SUPPRESSED_READY",
+    "stderr": "ABORT sample at 512 DMA words issued, 0 returned, 0 written"
+  },
+  "matched": {
+    "pair": "1f20a9419cf585d6dd6ac9e7abfd8d138208049be2d3f4b0bbc95c9ad1e09538",
+    "OLD_SIZE": "c52d88221cd9685fa8034db30184a3dac7d372ccd47e5055f69a5c56d2fbcbf4",
+    "cold": "218867ee324dfd8f1268da0a75382b11cf4ae35a09b633dbe95f6c1c51d37a72",
+    "first_pad": "74cdd32c0e31d486a351691a9906182017fe3ba8dd2e562d094b69bf38e994d7",
+    "last_pad": "b55ca4032b9bdfdd79c3efdbbfa37583c5b75c70469a0c3881a001af3b63d89c",
+    "guard_head": "ab67c85e76adba7b277132fcef504bc1a5c10ab81cc60c9c981be4d9545ac67d",
+    "guard_tail": "13a7d860aeb3901c8d2b35cce51464022262f293f2a4337224a63b71990a0a14",
+    "reset_inter": "e35579bf03ae17a0a1ea187a80a91de90517b8438f9305c15991b88a0f52da28",
+    "BAD_READBACK": "8113d5843485ad0f90242999559c951e92a11a52a54b2fa41eb81a5725323e27",
+    "BAD_PRIOR": "ff6b5b890468e31485162d4fcd1fb08b33101ee831c4550de415625752c86120"
+  },
+  "pair": {
+    "case": "pair",
+    "arch": "H",
+    "trace": [
+      "AXI 21015f0001000000 generation 1 bank 1 prior 0 written 15232 verified 15232 replies 238 prior_bursts 0 write_bursts 238 verify_bursts 238 max_latency 32 p99_prior 0 read_wait 9718 write_wait 8047 starvation 0 write_stalls 0 drain_wait 227 max_prefetch 0 max_gather 64 refresh_pause 9697",
+      "PASS 21015f0001000000 cycles 1182743 reordered 16 tx_stalls 29692 reads 0 writes 30464 rd_holds 0 in_stalls 0 ring_stalls 0 first_input 277 end_input 1151249 end_sink 1151262 first_offer 927 first_payload 1151382 first_output 979 prefix_beats 61440",
+      "AXI 1015f0001000001 generation 2 bank 0 prior 15232 written 15232 verified 15232 replies 238 prior_bursts 1008 write_bursts 238 verify_bursts 238 max_latency 39 p99_prior 32 read_wait 31974 write_wait 7806 starvation 23290 write_stalls 0 drain_wait 219 max_prefetch 17 max_gather 64 refresh_pause 10855",
+      "PASS 1015f0001000001 cycles 1325348 reordered 16 tx_stalls 29423 reads 30464 writes 30464 rd_holds 0 in_stalls 134446 ring_stalls 140154 first_input 229 end_input 1285647 end_sink 1286491 first_offer 880 first_payload 1293835 first_output 932 prefix_beats 61440"
+    ],
+    "sol_mode": 6,
+    "decode": {
+      "pictures": 2,
+      "coded_width": 896,
+      "coded_height": 512,
+      "last_bytes": 974848,
+      "decoded_sha256": "16b66d75f105b23b8eb0cf052c41b9fc8844d082c0cf87d825afca97ec47e7ed",
+      "frame_record_hashes_sha256": "50bafb3b31664c6f9005cb9e3a1c175c523c6de4ef3388f109f3f29f87d1ec67",
+      "obu_sha256": "986c71e9f17c82044fa03f47a6637ee30c2719a8446d16cfb5eefab1494ff272"
+    },
+    "frames": [
+      {
+        "frame": 0,
+        "input_sha256": "224b0652648e51d2d815b234fee89f8b95c4733d8b8d6a59426e465f809ec3a1",
+        "fid": "0x21015f0001000000",
+        "bytes": 3264,
+        "last_check128": "1f71621f53fc97f6357af2e60ed490e2",
+        "compared_to_full_length_board": {
+          "length_match": false,
+          "last_match": false
+        }
+      },
+      {
+        "frame": 1,
+        "input_sha256": "fe9b41d62f0ee2e32ba1a756cc4f34b958965376ee6f07ea8d844f987631c11a",
+        "fid": "0x1015f0001000001",
+        "bytes": 3284,
+        "last_check128": "97db809b57ab581cfbef2657adb91879",
+        "compared_to_full_length_board": {
+          "length_match": false,
+          "last_match": false
+        }
+      }
+    ],
+    "source_trace_sha256": "9e299ac1077bec0fadad2b6bfc0eb44fa3bf0b3e7766aef7e5d402cc321181a0"
+  }
+}

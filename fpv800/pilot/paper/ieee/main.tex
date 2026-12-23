@@ -1,0 +1,337 @@
+% IEEE conference-format technical report. See README.md for the source bundle.
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{cite,amsmath,graphicx,booktabs,url}
+\usepackage[hidelinks,pdfauthor={Transcodium},
+pdftitle={AV1 at 800 kb/s for First-Person Flight on a CertusPro-NX FPGA},
+pdfsubject={On-chip and LPDDR4 reference storage, deadline quality and FPGA utilization}]{hyperref}
+\interdisplaylinepenalty=2500
+\graphicspath{{figures/}{../figures/}}
+\IfFileExists{generated/suite.tex}{\def\rowsdir{generated/}}{\def\rowsdir{../generated/}}
+\makeatletter
+\newcommand{\rows}[1]{\@@input \rowsdir#1.tex }
+\makeatother
+\newenvironment{datagrid}[1]{\centering\footnotesize\setlength{\tabcolsep}{2.1pt}%
+\renewcommand{\arraystretch}{1.12}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\par}
+\newcommand{\ms}{\,\mathrm{ms}}
+\newcommand{\kb}{\,\mathrm{kb/s}}
+\newcommand{\mb}{\,\mathrm{Mb/s}}
+\newcommand{\pp}{\textit{p}95}
+\begin{document}
+\title{AV1 at 800 kb/s for First-Person Flight\\on a CertusPro-NX FPGA}
+\author{\IEEEauthorblockN{Transcodium}
+\IEEEauthorblockA{Research prototype \enspace$\cdot$\enspace Technical report}}
+\maketitle
+
+\begin{abstract}
+We tested two AV1 encoders for a modeled 800\,kb/s link. On a Lattice CertusPro-NX FPGA, one stores the reconstructed reference on chip and the other uses LPDDR4. Both accept native $854\times480$ pictures at 30 frames/s and search eleven integer displacements per block. We encoded 94,680 pictures in ten hardware sessions and evaluated the picture available at a 50\,ms deadline using measured sender and filter times with modeled serialization. After we reduced the peripheral bit allocation and revised the sender, prefilter deadline misses fell from 7,052 and 7,017 to zero in the two 14,850-picture comparisons. Across two flight recordings, neither revised design missed the deadline. The on-chip design used 12,019 fewer lookup tables and reduced the observed 95th-percentile delay from 41.62 to 40.84\,ms. On reserved flight segments, the designs scored 20.61 and 20.62 VMAF. Both missed the quality targets and lost all 168 reference tracks on the harder segment. The on-chip design is the preferred candidate for further 480p tests. Larger references favor LPDDR4.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AV1, field-programmable gate arrays, motion estimation, rate control, video quality
+\end{IEEEkeywords}
+
+\section{Introduction}
+A video link for first-person flight must deliver a recent view of the scene. A detailed picture arriving after its display deadline leaves the pilot looking at an older one. At 30 frames/s, allocating 98\% of an $800\kb$ channel to video allows only 3,267 bytes per picture on average, including AV1 headers. A short burst can therefore matter as much as the average rate.
+
+The earlier Transcodium design produced four all-intra streams~\cite{prior}. We adapted one coding path to use inter prediction and a single reconstructed reference, called LAST in AV1~\cite{av1}. We evaluate two separate implementations on the same LFCPNX-100 FPGA~\cite{nx}. Design A, identified as F in the experiment records, uses embedded block RAM (EBR) and large RAM (LRAM). Design B, identified as H, keeps the reference in FPGA-attached LPDDR4. Neither design reads reference pixels from host memory.
+
+This study addresses three questions. How much programmable logic does each memory system require? Can rate control avoid a backlog while preserving a useful refresh interval? Does meeting the deadline preserve enough detail to track features? We compare the mapped hierarchies and routed timing, measure both bitstreams on the same 16 recordings, and report quality separately for two flight recordings. The live camera was unavailable. The timing results describe a bench experiment with a modeled link.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.977\textwidth]{utilization-print.pdf}
+\caption{AV1 data paths on the LFCPNX-100. Each colored rectangle has the same area per mapped four-input lookup table (LUT4) across both panels. The percentage below each label uses all 79,872 LUT4s as the denominator. Violet identifies reference-path logic. Bars show each resource against device capacity. The LPDDR4 controller includes initialization logic. The host supplies I420 input and assembles the returned tile into an AV1 packet.}
+\label{fig:logic}
+\end{figure*}
+
+\section{Encoder Architecture}
+\subsection{Host Interface and Picture Types}
+The host prepares native 8-bit planar 4:2:0 (I420) input, selects the picture type and adjusts luma before tiling. It samples motion over $64\times32$ regions and reduces sharpening on changing texture. It protects junctions with gradients in different directions. The FPGA has no scaler. One PCI Express (PCIe) request carries each padded picture across a Gen3 $\times4$ interface. The direct memory access (DMA) domain runs at 250\,MHz and the codec at 83.333\,MHz. Fig.~\ref{fig:logic} shows both data paths.
+
+The first picture in each recording is a keyframe. The host can insert another on a scene cut or when the interval reaches 45 pictures. A cut restarts the counter. For cut detection the host samples unconditioned luma every eight pixels and the corresponding chroma. It averages the absolute luma change plus 0.75 times the sum of the two absolute chroma changes. At least half the sampled luma values must change by more than 22 levels. The score threshold starts at 55. After three comparisons the threshold becomes the larger of 38 and 1.8 times the median of up to eight recent scores. A three-picture guard limits repeated cut triggers. The schedule advances only on successful submission.
+
+\subsection{Motion Search and Reconstruction}
+The encoder divides each $64\times64$ superblock into $16\times16$ luma blocks. A keyframe uses spatial DC prediction. For an inter picture the search considers the nine Cartesian pairs from $\{-16,0,16\}$ pixels and the two lateral offsets $(\pm32,0)$. It rejects positions outside the reference and uses no future pictures.
+
+Let $S(v)$ denote the sum of absolute luma differences (SAD) over visible samples for candidate $v$. The selector minimizes
+\begin{equation}
+ J(v)=S(v)+5(16+2p)\,\widehat b(v),
+ \label{eq:motion}
+\end{equation}
+where $p$ is a four-bit measure of byte pressure at block dispatch and $\widehat b$ estimates the incremental cost of signaling motion. Zero displacement costs zero units. A matching nonzero spatial predictor costs one unit. A new vector starts at six units, with adjustments for a second axis, displacement and context. The entropy coder determines the actual length.
+
+Ties favor the earlier candidate. A moving block must also save one difference unit per visible sample relative to the collocated block. For a full block at $p=0$ a six-unit vector must therefore save at least $256+80\times6=736$ units. The encoder signals the result through AV1 global, nearest or new motion-vector syntax. Six spatial neighbors supply the predictor context. A new vector signals its difference from the predictor. A block with no coded residual may still require a vector.
+
+At base quantizer index 160 the encoder transforms and quantizes the residual, then dequantizes and inverse-transforms the retained coefficients. It adds the predictor and clips the result before storage. This loop keeps prediction consistent with the decoder. Feeding original samples back after discarding coefficients would introduce drift.
+
+\subsection{Reference Organization}
+The padded $896\times512$ grid contains $56\times32=1{,}792$ records. Each record holds 256 luma bytes, two constant chroma levels and 14 alignment bytes. One picture occupies 487,424 bytes (476\,KiB), 29.2\% less than full I420 at the same padded size. Constant chroma per block can obscure small colored features.
+
+Both designs allocate 48 EBRs to a six-row search cache and one to the spatial predictor. The cache supplies all eleven candidates in one pass through LAST. F uses 120 EBRs and four LRAMs for the backing store and protects old rows until their final read. H writes to a second LPDDR4 slot, verifies the data by reading it back, then exchanges slot roles. Both designs predict from exactly one preceding picture.
+
+\subsection{Rate Control}
+The previous tile threshold was 3,269 bytes before headers. We reduced it to 3,186 bytes, leaving 64 bytes of nominal header space within a 3,250-byte target. The entropy path reports emitted bytes to the block scheduler. Since that feedback arrives after dispatch, the threshold is a control target. Packets are never truncated.
+
+The scheduler accumulates fractional allowances in units of $1/4096$ byte. In adaptive quantization mode 15 the central allocation remains 12,288 units per block. The peripheral step falls from 4,894 to 4,547. After 16 packets averaging below 1,800 bytes, mode 9 reduces the central bias. Its peripheral step falls from 6,023 to 5,728. A keyframe or eight packets averaging above 2,450 bytes restore mode 15. Each complete revised run used mode 9 on 363 pictures.
+
+The host checks the returned tile, assembles the AV1 packet and limits releases to 98,000 bytes per sliding second. A prefix may leave early, but the gate charges the entire packet until one second after its tail. A synchronous sender waiting for admission can delay subsequent pictures.
+
+
+\section{Experimental Method}
+\subsection{Bench and Source Material}
+One LFCPNX-100 in an LFG672 package ran the two implementations in separate volatile SRAM sessions. Each had its own mapped netlist, route, bitstream and matching PCIe driver. Table~\ref{tab:runs} separates the selection and diagnostic runs from the primary comparison. All ten sessions verified the loaded image, restored the original image and driver, and checked the JTAG and PCIe status. There were no flash writes.
+
+\begin{table}[!t]
+\caption{Hardware Trials on One CertusPro-NX}
+\label{tab:runs}
+\begin{datagrid}{lrrr}
+Experiment & Sessions & Streams & Pictures\\\midrule
+Short sender comparisons & 4 & 64 & 17,280\\
+Controls, complete recordings & 2 & 32 & 29,700\\
+Revised, complete recordings & 2 & 32 & 29,700\\
+Additional flight settings & 2 & 16 & 18,000\\\midrule
+Total & 10 & 144 & 94,680\\
+\end{datagrid}
+\end{table}
+
+The host resampled matched $1920\times1080$ sources to $854\times480$ with a Lanczos filter before transfer. We decoded every picture with dav1d and libaom, required identical reconstructions and compared the repacked output with a 128-bit FPGA check for each picture. Short register-transfer-level simulations also compared individual reference bytes.
+
+We selected the sender using only the first 270 pictures of each flight recording. The selection preceded both complete revised runs. We reserved pictures from index 540 onward for the primary quality comparison, giving 810 ticks from Bando and 360 from Freestyle Peak. These are later segments of familiar recordings. We chose the additional diagnostic settings after seeing the first complete revised result.
+
+\subsection{Deadline and Quality}
+Sender timing starts at the scheduled 30\,Hz tick and includes wake-up, host processing, DMA, encoding and gate delay. Each fragment of $b_i$ bytes has a measured release time $r_i$. At $784\kb$ the link model serves 98 bytes per millisecond. The completion time in milliseconds follows
+\begin{equation}
+ t_i=\max(r_i,t_{i-1})+b_i/98 .
+ \label{eq:queue}
+\end{equation}
+The last fragment completes the picture. Each receiver filter has its own serial queue with separately measured service times. At source tick $j$ plus $50\ms$, the receiver chooses the latest ready picture with source index at most $j$. An overdue picture can cause a repeat. An initial blank scores zero. This model excludes sensor capture, actual radio behavior, decoding, inference and display scanout.
+
+We crop each decoded frame, enlarge it by bicubic interpolation and compare it with the original 1080p picture. Video Multi-Method Assessment Fusion (VMAF) v0.6.1 and its no-enhancement-gain (NEG) variant~\cite{vmaf} capture different responses to sharpening. We also report floating-point structural similarity (SSIM)~\cite{ssim}. Quality scores weight recordings equally. Delay percentiles pool pictures. The predefined targets were 23 VMAF and 0.690 SSIM over the reserved segments, a 95th-percentile delay below $42\ms$ on each full flight, and zero flight misses at $50\ms$ after filtering.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.96\textwidth]{keys.pdf}
+\caption{Keyframes on the 45\,s Bando recording. Tall markers identify the first picture and eight detected cuts. Short markers identify periodic refreshes. A scene cut resets the interval. Totals appear at right.}
+\label{fig:keys}
+\end{figure*}
+
+\section{Implementation Results}
+\subsection{Logic, Memory and Timing}
+We assigned each mapped instance to one functional group, subtracting nested instances before summing. The mapped databases match the route inputs byte for byte. The sums of LUT4, register, EBR and LRAM counts agree with the place-and-route reports. Fig.~\ref{fig:logic} uses this partition and one area scale for both designs. The PCIe group includes the remaining platform logic. The input group includes lane control.
+
+The LPDDR4 controller and its initialization logic account for 11,657 of the 12,019 additional LUT4s. The net saving of 51 EBRs is smaller than the 120 EBRs used by the F backing store. H needs 36 EBRs for staging and reference access and 33 inside the controller. The common cache and predictor need 49 EBRs, and the remaining logic uses 30. F leaves nine EBRs unused, whereas H leaves 60. Both use 78 of 156 mapped $18\times18$ multiplier equivalents and 16 of 78 accumulators.
+
+\begin{table}[!t]
+\caption{Signed Timing Slack at 83.333\,MHz Codec and 250\,MHz DMA}
+\label{tab:closure}
+\begin{datagrid}{lrrr}
+Route & Hot setup (ns) & Cold setup (ns) & Cold hold (ns)\\\midrule
+F, seed 7 & $+0.214$ & $+0.207$ & $+0.020$\\
+H, seed 3 & $+0.098$ & $+0.131$ & $+0.010$\\
+\end{datagrid}
+\end{table}
+
+Both routes in Table~\ref{tab:closure} passed design-rule checks with no unrouted connections at performance grade 9 and 1.0\,V. Five of eight attempted routes failed timing. A third passing route, H seed 5, finished later and was never programmed. The small hold margins make revalidation important after design changes. Host memory use during the builds peaked at 23.99 of 26.66\,GiB across 1,705 samples, with no out-of-memory kills.
+
+\subsection{Bandwidth and Refresh}
+At the measured keyframe fraction, the reference read and write model gives 28.90\,MB/s. H also reads back 14.62\,MB/s for verification, bringing its controller payload to 43.52\,MB/s. F has zero external reference traffic. The fixed DMA envelopes budget 34.53\,MB/s into the board and 15.73\,MB/s out, excluding bus overhead.
+
+Fig.~\ref{fig:keys} shows the refresh schedule for one recording. Each revised 16-file run contained 16 initial, 31 cut-triggered and 303 periodic keyframes, plus 14,500 inter pictures. Keys accounted for 2.46\% of the bytes. On F, a key averaged 3,176 bytes and an inter picture 3,033 bytes.
+
+Shortening the maximum interval from 90 to 45 pictures reduced the scheduled gap from 3.0 to 1.5\,s. Mean wait to the next key fell from 1.465 to 0.753\,s. That calculation gives each starting picture equal weight and excludes 1,166 control and 581 revised tail pictures without a subsequent key. We did not inject losses or measure feedback-driven recovery.
+
+\subsection{Throughput and Bitstream Agreement}
+Table~\ref{tab:rate} summarizes the two revised runs. The peak release rate was $784\kb$ for both. Each exceeded the 3,250-byte packet goal twice and stayed within the rolling limit. Neither encoder skipped a picture and neither decoder dropped one. The two designs used the same input pictures, conditioning and keyframe schedule. Packet lengths differed on 4,434 pictures, and 129 keyframe checks differed between designs. We found no new differences on inter pictures immediately following equal reference checks. The two outputs passed their own independent decode checks.
+
+\begin{table}[!t]
+\caption{Throughput and 95th-Percentile Times, All 16 Recordings}
+\label{tab:rate}
+\begin{datagrid}{lrrrrrr}
+Store & kb/s & fps & DMA (ms) & Ready (ms) & Arrival (ms) & Peak (B)\\\midrule
+\rows{throughput}
+\end{datagrid}
+\smallskip
+\footnotesize Ready includes DMA and runs from actual sender start to release. Arrival runs from the scheduled tick through serialization. Peak counts bytes in 30 consecutive pictures.
+\end{table}
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{queue.pdf}
+\caption{F on Bando. The upper trace counts AV1 bytes across consecutive groups of 30 pictures. The lower trace adds modeled serialization to measured releases. The dashed limits mark 98\,kB and $50\ms$. Both senders met the release-rate constraint, but waiting for admission delayed subsequent control pictures.}
+\label{fig:queue}
+\end{figure*}
+
+\section{Quality and Responsiveness}
+\subsection{Payload Allocation and Backlog}
+At $784\kb$ the earlier images delivered 7,052 pictures late on F and 7,017 on H before receiver filtering. Both revised images delivered all 14,850 pictures on time at that stage. On Bando the F control exceeded 98,000 bytes in 318 overlapping 30-picture windows. Its largest start lag was $347.42\ms$. The revised image had no such windows and the maximum start lag was $2.55\ms$ (Fig.~\ref{fig:queue}).
+
+A separate 540-picture comparison kept the host settings fixed while changing only the FPGA allocation. On F the VMAF score before deadline selection fell from 27.35 to 26.91. At the deadline it rose from 22.33 to 26.91 as late pictures fell from 161 to zero. On H the corresponding raw score fell from 27.34 to 26.89, while deadline quality rose from 21.03 to 26.89 and late pictures fell from 197 to zero. Delivering a newer picture accounted for the gain.
+
+\begin{table}[!t]
+\caption{Reserved Flight Quality at 50\,ms and Full-Flight Delay}
+\label{tab:flights}
+\begin{datagrid}{llrrrr}
+Store & Payload and filter & VMAF & NEG & SSIM & \pp{} (ms)\\\midrule
+F & Prior 800, fixed & 21.214 & 16.865 & 0.6816 & 41.03\\
+F & Control 784, fixed & 11.979 & 10.304 & 0.4333 & 388.06\\
+F & Revised 784, fixed & 20.612 & 16.388 & 0.6839 & 40.95\\
+F & Revised 784, regional & 20.614 & 16.417 & 0.6838 & 40.84\\\midrule
+H & Prior 800, fixed & 21.231 & 16.863 & 0.6821 & 41.72\\
+H & Control 784, fixed & 11.985 & 10.306 & 0.4330 & \rows{hctrl}\\
+H & Revised 784, fixed & 20.616 & 16.381 & 0.6838 & 41.71\\
+H & Revised 784, regional & 20.616 & 16.410 & 0.6838 & 41.62\\
+\end{datagrid}
+\smallskip
+\footnotesize Payload is in kb/s. The prior experiment allowed all 800\,kb/s for video. The 784\,kb/s control uses the earlier hardware under the revised gate.
+\end{table}
+
+\subsection{Receiver Filters and Flight Results}
+The regional receiver chooses a mild or steep correction for groups of four luma pairs along each 16-pixel seam. It selected the mild rule about 32\% of the time. Scalar and vector implementations agreed on 540 calibration pictures and 37 generated patterns. On the same revised packets, switching from fixed to regional filtering changed reserved VMAF by less than 0.002 and improved NEG by about 0.03 (Table~\ref{tab:flights}). The earlier full-payload sender retains about 0.6 more VMAF if overhead can be carried separately.
+
+Across both complete flights the revised F and H designs achieved 25.27 and 25.28 VMAF, respectively, and both scored 0.7522 SSIM with regional filtering. Neither missed the deadline in 2,250 pictures. The worse of the two individual flight percentiles was $40.90\ms$ for F and $41.64\ms$ for H. Both passed the timing targets. Both fell below the reserved quality targets.
+
+On F the revised path improved deadline VMAF in 10 of 16 recordings (Table~\ref{tab:recordings}). Washington Coast gained 16.89 points, while Road Traffic lost 2.34. Table~\ref{tab:suite} reports the complete suite. \rows{late}
+
+\begin{table}[!t]
+\caption{Deadline Quality and Delay Across All 16 Recordings}
+\label{tab:suite}
+\begin{datagrid}{lrrrrr}
+Store and receiver & VMAF & NEG & SSIM & \pp{} (ms) & Late\\\midrule
+\rows{suite}
+\end{datagrid}
+\end{table}
+
+\begin{table}[!t]
+\caption{Deadline VMAF on Complete Recordings at 784\,kb/s}
+\label{tab:recordings}
+\begin{datagrid}{lrrrrr}
+& \multicolumn{2}{c}{F on chip} & \multicolumn{2}{c}{H LPDDR4} & F rate\\
+Recording & Control & Revised & Control & Revised & kb/s\\\midrule
+\rows{recordings}
+\end{datagrid}
+\smallskip
+\footnotesize Controls use the fixed filter. Revised runs use the regional filter. Rate is the mean revised AV1 payload on F.
+\end{table}
+
+\subsection{Feature Tracking, Detection and Text}
+Ten predefined 11-picture windows per recording supply 1,600 transitions. For each reference feature the receiver must find a corner within four pixels and remain within four pixels for ten steps, with a 1.5-pixel forward--backward check. We compare ordinary pyramidal Lucas--Kanade flow~\cite{lk,cv} on smoothed pictures with flow initialized by a translation, rotation and zoom estimate at $480\times270$. These estimates assess the decoded video independently of the coded motion vectors.
+
+A YOLOX detection requires a class match and intersection over union of at least 0.5. A Tesseract word requires exact normalized text after box matching at 0.3. Source words require confidence 80 and at least two characters. The article screen supplies 4,094 of 4,442 word targets. These tests measure agreement with the source algorithms. Human readability and obstacle recognition require separate evaluation.
+
+\begin{table}[!t]
+\caption{Quality and Task Matches on Reserved Flight Segments}
+\label{tab:tasks}
+\begin{datagrid}{llrrrrr}
+Store & Segment & VMAF & SSIM & Tracks & Objects & Words\\\midrule
+F & Bando & 28.94 & 0.7475 & 30/510 & 1/6 & 0/1\\
+F & Freestyle Peak & 12.29 & 0.6201 & 0/168 & 0/8 & 1/9\\
+H & Bando & 28.96 & 0.7475 & 34/510 & 1/6 & 0/1\\
+H & Freestyle Peak & 12.27 & 0.6200 & 0/168 & 0/8 & 1/9\\
+\end{datagrid}
+\end{table}
+
+Table~\ref{tab:tasks} pairs smoothed tracking with regional display for recognition. Pooling ticks would give F 23.82 VMAF and 0.7083 SSIM, passing both targets because Bando contributes more than twice as many pictures. The declared equal-recording scores are 20.61 and 0.6838. On Freestyle Peak neither design retained any reference tracks or matched any source detections.
+
+\begin{table}[!t]
+\caption{Source Matches Across the 160 Windows}
+\label{tab:matches}
+\begin{datagrid}{lrrrrr}
+Store & Display & Smoothed & Seeded & Objects & Words\\\midrule
+\rows{tasks}
+Source & 23,279 & 23,279 & 23,279 & 576 & 4,442\\
+\end{datagrid}
+\end{table}
+
+Table~\ref{tab:matches} compares tracking on the display branch with ordinary and seeded tracking on a separate smoothed branch. Of 2,535 and 2,546 initial matches on smoothed input, 1,275 and 1,283 survived with ordinary flow. Seeding reduced retention despite accepting the initial estimate on 1,478 transitions per design. The respective \pp{} times rose from 55.04 to $62.10\ms$ on F and from 50.88 to $59.79\ms$ on H. The initial estimate alone took 12.11 and $11.71\ms$ at \pp{}. Corner extraction was measured separately. This work ran outside the display budget on a shared host.
+
+
+\subsection{Additional Sender Settings}
+The selected policy, 45j, limits the interval to 45 pictures and uses motion-aware luma treatment. The suffix a indicates the earlier edge filter and d adds four units of boost. We encoded both full flights with four additional settings per design. In Table~\ref{tab:diagnostic} all quality columns use the reserved segments. Counts cover all 2,250 flight pictures. These exploratory tests reuse familiar material, so the best score cannot serve as an independent validation.
+
+\begin{table}[!t]
+\caption{Exploratory Flight Trials and the Selected Policy 45j}
+\label{tab:diagnostic}
+\begin{datagrid}{lrrrrrrrrr}
+& & \multicolumn{2}{c}{Raw VMAF} & \multicolumn{2}{c}{Display VMAF} &
+\multicolumn{2}{c}{Display NEG} & \multicolumn{2}{c}{Late}\\
+Policy & Keys & F & H & F & H & F & H & F & H\\\midrule
+\rows{diagnostics}
+\end{datagrid}
+\end{table}
+
+\rows{interpretation}
+
+The extra F trials had 24 late pictures before filtering, in two bursts. One began with a DMA time of $23.90\ms$ and the other with an $8.24\ms$ scheduling lag. The extra H trials had 16 late pictures in three bursts. Initial DMA times reached $20.82\ms$. All five bursts began with less than $0.01\ms$ of gate wait. The sender had a separate CPU affinity mask, but scoring and routing jobs shared the host during parts of the experiment. The traces identify the stage where the delay appeared. Controlled repetitions are needed to identify its cause.
+
+\section{Link Margin and Scaling}
+\subsection{Available Payload}
+Table~\ref{tab:service} replays the measured fragment releases from the revised senders using different service rates in (\ref{eq:queue}). At 98 bytes/ms a 3,250-byte packet takes $33.16\ms$ to serialize, leaving little of the $33.33\ms$ frame interval for a backlog to drain. Reducing available service from 768 to $760\kb$ increases prefilter flight misses from zero to more than 1,490 per design. At 5\% overhead the sender would need a lower packet budget. At the nominal rate, adding a constant $5\ms$ to the filtered timeline would make two pictures late per flight pair on each design.
+
+\begin{table}[!t]
+\caption{Modeled Full-Flight Delay Before Receiver Filtering}
+\label{tab:service}
+\begin{datagrid}{rrrrrr}
+Net kb/s & Reserve & F \pp{} (ms) & H \pp{} (ms) & F late & H late\\\midrule
+\rows{sensitivity}
+\end{datagrid}
+\end{table}
+
+\subsection{Resolution, Rate and Reference Size}
+At 30 frames/s the baseline budget provides 0.06375 AV1 bits per visible luma pixel, including chroma and headers. For visible width $W$, height $H$ and frame rate $f$, preserving that density with 2\% link overhead gives the gross rate in kb/s,
+\begin{equation}
+ R_{\mathrm{gross}}=800\,\frac{WH}{854\times480}\frac{f}{30}.
+ \label{eq:density}
+\end{equation}
+Rounding each dimension to a multiple of 64 yields the storage in bytes per reconstructed picture,
+\begin{equation}
+ M=272\cdot16\left\lceil W/64\right\rceil
+                   \left\lceil H/64\right\rceil .
+ \label{eq:memory}
+\end{equation}
+Each superblock contains 16 records. At a fixed geometry a higher bitrate alone leaves $M$ unchanged. H uses two active slots. Table~\ref{tab:scale} separates these projections from the earlier five-size hardware screen.
+
+\begin{table}[!t]
+\caption{Projected Bandwidth and Measured K Scores at 30 fps}
+\label{tab:scale}
+\begin{datagrid}{lrrrrr}
+&\multicolumn{3}{c}{Model, F or H geometry}&\multicolumn{2}{c}{Earlier K VMAF}\\
+Raster & Gross Mb/s & Slot KiB & H MB/s & Suite & Flight\\\midrule
+$640\times360$ & 0.45 & 255.00 & 23.50 & 8.21 & 8.47\\
+$854\times480$ & 0.80 & 476.00 & 43.87 & 10.07 & 7.61\\
+$960\times540$ & 1.01 & 573.75 & 52.88 & 10.82 & 7.48\\
+$1280\times720$ & 1.80 & 1,020.00 & 94.00 & 10.77 & 5.28\\
+$1920\times1080$ & 4.05 & 2,167.50 & 199.76 & 7.69 & 4.78\\
+\end{datagrid}
+\smallskip
+\footnotesize H traffic assumes all inter pictures, including verification. K scores are measured deadline VMAF on 480 pictures per size at the earlier 800\,kb/s cap, independent of the modeled rates.
+\end{table}
+
+Equal bits per padded block give net targets of 0.420, 0.784, 0.945, 1.680 and $3.570\mb$. Both calculations are planning estimates. At 540p a proportional packet takes $42.2\ms$ on the present link. This satisfies one isolated deadline but exceeds the production interval. Scaling the measured F packet sizes by visible area and replaying them through an ideal first-in, first-out queue at $784\kb$ predicts 14,363 late ticks out of 14,850 before sender work. Keeping the present banking scheme at 540p projects 239 EBRs with five LRAMs, beyond the available 208 EBRs.
+
+\subsection{What the Measurements Support}
+The earlier LPDDR4 design K used collocated prediction. Its short trials favored 360p on flights and 540p overall. At 1080p, 458 of 480 pictures were late. Longer K trials with refresh gave 11.93 and 11.71 flight VMAF at 480p and 540p, respectively, and suite scores of 12.66 and 13.32. Only 480p30 has the complete eleven-position comparison.
+
+A separate all-intra 1080p experiment on the same collection reached 62.51 and 79.60 VMAF at 8.74 and $13.62\mb$, respectively, at 30 frames/s. These measurements do not establish a rate--distortion curve for F or H. The paired 480p F test illustrates the effect of a deadline. Its earlier allocation used $14.9\kb$ more, gained 0.44 raw VMAF and lost 4.58 VMAF at the deadline.
+
+
+\section{Limitations and Next Tests}
+Lowering the cadence to 15 frames/s doubles the available bits per picture but spaces new views $66.7\ms$ apart. At 24 frames/s the interval is $41.7\ms$. We would first compare 360p30 with 480p30 at $800\kb$ on unseen rapid turns. At 1.0 and $1.2\mb$, compare additional residual detail at 480p with a 540p LPDDR4 reference. At $1.8\mb$, compare 540p and 720p under the same conditions.
+
+Time a visible stimulus from camera to display under quiet and loaded conditions. Inject isolated and burst losses to measure keyframe recovery, including loss of a requested repair key. Ask pilots to assess thin obstacles and small text.
+
+The results bundle based on revision \texttt{60868099b4ab} includes an executed notebook, programming receipts and frame traces. The figure manifest links each block to the mapped hierarchy. Numerical replay needs no video.
+
+\section{Conclusion}
+We recommend on-chip 480p30 for the next $800\kb$ bench test. It matched LPDDR4 within 0.01 reserved VMAF, saved 12,019 LUT4s and reduced observed flight \pp{} delay by $0.8\ms$. LPDDR4 frees 51 EBRs and four LRAMs for a larger design. Both missed the quality goals. Complete track loss on Freestyle Peak and the lack of a live latency measurement preclude recommending either design for operational piloting.
+
+\begin{thebibliography}{7}
+\bibitem{prior} Transcodium, “Four AV1 outputs on one CertusPro-NX FPGA with independent delivery of a low-rate pilot,” project technical report, 2026.
+\bibitem{av1} P. de Rivaz and J. Haughton, \href{https://aomediacodec.github.io/av1-spec/av1-spec.pdf}{\emph{AV1 Bitstream \& Decoding Process Specification}}, ver. 1.0.0 with Errata 1, Alliance for Open Media, Jan. 2019.
+\bibitem{nx} Lattice Semiconductor, \href{https://www.latticesemi.com/-/media/LatticeSemi/Documents/DataSheets/Certus/FPGA-DS-02086-2-4-CertusPro-NX-Family.ashx?document_id=53126}{\emph{CertusPro-NX Family Data Sheet}}, FPGA-DS-02086, ver. 2.4.
+\bibitem{vmaf} Netflix, \href{https://github.com/Netflix/vmaf/blob/master/resource/doc/models_v0.md}{“VMAF models,”} \emph{Video Multi-Method Assessment Fusion}, model documentation, v0.6.1 and v0.6.1neg.
+\bibitem{ssim} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, “Image quality assessment: From error visibility to structural similarity,” \emph{IEEE Trans. Image Process.}, vol. 13, no. 4, pp. 600--612, Apr. 2004, \href{https://doi.org/10.1109/TIP.2003.819861}{doi: 10.1109/TIP.2003.819861}.
+\bibitem{lk} B. D. Lucas and T. Kanade, “An iterative image registration technique with an application to stereo vision,” in \emph{Proc. 7th Int. Joint Conf. Artificial Intelligence}, 1981.
+\bibitem{cv} OpenCV, \href{https://docs.opencv.org/4.x/dc/d6b/group__video__track.html}{“Object tracking,”} \emph{OpenCV 4.x Documentation}, pyramidal Lucas--Kanade optical flow.
+\end{thebibliography}
+\end{document}

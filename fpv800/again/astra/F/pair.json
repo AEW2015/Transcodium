@@ -1,0 +1,42 @@
+{
+  "case": "pair",
+  "arch": "F",
+  "trace": [
+    "PASS 21015f0001000000 cycles 1182453 reordered 16 tx_stalls 29628 reads 0 writes 30464 rd_holds 0 in_stalls 0 ring_stalls 0 first_input 277 end_input 1151249 end_sink 1151262 first_offer 927 first_payload 1151334 first_output 979 prefix_beats 61440",
+    "PASS 1015f0001000001 cycles 1265192 reordered 16 tx_stalls 29527 reads 30464 writes 30464 rd_holds 0 in_stalls 75414 ring_stalls 120476 first_input 229 end_input 1226615 end_sink 1227459 first_offer 879 first_payload 1234140 first_output 931 prefix_beats 61440"
+  ],
+  "decode": {
+    "pictures": 2,
+    "coded_width": 896,
+    "coded_height": 512,
+    "last_bytes": 974848,
+    "decoded_sha256": "5f0b08f0526b2655ec061566f3e94b966d557ae2520fb28d817c5930fbbb6ea6",
+    "frame_record_hashes_sha256": "abdf58070612b5fe7a1543e7e23dbba9417c1460419c74e9548a9f9236034ea6",
+    "obu_sha256": "db0a08ef5abe4bc76e0616fc93993de626eb40c40960a52557ee02f1c588d215"
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "input_sha256": "224b0652648e51d2d815b234fee89f8b95c4733d8b8d6a59426e465f809ec3a1",
+      "fid": "0x21015f0001000000",
+      "bytes": 3223,
+      "last_check128": "fc32c9c5db2b1fdcbd47f4235f78703a",
+      "compared_to_full_length_board": {
+        "length_match": true,
+        "last_match": true
+      }
+    },
+    {
+      "frame": 1,
+      "input_sha256": "fe9b41d62f0ee2e32ba1a756cc4f34b958965376ee6f07ea8d844f987631c11a",
+      "fid": "0x1015f0001000001",
+      "bytes": 3209,
+      "last_check128": "0af2d78f66a1c5a3830833dfe3176e9f",
+      "compared_to_full_length_board": {
+        "length_match": true,
+        "last_match": true
+      }
+    }
+  ],
+  "source_trace_sha256": "d9de7ff5521d22b170c50c9c0cbb8bb037aa914e90447fa97efd7f8bfa63ac09"
+}

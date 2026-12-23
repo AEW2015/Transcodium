@@ -1,0 +1,10 @@
+read_verilog -sv /tx/build/reference.sv /tx/build/candidate.sv
+chparam -set WIDTH 146 -set NATIVE_READY 1 reference_queue
+chparam -set WIDTH 146 -set NATIVE_READY 1 -set TX_QUEUE 1 tlp_beat_queue
+proc
+opt_clean
+equiv_make reference_queue tlp_beat_queue compare
+hierarchy -top compare
+equiv_simple
+equiv_induct -seq 2
+equiv_status -assert

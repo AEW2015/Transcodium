@@ -1,0 +1,51 @@
+{
+  "scope": "Uncovered terminal inventory only. No STA or hardware acceptance.",
+  "status": "MATCH",
+  "map": "/home/lori/Transcodium-CertusPro-AV1/fpv800/G/build/map2",
+  "route": "/home/lori/Transcodium-CertusPro-AV1/fpv800/G/build/route7",
+  "map_udb_sha256": "fe7d60b318906d91880bfa45232d0f39a76bd29369bd5c6c1ca7afec138e55e7",
+  "netlist_sha256": "f7032689678c8b028481cb95fe9c9f13b77b103d6c4ff3175f88ba975bc25731",
+  "manifest_sha256": "cd8ef8861216e4585f22d8cc32444f8ed6af2a0981a7d339a5747b4301863929",
+  "report_sha256": "9b7fa27cb516e6ecc88df0ef47c7f1ad4f89704236edf3f9d36acefc6be9a847",
+  "lines": 266,
+  "b_cdc_pins": 12,
+  "evidence": {
+    "guide_sha256": "f7f519317129a72087831f0f581cbae8076a3d25a75719a2f897e747d1763d40",
+    "guide_sections": [
+      "7.2.2",
+      "2.4.1.2"
+    ],
+    "training_enables": "0xff",
+    "primitive_counts": {
+      "DELAYC": 32,
+      "IDDRX4DQ": 32
+    },
+    "controller_dqwl_bits": 32,
+    "tester_constraints": {
+      "constraint.sdc": {
+        "tester_sha256": "c662af1c660358b02be5347c7b89b8fffef274c068a389ce51a0ce35cb128187",
+        "industrial_sha256": "e4ad19ea016a332de643799905bc4fe53f3495906671f69f4b8fb8d0a4e68ee6"
+      },
+      "lpddr4_mc.ldc": {
+        "tester_sha256": "efa6bfcb11436b8a739ca57580a839148fa86feade2146899c0bfb295ed5c109",
+        "industrial_sha256": "9e254a8a2030756f4cd0d43f6cd859a52f9aa6615ff46f92ead3aa61568c7914"
+      }
+    },
+    "limits": "No historical tester timing database available. Input constraints and topology compared only."
+  },
+  "classes": {
+    "external_port": 50,
+    "reset_pad": 1,
+    "command_enable": 9,
+    "command_data": 17,
+    "data_pad": 80,
+    "strobe_input": 4,
+    "data_delay": 32,
+    "strobe_phase": 32,
+    "write_leveling_feedback": 32
+  },
+  "expected_ddr_terms": 257,
+  "added": [],
+  "missing": [],
+  "limits": "DDR I/O and write-leveling feedback lack numerical STA coverage. Requires actual training and data checks."
+}

@@ -1,0 +1,468 @@
+# Rev A CN1 and SDQ0. These routes match the enumerated vendor x4 reference.
+ldc_set_location -site SDQ0_REFCLKP [get_ports refclk_p]
+ldc_set_location -site SDQ0_REFCLKN [get_ports refclk_n]
+for {set lane 0} {$lane < 4} {incr lane} {
+    foreach {port site} {rx_p RXDP rx_n RXDN tx_p TXDP tx_n TXDN refret REFRET rext REXT} {
+        ldc_set_location -site "SD${lane}_${site}" [get_ports [format {%s[%d]} $port $lane]]
+    }
+}
+foreach {port ball} {osc_125 P24 perst_n U23 button_reset_n M3 link_led_n R5} {
+    ldc_set_location -site $ball [get_ports $port]
+    ldc_set_port -iobuf {IO_TYPE=LVCMOS33} [get_ports $port]
+}
+foreach bank {0 1 6} { ldc_set_vcc -bank $bank 3.3 }
+ldc_set_sysconfig {CONFIGIO_VOLTAGE_BANK0=3.3 CONFIGIO_VOLTAGE_BANK1=3.3 WAKE_UP=DISABLE_DONE_SYNC DONE_EX=OFF}
+create_generated_clock -name dma_clk -source [get_ports osc_125] -multiply_by 2 [get_nets {application/clk250}]
+set_clock_uncertainty 0.05 [get_clocks dma_clk]
+# Keep the first receive registers near the fixed SDQ0 link-layer block.
+ldc_create_group -name RX_INGRESS -bbox {16 24} [get_cells {application/wide.wide_receive application/wide.wide_transmit application/control/cfg_accepted_reg.ff_inst application/control/cfg_pending_reg.ff_inst application/cfg_response.done_q.ff_inst application/cfg_response.data_q*.ff_inst}]
+ldc_set_location -site R2C2D [ldc_get_groups RX_INGRESS]
+
+create_generated_clock -name codec_clk -source [get_ports osc_125] -multiply_by 2 -divide_by 3 [get_pins {application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS2}]
+set_clock_uncertainty 0.05 [get_clocks codec_clk]
+set_max_delay -datapath_only -from [get_clocks dma_clk] -to [get_clocks codec_clk] 3.850
+set_max_delay -datapath_only -from [get_clocks codec_clk] -to [get_clocks dma_clk] 11.850
+
+ldc_set_attribute {USE_PRIMARY=FALSE} [get_nets {application/reset_q}]
+
+ldc_set_vcc -bank 3 1.1
+ldc_set_vcc -bank 4 1.1
+# 100 MHz DDR reference oscillator. The generated controller exposes one
+# pll_refclk-style input and applies the LVSTLD_I buffer in its generated LDC.
+ldc_set_location -site {AB19} [get_ports ddr_100mhz_i]
+ldc_set_port -iobuf {IO_TYPE=LVSTLD_I} [get_ports ddr_100mhz_i]
+
+# LPDDR4 U6 data bus. Keep controller bit index aligned with the memory-side
+# DQ suffix inside each byte lane. CBT feeds CA pattern data back on DQ[13:8],
+# so arbitrary intra-byte DQ swaps can break training even before AXI traffic.
+set dq_pins [list \
+    AD3 AC4 AA6 Y5 Y6 AA5 AD4 AE4 \
+    AD6 AE6 AB7 AC7 AA7 Y7 AB6 AC6 \
+    W10 W11 AD10 AD9 AE10 AE9 AA10 Y10 \
+    AA12 AB12 AD12 AC11 AE11 AD11 AB11 Y11 \
+]
+for {set i 0} {$i < 32} {incr i} {
+    set port ddr_dq_io\[$i\]
+    ldc_set_location -site [lindex $dq_pins $i] [get_ports $port]
+    ldc_set_port -iobuf {IO_TYPE=LVSTL_I DRIVE=8 SLEWRATE=FAST TERMINATION=60} [get_ports $port]
+}
+
+# DMI/DM pins: LDM_A, UDM_A, LDM_B, UDM_B.
+set dmi_pins [list AE3 AD5 AB9 AC12]
+for {set i 0} {$i < 4} {incr i} {
+    set port ddr_dmi_io\[$i\]
+    ldc_set_location -site [lindex $dmi_pins $i] [get_ports $port]
+    ldc_set_port -iobuf {IO_TYPE=LVSTL_I DRIVE=8 SLEWRATE=FAST TERMINATION=60} [get_ports $port]
+}
+
+# DQS P-side pins. N-side balls from the board table are AF3, AF5, AF9, AF11.
+# The Lattice LPDDR4_MEM port exposes one DQS IO per group.
+set dqs_pins [list AF4 AF6 AF10 AF12]
+for {set i 0} {$i < 4} {incr i} {
+    set port ddr_dqs_io\[$i\]
+    ldc_set_location -site [lindex $dqs_pins $i] [get_ports $port]
+    ldc_set_port -iobuf {IO_TYPE=LVSTLD_I DRIVE=8 SLEWRATE=FAST TERMINATION=60} [get_ports $port]
+}
+
+# Command/address/control.
+#
+# These are the U6 LPDDR4 CA/CS/CKE pins from the PCIe Bridge Board guide.
+set ca_pins [list AE15 AD15 AC15 AB15 Y16 W16]
+for {set i 0} {$i < 6} {incr i} {
+    set port ddr_ca_o\[$i\]
+    ldc_set_location -site [lindex $ca_pins $i] [get_ports $port]
+    ldc_set_port -iobuf {IO_TYPE=LVSTL_I DRIVE=8 SLEWRATE=MED} [get_ports $port]
+}
+
+ldc_set_location -site {Y13} [get_ports {ddr_cs_o[0]}]
+ldc_set_port -iobuf {IO_TYPE=LVSTL_I DRIVE=8 SLEWRATE=FAST} [get_ports {ddr_cs_o[0]}]
+
+ldc_set_location -site {Y12} [get_ports {ddr_cke_o[0]}]
+ldc_set_port -iobuf {IO_TYPE=LVSTL_I DRIVE=8 SLEWRATE=MED} [get_ports {ddr_cke_o[0]}]
+
+# CK P-side pin. CK N-side ball from the board table is AB13.
+ldc_set_location -site {AA13} [get_ports {ddr_ck_o[0]}]
+ldc_set_port -iobuf {IO_TYPE=LVSTLD_I DRIVE=8 SLEWRATE=FAST} [get_ports {ddr_ck_o[0]}]
+
+ldc_set_location -site {W13} [get_ports ddr_reset_n_o]
+ldc_set_port -iobuf {IO_TYPE=LVSTL_I DRIVE=8 SLEWRATE=MED} [get_ports ddr_reset_n_o]
+
+# ODT_CA_A/ODT_CA_B are memory-side nets in the board table, not FPGA balls.
+# The board wrapper keeps the generated ddr_odt_ca_o output internal.
+
+# Start scoped LPDDR4 IP premap commands.
+set device "LFCPNX-100"
+set device_int "jd5d80"
+set package "LFG672"
+set package_int "LFG672"
+set speed "9_High-Performance_1.0V"
+set speed_int "12"
+set operation "Industrial"
+set family "LFCPNX"
+set architecture "jd5d00"
+set partnumber "LFCPNX-100-9LFG672I"
+set WRAPPER_INST "lscc_lpddr4_mc_inst"
+set SIM_VAL 0
+set FAMILY "LFCPNX"
+set DDR_TYPE 1
+set IO_TYPE "LVSTL_I"
+set CK_DQS_IO "LVSTLD_I"
+set DDR_CMD_FREQ 533.000000
+set SLEW_RATE "FAST"
+set GEAR_RATIO 8
+set ECC_ENABLE 0
+set PWR_DOWN_EN 0
+set DBI_ENABLE 0
+set READ_LATENCY 10
+set RD_PREAMBLE 2
+set RD_POSTAMBLE 1
+set WRITE_LATENCY 6
+set WR_PREAMBLE 2
+set WR_POSTAMBLE 1
+set CPU_GRP_EN 1
+set PLL_EN 1
+set INTFBKDEL_SEL "DISABLED"
+set PMU_WAITFORLOCK "ENABLED"
+set REF_OSC_CTRL "3P2"
+set REF_COUNTS "0000"
+set EN_REFCLK_MON 0
+set FVCO 1600.000000
+set CLKI_FREQ 100.000000
+set CLKI_DIVIDER_ACTUAL_STR "1"
+set FRAC_N_EN 0
+set FBK_MODE "INTCLKOP"
+set FBCLK_DIVIDER_ACTUAL_STR "1"
+set SSC_N_CODE_STR "0b000000001"
+set SSC_F_CODE_STR "0b000000000000000"
+set SS_EN 0
+set SSC_PROFILE "DOWN"
+set SSC_TBASE_STR "0b000000000000"
+set SSC_STEP_IN_STR "0b0000000"
+set SSC_REG_WEIGHTING_SEL_STR "0b000"
+set CLKOP_BYPASS 0
+set ENCLKOP_EN 0
+set CLKOP_FREQ_ACTUAL 100.000000
+set CLKOP_PHASE_ACTUAL 0.000000
+set DIVOP_ACTUAL_STR "15"
+set DELA "15"
+set PHIA "0"
+set TRIM_EN_P 0
+set CLKOP_TRIM_MODE "Falling"
+set CLKOP_TRIM "0b0000"
+set CLKOS_EN 1
+set CLKOS_BYPASS 0
+set ENCLKOS_EN 1
+set CLKOS_FREQ_ACTUAL 533.333333
+set CLKOS_PHASE_ACTUAL 0.000000
+set DIVOS_ACTUAL_STR "2"
+set DELB "2"
+set PHIB "0"
+set TRIM_EN_S 0
+set CLKOS_TRIM_MODE "Falling"
+set CLKOS_TRIM "0b0000"
+set CLKOS2_EN 1
+set CLKOS2_BYPASS 1
+set ENCLKOS2_EN 0
+set CLKOS2_FREQ_ACTUAL 100.000000
+set CLKOS2_PHASE_ACTUAL 0.000000
+set DIVOS2_ACTUAL_STR "7"
+set DELC "7"
+set PHIC "0"
+set CLKOS3_EN 0
+set CLKOS3_BYPASS 0
+set ENCLKOS3_EN 0
+set CLKOS3_FREQ_ACTUAL 100.000000
+set CLKOS3_PHASE_ACTUAL 0.000000
+set DIVOS3_ACTUAL_STR "7"
+set DELD "7"
+set PHID "0"
+set CLKOS4_EN 0
+set CLKOS4_BYPASS 0
+set ENCLKOS4_EN 0
+set CLKOS4_FREQ_ACTUAL 100.000000
+set CLKOS4_PHASE_ACTUAL 0.000000
+set DIVOS4_ACTUAL_STR "7"
+set DELE "7"
+set PHIE "0"
+set CLKOS5_EN 0
+set CLKOS5_BYPASS 0
+set ENCLKOS5_EN 0
+set CLKOS5_FREQ_ACTUAL 100.000000
+set CLKOS5_PHASE_ACTUAL 0.000000
+set DIVOS5_ACTUAL_STR "7"
+set DELF "7"
+set PHIF "0"
+set PLL_REFCLK_FROM_PIN 1
+set PLL_IO_TYPE "LVSTLD_I"
+set DYN_PORTS_EN 0
+set PLL_RST 1
+set LOCK_EN 1
+set PLL_LOCK_STICKY 0
+set LMMI_EN 1
+set APB_EN 0
+set APB_SOFT_REG_EN 0
+set LEGACY_EN 0
+set POWERDOWN_EN 0
+set IPI_CMP "0b1100"
+set CSET "8P"
+set CRIPPLE "1P"
+set IPP_CTRL "0b0110"
+set IPP_SEL "0b1111"
+set BW_CTL_BIAS "0b1111"
+set V2I_PP_RES "9K"
+set KP_VCO "0b00011"
+set V2I_KVCO_SEL "60"
+set V2I_1V_EN "ENABLED"
+set DDR_DENSITY 4
+set ROW_WIDTH 15
+set COL_WIDTH 10
+set DDR_WIDTH 32
+set DQS_WIDTH 4
+set NUM_RANKS 1
+set CA_WIDTH 6
+set CK_WIDTH 1
+set CS_WIDTH 1
+set ODT_WIDTH 1
+set AXI 1
+set AXI_ADDR_WIDTH 30
+set AXI_DATA_WIDTH 256
+set AXI_ID_WIDTH 4
+set ORDER_ID_WIDTH 3
+set AXI_LEN_WIDTH 8
+set AXI_QOS_WIDTH 4
+set AXI_CTRL_WIDTH 19
+set AXI_STRB_WIDTH 32
+set AHBL_ADDR_WIDTH 30
+set AHBL_DATA_WIDTH 128
+set MAX_BURST_LEN 64
+set SCH_NUM_WR_SUPPORTED 2
+set DATA_CLK_EN 1
+set SCH_NUM_RD_SUPPORTED 2
+set APB_INTF_EN 1
+set SCH_MEM_SIZE_BE "32,128"
+set SCH_MEM_SIZE_DATA "256,128"
+set REBUFF_SCH_MEM_SIZE "256,512"
+set APB_ADDR_WIDTH 12
+set APB_DATA_WIDTH 32
+set BI_RD_DATA_Q_DEPTH 4
+set BI_RD_DATA_Q_WIDTH 256
+set NUM_BANKS 8
+set RANK_WIDTH 1
+set BANK_WIDTH 3
+set OFFSET_LO 0
+set OFFSET_HI 1
+set COL_ADDR_LO 2
+set COL_ADDR_HI 11
+set BANK_ADDR_LO 12
+set BANK_ADDR_HI 14
+set ROW_ADDR_LO 15
+set ROW_ADDR_HI 29
+set CA_CTL 4
+set ECC_WIDTH_PER_EDGE 0
+set ECC_WIDTH 0
+set DQ_DATA_PER_EDGE 36
+set MC2PHY_DQ_CTRL_WIDTH 4
+set MC2PHY_DQ_WIDTH 256
+set MC2PHY_DM_WIDTH 32
+set MC2PHY_DQS_WIDTH 32
+set SCH_WR_DATA_Q_DEPTH 128
+set SCH_WR_DATA_Q_WIDTH 288
+set NUM_REQS 4
+set PHY2MC_DQ_WIDTH 256
+set PHY2MC_DM_WIDTH 32
+set PHY2MC_DQS_WIDTH 32
+set DQS_OE_WIDTH 16
+set BUS_WIDTH 32
+set CTRL_Q_DEPTH 8
+set LPDDR_MC_CS_WIDTH 4
+set LPDDR_MC_CA_WIDTH 24
+set LPDDR_MC_ODT_WIDTH 4
+set LPDDR_MC_CK_WIDTH 4
+set TRCD_VALUE 3
+set TRAS_VALUE 6
+set TRPPB_VALUE 3
+set TWR_VALUE 3
+set TRTP_VALUE 2
+set TCCD_VALUE 2
+set MWR2MWR_VALUE 8
+set TRRD_VALUE 2
+set TRFC_VALUE 24
+set TFAW_VALUE 10
+set TZQCAL_VALUE 4
+set TMRR_VALUE 2
+set TMRD_VALUE 3
+set TRPAB_VALUE 3
+set TRTW_VALUE 8
+set TDQSS 1
+set CAS2CAS_VALUE 2
+set TRD2PRE_VALUE 2
+set TWR2PRE_VALUE 7
+set TWR2RD_VALUE 5
+set TXP_VALUE 3
+set TXPSR_VALUE 25
+set IDLE_TIME 5000
+set REF_PERIOD_VALUE 520
+set REF_PERIOD_WIDTH 11
+set REF_OUTSTANDING 7
+set ZQ_PERIOD_VALUE "'hFE5029A0"
+set ZQ_PERIOD_WIDTH 32
+set ZQSTART2LATCH_VALUE 134
+set TEMPERATURE_VALUE "'hFE5029A0"
+set TEMPERATURE_WIDTH 32
+set CK_DELAY_VAL 50
+set DQS_GRP_VREF_VAL 49
+set MEM_CA_VREF_VAL 30
+set MEM_DQ_VREF_VAL 25
+set CK_SLEW_RATE "FAST"
+set CA_SLEW_RATE "MED"
+set DQS_SLEW_RATE "FAST"
+set DQ_SLEW_RATE "FAST"
+set MC_CA_DRV 8
+set MC_DQ_DRV 8
+set MC_ODT_VAL 60
+set CA_ODT_VAL 2
+set DQ_ODT_VAL 2
+set SOC_ODT_VAL 6
+set ODTE_CK 0
+set ODTE_CS 0
+set ODTD_CA 0
+set X8ODTD 0
+set PDDS 6
+set TRND_WRLVL_0 50
+set TRND_WRLVL_1 50
+set TRND_WRLVL_2 50
+set TRND_WRLVL_3 50
+set TRND_WRLVL_4 50
+set TRND_WRLVL_5 50
+set TRND_WRLVL_6 50
+set TRND_WRLVL_7 50
+set TRND_RDCLKSEL_0 9
+set TRND_RDCLKSEL_1 9
+set TRND_RDCLKSEL_2 9
+set TRND_RDCLKSEL_3 9
+set TRND_RDCLKSEL_4 9
+set TRND_RDCLKSEL_5 9
+set TRND_RDCLKSEL_6 9
+set TRND_RDCLKSEL_7 9
+set TRND_CS_DLY 50
+set TRND_CA_DLY 50
+set TRND_RD_DLY 24
+set TRND_RD_SIGN 0
+set TRND_DQ_DBI_DLY 56
+set TRND_WR_LAT 7
+set TRND_RD_LAT 12
+set FORCE_TRN_ERR 0
+
+
+
+
+    # The reset below are only asserted when the clock is stopped, these are false paths
+    set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF*.VREF.u0_DQSBUF.DQSBUFA_inst/RST}]
+    set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/DIVRST}]
+
+    # The DQSBUF's overflow signals are sampled a few cycles after assertion. These are pseudo-static.
+    set_false_path -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF*.VREF.u0_DQSBUF.DQSBUFA_inst/WRLVCOUT}]
+    set_false_path -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF*.VREF.u0_DQSBUF.DQSBUFA_inst/WRCOUT}]
+    set_false_path -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF*.VREF.u0_DQSBUF.DQSBUFA_inst/READCOUT}]
+
+    # The reset below is only asserted when the clock is stopped, this is false paths
+    set_false_path -to [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u1_mem_sync/dll_rst_o*.ff_inst/LSR]
+    
+    # Constraints for Clock synchronization of PLL/DLL lock
+    # Group the double FF so that they will be placed in the same slice
+#    ldc_create_group -name clk_sync_dll_lock -bbox {1 1} [get_cells {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u1_mem_sync/dll_lock_i_r*[0].ff_inst u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u1_mem_sync/dll_lock_i_r*[1].ff_inst}]
+#    ldc_create_group -name clk_sync_lock -bbox {1 1} [get_cells {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u1_mem_sync/lock_d1*.ff_inst u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u1_mem_sync/lock_d2*.ff_inst}]
+
+    # Input to the 1st FF in the double FF synchronizer flor PLL/DLL lock is false path.
+    # This is because the PLL/DLL lock signals toggle once in a very long time.
+    set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u1_mem_sync/dll_lock_i_r*[0].ff_inst/DF}]
+    set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u1_mem_sync/lock_d1*.ff_inst/DF}]
+    
+    # These APB signals are handled by CDC. These are stable until the capture is acknowledged via CDC logic.
+    set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/s_buf*.ff_inst/Q}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/apb_m0_pwdata_mst_o*.ff_inst/DF}] -datapath_only 5
+    set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/s_buf*.ff_inst/Q}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/apb_m0_paddr_mst_o*.ff_inst/DF}] -datapath_only 5
+    set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/s_buf*.ff_inst/Q}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/apb_m0_pwrite_mst_o*.ff_inst/DF}] -datapath_only 5
+    set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/m_m2s_prdata_r*.ff_inst/Q}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/apb_s0_prdata_slv_o*.ff_inst/DF}] -datapath_only 5
+
+    if {$DATA_CLK_EN == 1} {
+        # The distributed RAM data output port to FIFO_DC data output register is already guaranteed by the CDC logic and above constraints.
+        set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_rd/ASYNC.u_ctrl_fifo/u_fifo_dc/*.*_inst/WDO*}] -datapath_only 5
+        set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_rd/u_rd_rsp/u_data_fifo/u_fifo_dc/*.*_inst/WDO*}] -datapath_only 5
+        set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_ctrl_fifo/u_fifo_dc/*.*_inst/WDO*}] -datapath_only 5
+        set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_data_fifo/u_fifo_dc/*.*_inst/WDO*}] -datapath_only 5
+    
+        # The reset pin of double FF that synchronizes the reset de-assertion is false path
+        set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/arst_n*.ff_inst/LSR}]
+    }
+
+    # The reset pin of double FF that synchronizes the reset de-assertion is false path
+    set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/phy_srst_n*.ff_inst/LSR}]
+    set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/srst_n*.ff_inst/LSR}]
+    set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/p_cpu_rst_n_r*.ff_inst/LSR}]
+    set_false_path -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/sync_rst_n*.ff_inst/LSR}]
+    
+    # Constraint for the APB CDC's reset
+    set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/*.src_rst_n_r*.ff_inst/Q}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/*.src_to_dest_rstn_cc*.ff_inst/DF}] -datapath_only 2
+    set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/*.src_to_dest_rstn_cc*.ff_inst/Q}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/*.src_to_dest_rstn.ff_inst/DF}] -datapath_only 2
+
+    # These wr_cout_r and rd_cout_r are sampled few cycles after the expected change
+    # The rd_dir_r and wr_dir_r are pseudo-static signals.
+    set_false_path -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/wr_dir_r*.ff_inst/Q}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/wr_cout_r*.ff_inst/DF}]
+    set_false_path -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/rd_dir_r*.ff_inst/Q}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/rd_cout_r*.ff_inst/DF}]
+
+
+# End LPDDR4 IP.
+
+set_false_path -to [get_pins {axi_init_sync_reg[0].ff_inst/DF}]
+set_false_path -to [get_pins {axi_ctrl_pll_sync_reg[0].ff_inst/DF}]
+set_false_path -to [get_pins {axi_trn_err_sync_reg[0].ff_inst/DF}]
+set_false_path -to [get_pins {u_apb_init_debug/*_sync_q_reg[0].ff_inst/DF}]
+# Generated-controller PHY reset/update controls are asserted while the related
+# clocking is stopped or changing. These paths show up as APB-to-controller_sclk
+# setup/hold violations at hard IO RST pins if not excepted at the wrapper
+# hierarchy. Keep the exceptions limited to the generated LPDDR4 hard IO reset
+# primitive classes reported by STA.
+set_false_path -to [get_pins -hierarchical {*u_CKE/RST}]
+set_false_path -to [get_pins -hierarchical {*u_CK_t/RST}]
+set_false_path -to [get_pins -hierarchical {*u_CA/RST}]
+set_false_path -to [get_pins -hierarchical {*u_CS*/RST}]
+set_false_path -to [get_pins -hierarchical {*u_DQ_IDDRX4DQ/RST}]
+set_false_path -to [get_pins -hierarchical {*u_DMI_ODDRX4DQ/RST}]
+set_false_path -to [get_pins -hierarchical {*u_TSHX4DQ/RST}]
+set_false_path -to [get_pins -hierarchical {*u_ODDRX4DQS/RST}]
+set_false_path -to [get_pins -hierarchical {*u_TSHX4DQS/RST}]
+
+
+# AXI uses codec_clk, APB uses CLKOS. Existing DMA/codec CDC limits include ddr_stats.
+
+# LPDDR4 generated uncertainty per FPGA-IPUG-02127-2.2 section 7.2.2.2.
+create_generated_clock -name {eclk_w} -source [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK}] -multiply_by 16 -divide_by 3 [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS}] 
+set_clock_uncertainty -setup 0.150 [get_clocks eclk_w]
+create_generated_clock -name {clkop_o} -source [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK}] -divide_by 1 [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP}] 
+set_clock_uncertainty -setup 0.250 [get_clocks clkop_o]
+create_generated_clock -name {sclk_o} -source [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/ECLKIN}] -divide_by 4 [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/DIVOUT}] 
+set_clock_uncertainty -setup 0.250 [get_clocks sclk_o]
+
+# The independent 125 and 100 MHz oscillators have no common phase.
+# Async assertion only. Leave all reset release shift data paths timed.
+set_false_path -from [get_pins {application/cfg_response.reset_q.ff_inst/Q}] -to [get_pins {sclk_rst_pipe_reg[0].ff_inst/LSR}]
+set_false_path -from [get_pins {application/cfg_response.reset_q.ff_inst/Q}] -to [get_pins {sclk_rst_pipe_reg[1].ff_inst/LSR}]
+set_false_path -from [get_pins {application/cfg_response.reset_q.ff_inst/Q}] -to [get_pins {sclk_rst_pipe_reg[2].ff_inst/LSR}]
+set_false_path -from [get_pins {application/cfg_response.reset_q.ff_inst/Q}] -to [get_pins {sclk_rst_pipe_reg[3].ff_inst/LSR}]
+set_false_path -from [get_pins {sclk_rst_pipe_reg[3].ff_inst/Q}] -to [get_pins {seq_release_reg[0].ff_inst/LSR}]
+set_false_path -from [get_pins {sclk_rst_pipe_reg[3].ff_inst/Q}] -to [get_pins {seq_release_reg[1].ff_inst/LSR}]
+set_false_path -from [get_pins {sclk_rst_pipe_reg[3].ff_inst/Q}] -to [get_pins {seq_release_reg[2].ff_inst/LSR}]
+set_false_path -from [get_pins {sclk_rst_pipe_reg[3].ff_inst/Q}] -to [get_pins {seq_release_reg[3].ff_inst/LSR}]
+set_false_path -from [get_pins {sclk_rst_pipe_reg[3].ff_inst/Q}] -to [get_pins {seq_release_reg[4].ff_inst/LSR}]
+set_false_path -from [get_pins {sclk_rst_pipe_reg[3].ff_inst/Q}] -to [get_pins {seq_release_reg[5].ff_inst/LSR}]
+set_false_path -from [get_pins {sclk_rst_pipe_reg[3].ff_inst/Q}] -to [get_pins {seq_release_reg[6].ff_inst/LSR}]
+set_false_path -from [get_pins {sclk_rst_pipe_reg[3].ff_inst/Q}] -to [get_pins {seq_release_reg[7].ff_inst/LSR}]
+
+# Fifth async AXI FIFO, one DPR16X4 holding B IDs. Follow the generated
+# 5 ns WDO bound on the other four FIFOs, limited to the ID output bank.
+set_max_delay -from [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/*.*_inst/WDO*}] -to [get_pins {u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer*.ff_inst/DF}] -datapath_only 5
+
+# Dedicated PCLK. Application PLL 1.5 GHz VCO / 24 = 62.5 MHz.
+# Related to DMA and codec, keep all APB interactions with both timed.
+create_generated_clock -name apb_clk -source [get_ports osc_125] -divide_by 2 [get_pins {application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS}]
+set_clock_uncertainty 0.05 [get_clocks apb_clk]

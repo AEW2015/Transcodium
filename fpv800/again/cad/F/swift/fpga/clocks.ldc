@@ -1,0 +1,5 @@
+# CertusPro-NX PCIe Bridge Rev A sources. Generated DMA and codec clock
+# definitions and cross-clock maximum delays are in rtl/bridge.pdc.
+create_clock -name refclk_p -period 10 [get_ports refclk_p]
+create_clock -name refclk_n -period 10 [get_ports refclk_n]
+create_clock -name osc_125 -period 8 [get_ports osc_125]

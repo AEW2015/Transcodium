@@ -1,0 +1,11 @@
+## Choice for the next piloting bench test
+
+**Use the on-chip 854 × 480 encoder at 30 fps, a 45-picture key limit with automatic cuts, motion-aware luma treatment and the regional receiver.** Use plain Lucas–Kanade on a separate smoothed copy for tracking. Both physical bitstreams deliver essentially the same quality. On chip saves 12,019 LUT4s and about 0.8 ms of full-flight p95 delay. LPDDR4 frees 51 EBRs and four large RAM blocks. It is the first choice for a larger reference or additional on-chip processing.
+
+**When overhead counts toward 800 kb/s**, the revised allocation matters. With 784 kb/s available to AV1, the old images delayed 7,052 and 7,017 pictures beyond 50 ms before filtering. Both revised images delivered all 14,850 pictures per design on time at that stage. After adding measured regional filter service, the on-chip path missed once and LPDDR4 never missed. There were no encoder skips or decoder drops. The average payload was 728.73 kb/s on both and the measured rolling release peak was 784 kb/s. End-to-end camera and radio latency remains unmeasured.
+
+**If all 800 kb/s is available to video**, the previous 90-picture sender retains the higher measured reserved-flight VMAF. It scored 21.21 on chip and 21.23 with LPDDR4. The revised pair scored 20.61 and 20.62 with slightly higher SSIM and a shorter maximum wait for a scheduled keyframe.
+
+**The highest VMAF came from a separate flight-only test.** The stronger 60d setting scored 21.37 and 21.44 on the reserved segments, but the full flights had 16 and eight late pictures after filtering. The standard 60a profile avoided misses and improved VMAF slightly over 45j. It kept fewer reserved tracks and extended the maximum restart wait from 1.5 to 2 seconds. These tests followed the primary evaluation and covered only two recordings.
+
+**The main unresolved problem is Freestyle Peak.** On the reserved segments both designs were below 23 VMAF and 0.690 SSIM, despite meeting both full-flight latency targets. The on-chip regional display scored 28.94 on Bando versus 12.29 on Freestyle Peak. Neither design kept any of 168 source tracks or eight source detections on the reserved Freestyle segment. The camera was unavailable. The next decision should use fresh fast-motion footage and measured camera-to-display delay.

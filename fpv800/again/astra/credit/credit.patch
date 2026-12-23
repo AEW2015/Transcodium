@@ -1,0 +1,13 @@
+--- a/dma_bench_wide.sv
++++ b/dma_bench_wide.sv
+@@ -93,7 +93,9 @@
+     reg [3:0] write_chunk;
+     reg wrote_data, last_write;
+ 
+-    reg [11:0] credit_grants, credit_spent, credit_nh_q;
++    reg [11:0] credit_grants;
++    (* syn_preserve=1, syn_keep=1 *) reg [11:0] credit_spent;
++    reg [11:0] credit_nh_q;
+     reg credit_init_q, credit_return_q, credit_available;
+     reg reads_drained;
+     always @(posedge clk) begin

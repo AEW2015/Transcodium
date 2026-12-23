@@ -1,0 +1,255 @@
+{
+  "status": "PASS_INPUTS_ONLY",
+  "part": "LFCPNX-100-9LFG672I",
+  "manifest_sha256": "cd8ef8861216e4585f22d8cc32444f8ed6af2a0981a7d339a5747b4301863929",
+  "shared_clock": true,
+  "strict_pdc": true,
+  "axi_mhz": 83.33333333333333,
+  "apb_mhz": 83.33333333333333,
+  "oscillator_conflict": false,
+  "cmd_mhz": 533.0,
+  "async_axi_port": true,
+  "max_burst_len": 64,
+  "physical_inputs": {
+    "board_top.sv": "31b061b622ac73bba8571792301a00529fcfcd9dd94beacf53a49f08428cbd52",
+    "bridge_top.sv": "0a175d58e0d732a5612d83882236402f80e3cda96a74291d98d31cc897722bef",
+    "bridge.pdc": "ec198804a111774e30df1e15bceb9ae0817b89efcb05173ad7930831afade186",
+    "clocks.ldc": "2538230de959bf11b98997f3bb726a3588d97a01861510f5d76eca5ee4a33b01",
+    "pll_250.sv": "12fb88da66ff6ad51ec2d7a75a4f1ed5f59e4efe1799d460e162fb282d26b04c",
+    "lpddr4_apb_init_debug.sv": "8e0634cfc8a26fc21a9f325656a09ef9b67e40c81e0a220e90bf09e8d9204605"
+  },
+  "pins_csv_sha256": "7e17f01c12f223ad85dc3627ed8c0a9fd72df1b982b5e19bf5e04b6668e051e6",
+  "ipx_sha256": "7cfc2720c3057b1a67a3c07f478e1d083e5eff78612e43f704d347aa42952c7a",
+  "controller_sha256": "d5eb641065b80e1d867586f042a48804bb9d089a14c7205e9fba8b4a11f6a630",
+  "axi_signals": 31,
+  "axi_modules": [
+    "bridge_top",
+    "dma_bench_wide",
+    "lpc7_encode",
+    "ingress_pair",
+    "last_axi"
+  ],
+  "ddr_pins": {
+    "ddr_100mhz_i": "AB19",
+    "ddr_dq_io[0]": "AD3",
+    "ddr_dq_io[1]": "AC4",
+    "ddr_dq_io[2]": "AA6",
+    "ddr_dq_io[3]": "Y5",
+    "ddr_dq_io[4]": "Y6",
+    "ddr_dq_io[5]": "AA5",
+    "ddr_dq_io[6]": "AD4",
+    "ddr_dq_io[7]": "AE4",
+    "ddr_dq_io[8]": "AD6",
+    "ddr_dq_io[9]": "AE6",
+    "ddr_dq_io[10]": "AB7",
+    "ddr_dq_io[11]": "AC7",
+    "ddr_dq_io[12]": "AA7",
+    "ddr_dq_io[13]": "Y7",
+    "ddr_dq_io[14]": "AB6",
+    "ddr_dq_io[15]": "AC6",
+    "ddr_dq_io[16]": "W10",
+    "ddr_dq_io[17]": "W11",
+    "ddr_dq_io[18]": "AD10",
+    "ddr_dq_io[19]": "AD9",
+    "ddr_dq_io[20]": "AE10",
+    "ddr_dq_io[21]": "AE9",
+    "ddr_dq_io[22]": "AA10",
+    "ddr_dq_io[23]": "Y10",
+    "ddr_dq_io[24]": "AA12",
+    "ddr_dq_io[25]": "AB12",
+    "ddr_dq_io[26]": "AD12",
+    "ddr_dq_io[27]": "AC11",
+    "ddr_dq_io[28]": "AE11",
+    "ddr_dq_io[29]": "AD11",
+    "ddr_dq_io[30]": "AB11",
+    "ddr_dq_io[31]": "Y11",
+    "ddr_dmi_io[0]": "AE3",
+    "ddr_dmi_io[1]": "AD5",
+    "ddr_dmi_io[2]": "AB9",
+    "ddr_dmi_io[3]": "AC12",
+    "ddr_dqs_io[0]": "AF4",
+    "ddr_dqs_io[1]": "AF6",
+    "ddr_dqs_io[2]": "AF10",
+    "ddr_dqs_io[3]": "AF12",
+    "ddr_ca_o[0]": "AE15",
+    "ddr_ca_o[1]": "AD15",
+    "ddr_ca_o[2]": "AC15",
+    "ddr_ca_o[3]": "AB15",
+    "ddr_ca_o[4]": "Y16",
+    "ddr_ca_o[5]": "W16",
+    "ddr_cs_o[0]": "Y13",
+    "ddr_cke_o[0]": "Y12",
+    "ddr_ck_o[0]": "AA13",
+    "ddr_reset_n_o": "W13"
+  },
+  "banks": {
+    "0": 3.3,
+    "1": 3.3,
+    "6": 3.3,
+    "3": 1.1,
+    "4": 1.1
+  },
+  "requested_attribute_overrides": [
+    {
+      "port": "ddr_cs_o[0]",
+      "attribute": "SLEWRATE",
+      "ldc": "FAST",
+      "pdc": "MED"
+    },
+    {
+      "port": "ddr_ck_o[0]",
+      "attribute": "SLEWRATE",
+      "ldc": "FAST",
+      "pdc": "MED"
+    }
+  ],
+  "clocks": [
+    [
+      "-name",
+      "refclk_p",
+      "-period",
+      "10",
+      "refclk_p"
+    ],
+    [
+      "-name",
+      "refclk_n",
+      "-period",
+      "10",
+      "refclk_n"
+    ],
+    [
+      "-name",
+      "osc_125",
+      "-period",
+      "8",
+      "osc_125"
+    ],
+    [
+      "-name",
+      "ddr_100mhz_i",
+      "-period",
+      "10.000",
+      "ddr_100mhz_i"
+    ],
+    [
+      "-name",
+      "dma_clk",
+      "-source",
+      "osc_125",
+      "-multiply_by",
+      "2",
+      "application/clk250"
+    ],
+    [
+      "-name",
+      "codec_clk",
+      "-source",
+      "osc_125",
+      "-multiply_by",
+      "2",
+      "-divide_by",
+      "3",
+      "application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS2"
+    ],
+    [
+      "-name",
+      "eclk_w",
+      "-source",
+      "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK",
+      "-multiply_by",
+      "16",
+      "-divide_by",
+      "3",
+      "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS"
+    ],
+    [
+      "-name",
+      "clkop_o",
+      "-source",
+      "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK",
+      "-divide_by",
+      "1",
+      "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP"
+    ],
+    [
+      "-name",
+      "sclk_o",
+      "-source",
+      "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/ECLKIN",
+      "-divide_by",
+      "4",
+      "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/DIVOUT"
+    ]
+  ],
+  "cdc": [
+    [
+      "-datapath_only",
+      "-from",
+      "dma_clk",
+      "-to",
+      "codec_clk",
+      "3.850"
+    ],
+    [
+      "-datapath_only",
+      "-from",
+      "codec_clk",
+      "-to",
+      "dma_clk",
+      "11.850"
+    ]
+  ],
+  "complete_pdc_io": false,
+  "explicit_60ohm_data_ports": 0,
+  "data_declarations": {
+    "ddr_dq_io[0]": [
+      {
+        "IO_TYPE": "LVSTL_I",
+        "DRIVE": "8",
+        "SLEWRATE": "FAST",
+        "TERMINATION": "60"
+      },
+      {
+        "IO_TYPE": "LVSTL_I"
+      }
+    ],
+    "ddr_dqs_io[0]": [
+      {
+        "IO_TYPE": "LVSTLD_I",
+        "DRIVE": "8",
+        "SLEWRATE": "FAST",
+        "TERMINATION": "60"
+      },
+      {
+        "IO_TYPE": "LVSTLD_I"
+      }
+    ],
+    "ddr_dmi_io[0]": [
+      {
+        "IO_TYPE": "LVSTL_I",
+        "DRIVE": "8",
+        "SLEWRATE": "FAST",
+        "TERMINATION": "60"
+      },
+      {
+        "IO_TYPE": "LVSTL_I"
+      }
+    ]
+  },
+  "commands": {
+    "source": 2,
+    "create_clock": 4,
+    "ldc_set_port": 106,
+    "ldc_set_location": 82,
+    "ldc_set_vcc": 5,
+    "ldc_set_sysconfig": 1,
+    "create_generated_clock": 5,
+    "set_clock_uncertainty": 5,
+    "ldc_create_group": 1,
+    "set_max_delay": 12,
+    "ldc_set_attribute": 1,
+    "set_false_path": 28
+  },
+  "limits": "Input constraints and wiring only. Review mapping, pad assignments, placement, clocks and timing separately."
+}

@@ -1,0 +1,48 @@
+--- a/lpc7_encode.sv
++++ b/lpc7_encode.sv
+@@ -121,13 +121,26 @@
+     end
+     assign fault = camera_fault || camera_abort || error_sync[1];
+     wire take = out_valid && out_ready;
+-    // The lower DWORD is already accepted when high_word is set.
+-    // The last upper DWORD clears it before the envelope begins padding.
+-    assign tail_ready = busy && !fault && out_ready && high_word;
++    // The low DWORD handshake saves the upper half locally and
++    // schedules exactly one FIFO pop on the next DMA edge. Keep the
++    // saved upper half through any downstream stalls on that edge.
++    logic [31:0] saved_high;
++    logic saved_last;
++    always_ff @(posedge cam_clk) begin
++        if (!reset_n || clear || camera_abort)
++            tail_ready <= 0;
++        else
++            tail_ready <= take && !payload_end && !high_word;
++        // Preload while low to keep output_ready off the 33 data enables.
++        if (!high_word) begin
++            saved_high <= tail_data[63:32];
++            saved_last <= tail_last;
++        end
++    end
+     always_comb begin
+-        out_valid = busy && !fault && (payload_end || tail_valid);
++        out_valid = busy && !fault && (payload_end || (high_word ? fifo_reset_n : tail_valid));
+         out_last = out_valid && count == ENVELOPE_WORDS - 1'b1;
+-        if (!payload_end) out_data = high_word ? tail_data[63:32] : tail_data[31:0];
++        if (!payload_end) out_data = high_word ? saved_high : tail_data[31:0];
+         else case (count)
+             ENVELOPE_WORDS-4: out_data = 32'h37525043;
+             ENVELOPE_WORDS-3: out_data = {10'b0,payload_words,2'b00};
+@@ -161,11 +174,11 @@
+                 count <= count + 1'b1;
+                 if (!payload_end) begin
+                     high_word <= !high_word;
+-                    if (high_word && tail_last) begin
++                    if (high_word && saved_last) begin
+                         payload_words <= count + 1'b1;
+                         payload_end <= 1;
+                     end
+-                    if (count == ENVELOPE_WORDS - 5 && !(high_word && tail_last)) begin
++                    if (count == ENVELOPE_WORDS - 5 && !(high_word && saved_last)) begin
+                         busy <= 0;
+                         camera_fault <= 1;
+                     end

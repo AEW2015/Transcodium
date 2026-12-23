@@ -1,0 +1,379 @@
+{
+  "status": "PASS",
+  "missing": [],
+  "scope": "Prefix-only full H requester simulation with stalled AXI model. Host budget 1.9 ms, link 800000 bit/s, deadline 50 ms.",
+  "requester": "e2686f2226fdb9ad94ab33e75b825d78dcc48e222b9e64bc0e82b6bf79260159",
+  "sources": {
+    "condition.cpp": "c46a0ba18c9ddc0bf0ed23fd10befd45b09c1b6a8142f0a653d7aafe1aa02736",
+    "condition.so": "1dc0dc22bc164e189755444813c20ad712249e5d5db96504fc8f92de19d87e15",
+    "policy.py": "db735a2e7afc721c36899779601f80a92d4660f6e3810912be460d1cd40b40cd",
+    "check.py": "d5dbccce5d391f783b64c3218d159f424f9930f46edb645637478c3506277412"
+  },
+  "replay_scripts": {
+    "tune.py": "ac13e17044731f7376c04488bd7b4ab42125ed74e05ce0feed684bb6649dbfdd",
+    "sweep.sh": "e1538de587dc01b3ed5622eb537a304550ac13b3f9de417f9fda76f06289ac7c",
+    "detail.py": "c57e6df5a02381cbcb16a2a3d1ebe5f98c5be66c664a36edf572e172954e0c33",
+    "report.py": "2a768d034cf5d04d25238ddede09895f9f3a8a4c4be8727fa2409584f6043f5b",
+    "compare.py": "a58068b4384377fb656a6d2597e457baa21e9d9e303aa300dd4398ed2d57d20e"
+  },
+  "receipts": {
+    "01": {
+      "H9/90": {
+        "folder": "duel/terra/runs/dma-base-480-01-00-60",
+        "receipt_sha256": "9a2c16b4e4e9237cb2bac6d436196e8de21563a85ef50d536af9e46def824b42",
+        "trace_sha256": "1b7783f3ef2e6bb75d60d7898cecad52fc4526723de352eef0e5e43d65d884f3",
+        "obu_sha256": "12f5d2265ee480d34b057bd88fe83e00e8e6c4cdcbf59c3d7b2306cc3947dcd2",
+        "obu_rechecked": true
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-01-00-60",
+        "receipt_sha256": "1891d226204e1d56ba227854dca8eab32c476889204b2af01badfc954153f9c7",
+        "trace_sha256": "8c7077e74b9875f57cb5003f043bc5956f930f7217c71642bf77b22b1b0ef280",
+        "obu_sha256": "4861d4f5696c7055e8b5c38a7b8200cfcd31c82457c2b6608ebed7bbd7783360",
+        "obu_rechecked": true
+      }
+    },
+    "02": {
+      "H9/90": {
+        "folder": "duel/terra/runs/dma-base-480-02-00-60",
+        "receipt_sha256": "e935f0d2b9cfed624ca17aab2e3ae24e97b95421a4c95e394b4c0bc9c5b083f8",
+        "trace_sha256": "6b862e697237ea9b87c9f39d4dc31c4da6f181a201ff7f106e582ed399e1258e",
+        "obu_sha256": "a53c0a0a37bcb487ba7f85ce3e121e211755eeb982cfe55e89aff9036dba4c0c",
+        "obu_rechecked": true
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-02-00-60",
+        "receipt_sha256": "9d64dc8b56f6cc84814cc509976213c236b43f66acd7cff36403c22dacfc5b8a",
+        "trace_sha256": "6b1d4f17066b764c9ba73e9a8f6b704a142327d14db4adbd62d95c6d60ffa396",
+        "obu_sha256": "57a8d65a54e9414bc108cfede13659beb7a7fd730958e87a90aff42c5bbf42e0",
+        "obu_rechecked": true
+      }
+    },
+    "03": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/03",
+        "receipt_sha256": "e00557daf311bb40dbbfcc18ddca1eee00406a5e9c4a0742692ff1e28508fbae",
+        "trace_sha256": "1cf1c4f5a01053a9c3d2483a955cef5f27482432ad3a6caeca351e0750992678",
+        "obu_sha256": "68ae6e152254188ed83d1fed3abdbe507bf6aaa3d5cb92528ee815624f302b0b",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-03-00-30",
+        "receipt_sha256": "71902d5a9b5cb97a71a819df06dc62173574a712f1acc5fa5a34bdd1366a63e7",
+        "trace_sha256": "5c6c85046254526e5b68439a7b3b16189b94dbd611538cce56172aa2093020a3",
+        "obu_sha256": "fd237f4ca17562a6f6dd40c57091502960e4295b8af899130f055a5d67e2dfa9",
+        "obu_rechecked": true
+      }
+    },
+    "04": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/04",
+        "receipt_sha256": "c6766fe9471f824c7c55e5ed5fc797d350728a9b6f9697dfd4235603f53fd90f",
+        "trace_sha256": "1e485c58c8806281611601067d462a3938f0e4701692e7604703c1eaed8f39a6",
+        "obu_sha256": "a9af32db2d5a7b38c94474ad919debae8e3c384dff70398cb7a9e3b36f988c72",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-04-00-30",
+        "receipt_sha256": "15f92717de93f7b0fb5e19fc409475eb35d43677713f42dbae29df76054f0cc5",
+        "trace_sha256": "7e371d03bee7e6c29956dc6c801c085dff7f35fb01844b66b296833670eb4c5f",
+        "obu_sha256": "1d9db8b00f66e1060f08a2574cba851f4acb5abd985d9bd7c9800e81cae7e343",
+        "obu_rechecked": true
+      }
+    },
+    "05": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/05",
+        "receipt_sha256": "5b73137a61c151adfca4593a2fb036031e1faae918ed54331959c6ce6a93d14e",
+        "trace_sha256": "ddb00e1705cc50dd004e8c0089a3e074771c16fcd98f15bce4d9b23a45d4b582",
+        "obu_sha256": "d5e63f5b4c644e5baec021773f86da19af71aa4cbd242a24846dc1af5164d6fa",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-05-00-30",
+        "receipt_sha256": "4cac02cd621d39eb2382df20ea420176e05e3cab2ad0049e86be9df712685d6f",
+        "trace_sha256": "9e5669a69926915da2a5b7297641e088779bc65cba773dca586912b12265d088",
+        "obu_sha256": "c085bd576379b61068bab4cb0cfc575dc649a7dd4f03a5b9a4fed86d48b8e4a7",
+        "obu_rechecked": true
+      }
+    },
+    "06": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/06",
+        "receipt_sha256": "c6aa67c068de7ce9fb8b69eefeb80af634c3d602f34bf422530886d067c0f6f7",
+        "trace_sha256": "89346dc2efa35af042f8b8dd5261fcd534cf11fa9a2b4eabacf66a7e3482432d",
+        "obu_sha256": "fe43fbc0ebdb23d0a14ac7027f7d6db1b366736129581241c3ceb92f3b539e7a",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-06-00-30",
+        "receipt_sha256": "945ec8185478033bddf775c940967f480b11496fd1a1feff132209d217a17627",
+        "trace_sha256": "aa9bff065ebcbbcdc81b8c9162a6dda93c40de634f1c5424ea11228c0a1a59e6",
+        "obu_sha256": "bda2ac5acd25417ae18605e681f82340bd16794b45f93abc92237c7c62e543d0",
+        "obu_rechecked": true
+      }
+    },
+    "07": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/07",
+        "receipt_sha256": "cb5da7b505bd9afe5dd90f2dd0da196f4df91f82b2f021e52ad21ad2ebc7adc0",
+        "trace_sha256": "49d1727d3468370db7f2ffe6c4340f64ce4c5a31865c885e1a0e7e2dcd74d32c",
+        "obu_sha256": "a23fad55ea384464df57a6e26db8046a176d01567cb08cb1c1ab0e25b2b6b012",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-07-00-30",
+        "receipt_sha256": "3a50b7d40adc3ca921b4e18a50f720fb295cdb77ed71e10306c12b84891b1ef0",
+        "trace_sha256": "1385043b42cc1664b3580ededb525daffa3b67d5b2b7e720925398e13fd6c8aa",
+        "obu_sha256": "bc6ca6b323a5f13a9fcf5ae9f099482186b9ce821ac8f22cf5303ab5fc93e53f",
+        "obu_rechecked": true
+      }
+    },
+    "08": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/08",
+        "receipt_sha256": "d345eeef4cd684b5a168e3714dc1971170979bc4adc14cdadeac50c9a1243d90",
+        "trace_sha256": "79f5e6e39b559aec62337cac11cb777a756e68e936f4b3d5015b86acab61c856",
+        "obu_sha256": "8e7c802caae9209276ead51fa249f011ecbfa903aee3c5f16677151d69e396ae",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-08-00-30",
+        "receipt_sha256": "b51a26be72e780cb0e4390b4dce673b7e12275594bfeb9e0b33a6bf287befe00",
+        "trace_sha256": "8baba65d1d1832f344af7fb530dda3e96e2f6dd6e3ef3db64b2473a68fc8d37d",
+        "obu_sha256": "d2a3d562d437c1ff93a531f9ea17ec97bc941fba98ecd0e6d8b8d9c807449716",
+        "obu_rechecked": true
+      }
+    },
+    "09": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/09",
+        "receipt_sha256": "782a7367f0310ec35bf6fe74ba10c177118272cb285dc06a1cdf557f30cbf094",
+        "trace_sha256": "cfae8e01b3d085ced281bc629820dbf0f65777e79c9b5fc1d141f6935b14886e",
+        "obu_sha256": "3c1d925f18e37de7a35a161083ebeb4caf882ab7c85e7068fd7dab095a25461f",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-09-00-30",
+        "receipt_sha256": "193b0a3bf95574080809857a9b2637410c947e3c043f4348c3b9e6fcdc490ebc",
+        "trace_sha256": "3a40df57655bcb4c913efa9c2721174e69ae5defecac63f279876c23c745ac54",
+        "obu_sha256": "228b8f25528ea9b575eb6eeb81c9c35e7606bb758d240120fc0561fdcce9c270",
+        "obu_rechecked": true
+      }
+    },
+    "10": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/10",
+        "receipt_sha256": "19db7723194a1abb30586b97056733296db92e4b1d2a95a8e043ec1cda8393c1",
+        "trace_sha256": "f3b23e6d39eb3a7ac6d46a4a3ecfb971378e38dc9aa37fba591a60de26265635",
+        "obu_sha256": "0f48cf3edf03649f4d0f91fc445eea418ed5f68f299f3beec9ca4da163cb37ac",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-10-00-30",
+        "receipt_sha256": "9719f07517d0a2b64046f7795b01111d6d31c4ba2a2cefa4bd6b574ae7865e02",
+        "trace_sha256": "a01c8a01f9520ea23ee89f2eff23e8141202204d9929a0dd0583598c6d2f4658",
+        "obu_sha256": "24fb6391da0d7d3798e90725e3e6567ab3c223f067b590b97d7385246587c60b",
+        "obu_rechecked": true
+      }
+    },
+    "11": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/11",
+        "receipt_sha256": "5e35628352f5c9d34e6543aef618e2497f5bec97753a50e1876f68df783ffc5c",
+        "trace_sha256": "c79c87ffa2c93bb8496150b74d1724b433a39047d8002754c16ba0e531538f82",
+        "obu_sha256": "79bfa7e09e826dfbb041a21e8738adf1c5ece0a80c11622a0bc5a7c11195fbca",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-11-00-30",
+        "receipt_sha256": "d990f508739537110126df9f1d9a0f864ae8a3e67267e0cf1c4591c9c5b8077a",
+        "trace_sha256": "f06a1a237dd83606b71c6e05571261e4cebc82c4dac53a8f768729f7ed7cf6c0",
+        "obu_sha256": "45710857f3c9a5df85402319a310a62f6ff7d23f5b1094a7259c6b036affeecd",
+        "obu_rechecked": true
+      }
+    },
+    "12": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/12",
+        "receipt_sha256": "194eda3f9afe7367cad4d117d1e7d6aad7cad56dcae8f9cf597c6b2e608aed34",
+        "trace_sha256": "df68706b6299e6a3735ae9f89fc7d28ba42e68101fb5fff4a8b8ccf14c50cf35",
+        "obu_sha256": "ae476409a7beda2d8c3952f7bde066097aa722f2be1dc345c34713f75d334e3a",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-12-00-30",
+        "receipt_sha256": "d00f4d4aaaec791ba76eab8245a59ea929edc83ca63d2be0230b348a43b14815",
+        "trace_sha256": "fd200bb6d0eaaa353c7b3193c433fed5708b943d777bbcf563c1f67dea0917f8",
+        "obu_sha256": "8f79e5b77ec99e34da263f1e590634cd16995e669fe46797e98fa74cb4f5b3c9",
+        "obu_rechecked": true
+      }
+    },
+    "13": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/13",
+        "receipt_sha256": "ec0f5d943cd0a2cf0ba3b8f9299626a32bf344cdaeef04e0b675bd4d6fe86921",
+        "trace_sha256": "86b128604f18d7860efab6a449a979d7e13e78157a440d628c0ede92550a45e5",
+        "obu_sha256": "13bcb05116d860fe6c7de0c7dd543affafd80c1e376cf34a22a258b47df1c9f8",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-13-00-30",
+        "receipt_sha256": "c28426b7efd023eb550be8776339557a9cb956cdf18da805514453d5268bc8aa",
+        "trace_sha256": "737bba72b1f9646c797916371cdcfca61f00562a06b04ff0842db49b99fc3bdd",
+        "obu_sha256": "03d40995f66ea079334c13830d04d7847f3a07fb664f9a4a2e1384630113f428",
+        "obu_rechecked": true
+      }
+    },
+    "14": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/14",
+        "receipt_sha256": "6a3fba1f9f94f5774d1b73714663f3e89c8c44461a3cc6d99af12d2ea45ccb47",
+        "trace_sha256": "bceb3bc6fb0ed19ef596ae848278bcf41b89fa33921129b978aac2bd0204749b",
+        "obu_sha256": "a68e1564405ac12e11a7562f27914691ac8532ff13cca23a17ee9c4aab77b34c",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-14-00-30",
+        "receipt_sha256": "afe4ac50dcbe44a836f91a5a0b57807d428e49f8b21ef54e18584f27f6350925",
+        "trace_sha256": "9a10b50e9ee4c6964bdc68365e44c76580415ef6f8641193a43ab17592a626be",
+        "obu_sha256": "f60415e915a702317372e58e10497a63776f3d51f8b71b3cd4491e2aeb40f197",
+        "obu_rechecked": true
+      }
+    },
+    "15": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/15",
+        "receipt_sha256": "2d77ef81b0481d9baf5ca00a0cc6dd827d10658ff885f7de64cdeb6d24fba586",
+        "trace_sha256": "25baf57cd87ab83285534597e92ba9fddf310bf3b533198d5d847ad3be93ea3b",
+        "obu_sha256": "764eef5e8dd71cf1386df425753392e7b20000a1778f1dec7ac015536f963701",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-15-00-30",
+        "receipt_sha256": "8955dcf68fae53a98e2bc46af9d4f4f6e6cf2659e0b239e396980ceaa7124a2f",
+        "trace_sha256": "8e4f17d608cdadccd9054d86eec3d448a92535a81281ce4ec44c0df5499f2095",
+        "obu_sha256": "0839d83e95e6321e1660035137a4363d4ed063954795418a9950a934580fe3fa",
+        "obu_rechecked": true,
+        "rescore_sha256": "2c8a6f275681d89cdcec3eee207fecccaebd1c147a0f62480f5a35b06c517284",
+        "diagnostic_late": 4
+      }
+    },
+    "16": {
+      "H9/90": {
+        "folder": "evidence/rtlH-shared-mv9/H-480p30/16",
+        "receipt_sha256": "16fdf0602327e914d10f6bc521c988104ea4d841bb9c7ef149928459cb4ca4db",
+        "trace_sha256": "a69033ee3ba6417ae391d3f20388d059d8dc7160389dbf68ebb0b885d9dfdc9e",
+        "obu_sha256": "5ef1a8c8426ea0bd485123f4e512c35ac573ad19d268a64ef1a302603e71d57c",
+        "obu_rechecked": false
+      },
+      "Terra": {
+        "folder": "duel/terra/runs/dma-final-480-16-00-30",
+        "receipt_sha256": "86a670c6b07759bce002805aad7cb74ee85d8ed2954f498249264a8ab7269001",
+        "trace_sha256": "baf1e1eb1b97bd3edb286e6a92a344a306f5f70fe4df15e74fc6889b0e89baa7",
+        "obu_sha256": "2a31bf96c58387e421f15d80d8ec1b19d21b01a303ecd0b989cebeb10a9fbebb",
+        "obu_rechecked": true
+      }
+    }
+  },
+  "flight": {
+    "H9/90": {
+      "pictures": 120,
+      "keys": 3,
+      "vmaf": 11.661317341666665,
+      "ssim": 0.798052875,
+      "bps": 698422.0,
+      "windows": 62,
+      "peak_rolling_bytes": 95874,
+      "peak_frame_bytes": 3216,
+      "over_cap": 0,
+      "ready_p95_ms": 15.104189,
+      "arrival_p95_ms": 47.18359399999997,
+      "late": 0,
+      "axi_MBps": 43.502592,
+      "pcie_reference_bytes": 0,
+      "mean_axi_read_wait_ticks": 31881.7,
+      "mean_axi_write_wait_ticks": 7963.183333333333,
+      "max_first_ticks": 46,
+      "prior_beats": 1782144,
+      "write_beats": 1827840,
+      "verify_beats": 1827840,
+      "vmaf_neg": 10.783326683333334,
+      "rmse_y": 11.541879653930664,
+      "rmse_uv": 2.6730031967163086,
+      "extremes_percent": 0.055024273405349794
+    },
+    "Terra": {
+      "pictures": 120,
+      "keys": 3,
+      "vmaf": 15.244785266666668,
+      "ssim": 0.7965243583333332,
+      "bps": 718378.0,
+      "windows": 62,
+      "peak_rolling_bytes": 96280,
+      "peak_frame_bytes": 3235,
+      "over_cap": 0,
+      "ready_p95_ms": 15.105686,
+      "arrival_p95_ms": 47.34063099999997,
+      "late": 0,
+      "axi_MBps": 43.502592,
+      "pcie_reference_bytes": 0,
+      "mean_axi_read_wait_ticks": 31905.183333333334,
+      "mean_axi_write_wait_ticks": 7982.066666666667,
+      "max_first_ticks": 46,
+      "prior_beats": 1782144,
+      "write_beats": 1827840,
+      "verify_beats": 1827840,
+      "vmaf_neg": 13.063310350000002,
+      "rmse_y": 12.008674621582031,
+      "rmse_uv": 2.7315627336502075,
+      "extremes_percent": 0.17272175604423867
+    }
+  },
+  "first_30": {
+    "H9/90": {
+      "pictures": 480,
+      "keys": 17,
+      "vmaf": 10.256575620833333,
+      "ssim": 0.75146046875,
+      "bps": 703740.0,
+      "windows": 16,
+      "peak_rolling_bytes": 96168,
+      "peak_frame_bytes": 3251,
+      "over_cap": 0,
+      "ready_p95_ms": 15.104426,
+      "arrival_p95_ms": 47.170897400000015,
+      "late": 0,
+      "axi_MBps": 43.350272000000004,
+      "pcie_reference_bytes": 0,
+      "mean_axi_read_wait_ticks": 31682.129166666666,
+      "mean_axi_write_wait_ticks": 7964.891666666666,
+      "max_first_ticks": 46,
+      "prior_beats": 7052416,
+      "write_beats": 7311360,
+      "verify_beats": 7311360
+    },
+    "Terra": {
+      "pictures": 480,
+      "keys": 17,
+      "vmaf": 14.398356279166668,
+      "ssim": 0.7485943312500001,
+      "bps": 711981.5,
+      "windows": 16,
+      "peak_rolling_bytes": 96693,
+      "peak_frame_bytes": 3260,
+      "over_cap": 0,
+      "ready_p95_ms": 15.105668399999999,
+      "arrival_p95_ms": 47.329439199999975,
+      "late": 0,
+      "axi_MBps": 43.350272000000004,
+      "pcie_reference_bytes": 0,
+      "mean_axi_read_wait_ticks": 31699.185416666667,
+      "mean_axi_write_wait_ticks": 7968.525,
+      "max_first_ticks": 47,
+      "prior_beats": 7052416,
+      "write_beats": 7311360,
+      "verify_beats": 7311360
+    }
+  }
+}

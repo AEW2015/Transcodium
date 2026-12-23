@@ -1,0 +1,40 @@
+{
+  "case": "pair",
+  "arch": "F",
+  "pad": 0,
+  "trace": [
+    "PASS 21015f0001000000 cycles 991173 reordered 16 tx_stalls 24353 reads 0 writes 30464 rd_holds 0 in_stalls 258897 ring_stalls 143592 first_input 277 end_input 951394 end_sink 954372 first_offer 672 first_payload 959793 first_output 724 prefix_beats 61440",
+    "PASS 1015f0001000001 cycles 1265642 reordered 16 tx_stalls 24698 reads 30464 writes 30464 rd_holds 0 in_stalls 531840 ring_stalls 235442 first_input 229 end_input 1224289 end_sink 1227267 first_offer 624 first_payload 1234143 first_output 676 prefix_beats 61440"
+  ],
+  "sol_mode": 6,
+  "decode": {
+    "pictures": 2,
+    "coded_width": 896,
+    "coded_height": 512,
+    "last_bytes": 974848,
+    "decoded_sha256": "2291bbc15cc624bb53a2c35b2dbc29c13ef68d53cea383062d22656108d48518",
+    "frame_record_hashes_sha256": "d7b63fdbe48616d59fdbab52a22381bf43ebf916d4ec37ad3edd01e6ab8ebe7f",
+    "obu_sha256": "461535e30b5600bc7a81889dcca47e80dcb44633bec6cbcb0cdd22af7012c77f"
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "input_sha256": "2a2336c394eea01ec8e60cb03fc9cd7bc886d08f96189840a69bb5deed0f6fa7",
+      "fid": "0x21015f0001000000",
+      "bytes": 3265,
+      "last_check128": "f425e3bfcdcaec6a3d0d895491d78da3"
+    },
+    {
+      "frame": 1,
+      "input_sha256": "7378ca3565b2dc486a01d06041e003a72dc73d135efa37d5209b94a3088d6c9a",
+      "fid": "0x1015f0001000001",
+      "bytes": 3282,
+      "last_check128": "738ebb07ced72bf6f9794a3e55d577bf"
+    }
+  ],
+  "cycles": [
+    991173,
+    1265642
+  ],
+  "equal_prior": false
+}

@@ -1,0 +1,2527 @@
+{
+  "scope": "through STA",
+  "checks": {
+    "report.py": "0689ccd69cfd3e5f03d9da28ff317270db36f534376f461f8f99df5d6d14977b",
+    "audit.py": "eb5e5f9ee41d83b1bb8d1e63663a0eab644c350157f6feb2e8b7a8a4fe0fc7d1",
+    "strict.py": "00b24133ce65077df24b827c458436f84147ea909acf35d5d744cfa736a6d781",
+    "extract.tcl": "7f0db48d1bc287bfcd8c88fcec4b2d1caf027a9ac286b25191b7e1adc740ec2e",
+    "pads.py": "94788fa6010b485cd8d5d0cad96a85720d30b8a5f6ff6e82d41717c93465400c",
+    "cdc/check.py": "12be8cb0372fd2c92587c65c8f010e1543e8ac6c0c48d2565cc9c37ecded9085",
+    "cdc/stage.py": "252202794dd3425930c2877a052538bc3468cd1da701f45edd4f9cbdddd19f44",
+    "cdc/apb.py": "c25e0f89e996bb9c491eeec0006d80cae456cb36216afdf4d22095b6fa06a51f",
+    "cdc/phy.py": "cfaa5cc530ae6954ba63fd41acb64ce210803cf2d41f57e4f498a5928be0c59c"
+  },
+  "issues": [
+    "40 DDR data pads have 10mA/MED/OFF, expected 8mA/FAST/60 ohm",
+    "Minimum pulse width violation",
+    "Timing failed for setup_hot",
+    "Timing failed for setup_cold",
+    "Timing failed for hold_cold",
+    "Uncovered physical terminal changes require review"
+  ],
+  "map": {
+    "path": "/home/lori/Transcodium-CertusPro-AV1/fpv800/H/build/map",
+    "inputs": {
+      "status": "PASS_INPUTS_ONLY",
+      "part": "LFCPNX-100-9LFG672I",
+      "manifest_sha256": "0089b258a22aa6683baaccc6ab93520ffe78543bd26e23a375f495182d7eb4f9",
+      "shared_clock": true,
+      "strict_pdc": true,
+      "axi_mhz": 83.33333333333333,
+      "apb_mhz": 83.33333333333333,
+      "release_cdc": false,
+      "dedicated_apb": false,
+      "oscillator_conflict": false,
+      "cmd_mhz": 533.0,
+      "async_axi_port": true,
+      "max_burst_len": 64,
+      "physical_inputs": {
+        "board_top.sv": "31b061b622ac73bba8571792301a00529fcfcd9dd94beacf53a49f08428cbd52",
+        "bridge_top.sv": "0a175d58e0d732a5612d83882236402f80e3cda96a74291d98d31cc897722bef",
+        "bridge.pdc": "ec198804a111774e30df1e15bceb9ae0817b89efcb05173ad7930831afade186",
+        "clocks.ldc": "2538230de959bf11b98997f3bb726a3588d97a01861510f5d76eca5ee4a33b01",
+        "pll_250.sv": "12fb88da66ff6ad51ec2d7a75a4f1ed5f59e4efe1799d460e162fb282d26b04c",
+        "lpddr4_apb_init_debug.sv": "8e0634cfc8a26fc21a9f325656a09ef9b67e40c81e0a220e90bf09e8d9204605"
+      },
+      "pins_csv_sha256": "7e17f01c12f223ad85dc3627ed8c0a9fd72df1b982b5e19bf5e04b6668e051e6",
+      "ipx_sha256": "7cfc2720c3057b1a67a3c07f478e1d083e5eff78612e43f704d347aa42952c7a",
+      "controller_sha256": "d5eb641065b80e1d867586f042a48804bb9d089a14c7205e9fba8b4a11f6a630",
+      "axi_signals": 31,
+      "axi_modules": [
+        "bridge_top",
+        "dma_bench_wide",
+        "lpc7_encode",
+        "ingress_pair",
+        "motion_axi"
+      ],
+      "ddr_pins": {
+        "ddr_100mhz_i": "AB19",
+        "ddr_dq_io[0]": "AD3",
+        "ddr_dq_io[1]": "AC4",
+        "ddr_dq_io[2]": "AA6",
+        "ddr_dq_io[3]": "Y5",
+        "ddr_dq_io[4]": "Y6",
+        "ddr_dq_io[5]": "AA5",
+        "ddr_dq_io[6]": "AD4",
+        "ddr_dq_io[7]": "AE4",
+        "ddr_dq_io[8]": "AD6",
+        "ddr_dq_io[9]": "AE6",
+        "ddr_dq_io[10]": "AB7",
+        "ddr_dq_io[11]": "AC7",
+        "ddr_dq_io[12]": "AA7",
+        "ddr_dq_io[13]": "Y7",
+        "ddr_dq_io[14]": "AB6",
+        "ddr_dq_io[15]": "AC6",
+        "ddr_dq_io[16]": "W10",
+        "ddr_dq_io[17]": "W11",
+        "ddr_dq_io[18]": "AD10",
+        "ddr_dq_io[19]": "AD9",
+        "ddr_dq_io[20]": "AE10",
+        "ddr_dq_io[21]": "AE9",
+        "ddr_dq_io[22]": "AA10",
+        "ddr_dq_io[23]": "Y10",
+        "ddr_dq_io[24]": "AA12",
+        "ddr_dq_io[25]": "AB12",
+        "ddr_dq_io[26]": "AD12",
+        "ddr_dq_io[27]": "AC11",
+        "ddr_dq_io[28]": "AE11",
+        "ddr_dq_io[29]": "AD11",
+        "ddr_dq_io[30]": "AB11",
+        "ddr_dq_io[31]": "Y11",
+        "ddr_dmi_io[0]": "AE3",
+        "ddr_dmi_io[1]": "AD5",
+        "ddr_dmi_io[2]": "AB9",
+        "ddr_dmi_io[3]": "AC12",
+        "ddr_dqs_io[0]": "AF4",
+        "ddr_dqs_io[1]": "AF6",
+        "ddr_dqs_io[2]": "AF10",
+        "ddr_dqs_io[3]": "AF12",
+        "ddr_ca_o[0]": "AE15",
+        "ddr_ca_o[1]": "AD15",
+        "ddr_ca_o[2]": "AC15",
+        "ddr_ca_o[3]": "AB15",
+        "ddr_ca_o[4]": "Y16",
+        "ddr_ca_o[5]": "W16",
+        "ddr_cs_o[0]": "Y13",
+        "ddr_cke_o[0]": "Y12",
+        "ddr_ck_o[0]": "AA13",
+        "ddr_reset_n_o": "W13"
+      },
+      "banks": {
+        "0": 3.3,
+        "1": 3.3,
+        "6": 3.3,
+        "3": 1.1,
+        "4": 1.1
+      },
+      "requested_attribute_overrides": [
+        {
+          "port": "ddr_cs_o[0]",
+          "attribute": "SLEWRATE",
+          "ldc": "FAST",
+          "pdc": "MED"
+        },
+        {
+          "port": "ddr_ck_o[0]",
+          "attribute": "SLEWRATE",
+          "ldc": "FAST",
+          "pdc": "MED"
+        }
+      ],
+      "clocks": [
+        [
+          "-name",
+          "refclk_p",
+          "-period",
+          "10",
+          "refclk_p"
+        ],
+        [
+          "-name",
+          "refclk_n",
+          "-period",
+          "10",
+          "refclk_n"
+        ],
+        [
+          "-name",
+          "osc_125",
+          "-period",
+          "8",
+          "osc_125"
+        ],
+        [
+          "-name",
+          "ddr_100mhz_i",
+          "-period",
+          "10.000",
+          "ddr_100mhz_i"
+        ],
+        [
+          "-name",
+          "dma_clk",
+          "-source",
+          "osc_125",
+          "-multiply_by",
+          "2",
+          "application/clk250"
+        ],
+        [
+          "-name",
+          "codec_clk",
+          "-source",
+          "osc_125",
+          "-multiply_by",
+          "2",
+          "-divide_by",
+          "3",
+          "application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS2"
+        ],
+        [
+          "-name",
+          "eclk_w",
+          "-source",
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK",
+          "-multiply_by",
+          "16",
+          "-divide_by",
+          "3",
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS"
+        ],
+        [
+          "-name",
+          "clkop_o",
+          "-source",
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK",
+          "-divide_by",
+          "1",
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP"
+        ],
+        [
+          "-name",
+          "sclk_o",
+          "-source",
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/ECLKIN",
+          "-divide_by",
+          "4",
+          "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/DIVOUT"
+        ]
+      ],
+      "cdc": [
+        [
+          "-datapath_only",
+          "-from",
+          "dma_clk",
+          "-to",
+          "codec_clk",
+          "3.850"
+        ],
+        [
+          "-datapath_only",
+          "-from",
+          "codec_clk",
+          "-to",
+          "dma_clk",
+          "11.850"
+        ]
+      ],
+      "complete_pdc_io": false,
+      "explicit_60ohm_data_ports": 0,
+      "data_declarations": {
+        "ddr_dq_io[0]": [
+          {
+            "IO_TYPE": "LVSTL_I",
+            "DRIVE": "8",
+            "SLEWRATE": "FAST",
+            "TERMINATION": "60"
+          },
+          {
+            "IO_TYPE": "LVSTL_I"
+          }
+        ],
+        "ddr_dqs_io[0]": [
+          {
+            "IO_TYPE": "LVSTLD_I",
+            "DRIVE": "8",
+            "SLEWRATE": "FAST",
+            "TERMINATION": "60"
+          },
+          {
+            "IO_TYPE": "LVSTLD_I"
+          }
+        ],
+        "ddr_dmi_io[0]": [
+          {
+            "IO_TYPE": "LVSTL_I",
+            "DRIVE": "8",
+            "SLEWRATE": "FAST",
+            "TERMINATION": "60"
+          },
+          {
+            "IO_TYPE": "LVSTL_I"
+          }
+        ]
+      },
+      "commands": {
+        "source": 2,
+        "create_clock": 4,
+        "ldc_set_port": 106,
+        "ldc_set_location": 82,
+        "ldc_set_vcc": 5,
+        "ldc_set_sysconfig": 1,
+        "create_generated_clock": 5,
+        "set_clock_uncertainty": 5,
+        "ldc_create_group": 1,
+        "set_max_delay": 12,
+        "ldc_set_attribute": 1,
+        "set_false_path": 28
+      },
+      "limits": "Input constraints and wiring only. Review mapping, pad assignments, placement, clocks and timing separately."
+    },
+    "device": {
+      "Design": "bridge_top_x4",
+      "Family": "LFCPNX",
+      "Device": "LFCPNX-100",
+      "Package": "LFG672",
+      "Performance": "9_High-Performance_1.0V"
+    },
+    "build_sha256": "2d6fb375a71260fae046ac3a4abedccc38c7101fbf6208171a0e1b76426f7588",
+    "mrp_sha256": "189ab729fb699a85d2a8a5b8f730296823a359c519178a942883f7a79b5c1c9f",
+    "diagnostics": [
+      "WARNING <1026001> - map: /work/inputs/bridge.pdc (441) : No pin matched 'u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP'.",
+      "WARNING <1027013> - map: No pin matched 'u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP'.",
+      "WARNING <1026001> - map: /work/inputs/bridge.pdc (441) : Can't resolve object 'u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP' in constraint 'create_generated_clock -name {clkop_o} -source [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK] -divide_by 1 [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP]'.",
+      "WARNING <1011001> - map: Remove invalid constraint 'set_clock_uncertainty -setup 0.25 [get_clocks clkop_o]'.",
+      "WARNING <1011001> - map: Remove invalid constraint 'create_generated_clock -name {clkop_o} -source [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK] -divide_by 1 [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP]'."
+    ],
+    "ignored_async_reg": 290,
+    "warnings": 79,
+    "criticals": 0,
+    "errors": 0,
+    "dropped": [
+      0,
+      2
+    ],
+    "unused_controller_clock": {
+      "port": "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP",
+      "vm_sha256": "71233312486b465de9357f226940c6d7227417065ba058668941e085dc22d50d",
+      "net_references": [
+        "wire clkop_o ;",
+        ".CLKOP(clkop_o),"
+      ],
+      "removed": [
+        "create_generated_clock -name {clkop_o} -source [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK] -divide_by 1 [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP]",
+        "set_clock_uncertainty -setup 0.25 [get_clocks clkop_o]"
+      ],
+      "reason": "Unused controller PLL output has only a wire declaration and a driver. No mapped load or clock net."
+    },
+    "resources": {
+      "SLICE registers": {
+        "used": 33957,
+        "capacity": 79872
+      },
+      "LUT4s": {
+        "used": 45540,
+        "capacity": 79872
+      },
+      "Block RAMs": {
+        "used": 147,
+        "capacity": 208
+      },
+      "Large RAMs": {
+        "used": 1,
+        "capacity": 7
+      },
+      "Multipliers (18x18)": {
+        "used": 77,
+        "capacity": 156
+      },
+      "ACC54": {
+        "used": 16,
+        "capacity": 78
+      },
+      "PLLs": {
+        "used": 2,
+        "capacity": 4
+      },
+      "DDRDLLs": {
+        "used": 1,
+        "capacity": 2
+      },
+      "DQSs": {
+        "used": 4,
+        "capacity": 11
+      },
+      "ECLKDIVs": {
+        "used": 1,
+        "capacity": 12
+      },
+      "ECLKSYNCs": {
+        "used": 1,
+        "capacity": 12
+      },
+      "Oscillator": {
+        "used": 1,
+        "capacity": 1
+      },
+      "PCSs": {
+        "used": 1,
+        "capacity": 2
+      },
+      "PCIE Link Layers": {
+        "used": 1,
+        "capacity": 1
+      },
+      "IDDR/ODDR/TDDR functions used": {
+        "used": 121,
+        "capacity": 730
+      }
+    },
+    "physical_counts": {
+      "PIOs used": 61,
+      "PIO pairs used for differential IO": 6,
+      "IDDR functions": 32,
+      "ODDR functions": 49,
+      "TDDR functions": 40,
+      "PCIELLs configured as x4": 1
+    },
+    "clock_drivers": [
+      {
+        "net": "axi_clk",
+        "loads": 24333,
+        "pin": "application.application_pll.lscc_pll_inst.gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS2"
+      },
+      {
+        "net": "controller_sclk",
+        "loads": 6892,
+        "pin": "u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u1_clock_sync.u0_ECLKDIV.ECLKDIV_inst/DIVOUT"
+      },
+      {
+        "net": "u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.eclkout_w",
+        "loads": 55,
+        "pin": "u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u1_clock_sync.u0_ECLKSYNC.ECLKSYNC_inst/ECLKOUT"
+      },
+      {
+        "net": "u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.eclk_w",
+        "loads": 1,
+        "pin": "u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_pll.gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS"
+      },
+      {
+        "net": "bridge_top_4s_1s_0s_1s_18446744073709551614s.LINK0_CKUSRI.clk250_pcs_merge",
+        "loads": 4364,
+        "pin": "application.application_pll.lscc_pll_inst.gen_no_refclk_mon.u_PLL.PLL_inst/CLKOP"
+      },
+      {
+        "net": "bridge_top_4s_1s_0s_1s_18446744073709551614s.CH3_LMMICLK.lmmi_clk_pcs_merge",
+        "loads": 6,
+        "pin": "application.wide.oscillator.OSCA_inst/HFCLKOUT"
+      }
+    ],
+    "map_udb_sha256": "b2d89a66f0329b4bbe4712d6d6b346615cc8d4e732119eac98f74a6bfbe38d8b"
+  },
+  "route": {
+    "path": "/home/lori/Transcodium-CertusPro-AV1/fpv800/H/build/route7",
+    "seed": "7",
+    "par": {
+      "Run status": "Completed",
+      "Number of unrouted conns": "0",
+      "Estimated worst slack<setup/<ns>>": "-2.024",
+      "Timing score<setup/<ns>>": "103.094",
+      "Estimated worst slack<hold/<ns>>": "<n/a>",
+      "Timing score<hold/<ns>>": "<n/a>",
+      "Number of errors": "0"
+    },
+    "par_warnings": [
+      "WARNING <71241014> - par: The PLL clock port [ddr_100mhz_i] is assigned to a non-PLL clock dedicated pin [AB19], which might affect the clock performance. Use dedicated PLL clock resources for the port.",
+      "WARNING <71241014> - par: The PLL clock port [ddr_100mhz_i] is assigned to a non-PLL clock dedicated pin [AB19], which might affect the clock performance. Use dedicated PLL clock resources for the port.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from application.cfg_response.reset_q.ff_inst/Q0 to perst_n_pad_RNIGT0FI/D0 in the signal application.cfg_response.reset_q cannot be fixed. Please review your timing constraints.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from perst_n_pad_RNIGT0FI/F0 to sclk_rst_pipe_reg[0].ff_inst/LSR in the signal board_reset_n_i cannot be fixed. Please review your timing constraints.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from perst_n_pad_RNIGT0FI/F0 to sclk_rst_pipe_reg[2].ff_inst/LSR in the signal board_reset_n_i cannot be fixed. Please review your timing constraints.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from application.cfg_response.reset_q.ff_inst/Q0 to perst_n_pad_RNIGT0FI/D0 in the signal application.cfg_response.reset_q cannot be fixed. Please review your timing constraints.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from perst_n_pad_RNIGT0FI/F0 to sclk_rst_pipe_reg[0].ff_inst/LSR in the signal board_reset_n_i cannot be fixed. Please review your timing constraints.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from perst_n_pad_RNIGT0FI/F0 to sclk_rst_pipe_reg[2].ff_inst/LSR in the signal board_reset_n_i cannot be fixed. Please review your timing constraints.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from application.cfg_response.reset_q.ff_inst/Q0 to perst_n_pad_RNIGT0FI/D0 in the signal application.cfg_response.reset_q cannot be fixed. Please review your timing constraints.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from perst_n_pad_RNIGT0FI/F0 to sclk_rst_pipe_reg[0].ff_inst/LSR in the signal board_reset_n_i cannot be fixed. Please review your timing constraints.",
+      "WARNING <62001138> - par: The hold timing violation (slack=-0.234ns) in the connection from perst_n_pad_RNIGT0FI/F0 to sclk_rst_pipe_reg[2].ff_inst/LSR in the signal board_reset_n_i cannot be fixed. Please review your timing constraints."
+    ],
+    "hashes": {
+      "par.log": "8729dc033cd55143ad4550d1f5ab2f08810c4c9dcd3d14bdbfddf19f8ce029c5",
+      "routed.par": "6c17b26541c6d763716a16e1344bdbd8621770962fbcc0649fccc5982cea7c7d",
+      "routed.pad": "61d7aee54cc57d30166f26f37d80f53bcbb7e3f0609cf104a2e900ee5e3312d2",
+      "routed.udb": "7bb22b14f5f0fd194efceceb0ed254b1dabd73b3fae6056704b5ae3c312956e6",
+      "routed.twr": "0e992c031928f23cf7307af3b3c83bf333957fe0ed9fbddc62ce0401005ede89",
+      "timing.log": "235f7c844a8c7300d3df0b16b473dd5b257cd2342acbad8f01f2483303b5ca06",
+      "uncoveredConn.log": "4a999ce4826da97d93461c6106213bb40ac31ccc817a3430cbc04f4bf7e46277",
+      "cdcRegisters.log": "a55cec4ff5ef07aa8479eb66d555c4ac8fcc62c48cc5c6a5cf0e1af96960a318"
+    },
+    "pads": {
+      "banks": {
+        "0": "3.3",
+        "1": "3.3",
+        "3": "1.1",
+        "4": "1.1",
+        "6": "3.3"
+      },
+      "pairs": {
+        "AB19": {
+          "pos": {
+            "label": "ddr_100mhz_i+",
+            "buf": "LVSTLD_I_IN",
+            "site": "PB58A",
+            "bank": "4"
+          },
+          "neg": {
+            "label": "ddr_100mhz_i-",
+            "buf": "LVSTLD_I_IN",
+            "site": "PB58B",
+            "bank": "4"
+          },
+          "companion": "AB18"
+        },
+        "AA13": {
+          "pos": {
+            "label": "ddr_ck_o[0]+",
+            "buf": "LVSTLD_I_OUT",
+            "site": "PB100A",
+            "bank": "4"
+          },
+          "neg": {
+            "label": "ddr_ck_o[0]-",
+            "buf": "LVSTLD_I_OUT",
+            "site": "PB100B",
+            "bank": "4"
+          },
+          "companion": "AB13"
+        },
+        "AF4": {
+          "pos": {
+            "label": "ddr_dqs_io[0]+",
+            "buf": "LVSTLD_I_BIDI",
+            "site": "PB150A",
+            "bank": "3"
+          },
+          "neg": {
+            "label": "ddr_dqs_io[0]-",
+            "buf": "LVSTLD_I_BIDI",
+            "site": "PB150B",
+            "bank": "3"
+          },
+          "companion": "AF3"
+        },
+        "AF6": {
+          "pos": {
+            "label": "ddr_dqs_io[1]+",
+            "buf": "LVSTLD_I_BIDI",
+            "site": "PB138A",
+            "bank": "3"
+          },
+          "neg": {
+            "label": "ddr_dqs_io[1]-",
+            "buf": "LVSTLD_I_BIDI",
+            "site": "PB138B",
+            "bank": "3"
+          },
+          "companion": "AF5"
+        },
+        "AF10": {
+          "pos": {
+            "label": "ddr_dqs_io[2]+",
+            "buf": "LVSTLD_I_BIDI",
+            "site": "PB126A",
+            "bank": "3"
+          },
+          "neg": {
+            "label": "ddr_dqs_io[2]-",
+            "buf": "LVSTLD_I_BIDI",
+            "site": "PB126B",
+            "bank": "3"
+          },
+          "companion": "AF9"
+        },
+        "AF12": {
+          "pos": {
+            "label": "ddr_dqs_io[3]+",
+            "buf": "LVSTLD_I_BIDI",
+            "site": "PB114A",
+            "bank": "3"
+          },
+          "neg": {
+            "label": "ddr_dqs_io[3]-",
+            "buf": "LVSTLD_I_BIDI",
+            "site": "PB114B",
+            "bank": "3"
+          },
+          "companion": "AF11"
+        }
+      },
+      "data_attributes": {
+        "10mA/MED/OFF": [
+          "ddr_dmi_io[0]",
+          "ddr_dmi_io[1]",
+          "ddr_dmi_io[2]",
+          "ddr_dmi_io[3]",
+          "ddr_dqs_io[0]",
+          "ddr_dqs_io[1]",
+          "ddr_dqs_io[2]",
+          "ddr_dqs_io[3]",
+          "ddr_dq_io[0]",
+          "ddr_dq_io[1]",
+          "ddr_dq_io[2]",
+          "ddr_dq_io[3]",
+          "ddr_dq_io[4]",
+          "ddr_dq_io[5]",
+          "ddr_dq_io[6]",
+          "ddr_dq_io[7]",
+          "ddr_dq_io[8]",
+          "ddr_dq_io[9]",
+          "ddr_dq_io[10]",
+          "ddr_dq_io[11]",
+          "ddr_dq_io[12]",
+          "ddr_dq_io[13]",
+          "ddr_dq_io[14]",
+          "ddr_dq_io[15]",
+          "ddr_dq_io[16]",
+          "ddr_dq_io[17]",
+          "ddr_dq_io[18]",
+          "ddr_dq_io[19]",
+          "ddr_dq_io[20]",
+          "ddr_dq_io[21]",
+          "ddr_dq_io[22]",
+          "ddr_dq_io[23]",
+          "ddr_dq_io[24]",
+          "ddr_dq_io[25]",
+          "ddr_dq_io[26]",
+          "ddr_dq_io[27]",
+          "ddr_dq_io[28]",
+          "ddr_dq_io[29]",
+          "ddr_dq_io[30]",
+          "ddr_dq_io[31]"
+        ]
+      },
+      "pcie_ports": 26,
+      "ports": {
+        "ddr_100mhz_i": {
+          "ball": "AB19",
+          "bank": "4",
+          "buffer": "LVSTLD_I_IN",
+          "site": "PB58A",
+          "props": {
+            "DRIVE": "NA",
+            "SLEWRATE": "NA",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTLD_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_ca_o[0]": {
+          "ball": "AE15",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB88B",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_ca_o[1]": {
+          "ball": "AD15",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB88A",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_ca_o[2]": {
+          "ball": "AC15",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB86B",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_ca_o[3]": {
+          "ball": "AB15",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB86A",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_ca_o[4]": {
+          "ball": "Y16",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB84A",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_ca_o[5]": {
+          "ball": "W16",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB84B",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_ck_o[0]": {
+          "ball": "AA13",
+          "bank": "4",
+          "buffer": "LVSTLD_I_OUT",
+          "site": "PB100A",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTLD_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_cke_o[0]": {
+          "ball": "Y12",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB108A",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_cs_o[0]": {
+          "ball": "Y13",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB98B",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_dmi_io[0]": {
+          "ball": "AE3",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB156B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dmi_io[1]": {
+          "ball": "AD5",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB144A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dmi_io[2]": {
+          "ball": "AB9",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB132A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dmi_io[3]": {
+          "ball": "AC12",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB112A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[0]": {
+          "ball": "AD3",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB156A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[10]": {
+          "ball": "AB7",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB134B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[11]": {
+          "ball": "AC7",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB134A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[12]": {
+          "ball": "AA7",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB136A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[13]": {
+          "ball": "Y7",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB136B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[14]": {
+          "ball": "AB6",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB142A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[15]": {
+          "ball": "AC6",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB142B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[16]": {
+          "ball": "W10",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB122B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[17]": {
+          "ball": "W11",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB122A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[18]": {
+          "ball": "AD10",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB128A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[19]": {
+          "ball": "AD9",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB130A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[1]": {
+          "ball": "AC4",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB154B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[20]": {
+          "ball": "AE10",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB128B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[21]": {
+          "ball": "AE9",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB130B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[22]": {
+          "ball": "AA10",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB124B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[23]": {
+          "ball": "Y10",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB124A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[24]": {
+          "ball": "AA12",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB110A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[25]": {
+          "ball": "AB12",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB110B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[26]": {
+          "ball": "AD12",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB112B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[27]": {
+          "ball": "AC11",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB118B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[28]": {
+          "ball": "AE11",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB116B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[29]": {
+          "ball": "AD11",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB116A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[2]": {
+          "ball": "AA6",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB146B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[30]": {
+          "ball": "AB11",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB118A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[31]": {
+          "ball": "Y11",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB120A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[3]": {
+          "ball": "Y5",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB148A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[4]": {
+          "ball": "Y6",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB146A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[5]": {
+          "ball": "AA5",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB148B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[6]": {
+          "ball": "AD4",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB152A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[7]": {
+          "ball": "AE4",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB152B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[8]": {
+          "ball": "AD6",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB140A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dq_io[9]": {
+          "ball": "AE6",
+          "bank": "3",
+          "buffer": "LVSTL_I_BIDI",
+          "site": "PB140B",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "VREF_INT"
+          }
+        },
+        "ddr_dqs_io[0]": {
+          "ball": "AF4",
+          "bank": "3",
+          "buffer": "LVSTLD_I_BIDI",
+          "site": "PB150A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTLD_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_dqs_io[1]": {
+          "ball": "AF6",
+          "bank": "3",
+          "buffer": "LVSTLD_I_BIDI",
+          "site": "PB138A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTLD_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_dqs_io[2]": {
+          "ball": "AF10",
+          "bank": "3",
+          "buffer": "LVSTLD_I_BIDI",
+          "site": "PB126A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTLD_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_dqs_io[3]": {
+          "ball": "AF12",
+          "bank": "3",
+          "buffer": "LVSTLD_I_BIDI",
+          "site": "PB114A",
+          "props": {
+            "DRIVE": "10mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTLD_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        },
+        "ddr_reset_n_o": {
+          "ball": "W13",
+          "bank": "4",
+          "buffer": "LVSTL_I_OUT",
+          "site": "PB98A",
+          "props": {
+            "DRIVE": "8mA",
+            "SLEWRATE": "MED",
+            "GLITCHFILTER": "OFF",
+            "HYSTERESIS": "NA",
+            "TERMINATION": "OFF",
+            "OPENDRAIN": "OFF",
+            "IO_TYPE": "LVSTL_I",
+            "DIFFRESISTOR": "OFF",
+            "DIFFDRIVE": "NA",
+            "PULLMODE": "NONE",
+            "CLAMP": "ON",
+            "VREF": "OFF"
+          }
+        }
+      }
+    },
+    "timing": {
+      "device": {
+        "Design": "bridge_top_x4",
+        "Family": "LFCPNX",
+        "Device": "LFCPNX-100",
+        "Package": "LFG672",
+        "Performance": "9_High-Performance_1.0V"
+      },
+      "sdc": {
+        "generated": {
+          "eclk_w": [
+            "create_generated_clock -name {eclk_w} -source [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/REFCK] -divide_by 3 -multiply_by 16 [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS]",
+            "set_clock_uncertainty -setup 0.15 [get_clocks eclk_w]"
+          ],
+          "sclk_o": [
+            "create_generated_clock -name {sclk_o} -source [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/ECLKIN] -divide_by 4 [get_pins u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u1_clock_sync/u0_ECLKDIV.ECLKDIV_inst/DIVOUT]",
+            "set_clock_uncertainty -setup 0.25 [get_clocks sclk_o]"
+          ],
+          "codec_clk": [
+            "create_generated_clock -name {codec_clk} -source [get_ports osc_125] -divide_by 3 -multiply_by 2 [get_pins application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL.PLL_inst/CLKOS2]",
+            "set_clock_uncertainty 0.05 [get_clocks codec_clk]"
+          ],
+          "dma_clk": [
+            "create_generated_clock -name {dma_clk} -source [get_ports osc_125] -multiply_by 2 [get_nets application/clk250]",
+            "set_clock_uncertainty 0.05 [get_clocks dma_clk]"
+          ]
+        },
+        "command_counts": {
+          "create_clock": 7,
+          "create_generated_clock": 4,
+          "set_clock_uncertainty": 4,
+          "set_false_path": 28,
+          "set_max_delay": 14
+        }
+      },
+      "unconstrained": "=========================== 1.4.1 Unconstrained Start/End Points -------------------------------------- Clocked but unconstrained timing start points ------------------------------------------------------------------- Listing 30 Start Points | Type ------------------------------------------------------------------- u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/reset_n_o.ff_inst/Q | No required time application/endpoint/lscc_pcie_x4_inst/secured_instance_IDX_0/secured_instance_IDX_2/Q | No required time application/endpoint/lscc_pcie_x4_inst/secured_instance_IDX_0/secured_instance_IDX_3/Q | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQS[3].u_DQS_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQS[3].u_DQS_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQS[0].u_DQS_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQS[0].u_DQS_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQS[1].u_DQS_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQS[1].u_DQS_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQS[2].u_DQS_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQS[2].u_DQS_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[28].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[28].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[5].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[5].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[22].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[22].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[26].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[26].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[30].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[30].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[18].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[18].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[21].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[21].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[10].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[10].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[13].u_DQ_BB_IOL/DOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[13].u_DQ_BB_IOL/TOUT | No required time u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.DQ[2].u_DQ_BB_IOL/DOUT | No required time ------------------------------------------------------------------- | Number of unconstrained timing start po | ints | 92 | ------------------------------------------------------------------- Clocked but unconstrained timing end points ------------------------------------------------------------------- Listing 30 End Points | Type ------------------------------------------------------------------- u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_714/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_715/DF | No arrival time application/wide.lmmi_reset.ff_inst/LSR | No arrival time {application/reset250_reg[0].ff_inst/LSR application/reset250_reg[1].ff_inst/LSR} | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_718/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_719/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_720/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_721/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_716/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_717/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_728/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_729/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_740/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_741/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_710/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_711/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_732/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_733/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_738/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_739/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_736/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_737/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_734/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_735/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_724/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_725/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_730/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_731/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_726/DF | No arrival time u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_727/DF | No arrival time ------------------------------------------------------------------- | Number of unconstrained timing end poin | ts | 34 | ------------------------------------------------------------------- 1.4.2 Start/End Points Without Timing Constraints --------------------------------------------------- I/O ports without constraint ---------------------------- Possible constraints to use on I/O ports are: set_input_delay, set_output_delay, set_max_delay, create_clock, create_generated_clock, ... ------------------------------------------------------------------- Listing 30 Start or End Points | Type ------------------------------------------------------------------- ddr_dq_io[28] | input ddr_dq_io[5] | input ddr_dq_io[22] | input ddr_dq_io[26] | input ddr_dq_io[30] | input ddr_dq_io[18] | input ddr_dq_io[21] | input ddr_dq_io[10] | input ddr_dq_io[13] | input ddr_dq_io[2] | input ddr_dq_io[19] | input ddr_dq_io[8] | input ddr_dq_io[11] | input ddr_dq_io[0] | input ddr_dq_io[31] | input ddr_dq_io[15] | input ddr_dq_io[23] | input ddr_dq_io[24] | input ddr_dq_io[29] | input ddr_dq_io[16] | input ddr_dq_io[4] | input ddr_dq_io[25] | input ddr_dq_io[27] | input ddr_dq_io[9] | input ddr_dq_io[20] | input ddr_dq_io[7] | input ddr_dq_io[14] | input ddr_dq_io[3] | input ddr_dq_io[17] | input ddr_dq_io[6] | input ------------------------------------------------------------------- | Number of I/O ports without constraint | 89 | ------------------------------------------------------------------- Nets without clock definition Define a clock on a top level port or a generated clock on a clock divider pin associated with this net(s). -------------------------------------------------- There is no instance satisfying reporting criteria",
+      "mpw_errors": [
+        "1 MPW Errors, please check Clock Summary section",
+        "1 MPW Errors, please check Clock Summary section"
+      ],
+      "coverage_pct": 99.8763,
+      "corners": {
+        "setup_hot": {
+          "errors": 249,
+          "tns_ns": 79.167,
+          "clocks": {
+            "ddr_100mhz_i": {
+              "target": {
+                "period_ns": 10.0,
+                "frequency_mhz": 100.0
+              },
+              "actual": {
+                "period_ns": 1.874,
+                "frequency_mhz": 533.618
+              },
+              "mpw": [
+                "ddr_100mhz_i_pad.bb_inst/B (MPW) | (50% duty cycle) | 1.874 ns | 533.618 MHz"
+              ]
+            },
+            "dma_clk": {
+              "target": {
+                "period_ns": 4.0,
+                "frequency_mhz": 250.0
+              },
+              "actual": {
+                "period_ns": 5.491,
+                "frequency_mhz": 182.116
+              },
+              "mpw": [
+                "application.endpoint.lscc_pcie_x4_inst.gen_default.u_pcie_x4x1_default_top.Ibhettv6qArkG1nfldDi9tv8cpKttv25mxuH8bgA1C57FFhxA.Ic8mClv6tDnCI_pcs_merge_pcs_merge_pcs_merge_pcs_merge_pcs_merge.PCIELL_inst/LINK0_CKUSRI (MPW)",
+                "| (50% duty cycle) | 4.000 ns | 250.000 MHz"
+              ]
+            },
+            "codec_clk": {
+              "target": {
+                "period_ns": 12.0,
+                "frequency_mhz": 83.333
+              },
+              "actual": {
+                "period_ns": 15.4,
+                "frequency_mhz": 64.935
+              },
+              "mpw": [
+                "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/LMMICLK (MPW)",
+                "| (50% duty cycle) | 15.400 ns | 64.935 MHz"
+              ]
+            },
+            "eclk_w": {
+              "target": {
+                "period_ns": 1.875,
+                "frequency_mhz": 533.333
+              },
+              "actual": {
+                "period_ns": 1.874,
+                "frequency_mhz": 533.618
+              },
+              "mpw": [
+                "{u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[3].DQS_X4.u_ODDRX4DQS/WRCLK u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/TS[3].TS_X4.u_TSHX4DQS/WRCLK} (MPW)",
+                "| (50% duty cycle) | 1.874 ns | 533.618 MHz"
+              ]
+            },
+            "sclk_o": {
+              "target": {
+                "period_ns": 7.5,
+                "frequency_mhz": 133.333
+              },
+              "actual": {
+                "period_ns": 6.418,
+                "frequency_mhz": 155.812
+              },
+              "mpw": [
+                "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_4/secured_instance_102_100/secured_instance_79_43/secured_instance_IDX_0/secured_instance_IDX_0/secured_instance_IDX_0/secured_instance_IDX_0/CLKW (MPW)",
+                "| (50% duty cycle) | 2.918 ns | 342.700 MHz"
+              ]
+            }
+          },
+          "rows": 66323,
+          "worst": {
+            "slack_ns": -1.807,
+            "pins": [
+              "seq_release_reg[6].ff_inst/LSR",
+              "seq_release_reg[7].ff_inst/LSR"
+            ]
+          },
+          "expected_control_pins": 101,
+          "listed_control_pins": 101,
+          "worst_control_slack_ns": 1.737,
+          "dma_clk": {
+            "period_ns": 4.0,
+            "target_MHz": 250.0,
+            "reported_path_period_ns": 5.491,
+            "reported_frequency_MHz": 182.116
+          },
+          "codec_clk": {
+            "period_ns": 12.0,
+            "target_MHz": 83.333,
+            "reported_path_period_ns": 15.4,
+            "reported_frequency_MHz": 64.935
+          },
+          "ddr": {
+            "pin_counts": {
+              "lpddr4_mc": 23328,
+              "ddr_stats": 977,
+              "codec_memory": 18251,
+              "apb_init": 211
+            },
+            "stats_endpoint_slack_ns": {
+              "read_meta[0]": 3.26,
+              "write_sync[0]": 3.276,
+              "sink_seen[0]": 3.301,
+              "read_meta[2]": 3.312,
+              "write_sync[1]": 3.35,
+              "read_meta[1]": 3.388,
+              "source_seen[1]": 3.465,
+              "write_sync[2]": 3.513,
+              "sink_release[1]": 3.518,
+              "source_seen[0]": 11.054,
+              "write_meta[0]": 11.181,
+              "write_meta[2]": 11.247,
+              "read_sync[2]": 11.332,
+              "write_meta[1]": 11.362,
+              "read_sync[1]": 11.386,
+              "read_sync[0]": 11.403,
+              "sink_seen[1]": 11.472,
+              "source_release[1]": 11.518
+            },
+            "apb_reset_slack_ns": {
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_to_dest_rstn_cc.ff_inst/DF": 1.316,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_to_dest_rstn.ff_inst/DF": 1.533,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.dest_rstn_sync_cc.ff_inst/DF": 10.263,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_rst_n_r.ff_inst/DF": 10.997,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.dest_rstn_sync_r.ff_inst/DF": 11.518
+            }
+          }
+        },
+        "setup_cold": {
+          "errors": 145,
+          "tns_ns": 53.72,
+          "clocks": {
+            "ddr_100mhz_i": {
+              "target": {
+                "period_ns": 10.0,
+                "frequency_mhz": 100.0
+              },
+              "actual": {
+                "period_ns": 1.874,
+                "frequency_mhz": 533.618
+              },
+              "mpw": [
+                "ddr_100mhz_i_pad.bb_inst/B (MPW) | (50% duty cycle) | 1.874 ns | 533.618 MHz"
+              ]
+            },
+            "dma_clk": {
+              "target": {
+                "period_ns": 4.0,
+                "frequency_mhz": 250.0
+              },
+              "actual": {
+                "period_ns": 5.325,
+                "frequency_mhz": 187.793
+              },
+              "mpw": [
+                "application.endpoint.lscc_pcie_x4_inst.gen_default.u_pcie_x4x1_default_top.Ibhettv6qArkG1nfldDi9tv8cpKttv25mxuH8bgA1C57FFhxA.Ic8mClv6tDnCI_pcs_merge_pcs_merge_pcs_merge_pcs_merge_pcs_merge.PCIELL_inst/LINK0_CKUSRI (MPW)",
+                "| (50% duty cycle) | 4.000 ns | 250.000 MHz"
+              ]
+            },
+            "codec_clk": {
+              "target": {
+                "period_ns": 12.0,
+                "frequency_mhz": 83.333
+              },
+              "actual": {
+                "period_ns": 15.4,
+                "frequency_mhz": 64.935
+              },
+              "mpw": [
+                "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_pll/gen_no_refclk_mon.u_PLL.PLL_inst/LMMICLK (MPW)",
+                "| (50% duty cycle) | 15.400 ns | 64.935 MHz"
+              ]
+            },
+            "eclk_w": {
+              "target": {
+                "period_ns": 1.875,
+                "frequency_mhz": 533.333
+              },
+              "actual": {
+                "period_ns": 1.874,
+                "frequency_mhz": 533.618
+              },
+              "mpw": [
+                "{u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[3].DQS_X4.u_ODDRX4DQS/WRCLK u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/TS[3].TS_X4.u_TSHX4DQS/WRCLK} (MPW)",
+                "| (50% duty cycle) | 1.874 ns | 533.618 MHz"
+              ]
+            },
+            "sclk_o": {
+              "target": {
+                "period_ns": 7.5,
+                "frequency_mhz": 133.333
+              },
+              "actual": {
+                "period_ns": 6.608,
+                "frequency_mhz": 151.332
+              },
+              "mpw": [
+                "u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_4/secured_instance_102_100/secured_instance_79_43/secured_instance_IDX_0/secured_instance_IDX_0/secured_instance_IDX_0/secured_instance_IDX_0/CLKW (MPW)",
+                "| (50% duty cycle) | 2.918 ns | 342.700 MHz"
+              ]
+            }
+          },
+          "rows": 66323,
+          "worst": {
+            "slack_ns": -2.229,
+            "pins": [
+              "seq_release_reg[6].ff_inst/LSR",
+              "seq_release_reg[7].ff_inst/LSR"
+            ]
+          },
+          "expected_control_pins": 101,
+          "listed_control_pins": 101,
+          "worst_control_slack_ns": 1.798,
+          "dma_clk": {
+            "period_ns": 4.0,
+            "target_MHz": 250.0,
+            "reported_path_period_ns": 5.325,
+            "reported_frequency_MHz": 187.793
+          },
+          "codec_clk": {
+            "period_ns": 12.0,
+            "target_MHz": 83.333,
+            "reported_path_period_ns": 15.4,
+            "reported_frequency_MHz": 64.935
+          },
+          "ddr": {
+            "pin_counts": {
+              "lpddr4_mc": 23328,
+              "ddr_stats": 977,
+              "codec_memory": 18251,
+              "apb_init": 211
+            },
+            "stats_endpoint_slack_ns": {
+              "read_meta[0]": 3.287,
+              "write_sync[0]": 3.295,
+              "sink_seen[0]": 3.321,
+              "read_meta[2]": 3.33,
+              "write_sync[1]": 3.37,
+              "read_meta[1]": 3.403,
+              "source_seen[1]": 3.486,
+              "write_sync[2]": 3.527,
+              "sink_release[1]": 3.531,
+              "source_seen[0]": 11.099,
+              "write_meta[0]": 11.212,
+              "write_meta[2]": 11.28,
+              "read_sync[2]": 11.358,
+              "write_meta[1]": 11.382,
+              "read_sync[1]": 11.4,
+              "read_sync[0]": 11.42,
+              "sink_seen[1]": 11.492,
+              "source_release[1]": 11.531
+            },
+            "apb_reset_slack_ns": {
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_to_dest_rstn_cc.ff_inst/DF": 1.326,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_to_dest_rstn.ff_inst/DF": 1.55,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.dest_rstn_sync_cc.ff_inst/DF": 10.276,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_rst_n_r.ff_inst/DF": 11.033,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.dest_rstn_sync_r.ff_inst/DF": 11.531
+            }
+          }
+        },
+        "hold_cold": {
+          "errors": 2,
+          "tns_ns": 0.458,
+          "rows": 66174,
+          "worst": {
+            "slack_ns": -0.229,
+            "pins": [
+              "sclk_rst_pipe_reg[2].ff_inst/LSR",
+              "sclk_rst_pipe_reg[3].ff_inst/LSR"
+            ]
+          },
+          "expected_control_pins": 54,
+          "listed_control_pins": 54,
+          "worst_control_slack_ns": 0.087,
+          "ddr": {
+            "pin_counts": {
+              "lpddr4_mc": 23243,
+              "ddr_stats": 969,
+              "codec_memory": 18251,
+              "apb_init": 211
+            },
+            "stats_endpoint_slack_ns": {
+              "sink_release[1]": 0.09,
+              "source_release[1]": 0.09,
+              "write_sync[2]": 0.091,
+              "sink_seen[1]": 0.101,
+              "source_seen[1]": 0.103,
+              "read_sync[1]": 0.13,
+              "write_sync[1]": 0.135,
+              "read_sync[0]": 0.139,
+              "read_sync[2]": 0.145,
+              "write_sync[0]": 0.179
+            },
+            "apb_reset_slack_ns": {
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.dest_rstn_sync_r.ff_inst/DF": 0.09,
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/i_apb_cdc/u_reset_sync/genblk1.src_rst_n_r.ff_inst/DF": 0.274
+            }
+          }
+        }
+      }
+    },
+    "connections": {
+      "ignored": 19457,
+      "counted": 215055,
+      "covered": 214789,
+      "uncovered": [
+        "Net ddr_reset_n_o_c *term* ddr_reset_n_o_pad.bb_inst/I not covered",
+        "Net application.endpoint.transaction_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/C not covered",
+        "Net application.endpoint.physical_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/B not covered",
+        "Net application.endpoint.data_link_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ck_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CK[0].u_CK_t_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ck_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CKE[0].u_CKE_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CS[0].u_CS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[5].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[0].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[2].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[4].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[3].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[1].u_CA_BB/T not covered",
+        "Net application.reset_n_i *term* {application/reset250_reg[0].ff_inst/LSR application/reset250_reg[1].ff_inst/LSR} not covered",
+        "Net link_led_n_c *term* link_led_n_pad.bb_inst/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[3].u_DQS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_ts_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[3].u_DQS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[0].u_DQS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_ts_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[0].u_DQS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[1].u_DQS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_ts_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[1].u_DQS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[2].u_DQS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_ts_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[2].u_DQS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[28] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[28].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[28] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_738/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[28] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[28].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[5].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_715/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[5].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[22] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[22].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[22] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_732/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[22] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[22].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[26] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[26].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[26] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_736/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[26] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[26].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[30] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[30].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[30] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_740/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[30] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[30].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[18] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[18].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[18] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_728/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[18] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[18].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[21] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[21].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[21] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_731/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[21] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[21].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[10] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[10].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[10] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_720/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[10] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[10].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[13] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[13].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[13] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_723/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[13] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[13].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[2].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_712/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[2].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[19] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[19].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[19] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_729/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[19] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[19].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[8] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[8].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[8] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_718/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[8] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[8].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[11] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[11].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[11] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_721/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[11] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[11].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[0].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_710/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[0].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[31] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[31].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[31] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_741/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[31] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[31].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[15] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[15].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[15] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_725/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[15] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[15].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[23] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[23].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[23] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_733/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[23] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[23].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[24] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[24].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[24] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_734/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[24] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[24].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[29] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[29].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[29] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_739/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[29] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[29].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[16] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[16].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[16] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_726/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[16] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[16].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[4].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_714/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[4].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[25] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[25].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[25] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_735/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[25] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[25].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[27] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[27].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[27] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_737/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[27] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[27].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[9] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[9].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[9] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_719/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[9] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[9].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[20] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[20].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[20] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_730/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[20] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[20].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[7] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[7].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[7] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_717/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[7] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[7].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[14] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[14].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[14] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_724/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[14] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[14].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[3].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_713/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[3].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[17] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[17].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[17] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_727/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[17] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[17].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[6] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[6].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[6] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_716/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[6] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[6].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[12] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[12].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[12] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_722/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[12] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[12].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[1].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_711/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[1].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_o_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[0].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_ts_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[0].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_o_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[3].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_ts_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[3].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_o_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[1].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_ts_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[1].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_o_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[2].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_ts_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[2].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ck_t_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CK[0].u_CK_t_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.cke_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CKE[0].u_CKE_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.cs_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CS[0].u_CS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[5].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[0].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[2].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[4].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[3].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[1].u_CA_BB/I not covered",
+        "Net ddr_dqs_io[3] *term* ddr_dqs_io[3] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_bb_o_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF[3].VREF.u0_DQSBUF.DQSBUFA_inst/DQSI not covered",
+        "Net ddr_dqs_io[0] *term* ddr_dqs_io[0] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_bb_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF[0].VREF.u0_DQSBUF.DQSBUFA_inst/DQSI not covered",
+        "Net ddr_dqs_io[1] *term* ddr_dqs_io[1] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_bb_o_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF[1].VREF.u0_DQSBUF.DQSBUFA_inst/DQSI not covered",
+        "Net ddr_dqs_io[2] *term* ddr_dqs_io[2] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_bb_o_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF[2].VREF.u0_DQSBUF.DQSBUFA_inst/DQSI not covered",
+        "Net ddr_dq_io[28] *term* ddr_dq_io[28] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[28] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[28].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[5] *term* ddr_dq_io[5] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[5].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[22] *term* ddr_dq_io[22] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[22] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[22].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[26] *term* ddr_dq_io[26] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[26] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[26].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[30] *term* ddr_dq_io[30] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[30] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[30].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[18] *term* ddr_dq_io[18] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[18] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[18].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[21] *term* ddr_dq_io[21] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[21] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[21].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[10] *term* ddr_dq_io[10] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[10] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[10].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[13] *term* ddr_dq_io[13] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[13] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[13].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[2] *term* ddr_dq_io[2] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[2].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[19] *term* ddr_dq_io[19] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[19] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[19].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[8] *term* ddr_dq_io[8] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[8] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[8].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[11] *term* ddr_dq_io[11] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[11] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[11].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[0] *term* ddr_dq_io[0] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[0].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[31] *term* ddr_dq_io[31] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[31] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[31].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[15] *term* ddr_dq_io[15] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[15] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[15].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[23] *term* ddr_dq_io[23] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[23] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[23].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[24] *term* ddr_dq_io[24] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[24] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[24].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[29] *term* ddr_dq_io[29] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[29] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[29].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[16] *term* ddr_dq_io[16] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[16] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[16].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[4] *term* ddr_dq_io[4] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[4].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[25] *term* ddr_dq_io[25] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[25] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[25].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[27] *term* ddr_dq_io[27] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[27] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[27].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[9] *term* ddr_dq_io[9] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[9] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[9].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[20] *term* ddr_dq_io[20] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[20] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[20].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[7] *term* ddr_dq_io[7] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[7] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[7].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[14] *term* ddr_dq_io[14] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[14] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[14].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[3] *term* ddr_dq_io[3] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[3].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[17] *term* ddr_dq_io[17] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[17] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[17].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[6] *term* ddr_dq_io[6] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[6] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[6].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[12] *term* ddr_dq_io[12] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[12] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[12].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dq_io[1] *term* ddr_dq_io[1] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[1].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net ddr_dmi_io[0] *term* ddr_dmi_io[0] not covered",
+        "Net ddr_dmi_io[3] *term* ddr_dmi_io[3] not covered",
+        "Net ddr_dmi_io[1] *term* ddr_dmi_io[1] not covered",
+        "Net ddr_dmi_io[2] *term* ddr_dmi_io[2] not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[5].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[2].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[0].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[4].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[7].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[3].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[6].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[1].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[10].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[13].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[8].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[11].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[15].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[9].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[14].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[12].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[22].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[18].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[21].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[19].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[23].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[16].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[20].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[17].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[28].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[26].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[30].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[31].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[24].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[29].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[25].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[27].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net ddr_ck_o[0] *term* ddr_ck_o[0] not covered",
+        "Net ddr_cke_o[0] *term* ddr_cke_o[0] not covered",
+        "Net ddr_cs_o[0] *term* ddr_cs_o[0] not covered",
+        "Net ddr_ca_o[5] *term* ddr_ca_o[5] not covered",
+        "Net ddr_ca_o[0] *term* ddr_ca_o[0] not covered",
+        "Net ddr_ca_o[2] *term* ddr_ca_o[2] not covered",
+        "Net ddr_ca_o[4] *term* ddr_ca_o[4] not covered",
+        "Net ddr_ca_o[3] *term* ddr_ca_o[3] not covered",
+        "Net ddr_ca_o[1] *term* ddr_ca_o[1] not covered",
+        "Net link_led_n *term* link_led_n not covered",
+        "Net ddr_reset_n_o *term* ddr_reset_n_o not covered",
+        "Net button_reset_n_c *term* application/wide.tx_adapter/reset_n_i/B not covered",
+        "Net perst_n_c *term* application/wide.lmmi_reset.ff_inst/LSR not covered",
+        "Net perst_n_c *term* application/wide.tx_adapter/reset_n_i/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.cke_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CKE[0].u_CKE_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.cs_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CS[0].u_CS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[5].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[0].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[2].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[4].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[3].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[1].u_CA_BB/I not covered"
+      ],
+      "added": [
+        "Net button_reset_n_c *term* application/wide.tx_adapter/reset_n_i/B not covered",
+        "Net ddr_ca_o[0] *term* ddr_ca_o[0] not covered",
+        "Net ddr_ca_o[1] *term* ddr_ca_o[1] not covered",
+        "Net ddr_ca_o[2] *term* ddr_ca_o[2] not covered",
+        "Net ddr_ca_o[3] *term* ddr_ca_o[3] not covered",
+        "Net ddr_ca_o[4] *term* ddr_ca_o[4] not covered",
+        "Net ddr_ca_o[5] *term* ddr_ca_o[5] not covered",
+        "Net ddr_ck_o[0] *term* ddr_ck_o[0] not covered",
+        "Net ddr_cke_o[0] *term* ddr_cke_o[0] not covered",
+        "Net ddr_cs_o[0] *term* ddr_cs_o[0] not covered",
+        "Net ddr_dmi_io[0] *term* ddr_dmi_io[0] not covered",
+        "Net ddr_dmi_io[1] *term* ddr_dmi_io[1] not covered",
+        "Net ddr_dmi_io[2] *term* ddr_dmi_io[2] not covered",
+        "Net ddr_dmi_io[3] *term* ddr_dmi_io[3] not covered",
+        "Net ddr_dq_io[0] *term* ddr_dq_io[0] not covered",
+        "Net ddr_dq_io[10] *term* ddr_dq_io[10] not covered",
+        "Net ddr_dq_io[11] *term* ddr_dq_io[11] not covered",
+        "Net ddr_dq_io[12] *term* ddr_dq_io[12] not covered",
+        "Net ddr_dq_io[13] *term* ddr_dq_io[13] not covered",
+        "Net ddr_dq_io[14] *term* ddr_dq_io[14] not covered",
+        "Net ddr_dq_io[15] *term* ddr_dq_io[15] not covered",
+        "Net ddr_dq_io[16] *term* ddr_dq_io[16] not covered",
+        "Net ddr_dq_io[17] *term* ddr_dq_io[17] not covered",
+        "Net ddr_dq_io[18] *term* ddr_dq_io[18] not covered",
+        "Net ddr_dq_io[19] *term* ddr_dq_io[19] not covered",
+        "Net ddr_dq_io[1] *term* ddr_dq_io[1] not covered",
+        "Net ddr_dq_io[20] *term* ddr_dq_io[20] not covered",
+        "Net ddr_dq_io[21] *term* ddr_dq_io[21] not covered",
+        "Net ddr_dq_io[22] *term* ddr_dq_io[22] not covered",
+        "Net ddr_dq_io[23] *term* ddr_dq_io[23] not covered",
+        "Net ddr_dq_io[24] *term* ddr_dq_io[24] not covered",
+        "Net ddr_dq_io[25] *term* ddr_dq_io[25] not covered",
+        "Net ddr_dq_io[26] *term* ddr_dq_io[26] not covered",
+        "Net ddr_dq_io[27] *term* ddr_dq_io[27] not covered",
+        "Net ddr_dq_io[28] *term* ddr_dq_io[28] not covered",
+        "Net ddr_dq_io[29] *term* ddr_dq_io[29] not covered",
+        "Net ddr_dq_io[2] *term* ddr_dq_io[2] not covered",
+        "Net ddr_dq_io[30] *term* ddr_dq_io[30] not covered",
+        "Net ddr_dq_io[31] *term* ddr_dq_io[31] not covered",
+        "Net ddr_dq_io[3] *term* ddr_dq_io[3] not covered",
+        "Net ddr_dq_io[4] *term* ddr_dq_io[4] not covered",
+        "Net ddr_dq_io[5] *term* ddr_dq_io[5] not covered",
+        "Net ddr_dq_io[6] *term* ddr_dq_io[6] not covered",
+        "Net ddr_dq_io[7] *term* ddr_dq_io[7] not covered",
+        "Net ddr_dq_io[8] *term* ddr_dq_io[8] not covered",
+        "Net ddr_dq_io[9] *term* ddr_dq_io[9] not covered",
+        "Net ddr_dqs_io[0] *term* ddr_dqs_io[0] not covered",
+        "Net ddr_dqs_io[1] *term* ddr_dqs_io[1] not covered",
+        "Net ddr_dqs_io[2] *term* ddr_dqs_io[2] not covered",
+        "Net ddr_dqs_io[3] *term* ddr_dqs_io[3] not covered",
+        "Net ddr_reset_n_o *term* ddr_reset_n_o not covered",
+        "Net ddr_reset_n_o_c *term* ddr_reset_n_o_pad.bb_inst/I not covered",
+        "Net perst_n_c *term* application/wide.tx_adapter/reset_n_i/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[0].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[1].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[2].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[3].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[4].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[5].u_CA_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ca_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CS[0].u_CS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ck_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CKE[0].u_CKE_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.ck_oe_n_w *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CK[0].u_CK_t_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_710/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[10] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_720/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[11] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_721/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[12] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_722/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[13] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_723/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[14] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_724/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[15] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_725/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[16] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_726/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[17] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_727/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[18] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_728/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[19] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_729/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_711/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[20] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_730/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[21] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_731/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[22] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_732/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[23] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_733/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[24] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_734/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[25] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_735/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[26] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_736/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[27] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_737/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[28] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_738/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[29] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_739/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_712/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[30] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_740/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[31] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_741/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_713/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_714/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_715/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[6] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_716/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[7] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_717/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[8] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_718/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.dqwl_w[9] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_ctrl_wrap/u_controller/secured_instance_195_5/secured_instance_174_9/secured_instance_161_719/DF not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[0].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[0].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[1].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[1].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[2].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[2].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[3].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[3].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[4].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[4].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[5].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ca_o_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CA[5].u_CA_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.ck_t_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CK[0].u_CK_t_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.cke_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CKE[0].u_CKE_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.cke_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CKE[0].u_CKE_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.cs_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CS[0].u_CS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.CA_GRP_ENA.u_ca_grp.cs_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/CA_GRP_ENA.u_ca_grp/CS[0].u_CS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_o_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[0].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_o_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[1].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_o_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[2].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_o_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[3].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_ts_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[0].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_ts_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[1].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_ts_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[2].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dmi_ts_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DMI[3].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[0].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[10] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[10].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[11] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[11].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[12] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[12].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[13] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[13].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[14] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[14].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[15] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[15].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[16] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[16].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[17] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[17].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[18] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[18].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[19] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[19].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[1].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[20] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[20].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[21] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[21].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[22] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[22].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[23] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[23].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[24] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[24].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[25] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[25].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[26] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[26].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[27] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[27].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[28] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[28].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[29] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[29].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[2].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[30] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[30].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[31] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[31].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[3].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[4].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[5].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[6] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[6].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[7] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[7].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[8] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[8].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_i_bb_w[9] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[9].DQ_JD1.u_DQ_DLC/A not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[0].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[10] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[10].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[11] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[11].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[12] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[12].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[13] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[13].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[14] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[14].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[15] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[15].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[16] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[16].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[17] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[17].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[18] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[18].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[19] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[19].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[1].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[20] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[20].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[21] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[21].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[22] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[22].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[23] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[23].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[24] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[24].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[25] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[25].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[26] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[26].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[27] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[27].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[28] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[28].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[29] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[29].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[2].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[30] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[30].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[31] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[31].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[3].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[4].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[5].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[6] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[6].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[7] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[7].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[8] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[8].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_o_odla_w[9] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[9].u_DQ_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[0].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[10] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[10].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[11] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[11].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[12] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[12].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[13] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[13].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[14] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[14].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[15] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[15].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[16] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[16].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[17] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[17].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[18] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[18].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[19] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[19].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[1].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[20] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[20].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[21] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[21].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[22] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[22].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[23] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[23].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[24] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[24].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[25] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[25].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[26] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[26].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[27] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[27].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[28] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[28].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[29] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[29].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[2].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[30] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[30].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[31] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[31].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[3].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[4] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[4].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[5] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[5].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[6] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[6].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[7] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[7].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[8] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[8].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dq_ts_odla_w[9] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[9].u_DQ_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_bb_o_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF[0].VREF.u0_DQSBUF.DQSBUFA_inst/DQSI not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_bb_o_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF[1].VREF.u0_DQSBUF.DQSBUFA_inst/DQSI not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_bb_o_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF[2].VREF.u0_DQSBUF.DQSBUFA_inst/DQSI not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_bb_o_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQSBUF[3].VREF.u0_DQSBUF.DQSBUFA_inst/DQSI not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[0].u_DQS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[1].u_DQS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[2].u_DQS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[3].u_DQS_BB/I not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_ts_odla_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[0].u_DQS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_ts_odla_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[1].u_DQS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_ts_odla_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[2].u_DQS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqs_ts_odla_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQS[3].u_DQS_BB/T not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[0].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[1].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[2].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[3].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[4].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[5].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[6].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[0] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[7].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[10].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[11].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[12].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[13].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[14].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[15].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[8].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[1] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[9].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[16].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[17].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[18].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[19].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[20].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[21].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[22].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[2] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[23].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[24].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[25].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[26].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[27].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[28].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[29].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[30].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered",
+        "Net u_lpddr4_mc.lscc_lpddr4_mc_inst.u_lp4mem.u_dq_dqs_dm.dqsr90_w[3] *term* u_lpddr4_mc/lscc_lpddr4_mc_inst/u_lp4mem/u_dq_dqs_dm/DQ[31].DQ_X4.u_DQ_IDDRX4DQ/DQSR90 not covered"
+      ],
+      "missing": [
+        "Net button_reset_n_c *term* application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL_RNIF699B/B not covered",
+        "Net perst_n_c *term* application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL_RNIF699B/A not covered"
+      ],
+      "cdc_registers": {
+        "codec_clk -> sclk_o": 442,
+        "sclk_o -> codec_clk": 328,
+        "codec_clk -> dma_clk": 479,
+        "dma_clk -> codec_clk": 230,
+        "bridge_top_4s_1s_0s_1s_18446744073709551614s.CH3_LMMICLK.lmmi_clk_pcs_merge -> sclk_o": 64,
+        "bridge_top_4s_1s_0s_1s_18446744073709551614s.CH3_LMMICLK.lmmi_clk_pcs_merge -> dma_clk": 1,
+        "dma_clk -> sclk_o": 2,
+        "sclk_o -> eclk_w": 49,
+        "eclk_w -> sclk_o": 32
+      },
+      "release_inventory": null
+    }
+  },
+  "status": "FAIL_OR_INCOMPLETE",
+  "limits": "Physical reports only. Independent DMA provenance, CDC design, licensing, electrical and board checks remain separate."
+}

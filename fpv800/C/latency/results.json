@@ -1,0 +1,113 @@
+{
+  "status": "PASS",
+  "scope": "Offline Verilator only",
+  "frames": 96,
+  "schedules": 32,
+  "sha256": "df58856a96596806252927d500fa11bb48835d3ea808ceb16a51c59e9d5041d5",
+  "staged": {
+    "dma_bench_wide.sv": "cf17449f926e9502c90f211784db1cd8b0dd48bc11acf06e79216570125e229b",
+    "dma_bench.sv": "b9f72a41ccc9edf4e87ae18d7dce2244928df1d9362de4fbd2016ab94a1835ce",
+    "pilot_scaler.sv": "b7390ec0cb3c230d60d9f81bd0f881fc2ca617cfc96b09a0bb487aba3214e802",
+    "rtl.f": "c113d2c2da2373571db9dafe951eed7b7898dc7ee717c8e313077b304f1fad30",
+    "ingress_pair.sv": "dd9f8b77ca9e6a691ece884909893a9610aec623bdecd1b44bf16f1e53f13add",
+    "strip_store.sv": "f95c9c1fb9a0c17a114e95d9fd8d5d47ef7a91862c975530a5dfc75b3c2665dd",
+    "stream_cdc.sv": "376334dc9230e0f061992e6823bf7c2aa90a832f5115b528798214586d5a4e70",
+    "result_cdc.sv": "a57d571601b8a0d67bc357f30fac71d77df19881e3f61bd06489ff1964e64011",
+    "lpc7_encode.sv": "7928a3105a197bc4c636ca2b26399f8a2e600786b0a15e43767b23853b0ee29e",
+    "pilot_cdc.sv": "32f7e10f58031297b3fba41c00da8e90f7f1cdc9256443210311053b03016883",
+    "pilot_packets.sv": "adf3bde9955bbd8600724061298bc7d3c1c81a98e577ee9c33f731d668afc3ad",
+    "pilot_spool.sv": "c93fd039813f8b56ff9475b6c6b919356b0880639a556ef436c980aba762ebb1",
+    "last_ram.sv": "d1b6c3d7495a195c9f036bb3a6d228ed44510eedb529f82255cfd4e11ca446fc",
+    "fpv_last.sv": "f701e4cce471fc3eb34121bccc6e0dfd646cd76ccd4e2187fd5e44f0cbe9b69c",
+    "last_stream.sv": "4b1c0f24bdd91301838bf286cf3b9386d6d27143c674a664d2380bc776a0b83a",
+    "last_worker.sv": "f7bb3cc6ae676f7683efca8947aa442f0ba673adf89ef4d5c8b4ce174aef5c7f",
+    "av1_adaptive_tile.sv": "269ad083ecf693e0516e11c66b13cb03b84cf5388330386e0cec280613d85093",
+    "av1_cdf_bank.sv": "e7a0b136187199a21e672ef908c69ef20cf9f9433cc64510cc045dd46b947695",
+    "av1_dct_coeff_tokens.sv": "fbb542116d5337ce91cd3de8cab1a27761e95cea7391b5cadc4d0cd8b35fef69",
+    "av1_fixed_tile.sv": "65309cd546f9179325f4a0799050342a2fbad7970fe3a9c5614d1fba42e47184",
+    "av1_residual_tile.sv": "b558da2fd9b4564b9562bc466aa6b4b61cf2fb92f9a205ef28e515fcd76bbe17",
+    "av1_tile_coeff_queue.sv": "1a039dd7a34c3608d167e80a51821f15dbc70d692166ddad58ea1a2b8b460dc6",
+    "entropy_step.sv": "e3d43ed83005c646f8d756d598a7d9215f5f48e4cf34a19109203c2e851facd1",
+    "generated_dct.sv": "818ee0b2338f06a4196bad1b36074f29f791bb50156ae9fa1fabfa9f28bbbd3c",
+    "quant_lane.sv": "01dff39b4c7cea352dc1416181b3c4f051d4eb8d9d28e6d834e9ae6f428729bd",
+    "tile_bytes.sv": "2807416958100e055d302a7938a67fd25f4cca0ab6f39dc9afb639e222680d41",
+    "su65_shared_fdct.sv": "8b511bc4c2c93c5e60a3d17ba63e7f4f60813d751759fa5c60ba13003d5f35b3",
+    "su65_shared_transforms.sv": "719513a0462498c43e540a46a696b25db608106694bc0a240f44bad5ed996239",
+    "probe.sv": "3594a95451eb409872fb18cca8b8c26de1fe96316daee0ea72fe78dc6eeda422",
+    "requester.cpp": "753ac46df05a48358d308570adc9c8e49b588214c5662f602b2de83d10a12eaf"
+  },
+  "malformed": [
+    {
+      "name": "first-pad",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 0,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 696
+    },
+    {
+      "name": "first-pad-end",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 0,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 948
+    },
+    {
+      "name": "second-pad",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 948,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 1338
+    },
+    {
+      "name": "last-pad",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 491520,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 3133749
+    },
+    {
+      "name": "cold",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 0,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 99
+    },
+    {
+      "name": "upper-id",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 0,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 99
+    },
+    {
+      "name": "size",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 0,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 99
+    },
+    {
+      "name": "stale-first-pad",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 0,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 3165093
+    },
+    {
+      "name": "stale-last-pad",
+      "reported_status": "0x81",
+      "zero_prefix_bytes_sent": 491520,
+      "payload_bytes_sent": 0,
+      "completion": false,
+      "ticks": 6298146
+    }
+  ]
+}

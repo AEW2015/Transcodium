@@ -1,0 +1,62 @@
+{
+  "image": "sha256:c9ae02b748bdab7ffc44d48495b0a8a6d80216a0a2c304bfae73b8b99feb94ff",
+  "outputs": {
+    "driver/lpc7.ko": "e7e5e578b302bcbcefa11eb5613a17e4de059ff0825264f7f325b71b03756ef3",
+    "fpv800/B/build/camera_area.so": "9c0bf1581dc360a5a756cdc8c8dde0b02f190b1e8f536a3d6e5cb3f6739b293f",
+    "fpv800/D/fast/build/tiler.so": "093df78dc4c0f02116765c37f0114d9a2a96ca324e0a50a84c21167e2d2529dc",
+    "fpv800/again/sol/vector/filter-avx2.so": "d7c994ed95f177e7b75406fc1391e10031f4ce833dfec2f45f3c2bee39d22de4",
+    "fpv800/duel/sol/detail.so": "6398bc984f94716612e6a09d887f8e7e3a00e4b9d889b8afa60e2a792f344088",
+    "fpv800/duel/terra/condition.so": "1dc0dc22bc164e189755444813c20ad712249e5d5db96504fc8f92de19d87e15",
+    "fpv800/pilot/bench/filter.so": "449edf9588957913889455e2e6412e6c23ef981450dc63ed03c4b07ec0e6072d",
+    "fpv800/pilot/terra/filter.so": "ee1f6382643c73687f530799f147c967e80332b67b82a2772e5d5d0309f825a0",
+    "fpv800/pilot/terra/oracle.so": "cbf3527fe96f39bfd8e23614919bf0ff4c8c37e2be8a06682e98cdc5aa296f2f"
+  },
+  "release": {
+    "F": {
+      "image": "56d414ddec17fcd416b538ee51d1c5f00c045531d0d9be3aab51d22493081005",
+      "input_bytes": 1150976,
+      "modes": [
+        "g001c5q15k45j"
+      ],
+      "payload_kbps": 784,
+      "route": "F/build/radio7",
+      "srcversion": "CCD145D6D9E72C7E28D5C68"
+    },
+    "H": {
+      "image": "ac37f0634f6291dbb315a939f8a52578f77dcf4c07c79794dc0cafb972dd598a",
+      "input_bytes": 1150976,
+      "modes": [
+        "g001c5q15k45j"
+      ],
+      "payload_kbps": 784,
+      "route": "H/build/radio3",
+      "srcversion": "CCD145D6D9E72C7E28D5C68"
+    }
+  },
+  "sources": {
+    "driver/COPYING": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+    "driver/Makefile": "083d27f877b697e4df6287fb2edafc9e36fdf87e8029f3058b2532cf20deab1f",
+    "driver/lpc7.c": "4fcdf163c309e690a6027621badc2101f3991e1465a5c759cd9916e2f53f6ff0",
+    "driver/lpc7.h": "604c1f8a8f351f4601c0d05faf82f0644a7fd1e688e3b775ef6318fa85cda219",
+    "fpv800/B/camera_area.cpp": "aae24e6d669c44e3a5edfe3ac5187e76357ac784bd6292164d3253b2c39d968b",
+    "fpv800/B/encode.py": "668429c7c8941fd21c046dccca2c0920de646b3804bdde1767bd09f86fa5de25",
+    "fpv800/C/fast/tiler.cpp": "a28b6480c8077e9d03bd97916045bceae47696aafba0c37f42896a6cd857f580",
+    "fpv800/D/fast/pack.py": "b3cf7247e4d86d33de2e9a3fa2945253f6644e0cb5da48b3164bb201140deb29",
+    "fpv800/F/bench/key_policy.py": "eb6a55896981a206c2773b8d034e6c1eac7d26519ea6ebad5d791582389cc036",
+    "fpv800/F/lpc7f.py": "510ed9fd901a25ffbdd9dc67ab7797374da4b3b3f358ec9e73dea714b8f43dba",
+    "fpv800/H/bench/key_policy.py": "eb6a55896981a206c2773b8d034e6c1eac7d26519ea6ebad5d791582389cc036",
+    "fpv800/H/lpc7h.py": "8a1cba21bac92a813a7f3f90b71d232cabc82e837ddeece1bd30329ddffe5f65",
+    "fpv800/again/sol/vector/filter.cpp": "79fd9180d13d5fe69275eb628535fbeb297ecccfc79325917c97c80b2f3a7b09",
+    "fpv800/duel/sol/detail.cpp": "6e98a32c4999ef127a9e9d46f6370b0a2a385b094fb83a97a3d586ef57eca9aa",
+    "fpv800/duel/sol/policy.py": "0a22ef024aa7ea5bce44305d43025c8cb21d1c99e84a16d091a7444a2104c26a",
+    "fpv800/duel/terra/condition.cpp": "c46a0ba18c9ddc0bf0ed23fd10befd45b09c1b6a8142f0a653d7aafe1aa02736",
+    "fpv800/pilot/bench/filter.cpp": "44503cbd6cb35f38a4ac67c6eb1fea17c8e8d3c1185827b0ffc84b2585b2bce5",
+    "fpv800/pilot/bench/limit.py": "5db86e8dca185f5db72d4845469960373851ea07e54876c55a39a53423e10861",
+    "fpv800/pilot/bench/policy.py": "e8b31862aba1c6056cd44e47b93af6468707402a55d84547906a872632198cde",
+    "fpv800/pilot/bench/submitF.py": "cc17eada2dfc139686123e2ad8d6a05de4936cbef324ad412c686a07ccbef9b9",
+    "fpv800/pilot/bench/submitH.py": "d968370eb75edc6bd5b1dcdd06205593701a21963bc1966ede580a4f270a4fea",
+    "fpv800/pilot/terra/filter.cpp": "d9dc931a6a76d7b19286d03874b0e5e20d2c1ada5a0aa131fee432f62302c956",
+    "host/validate.py": "a6724f4cfbb6c11bde238e0b24c7d4416716719639c0b3ff87682d37b6748975",
+    "linux/lpc7.py": "b81ccf59d40b31a8897df5c1e4d40d108e970652913aaa4ca1e7f5101fca17db"
+  }
+}

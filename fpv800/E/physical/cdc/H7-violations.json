@@ -1,0 +1,1555 @@
+{
+  "twr_sha256": "0e992c031928f23cf7307af3b3c83bf333957fe0ed9fbddc62ce0401005ede89",
+  "route": "/home/lori/Transcodium-CertusPro-AV1/fpv800/H/build/route7",
+  "corners": {
+    "setup_hot": {
+      "failing_rows": 249,
+      "worst": {
+        "slack_ns": -1.807,
+        "pins": [
+          "seq_release_reg[6].ff_inst/LSR",
+          "seq_release_reg[7].ff_inst/LSR"
+        ]
+      },
+      "groups": {
+        "wrapper/seq_release_reg": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -1.807,
+            "pins": [
+              "seq_release_reg[6].ff_inst/LSR",
+              "seq_release_reg[7].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -6.966
+        },
+        "application/receive": {
+          "rows": 3,
+          "worst": {
+            "slack_ns": -1.491,
+            "pins": [
+              "application/receive/beat_count.count[1].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -2.4
+        },
+        "wrapper/sclk_rst_pipe_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -1.404,
+            "pins": [
+              "sclk_rst_pipe_reg[2].ff_inst/LSR",
+              "sclk_rst_pipe_reg[3].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -2.808
+        },
+        "encode/pixels/sink_release_reg[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.229,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/sink_release_reg[0].ff_inst/LSR",
+              "application/wide.fast.engine/encode/pixels/sink_release_reg[1].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -1.229
+        },
+        "dma/normal_header_reg.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.181,
+            "pins": [
+              "application/wide.fast.engine/normal_header_reg.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.181
+        },
+        "encode/pixels/pixel_write.inc_gray[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.103,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[0].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[10].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.103
+        },
+        "encode/pixels/pixel_write.write_ptr[7].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.103,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[7].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[8].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.103
+        },
+        "encode/pixels/pixel_write.write_ptr[9].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.103,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[9].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[10].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.103
+        },
+        "encode/pixels/pixel_write.admitted_gray[2].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.101,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[2].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[3].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.101
+        },
+        "encode/pixels/pixel_write.inc_gray[9].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.101,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[9].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.101
+        },
+        "encode/pixels/pixel_write.admitted_gray[6].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.093,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[6].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[7].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.093
+        },
+        "encode/pixels/pixel_write.full_q.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.047,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.full_q.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.047
+        },
+        "encode/pixels/pixel_write.inc_gray[8].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.0,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[8].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[7].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.0
+        },
+        "encode/pixels/pixel_write.inc_gray[6].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.0,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[6].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[5].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.0
+        },
+        "encode/pixels/pixel_write.inc_gray[10].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.0,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[10].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.0
+        },
+        "encode/pixels/pixel_write.admitted_gray[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.996,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[0].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[1].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.996
+        },
+        "encode/pixels/pixel_write.admitted_gray[8].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.996,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[8].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[9].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.996
+        },
+        "encode/pixels/pixel_write.write_ptr[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.995,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[0].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.995
+        },
+        "encode/pixels/pixel_write.write_ptr[1].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.995,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[1].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[2].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.995
+        },
+        "encode/pixels/pixel_write.write_ptr[3].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.995,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[3].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[4].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.995
+        },
+        "encode/pixels/pixel_write.write_ptr[5].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.995,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[5].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[6].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.995
+        },
+        "encode/pixels/pixel_write.admitted_gray[4].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.994,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[4].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[5].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.994
+        },
+        "encode/pixels/pixel_write.inc_gray[4].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.994,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[4].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[3].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.994
+        },
+        "encode/pixels/pixel_write.inc_gray[1].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.991,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[1].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[2].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.991
+        },
+        "encode/pixels/pixel_write.staged_valid.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.726,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.staged_valid.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.726
+        },
+        "application/tx_owner_reg": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.707,
+            "pins": [
+              "application/tx_owner_reg[0].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.707
+        },
+        "encode/encoder_reset_reg[1].ff_inst/LSR": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.664,
+            "pins": [
+              "application/wide.fast.engine/encode/encoder_reset_reg[1].ff_inst/LSR",
+              "application/wide.fast.engine/encode/encoder_reset_reg[0].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.664
+        },
+        "dma/state_reg": {
+          "rows": 3,
+          "worst": {
+            "slack_ns": -0.662,
+            "pins": [
+              "application/wide.fast.engine/state_reg[2].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.981
+        },
+        "application/wide.rx_adapter": {
+          "rows": 82,
+          "worst": {
+            "slack_ns": -0.66,
+            "pins": [
+              "application/wide.rx_adapter/words_reg[118].ff_inst/LSR",
+              "application/wide.rx_adapter/words_reg[119].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -21.895
+        },
+        "dma/commit_pending_reg.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.65,
+            "pins": [
+              "application/wide.fast.engine/commit_pending_reg.ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.65
+        },
+        "dma/packet_tag_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.556,
+            "pins": [
+              "application/wide.fast.engine/packet_tag_reg[2].ff_inst/CE",
+              "application/wide.fast.engine/packet_tag_reg[3].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -1.112
+        },
+        "application/rx_ready_q_reg.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.505,
+            "pins": [
+              "application/rx_ready_q_reg.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.505
+        },
+        "application/wide.tx_adapter": {
+          "rows": 45,
+          "worst": {
+            "slack_ns": -0.478,
+            "pins": [
+              "application/wide.tx_adapter/out_data[19].ff_inst/CE",
+              "application/wide.tx_adapter/out_data[20].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -8.029
+        },
+        "dma/expected_left_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.475,
+            "pins": [
+              "application/wide.fast.engine/expected_left_reg[8].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.676
+        },
+        "encode/results/source_release_reg[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.357,
+            "pins": [
+              "application/wide.fast.engine/encode/results/source_release_reg[0].ff_inst/LSR",
+              "application/wide.fast.engine/encode/results/source_release_reg[1].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.357
+        },
+        "dma/errors_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.354,
+            "pins": [
+              "application/wide.fast.engine/errors_reg[7].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.486
+        },
+        "application/control": {
+          "rows": 14,
+          "worst": {
+            "slack_ns": -0.352,
+            "pins": [
+              "application/control/register_value_reg[4].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.304
+        },
+        "encode/error_meta_reg.ff_inst/LSR": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.333,
+            "pins": [
+              "application/wide.fast.engine/encode/error_meta_reg.ff_inst/LSR",
+              "application/wide.fast.engine/encode/error_flag_reg.ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.333
+        },
+        "dma/header_hazard": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.331,
+            "pins": [
+              "application/wide.fast.engine/header_hazard[9].blocked_reg.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.331
+        },
+        "AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -0.319,
+            "pins": [
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[3].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.274
+        },
+        "dma/reserved_reg": {
+          "rows": 10,
+          "worst": {
+            "slack_ns": -0.182,
+            "pins": [
+              "application/wide.fast.engine/reserved_reg[8].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.02
+        },
+        "encode/results/read_gray_reg[3].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.15,
+            "pins": [
+              "application/wide.fast.engine/encode/results/read_gray_reg[3].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/read_gray_reg[2].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.15
+        },
+        "encode/results/read_ptr_reg[3].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.15,
+            "pins": [
+              "application/wide.fast.engine/encode/results/read_ptr_reg[3].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/read_ptr_reg[2].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.15
+        },
+        "encode/results/sink_data[62].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.14,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[62].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[63].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.14
+        },
+        "encode/results/sink_data[61].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.14,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[61].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[60].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.14
+        },
+        "encode/results/sink_data[57].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.14,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[57].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[56].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.14
+        },
+        "encode/results/sink_data[11].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.14,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[11].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[10].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.14
+        },
+        "encode/results/sink_data[9].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.14,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[9].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[8].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.14
+        },
+        "dma/filled_reg": {
+          "rows": 8,
+          "worst": {
+            "slack_ns": -0.139,
+            "pins": [
+              "application/wide.fast.engine/filled_reg[6].ff_inst/LSR",
+              "application/wide.fast.engine/filled_reg[5].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.661
+        },
+        "dma/input_word_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.077,
+            "pins": [
+              "application/wide.fast.engine/input_word_reg[4].ff_inst/LSR",
+              "application/wide.fast.engine/filled_reg[0].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.094
+        },
+        "encode/results/sink_data[59].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.064,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[59].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[58].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.064
+        },
+        "encode/results/sink_data[39].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.064,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[39].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[38].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.064
+        },
+        "encode/results/sink_data[35].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.064,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[35].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[34].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.064
+        },
+        "encode/results/sink_data[32].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.064,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[32].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[33].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.064
+        },
+        "encode/results/sink_data[15].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.064,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[15].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[14].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.064
+        },
+        "encode/results/sink_data[13].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.064,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[13].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[12].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.064
+        },
+        "dma/h2c_amount_reg": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.057,
+            "pins": [
+              "application/wide.fast.engine/h2c_amount_reg[0].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.057
+        },
+        "dma/rx_valid_q_reg.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/rx_valid_q_reg.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "encode/results/sink_data[47].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[47].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[46].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "encode/results/sink_data[45].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[45].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[44].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "encode/results/sink_data[37].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[37].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[36].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "encode/results/sink_data[23].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[23].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[22].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "encode/results/sink_data[21].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[21].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[20].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "encode/results/sink_data[19].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[19].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[18].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "encode/results/sink_data[17].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[17].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[16].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "encode/results/sink_data[5].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.04,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[5].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[4].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.04
+        },
+        "dma/input_block_reg": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -0.039,
+            "pins": [
+              "application/wide.fast.engine/input_block_reg[7].ff_inst/LSR",
+              "application/wide.fast.engine/input_block_reg[8].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.156
+        },
+        "encode/results/read_ptr[4].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.035,
+            "pins": [
+              "application/wide.fast.engine/encode/results/read_ptr[4].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/read_ptr_reg[1].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.035
+        },
+        "encode/results/sink_data[43].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.035,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[43].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[42].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.035
+        },
+        "encode/results/sink_data[41].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.035,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[41].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[40].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.035
+        },
+        "encode/results/sink_data[7].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.035,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[7].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[6].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.035
+        },
+        "wrapper/application.endpoint.lscc_pcie_x4_inst.gen_default.u_pcie_x4x1_default_top.Ibhettv6qArkG1nfldDi9tv8cpKttv25mxuH8bgA1C57FFhxA.Ic8mClv6tDnCI_pcs_merge_pcs_merge_pcs_merge_pcs_merge_pcs_merge.PCIELL_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.021,
+            "pins": [
+              "application.endpoint.lscc_pcie_x4_inst.gen_default.u_pcie_x4x1_default_top.Ibhettv6qArkG1nfldDi9tv8cpKttv25mxuH8bgA1C57FFhxA.Ic8mClv6tDnCI_pcs_merge_pcs_merge_pcs_merge_pcs_merge_pcs_merge.PCIELL_inst/VC_TX_DATA121"
+            ]
+          },
+          "summed_slack_ns": -0.021
+        },
+        "encode/results/sink_data[64].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.014,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[64].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.014
+        },
+        "encode/results/sink_data[27].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.014,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[27].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[26].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.014
+        },
+        "encode/results/sink_data[25].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.014,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[25].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[24].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.014
+        },
+        "encode/results/sink_data[2].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.014,
+            "pins": [
+              "application/wide.fast.engine/encode/results/sink_data[2].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/sink_data[3].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.014
+        },
+        "encode/results/read_gray_reg[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.002,
+            "pins": [
+              "application/wide.fast.engine/encode/results/read_gray_reg[0].ff_inst/CE",
+              "application/wide.fast.engine/encode/results/read_gray_reg[1].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.002
+        }
+      },
+      "failing_detailed_clocks": {
+        "sclk_o (R) -> codec_clk (R)": 4,
+        "dma_clk (R) -> dma_clk (R)": 23,
+        "dma_clk (R) -> sclk_o (R)": 2,
+        "dma_clk (R) -> codec_clk (R)": 1
+      },
+      "detailed_examples": [
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R32C87C)",
+          "Path End": "{seq_release_reg[6].ff_inst/LSR   seq_release_reg[7].ff_inst/LSR}  (SLICE_R59C102D)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "76.5% (route), 23.5% (logic)",
+          "Clock Skew": "-0.878 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.807 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R32C87C)",
+          "Path End": "{seq_release_reg[4].ff_inst/LSR   seq_release_reg[5].ff_inst/LSR}  (SLICE_R57C102B)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "76.5% (route), 23.5% (logic)",
+          "Clock Skew": "-0.878 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.807 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R32C87C)",
+          "Path End": "{seq_release_reg[2].ff_inst/LSR   seq_release_reg[3].ff_inst/LSR}  (SLICE_R57C99C)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "74.9% (route), 25.1% (logic)",
+          "Clock Skew": "-0.878 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.676 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R32C87C)",
+          "Path End": "{seq_release_reg[0].ff_inst/LSR   seq_release_reg[1].ff_inst/LSR}  (SLICE_R57C99D)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "74.9% (route), 25.1% (logic)",
+          "Clock Skew": "-0.878 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.676 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "application/receive/beat_count.count[1].ff_inst/DF  (SLICE_R16C34B)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "dma_clk (R)",
+          "Logic Level": "7",
+          "Delay Ratio": "72.5% (route), 27.5% (logic)",
+          "Clock Skew": "-0.522 ns",
+          "Setup Constraint": "4.000 ns",
+          "Common Path Skew": "0.417 ns",
+          "Path Slack": "-1.491 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "{sclk_rst_pipe_reg[2].ff_inst/LSR   sclk_rst_pipe_reg[3].ff_inst/LSR}  (SLICE_R32C87C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "55.5% (route), 44.5% (logic)",
+          "Clock Skew": "-0.204 ns",
+          "Setup Constraint": "0.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.404 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "{sclk_rst_pipe_reg[0].ff_inst/LSR   sclk_rst_pipe_reg[1].ff_inst/LSR}  (SLICE_R32C87D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "55.5% (route), 44.5% (logic)",
+          "Clock Skew": "-0.204 ns",
+          "Setup Constraint": "0.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.404 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "{application/wide.fast.engine/encode/pixels/sink_release_reg[0].ff_inst/LSR   application/wide.fast.engine/encode/pixels/sink_release_reg[1].ff_inst/LSR}  (SLICE_R43C99D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "48.1% (route), 51.9% (logic)",
+          "Setup Constraint": "3.850 ns",
+          "Path Slack": "-1.229 ns  (Failed)",
+          "Path Exception": "set_max_delay -from [get_clocks dma_clk] -to [get_clocks codec_clk] -datapath_only 3.85"
+        }
+      ]
+    },
+    "setup_cold": {
+      "failing_rows": 145,
+      "worst": {
+        "slack_ns": -2.229,
+        "pins": [
+          "seq_release_reg[6].ff_inst/LSR",
+          "seq_release_reg[7].ff_inst/LSR"
+        ]
+      },
+      "groups": {
+        "wrapper/seq_release_reg": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -2.229,
+            "pins": [
+              "seq_release_reg[6].ff_inst/LSR",
+              "seq_release_reg[7].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -8.676
+        },
+        "application/receive": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -1.325,
+            "pins": [
+              "application/receive/beat_count.count[1].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.963
+        },
+        "encode/pixels/sink_release_reg[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.073,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/sink_release_reg[0].ff_inst/LSR",
+              "application/wide.fast.engine/encode/pixels/sink_release_reg[1].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -1.073
+        },
+        "dma/normal_header_reg.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -1.058,
+            "pins": [
+              "application/wide.fast.engine/normal_header_reg.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.058
+        },
+        "wrapper/sclk_rst_pipe_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -1.046,
+            "pins": [
+              "sclk_rst_pipe_reg[2].ff_inst/LSR",
+              "sclk_rst_pipe_reg[3].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -2.092
+        },
+        "encode/pixels/pixel_write.inc_gray[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.964,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[0].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[10].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.964
+        },
+        "encode/pixels/pixel_write.write_ptr[7].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.964,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[7].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[8].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.964
+        },
+        "encode/pixels/pixel_write.write_ptr[9].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.964,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[9].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[10].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.964
+        },
+        "encode/pixels/pixel_write.admitted_gray[2].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.962,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[2].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[3].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.962
+        },
+        "encode/pixels/pixel_write.inc_gray[9].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.962,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[9].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.962
+        },
+        "encode/pixels/pixel_write.admitted_gray[6].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.953,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[6].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[7].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.953
+        },
+        "encode/pixels/pixel_write.full_q.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.911,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.full_q.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.911
+        },
+        "encode/pixels/pixel_write.inc_gray[8].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.865,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[8].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[7].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.865
+        },
+        "encode/pixels/pixel_write.inc_gray[6].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.865,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[6].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[5].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.865
+        },
+        "encode/pixels/pixel_write.inc_gray[10].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.865,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[10].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.865
+        },
+        "encode/pixels/pixel_write.admitted_gray[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.861,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[0].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[1].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.861
+        },
+        "encode/pixels/pixel_write.admitted_gray[8].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.861,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[8].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[9].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.861
+        },
+        "encode/pixels/pixel_write.write_ptr[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.86,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[0].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.86
+        },
+        "encode/pixels/pixel_write.write_ptr[1].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.86,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[1].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[2].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.86
+        },
+        "encode/pixels/pixel_write.write_ptr[3].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.86,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[3].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[4].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.86
+        },
+        "encode/pixels/pixel_write.write_ptr[5].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.86,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[5].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.write_ptr[6].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.86
+        },
+        "encode/pixels/pixel_write.admitted_gray[4].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.859,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[4].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.admitted_gray[5].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.859
+        },
+        "encode/pixels/pixel_write.inc_gray[4].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.859,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[4].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[3].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.859
+        },
+        "encode/pixels/pixel_write.inc_gray[1].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.856,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[1].ff_inst/CE",
+              "application/wide.fast.engine/encode/pixels/pixel_write.inc_gray[2].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.856
+        },
+        "AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -0.812,
+            "pins": [
+              "u_lpddr4_mc/lscc_lpddr4_mc_inst/AXI_BI.u_axi_if/u_wr/ASYNC.u_resp_fifo/u_fifo_dc/genblk17.async.out_buffer[3].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -3.246
+        },
+        "encode/pixels/pixel_write.staged_valid.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.588,
+            "pins": [
+              "application/wide.fast.engine/encode/pixels/pixel_write.staged_valid.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.588
+        },
+        "dma/state_reg": {
+          "rows": 3,
+          "worst": {
+            "slack_ns": -0.53,
+            "pins": [
+              "application/wide.fast.engine/state_reg[2].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -1.585
+        },
+        "encode/encoder_reset_reg[1].ff_inst/LSR": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.518,
+            "pins": [
+              "application/wide.fast.engine/encode/encoder_reset_reg[1].ff_inst/LSR",
+              "application/wide.fast.engine/encode/encoder_reset_reg[0].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.518
+        },
+        "application/tx_owner_reg": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.502,
+            "pins": [
+              "application/tx_owner_reg[0].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.502
+        },
+        "application/wide.rx_adapter": {
+          "rows": 62,
+          "worst": {
+            "slack_ns": -0.488,
+            "pins": [
+              "application/wide.rx_adapter/words_reg[118].ff_inst/LSR",
+              "application/wide.rx_adapter/words_reg[119].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -8.854
+        },
+        "dma/commit_pending_reg.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.472,
+            "pins": [
+              "application/wide.fast.engine/commit_pending_reg.ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.472
+        },
+        "dma/packet_tag_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.382,
+            "pins": [
+              "application/wide.fast.engine/packet_tag_reg[2].ff_inst/CE",
+              "application/wide.fast.engine/packet_tag_reg[3].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -0.764
+        },
+        "application/rx_ready_q_reg.ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.365,
+            "pins": [
+              "application/rx_ready_q_reg.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.365
+        },
+        "dma/expected_left_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.351,
+            "pins": [
+              "application/wide.fast.engine/expected_left_reg[8].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.449
+        },
+        "application/wide.tx_adapter": {
+          "rows": 24,
+          "worst": {
+            "slack_ns": -0.316,
+            "pins": [
+              "application/wide.tx_adapter/out_data[19].ff_inst/CE",
+              "application/wide.tx_adapter/out_data[20].ff_inst/CE"
+            ]
+          },
+          "summed_slack_ns": -3.045
+        },
+        "encode/results/source_release_reg[0].ff_inst": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.23,
+            "pins": [
+              "application/wide.fast.engine/encode/results/source_release_reg[0].ff_inst/LSR",
+              "application/wide.fast.engine/encode/results/source_release_reg[1].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.23
+        },
+        "dma/errors_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.226,
+            "pins": [
+              "application/wide.fast.engine/errors_reg[7].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.263
+        },
+        "application/control": {
+          "rows": 5,
+          "worst": {
+            "slack_ns": -0.22,
+            "pins": [
+              "application/control/register_value_reg[4].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.36
+        },
+        "encode/error_meta_reg.ff_inst/LSR": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.215,
+            "pins": [
+              "application/wide.fast.engine/encode/error_meta_reg.ff_inst/LSR",
+              "application/wide.fast.engine/encode/error_flag_reg.ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.215
+        },
+        "dma/header_hazard": {
+          "rows": 1,
+          "worst": {
+            "slack_ns": -0.204,
+            "pins": [
+              "application/wide.fast.engine/header_hazard[9].blocked_reg.ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.204
+        },
+        "dma/reserved_reg": {
+          "rows": 4,
+          "worst": {
+            "slack_ns": -0.068,
+            "pins": [
+              "application/wide.fast.engine/reserved_reg[8].ff_inst/DF"
+            ]
+          },
+          "summed_slack_ns": -0.187
+        }
+      },
+      "failing_detailed_clocks": {
+        "sclk_o (R) -> codec_clk (R)": 6,
+        "dma_clk (R) -> dma_clk (R)": 21,
+        "dma_clk (R) -> codec_clk (R)": 1,
+        "dma_clk (R) -> sclk_o (R)": 2
+      },
+      "detailed_examples": [
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R32C87C)",
+          "Path End": "{seq_release_reg[6].ff_inst/LSR   seq_release_reg[7].ff_inst/LSR}  (SLICE_R59C102D)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "75.7% (route), 24.3% (logic)",
+          "Clock Skew": "-1.351 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-2.229 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R32C87C)",
+          "Path End": "{seq_release_reg[4].ff_inst/LSR   seq_release_reg[5].ff_inst/LSR}  (SLICE_R57C102B)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "75.7% (route), 24.3% (logic)",
+          "Clock Skew": "-1.351 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-2.229 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R32C87C)",
+          "Path End": "{seq_release_reg[2].ff_inst/LSR   seq_release_reg[3].ff_inst/LSR}  (SLICE_R57C99C)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "74.1% (route), 25.9% (logic)",
+          "Clock Skew": "-1.351 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-2.109 ns  (Failed)"
+        },
+        {
+          "Path Begin": "sclk_rst_pipe_reg[3].ff_inst/Q  (SLICE_R32C87C)",
+          "Path End": "{seq_release_reg[0].ff_inst/LSR   seq_release_reg[1].ff_inst/LSR}  (SLICE_R57C99D)",
+          "Source Clock": "sclk_o (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "74.1% (route), 25.9% (logic)",
+          "Clock Skew": "-1.351 ns",
+          "Setup Constraint": "1.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-2.109 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "application/receive/beat_count.count[1].ff_inst/DF  (SLICE_R16C34B)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "dma_clk (R)",
+          "Logic Level": "7",
+          "Delay Ratio": "71.3% (route), 28.7% (logic)",
+          "Clock Skew": "-0.582 ns",
+          "Setup Constraint": "4.000 ns",
+          "Common Path Skew": "0.465 ns",
+          "Path Slack": "-1.325 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "{application/wide.fast.engine/encode/pixels/sink_release_reg[0].ff_inst/LSR   application/wide.fast.engine/encode/pixels/sink_release_reg[1].ff_inst/LSR}  (SLICE_R43C99D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "codec_clk (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "46.5% (route), 53.5% (logic)",
+          "Setup Constraint": "3.850 ns",
+          "Path Slack": "-1.073 ns  (Failed)",
+          "Path Exception": "set_max_delay -from [get_clocks dma_clk] -to [get_clocks codec_clk] -datapath_only 3.85"
+        },
+        {
+          "Path Begin": "application/wide.fast.engine/expected_left_reg[2].ff_inst/Q  (SLICE_R41C94D)",
+          "Path End": "application/wide.fast.engine/normal_header_reg.ff_inst/DF  (SLICE_R34C30C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "dma_clk (R)",
+          "Logic Level": "7",
+          "Delay Ratio": "71.0% (route), 29.0% (logic)",
+          "Clock Skew": "-0.582 ns",
+          "Setup Constraint": "4.000 ns",
+          "Common Path Skew": "0.465 ns",
+          "Path Slack": "-1.058 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "{sclk_rst_pipe_reg[2].ff_inst/LSR   sclk_rst_pipe_reg[3].ff_inst/LSR}  (SLICE_R32C87C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "54.6% (route), 45.4% (logic)",
+          "Clock Skew": "0.123 ns",
+          "Setup Constraint": "0.500 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-1.046 ns  (Failed)"
+        }
+      ]
+    },
+    "hold_cold": {
+      "failing_rows": 2,
+      "worst": {
+        "slack_ns": -0.229,
+        "pins": [
+          "sclk_rst_pipe_reg[2].ff_inst/LSR",
+          "sclk_rst_pipe_reg[3].ff_inst/LSR"
+        ]
+      },
+      "groups": {
+        "wrapper/sclk_rst_pipe_reg": {
+          "rows": 2,
+          "worst": {
+            "slack_ns": -0.229,
+            "pins": [
+              "sclk_rst_pipe_reg[2].ff_inst/LSR",
+              "sclk_rst_pipe_reg[3].ff_inst/LSR"
+            ]
+          },
+          "summed_slack_ns": -0.458
+        }
+      },
+      "failing_detailed_clocks": {
+        "dma_clk (R) -> sclk_o (R)": 2
+      },
+      "detailed_examples": [
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "{sclk_rst_pipe_reg[2].ff_inst/LSR   sclk_rst_pipe_reg[3].ff_inst/LSR}  (SLICE_R32C87C)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "52.0% (route), 48.0% (logic)",
+          "Clock Skew": "0.914 ns",
+          "Hold Constraint": "0.000 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-0.229 ns  (Failed)"
+        },
+        {
+          "Path Begin": "application/cfg_response.reset_q.ff_inst/Q  (SLICE_R38C85D)",
+          "Path End": "{sclk_rst_pipe_reg[0].ff_inst/LSR   sclk_rst_pipe_reg[1].ff_inst/LSR}  (SLICE_R32C87D)",
+          "Source Clock": "dma_clk (R)",
+          "Destination Clock": "sclk_o (R)",
+          "Logic Level": "2",
+          "Delay Ratio": "52.0% (route), 48.0% (logic)",
+          "Clock Skew": "0.914 ns",
+          "Hold Constraint": "0.000 ns",
+          "Common Path Skew": "0.000 ns",
+          "Path Slack": "-0.229 ns  (Failed)"
+        }
+      ]
+    }
+  },
+  "timing_summary": [
+    "Setup at Speed Grade 9_High-Performance_1.0V Corner at 100 Degrees Timing Errors: 249 endpoints; Total Negative Slack: 79.167 ns",
+    "1 MPW Errors, please check Clock Summary section",
+    "Setup at Speed Grade 9_High-Performance_1.0V Corner at -40 Degrees Timing Errors: 145 endpoints; Total Negative Slack: 53.720 ns",
+    "1 MPW Errors, please check Clock Summary section",
+    "Hold at Speed Grade m Corner at -40 Degrees Timing Errors: 2 endpoints; Total Negative Slack: 0.458 ns"
+  ]
+}

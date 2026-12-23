@@ -1,0 +1,26 @@
+# Rev A CN1 and SDQ0. These routes match the enumerated vendor x4 reference.
+ldc_set_location -site SDQ0_REFCLKP [get_ports refclk_p]
+ldc_set_location -site SDQ0_REFCLKN [get_ports refclk_n]
+for {set lane 0} {$lane < 4} {incr lane} {
+    foreach {port site} {rx_p RXDP rx_n RXDN tx_p TXDP tx_n TXDN refret REFRET rext REXT} {
+        ldc_set_location -site "SD${lane}_${site}" [get_ports [format {%s[%d]} $port $lane]]
+    }
+}
+foreach {port ball} {osc_125 P24 perst_n U23 button_reset_n M3 link_led_n R5} {
+    ldc_set_location -site $ball [get_ports $port]
+    ldc_set_port -iobuf {IO_TYPE=LVCMOS33} [get_ports $port]
+}
+foreach bank {0 1 6} { ldc_set_vcc -bank $bank 3.3 }
+ldc_set_sysconfig {CONFIGIO_VOLTAGE_BANK0=3.3 CONFIGIO_VOLTAGE_BANK1=3.3 WAKE_UP=DISABLE_DONE_SYNC DONE_EX=OFF}
+create_generated_clock -name dma_clk -source [get_ports osc_125] -multiply_by 2 [get_nets {application/clk250}]
+set_clock_uncertainty 0.05 [get_clocks dma_clk]
+# Keep the first receive registers near the fixed SDQ0 link-layer block.
+ldc_create_group -name RX_INGRESS -bbox {16 24} [get_cells {application/wide.wide_receive application/wide.wide_transmit application/control/cfg_accepted_reg.ff_inst application/control/cfg_pending_reg.ff_inst application/cfg_response.done_q.ff_inst application/cfg_response.data_q*.ff_inst}]
+ldc_set_location -site R2C2D [ldc_get_groups RX_INGRESS]
+
+create_generated_clock -name codec_clk -source [get_ports osc_125] -multiply_by 2 -divide_by 3 [get_nets {application/clk_codec}]
+set_clock_uncertainty 0.05 [get_clocks codec_clk]
+set_max_delay -datapath_only -from [get_clocks dma_clk] -to [get_clocks codec_clk] 3.850
+set_max_delay -datapath_only -from [get_clocks codec_clk] -to [get_clocks dma_clk] 11.850
+
+ldc_set_attribute {USE_PRIMARY=FALSE} [get_nets {application/reset_q}]

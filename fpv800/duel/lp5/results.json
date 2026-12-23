@@ -1,0 +1,88 @@
+{
+  "scope": "H RTL, deterministic LPDDR5 simulation, no physical measurements",
+  "timing": {
+    "tCK": "1.25ns",
+    "tCL": "21.25ns",
+    "tBURST": "2.5ns",
+    "tCCD_L": "5ns",
+    "tRCD": "18ns",
+    "tRP": "18ns",
+    "tRAS": "42ns",
+    "tWR": "34ns",
+    "tRTP": "4.59ns",
+    "tWTR": "6.25ns",
+    "tWTR_L": "12ns",
+    "tRTW": "1.25ns",
+    "tRRD": "5ns",
+    "tXAW": "20ns",
+    "tPPD": "2.5ns",
+    "tREFI": "3.9us",
+    "tRFC": "210ns"
+  },
+  "exe_sha256": "90cc155287eaa4db41a205cb5de274578c15cbc24d98e2f0f6383dae4266e771",
+  "profile_sha256": "ba2ca67d346ab3a327ee99a5f3ce3a8bb6683d4c8099ab460eb9c977fad3039b",
+  "decoders": [
+    "libdav1d",
+    "libaom-av1"
+  ],
+  "sources_sha256": "fd47e672dded64e9982ec7c3b99d39fc54764f1531ed9b9c5370cb66856a00b9",
+  "test_sha256": {
+    "replay.cpp": "5b212ff7f377b1e714069c64ad4e6a696eb9ead1f76e7549918702f48e1b62ed",
+    "test.sh": "8f4d483fff7f0abc01da2acbe4cef07fac621685f8aac7f1a2beef40e8c1034b",
+    "verify.py": "9095f66d76b97c58a6d48bb16fe816310f4c7e9681824e123027329a2441ecc2"
+  },
+  "480": {
+    "commands": {
+      "REF": 7891,
+      "ACT1": 2508,
+      "ACT2": 2508,
+      "WR": 45696,
+      "RD": 76160,
+      "PREA": 1122
+    },
+    "transactions": {
+      "write": 714,
+      "verify": 714,
+      "prior": 2016
+    },
+    "trace_sha256": "4d272ff1e9aea85e9c1b28c67a4435ad43f38bd3c09eee7f2d128855801866d4",
+    "scheduler_log_sha256": "d750b547058e8ab217b07e9465229512dd079a3fefa3c6f4920e4f03cdc90da7",
+    "decode": {
+      "pictures": 3,
+      "coded_width": 896,
+      "coded_height": 512,
+      "last_bytes": 1462272,
+      "decoded_sha256": "9c309b45f89224716fbe44120ed150be18bf55574da516ecc8261f005bf44b56",
+      "frame_record_hashes_sha256": "5cc32f9c57e1b840d6675b8abd08de2acbef2d8c5f437cdf8e9f91545dcac5d4",
+      "obu_sha256": "d78468f108d9dc3e0ef4779e08dfd095150c4d83d2193116f315bae2dd245397"
+    }
+  },
+  "360": {
+    "commands": {
+      "REF": 7235,
+      "ACT1": 1344,
+      "ACT2": 1344,
+      "WR": 24480,
+      "RD": 40800,
+      "PREA": 600,
+      "PRE": 36
+    },
+    "transactions": {
+      "write": 384,
+      "verify": 384,
+      "prior": 1080
+    },
+    "trace_sha256": "d3fd090f3caf209d46c5badce7a0204707e1370532b6b4afcf57fafa17224edb",
+    "scheduler_log_sha256": "30478e71133ec26a515d465b0042dc6594d43d9f45a3979221a8d9b298218a80",
+    "decode": {
+      "pictures": 3,
+      "coded_width": 640,
+      "coded_height": 384,
+      "last_bytes": 783360,
+      "decoded_sha256": "afc299a2d61e5a62dbfd76bd2a0c2eb781df4276060c44f5d0468719c96159d2",
+      "frame_record_hashes_sha256": "43d1ba5388680f68e47b9698fea0a406d5d037e2f51c86d1132ccacb8c025ead",
+      "obu_sha256": "894f04d2926d129376a0a09f70a068b87f5a54dfbb132b240a535b623d6ffb70"
+    }
+  },
+  "frame_csv_sha256": "fa98bce6620646420f8743ffbcb2588fe6cab3db2ba34123b67a27b3b339d5a7"
+}

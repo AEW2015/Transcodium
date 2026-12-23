@@ -1,0 +1,53 @@
+{
+  "sdc": [
+    "create_clock -name {bridge_top_4s_1s_0s_1s_18446744073709551614s.CH3_LMMICLK.lmmi_clk_pcs_merge} -period 22.2222 [get_pins {application/wide.oscillator.OSCA_inst/HFCLKOUT }]",
+    "create_clock -name {osc_125} -period 8 [get_ports osc_125]",
+    "create_clock -name {refclk_n} -period 10 [get_ports refclk_n]",
+    "create_clock -name {refclk_p} -period 10 [get_ports refclk_p]",
+    "create_clock -name {secured_signal_IDX_933} -period 4 [get_pins {application.endpoint.lscc_pcie_x4_inst.gen_default.u_pcie_x4x1_default_top.Ibhettv6qArkG1nfldDi9tv8cpKttv25mxuH8bgA1C57FFhxA.gen_pcsx4.u_PCSX4_pcs_merge_pcs_merge_pcs_merge_pcs_merge_pcs_merge.PCSX4_inst/PIPE_PCLKOUT_LL3 }]",
+    "create_clock -name {secured_signal_IDX_934} -period 4 [get_pins {application.endpoint.lscc_pcie_x4_inst.gen_default.u_pcie_x4x1_default_top.Ibhettv6qArkG1nfldDi9tv8cpKttv25mxuH8bgA1C57FFhxA.gen_pcsx4.u_PCSX4_pcs_merge_pcs_merge_pcs_merge_pcs_merge_pcs_merge.PCSX4_inst/PIPE_PCLKOUT_LL0 }]",
+    "create_generated_clock -name {codec_clk} -source [get_ports osc_125] -divide_by 3 -multiply_by 2 [get_nets application/clk_codec]",
+    "create_generated_clock -name {dma_clk} -source [get_ports osc_125] -multiply_by 2 [get_nets application/clk250]",
+    "set_clock_uncertainty 0.05 [get_clocks codec_clk]",
+    "set_clock_uncertainty 0.05 [get_clocks dma_clk]",
+    "set_max_delay -from [get_clocks codec_clk] -to [get_clocks dma_clk] -datapath_only 11.85",
+    "set_max_delay -from [get_clocks dma_clk] -to [get_clocks codec_clk] -datapath_only 3.85"
+  ],
+  "unconstrained": "=========================== 1.4.1 Unconstrained Start/End Points -------------------------------------- Clocked but unconstrained timing start points ------------------------------------------------------------------- Listing 2 Start Points | Type ------------------------------------------------------------------- application/endpoint/lscc_pcie_x4_inst/secured_instance_IDX_0/secured_instance_IDX_2/Q | No required time application/endpoint/lscc_pcie_x4_inst/secured_instance_IDX_0/secured_instance_IDX_3/Q | No required time ------------------------------------------------------------------- | Number of unconstrained timing start po | ints | 2 | ------------------------------------------------------------------- Clocked but unconstrained timing end points ------------------------------------------------------------------- Listing 2 End Points | Type ------------------------------------------------------------------- application/wide.lmmi_reset.ff_inst/LSR | No arrival time {application/reset250_reg[0].ff_inst/LSR application/reset250_reg[1].ff_inst/LSR} | No arrival time ------------------------------------------------------------------- | Number of unconstrained timing end poin | ts | 2 | ------------------------------------------------------------------- 1.4.2 Start/End Points Without Timing Constraints --------------------------------------------------- I/O ports without constraint ---------------------------- Possible constraints to use on I/O ports are: set_input_delay, set_output_delay, set_max_delay, create_clock, create_generated_clock, ... ------------------------------------------------------------------- Listing 3 Start or End Points | Type ------------------------------------------------------------------- button_reset_n | input perst_n | input link_led_n | output ------------------------------------------------------------------- | Number of I/O ports without constraint | 3 | ------------------------------------------------------------------- Nets without clock definition Define a clock on a top level port or a generated clock on a clock divider pin associated with this net(s). -------------------------------------------------- There is no instance satisfying reporting criteria",
+  "uncovered_connections": [
+    "Net application.endpoint.data_link_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/A not covered",
+    "Net application.endpoint.physical_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/B not covered",
+    "Net application.reset_n_i *term* {application/reset250_reg[0].ff_inst/LSR application/reset250_reg[1].ff_inst/LSR} not covered",
+    "Net application.transaction_up *term* application/endpoint/lscc_pcie_x4_inst_link0_dl_link_up_o_RNINTOBA/C not covered",
+    "Net button_reset_n_c *term* application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL_RNIF699B/B not covered",
+    "Net link_led_n *term* link_led_n not covered",
+    "Net link_led_n_c *term* link_led_n_pad.bb_inst/I not covered",
+    "Net perst_n_c *term* application/application_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL_RNIF699B/A not covered",
+    "Net perst_n_c *term* application/wide.lmmi_reset.ff_inst/LSR not covered"
+  ],
+  "inherited": {
+    "board_top.sv": "f4469d208b32f2753a8f023bf949fab877ed9a4a36692fd6c85507366617cac6",
+    "bridge.pdc": "5850abba23453b72f356fae3104f93fc810259bb6d68f03d8fc5b63ae5ae58ce",
+    "bridge_top.sv": "962df7f0855e448419fe156a03351a7087591716200d9a7a1348c2c7e7c412a3",
+    "pll_250.sv": "12fb88da66ff6ad51ec2d7a75a4f1ed5f59e4efe1799d460e162fb282d26b04c",
+    "pcie_ep.sv": "cee17ca77855a2015047f7967056fcc5584d720cacd8b2c8ef6c5610dd8f6813",
+    "result_cdc.sv": "a57d571601b8a0d67bc357f30fac71d77df19881e3f61bd06489ff1964e64011",
+    "stream_cdc.sv": "376334dc9230e0f061992e6823bf7c2aa90a832f5115b528798214586d5a4e70",
+    "pilot_cdc.sv": "32f7e10f58031297b3fba41c00da8e90f7f1cdc9256443210311053b03016883",
+    "lpc7_encode.sv": "7928a3105a197bc4c636ca2b26399f8a2e600786b0a15e43767b23853b0ee29e",
+    "pilot_packets.sv": "adf3bde9955bbd8600724061298bc7d3c1c81a98e577ee9c33f731d668afc3ad",
+    "pilot_spool.sv": "c93fd039813f8b56ff9475b6c6b919356b0880639a556ef436c980aba762ebb1"
+  },
+  "r16z_dma": "921225134ae350e59d3b2e57de3554e8742d39a2cae8baada7e5a5100b8e94f3",
+  "resident_matching_files": [
+    "board_top.sv",
+    "bridge.pdc",
+    "bridge_top.sv",
+    "pll_250.sv",
+    "pcie_ep.sv",
+    "result_cdc.sv"
+  ],
+  "r7s8_sha256": "d9477ccf1bc03ae3121427eee62f22562a264861af1df72e218b196a817bf840",
+  "r16z_sha256": "2694c13563cd20d545f1441844def5f5026adf6456fd4cf156aa166dca3d2b7d",
+  "r16z_uncovered_sha256": "67d777376ea37129c5be148431e82cdb2597598cf0c5c3df1f23e698c9e818a3"
+}
