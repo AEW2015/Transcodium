@@ -8,8 +8,9 @@ A low-delay AV2 encoder for the Lattice CertusPro-NX PCIe Bridge Board, LFCPNX-1
 |---|---|---|
 | Guard | [Board RTL](rtl/guard) and [PCIe wrapper](fpga) | Routed and replayed over PCIe |
 | Foil | [Experimental RTL](rtl/foil) | Verilator and stock AV2 decode |
+| Half2 | [Autonomous refinement RTL](rtl/half2) | Verilator and stock AV2 decode |
 
-Both use [shared RTL](rtl/common). See [architecture](docs/architecture.md), [hardware build](fpga/README.md) and [flight results](results/README.md). Software quality parity remains open.
+All three use [shared RTL](rtl/common). See [architecture](docs/architecture.md), [hardware build](fpga/README.md) and [flight results](results/README.md). Software quality parity remains open.
 
 ## Simulate a stream
 
@@ -20,6 +21,8 @@ Use Linux x86-64, Bash, Python 3, a C++17 compiler, Make and Verilator. The chec
 python3 -B tests/run.py guard build/demo
 ./build.sh foil
 python3 -B tests/run.py foil build/second
+./build.sh half2
+python3 -B tests/run.py half2 build/third
 ```
 
 The default generator makes a deterministic moving pattern. For your own clip, supply exactly 30 raw planar 8-bit YUV420 frames, 3,456,000 bytes total.

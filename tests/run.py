@@ -4,7 +4,7 @@ from pathlib import Path
 from fixture import frames
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('profile',choices=('guard','foil'))
+parser.add_argument('profile',choices=('guard','foil','half2'))
 parser.add_argument('output',type=Path)
 parser.add_argument('--input',type=Path,help='30 pictures, raw planar 320x240 I420')
 parser.add_argument('--cap',type=int,default=10500,help='native bytes per 30 pictures')

@@ -49,3 +49,28 @@ for r in rows('hardware.csv'):
     assert abs(st.mean(v)-float(r['mean']))<1e-8
     assert v[math.ceil(len(v)*.99)-1]==float(r['p99'])and v[-1]==float(r['maximum'])
 print('Verified',len(starts),'paired rows and',len(times),'hardware frames')
+clocks=rows('half2-clocks.csv')
+dma=rows('half2-dma.csv')
+profiles={r['scene']:r for r in starts if r['mode']=='half2'}
+assert len(clocks)==1140 and len(dma)==240
+pairs={}
+for s in anchor:
+    group=[r for r in clocks if r['scene']==s]
+    assert [int(r['frame']) for r in group]==list(range(30))
+    assert sum(int(r['size']) for r in group)==int(profiles[s]['size'])
+    assert max(int(r['core']) for r in group)==int(profiles[s]['core'])
+    for r in group:
+        n,g,w=[int(r[k])for k in ('blocks','groups','wins')]
+        assert 0<=w<=n<=120 and g<=n<=8*g
+        active=int(r['active'])
+        assert int(r['stage_clocks'])==active*(19212+576*n+165*g+56*w+79*(n<120))
+        assert int(r['reads'])==active*(4800+144*n)
+        assert int(r['core'])-int(r['foil_core'])==int(r['difference'])
+        pairs[s,r['frame']]=r
+assert len({r['scene']for r in dma})==8 and len({(r['scene'],r['frame'])for r in dma})==240
+for r in dma:
+    t=pairs[r['scene'],r['frame']]
+    assert r['size']==t['size'] and r['core']==t['core']
+    assert int(r['clocks'])-int(t['foil_dma_clocks'])==int(r['difference'])
+    assert float(r['ms'])*30<=1000 and int(r['peak'])<=2100
+print('Verified',len(clocks),'Half2 core records and',len(dma),'simulated DMA records')

@@ -54,6 +54,7 @@ int main(int argc,char** argv){
    if(done){
     check(i==7200&&j>0&&first==1&&last==1&&recon==7680&&d.frame_no==n+1);
     
+    if(phases[14])fprintf(stderr,"extra42 %d %d\n",n,phases[14]);
     check(fwrite(fb,1,sizeof(fb),rec)==sizeof(fb));fflush(rec);fflush(stream);
     fprintf(f,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",n,key,j,t+1,phases[1],phases[3],phases[4],phases[5],phases[6],d.balance,d.queued,d.room30,d.map_bits,d.passes,d.wide,d.far_count,d.bypassed);
     fflush(f);
