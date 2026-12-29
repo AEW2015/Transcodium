@@ -34,3 +34,5 @@ mkdir -p build
 c++ -std=c++17 -O3 tests/patches.cpp -o build/patches
 python3 -B tests/tracks.py source.i420 decoded.i420
 ```
+
+The [standalone build checks](smoke.json) cover both profiles using the generated pattern and the h01 flight start. Each control reproduced the reference native stream on h01. All four visible reconstructions matched stock avmdec.
