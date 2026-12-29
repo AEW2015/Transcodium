@@ -8,6 +8,7 @@ All measurements here use 320×240, planar 8-bit I420 at 30 Hz. The matched comp
 | Guard hardware | 81.86 | 50.778 | 48.568 | 4,768 | 29.78% |
 | Foil simulation | 81.90 | 53.048 | 49.469 | 2,892 | 21.75% |
 | Half2 simulation | 81.87 | 53.100 | 49.506 | 2,901 | 21.70% |
+| Coast2 simulation | 81.82 | 53.185 | 49.493 | 2,798 | 21.54% |
 
 [All metrics](quality.csv) include plane PSNR, SSIM, start/end VMAF, directional errors and repeated motion errors. AVM is a one-pass, zero-lookahead, CPU 9 low-delay encoder run offline. Its measured length is a per-start ceiling. A strict match must use 9,975–10,500 native bytes, at least 98% and at most 100% of AVM's bytes, with at most 2,100 bytes queued. The FPGA is given this ceiling before the start. Software wall-clock latency is not matched.
 
@@ -22,6 +23,14 @@ All 38 starts are included. On v3902 Half2 uses 9,968 bytes of a 10,004-byte cap
 All 1,140 [autonomous core frames](half2-clocks.csv) reproduced the modeled search bitstream and padded reference. Peak core cost is 2,172,711 clocks. The refinement stage peaks at 107,689 clocks and issues 23,465,856 read commands across 1,084 active frames. The read count covers the refinement ports and excludes other traffic. The projected shell maximum of 29.84 ms uses the paired core difference at 75 MHz added to the Foil simulation.
 
 Nine frames exceed the 200,000 extra-clock target. On v3804 frame 29 the remaining budget changes from 208 to 216 bytes, crossing the 210-byte motion threshold. The extra 998,571 clocks include the search that Foil skips. The [eight-start DMA simulation](half2-dma.csv) covers 240 packets, reaches 29.01534 ms and has three paired increments over 200,000. That subset excludes v3804. Both timing series are simulations. The autonomous encoder has no vendor timing closure or board measurement.
+
+## Coast2 decision
+
+This experimental profile combines faster Half2 ranking with one measured chroma trial. All 38 starts pass the rate and queue limits. It reduces severe errors by 94 against Foil, with 91 of that gain on Bando alone. Freestyle Peak adds five errors. The number of tracks within one pixel falls by 238. Coast2 still has 790 more severe errors than AVM. It has 1,264 heading errors versus 616 for AVM and 359 consecutive severe pairs versus 153.
+
+VMAF increases by 0.137 and NEG by 0.024 over Foil. On the 33 starts outside the initial five the changes are +0.072 and −0.023. Weighting all starts equally gives 53.311 VMAF versus 65.390 for AVM. These scores do not support a quality parity claim.
+
+The accelerated motion and chroma combination reproduces all 1,140 modeled packets in autonomous RTL, including visible and padded feedback. Its [full core](coast2-clocks.csv) peaks at 2,171,296 cycles, with the motion refinement stage reaching 86,828 cycles. Increases over Foil exceed 200,000 cycles on 26 pictures. The largest increase is 984,916 on v3804 picture 29. The [DMA simulation](coast2-dma.csv) checks 240 transfers across eight starts including v3804. All finish within 29.336 ms under simulated conditions. Seven exceed the paired increase limit. Coast2 has no routed build or physical board measurement.
 
 ## Physical validation
 
@@ -46,4 +55,4 @@ c++ -std=c++17 -O3 tests/patches.cpp -o build/patches
 python3 -B tests/tracks.py source.i420 decoded.i420
 ```
 
-The [standalone build checks](smoke.json) cover all three profiles using the generated pattern and the h01 flight start. Each control reproduced the reference native stream on h01. All six visible reconstructions matched stock avmdec.
+The [standalone build checks](smoke.json) cover all four profiles using the generated pattern and the h01 flight start. Each control reproduced the reference native stream on h01. All eight visible reconstructions matched stock avmdec.

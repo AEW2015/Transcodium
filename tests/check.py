@@ -74,3 +74,29 @@ for r in dma:
     assert int(r['clocks'])-int(t['foil_dma_clocks'])==int(r['difference'])
     assert float(r['ms'])*30<=1000 and int(r['peak'])<=2100
 print('Verified',len(clocks),'Half2 core records and',len(dma),'simulated DMA records')
+coast=rows('coast2-clocks.csv')
+assert len(coast)==1140
+coast_starts={r['scene']:r for r in starts if r['mode']=='coast2'}
+for s in anchor:
+    group=[r for r in coast if r['scene']==s]
+    assert [int(r['frame'])for r in group]==list(range(30))
+    assert max(int(r['core'])for r in group)==int(coast_starts[s]['core'])
+    for r in group:
+        n,g,w,c=[int(r[k])for k in ('blocks','groups','wins','stage')]
+        assert int(r['core'])-int(pairs[s,r['frame']]['foil_core'])==int(r['delta'])
+        assert 0<=w<=n<=120 and g<=n<=8*g
+        base=9916+576*n+86*g+w
+        assert (c==0 and n==0) or any(c==base+max(55*j-1,0) for j in range(min(8,w)+1))
+print('Verified',len(coast),'Coast2 core records')
+coast_dma=rows('coast2-dma.csv')
+assert len(coast_dma)==240 and len({r['scene']for r in coast_dma})==8
+assert len({(r['scene'],r['frame'])for r in coast_dma})==240
+measured={(r['scene'],r['frame']):r['core'] for r in coast}
+for s in {r['scene']for r in coast_dma}:
+    subset=[r for r in coast_dma if r['scene']==s]
+    assert sum(int(r['size'])for r in subset)==int(coast_starts[s]['size'])
+    for r in subset:
+        key=s,r['frame']
+        assert measured[key]==r['core'] and float(r['ms'])*30<=1000 and int(r['peak'])<=2100
+        assert int(r['clocks'])-int(pairs[key]['foil_dma_clocks'])==int(r['difference'])
+print('Verified',len(coast_dma),'Coast2 DMA records')
