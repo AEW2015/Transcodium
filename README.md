@@ -1,8 +1,14 @@
 # Transcodium
 
-## HawkEye H.265 hardware beta
+## HawkEye H.265 R1761 · v0.1.0-beta.3
 
-This branch contains **Trial 111 V11d** for the HawkEye Arria 10 card. The FPGA encodes the approved ProRes samples as 1080p HEVC over PCIe Gen3 ×1. A prepared Linux host handles file checks, AAC audio and MP4 packaging.
+[Engineering prerelease](https://github.com/AEW2015/Transcodium/releases/tag/v0.1.0-beta.3) · [FPGA, driver and Python source](loadouts/hawkeye/r1761/) · [Hardware results and limitations](loadouts/hawkeye/r1761/results/README.md)
+
+R1761 measured 287.14 FPS on a mixed replay of preloaded 4K ProRes 422 LT over Gen3 ×1. Use only the R1761 pairing on a prepared test host. Independent cold repetition and sustained qualification are pending.
+
+## Earlier V11d hardware beta
+
+The earlier beta contains **Trial 111 V11d** for the HawkEye Arria 10 card. The FPGA encodes the approved ProRes samples as 1080p HEVC over PCIe Gen3 ×1. A prepared Linux host handles file checks, AAC audio and MP4 packaging.
 
 [Download the beta](https://github.com/AEW2015/Transcodium/releases/tag/v0.1.0-beta.2) · [Run the notebook or Python API](loadouts/hawkeye/beta/README.md) · [Host requirements](loadouts/hawkeye/beta/OPERATOR.md) · [FPGA project](loadouts/hawkeye/beta/fpga) · [Test results](loadouts/hawkeye/beta/RESULTS.md)
 

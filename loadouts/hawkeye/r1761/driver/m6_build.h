@@ -1,0 +1,6 @@
+#define M6_IMAGE_BASE_ID "e60ab64f981afdf1f6904786cfc7a6a09b6efacf623d2ecef24d215eda1b41a3"
+#define M6_SOF_SHA256 "898b5e8bbdf14c8a87b29f5592cfba2aaa498b39c6052058c8a02d47268b40c9"
+#define M6_TOKEN_HEX "e60ab64f981afdf1"
+#define M6_TOKEN_HI 0xe60ab64fu
+#define M6_TOKEN_LO 0x981afdf1u
+#define M6_QUALIFIED 0
